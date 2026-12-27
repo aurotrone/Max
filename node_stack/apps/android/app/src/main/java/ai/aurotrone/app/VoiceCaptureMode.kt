@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 /**
  * Persisted voice capture mode that controls foreground-service microphone requirements.

@@ -1,12 +1,12 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatAssistantListCellTests {
     @Test func `trimming input changes grouping without replacing surviving cells`() throws {
         let user = testChatText(role: "user", text: "Request", at: 1, runID: "run")
         let answer = testChatText(role: "assistant", text: "Answer", at: 2, runID: "run", phase: "final_answer")
-        func cells(_ messages: [AurotroneChatMessage]) -> [ChatAssistantListCell] {
+        func cells(_ messages: [MaxChatMessage]) -> [ChatAssistantListCell] {
             ChatAssistantListCell.cells(ChatAssistantRunGroup.build(
                 ChatTranscriptRow.build(from: messages),
                 liveRunID: nil,

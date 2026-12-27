@@ -1,18 +1,18 @@
 import SwiftUI
 
 /// Host-provided voice-note recording state for the shared chat composer.
-public struct AurotroneChatVoiceNoteControl {
-    public var recorder: AurotroneVoiceNoteRecorder
+public struct MaxChatVoiceNoteControl {
+    public var recorder: MaxVoiceNoteRecorder
     public var isTalkActive: Bool
 
-    public init(recorder: AurotroneVoiceNoteRecorder, isTalkActive: Bool) {
+    public init(recorder: MaxVoiceNoteRecorder, isTalkActive: Bool) {
         self.recorder = recorder
         self.isTalkActive = isTalkActive
     }
 }
 
-struct AurotroneVoiceNoteButton: View {
-    let control: AurotroneChatVoiceNoteControl
+struct MaxVoiceNoteButton: View {
+    let control: MaxChatVoiceNoteControl
     let isComposerEnabled: Bool
     let isAttachmentInputEnabled: Bool
 
@@ -32,7 +32,7 @@ struct AurotroneVoiceNoteButton: View {
                     .controlSize(.mini)
             } else {
                 Image(systemName: "mic")
-                    .font(AurotroneChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
+                    .font(MaxChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
             }
         }
         .help("Record Voice Note")
@@ -46,14 +46,14 @@ struct AurotroneVoiceNoteButton: View {
     }
 }
 
-struct AurotroneVoiceNoteRecordingRow: View {
-    let recorder: AurotroneVoiceNoteRecorder
+struct MaxVoiceNoteRecordingRow: View {
+    let recorder: MaxVoiceNoteRecorder
     var embedded = false
 
     var body: some View {
         HStack(spacing: 10) {
             Circle()
-                .fill(AurotroneChatTheme.danger)
+                .fill(MaxChatTheme.danger)
                 .frame(width: 9, height: 9)
 
             // Live capture wave replaces a static "Recording" label; the level is
@@ -63,7 +63,7 @@ struct AurotroneVoiceNoteRecordingRow: View {
                 .accessibilityLabel("Recording")
 
             Text(openAuroVoiceNoteDurationLabel(self.recorder.elapsedSeconds))
-                .font(AurotroneChatTypography.mono(size: 13, relativeTo: .footnote))
+                .font(MaxChatTypography.mono(size: 13, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
 
             Spacer(minLength: 8)
@@ -83,7 +83,7 @@ struct AurotroneVoiceNoteRecordingRow: View {
                 Image(systemName: "checkmark")
             }
             .buttonStyle(.borderedProminent)
-            .tint(AurotroneChatTheme.accent)
+            .tint(MaxChatTheme.accent)
             .controlSize(.small)
             .accessibilityLabel("Finish voice note")
         }
@@ -92,10 +92,10 @@ struct AurotroneVoiceNoteRecordingRow: View {
         .background {
             if !self.embedded {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(AurotroneChatTheme.composerField)
+                    .fill(MaxChatTheme.composerField)
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(AurotroneChatTheme.composerBorder))
+                            .strokeBorder(MaxChatTheme.composerBorder))
             }
         }
     }

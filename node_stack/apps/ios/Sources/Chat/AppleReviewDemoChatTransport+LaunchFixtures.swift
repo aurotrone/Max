@@ -1,11 +1,11 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 
 enum ScreenshotFixtureMode {
     /// A long answer with every prose block the transcript renders, for judging reading typography.
-    static func readingConversation(at now: Double) -> [AurotroneChatMessage]? {
-        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-reading-fixture") else { return nil }
+    static func readingConversation(at now: Double) -> [MaxChatMessage]? {
+        guard ProcessInfo.processInfo.arguments.contains("--max-reading-fixture") else { return nil }
         let answer = """
         Run it under its own profile. A profile keeps config, state and credentials apart, so the test \
         Gateway never reads or writes your main one.
@@ -20,13 +20,13 @@ enum ScreenshotFixtureMode {
         4. **Model:** sign in once so the `main` agent can reply.
 
         ```bash
-        aurotrone --profile ios-sim config set gateway.mode local
-        aurotrone --profile ios-sim config set gateway.port 19031
-        aurotrone --profile ios-sim config set gateway.auth.mode token
-        aurotrone --profile ios-sim gateway --bind loopback
+        max --profile ios-sim config set gateway.mode local
+        max --profile ios-sim config set gateway.port 19031
+        max --profile ios-sim config set gateway.auth.mode token
+        max --profile ios-sim gateway --bind loopback
         ```
 
-        > The profile never touches `~/.aurotrone`. Delete its folder and the test Gateway is gone.
+        > The profile never touches `~/.max`. Delete its folder and the test Gateway is gone.
 
         ### What each surface needs
 
@@ -38,12 +38,12 @@ enum ScreenshotFixtureMode {
 
         ## Check that it works
 
-        - `aurotrone status` shows the Gateway *running* on the new port.
+        - `max status` shows the Gateway *running* on the new port.
         - A chat round trip returns a reply from the `main` agent.
         - Your main Gateway still lists its own sessions, with nothing new.
 
-        If a step fails, run `aurotrone doctor` and read the first error it reports. More in the \
-        [Gateway configuration guide](https://docs.aurotrone.ai/gateway/configuration).
+        If a step fails, run `max doctor` and read the first error it reports. More in the \
+        [Gateway configuration guide](https://docs.max.ai/gateway/configuration).
         """
         let turns: [(role: String, text: String)] = [
             ("user", "How do I run a second Gateway for testing without touching my main one?"),
@@ -55,7 +55,7 @@ enum ScreenshotFixtureMode {
                     "test one on loopback and it stays invisible to the rest of your network."),
         ]
         return turns.enumerated().map { index, turn in
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: turn.role,
                 content: [.init(type: "text", text: turn.text)],
                 timestamp: now - Double(turns.count - index) * 60000,
@@ -64,20 +64,20 @@ enum ScreenshotFixtureMode {
         }
     }
 
-    static func numberedPrompt(at now: Double) -> [AurotroneChatMessage]? {
-        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-numbered-prompt-fixture") else { return nil }
+    static func numberedPrompt(at now: Double) -> [MaxChatMessage]? {
+        guard ProcessInfo.processInfo.arguments.contains("--max-numbered-prompt-fixture") else { return nil }
         let items = (1...8).map { index in
             "\(index). Review item \(index) on the sample screen. Record what a reader sees " +
                 "before and after the change, using the same examples in both captures."
         }
         let prompt = (["Review notes."] + items + ["End of review."]).joined(separator: "\n\n")
         return [
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "user",
                 content: [.init(type: "text", text: prompt)],
                 timestamp: now,
                 transcriptMessageID: "fixture-numbered-prompt"),
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "assistant",
                 content: [.init(type: "text", text: "The observations are ready for review.")],
                 timestamp: now + 1,
@@ -87,11 +87,11 @@ enum ScreenshotFixtureMode {
     }
 
     static func clockMediaHistory() throws -> [AnyCodable]? {
-        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-clock-media-fixture") else { return nil }
+        guard ProcessInfo.processInfo.arguments.contains("--max-clock-media-fixture") else { return nil }
         let yesterday = Int(Calendar.current.startOfDay(for: .now).timeIntervalSince1970 * 1000) - 51_540_000
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-clock-long-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-clock-long-fixture") {
             let rows = (0..<24).map { index in
-                AurotroneChatMessage(
+                MaxChatMessage(
                     role: "user",
                     content: [.init(type: "text", text: "Field note \(index + 1)")],
                     // The first note is from the day before, so a day boundary can sit at the top edge.
@@ -108,36 +108,36 @@ enum ScreenshotFixtureMode {
             + "eljRBk/x1MAoizsXUwyTMy4bTCPpP0yvKglTTYrDDJAiMDOqL8wSxmGa8wGVuQPLJjNLDgAAAABJRU5E"
             + "rkJggg=="
         return try JSONDecoder().decode([AnyCodable].self, from: Data(#"""
-        [{"role":"user","timestamp":\#(yesterday),"__aurotrone":{"id":"earlier"},
+        [{"role":"user","timestamp":\#(yesterday),"__max":{"id":"earlier"},
           "content":[{"type":"text","text":"From yesterday"}]},
-         {"role":"user","timestamp":\#(yesterday + 60000),"__aurotrone":{"id":"view"},
+         {"role":"user","timestamp":\#(yesterday + 60000),"__max":{"id":"view"},
           "content":[{"type":"text","text":"Here’s the view"}]},
-         {"role":"user","timestamp":\#(yesterday + 180_000),"__aurotrone":{"id":"landscape"},
+         {"role":"user","timestamp":\#(yesterday + 180_000),"__max":{"id":"landscape"},
           "content":[{"type":"image","mimeType":"image/png","fileName":"landscape.png","alt":"Mountain view",
                       "width":72,"height":48,"content":"\#(landscape)"}]}]
         """#.utf8))
     }
 
     /// A process-local fixture store, never backed by an installed user's chat databases.
-    static let queueMenuOutbox: AurotroneChatSQLiteTranscriptCache? = {
-        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-queue-menu-fixture") else { return nil }
+    static let queueMenuOutbox: MaxChatSQLiteTranscriptCache? = {
+        guard ProcessInfo.processInfo.arguments.contains("--max-queue-menu-fixture") else { return nil }
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        return try? AurotroneClientDatabases(directoryURL: directory).store(gatewayID: Self.gatewayID)
+        return try? MaxClientDatabases(directoryURL: directory).store(gatewayID: Self.gatewayID)
     }()
 
     static var progressBarEnabled: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-progress-bar-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-progress-bar-fixture")
     }
 
     static var composerModelLayout: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-composer-model-layout-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-composer-model-layout-fixture")
     }
 
     /// Catalog rows shaped like a real Gateway's: a AuroRouter-routed Gemini, a direct Anthropic model and a
     /// direct OpenAI model, each with the effort levels the Gateway reports for it.
-    static var providerMarksModels: [AurotroneChatModelChoice]? {
-        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-provider-marks-fixture") else { return nil }
-        return try? AurotroneChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
+    static var providerMarksModels: [MaxChatModelChoice]? {
+        guard ProcessInfo.processInfo.arguments.contains("--max-provider-marks-fixture") else { return nil }
+        return try? MaxChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
         {"models":[
           {"id":"google/gemini-4-neon","name":"Gemini 4 Neon","provider":"aurorouter","available":true,
            "reasoning":true,"contextWindow":1048576,"thinkingDefault":"high","thinkingLevels":[
@@ -157,19 +157,19 @@ enum ScreenshotFixtureMode {
         """#.utf8))
     }
 
-    static let gatewayName = "Aurotrone Gateway"
+    static let gatewayName = "Max Gateway"
     static let gatewayAddress = "Gateway on local network"
     static let gatewayID = "screenshot-fixture-gateway"
     static var reactionsEnabled: Bool {
-        !ProcessInfo.processInfo.arguments.contains("--aurotrone-no-reactions-fixture")
+        !ProcessInfo.processInfo.arguments.contains("--max-no-reactions-fixture")
     }
 
     static var progressCardEnabled: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-progress-card-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-progress-card-fixture")
     }
 
     static var chatInfoEnabled: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-chat-info-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-chat-info-fixture")
     }
 
     @MainActor private static var infoReads: [String: Int] = [:]
@@ -181,19 +181,19 @@ enum ScreenshotFixtureMode {
         _ read: () -> ChatInfoRead<Value>) async -> ChatInfoRead<Value>
     {
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("--aurotrone-info-slow") { try? await Task.sleep(for: .seconds(7)) }
+        if args.contains("--max-info-slow") { try? await Task.sleep(for: .seconds(7)) }
         let count = self.infoReads[section, default: 0] + 1
         self.infoReads[section] = count
-        if args.contains("--aurotrone-info-failed-once"), count == 1 { return .failed }
-        if args.contains("--aurotrone-info-failed-second"), count == 2 { return .failed }
+        if args.contains("--max-info-failed-once"), count == 1 { return .failed }
+        if args.contains("--max-info-failed-second"), count == 2 { return .failed }
         return read()
     }
 
     static func infoAutomations(_ query: CronListParams) -> ChatInfoRead<ChatInfoAutomationPage> {
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("--aurotrone-info-loading") { return .loading }
-        if args.contains("--aurotrone-info-failed") { return .failed }
-        guard args.contains("--aurotrone-info-populated"),
+        if args.contains("--max-info-loading") { return .loading }
+        if args.contains("--max-info-failed") { return .failed }
+        guard args.contains("--max-info-populated"),
               query.agentid == "main" || query.sessionkey == self.chatSwitchSecondSessionKey
         else { return .loaded(.init(jobs: [], total: 0)) }
         let jobs: [ChatInfoAutomation] = [
@@ -222,9 +222,9 @@ enum ScreenshotFixtureMode {
 
     static func infoMedia(for key: String) -> ChatInfoRead<[ArtifactSummary]> {
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("--aurotrone-info-loading") { return .loading }
-        if args.contains("--aurotrone-info-failed") { return .failed }
-        if args.contains("--aurotrone-info-main-media"), ["main", "agent:main:main"].contains(key) {
+        if args.contains("--max-info-loading") { return .loading }
+        if args.contains("--max-info-failed") { return .failed }
+        if args.contains("--max-info-main-media"), ["main", "agent:main:main"].contains(key) {
             return .loaded([ArtifactSummary(
                 id: "main-notes",
                 type: "file",
@@ -232,9 +232,9 @@ enum ScreenshotFixtureMode {
                 mimetype: "application/pdf",
                 download: ["mode": AnyCodable("bytes")])])
         }
-        guard args.contains("--aurotrone-info-populated"), !args.contains("--aurotrone-info-automations-only"),
+        guard args.contains("--max-info-populated"), !args.contains("--max-info-automations-only"),
               key == self.chatSwitchSecondSessionKey else { return .loaded([]) }
-        let prefix = "--aurotrone-info-media-count="
+        let prefix = "--max-info-media-count="
         if let count = args.first(where: { $0.hasPrefix(prefix) }).flatMap({ Int($0.dropFirst(prefix.count)) }) {
             // Transcript order, oldest first; counted from the newest, every third item is a file.
             return .loaded((1...max(count, 1)).map { index in
@@ -283,8 +283,8 @@ enum ScreenshotFixtureMode {
         let reads = self.infoThumbnailReads[item.id, default: 0] + 1
         self.infoThumbnailReads[item.id] = reads
         let flags = ProcessInfo.processInfo.arguments
-        if flags.contains("--aurotrone-info-thumbnail-fails-first"), reads == 1 { throw URLError(.timedOut) }
-        if flags.contains("--aurotrone-info-thumbnail-once"), reads > 1 { throw URLError(.timedOut) }
+        if flags.contains("--max-info-thumbnail-fails-first"), reads == 1 { throw URLError(.timedOut) }
+        if flags.contains("--max-info-thumbnail-once"), reads > 1 { throw URLError(.timedOut) }
         let encoded: String
         switch item.id.split(separator: "-").first.map(String.init) {
         case "palette":
@@ -296,8 +296,8 @@ enum ScreenshotFixtureMode {
                 "2hqHpsaVfik46NTxmTxugDiD3QBeh5sgykzEqyATRSbjNRCKEhPyCkhFgUn5HMR8BqbmOZieZ2CXwGPF8kLuVvmtCA=="
         case "layout":
             let args = ProcessInfo.processInfo.arguments
-            if args.contains("--aurotrone-info-thumbnail-loading") { try await Task.sleep(for: .seconds(60)) }
-            if args.contains("--aurotrone-info-thumbnail-failed") { throw URLError(.cannotDecodeContentData) }
+            if args.contains("--max-info-thumbnail-loading") { try await Task.sleep(for: .seconds(60)) }
+            if args.contains("--max-info-thumbnail-failed") { throw URLError(.cannotDecodeContentData) }
             // A blue layout study, 156 × 104; intentionally independent of the palette fixture.
             encoded =
                 "UklGRnIAAABXRUJQVlA4TGUAAAAvm8AZAC9AmG2EMH+LUZzGPadEJEDyfwS/yJpNHlDUtg3En2Tvkdhr/iO/nHfaENgF" +
@@ -318,9 +318,9 @@ enum ScreenshotFixtureMode {
         return SessionsDiffResult(sessionkey: key, files: [], additions: 2280, deletions: 327)
     }
 
-    static func decorateChatInfo(_ session: inout AurotroneChatSessionEntry) {
+    static func decorateChatInfo(_ session: inout MaxChatSessionEntry) {
         guard self.chatInfoEnabled else { return }
-        session.worktree = AurotroneChatSessionWorktree(
+        session.worktree = MaxChatSessionWorktree(
             id: "review-notes",
             branch: "fix/preserve-review-previews-on-reopen",
             repoRoot: "/projects/review-notes")
@@ -331,7 +331,7 @@ enum ScreenshotFixtureMode {
     }
 
     static var chatSwitchSecondSessionTitle: String {
-        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-chat-info-long-title-fixture")
+        guard ProcessInfo.processInfo.arguments.contains("--max-chat-info-long-title-fixture")
         else { return "Launch plan" }
         return "Launch plan: review the draft notes and confirm the checklist " +
             "before the next release candidate is ready for a final pass"
@@ -339,12 +339,12 @@ enum ScreenshotFixtureMode {
 
     /// Two long chats, so switching between them proves where the reader lands.
     static var chatSwitchEnabled: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-chat-switch-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-chat-switch-fixture")
     }
 
     /// Holds the model catalog, the last step of a chat's load, like a slow Gateway.
     static var slowModelCatalogEnabled: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-slow-model-catalog-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-slow-model-catalog-fixture")
     }
 
     static let chatSwitchSecondSessionKey = "agent:main:launch-plan"
@@ -352,7 +352,7 @@ enum ScreenshotFixtureMode {
     /// Holds each send's reply this many milliseconds, like a model that takes a while to start.
     static var replyDelay: Duration? {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let index = arguments.firstIndex(of: "--aurotrone-reply-delay-ms"),
+        guard let index = arguments.firstIndex(of: "--max-reply-delay-ms"),
               arguments.indices.contains(index + 1),
               let milliseconds = Int(arguments[index + 1])
         else { return nil }
@@ -361,12 +361,12 @@ enum ScreenshotFixtureMode {
 
     /// One unanswered turn whose tool calls failed, recorded the way tool search records them.
     static var toolFailuresEnabled: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-tool-failures-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-tool-failures-fixture")
     }
 
     /// Two finished turns of the same work: one answered by Claude (no phase), one by an OpenAI model.
     static var turnPresentationEnabled: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-turn-presentation-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-turn-presentation-fixture")
     }
 
     static let toolFailureChats = [
@@ -379,7 +379,7 @@ enum ScreenshotFixtureMode {
 extension ScreenshotFixtureMode {
     static var modelSignInScenario: String? {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let index = arguments.firstIndex(of: "--aurotrone-model-sign-in-fixture"),
+        guard let index = arguments.firstIndex(of: "--max-model-sign-in-fixture"),
               arguments.indices.contains(index + 1)
         else { return nil }
         return arguments[index + 1]
@@ -388,7 +388,7 @@ extension ScreenshotFixtureMode {
     /// How long the sign-in fixture's server takes to answer a step; long enough to read a busy row when set.
     static var modelSignInAnswerMilliseconds: Int {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let index = arguments.firstIndex(of: "--aurotrone-model-sign-in-answer-ms"),
+        guard let index = arguments.firstIndex(of: "--max-model-sign-in-answer-ms"),
               arguments.indices.contains(index + 1)
         else { return 500 }
         return Int(arguments[index + 1]) ?? 500
@@ -397,7 +397,7 @@ extension ScreenshotFixtureMode {
     /// How long the sign-in fixture's server takes to hear back from a browser or a device code.
     static var modelSignInWaitSeconds: Int {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let index = arguments.firstIndex(of: "--aurotrone-model-sign-in-wait"),
+        guard let index = arguments.firstIndex(of: "--max-model-sign-in-wait"),
               arguments.indices.contains(index + 1)
         else { return 4 }
         return Int(arguments[index + 1]) ?? 4
@@ -407,7 +407,7 @@ extension ScreenshotFixtureMode {
 extension ScreenshotFixtureMode {
     /// Every send fails the way a Gateway request times out, to show how a failed send reads.
     static var failsSends: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-send-timeout-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-send-timeout-fixture")
     }
 
     static let sendTimeoutError = NSError(domain: "Gateway", code: 5, userInfo: [
@@ -416,18 +416,18 @@ extension ScreenshotFixtureMode {
 
     /// The Gateway route claims no settings CAS, so a queued send fails before it leaves the phone.
     static var failsQueuedSendSettings: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-send-settings-failure-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-send-settings-failure-fixture")
     }
 
     static var holdsInitialChatRun: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-hold-initial-chat-run")
+        ProcessInfo.processInfo.arguments.contains("--max-hold-initial-chat-run")
     }
 }
 
 /// This fixture uses only local, launch-argument-selected data; no operator Gateway requests.
 extension ScreenshotFixtureMode {
     static var groupControlsEnabled: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-group-controls-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-group-controls-fixture")
     }
 }
 
@@ -435,8 +435,8 @@ enum DrawerGroupFixture {
     static let store = DrawerGroupFixtureStore()
 
     @MainActor
-    static func connection() -> AurotroneSessionMenuConnection {
-        var connection = AurotroneSessionMenuConnection(
+    static func connection() -> MaxSessionMenuConnection {
+        var connection = MaxSessionMenuConnection(
             methods: [
                 "sessions.groups.list",
                 "sessions.groups.put",
@@ -449,7 +449,7 @@ enum DrawerGroupFixture {
             scopes: ["operator.admin"],
             isCurrent: { ScreenshotFixtureMode.groupControlsEnabled },
             request: { try await self.store.request($0) })
-        connection.groupDefaultsBrowser = AurotroneGroupDefaultsBrowser(
+        connection.groupDefaultsBrowser = MaxGroupDefaultsBrowser(
             listDirectory: { _ in FsListDirResult(path: "/work", home: "/work", entries: []) },
             inspectRepository: { _ in .git })
         return connection
@@ -459,9 +459,9 @@ enum DrawerGroupFixture {
 actor DrawerGroupFixtureStore {
     private var names = ["Projects", "Research"]
     private var rows = [
-        AurotroneChatSessionEntry(
+        MaxChatSessionEntry(
             key: "agent:main:dashboard:fixture-project", displayName: "Project notes", category: "Projects"),
-        AurotroneChatSessionEntry(
+        MaxChatSessionEntry(
             key: "agent:main:dashboard:fixture-research", displayName: "Research notes", category: "Research"),
     ]
     private var cwd = "/work/repo"
@@ -469,16 +469,16 @@ actor DrawerGroupFixtureStore {
     private var catalogReads = 0
     private var readsAtDefaults = 0
 
-    func sessions() -> [AurotroneChatSessionEntry] {
+    func sessions() -> [MaxChatSessionEntry] {
         self.rows
     }
 
-    func request(_ request: AurotroneChatGatewayRequest) async throws -> Data {
+    func request(_ request: MaxChatGatewayRequest) async throws -> Data {
         let name = request.params["name"]?.value as? String ?? ""
         switch request.method {
         case "sessions.groups.list": self.catalogReads += 1
         case "sessions.groups.put":
-            if ProcessInfo.processInfo.arguments.contains("--aurotrone-failed-group-change-fixture") {
+            if ProcessInfo.processInfo.arguments.contains("--max-failed-group-change-fixture") {
                 throw NSError(domain: "DrawerGroupFixture", code: 1, userInfo: [
                     NSLocalizedDescriptionKey: "Fixture group mutation rejected",
                 ])
@@ -515,8 +515,8 @@ actor DrawerGroupFixtureStore {
             else { throw URLError(.badServerResponse) }
             let key = request.params["key"]?.value as? String ?? ""
             let category = request.params["category"]?.value as? String
-            self.rows.append(AurotroneChatSessionEntry(key: key, displayName: "New grouped session", category: category))
-            return try JSONEncoder().encode(AurotroneChatCreateSessionResponse(ok: true, key: key, sessionId: key))
+            self.rows.append(MaxChatSessionEntry(key: key, displayName: "New grouped session", category: category))
+            return try JSONEncoder().encode(MaxChatCreateSessionResponse(ok: true, key: key, sessionId: key))
         default: throw URLError(.unsupportedURL)
         }
         return try JSONSerialization.data(withJSONObject: [
@@ -525,29 +525,29 @@ actor DrawerGroupFixtureStore {
     }
 }
 
-/// `--aurotrone-session-states-fixture`: Sessions page rows in each state a row can show (approval with and
+/// `--max-session-states-fixture`: Sessions page rows in each state a row can show (approval with and
 /// without a command, failure with a short, a long and no reason, subagents working, plain working, pinned,
 /// grouped and long titles). The approvals are attention requests as `pendingApprovalAttentionRequests`
 /// builds them; the subagents are hidden rows that `CommandCenterTab.listedSessions` folds into their parent.
 extension ScreenshotFixtureMode {
     static var sessionStatesEnabled: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-session-states-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-session-states-fixture")
     }
 
     /// One clock for the fixture, so repeated reads return equal rows and requests.
     static let sessionStatesStart = Date()
 
-    static func sessionStateRows(now: Date = Self.sessionStatesStart) -> [AurotroneChatSessionEntry] {
+    static func sessionStateRows(now: Date = Self.sessionStatesStart) -> [MaxChatSessionEntry] {
         let nowMs = now.timeIntervalSince1970 * 1000
         var rank = 0.0
         func fixtureSession(
             _ key: String,
             _ label: String,
-            _ change: (inout AurotroneChatSessionEntry) -> Void = { _ in })
-            -> AurotroneChatSessionEntry
+            _ change: (inout MaxChatSessionEntry) -> Void = { _ in })
+            -> MaxChatSessionEntry
         {
             rank += 1
-            var entry = AurotroneChatSessionEntry(key: "agent:main:\(key)")
+            var entry = MaxChatSessionEntry(key: "agent:main:\(key)")
             entry.label = label
             entry.agentId = "main"
             entry.updatedAt = nowMs - rank * 60000
@@ -560,7 +560,7 @@ extension ScreenshotFixtureMode {
                 "Find out why the sidebar spinner keeps turning after the session ends on iPad"),
             fixtureSession("rows-fork-lander", "🛬 Fork lander"),
             fixtureSession("rows-approval-plain", "Rotate the staging keys"),
-            fixtureSession("rows-screens", "Map the Aurotrone screens") {
+            fixtureSession("rows-screens", "Map the Max screens") {
                 $0.status = "timeout"
                 $0.unread = true
                 $0.lastRunError = "Request timed out before a response was generated. Please try again, " +
@@ -577,7 +577,7 @@ extension ScreenshotFixtureMode {
                 $0.unread = true
             },
             fixtureSession("rows-mapping", "iOS mapping, tempbook") { $0.hasActiveRun = true },
-            fixtureSession("rows-icons", "⏳ Redo the Aurotrone icons") { $0.hasActiveRun = true },
+            fixtureSession("rows-icons", "⏳ Redo the Max icons") { $0.hasActiveRun = true },
             fixtureSession("rows-boards", "📐 PRINCIPAL - Boards / Designer") {
                 $0.hasActiveRun = true
                 $0.childSessions = ["agent:main:subagent:rows-boards-a", "agent:main:subagent:rows-boards-b"]
@@ -590,12 +590,12 @@ extension ScreenshotFixtureMode {
                 $0.parentSessionKey = "agent:main:rows-boards"
                 $0.hasActiveRun = true
             },
-            fixtureSession("rows-avatar", "🎨 Aurotrone avatar") {
+            fixtureSession("rows-avatar", "🎨 Max avatar") {
                 $0.pinned = true
                 $0.unread = true
             },
-            fixtureSession("rows-onboarding", "🧭 Map the Aurotrone onboarding") { $0.pinned = true },
-            fixtureSession("rows-film", "🎬 Aurotrone One Year — Film") { $0.pinned = true },
+            fixtureSession("rows-onboarding", "🧭 Map the Max onboarding") { $0.pinned = true },
+            fixtureSession("rows-film", "🎬 Max One Year — Film") { $0.pinned = true },
             fixtureSession("rows-videos", "Cut the launch video") { $0.category = "Videos" },
             fixtureSession(
                 "rows-icon-sizes",
@@ -604,14 +604,14 @@ extension ScreenshotFixtureMode {
         ]
     }
 
-    static func sessionStateApprovals(now: Date = Self.sessionStatesStart) -> [AurotroneChatAttentionRequest] {
+    static func sessionStateApprovals(now: Date = Self.sessionStatesStart) -> [MaxChatAttentionRequest] {
         let nowMs = now.timeIntervalSince1970 * 1000
         return [
             ("rows-spinner", "xcrun simctl erase 3F2A-batch31"),
             ("rows-fork-lander", "gh pr merge 91342 --squash"),
             ("rows-approval-plain", ""),
         ].enumerated().map { index, item in
-            AurotroneChatAttentionRequest(
+            MaxChatAttentionRequest(
                 id: "rows-approval-\(index)",
                 kind: .approval,
                 sessionKey: "agent:main:\(item.0)",

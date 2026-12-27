@@ -1,10 +1,10 @@
 import Observation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import UIKit
 import XCTest
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 private enum ChatTypingMainRunLoop {
@@ -99,13 +99,13 @@ private final class ChatTypingReadinessState {
 }
 
 private struct ChatTypingRenderedComposer: View {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     let readiness: ChatTypingReadinessState
     let probe: ChatTypingRenderProbe
 
     var body: some View {
         NavigationStack {
-            AurotroneChatView(
+            MaxChatView(
                 viewModel: self.viewModel,
                 composerChrome: .clean,
                 isComposerEnabled: self.readiness.composerEnabled)
@@ -158,10 +158,10 @@ final class ChatTypingFocusTests: XCTestCase {
         for scenario in cases {
             model.pendingRuns = scenario.run ? ["accepted-run"] : []
             model.input = scenario.draft == .text ? "Keep this draft" : ""
-            model.attachments = scenario.draft == .attachment ? [AurotronePendingAttachment(
+            model.attachments = scenario.draft == .attachment ? [MaxPendingAttachment(
                 url: nil, data: Data([1, 2, 3]), fileName: "image.png", mimeType: "image/png", preview: nil)] : []
             for talkActive in [false, true] {
-                let composer = AurotroneChatComposer(
+                let composer = MaxChatComposer(
                     viewModel: model,
                     style: .standard,
                     showsSessionSwitcher: false,
@@ -170,7 +170,7 @@ final class ChatTypingFocusTests: XCTestCase {
                     isComposerEnabled: true,
                     isAttachmentInputEnabled: true,
                     messagePlaceholder: nil,
-                    talkControl: AurotroneChatTalkControl(
+                    talkControl: MaxChatTalkControl(
                         isEnabled: talkActive,
                         isListening: talkActive,
                         isSpeaking: false,
@@ -208,7 +208,7 @@ final class ChatTypingFocusTests: XCTestCase {
         appModel.chatPresentation.sync(appModel: appModel)
         let model = try XCTUnwrap(appModel.chatPresentation.viewModel)
         defer { model.detachTransport() }
-        let composer = AurotroneChatComposer(
+        let composer = MaxChatComposer(
             viewModel: model,
             style: .standard,
             showsSessionSwitcher: false,

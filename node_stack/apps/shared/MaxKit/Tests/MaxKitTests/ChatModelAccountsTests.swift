@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatModelAccountsTests {
     private func status(_ json: String) throws -> ChatModelAuthStatus {
@@ -134,7 +134,7 @@ struct ChatModelAccountsTests {
                 return entry
             }
             let data = try JSONSerialization.data(withJSONObject: ["models": entries])
-            let choices = try AurotroneChatGatewayPayloadCodec.decodeModelChoices(data)
+            let choices = try MaxChatGatewayPayloadCodec.decodeModelChoices(data)
             return ChatModelProviderSection(id: "p", displayName: "P", models: choices, isDefaultProvider: false)
         }
         #expect(try section([(false, "missing-auth"), (false, "missing-auth")]).signInNeed == .missingAuth)
@@ -151,7 +151,7 @@ struct ChatModelSignOutTests {
         var signedIn = true
         var logoutParams: [String: AnyCodable]?
         var catalogRefreshes = 0
-        let context = AurotroneChatModelSignInContext(
+        let context = MaxChatModelSignInContext(
             agentID: "main",
             request: { method, params in
                 switch method {
@@ -183,7 +183,7 @@ struct ChatModelSignOutTests {
     }
 
     @Test func `a failed sign-out says so and keeps the account`() async {
-        let context = AurotroneChatModelSignInContext(
+        let context = MaxChatModelSignInContext(
             agentID: "main",
             request: { method, _ in
                 if method == "models.authStatus" {

@@ -1,9 +1,9 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import Testing
 import UIKit
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 struct ChatConnectionStatusTests {
     private func problem(
@@ -141,8 +141,8 @@ struct ChatConnectionStatusTests {
         }
         #expect(text(.reconnecting, first: true) == "Connecting…")
         #expect(text(.reconnecting) == "Reconnecting…")
-        #expect(text(.notConnected) == "Not connected to Aurotrone")
-        #expect(text(.unreachable) == "Can’t reach Aurotrone")
+        #expect(text(.notConnected) == "Not connected to Max")
+        #expect(text(.unreachable) == "Can’t reach Max")
         #expect(text(.signIn(self.problem(.gatewayAuthTokenMismatch))) == "Sign-in needed")
         let device = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
         #expect(text(.pairing(self.problem(.pairingRequired))) == "Approve this \(device)")
@@ -155,7 +155,7 @@ struct ChatConnectionStatusTests {
     @MainActor
     func `the strip names the banner's recovery short and never offers to reset onboarding`() {
         let recovery = GatewayProblemRecovery(perform: { _ in }, showDetails: {})
-        let retry = AurotroneChatStatus.Action(title: "Try again") {}
+        let retry = MaxChatStatus.Action(title: "Try again") {}
         #expect(recovery.action(for: self.problem(.gatewayAuthTokenMismatch), retry: retry) == nil)
         #expect(recovery.action(for: self.problem(.gatewayAuthTokenMissing), retry: retry)?.title == "Settings")
         #expect(recovery.action(for: self.problem(.pairingRequired), retry: retry)?.title == "Show steps")
@@ -171,7 +171,7 @@ struct ChatConnectionStatusTests {
     @MainActor
     func reconnection(previouslyConnected: Bool) {
         var now = ContinuousClock.now
-        let strip = AurotroneChatStatusStrip(now: { now }, voiceOverRunning: { false })
+        let strip = MaxChatStatusStrip(now: { now }, voiceOverRunning: { false })
         let model = NodeAppModel()
         let controller = GatewayConnectionController(appModel: model, startDiscovery: false)
         func content(
@@ -216,12 +216,12 @@ struct ChatConnectionStatusTests {
         now += .milliseconds(1)
         #expect(strip.current?.appearDelay == wait)
         show(.active, .disconnected)
-        #expect(strip.current?.priority == AurotroneChatStatusPriority.notConnected)
+        #expect(strip.current?.priority == MaxChatStatusPriority.notConnected)
         let firstPost = strip.entries[ChatConnectionStatus.stripID]?.postedAt
         show(.inactive, .disconnected)
-        #expect(strip.current?.priority == AurotroneChatStatusPriority.notConnected)
+        #expect(strip.current?.priority == MaxChatStatusPriority.notConnected)
         show(.active, .disconnected)
-        #expect(strip.current?.priority == AurotroneChatStatusPriority.notConnected)
+        #expect(strip.current?.priority == MaxChatStatusPriority.notConnected)
         #expect(strip.entries[ChatConnectionStatus.stripID]?.postedAt == firstPost)
         show(.active, .connected)
         #expect(strip.current == nil)
@@ -242,18 +242,18 @@ struct ChatConnectionStatusTests {
         for kind in kinds {
             show(.active, .connecting)
             show(.active, .error, problem: self.problem(kind))
-            #expect(strip.current?.priority == AurotroneChatStatusPriority.unreachable)
+            #expect(strip.current?.priority == MaxChatStatusPriority.unreachable)
             show(.active, .connected)
             #expect(strip.current == nil)
         }
     }
 
     @Test
-    func `a host shows without its port, and a bare address reads Aurotrone`() {
-        #expect(ChatConnectionStatus.displayHost("127.0.0.1:49940") == "Aurotrone")
+    func `a host shows without its port, and a bare address reads Max`() {
+        #expect(ChatConnectionStatus.displayHost("127.0.0.1:49940") == "Max")
         #expect(ChatConnectionStatus.displayHost("studio.local:18789") == "studio.local")
-        #expect(ChatConnectionStatus.displayHost("[fd7a:115c::1]:18789") == "Aurotrone")
-        #expect(ChatConnectionStatus.displayHost("fd7a:115c::1") == "Aurotrone")
+        #expect(ChatConnectionStatus.displayHost("[fd7a:115c::1]:18789") == "Max")
+        #expect(ChatConnectionStatus.displayHost("fd7a:115c::1") == "Max")
         #expect(ChatConnectionStatus.displayHost("Studio") == "Studio")
     }
 }

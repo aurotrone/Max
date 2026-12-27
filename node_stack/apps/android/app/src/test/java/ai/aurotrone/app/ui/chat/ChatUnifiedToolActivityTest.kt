@@ -1,11 +1,11 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatAgentActivity
-import ai.aurotrone.app.chat.ChatDiffStat
-import ai.aurotrone.app.chat.ChatMessage
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.chat.ChatPendingToolCall
-import ai.aurotrone.app.chat.ChatToolActivity
+import ai.max.app.chat.ChatAgentActivity
+import ai.max.app.chat.ChatDiffStat
+import ai.max.app.chat.ChatMessage
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatPendingToolCall
+import ai.max.app.chat.ChatToolActivity
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -32,7 +32,7 @@ class ChatUnifiedToolActivityTest {
   ): ChatTimeline = prepareChatHistory(messages, "agent:main:dashboard:tools", "agent:main:main").buildTimeline(runs, calls, null)
 
   @Test fun dispatcherLiveRowsUnwrapWithoutRewritingPendingCallsOrKeys() {
-    val args = Json.parseToJsonElement("""{"id":"web_search","args":{"query":"Aurotrone release notes October 2026"}}""").jsonObject
+    val args = Json.parseToJsonElement("""{"id":"web_search","args":{"query":"Max release notes October 2026"}}""").jsonObject
     val call = first.copy(name = "tool_call", args = args)
     val group = timeline(listOf(user), listOf(call)).items.filterIsInstance<ChatTimelineItem.ToolActivity>().single()
     val tool = group.tools.single().activity

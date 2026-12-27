@@ -1,12 +1,12 @@
 import AppKit
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 struct LowCoverageHelperTests {
-    private typealias ProtoAnyCodable = AurotroneProtocol.AnyCodable
+    private typealias ProtoAnyCodable = MaxProtocol.AnyCodable
 
     @Test func `any codable helper accessors`() throws {
         let payload: [String: ProtoAnyCodable] = [
@@ -44,7 +44,7 @@ struct LowCoverageHelperTests {
 
     @Test func `shell executor stops before spawn when final preflight fails`() async {
         let marker = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-shell-preflight-\(UUID().uuidString)")
+            .appendingPathComponent("max-shell-preflight-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: marker) }
 
         let result = await ShellExecutor.runDetailed(
@@ -60,7 +60,7 @@ struct LowCoverageHelperTests {
 
     @Test func `shell executor runs an absolute path that contains an equals sign`() async throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-shell-equals-\(UUID().uuidString)")
+            .appendingPathComponent("max-shell-equals-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let directory = root.appendingPathComponent("channel=stable")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -246,7 +246,7 @@ struct LowCoverageHelperTests {
         #expect(PortGuardian.classifyTunnelRecord(
             record,
             process: .init(parentPid: 1, startedAt: spawnedBeforeRecord, fullCommand: tunnel)) == .reap)
-        // Parent alive (e.g. a concurrent Aurotrone instance) → hands off.
+        // Parent alive (e.g. a concurrent Max instance) → hands off.
         #expect(PortGuardian.classifyTunnelRecord(
             record,
             process: .init(parentPid: 987, startedAt: spawnedBeforeRecord, fullCommand: tunnel)) == .keep)

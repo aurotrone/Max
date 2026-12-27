@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Destination opened by pulling the transcript past its end. The app provides the title and the
 /// action; the chat draws the ring and runs the action on a release past the threshold.
-public struct AurotroneChatEndPull: Equatable {
+public struct MaxChatEndPull: Equatable {
     public let title: String
     public let action: @MainActor () -> Void
 
@@ -14,7 +14,7 @@ public struct AurotroneChatEndPull: Equatable {
 
     /// The host builds a fresh closure on every update. Only what the ring shows counts, so
     /// rebuilding the host does not invalidate the transcript.
-    public static func == (lhs: AurotroneChatEndPull, rhs: AurotroneChatEndPull) -> Bool {
+    public static func == (lhs: MaxChatEndPull, rhs: MaxChatEndPull) -> Bool {
         lhs.title == rhs.title
     }
 }
@@ -206,7 +206,7 @@ struct ChatEndPullIndicator: View {
                     .scaleEffect(self.reduceMotion ? 1 : (reached ? 1.04 : 0.92 + 0.08 * progress))
                     .animation(.spring(response: 0.3, dampingFraction: 0.85), value: reached)
                     Text(endPull.title)
-                        .font(AurotroneChatTypography.caption2)
+                        .font(MaxChatTypography.caption2)
                         .foregroundStyle(self.labelInk)
                         .lineLimit(1)
                         // The ring keeps its size, so the largest text sizes would dwarf it.

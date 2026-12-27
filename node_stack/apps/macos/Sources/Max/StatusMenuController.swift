@@ -245,10 +245,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             mainSessionKey: self.activityStore.mainSessionKey,
             approvals: self.approvals.requests,
             gateways: DashboardGatewayMenuModel.items(from: self.dashboard.gatewayEntries),
-            removal: MacAurotroneIDFeature.isEnabled ? MacAurotroneIDDeviceStore.shared.lastRemoval() : nil,
-            openAuroIDAvailable: MacAurotroneIDFeature.isEnabled && MacAurotroneIDConfiguration.current() != nil,
-            openAuroIDSignInEnded: MacAurotroneIDFeature.isEnabled && MacAurotroneIDDeviceStore.shared.load()
-                .map(MacAurotroneIDDeviceStore.shared.needsSignIn) == true)
+            removal: MacMaxIDFeature.isEnabled ? MacMaxIDDeviceStore.shared.lastRemoval() : nil,
+            openAuroIDAvailable: MacMaxIDFeature.isEnabled && MacMaxIDConfiguration.current() != nil,
+            openAuroIDSignInEnded: MacMaxIDFeature.isEnabled && MacMaxIDDeviceStore.shared.load()
+                .map(MacMaxIDDeviceStore.shared.needsSignIn) == true)
         if self.updater.isAvailable {
             self.renderer?.onInstallUpdate = { [weak self] in
                 guard let self, self.updater.isAvailable else { return }
@@ -334,7 +334,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         guard let button = self.statusItem?.button else { return }
         button.appearsDisabled = false
         button.toolTip = self.state.voiceWakeMeterActive
-            ? String(localized: "Aurotrone - Voice Wake live meter active")
+            ? String(localized: "Max - Voice Wake live meter active")
             : nil
     }
 
@@ -348,15 +348,15 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
         // Screenshot/demo helper: seed synthetic menu content so UI proof
         // captures show populated rows without a configured gateway.
-        if flag("AUROTRONE_DEBUG_MENU_FIXTURES", "--debug-menu-fixtures") {
+        if flag("MAX_DEBUG_MENU_FIXTURES", "--debug-menu-fixtures") {
             CronJobsStore.shared.seedDebugFixtureJobs()
         }
-        if flag("AUROTRONE_DEBUG_OPEN_MENU", "--debug-open-menu") {
+        if flag("MAX_DEBUG_OPEN_MENU", "--debug-open-menu") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
                 self?.presentMenu()
             }
         }
-        if flag("AUROTRONE_DEBUG_PROBE_RIGHTCLICK", "--debug-probe-rightclick") {
+        if flag("MAX_DEBUG_PROBE_RIGHTCLICK", "--debug-probe-rightclick") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
                 guard let self, let button = self.statusItem?.button,
                       let window = button.window else { return }

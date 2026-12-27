@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 final class ChatInlineVideoPosterTests: XCTestCase {
@@ -78,7 +78,7 @@ final class ChatInlineVideoPosterViewTests: XCTestCase {
         ]
         if let duration { fields["durationSeconds"] = duration }
         let content = try JSONDecoder().decode(
-            AurotroneChatMessageContent.self,
+            MaxChatMessageContent.self,
             from: JSONSerialization.data(withJSONObject: fields))
         let source = try XCTUnwrap(ChatInlineVideoSource(content, local: nil))
         let root = ChatInlineVideo(

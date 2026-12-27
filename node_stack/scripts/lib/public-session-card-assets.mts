@@ -18,7 +18,7 @@ export function createPublicSessionCardAssetsPlugin(
     "IBMPlexMono-Regular.ttf",
   ];
   return {
-    name: "aurotrone:public-session-card-assets",
+    name: "max:public-session-card-assets",
     transform: {
       filter: exactIdFilter(runtimePath),
       handler(code, id) {

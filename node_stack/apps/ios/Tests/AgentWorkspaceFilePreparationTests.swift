@@ -1,6 +1,6 @@
 import UIKit
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 final class AgentWorkspaceFilePreparationTests: XCTestCase {

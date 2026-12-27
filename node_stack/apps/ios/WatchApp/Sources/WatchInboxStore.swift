@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import UserNotifications
 import WatchKit
 
@@ -83,7 +83,7 @@ import WatchKit
         var promptId: String?
         var sessionKey: String?
         var gatewayStableID: String?
-        var promptChatDeliveryContext: AurotroneWatchChatDeliveryContext?
+        var promptChatDeliveryContext: MaxWatchChatDeliveryContext?
         var kind: String?
         var details: String?
         var expiresAtMs: Int64?
@@ -116,12 +116,12 @@ import WatchKit
     private static let maxDeferredGatewayPayloads = 32
     private static let maxExecApprovalTerminalTombstones = 128
     private static let execApprovalTerminalTombstoneLifetime: TimeInterval = 24 * 60 * 60
-    private static let defaultTitle = "Aurotrone"
+    private static let defaultTitle = "Max"
     private static let defaultBody = "Waiting for messages from your iPhone."
     private let defaults: UserDefaults
-    let chatDeliveryJournal: AurotroneWatchChatDeliveryStore
-    var chatDeliveryEntries: [AurotroneWatchChatDeliveryStore.Entry] = []
-    var promptChatDeliveryEntries: [AurotroneWatchChatDeliveryStore.Entry] = []
+    let chatDeliveryJournal: MaxWatchChatDeliveryStore
+    var chatDeliveryEntries: [MaxWatchChatDeliveryStore.Entry] = []
+    var promptChatDeliveryEntries: [MaxWatchChatDeliveryStore.Entry] = []
     var chatDeliveryReloadID: UUID?
     var chatDeliveryMaintenanceID: UUID?
 
@@ -132,7 +132,7 @@ import WatchKit
     var promptId: String?
     var sessionKey: String?
     var gatewayStableID: String?
-    var promptChatDeliveryContext: AurotroneWatchChatDeliveryContext?
+    var promptChatDeliveryContext: MaxWatchChatDeliveryContext?
     var kind: String?
     var details: String?
     var expiresAtMs: Int64?
@@ -193,7 +193,7 @@ import WatchKit
     init(
         defaults: UserDefaults = .standard,
         requestNotificationAuthorization: Bool = true,
-        chatDeliveryJournal: AurotroneWatchChatDeliveryStore = AurotroneWatchChatDeliveryStore())
+        chatDeliveryJournal: MaxWatchChatDeliveryStore = MaxWatchChatDeliveryStore())
     {
         self.defaults = defaults
         self.chatDeliveryJournal = chatDeliveryJournal
@@ -335,7 +335,7 @@ import WatchKit
             sentAtMs: message.sentAtMs)
         guard deliveryKey != self.lastDeliveryKey else { return }
 
-        let normalizedTitle = message.title.isEmpty ? "Aurotrone" : message.title
+        let normalizedTitle = message.title.isEmpty ? "Max" : message.title
         self.title = normalizedTitle
         self.body = message.body
         self.transport = transport
@@ -1459,8 +1459,8 @@ extension WatchInboxStore {
     }
 
     func chatDeliveryPresentationEntry(
-        _ entries: [AurotroneWatchChatDeliveryStore.Entry], kind: AurotroneWatchChatDeliveryKind)
-        -> AurotroneWatchChatDeliveryStore.Entry?
+        _ entries: [MaxWatchChatDeliveryStore.Entry], kind: MaxWatchChatDeliveryKind)
+        -> MaxWatchChatDeliveryStore.Entry?
     {
         if kind == .quickReply, self.isReplySending { return nil }
         // A newer unsaved attempt has no row. Keep its failure; reopening has no live attempt.
@@ -1485,7 +1485,7 @@ extension WatchInboxStore {
         content.title = title
         content.body = body
         content.sound = .default
-        content.threadIdentifier = "aurotrone-watch"
+        content.threadIdentifier = "max-watch"
 
         let request = UNNotificationRequest(
             identifier: identifier,

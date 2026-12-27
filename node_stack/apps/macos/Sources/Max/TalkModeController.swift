@@ -1,6 +1,6 @@
 import AppKit
 import Observation
-import AurotroneKit
+import MaxKit
 
 @MainActor
 @Observable
@@ -41,7 +41,7 @@ final class TalkModeController {
         self.chimePlayer.stop()
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "talk.controller")
+    private let logger = Logger(subsystem: "ai.max", category: "talk.controller")
     private static let transcriptLimit = 20
 
     private var activeRouteIsRealtime: Bool?
@@ -53,7 +53,7 @@ final class TalkModeController {
     func updateActiveRoute(isRealtime: Bool?) {
         guard self.activeRouteIsRealtime != isRealtime else { return }
         self.activeRouteIsRealtime = isRealtime
-        NotificationCenter.default.post(name: .aurotroneDeviceSettingsChanged, object: nil)
+        NotificationCenter.default.post(name: .maxDeviceSettingsChanged, object: nil)
     }
 
     private(set) var phase: TalkModePhase = .idle

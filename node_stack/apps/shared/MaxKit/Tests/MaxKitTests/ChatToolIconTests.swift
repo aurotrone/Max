@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 #if canImport(AppKit)
 import AppKit
 #elseif canImport(UIKit)
@@ -22,7 +22,7 @@ struct ChatToolIconTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
         let data = try Data(contentsOf: packageRoot.appendingPathComponent(
-            "Sources/AurotroneKit/Resources/tool-display.json"))
+            "Sources/MaxKit/Resources/tool-display.json"))
         let config = try JSONDecoder().decode(Config.self, from: data)
         for (name, spec) in config.tools {
             #expect(ToolDisplayRegistry.resolve(name: name, args: nil).icon == spec.icon)
@@ -70,8 +70,8 @@ struct ChatToolIconTests {
 
     @Test func `dispatcher icons follow the displayed tool`() {
         for (id, expected) in [
-            ("aurotrone:core:write", "chevron.left.forwardslash.chevron.right"),
-            ("aurotrone:core:memory_search", "magnifyingglass"),
+            ("max:core:write", "chevron.left.forwardslash.chevron.right"),
+            ("max:core:memory_search", "magnifyingglass"),
             ("mcp:github:search_issues", "puzzlepiece.extension"),
         ] {
             let summary = ToolDisplayRegistry.resolve(name: "tool_call", args: AnyCodable(["id": id]))

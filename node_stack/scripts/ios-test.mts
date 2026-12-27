@@ -6,8 +6,8 @@ import { findUnmatchedSelectors } from "./lib/ios-test-results.mjs";
 import { resolveRepoRoot } from "./lib/repo-root.mjs";
 
 const iosRoot = path.join(resolveRepoRoot(import.meta.url), "apps", "ios");
-const unitTargets = new Set(["AurotroneTests", "AurotroneLogicTests"]);
-const uiTarget = "AurotroneUITests";
+const unitTargets = new Set(["MaxTests", "MaxLogicTests"]);
+const uiTarget = "MaxUITests";
 
 type Simulator = { udid: string; name: string; state: string };
 
@@ -26,21 +26,21 @@ function capture(command: string, args: string[]): string {
 
 function resolveSelectors(args: string[]): { scheme: string; selectors: string[] } {
   const selectors = args.map((arg) =>
-    arg.includes("/") || unitTargets.has(arg) || arg === uiTarget ? arg : `AurotroneTests/${arg}`,
+    arg.includes("/") || unitTargets.has(arg) || arg === uiTarget ? arg : `MaxTests/${arg}`,
   );
   const targets = new Set(selectors.map((selector) => selector.split("/")[0] ?? selector));
   for (const target of targets) {
     if (!unitTargets.has(target) && target !== uiTarget) {
       fail(
-        `unknown test target ${target}. Use AurotroneTests, AurotroneLogicTests or AurotroneUITests; ` +
-          "run AurotroneWatchTests through the AurotroneWatchApp scheme (apps/ios/README.md).",
+        `unknown test target ${target}. Use MaxTests, MaxLogicTests or MaxUITests; ` +
+          "run MaxWatchTests through the MaxWatchApp scheme (apps/ios/README.md).",
       );
     }
   }
   if (targets.has(uiTarget) && targets.size > 1) {
-    fail("run AurotroneUITests selectors separately from unit test selectors.");
+    fail("run MaxUITests selectors separately from unit test selectors.");
   }
-  return { scheme: targets.has(uiTarget) ? uiTarget : "Aurotrone", selectors };
+  return { scheme: targets.has(uiTarget) ? uiTarget : "Max", selectors };
 }
 
 function selectSimulator(): Simulator {
@@ -101,7 +101,7 @@ const xcodebuild = spawnSync(
   "xcodebuild",
   [
     "-project",
-    "Aurotrone.xcodeproj",
+    "Max.xcodeproj",
     "-scheme",
     scheme,
     "-configuration",

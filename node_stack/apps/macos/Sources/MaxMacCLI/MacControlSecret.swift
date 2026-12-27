@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneIPC
+import MaxIPC
 
 func readMacControlSecret(_ source: MacControlOptions.SecretSource?) throws -> String? {
     guard let source else { return nil }

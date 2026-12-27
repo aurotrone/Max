@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { parseFlagArgs, stringFlag } from "./lib/arg-utils.mts";
 import { resolveRepoRoot } from "./lib/repo-root.mjs";
 const rootDir = resolveRepoRoot(import.meta.url);
@@ -159,11 +159,11 @@ type SigningManifest = ReturnType<typeof readManifest>;
 
 function writeXcconfig(manifest: SigningManifest) {
   const lines = [
-    "AUROTRONE_CODE_SIGN_STYLE = Manual",
-    "AUROTRONE_CODE_SIGN_IDENTITY = Apple Distribution",
+    "MAX_CODE_SIGN_STYLE = Manual",
+    "MAX_CODE_SIGN_IDENTITY = Apple Distribution",
   ];
   if (typeof manifest.appGroupId === "string") {
-    lines.push(`AUROTRONE_APP_GROUP_ID = ${manifest.appGroupId}`);
+    lines.push(`MAX_APP_GROUP_ID = ${manifest.appGroupId}`);
   }
 
   for (const target of manifest.targets) {

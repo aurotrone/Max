@@ -8,7 +8,7 @@ import {
 } from "./vitest-cli-mode.mts";
 import { resolveLocalVitestEnv } from "./vitest-local-scheduling.mts";
 
-const VITEST_NO_OUTPUT_TIMEOUT_ENV_KEY = "AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS";
+const VITEST_NO_OUTPUT_TIMEOUT_ENV_KEY = "MAX_VITEST_NO_OUTPUT_TIMEOUT_MS";
 
 function parsePositiveInt(value: string | undefined): number | null {
   const text = value?.trim();
@@ -104,8 +104,8 @@ export function resolveVitestNativeWorkerEnv(
     return {};
   }
   const configured =
-    parsePositiveInt(env.AUROTRONE_VITEST_MAX_WORKERS ?? env.AUROTRONE_TEST_WORKERS) ??
-    (env.AUROTRONE_TEST_PROJECTS_SERIAL === "1" ? 1 : null);
+    parsePositiveInt(env.MAX_VITEST_MAX_WORKERS ?? env.MAX_TEST_WORKERS) ??
+    (env.MAX_TEST_PROJECTS_SERIAL === "1" ? 1 : null);
   const requested = cliWorkerBudget(args, mode);
   if (requested === null && configured === null) {
     return {};
@@ -139,12 +139,12 @@ export function resolveSharedVitestCompilerEnv(
   const resolved = environments.map((env) => resolveVitestProcessEnv(env));
   const shared = { ...resolved[0] };
   const testOnlyKeys = new Set([
-    "AUROTRONE_TEST_PROJECTS_PARALLEL",
-    "AUROTRONE_VITEST_MAX_WORKERS",
-    "AUROTRONE_TEST_WORKERS",
-    "AUROTRONE_VITEST_SHARD_NAME",
-    "AUROTRONE_NODE_TEST_VITEST_ARGS_JSON",
-    "AUROTRONE_VITEST_NO_OUTPUT_HEARTBEAT_MS",
+    "MAX_TEST_PROJECTS_PARALLEL",
+    "MAX_VITEST_MAX_WORKERS",
+    "MAX_TEST_WORKERS",
+    "MAX_VITEST_SHARD_NAME",
+    "MAX_NODE_TEST_VITEST_ARGS_JSON",
+    "MAX_VITEST_NO_OUTPUT_HEARTBEAT_MS",
   ]);
   for (const key of new Set(resolved.flatMap((env) => Object.keys(env)))) {
     const values = resolved.map((env) => env[key]);
@@ -184,7 +184,7 @@ const DEFAULT_VITEST_NO_OUTPUT_TIMEOUT_MS = 120_000;
 export const DEFAULT_VITEST_NO_OUTPUT_HEARTBEAT_MS = 30_000;
 export const DEFAULT_LONG_RUNNING_VITEST_NO_OUTPUT_TIMEOUT_MS = 300_000;
 const DEFAULT_EXTRA_LONG_RUNNING_VITEST_NO_OUTPUT_TIMEOUT_MS = 2_400_000;
-const VITEST_NO_OUTPUT_HEARTBEAT_ENV_KEY = "AUROTRONE_VITEST_NO_OUTPUT_HEARTBEAT_MS";
+const VITEST_NO_OUTPUT_HEARTBEAT_ENV_KEY = "MAX_VITEST_NO_OUTPUT_HEARTBEAT_MS";
 const GATEWAY_VITEST_CONFIG = "test/vitest/vitest.gateway.config.ts";
 const VITEST_CONFIG_NO_OUTPUT_TIMEOUT_MS = new Map([
   ["test/vitest/vitest.e2e.config.ts", DEFAULT_LONG_RUNNING_VITEST_NO_OUTPUT_TIMEOUT_MS],

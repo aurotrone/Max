@@ -201,7 +201,7 @@ export default class VitestResourceReporter implements Reporter {
       })),
     });
     this.diagnosticPath = undefined;
-    const diagnosticParent = process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR?.trim();
+    const diagnosticParent = process.env.MAX_UI_E2E_DIAGNOSTIC_DIR?.trim();
     if (diagnosticParent) {
       try {
         mkdirSync(diagnosticParent, { recursive: true });

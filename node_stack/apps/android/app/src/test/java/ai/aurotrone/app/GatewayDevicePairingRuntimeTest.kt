@@ -1,7 +1,7 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayRequestRejected
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +32,7 @@ class GatewayDevicePairingRuntimeTest {
   fun clearPlainPrefs() {
     RuntimeEnvironment
       .getApplication()
-      .getSharedPreferences("aurotrone.node", android.content.Context.MODE_PRIVATE)
+      .getSharedPreferences("max.node", android.content.Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -145,7 +145,7 @@ class GatewayDevicePairingRuntimeTest {
     val app = RuntimeEnvironment.getApplication()
     val securePrefs =
       app.getSharedPreferences(
-        "aurotrone.node.device.pairing.runtime.test.${UUID.randomUUID()}",
+        "max.node.device.pairing.runtime.test.${UUID.randomUUID()}",
         android.content.Context.MODE_PRIVATE,
       )
     val runtime = NodeRuntime(app, SecurePrefs(app, securePrefsOverride = securePrefs))

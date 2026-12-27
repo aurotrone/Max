@@ -39,7 +39,7 @@ import threading
 import time
 
 
-ENV_CREDENTIAL = "AUROTRONE_SMOKE_REMOTE_CREDENTIAL"
+ENV_CREDENTIAL = "MAX_SMOKE_REMOTE_CREDENTIAL"
 FIXTURE_PATH = "/fixture/"
 CHECK_LABELS = {
     "bootstrap_received": "Native auth bootstrap received",
@@ -55,7 +55,7 @@ CHECK_LABELS = {
 # script can supply it; verification returns booleans, never submitted values.
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Aurotrone - synthetic reconnect fixture</title>
+<title>Max - synthetic reconnect fixture</title>
 <style>
 body { margin: 0; background: #f6f7f8; color: #202326;
        font: 18px sans-serif; }
@@ -66,7 +66,7 @@ p { color: #53585c; line-height: 1.5; }
 li { margin: 14px 0; }
 .pass { color: #176b3e; } .fail { color: #ab2028; }
 </style></head><body><main>
-<h1>Aurotrone</h1>
+<h1>Max</h1>
 <p>Synthetic Gateway fixture | Native WebKit | __FIXTURE_LABEL__</p>
 <h2 id="outcome">Waiting for native saved reconnect</h2>
 <ul id="checks"></ul>
@@ -75,8 +75,8 @@ li { margin: 14px 0; }
 (async () => {
   const heading = document.getElementById("outcome");
   try {
-    const auth = window.__AUROTRONE_NATIVE_CONTROL_AUTH__;
-    delete window.__AUROTRONE_NATIVE_CONTROL_AUTH__;
+    const auth = window.__MAX_NATIVE_CONTROL_AUTH__;
+    delete window.__MAX_NATIVE_CONTROL_AUTH__;
     const response = await fetch("/fixture/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -111,7 +111,7 @@ class SmokeFailure(RuntimeError):
 def saved_config(source, credential, gateway_url):
     provider = {"source": source}
     if source == "file":
-        provider.update(path="~/.aurotrone/reconnect-secret", mode="singleValue")
+        provider.update(path="~/.max/reconnect-secret", mode="singleValue")
         reference_id = "value"
     else:
         provider["allowlist"] = [ENV_CREDENTIAL]
@@ -338,7 +338,7 @@ def drive(binary, source, credential, label, artifacts):
     fixture = GatewayFixture()
     server = threading.Thread(target=fixture.serve_forever, daemon=True)
     server.start()
-    config_path = Path.home() / ".aurotrone/aurotrone.json"
+    config_path = Path.home() / ".max/Max.json"
     config_path.parent.mkdir(mode=0o700)
     original = saved_config(source, credential, fixture.gateway_url)
     config_path.write_text(json.dumps(original))
@@ -435,8 +435,8 @@ def main():
     binary = args.binary.resolve(strict=True)
     if not os.access(binary, os.X_OK):
         parser.error("The native app binary must be executable")
-    if shutil.which("aurotrone", path="/usr/bin:/bin"):
-        parser.error("The minimal system PATH must not contain an Aurotrone CLI")
+    if shutil.which("max", path="/usr/bin:/bin"):
+        parser.error("The minimal system PATH must not contain an Max CLI")
     if not all(os.access(f"/usr/bin/{tool}", os.X_OK) for tool in ("import", "identify")):
         parser.error("Screenshot capture requires ImageMagick's import and identify")
     artifacts = args.artifacts_dir.resolve()
@@ -447,7 +447,7 @@ def main():
 
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, interrupted)
-    with tempfile.TemporaryDirectory(prefix="aurotrone-reconnect-") as directory:
+    with tempfile.TemporaryDirectory(prefix="max-reconnect-") as directory:
         root = Path(directory)
         # Match first_run.py: inherit only private display/bus handles, not
         # operator credentials, CLI overrides or WebKit sandbox bypass flags.

@@ -2,7 +2,7 @@
 import SwiftUI
 import UIKit
 
-extension AurotroneChatSwarmGroup {
+extension MaxChatSwarmGroup {
     var pill: ChatActivityPill {
         let counts = [
             self.running > 0 ? String(format: String(localized: "%lld running"), self.running) : nil,
@@ -21,15 +21,15 @@ extension AurotroneChatSwarmGroup {
 }
 
 struct ChatSwarmSheet: View {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     let groupID: String
     let onOpenChild: (String, String) -> Void
     @Environment(\.dismiss) private var dismiss
 
-    private var group: AurotroneChatSwarmGroup? {
+    private var group: MaxChatSwarmGroup? {
         guard let group = self.viewModel.activeSwarmGroups.first(where: { $0.id == self.groupID }) else { return nil }
         guard group.phases.contains(where: { $0.hidden > 0 }) else { return group }
-        return buildAurotroneChatSwarmGroups(
+        return buildMaxChatSwarmGroups(
             sessions: self.viewModel.swarmSessions.filter {
                 ChatPayloadDecoding.trimmedNonEmptyString($0.swarmGroupId) == group.id
             }, phaseLimit: .max)
@@ -42,7 +42,7 @@ struct ChatSwarmSheet: View {
             if let group {
                 if let narrator = group.narrator {
                     Text(verbatim: narrator)
-                        .font(AurotroneChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
+                        .font(MaxChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
                         .foregroundStyle(.secondary)
                         .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 0, trailing: 4))
                         .listRowBackground(Color.clear)
@@ -60,7 +60,7 @@ struct ChatSwarmSheet: View {
                         }
                     } header: {
                         Text(verbatim: phase.title ?? String(localized: "Unphased"))
-                            .font(AurotroneChatTypography.captionSemiBold)
+                            .font(MaxChatTypography.captionSemiBold)
                             .textCase(nil)
                             .foregroundStyle(.secondary)
                     }
@@ -71,10 +71,10 @@ struct ChatSwarmSheet: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 0) {
-                    Text("Swarm").font(AurotroneChatTypography.headline)
+                    Text("Swarm").font(MaxChatTypography.headline)
                     if let group {
                         Text(verbatim: [group.label, group.pill.count].compactMap(\.self).joined(separator: " · "))
-                            .font(AurotroneChatTypography.caption).foregroundStyle(.secondary).lineLimit(1)
+                            .font(MaxChatTypography.caption).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -86,16 +86,16 @@ struct ChatSwarmSheet: View {
 }
 
 private struct ChatSwarmWorkerRow: View {
-    let worker: AurotroneChatSwarmDot
+    let worker: MaxChatSwarmDot
 
     var body: some View {
         HStack(spacing: 12) {
-            AurotroneSubagentAvatar(key: self.worker.id, size: 36)
+            MaxSubagentAvatar(key: self.worker.id, size: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: self.worker.label).font(AurotroneChatTypography.settingsBody)
+                Text(verbatim: self.worker.label).font(MaxChatTypography.settingsBody)
                     .chatTextShimmer(self.worker.status == .running)
                 Text(verbatim: self.worker.status.label)
-                    .font(AurotroneChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
+                    .font(MaxChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
                     .foregroundStyle(self.worker.status == .failed ? Color(uiColor: .systemRed) : .secondary)
             }
             Spacer(minLength: 0)

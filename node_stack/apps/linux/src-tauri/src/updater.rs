@@ -16,7 +16,7 @@ pub(crate) const PROGRESS_EVENT: &str = "updater://progress";
 pub(crate) const READY_EVENT: &str = "updater://ready";
 pub(crate) const ERROR_EVENT: &str = "updater://error";
 
-const RELEASE_URL: &str = "https://github.com/aurotrone/aurotrone/releases/latest";
+const RELEASE_URL: &str = "https://github.com/max/Max/releases/latest";
 const AUTO_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -285,7 +285,7 @@ fn open_release_page_with<E: std::fmt::Display>(
 ) -> Result<(), String> {
     open_url(RELEASE_URL).map_err(|error| {
         eprintln!("Could not open release page: {error}");
-        let title = "Aurotrone couldn’t open the release page";
+        let title = "Max couldn’t open the release page";
         if let Some(notify) = notify {
             notify(title, &format!("In your browser, go to {RELEASE_URL}"));
         }
@@ -365,7 +365,7 @@ async fn run_check(app: AppHandle, manual: bool) {
                 TerminalResultKind::NotAvailable,
                 NOT_AVAILABLE_EVENT,
                 (),
-                "Aurotrone is up to date — no update is available",
+                "Max is up to date — no update is available",
             );
             return;
         }
@@ -579,7 +579,7 @@ fn deliver_result<S: Serialize + Clone>(
             .is_some_and(|view| matches!(view.window().is_focused(), Ok(false))),
     };
     if notify {
-        crate::notify::notify(app, "Aurotrone", notification_body);
+        crate::notify::notify(app, "Max", notification_body);
     }
 }
 
@@ -611,7 +611,7 @@ fn error_notification_body(result: TerminalResultKind, message: &str) -> String 
 }
 
 fn ready_notification_body(version: &str) -> String {
-    format!("Update ready — restart Aurotrone to install v{version}")
+    format!("Update ready — restart Max to install v{version}")
 }
 
 fn manual_notification_body(version: &str) -> String {
@@ -624,7 +624,7 @@ mod tests {
 
     #[test]
     fn release_page_open_reports_only_rejection_with_safe_copy() {
-        const URL: &str = "https://github.com/aurotrone/aurotrone/releases/latest";
+        const URL: &str = "https://github.com/max/Max/releases/latest";
         let notices = std::cell::RefCell::new(Vec::new());
         let notify = |title: &str, body: &str| {
             notices
@@ -657,7 +657,7 @@ mod tests {
             Some(&notify),
         )
         .unwrap_err();
-        let title = "Aurotrone couldn’t open the release page";
+        let title = "Max couldn’t open the release page";
         assert_eq!(
             *notices.borrow(),
             [(title.to_owned(), format!("In your browser, go to {URL}"))],
@@ -681,7 +681,7 @@ mod tests {
             serde_json::json!({
                 "version": "2099.1.1",
                 "notes": null,
-                "releaseUrl": "https://github.com/aurotrone/aurotrone/releases/latest",
+                "releaseUrl": "https://github.com/max/Max/releases/latest",
             }),
         );
         println!("X5_RELEASE_PAYLOAD={payload}");
@@ -695,7 +695,7 @@ mod tests {
         );
         assert_eq!(
             install_kind_from_appimage_env(
-                Some(OsString::from("/tmp/Aurotrone.AppImage")),
+                Some(OsString::from("/tmp/Max.AppImage")),
                 Platform::Linux,
             ),
             InstallKind::SelfInstall
@@ -724,7 +724,7 @@ mod tests {
     fn notification_copy_includes_update_version() {
         assert_eq!(
             ready_notification_body("2026.7.16"),
-            "Update ready — restart Aurotrone to install v2026.7.16"
+            "Update ready — restart Max to install v2026.7.16"
         );
         assert_eq!(
             manual_notification_body("2026.7.16"),

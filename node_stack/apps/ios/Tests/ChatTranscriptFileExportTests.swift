@@ -1,13 +1,13 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 struct ChatTranscriptFileExportTests {
     @Test func `writes the selected session title and transcript to the share file`() async throws {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { model.detachTransport() }
@@ -17,9 +17,9 @@ struct ChatTranscriptFileExportTests {
             isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
 
-        let canonical = AurotroneChatSessionEntry(key: "agent:main:main", displayName: "A")
-        let exact = AurotroneChatSessionEntry(key: "main", displayName: "Review / Friday")
-        let unrelated = AurotroneChatSessionEntry(key: "agent:other:other", displayName: "Unrelated")
+        let canonical = MaxChatSessionEntry(key: "agent:main:main", displayName: "A")
+        let exact = MaxChatSessionEntry(key: "main", displayName: "Review / Friday")
+        let unrelated = MaxChatSessionEntry(key: "agent:other:other", displayName: "Unrelated")
         let body = "\n\n### User — 1970-01-01T00:00:00Z\n\nKeep this line.\n"
         for (rows, filename, heading) in [
             ([canonical], "A.md", "# A"),
@@ -36,7 +36,7 @@ struct ChatTranscriptFileExportTests {
 
     @Test func `names the file after a chat the roster leaves out`() async throws {
         let key = "agent:main:field-notes"
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: key,
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { model.detachTransport() }
@@ -45,8 +45,8 @@ struct ChatTranscriptFileExportTests {
             isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         // The capped roster holds newer chats only; the chat's own history row is kept on the side.
-        model.sessions = [AurotroneChatSessionEntry(key: "agent:main:newer", displayName: "Newer chat")]
-        model.retainedActiveSession = AurotroneChatSessionEntry(key: key, displayName: "Field recording plan")
+        model.sessions = [MaxChatSessionEntry(key: "agent:main:newer", displayName: "Newer chat")]
+        model.retainedActiveSession = MaxChatSessionEntry(key: key, displayName: "Field recording plan")
 
         let url = try await ChatInfoPage.writeTranscript(for: model, in: directory)
         #expect(url.lastPathComponent == "Field recording plan.md")
@@ -54,7 +54,7 @@ struct ChatTranscriptFileExportTests {
     }
 
     @Test func `keeps previous exports unchanged`() async throws {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { model.detachTransport() }
@@ -71,7 +71,7 @@ struct ChatTranscriptFileExportTests {
     }
 
     @Test func `does not write a cancelled export`() async throws {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { model.detachTransport() }
@@ -84,11 +84,11 @@ struct ChatTranscriptFileExportTests {
     }
 
     @Test func `reports a directory creation failure`() async throws {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { model.detachTransport() }
-        let directory = URL(fileURLWithPath: "/dev/null/AurotroneTranscripts", isDirectory: true)
+        let directory = URL(fileURLWithPath: "/dev/null/MaxTranscripts", isDirectory: true)
         await #expect(throws: (any Error).self) {
             try await ChatInfoPage.writeTranscript(for: model, in: directory)
         }

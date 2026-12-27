@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import * as tar from "tar/raw";
 import { listBuiltRuntimeEntryCandidates } from "../src/plugins/package-entrypoints.js";
 import { readPositiveIntEnv } from "./e2e/lib/env-limits.mjs";
@@ -99,29 +99,29 @@ export function collectPluginNpmPublishedRuntimeErrors(params: {
   readme?: string;
 }) {
   const packageJson = params.packageJson ?? {};
-  const aurotrone = isRecord(packageJson.aurotrone) ? packageJson.aurotrone : {};
+  const max = isRecord(packageJson.max) ? packageJson.max : {};
   const packageFiles = new Set([...params.files].map(normalizePackagePath));
   const packageLabel = formatPackageLabel(packageJson, params.spec);
   const errors: string[] = [];
   const extensionsResult = readPackageStringList(
     packageLabel,
-    "aurotrone.extensions",
-    aurotrone.extensions,
+    "max.extensions",
+    max.extensions,
   );
   const runtimeExtensionsResult = readPackageStringList(
     packageLabel,
-    "aurotrone.runtimeExtensions",
-    aurotrone.runtimeExtensions,
+    "max.runtimeExtensions",
+    max.runtimeExtensions,
   );
   const setupEntryResult = readOptionalPackageString(
     packageLabel,
-    "aurotrone.setupEntry",
-    aurotrone.setupEntry,
+    "max.setupEntry",
+    max.setupEntry,
   );
   const runtimeSetupEntryResult = readOptionalPackageString(
     packageLabel,
-    "aurotrone.runtimeSetupEntry",
-    aurotrone.runtimeSetupEntry,
+    "max.runtimeSetupEntry",
+    max.runtimeSetupEntry,
   );
   errors.push(
     ...extensionsResult.errors,
@@ -132,8 +132,8 @@ export function collectPluginNpmPublishedRuntimeErrors(params: {
   if (errors.length > 0) {
     return errors;
   }
-  if (!hasPackedFile(packageFiles, "aurotrone.plugin.json")) {
-    errors.push(`${packageLabel} plugin npm package must include aurotrone.plugin.json`);
+  if (!hasPackedFile(packageFiles, "max.plugin.json")) {
+    errors.push(`${packageLabel} plugin npm package must include max.plugin.json`);
     return errors;
   }
   const testFixturePaths = [...packageFiles].filter(isPluginTestFixturePath).toSorted();
@@ -149,7 +149,7 @@ export function collectPluginNpmPublishedRuntimeErrors(params: {
 
   if (runtimeExtensions.length > 0 && runtimeExtensions.length !== extensions.length) {
     errors.push(
-      `${packageLabel} package.json aurotrone.runtimeExtensions length (${runtimeExtensions.length}) must match aurotrone.extensions length (${extensions.length})`,
+      `${packageLabel} package.json max.runtimeExtensions length (${runtimeExtensions.length}) must match max.extensions length (${extensions.length})`,
     );
     return errors;
   }
@@ -173,7 +173,7 @@ export function collectPluginNpmPublishedRuntimeErrors(params: {
 
   if (runtimeSetupEntry && !setupEntry) {
     errors.push(
-      `${packageLabel} package.json aurotrone.runtimeSetupEntry requires aurotrone.setupEntry`,
+      `${packageLabel} package.json max.runtimeSetupEntry requires max.setupEntry`,
     );
     return errors;
   }
@@ -207,13 +207,13 @@ export function readPluginNpmCommandOptions(env: NodeJS.ProcessEnv = process.env
     encoding: "utf8",
     killSignal: "SIGKILL",
     maxBuffer: readPositiveIntEnv(
-      "AUROTRONE_PLUGIN_NPM_COMMAND_MAX_BUFFER_BYTES",
+      "MAX_PLUGIN_NPM_COMMAND_MAX_BUFFER_BYTES",
       DEFAULT_NPM_COMMAND_MAX_BUFFER_BYTES,
       env,
     ),
     stdio: ["ignore", "pipe", "pipe"],
     timeout: readPositiveIntEnv(
-      "AUROTRONE_PLUGIN_NPM_COMMAND_TIMEOUT_MS",
+      "MAX_PLUGIN_NPM_COMMAND_TIMEOUT_MS",
       DEFAULT_NPM_COMMAND_TIMEOUT_MS,
       env,
     ),
@@ -252,8 +252,8 @@ export function parseNpmReadmeMetadata(raw: string) {
 }
 
 async function packPublishedPackage(spec: string, destinationDir: string) {
-  const attempts = readPositiveIntEnv("AUROTRONE_PLUGIN_NPM_VERIFY_ATTEMPTS", 90);
-  const delayMs = readPositiveIntEnv("AUROTRONE_PLUGIN_NPM_VERIFY_DELAY_MS", 10000);
+  const attempts = readPositiveIntEnv("MAX_PLUGIN_NPM_VERIFY_ATTEMPTS", 90);
+  const delayMs = readPositiveIntEnv("MAX_PLUGIN_NPM_VERIFY_DELAY_MS", 10000);
   let lastError: unknown;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
@@ -272,8 +272,8 @@ async function packPublishedPackage(spec: string, destinationDir: string) {
 }
 
 async function verifyPublishedPackageReadme(spec: string) {
-  const attempts = readPositiveIntEnv("AUROTRONE_PLUGIN_NPM_README_VERIFY_ATTEMPTS", 6);
-  const delayMs = readPositiveIntEnv("AUROTRONE_PLUGIN_NPM_README_VERIFY_DELAY_MS", 10000);
+  const attempts = readPositiveIntEnv("MAX_PLUGIN_NPM_README_VERIFY_ATTEMPTS", 6);
+  const delayMs = readPositiveIntEnv("MAX_PLUGIN_NPM_README_VERIFY_DELAY_MS", 10000);
   let lastError: unknown;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
@@ -362,7 +362,7 @@ export function parseVerifyPublishedPluginRuntimeArgs(argv: string[]) {
 }
 
 async function verifyPublishedPluginRuntime(spec: string) {
-  const workingDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-npm-runtime."));
+  const workingDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-plugin-npm-runtime."));
   try {
     const tarballPath = await packPublishedPackage(spec, workingDir);
     const extractDir = path.join(workingDir, "extract");

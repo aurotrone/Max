@@ -1,17 +1,17 @@
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.testWaitLimit)
 @MainActor
 struct MacNodePermissionTests {
     @Test(arguments: [
-        AurotronePermissionState.notDetermined, .denied, .restartRequired, .staleGrant, .disabledInAurotrone,
+        MaxPermissionState.notDetermined, .denied, .restartRequired, .staleGrant, .disabledInMax,
     ])
     func `native commands preserve permission details without performing the operation`(
-        state: AurotronePermissionState) async
+        state: MaxPermissionState) async
     {
         let cases: [(String, String, [Capability])] = [
             ("screen.snapshot", "{}", [.screenRecording]),
@@ -29,7 +29,7 @@ struct MacNodePermissionTests {
         ]
         await TestIsolation.withUserDefaultsValues([
             cameraEnabledKey: true,
-            locationModeKey: AurotroneLocationMode.whileUsing.rawValue,
+            locationModeKey: MaxLocationMode.whileUsing.rawValue,
         ]) {
             for (command, params, capabilities) in cases {
                 let services = MacNodeRuntimeTests.MainActorServicesProbe()
@@ -59,11 +59,11 @@ struct MacNodePermissionTests {
     }
 
     @Test(arguments: [false, true])
-    func `camera toggle remediation follows Aurotrone consent without an OS settings destination`(enabled: Bool) async {
+    func `camera toggle remediation follows Max consent without an OS settings destination`(enabled: Bool) async {
         await TestIsolation.withUserDefaultsValues([cameraEnabledKey: enabled]) {
             let missing = await PermissionManager.missingPermissions([.cameraEnabled])
             #expect(missing?.details == (enabled ? nil : .init(
-                capabilities: ["cameraEnabled"], state: .disabledInAurotrone)))
+                capabilities: ["cameraEnabled"], state: .disabledInMax)))
             #expect(await PermissionManager.ensure([.cameraEnabled], interactive: false) == [.cameraEnabled: enabled])
             #expect(SystemSettingsURLSupport.settingsCandidates(for: .cameraEnabled).isEmpty)
         }
@@ -101,13 +101,13 @@ struct MacNodePermissionTests {
 
     @Test func `wire error keeps permission details and does not suggest automatic retry`() throws {
         let error = try #require(PermissionManager.missingPermission([
-            (.accessibility, .staleGrant), (.screenRecording, .denied), (.computerControl, .disabledInAurotrone),
+            (.accessibility, .staleGrant), (.screenRecording, .denied), (.computerControl, .disabledInMax),
         ]))
         let data = try JSONEncoder().encode(error)
-        let decoded = try JSONDecoder().decode(AurotroneNodeError.self, from: data)
+        let decoded = try JSONDecoder().decode(MaxNodeError.self, from: data)
         #expect(decoded == error)
         #expect(decoded.retryable == nil)
         #expect(decoded.details == .init(
-            capabilities: ["accessibility", "screenRecording", "computerControl"], state: .disabledInAurotrone))
+            capabilities: ["accessibility", "screenRecording", "computerControl"], state: .disabledInMax))
     }
 }

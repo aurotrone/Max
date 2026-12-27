@@ -16,7 +16,7 @@ enum RuntimeResolutionError: Error {
 }
 
 enum RuntimeLocator {
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "runtime")
+    private static let logger = Logger(subsystem: "ai.max", category: "runtime")
     // Keep these floors aligned with package.json engines so the app never launches
     // the gateway on an excluded release line or an older runtime.
     private static let minNode24 = Semver(major: 24, minor: 16, patch: 0)
@@ -69,7 +69,7 @@ enum RuntimeLocator {
         switch error {
         case let .notFound(searchPaths):
             [
-                "aurotrone needs Node \(self.supportedNodeRange) but found no runtime.",
+                "max needs Node \(self.supportedNodeRange) but found no runtime.",
                 "PATH searched: \(searchPaths.joined(separator: ":"))",
                 "Install Node: https://nodejs.org/en/download",
             ].joined(separator: "\n")
@@ -77,7 +77,7 @@ enum RuntimeLocator {
             [
                 "Found node \(found) at \(path) but need \(self.supportedNodeRange).",
                 "PATH searched: \(searchPaths.joined(separator: ":"))",
-                "Upgrade Node and rerun aurotrone.",
+                "Upgrade Node and rerun max.",
             ].joined(separator: "\n")
         case let .versionParse(raw, path, searchPaths):
             [

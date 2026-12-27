@@ -18,7 +18,7 @@ export function observeVitestWork(recordActivity: () => void) {
 }
 
 export function batchVitestWork(report: (message: WorkProgress) => void, env = process.env) {
-  const timeout = Number(env.AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS);
+  const timeout = Number(env.MAX_VITEST_NO_OUTPUT_TIMEOUT_MS);
   const interval = timeout > 0 ? Math.min(1_000, timeout / 4) : 1_000;
   let completed = 0;
   let nextReport = 0;

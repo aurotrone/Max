@@ -5,7 +5,7 @@ import UIKit
 struct ChatMessagePhotoAlbum {
     struct Page {
         let item: ChatImageViewerItem
-        let content: AurotroneChatMessageContent
+        let content: MaxChatMessageContent
 
         var previewID: String {
             self.content.confirmedAlbumPreviewID ?? self.item.artifactId
@@ -14,7 +14,7 @@ struct ChatMessagePhotoAlbum {
 
     let pages: [Page]
 
-    init?(_ attachments: [AurotroneChatMessageContent]) {
+    init?(_ attachments: [MaxChatMessageContent]) {
         guard attachments.count >= 5 else { return nil }
         let pages = attachments.compactMap { attachment in
             ChatImageViewerItem.gallery(in: [attachment], sentPhotos: true).first.map {
@@ -26,8 +26,8 @@ struct ChatMessagePhotoAlbum {
     }
 
     static func preservePreviewIDs(
-        in incoming: inout [AurotroneChatMessageContent],
-        from previous: [AurotroneChatMessageContent])
+        in incoming: inout [MaxChatMessageContent],
+        from previous: [MaxChatMessageContent])
     {
         guard incoming.count >= 5, previous.count >= 5 else { return }
         let confirmed = incoming.indices.filter { incoming[$0].mediaKind == .image }
@@ -39,11 +39,11 @@ struct ChatMessagePhotoAlbum {
         var carriedIDs: [String] = []
         for (index, old) in zip(confirmed, prior) {
             let new = incoming[index]
-            guard let source = AurotroneChatInboundMedia.canonicalSource(new.url),
+            guard let source = MaxChatInboundMedia.canonicalSource(new.url),
                   sources.insert(source).inserted
             else { return }
             let carriedID: String
-            if let oldSource = AurotroneChatInboundMedia.canonicalSource(old.url) {
+            if let oldSource = MaxChatInboundMedia.canonicalSource(old.url) {
                 guard oldSource == source, let previewID = old.confirmedAlbumPreviewID else { return }
                 carriedID = previewID
             } else {
@@ -66,7 +66,7 @@ struct ChatMessagePhotoGrid: View {
     @Environment(\.openAuroChatGateway) private var gateway
     @Environment(\.openAuroChatColumn) private var column
     @Environment(\.imageComment) private var imageComment
-    @State private var visits: [String: AurotroneChatImageVisit] = [:]
+    @State private var visits: [String: MaxChatImageVisit] = [:]
     @State private var previews: [String: UIImage] = [:]
     @State private var removedPreviews: Set<String> = []
     @State private var failedPreviews: Set<String> = []
@@ -96,7 +96,7 @@ struct ChatMessagePhotoGrid: View {
                 .contains(where: { self.removedPreviews.contains($0.item.artifactId) })
             {
                 Text(String(localized: "Image removed."))
-                    .font(AurotroneChatTypography.footnote)
+                    .font(MaxChatTypography.footnote)
                     .foregroundStyle(.secondary)
             }
             if !failed.isEmpty {
@@ -125,12 +125,12 @@ struct ChatMessagePhotoGrid: View {
                 fillsProposal: true)
                 .id(id)
                 .frame(width: side, height: side)
-                .background(AurotroneChatTheme.assistantText.opacity(0.07))
+                .background(MaxChatTheme.assistantText.opacity(0.07))
                 .overlay {
                     if isLast {
                         Color.black.opacity(0.5)
                         Text(verbatim: "+\(self.album.pages.count - Self.tileCount)")
-                            .font(AurotroneChatTypography.headline.bold())
+                            .font(MaxChatTypography.headline.bold())
                             .monospacedDigit()
                             .foregroundStyle(.white)
                             .lineLimit(1)
@@ -147,7 +147,7 @@ struct ChatMessagePhotoGrid: View {
         .accessibilityValue(isLast ? count : "")
         .accessibilityHint(String(localized: "Opens the image full screen."))
         .task(id: "\(id):\(ready):\(self.retryGenerations[id, default: 0])") {
-            let visit = self.visits[id] ?? AurotroneChatImageVisit()
+            let visit = self.visits[id] ?? MaxChatImageVisit()
             self.visits[id] = visit
             await visit.display { await self.loadPreview(page, ready: ready) }
         }
@@ -192,10 +192,10 @@ struct ChatMessagePhotoGrid: View {
     /// A card-sized rendition: the bytes the phone holds, else the Gateway's smallest one.
     private static func preview(
         _ id: String,
-        local: AurotroneChatMediaData?,
+        local: MaxChatMediaData?,
         gateway: ChatGatewayResources?) async throws -> UIImage?
     {
-        let media: AurotroneChatMediaData? = if let local {
+        let media: MaxChatMediaData? = if let local {
             local
         } else {
             try await gateway?.loadImageThumbnail(id)

@@ -1,7 +1,7 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.gateway.GatewayLoadedImage
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.gateway.GatewayLoadedImage
+import ai.max.app.ui.design.AuroDesignTheme
 import android.content.ComponentName
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
@@ -348,7 +348,7 @@ class ChatImagePreviewTest {
   }
 
   private fun capture(name: String) {
-    val directory = System.getenv("AUROTRONE_IMAGE_PROOF_DIR") ?: return
+    val directory = System.getenv("MAX_IMAGE_PROOF_DIR") ?: return
     val file = File(directory, "$name.png")
     checkNotNull(file.parentFile).mkdirs()
     file.outputStream().use {

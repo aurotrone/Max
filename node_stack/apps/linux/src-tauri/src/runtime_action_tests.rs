@@ -6,7 +6,7 @@ struct Fixture(PathBuf);
 impl Fixture {
     fn new() -> Self {
         let path =
-            std::env::temp_dir().join(format!("aurotrone-runtime-action-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("max-runtime-action-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(path.join("bin")).unwrap();
         fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).unwrap();
         let fixture = Self(fs::canonicalize(path).unwrap());
@@ -18,7 +18,7 @@ impl Fixture {
         )
         .unwrap();
         // A concurrent fork must never inherit a writable descriptor for an executed fixture.
-        symlink(Self::script(), fixture.0.join("bin/aurotrone")).unwrap();
+        symlink(Self::script(), fixture.0.join("bin/max")).unwrap();
         fixture
     }
 
@@ -27,7 +27,7 @@ impl Fixture {
     }
 
     fn canonical_launcher(&self) -> PathBuf {
-        let wrapper = self.0.join("bin/aurotrone");
+        let wrapper = self.0.join("bin/max");
         let node = self.0.join("tools/node/bin/node");
         fs::create_dir_all(node.parent().unwrap()).unwrap();
         symlink(Self::script(), node).unwrap();
@@ -49,8 +49,8 @@ impl Fixture {
         wrapper
     }
 
-    fn cli(&self) -> AurotroneCli {
-        AurotroneCli::browser_runtime(self.0.clone()).unwrap()
+    fn cli(&self) -> MaxCli {
+        MaxCli::browser_runtime(self.0.clone()).unwrap()
     }
 
     fn runtime(&self) -> BundledRuntime {
@@ -66,14 +66,14 @@ impl Fixture {
         serde_json::json!({
             "service": {
                 "loaded": true, "targetRole": "target",
-                "command": { "programArguments": ["/operator/node", "/operator/aurotrone/dist/index.js", "gateway", "--port", "18789", "--allow-unconfigured"] },
+                "command": { "programArguments": ["/operator/node", "/operator/max/dist/index.js", "gateway", "--port", "18789", "--allow-unconfigured"] },
                 "runtime": { "status": "running", "pid": 4100 },
                 "runtimeIntent": { "status": "known", "revision": "original-pin", "definition": "original-definition", "stored": false },
                 "revision": "original-service", "definitionMutation": "writable",
                 "launcherOverridden": false
             },
             "gateway": { "port": 18789 },
-            "config": { "daemon": { "path": self.0.join("aurotrone.json") } },
+            "config": { "daemon": { "path": self.0.join("max.json") } },
             "rpc": { "ok": true },
             "port": { "port": 18789, "status": "busy", "listeners": [{ "pid": 4100 }] }
         })
@@ -130,7 +130,7 @@ impl Drop for Fixture {
 
 #[test]
 fn fresh_setup_exposes_only_gateway_owned_cli_before_baseline_and_preserves_parent_path() {
-    const CHILD: &str = "AUROTRONE_RUNTIME_ACTION_EXECUTION_CHILD";
+    const CHILD: &str = "MAX_RUNTIME_ACTION_EXECUTION_CHILD";
     if std::env::var_os(CHILD).is_none() {
         // Launcher publication must not leak a writer to concurrently forked sibling tests.
         let output = Command::new(std::env::current_exe().unwrap())
@@ -209,7 +209,7 @@ fn fresh_setup_initializes_pending_profile_before_gateway_install() {
     let fixture = Fixture::new();
     let mut pending = fixture.absent();
     pending["service"]["runtimeIntent"] =
-        serde_json::json!({"status": "migrationPending", "nextStep": "run aurotrone doctor"});
+        serde_json::json!({"status": "migrationPending", "nextStep": "run max doctor"});
     pending["service"]
         .as_object_mut()
         .unwrap()
@@ -300,7 +300,7 @@ fn fresh_install_with_unknown_mutation_capability_carries_null_definition_and_bu
 
 #[test]
 fn fresh_install_marks_a_preexisting_canonical_launcher_after_health() {
-    const CHILD: &str = "AUROTRONE_RUNTIME_ACTION_EXECUTION_CHILD";
+    const CHILD: &str = "MAX_RUNTIME_ACTION_EXECUTION_CHILD";
     if std::env::var_os(CHILD).is_none() {
         // Isolate publication and execution from sibling tests that fork while the launcher is written.
         let output = Command::new(std::env::current_exe().unwrap())
@@ -363,7 +363,7 @@ fn fresh_install_does_not_mark_an_existing_launcher_after_health_inspection_fail
 fn fresh_install_preserves_an_independent_launcher_and_its_symlink() {
     for linked in [false, true] {
         let fixture = Fixture::new();
-        let wrapper = fixture.0.join("bin/aurotrone");
+        let wrapper = fixture.0.join("bin/max");
         fs::remove_file(&wrapper).unwrap();
         assert!(Command::new("/bin/cp")
             .arg(Fixture::script())
@@ -434,7 +434,7 @@ fn explicit_action_preserves_the_exact_confirmed_pin_and_definition() {
     let fixture = Fixture::new();
     let cli = fixture.cli();
     let confirmed = inspect(&cli).unwrap();
-    let wrapper = fs::read(fixture.0.join("bin/aurotrone")).unwrap();
+    let wrapper = fs::read(fixture.0.join("bin/max")).unwrap();
     activate(&cli, &fixture.runtime(), &confirmed, &|| true).unwrap();
     assert_eq!(fixture.installs(), 1);
     assert_eq!(
@@ -442,7 +442,7 @@ fn explicit_action_preserves_the_exact_confirmed_pin_and_definition() {
         serde_json::json!({ "revision": "original-pin", "definition": "original-definition" })
     );
     assert_eq!(
-        fs::read(fixture.0.join("bin/aurotrone")).unwrap(),
+        fs::read(fixture.0.join("bin/max")).unwrap(),
         wrapper,
         "an explicit service choice does not replace an operator CLI launcher"
     );
@@ -534,7 +534,7 @@ fn failed_health_reports_manual_previous_runtime_command_without_rollback() {
     .unwrap_err();
     assert!(error.contains("No automatic rollback"));
     assert!(error.contains(
-        "aurotrone gateway install --force --runtime node --runtime-path '/operator/node'"
+        "max gateway install --force --runtime node --runtime-path '/operator/node'"
     ));
     assert_eq!(fixture.installs(), 1);
     assert_eq!(
@@ -551,7 +551,7 @@ fn previous_bun_runtime_is_reported_for_manual_recovery() {
         serde_json::json!({ "runtime": "bun", "path": "/previous runtime/bun" });
     assert_eq!(
         Observation(state).previous_runtime_command(),
-        "aurotrone gateway install --force --runtime bun --runtime-path '/previous runtime/bun'"
+        "max gateway install --force --runtime bun --runtime-path '/previous runtime/bun'"
     );
 }
 
@@ -667,7 +667,7 @@ fn unsupported_cli_gets_update_guidance_without_installing() {
     let confirmed = inspect(&cli).unwrap();
     assert!(activate(&cli, &fixture.runtime(), &confirmed, &|| true)
         .unwrap_err()
-        .contains("Update the installed Aurotrone CLI"));
+        .contains("Update the installed Max CLI"));
     assert_eq!(fixture.installs(), 0);
 }
 
@@ -701,7 +701,7 @@ fn binding_a_fresh_launcher_needs_no_node_backup_or_service_mutation() {
 fn binding_does_not_follow_an_operator_launcher_symlink() {
     let fixture = Fixture::new();
     let cli = fixture.cli();
-    let wrapper = fixture.0.join("bin/aurotrone");
+    let wrapper = fixture.0.join("bin/max");
     let target = fixture.0.join("operator-cli");
     fs::rename(&wrapper, &target).unwrap();
     let original = fs::read(&target).unwrap();
@@ -712,7 +712,7 @@ fn binding_does_not_follow_an_operator_launcher_symlink() {
 
 #[test]
 fn healthy_activation_persists_previous_selection_and_failure_keeps_it() {
-    const CHILD: &str = "AUROTRONE_RETENTION_ACTIVATION_CHILD";
+    const CHILD: &str = "MAX_RETENTION_ACTIVATION_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let output = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", std::thread::current().name().unwrap()])
@@ -790,7 +790,7 @@ fn healthy_activation_persists_previous_selection_and_failure_keeps_it() {
 
 #[test]
 fn successive_aot_activations_replace_the_jit_launcher_entry() {
-    const CHILD: &str = "AUROTRONE_AOT_ACTIVATION_CHILD";
+    const CHILD: &str = "MAX_AOT_ACTIVATION_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let output = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", std::thread::current().name().unwrap()])
@@ -817,14 +817,14 @@ fn successive_aot_activations_replace_the_jit_launcher_entry() {
         .unwrap()
         .success());
     fs::set_permissions(&old.executable, fs::Permissions::from_mode(0o700)).unwrap();
-    fs::remove_file(fixture.0.join("bin/aurotrone")).unwrap();
+    fs::remove_file(fixture.0.join("bin/max")).unwrap();
     install_launcher(&fixture.0, &old, &entry, Purpose::Gateway).unwrap();
     let cli = fixture.cli();
     fixture.write_state(&fixture.healthy());
     let mut runtime = old.clone();
     runtime.flavor = RuntimeFlavor::Aot;
     let mut previous = old.executable.clone();
-    for name in ["aot-aurotrone", "aot-next-aurotrone"] {
+    for name in ["aot-max", "aot-next-max"] {
         runtime.executable = fixture.0.join(name);
         assert!(Command::new("/bin/cp")
             .arg(Fixture::script())

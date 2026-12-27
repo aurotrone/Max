@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct SessionListSubagentTests {
@@ -11,9 +11,9 @@ struct SessionListSubagentTests {
         pinned: Bool = false,
         running: Bool = false,
         parent: String? = nil,
-        children: [String]? = nil) -> AurotroneChatSessionEntry
+        children: [String]? = nil) -> MaxChatSessionEntry
     {
-        var entry = AurotroneChatSessionEntry(key: key, updatedAt: time, label: key)
+        var entry = MaxChatSessionEntry(key: key, updatedAt: time, label: key)
         entry.pinned = pinned
         entry.hasActiveRun = running
         entry.parentSessionKey = parent
@@ -22,7 +22,7 @@ struct SessionListSubagentTests {
     }
 
     /// Every key on the sidebar, each with its depth, in display order.
-    private static func listed(_ rows: [AurotroneChatSessionEntry]) -> [String] {
+    private static func listed(_ rows: [MaxChatSessionEntry]) -> [String] {
         func flatten(_ node: ChatSessionSidebarModel.Node, depth: Int) -> [String] {
             [String(repeating: ">", count: depth) + node.session.key] +
                 node.children.flatMap { flatten($0, depth: depth + 1) }
@@ -92,11 +92,11 @@ struct SessionListSubagentTests {
     }
 
     private static func page(
-        _ rows: [AurotroneChatSessionEntry],
+        _ rows: [MaxChatSessionEntry],
         total: Int,
-        offset: Int) -> AurotroneChatSessionsListResponse
+        offset: Int) -> MaxChatSessionsListResponse
     {
-        AurotroneChatSessionsListResponse(
+        MaxChatSessionsListResponse(
             ts: nil,
             path: nil,
             count: rows.count,

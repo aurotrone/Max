@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 
 enum AppleReviewDemoMode {
     static let setupCode = "APPLE-REVIEW-DEMO"
@@ -24,7 +24,7 @@ struct LocalChatFixture {
     let modelID: String
     let modelName: String
     let modelSelectionTarget: String
-    let additionalModels: [AurotroneChatModelChoice]
+    let additionalModels: [MaxChatModelChoice]
     let responsePrefix: String
     let seedMessages: [String]
     let agents: [AgentSummary]
@@ -72,14 +72,14 @@ struct LocalChatFixture {
         modelName: "GPT-5.6",
         modelSelectionTarget: "global",
         additionalModels: [
-            AurotroneChatModelChoice(
+            MaxChatModelChoice(
                 modelID: "claude-opus-4-1",
                 name: "Claude Opus 4.1",
                 provider: "anthropic",
                 contextWindow: 200_000),
         ],
-        responsePrefix: "Aurotrone is connected to your gateway.",
-        seedMessages: ProcessInfo.processInfo.arguments.contains("--aurotrone-empty-chat-fixture")
+        responsePrefix: "Max is connected to your gateway.",
+        seedMessages: ProcessInfo.processInfo.arguments.contains("--max-empty-chat-fixture")
             ? []
             : [
                 "Ready when you are. I can check a project, coordinate an agent, or prepare the next step.",
@@ -98,7 +98,7 @@ struct LocalChatFixture {
                 id: "main",
                 name: "Auro",
                 identity: ["emoji": AnyCodable("M")],
-                workspace: "Aurotrone",
+                workspace: "Max",
                 workspacegit: false,
                 model: ["provider": AnyCodable("openai"), "model": AnyCodable("gpt-5.6-sol")],
                 agentruntime: ["kind": AnyCodable("gateway")],
@@ -109,7 +109,7 @@ struct LocalChatFixture {
                 id: "research",
                 name: "Research",
                 identity: ["emoji": AnyCodable("RS")],
-                workspace: "Aurotrone",
+                workspace: "Max",
                 workspacegit: false,
                 model: ["provider": AnyCodable("openai"), "model": AnyCodable("gpt-5.6-sol")],
                 agentruntime: ["kind": AnyCodable("gateway")],
@@ -120,7 +120,7 @@ struct LocalChatFixture {
                 id: "automation",
                 name: "Automation",
                 identity: ["emoji": AnyCodable("AU")],
-                workspace: "Aurotrone",
+                workspace: "Max",
                 workspacegit: false,
                 model: ["provider": AnyCodable("openai"), "model": AnyCodable("gpt-5.6-sol")],
                 agentruntime: ["kind": AnyCodable("gateway")],
@@ -130,10 +130,10 @@ struct LocalChatFixture {
         ])
 }
 
-struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStopTransport, ChatPRReaderTransport {
-    func prepareChildStop(_ target: AurotroneChildStopTarget) async -> AurotroneChildStopAction? {
+struct LocalFixtureChatTransport: MaxChatGoalTransport, MaxChildStopTransport, ChatPRReaderTransport {
+    func prepareChildStop(_ target: MaxChildStopTarget) async -> MaxChildStopAction? {
         guard ActivityPillsFixture.isEnabled, ActivityPillsFixture.child(forKey: target.key) != nil else { return nil }
-        return AurotroneChildStopAction(target: target) { try await self.store.stopChild(target) }
+        return MaxChildStopAction(target: target) { try await self.store.stopChild(target) }
     }
 
     func pullRequestOverview(url: String, sessionKey _: String, refresh _: Bool) async throws -> Data? {
@@ -153,8 +153,8 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         (true, true)
     }
 
-    func mutateGoal(_ mutation: AurotroneChatGoalMutation) async throws -> Data {
-        if ActivityPillsFixture.failsReads { throw AurotroneChatTransportSendError.notDispatched }
+    func mutateGoal(_ mutation: MaxChatGoalMutation) async throws -> Data {
+        if ActivityPillsFixture.failsReads { throw MaxChatTransportSendError.notDispatched }
         return try await self.store.mutateGoal(mutation)
     }
 
@@ -171,7 +171,7 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         key: String,
         label _: String?,
         parentSessionKey _: String?,
-        worktree _: Bool?) async throws -> AurotroneChatCreateSessionResponse
+        worktree _: Bool?) async throws -> MaxChatCreateSessionResponse
     {
         await self.store.createSession(key: key)
     }
@@ -182,7 +182,7 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         agentID: String?,
         parentSessionKey _: String?,
         worktree: Bool?,
-        worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
+        worktreeBaseRef: String?) async throws -> MaxChatCreateSessionResponse
     {
         let normalizedAgentID = agentID?
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -201,7 +201,7 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         return await self.store.createSession(key: key)
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         if ActivityPillsFixture.nativeChildChat, ActivityPillsFixture.child(forKey: sessionKey) != nil {
             let state = await self.store.childSnapshot(sessionKey)
             if let child = try await ActivityPillsFixture.history(
@@ -219,7 +219,7 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         Task {
             // After the view model records the watch, as a Gateway's first push would arrive.
             try? await Task.sleep(for: .milliseconds(300))
-            await store.publish(.sessionPullRequestsChanged(AurotroneSessionPullRequestsChangedEvent(
+            await store.publish(.sessionPullRequestsChanged(MaxSessionPullRequestsChangedEvent(
                 sessions: [key: ScreenshotFixtureMode.chatInfoEnabled
                     ? .init(pullRequests: Array(ActivityPillsFixture.pullRequests().pullRequests.prefix(1)))
                     : ActivityPillsFixture.pullRequests()])))
@@ -227,12 +227,12 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         return true
     }
 
-    func acquireReactionsRouteLease() async -> AurotroneChatReactionsRouteLease? {
+    func acquireReactionsRouteLease() async -> MaxChatReactionsRouteLease? {
         guard ScreenshotFixtureMode.reactionsEnabled else { return nil }
         let store = self.store
-        return AurotroneChatReactionsRouteLease(
+        return MaxChatReactionsRouteLease(
             routeID: self.reactionsRouteID,
-            access: AurotroneChatReactionAccess(
+            access: MaxChatReactionAccess(
                 role: "operator",
                 scopes: ["operator.admin"],
                 sessionCap: "write",
@@ -252,10 +252,10 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
             })
     }
 
-    func acquireCollaborationRouteLease() async -> AurotroneChatCollaborationRouteLease? {
+    func acquireCollaborationRouteLease() async -> MaxChatCollaborationRouteLease? {
         guard LocalFixtureChatStore.sharedChatFixture else { return nil }
         let store = self.store
-        return AurotroneChatCollaborationRouteLease(
+        return MaxChatCollaborationRouteLease(
             routeID: self.reactionsRouteID,
             methods: LocalFixtureChatStore.collaborationMethods,
             userID: "fixture-you",
@@ -265,7 +265,7 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
             send: { request in try await store.collaborationResponse(request) })
     }
 
-    func acquireModelSignInContext(agentID: String?) async -> AurotroneChatModelSignInContext? {
+    func acquireModelSignInContext(agentID: String?) async -> MaxChatModelSignInContext? {
         guard self.fixture.sessionIDPrefix == "screenshot-fixture",
               ScreenshotFixtureMode.modelSignInScenario != nil,
               await ModelSignInFixture.shared.supportsSignIn
@@ -273,9 +273,9 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         return await ModelSignInFixture.shared.context(agentID: agentID ?? self.fixture.defaultAgentID)
     }
 
-    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [MaxChatModelChoice] {
         if ScreenshotFixtureMode.modelSignInScenario == "provider-detail" {
-            return try AurotroneChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
+            return try MaxChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
             {"models":[
               {"id":"claude-sonnet-4","name":"Claude Sonnet 4","provider":"claude-cli","available":true},
               {"id":"claude-sonnet-4","name":"Claude Sonnet 4","provider":"anthropic","available":true},
@@ -285,8 +285,8 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
             """#.utf8))
         }
         if ScreenshotFixtureMode.modelSignInScenario == "empty" { return [] }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-unavailable-model-fixture") {
-            return try AurotroneChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
+        if ProcessInfo.processInfo.arguments.contains("--max-unavailable-model-fixture") {
+            return try MaxChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
             {"models":[
               {"id":"gpt-5.6-sol","name":"GPT-5.6","provider":"openai",
                "available":true,"contextWindow":128000},
@@ -295,8 +295,8 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
             ]}
             """#.utf8))
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-selected-model-auth-failure-fixture") {
-            return try AurotroneChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
+        if ProcessInfo.processInfo.arguments.contains("--max-selected-model-auth-failure-fixture") {
+            return try MaxChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
             {"models":[
               {"id":"gpt-5.6-sol","name":"GPT-5.6","provider":"openai",
                "available":false,"unavailableReason":"auth-failed","contextWindow":128000},
@@ -306,7 +306,7 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
             """#.utf8))
         }
         var choices = [
-            AurotroneChatModelChoice(
+            MaxChatModelChoice(
                 modelID: self.fixture.modelID,
                 name: self.fixture.modelName,
                 provider: self.fixture.modelProvider,
@@ -318,14 +318,14 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         }
         if ScreenshotFixtureMode.composerModelLayout {
             choices += [
-                AurotroneChatModelChoice(
+                MaxChatModelChoice(
                     modelID: "atlas-extended",
                     name: "Atlas Extended Context Research Preview",
                     provider: "openai",
                     contextWindow: nil,
                     reasoning: false,
                     supportsFastMode: true),
-                AurotroneChatModelChoice(
+                MaxChatModelChoice(
                     modelID: "nova-extended",
                     name: "Nova Extended Context Research Preview",
                     provider: "openai",
@@ -337,12 +337,12 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         if ScreenshotFixtureMode.modelSignInScenario != nil,
            await ModelSignInFixture.shared.providersNeedingSignIn.contains("xai")
         {
-            choices += try AurotroneChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
+            choices += try MaxChatGatewayPayloadCodec.decodeModelChoices(Data(#"""
             {"models":[{"id":"grok-5","name":"Grok 5","provider":"xai",
               "available":false,"unavailableReason":"missing-auth","contextWindow":256000}]}
             """#.utf8))
         } else if ScreenshotFixtureMode.modelSignInScenario != nil {
-            choices.append(AurotroneChatModelChoice(
+            choices.append(MaxChatModelChoice(
                 modelID: "grok-5", name: "Grok 5", provider: "xai", contextWindow: 256_000))
         }
         return choices
@@ -350,19 +350,19 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
 
     func loadModelCatalog(
         sessionKey _: String,
-        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
+        agentID: String?) async throws -> MaxChatModelCatalogSnapshot
     {
         if ScreenshotFixtureMode.slowModelCatalogEnabled {
             try await Task.sleep(for: .seconds(6))
         }
         let choices = try await self.listModels(agentID: agentID)
-        return AurotroneChatModelCatalogSnapshot(
+        return MaxChatModelCatalogSnapshot(
             choices: choices,
             availabilityIsSessionScoped: true)
     }
 
     func isSwarmEnabled(sessionKey _: String) async throws -> Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-swarm-chat-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-swarm-chat-fixture")
     }
 
     func sendMessage(
@@ -370,7 +370,7 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         message: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         if ScreenshotFixtureMode.failsSends { throw ScreenshotFixtureMode.sendTimeoutError }
         if let delay = ScreenshotFixtureMode.replyDelay {
@@ -390,7 +390,7 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
     func listSessions(
         limit _: Int?,
         search: String?,
-        archived: Bool) async throws -> AurotroneChatSessionsListResponse
+        archived: Bool) async throws -> MaxChatSessionsListResponse
     {
         let response = try await store.sessions()
         var sessions = response.sessions
@@ -400,7 +400,7 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         if ScreenshotFixtureMode.sessionFamiliesEnabled { sessions += ScreenshotFixtureMode.sessionFamilyRows() }
         if ScreenshotFixtureMode.toolFailuresEnabled {
             sessions += ScreenshotFixtureMode.toolFailureChats.map { chat in
-                var entry = AurotroneChatSessionEntry(key: chat.key, parentSessionKey: self.fixture.sessionKey)
+                var entry = MaxChatSessionEntry(key: chat.key, parentSessionKey: self.fixture.sessionKey)
                 entry.label = chat.label
                 return entry
             }
@@ -409,9 +409,9 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
             sessions = []
         }
         if let search {
-            sessions = AurotroneChatSessionListOrganizer.filter(sessions, search: search)
+            sessions = MaxChatSessionListOrganizer.filter(sessions, search: search)
         }
-        return AurotroneChatSessionsListResponse(
+        return MaxChatSessionsListResponse(
             ts: response.ts,
             path: response.path,
             count: sessions.count,
@@ -419,11 +419,11 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
             sessions: sessions)
     }
 
-    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
-        await onUpdate(AurotroneChatAgentsListResponse(
+    func loadAgents(onUpdate: @escaping MaxChatAgentCatalogUpdate) async throws {
+        await onUpdate(MaxChatAgentsListResponse(
             defaultId: self.fixture.defaultAgentID,
             agents: self.fixture.agents.map {
-                AurotroneChatAgentChoice(
+                MaxChatAgentChoice(
                     id: $0.id,
                     name: $0.name,
                     workspaceGit: $0.workspacegit)
@@ -431,7 +431,7 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
     }
 
     func listQuestions() async throws -> [QuestionRecord] {
-        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-protected-question-fixture") else { return [] }
+        guard ProcessInfo.processInfo.arguments.contains("--max-protected-question-fixture") else { return [] }
         let now = Int(Date().timeIntervalSince1970 * 1000)
         return [
             QuestionRecord(
@@ -458,18 +458,18 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         ]
     }
 
-    func listChildSessions(parentKey: String) async throws -> AurotroneChatChildSessionsResult {
+    func listChildSessions(parentKey: String) async throws -> MaxChatChildSessionsResult {
         if let children = try await ActivityPillsFixture.childSessions(
             parentKey: parentKey,
             stoppedAt: self.store.stoppedChildAt) { return children }
         let mainKey = "agent:\(self.fixture.defaultAgentID):\(self.fixture.sessionKey)"
-        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-swarm-chat-fixture"),
+        guard ProcessInfo.processInfo.arguments.contains("--max-swarm-chat-fixture"),
               parentKey == self.fixture.sessionKey || parentKey == mainKey
         else {
-            return AurotroneChatChildSessionsResult(rows: [], isComplete: true)
+            return MaxChatChildSessionsResult(rows: [], isComplete: true)
         }
         let groupID = "swarm:\(parentKey):research"
-        return AurotroneChatChildSessionsResult(rows: [
+        return MaxChatChildSessionsResult(rows: [
             self.swarmChild("polling", "National polling", status: "done", groupID: groupID, parentKey: parentKey),
             self.swarmChild("work", "Work and labor", status: "running", groupID: groupID, parentKey: parentKey),
             self.swarmChild("health", "Health", status: "running", groupID: groupID, parentKey: parentKey),
@@ -490,9 +490,9 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
         status: String?,
         groupID: String,
         parentKey: String,
-        queued: Bool = false) -> AurotroneChatSessionEntry
+        queued: Bool = false) -> MaxChatSessionEntry
     {
-        AurotroneChatSessionEntry(
+        MaxChatSessionEntry(
             key: "agent:main:subagent:\(key)",
             kind: "direct",
             displayName: label,
@@ -514,19 +514,19 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
     func setSessionModel(sessionKey: String, model: String?) async throws {
         _ = try await self.store.patchSessionSettings(
             sessionKey: sessionKey,
-            patch: AurotroneChatSessionSettingsPatch(model: .some(model)))
+            patch: MaxChatSessionSettingsPatch(model: .some(model)))
     }
 
     func setSessionThinking(sessionKey: String, thinkingLevel: String) async throws {
         _ = try await self.store.patchSessionSettings(
             sessionKey: sessionKey,
-            patch: AurotroneChatSessionSettingsPatch(thinkingLevel: .some(thinkingLevel)))
+            patch: MaxChatSessionSettingsPatch(thinkingLevel: .some(thinkingLevel)))
     }
 
     func patchSessionSettings(
         sessionKey: String,
         agentID _: String?,
-        patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
+        patch: MaxChatSessionSettingsPatch) async throws -> MaxChatModelPatchResult?
     {
         try await self.store.patchSessionSettings(sessionKey: sessionKey, patch: patch)
     }
@@ -536,11 +536,11 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
     }
 
     /// The held screenshot run resolves only when the real composer aborts it.
-    func waitForRunCompletion(runId: String, timeoutMs _: Int) async -> AurotroneChatRunObservation {
+    func waitForRunCompletion(runId: String, timeoutMs _: Int) async -> MaxChatRunObservation {
         await self.store.runObservation(runId: runId)
     }
 
-    func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { continuation in
             continuation.yield(.health(ok: true))
             Task {
@@ -565,14 +565,14 @@ struct LocalFixtureChatTransport: AurotroneChatGoalTransport, AurotroneChildStop
 
 actor LocalFixtureChatStore {
     private let fixture: LocalChatFixture
-    var messages: [AurotroneChatMessage]
+    var messages: [MaxChatMessage]
     private var modelID: String
     private var thinkingLevel: String?
-    private var fastMode: AurotroneChatFastMode?
+    private var fastMode: MaxChatFastMode?
     private var verboseLevel: String?
-    private var permissionMode: AurotroneChatPermissionMode? = .guarded
-    private var toolOverrides: AurotroneChatSessionToolOverrides?
-    private var reactionOverrides: [String: [AurotroneChatReactionSummary]] = [:]
+    private var permissionMode: MaxChatPermissionMode? = .guarded
+    private var toolOverrides: MaxChatSessionToolOverrides?
+    private var reactionOverrides: [String: [MaxChatReactionSummary]] = [:]
     private var nestedSuccessPending = false
 
     init(fixture: LocalChatFixture) {
@@ -583,22 +583,22 @@ actor LocalFixtureChatStore {
             self.activeRunID = Self.toolRunID
             self.messages = Self.toolRunSeed()
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-goal-running-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-goal-running-fixture") {
             self.activeRunID = "fixture-goal-run"
         }
     }
 
-    func createSession(key: String) -> AurotroneChatCreateSessionResponse {
-        AurotroneChatCreateSessionResponse(ok: true, key: key, sessionId: "\(self.fixture.sessionIDPrefix)-\(key)")
+    func createSession(key: String) -> MaxChatCreateSessionResponse {
+        MaxChatCreateSessionResponse(ok: true, key: key, sessionId: "\(self.fixture.sessionIDPrefix)-\(key)")
     }
 
-    func history(sessionKey: String) throws -> AurotroneChatHistoryPayload {
+    func history(sessionKey: String) throws -> MaxChatHistoryPayload {
         let owner = ScreenshotFixtureMode.progressCardEnabled || ScreenshotFixtureMode.progressBarEnabled
             || ActivityPillsFixture.isEnabled
             ? self.fixture.defaultAgentID : nil
         let normalizedSessionKey = Self.normalizedSessionKey(sessionKey, fallback: self.fixture.sessionKey)
         var startupSnapshot = self.toolRunSnapshot(sessionKey: normalizedSessionKey)
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-startup-status-fixture"),
+        if ProcessInfo.processInfo.arguments.contains("--max-startup-status-fixture"),
            let runID = self.activeRunID
         {
             let wire = try JSONSerialization.data(withJSONObject: [[
@@ -607,18 +607,18 @@ actor LocalFixtureChatStore {
                 "stream": "run_status",
                 "data": ["phase": "starting_model"],
             ]])
-            let events = try JSONDecoder().decode([AurotroneAgentEventPayload].self, from: wire)
-            startupSnapshot = AurotroneChatInFlightRun(runId: runID, text: "", events: events)
+            let events = try JSONDecoder().decode([MaxAgentEventPayload].self, from: wire)
+            startupSnapshot = MaxChatInFlightRun(runId: runID, text: "", events: events)
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-external-run-fixture"),
+        if ProcessInfo.processInfo.arguments.contains("--max-external-run-fixture"),
            let runID = self.activeRunID
         {
-            startupSnapshot = AurotroneChatInFlightRun(runId: runID, text: "", events: self.externalRunEvents)
+            startupSnapshot = MaxChatInFlightRun(runId: runID, text: "", events: self.externalRunEvents)
         }
         if Self.playsWorkingLineFixture, let runID = self.activeRunID {
-            startupSnapshot = AurotroneChatInFlightRun(runId: runID, text: "", events: self.fixtureToolEvents)
+            startupSnapshot = MaxChatInFlightRun(runId: runID, text: "", events: self.fixtureToolEvents)
         }
-        let historyMessages: [AurotroneChatMessage] = if ScreenshotFixtureMode.chatSwitchEnabled {
+        let historyMessages: [MaxChatMessage] = if ScreenshotFixtureMode.chatSwitchEnabled {
             Self.chatSwitchTranscript(
                 secondSession: normalizedSessionKey == ScreenshotFixtureMode.chatSwitchSecondSessionKey)
         } else {
@@ -629,19 +629,19 @@ actor LocalFixtureChatStore {
             : ScreenshotFixtureMode.toolFailuresEnabled
             ? ToolActivityFixtures.toolFailures()
             : JSONDecoder().decode([AnyCodable].self, from: JSONEncoder().encode(historyMessages))
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-outcomes-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-activity-outcomes-fixture") {
             historyWireMessages = try ToolActivityFixtures.activityOutcomes()
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-command-group-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-command-group-fixture") {
             historyWireMessages = try ToolActivityFixtures.commandGroup()
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-image-review-tools-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-image-review-tools-fixture") {
             historyWireMessages = try ToolActivityFixtures.imageReview()
         }
         let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("--aurotrone-long-chat-fixture") ||
-            (arguments.contains("--aurotrone-step-labels-fixture") && !arguments
-                .contains("--aurotrone-nested-tools-fixture"))
+        if arguments.contains("--max-long-chat-fixture") ||
+            (arguments.contains("--max-step-labels-fixture") && !arguments
+                .contains("--max-nested-tools-fixture"))
         {
             // These fixtures exercise Worked, which folds only when the recorded author is OpenAI.
             historyWireMessages = historyWireMessages.map { row in
@@ -658,13 +658,13 @@ actor LocalFixtureChatStore {
         }
         historyWireMessages += self.importedToolRows
         var historyActivity = try self.importedToolRows.isEmpty ? nil : Self.importedHistoryActivity()
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-outcomes-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-activity-outcomes-fixture") {
             historyActivity = try ToolActivityFixtures.outcomeStatuses()
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-step-labels-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-step-labels-fixture") {
             historyActivity = try ToolActivityFixtures.stepLabels()
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-nested-tools-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-nested-tools-fixture") {
             let nested = try ToolActivityFixtures.nestedTools(successPending: self.nestedSuccessPending)
             historyWireMessages.insert(contentsOf: nested.messages, at: 0)
             historyActivity = (historyActivity ?? []) + nested.activity
@@ -672,27 +672,27 @@ actor LocalFixtureChatStore {
         if let sent = try ToolActivityFixtures.sentMessageHistory() {
             historyWireMessages = sent
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-single-command-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-single-command-fixture") {
             historyWireMessages = try ToolActivityFixtures.singleCommand()
         }
         if let clockMedia = try ScreenshotFixtureMode.clockMediaHistory() {
             historyWireMessages = clockMedia
         }
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-aurohub-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-aurohub-fixture") {
             historyWireMessages = try JSONDecoder().decode([AnyCodable].self, from: Data(#"""
-            [{"role":"user","__aurotrone":{"id":"plugin-question"},
+            [{"role":"user","__max":{"id":"plugin-question"},
               "content":[{"type":"text","text":"Which plugins could help with our release?"}]},
-             {"role":"assistant","__aurotrone":{"id":"plugin-reply"},"content":[
+             {"role":"assistant","__max":{"id":"plugin-reply"},"content":[
              {"type":"text","text":"These three plugins can help:"},
              {"type":"aurohub","kind":"plugin","id":"ch_github","name":"GitHub","official":true,"installed":false},
              {"type":"aurohub","kind":"plugin","id":"ch_notes","name":"Release Notes",
               "official":false,"installed":false},
              {"type":"aurohub","kind":"plugin","id":"ch_slack","name":"Slack","official":true,"installed":true}]}]
             """#.utf8))
-            if ProcessInfo.processInfo.arguments.contains("--aurotrone-aurohub-cards-only") {
+            if ProcessInfo.processInfo.arguments.contains("--max-aurohub-cards-only") {
                 historyWireMessages = try JSONDecoder().decode([AnyCodable].self, from: Data(#"""
-                [{"role":"assistant","__aurotrone":{"id":"plugin-cards-only"},"content":[
+                [{"role":"assistant","__max":{"id":"plugin-cards-only"},"content":[
                  {"type":"aurohub","kind":"plugin","id":"ch_github","name":"GitHub"}]}]
                 """#.utf8))
             }
@@ -701,26 +701,26 @@ actor LocalFixtureChatStore {
         if let tiles = try ResourceTileFixture.history() {
             historyWireMessages = tiles
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-reaction-tool-fixture") {
-            historyActivity = try JSONDecoder().decode([AurotroneChatHistoryActivity].self, from: Data(
+        if ProcessInfo.processInfo.arguments.contains("--max-reaction-tool-fixture") {
+            historyActivity = try JSONDecoder().decode([MaxChatHistoryActivity].self, from: Data(
                 #"[{"messageId":"reaction-call","items":[]}]"#.utf8))
         }
-        return try AurotroneChatHistoryPayload(
+        return try MaxChatHistoryPayload(
             sessionKey: normalizedSessionKey,
             sessionId: "\(self.fixture.sessionIDPrefix)-\(normalizedSessionKey)",
             messages: historyWireMessages,
             thinkingLevel: self.thinkingLevel,
             // The progress card is read only for a session whose owner the history names.
-            sessionInfo: AurotroneChatSessionInfo(
+            sessionInfo: MaxChatSessionInfo(
                 hasActiveRun: self.historyRunID(normalizedSessionKey) != nil,
                 activeRunIds: self.historyRunID(normalizedSessionKey).map { [$0] },
                 key: owner.map { "agent:\($0):\(normalizedSessionKey)" },
                 agentId: owner),
             inFlightRun: startupSnapshot ?? self.duplicateReplaySessionKey.flatMap { _ in
-                self.activeRunID.map { AurotroneChatInFlightRun(runId: $0, text: "") }
-            } ?? (ProcessInfo.processInfo.arguments.contains("--aurotrone-streaming-layout-fixture")
+                self.activeRunID.map { MaxChatInFlightRun(runId: $0, text: "") }
+            } ?? (ProcessInfo.processInfo.arguments.contains("--max-streaming-layout-fixture")
                 ? self.activeRunID.map {
-                    AurotroneChatInFlightRun(
+                    MaxChatInFlightRun(
                         runId: $0,
                         text: String(repeating: "Streaming layout response. ", count: 12))
                 } : nil),
@@ -731,21 +731,21 @@ actor LocalFixtureChatStore {
         sessionKey: String,
         message: String,
         runId: String,
-        attachments: [AurotroneChatAttachmentPayload] = []) -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload] = []) -> MaxChatSendResponse
     {
         if self.fixture.sessionIDPrefix == "screenshot-fixture",
-           ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-mode"),
-           ProcessInfo.processInfo.arguments.contains("--aurotrone-nested-tools-fixture"),
+           ProcessInfo.processInfo.arguments.contains("--max-screenshot-mode"),
+           ProcessInfo.processInfo.arguments.contains("--max-nested-tools-fixture"),
            ["main", "agent:main:main"].contains(sessionKey),
            message == "Transition the nested success fixture to pending"
         {
             // This store owns both history content and its canonical descriptor. The normal
             // terminal-ok send refresh reads the changed history; no timer or model poke.
             self.nestedSuccessPending = true
-            return AurotroneChatSendResponse(runId: runId, status: "ok")
+            return MaxChatSendResponse(runId: runId, status: "ok")
         }
         let now = Date().timeIntervalSince1970 * 1000
-        let userMessage = AurotroneChatMessage(
+        let userMessage = MaxChatMessage(
             role: "user",
             content: [.init(type: "text", text: message)] + attachments.map {
                 .init(type: $0.type, mimeType: $0.mimeType, fileName: $0.fileName, content: .init($0.content))
@@ -756,18 +756,18 @@ actor LocalFixtureChatStore {
         if ScreenshotFixtureMode.composerModelLayout { self.sentComposerDraftKey = sessionKey }
         self.messages.append(userMessage)
         self.publishReactions(for: userMessage, sessionKey: sessionKey)
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-dup-filter-fixture"),
+        if ProcessInfo.processInfo.arguments.contains("--max-dup-filter-fixture"),
            self.fixture.sessionIDPrefix == "screenshot-fixture"
         {
             self.activeRunID = runId
             self.duplicateReplaySessionKey = sessionKey
             self.duplicateReplayStarted = false
-            return AurotroneChatSendResponse(runId: runId, status: "pending")
+            return MaxChatSendResponse(runId: runId, status: "pending")
         }
         if Self.playsWorkingLineFixture, self.fixture.sessionIDPrefix == "screenshot-fixture" {
             self.activeRunID = runId
             Task { await self.playWorkingLine(sessionKey: sessionKey, runId: runId) }
-            return AurotroneChatSendResponse(runId: runId, status: "started")
+            return MaxChatSendResponse(runId: runId, status: "started")
         }
         let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
         let subject = trimmed.isEmpty ? "that request" : "\"\(trimmed)\""
@@ -777,7 +777,7 @@ actor LocalFixtureChatStore {
         {
             self.heldInitialRun = true
             self.activeRunID = runId
-            if ProcessInfo.processInfo.arguments.contains("--aurotrone-startup-status-fixture") {
+            if ProcessInfo.processInfo.arguments.contains("--max-startup-status-fixture") {
                 let wire = try? JSONSerialization.data(withJSONObject: [
                     "runId": runId,
                     "sessionKey": sessionKey,
@@ -785,11 +785,11 @@ actor LocalFixtureChatStore {
                     "phase": "starting_model",
                     "seq": 1,
                 ])
-                if let wire, let event = try? JSONDecoder().decode(AurotroneChatEventPayload.self, from: wire) {
+                if let wire, let event = try? JSONDecoder().decode(MaxChatEventPayload.self, from: wire) {
                     self.publish(.chat(event))
                 }
             }
-            return AurotroneChatSendResponse(runId: runId, status: "started")
+            return MaxChatSendResponse(runId: runId, status: "started")
         }
         let assistantMessage = Self.message(
             role: "assistant",
@@ -801,7 +801,7 @@ actor LocalFixtureChatStore {
             transcriptMessageID: "\(runId):assistant")
         self.messages.append(assistantMessage)
         self.publishReactions(for: assistantMessage, sessionKey: sessionKey)
-        return AurotroneChatSendResponse(runId: runId, status: "ok")
+        return MaxChatSendResponse(runId: runId, status: "ok")
     }
 
     private var duplicateReplaySessionKey: String?
@@ -817,7 +817,7 @@ actor LocalFixtureChatStore {
             timestamp: timestamp + 1,
             transcriptMessageID: "\(runId):assistant")
         self.messages.append(saved)
-        self.publish(.sessionMessage(AurotroneSessionMessageEventPayload(
+        self.publish(.sessionMessage(MaxSessionMessageEventPayload(
             sessionKey: sessionKey, message: saved, messageId: saved.transcriptMessageID, messageSeq: nil)))
         func emit(_ seq: Int, _ stream: String, _ data: [String: Any]) {
             self.emitFixtureAgentEvent(
@@ -837,7 +837,7 @@ actor LocalFixtureChatStore {
         emit(5, "run_status", ["phase": "retrying", "attempt": 2, "maxAttempts": 3])
     }
 
-    var fixtureToolEvents: [AurotroneAgentEventPayload] = []
+    var fixtureToolEvents: [MaxAgentEventPayload] = []
 
     private(set) var stoppedChildAt: [String: Double] = [:]
     var childLiveText: [String: String] = [:]
@@ -848,14 +848,14 @@ actor LocalFixtureChatStore {
     var activeRunID: String?
     private var goal = ActivityPillsFixture.initialGoal
 
-    private var eventContinuations: [UUID: AsyncStream<AurotroneChatTransportEvent>.Continuation] = [:]
+    private var eventContinuations: [UUID: AsyncStream<MaxChatTransportEvent>.Continuation] = [:]
 
-    func setEventContinuation(_ continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation) {
+    func setEventContinuation(_ continuation: AsyncStream<MaxChatTransportEvent>.Continuation) {
         // Chat and its session sidebar independently subscribe to the fixture transport.
         let id = UUID()
         self.eventContinuations[id] = continuation
         if self.fixture.sessionIDPrefix == "screenshot-fixture",
-           ProcessInfo.processInfo.arguments.contains("--aurotrone-external-run-fixture"),
+           ProcessInfo.processInfo.arguments.contains("--max-external-run-fixture"),
            !self.externalRunStarted
         {
             self.externalRunStarted = true
@@ -880,7 +880,7 @@ actor LocalFixtureChatStore {
     var toolRunReplayStarted = false
 
     private var externalRunStarted = false
-    private var externalRunEvents: [AurotroneAgentEventPayload] = []
+    private var externalRunEvents: [MaxAgentEventPayload] = []
 
     private func publishExternalRunStatus() {
         self.activeRunID = "fixture-external-run"
@@ -888,11 +888,11 @@ actor LocalFixtureChatStore {
         {"runId":"fixture-external-run","sessionKey":"main","state":"status",
          "phase":"starting_model","seq":1}
         """#.utf8)
-        if let event = try? JSONDecoder().decode(AurotroneChatEventPayload.self, from: wire) {
+        if let event = try? JSONDecoder().decode(MaxChatEventPayload.self, from: wire) {
             let statusWire = Data(#"""
             {"runId":"fixture-external-run","seq":1,"stream":"run_status","data":{"phase":"starting_model"}}
             """#.utf8)
-            if let status = try? JSONDecoder().decode(AurotroneAgentEventPayload.self, from: statusWire) {
+            if let status = try? JSONDecoder().decode(MaxAgentEventPayload.self, from: statusWire) {
                 self.externalRunEvents.append(status)
             }
             self.publish(.chat(event))
@@ -905,7 +905,7 @@ actor LocalFixtureChatStore {
          "data":{"phase":"start","name":"read","toolCallId":"external-read",
                  "args":{"path":"external-fixture.txt"}}}
         """#.utf8)
-        if let event = try? JSONDecoder().decode(AurotroneAgentEventPayload.self, from: wire) {
+        if let event = try? JSONDecoder().decode(MaxAgentEventPayload.self, from: wire) {
             self.externalRunEvents.append(event)
             self.publish(.agent(event))
         }
@@ -915,7 +915,7 @@ actor LocalFixtureChatStore {
         self.eventContinuations[id] = nil
     }
 
-    func publish(_ event: AurotroneChatTransportEvent) {
+    func publish(_ event: MaxChatTransportEvent) {
         for continuation in self.eventContinuations.values {
             continuation.yield(event)
         }
@@ -940,7 +940,7 @@ actor LocalFixtureChatStore {
             errorMessage: error)))
     }
 
-    func runObservation(runId: String) -> AurotroneChatRunObservation {
+    func runObservation(runId: String) -> MaxChatRunObservation {
         if ActivityPillsFixture.nativeChildChat,
            let child = ActivityPillsFixture.children.first(where: { runId == "fixture-run-\($0.id)" })
         {
@@ -971,7 +971,7 @@ actor LocalFixtureChatStore {
         self.activeRunID = nil
         self.duplicateReplaySessionKey = nil
         self.duplicateReplayStarted = false
-        self.publish(.chat(AurotroneChatEventPayload(
+        self.publish(.chat(MaxChatEventPayload(
             runId: runId,
             sessionKey: sessionKey,
             state: "aborted",
@@ -985,8 +985,8 @@ actor LocalFixtureChatStore {
         }?.provider ?? self.fixture.modelProvider
     }
 
-    func sessions() throws -> AurotroneChatSessionsListResponse {
-        var entry = AurotroneChatSessionEntry(
+    func sessions() throws -> MaxChatSessionsListResponse {
+        var entry = MaxChatSessionEntry(
             key: fixture.sessionKey,
             kind: "chat",
             displayName: self.fixture.displayName,
@@ -1015,7 +1015,7 @@ actor LocalFixtureChatStore {
         entry.sharingRole = .owner
         var sessions = [entry]
         if let key = self.sentComposerDraftKey, key != entry.key {
-            sessions.append(AurotroneChatSessionEntry(
+            sessions.append(MaxChatSessionEntry(
                 key: key,
                 displayName: "Hello",
                 sessionId: "\(self.fixture.sessionIDPrefix)-\(key)",
@@ -1024,7 +1024,7 @@ actor LocalFixtureChatStore {
         }
         if ScreenshotFixtureMode.chatSwitchEnabled {
             sessions[0].displayName = "Release checklist"
-            var launchPlan = AurotroneChatSessionEntry(
+            var launchPlan = MaxChatSessionEntry(
                 key: ScreenshotFixtureMode.chatSwitchSecondSessionKey,
                 kind: "chat",
                 displayName: ScreenshotFixtureMode.chatSwitchSecondSessionTitle,
@@ -1034,7 +1034,7 @@ actor LocalFixtureChatStore {
                 modelProvider: self.fixture.modelProvider,
                 model: self.modelID,
                 contextTokens: 128_000)
-            if ProcessInfo.processInfo.arguments.contains("--aurotrone-long-project-title-fixture") {
+            if ProcessInfo.processInfo.arguments.contains("--max-long-project-title-fixture") {
                 launchPlan
                     .displayName = "Launch plan for a field recording trip across the coast, including tide tables, " +
                     "microphone tests, backup locations and recording notes for the return journey"
@@ -1043,11 +1043,11 @@ actor LocalFixtureChatStore {
             ScreenshotFixtureMode.decorateChatInfo(&launchPlan)
             sessions.append(launchPlan)
         }
-        return AurotroneChatSessionsListResponse(
+        return MaxChatSessionsListResponse(
             ts: Date().timeIntervalSince1970 * 1000,
             path: nil,
             count: sessions.count,
-            defaults: AurotroneChatSessionsDefaults(
+            defaults: MaxChatSessionsDefaults(
                 modelProvider: self.fixture.modelProvider,
                 model: self.fixture.modelID,
                 contextTokens: 128_000,
@@ -1061,7 +1061,7 @@ actor LocalFixtureChatStore {
 
     private var fixtureModelSelectionTarget: String {
         let arguments = ProcessInfo.processInfo.arguments
-        switch arguments.drop(while: { $0 != "--aurotrone-model-selection-target" }).dropFirst().first {
+        switch arguments.drop(while: { $0 != "--max-model-selection-target" }).dropFirst().first {
         case let value? where ["session", "agent", "global"].contains(value): return value
         default: return self.fixture.modelSelectionTarget
         }
@@ -1083,7 +1083,7 @@ actor LocalFixtureChatStore {
 
     func patchSessionSettings(
         sessionKey: String,
-        patch: AurotroneChatSessionSettingsPatch) throws -> AurotroneChatModelPatchResult
+        patch: MaxChatSessionSettingsPatch) throws -> MaxChatModelPatchResult
     {
         let key = Self.normalizedSessionKey(sessionKey, fallback: self.fixture.sessionKey)
         let sessionID = "\(self.fixture.sessionIDPrefix)-\(key)"
@@ -1113,7 +1113,7 @@ actor LocalFixtureChatStore {
         }
         let isNoEffortLayoutModel = ScreenshotFixtureMode.composerModelLayout &&
             self.modelID.split(separator: "/").last == "nova-extended"
-        return AurotroneChatModelPatchResult(
+        return MaxChatModelPatchResult(
             key: key,
             modelProvider: self.selectedModelProvider,
             model: self.modelID,
@@ -1126,14 +1126,14 @@ actor LocalFixtureChatStore {
             toolOverrides: self.toolOverrides)
     }
 
-    func listReactions(sessionKey: String) -> AurotroneChatReactionsListResult {
+    func listReactions(sessionKey: String) -> MaxChatReactionsListResult {
         let key = Self.normalizedSessionKey(sessionKey, fallback: self.fixture.sessionKey)
-        var reactions: [String: [AurotroneChatReactionSummary]] = [:]
+        var reactions: [String: [MaxChatReactionSummary]] = [:]
         for message in self.messages {
             guard let messageID = message.transcriptMessageID else { continue }
             reactions[messageID] = self.reactions(for: message)
         }
-        return AurotroneChatReactionsListResult(
+        return MaxChatReactionsListResult(
             sessionID: "\(self.fixture.sessionIDPrefix)-\(key)",
             reactions: reactions)
     }
@@ -1143,7 +1143,7 @@ actor LocalFixtureChatStore {
         agentID: String?,
         messageID: String,
         emoji: String,
-        remove: Bool) throws -> AurotroneChatReactionsSetResult
+        remove: Bool) throws -> MaxChatReactionsSetResult
     {
         guard let message = self.messages.first(where: { $0.transcriptMessageID == messageID }) else {
             throw NSError(
@@ -1151,7 +1151,7 @@ actor LocalFixtureChatStore {
                 code: 1,
                 userInfo: [NSLocalizedDescriptionKey: String(localized: "The saved fixture message is unavailable.")])
         }
-        let viewer = AurotroneChatReactionIdentity(id: "fixture-you", label: "Alex")
+        let viewer = MaxChatReactionIdentity(id: "fixture-you", label: "Alex")
         var reactions = self.reactions(for: message)
         let index = reactions.firstIndex(where: { $0.emoji == emoji })
         var identities = index.map { reactions[$0].identities } ?? []
@@ -1164,18 +1164,18 @@ actor LocalFixtureChatStore {
         }
         if !identities.isEmpty {
             reactions.insert(
-                AurotroneChatReactionSummary(emoji: emoji, count: identities.count, identities: identities),
+                MaxChatReactionSummary(emoji: emoji, count: identities.count, identities: identities),
                 at: index ?? reactions.count)
         }
         self.reactionOverrides[messageID] = reactions
         self.publishReactions(for: message, sessionKey: sessionKey, agentID: agentID)
-        return AurotroneChatReactionsSetResult(messageID: messageID, reactions: reactions)
+        return MaxChatReactionsSetResult(messageID: messageID, reactions: reactions)
     }
 
-    private func publishReactions(for message: AurotroneChatMessage, sessionKey: String, agentID: String? = nil) {
+    private func publishReactions(for message: MaxChatMessage, sessionKey: String, agentID: String? = nil) {
         guard ScreenshotFixtureMode.reactionsEnabled, let messageID = message.transcriptMessageID else { return }
         let key = Self.normalizedSessionKey(sessionKey, fallback: self.fixture.sessionKey)
-        self.publish(.sessionReaction(AurotroneChatReactionEvent(
+        self.publish(.sessionReaction(MaxChatReactionEvent(
             sessionKey: key,
             agentID: agentID ?? self.fixture.defaultAgentID,
             sessionID: "\(self.fixture.sessionIDPrefix)-\(key)",
@@ -1183,60 +1183,60 @@ actor LocalFixtureChatStore {
             reactions: self.reactions(for: message))))
     }
 
-    private func reactions(for message: AurotroneChatMessage) -> [AurotroneChatReactionSummary] {
+    private func reactions(for message: MaxChatMessage) -> [MaxChatReactionSummary] {
         if let messageID = message.transcriptMessageID, let reactions = self.reactionOverrides[messageID] {
             return reactions
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-reaction-tool-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-reaction-tool-fixture") {
             guard message.transcriptMessageID == "reaction-prompt" else { return [] }
             return [.init(emoji: "👍", count: 1, identities: [.init(id: "fixture-agent", label: "Assistant")])]
         }
-        let casey = AurotroneChatReactionIdentity(id: "fixture-casey", label: "Casey")
+        let casey = MaxChatReactionIdentity(id: "fixture-casey", label: "Casey")
         if message.role == "user" {
             return [
-                AurotroneChatReactionSummary(emoji: "👍", count: 2, identities: [
-                    AurotroneChatReactionIdentity(id: "fixture-you", label: "Alex"), casey,
+                MaxChatReactionSummary(emoji: "👍", count: 2, identities: [
+                    MaxChatReactionIdentity(id: "fixture-you", label: "Alex"), casey,
                 ]),
-                AurotroneChatReactionSummary(emoji: "🚀", count: 1, identities: [
-                    AurotroneChatReactionIdentity(id: "fixture-morgan", label: "Morgan"),
+                MaxChatReactionSummary(emoji: "🚀", count: 1, identities: [
+                    MaxChatReactionIdentity(id: "fixture-morgan", label: "Morgan"),
                 ]),
             ]
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-reaction-people-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-reaction-people-fixture") {
             if message.transcriptMessageID == "screenshot-fixture-seed-0" {
                 return [.init(emoji: "👍", count: 2, identities: [casey, .init(id: "agent:main", label: "Auro")])]
             }
             // Casey used both emoji on the other reply.
             return [
-                AurotroneChatReactionSummary(emoji: "🎉", count: 1, identities: [casey]),
-                AurotroneChatReactionSummary(emoji: "👀", count: 1, identities: [casey]),
+                MaxChatReactionSummary(emoji: "🎉", count: 1, identities: [casey]),
+                MaxChatReactionSummary(emoji: "👀", count: 1, identities: [casey]),
             ]
         }
-        return [AurotroneChatReactionSummary(emoji: "🎉", count: 1, identities: [casey])]
+        return [MaxChatReactionSummary(emoji: "🎉", count: 1, identities: [casey])]
     }
 
     private static var thinkingOptions: [String] {
         ["auto", "low", "medium", "high"]
     }
 
-    private static var thinkingLevels: [AurotroneChatThinkingLevelOption] {
+    private static var thinkingLevels: [MaxChatThinkingLevelOption] {
         [
-            AurotroneChatThinkingLevelOption(id: "auto", label: "Auto"),
-            AurotroneChatThinkingLevelOption(id: "low", label: "Low"),
-            AurotroneChatThinkingLevelOption(id: "medium", label: "Medium"),
-            AurotroneChatThinkingLevelOption(id: "high", label: "High"),
+            MaxChatThinkingLevelOption(id: "auto", label: "Auto"),
+            MaxChatThinkingLevelOption(id: "low", label: "Low"),
+            MaxChatThinkingLevelOption(id: "medium", label: "Medium"),
+            MaxChatThinkingLevelOption(id: "high", label: "High"),
         ]
     }
 
-    private static func seedMessages(fixture: LocalChatFixture) -> [AurotroneChatMessage] {
+    private static func seedMessages(fixture: LocalChatFixture) -> [MaxChatMessage] {
         let now = Date().timeIntervalSince1970 * 1000
         if Self.sharedChatFixture {
             return Self.sharedChatMessages(now: now) + Self.mentionMessages(now: now)
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-reaction-tool-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-reaction-tool-fixture") {
             return Self.reactionToolMessages(now: now)
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-pr-links-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-pr-links-fixture") {
             // One PR the activity fixture links and one it doesn't, for the PR sheet opened from a message.
             return [
                 Self.message(
@@ -1251,28 +1251,28 @@ actor LocalFixtureChatStore {
 
                     - [lisbon-trip/itinerary#4182](https://github.com/lisbon-trip/itinerary/pull/4182) \
                     is waiting on its last checks.
-                    - https://github.com/aurotrone/aurotrone/pull/210796 is merged and names why a \
+                    - https://github.com/max/Max/pull/210796 is merged and names why a \
                     result marker is invalid.
                     """,
                     timestamp: now - 30000,
                     transcriptMessageID: "fixture-pr-links-answer"),
             ]
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-goal-controls-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-goal-controls-fixture") {
             return [Self.message(
                 role: "user",
                 text: "Summarize the release plan in 500 characters.",
                 timestamp: now - 31000,
                 transcriptMessageID: "fixture-release-request")]
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-external-run-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-external-run-fixture") {
             return [Self.message(
                 role: "user",
                 text: "Read external-fixture.txt. Sent from another client.",
                 timestamp: now,
                 transcriptMessageID: "fixture-external-user")]
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-template-plugin-receipts-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-template-plugin-receipts-fixture") {
             let data = Data(#"""
             [
               {"role":"user","content":"Set up the weekly report template."},
@@ -1283,9 +1283,9 @@ actor LocalFixtureChatStore {
                "error":"Package version unavailable."}]}
             ]
             """#.utf8)
-            return (try? JSONDecoder().decode([AurotroneChatMessage].self, from: data)) ?? []
+            return (try? JSONDecoder().decode([MaxChatMessage].self, from: data)) ?? []
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-restart-notices-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-restart-notices-fixture") {
             let data = Data(#"""
             [
               {"role":"user","content":"Export the review notes when the build finishes."},
@@ -1299,23 +1299,23 @@ actor LocalFixtureChatStore {
                "provenance":{"kind":"internal_system","sourceTool":"main_session_restart_recovery"}}
             ]
             """#.utf8)
-            return (try? JSONDecoder().decode([AurotroneChatMessage].self, from: data)) ?? []
+            return (try? JSONDecoder().decode([MaxChatMessage].self, from: data)) ?? []
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-catalog-truncation-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-catalog-truncation-fixture") {
             let data = Data(#"""
             [
               {"role":"user","content":"Which tools did that session have?"},
               {"role":"assistant","content":[{"type":"text","text":"Available tools: Calendar, Notes, and Search."}],
-               "__aurotrone":{"catalogSource":true,"catalogTruncated":true}}
+               "__max":{"catalogSource":true,"catalogTruncated":true}}
             ]
             """#.utf8)
-            return (try? JSONDecoder().decode([AurotroneChatMessage].self, from: data)) ?? []
+            return (try? JSONDecoder().decode([MaxChatMessage].self, from: data)) ?? []
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-system-notices-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-system-notices-fixture") {
             return [
-                AurotroneChatMessage(
+                MaxChatMessage(
                     role: "user",
-                    content: [AurotroneChatMessageContent(type: "text", text: """
+                    content: [MaxChatMessageContent(type: "text", text: """
                     CONTEXT_START: A synthetic continuation summary.
                     The earlier question asked for a release checklist.
                     The changelog is ready; screenshot review remains open.
@@ -1323,17 +1323,17 @@ actor LocalFixtureChatStore {
                     CONTEXT_END: Keep the full summary available on request.
                     """)],
                     timestamp: now,
-                    provenance: AurotroneChatInputProvenance(
+                    provenance: MaxChatInputProvenance(
                         kind: "internal_system", sourceTool: "cli_harness_context")),
-                AurotroneChatMessage(
+                MaxChatMessage(
                     role: "user",
-                    content: [AurotroneChatMessageContent(type: "text", text: """
+                    content: [MaxChatMessageContent(type: "text", text: """
                     TASK_START: A synthetic background task finished.
                     The screenshot checklist was checked without changing files.
                     TASK_END: The complete task result remains available.
                     """)],
                     timestamp: now + 1,
-                    provenance: AurotroneChatInputProvenance(
+                    provenance: MaxChatInputProvenance(
                         kind: "internal_system", sourceTool: "claude_cli_task_notification")),
                 self.message(
                     role: "assistant",
@@ -1342,13 +1342,13 @@ actor LocalFixtureChatStore {
                     transcriptMessageID: "fixture-notice-answer"),
             ]
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-voice-consult-rows-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-voice-consult-rows-fixture") {
             // Persisted realtime-voice renditions beside consult answers, in both arrival orders.
-            let voice = AurotroneChatInputProvenance(kind: "realtime_voice", sourceChannel: "talk")
-            func row(_ text: String, at offset: Double, spoken: Bool) -> AurotroneChatMessage {
-                AurotroneChatMessage(
+            let voice = MaxChatInputProvenance(kind: "realtime_voice", sourceChannel: "talk")
+            func row(_ text: String, at offset: Double, spoken: Bool) -> MaxChatMessage {
+                MaxChatMessage(
                     role: "assistant",
-                    content: [AurotroneChatMessageContent(type: "text", text: text)],
+                    content: [MaxChatMessageContent(type: "text", text: text)],
                     timestamp: now + offset,
                     model: spoken ? "realtime-voice" : "consult-model",
                     stopReason: "stop",
@@ -1372,20 +1372,20 @@ actor LocalFixtureChatStore {
                 row("VOICE_SPOKEN_AFTER: The one before went on yesterday.", at: 5, spoken: true),
             ]
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-anthropic-work-chunks-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-anthropic-work-chunks-fixture") {
             return self.anthropicWorkChunkMessages(now: now)
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-step-labels-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-step-labels-fixture") {
             return self.stepLabelMessages(now: now)
         }
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-long-chat-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-long-chat-fixture") {
             return [
                 self.message(
                     role: "user",
                     text: "Prepare a detailed project review.",
                     timestamp: now,
                     transcriptMessageID: "fixture-long-prompt"),
-                AurotroneChatMessage(
+                MaxChatMessage(
                     role: "assistant",
                     content: [.init(
                         type: "toolCall",
@@ -1395,7 +1395,7 @@ actor LocalFixtureChatStore {
                     timestamp: now + 1,
                     transcriptMessageID: "fixture-long-call",
                     stopReason: "toolUse"),
-                AurotroneChatMessage(
+                MaxChatMessage(
                     role: "toolResult",
                     content: [.init(type: "text", text: String(repeating: "Earlier response context. ", count: 120))],
                     timestamp: now + 2,
@@ -1404,7 +1404,7 @@ actor LocalFixtureChatStore {
                     toolName: "read"),
                 self.message(
                     role: "assistant",
-                    text: "AUROTRONE_LONG_CHAT_LATEST",
+                    text: "MAX_LONG_CHAT_LATEST",
                     timestamp: now + 3,
                     transcriptMessageID: "fixture-long-latest"),
             ]
@@ -1419,7 +1419,7 @@ actor LocalFixtureChatStore {
         }
     }
 
-    private static func anthropicWorkChunkMessages(now: Double) -> [AurotroneChatMessage] {
+    private static func anthropicWorkChunkMessages(now: Double) -> [MaxChatMessage] {
         // Synthetic Anthropic-style envelopes: narration and tool_use share each
         // assistant message; tool results separate the two narration boundaries.
         [
@@ -1428,7 +1428,7 @@ actor LocalFixtureChatStore {
                 text: "Check the sample project.",
                 timestamp: now,
                 transcriptMessageID: "work-chunks-user"),
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "assistant",
                 content: [
                     .init(type: "text", text: "I will read the sample file."),
@@ -1441,14 +1441,14 @@ actor LocalFixtureChatStore {
                 timestamp: now + 1,
                 transcriptMessageID: "work-chunks-first",
                 stopReason: "tool_use"),
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "toolResult",
                 content: [.init(type: "text", text: "Sample configuration is valid.")],
                 timestamp: now + 2,
                 transcriptMessageID: "work-chunks-read-result",
                 toolCallId: "work-chunks-read",
                 toolName: "read"),
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "assistant",
                 content: [
                     .init(type: "text", text: "The file looks good. I will run the check."),
@@ -1461,7 +1461,7 @@ actor LocalFixtureChatStore {
                 timestamp: now + 3,
                 transcriptMessageID: "work-chunks-second",
                 stopReason: "tool_use"),
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "toolResult",
                 content: [.init(type: "text", text: "checked")],
                 timestamp: now + 4,
@@ -1476,7 +1476,7 @@ actor LocalFixtureChatStore {
         ]
     }
 
-    private static func reactionToolMessages(now: Double) -> [AurotroneChatMessage] {
+    private static func reactionToolMessages(now: Double) -> [MaxChatMessage] {
         [
             self.message(role: "user", text: "Hello", timestamp: now - 5000, transcriptMessageID: "hello"),
             self.message(
@@ -1490,7 +1490,7 @@ actor LocalFixtureChatStore {
                 text: "React to my message with an emoji",
                 timestamp: now - 2000,
                 transcriptMessageID: "reaction-prompt"),
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "assistant",
                 content: [.init(
                     type: "toolCall",
@@ -1503,7 +1503,7 @@ actor LocalFixtureChatStore {
                 timestamp: now - 1000,
                 transcriptMessageID: "reaction-call",
                 stopReason: "toolUse"),
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "toolResult",
                 content: [.init(type: "text", text: #"{"ok":true,"changed":true,"remove":false,"dryRun":false}"#)],
                 timestamp: now,
@@ -1513,35 +1513,35 @@ actor LocalFixtureChatStore {
         ]
     }
 
-    private static func stepLabelMessages(now: Double) -> [AurotroneChatMessage] {
+    private static func stepLabelMessages(now: Double) -> [MaxChatMessage] {
         [
             self.message(
                 role: "user",
                 text: "Check local readiness.",
                 timestamp: now,
                 transcriptMessageID: "fixture-step-prompt"),
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "assistant",
                 content: [
-                    AurotroneChatMessageContent(
+                    MaxChatMessageContent(
                         type: "toolCall",
                         id: "fixture-exec",
                         name: "exec",
                         arguments: AnyCodable(
-                            ProcessInfo.processInfo.arguments.contains("--aurotrone-command-purpose-fixture")
+                            ProcessInfo.processInfo.arguments.contains("--max-command-purpose-fixture")
                                 ? ["command": "printf ready", "title": "Check local readiness"]
                                 : ["command": "printf ready"])),
-                    AurotroneChatMessageContent(
+                    MaxChatMessageContent(
                         type: "tool_result",
                         content: AnyCodable([["type": "text", "text": "ready"]]),
                         id: "fixture-exec",
                         name: "exec"),
-                    AurotroneChatMessageContent(
+                    MaxChatMessageContent(
                         type: "toolCall",
                         id: "fixture-no-result",
                         name: "exec",
                         arguments: AnyCodable(["command": "printf missing"])),
-                    AurotroneChatMessageContent(
+                    MaxChatMessageContent(
                         type: "toolCall",
                         id: "fixture-success",
                         name: "exec",
@@ -1550,9 +1550,9 @@ actor LocalFixtureChatStore {
                 timestamp: now + 1,
                 transcriptMessageID: "fixture-step-call",
                 stopReason: "toolUse"),
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "toolResult",
-                content: [AurotroneChatMessageContent(type: "text", text: "complete")],
+                content: [MaxChatMessageContent(type: "text", text: "complete")],
                 timestamp: now + 3,
                 transcriptMessageID: "fixture-success-result",
                 toolCallId: "fixture-success",
@@ -1568,8 +1568,8 @@ actor LocalFixtureChatStore {
 
 extension LocalFixtureChatStore {
     /// Each chat is several screens tall; its first and latest rows carry markers.
-    private static func chatSwitchTranscript(secondSession: Bool) -> [AurotroneChatMessage] {
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-session-links-fixture") {
+    private static func chatSwitchTranscript(secondSession: Bool) -> [MaxChatMessage] {
+        if ProcessInfo.processInfo.arguments.contains("--max-session-links-fixture") {
             let answer = secondSession
                 ? "The launch plan is ready for review."
                 : """
@@ -1589,11 +1589,11 @@ extension LocalFixtureChatStore {
         let id = secondSession ? "B" : "A"
         let topic = secondSession ? "launch plan" : "release checklist"
         let paragraph = String(repeating: "Notes for the \(topic), kept here for later review. ", count: 14)
-        var messages: [AurotroneChatMessage] = []
+        var messages: [MaxChatMessage] = []
         for turn in 0..<8 {
             messages.append(self.message(
                 role: "user",
-                text: turn == 0 ? "AUROTRONE_SWITCH_\(id)_FIRST" : "Next step \(turn) for the \(topic)?",
+                text: turn == 0 ? "MAX_SWITCH_\(id)_FIRST" : "Next step \(turn) for the \(topic)?",
                 timestamp: Double(1_800_000_000_000 + turn * 2000),
                 transcriptMessageID: "fixture-switch-\(id)-user-\(turn)"))
             messages.append(self.message(
@@ -1604,7 +1604,7 @@ extension LocalFixtureChatStore {
         }
         messages.append(self.message(
             role: "assistant",
-            text: "AUROTRONE_SWITCH_\(id)_LATEST",
+            text: "MAX_SWITCH_\(id)_LATEST",
             timestamp: 1_800_000_100_000,
             transcriptMessageID: "fixture-switch-\(id)-latest"))
         return messages
@@ -1615,12 +1615,12 @@ extension LocalFixtureChatStore {
         text: String,
         timestamp: Double,
         transcriptMessageID: String,
-        idempotencyKey: String? = nil) -> AurotroneChatMessage
+        idempotencyKey: String? = nil) -> MaxChatMessage
     {
-        AurotroneChatMessage(
+        MaxChatMessage(
             role: role,
             content: [
-                AurotroneChatMessageContent(
+                MaxChatMessageContent(
                     type: "text",
                     text: text),
             ],
@@ -1637,20 +1637,20 @@ extension LocalFixtureChatStore {
 }
 
 extension LocalFixtureChatStore {
-    fileprivate func mutateGoal(_ mutation: AurotroneChatGoalMutation) throws -> Data {
+    fileprivate func mutateGoal(_ mutation: MaxChatGoalMutation) throws -> Data {
         struct Receipt: Encodable {
             let action: String
             let operationId: String
             let sessionId: String
             let goalId: String
             let status: String
-            let goal: AurotroneChatSessionGoal?
+            let goal: MaxChatSessionGoal?
             let runId: String?
         }
         guard let goal, goal.id == mutation.goalID, let status = goal.status, let objective = goal.objective,
-              let createdAt = goal.createdAt else { throw AurotroneChatTransportSendError.notDispatched }
+              let createdAt = goal.createdAt else { throw MaxChatTransportSendError.notDispatched }
         let now = Date().timeIntervalSince1970 * 1000
-        let nextStatus: AurotroneChatSessionGoal.Status = switch mutation.action {
+        let nextStatus: MaxChatSessionGoal.Status = switch mutation.action {
         case .pause: .paused
         case .resume: .active
         default: status
@@ -1658,7 +1658,7 @@ extension LocalFixtureChatStore {
         let nextObjective: String = if case let .edit(text) = mutation.action {
             text
         } else { objective }
-        self.goal = mutation.action == .clear ? nil : AurotroneChatSessionGoal(
+        self.goal = mutation.action == .clear ? nil : MaxChatSessionGoal(
             id: mutation.goalID,
             objective: nextObjective,
             status: nextStatus,

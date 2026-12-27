@@ -61,7 +61,7 @@ if (values.prepare) {
     bundle: true,
     platform: "node" as const,
     format: "esm" as const,
-    external: ["*.node", "@aurotrone/proc-safe", "@aurotrone/proc-safe/*", "@lydell/node-pty"],
+    external: ["*.node", "@max/proc-safe", "@max/proc-safe/*", "@lydell/node-pty"],
     define: { WORKER_DEPLOY_BUILD: "false" },
     banner: {
       js: 'import {createRequire as __createRequire} from "node:module"; const require = __createRequire(import.meta.url);',
@@ -167,9 +167,9 @@ const api: Pick<
   typeof import("../../src/process/supervisor/supervisor.js"),
   "createProcessSupervisor"
 > = await import(pathToFileURL(path.join(directory, "dist/fixture.mjs")).href);
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-core-proof-"));
-process.env.AUROTRONE_STATE_DIR = temporary;
-process.env.AUROTRONE_SERVICE_MARKER = "core-proof";
+const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "max-core-proof-"));
+process.env.MAX_STATE_DIR = temporary;
+process.env.MAX_SERVICE_MARKER = "core-proof";
 const limits = (pid = process.pid): string[] =>
   fs
     .readFileSync(`/proc/${pid}/limits`, "utf8")

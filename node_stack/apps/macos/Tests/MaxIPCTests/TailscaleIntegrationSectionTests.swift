@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -11,7 +11,7 @@ struct TailscaleIntegrationSectionTests {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
 
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             #expect(TailscaleIntegrationSection.dashboardURL(host: host)?.absoluteString ==
                 "https://gateway-host.tailnet-example.ts.net/")
 

@@ -9,7 +9,7 @@ export function validatePackedTarballOutputName(value: string) {
   }
 }
 
-export async function cleanPackedAurotroneTarballs(outputDir: string) {
+export async function cleanPackedMaxTarballs(outputDir: string) {
   let entries: string[];
   try {
     entries = await fs.readdir(outputDir);
@@ -22,29 +22,29 @@ export async function cleanPackedAurotroneTarballs(outputDir: string) {
   }
   await Promise.all(
     entries
-      .filter((entry) => /^aurotrone-[A-Za-z0-9._-]+\.tgz$/u.test(entry))
+      .filter((entry) => /^max-[A-Za-z0-9._-]+\.tgz$/u.test(entry))
       .map((entry) => fs.rm(path.join(outputDir, entry), { force: true })),
   );
 }
 
-function resolvePackedAurotroneFileName(value: string) {
+function resolvePackedMaxFileName(value: string) {
   const filename = value.trim();
   if (
     !filename.endsWith(".tgz") ||
-    (!filename.startsWith("aurotrone-") && !/[\\/:]/u.test(filename))
+    (!filename.startsWith("max-") && !/[\\/:]/u.test(filename))
   ) {
     return "";
   }
-  if (!/^aurotrone-[A-Za-z0-9._-]+\.tgz$/u.test(filename)) {
-    throw new Error(`npm pack reported unsafe Aurotrone tarball filename: ${filename}`);
+  if (!/^max-[A-Za-z0-9._-]+\.tgz$/u.test(filename)) {
+    throw new Error(`npm pack reported unsafe Max tarball filename: ${filename}`);
   }
   return filename;
 }
 
-export async function newestAurotroneTarball(outputDir: string, packOutput: string) {
+export async function newestMaxTarball(outputDir: string, packOutput: string) {
   let fromOutput = "";
   for (const line of packOutput.split(/\r?\n/u)) {
-    const filename = resolvePackedAurotroneFileName(line);
+    const filename = resolvePackedMaxFileName(line);
     if (filename) {
       fromOutput = filename;
     }
@@ -57,7 +57,7 @@ export async function newestAurotroneTarball(outputDir: string, packOutput: stri
   const packed = entries
     .filter((entry) => {
       try {
-        return resolvePackedAurotroneFileName(entry) === entry;
+        return resolvePackedMaxFileName(entry) === entry;
       } catch {
         return false;
       }
@@ -65,7 +65,7 @@ export async function newestAurotroneTarball(outputDir: string, packOutput: stri
     .toSorted()
     .at(-1);
   if (!packed) {
-    throw new Error(`missing packed Aurotrone tarball in ${outputDir}`);
+    throw new Error(`missing packed Max tarball in ${outputDir}`);
   }
   return path.join(outputDir, packed);
 }

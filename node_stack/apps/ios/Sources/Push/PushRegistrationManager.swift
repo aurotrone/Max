@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 struct PushRegistrationReceipt {
     let agentFinished: Bool?

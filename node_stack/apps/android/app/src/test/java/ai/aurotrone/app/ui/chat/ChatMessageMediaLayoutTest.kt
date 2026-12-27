@@ -1,9 +1,9 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.gateway.GatewayLoadedImage
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.gateway.GatewayLoadedImage
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -257,7 +257,7 @@ class ChatMessageMediaLayoutTest {
     }
     val user = composeRule.onNodeWithContentDescription("You")
     val short = user.getUnclippedBoundsInRoot()
-    val assistant = composeRule.onNodeWithContentDescription("Aurotrone").getUnclippedBoundsInRoot()
+    val assistant = composeRule.onNodeWithContentDescription("Max").getUnclippedBoundsInRoot()
     val userText = composeRule.onNodeWithText("Looks good.", useUnmergedTree = true).getUnclippedBoundsInRoot()
     val agentText = composeRule.onNodeWithText("A short reply.", useUnmergedTree = true).getUnclippedBoundsInRoot()
     assertTrue("Short messages do not force a wide surface", (short.right - short.left).value < 160f)
@@ -381,7 +381,7 @@ class ChatMessageMediaLayoutTest {
   private fun bounds(label: String) = composeRule.onNodeWithContentDescription(label, useUnmergedTree = true).getUnclippedBoundsInRoot()
 
   private fun capture(name: String) {
-    val directory = System.getenv("AUROTRONE_MEDIA_PROOF_DIR") ?: return
+    val directory = System.getenv("MAX_MEDIA_PROOF_DIR") ?: return
     val file = File(directory, "$name.png")
     file.parentFile!!.mkdirs()
     file.outputStream().use {

@@ -1,8 +1,8 @@
 #if os(iOS)
 import SwiftUI
 
-extension AurotroneChatViewModel {
-    func goalResumeBusy(_ status: AurotroneChatSessionGoal.Status?) -> Bool {
+extension MaxChatViewModel {
+    func goalResumeBusy(_ status: MaxChatSessionGoal.Status?) -> Bool {
         status != .active && (self.hasBlockingRunActivity || self.isSending)
     }
 
@@ -23,15 +23,15 @@ extension View {
 }
 
 struct ChatGoalPillTarget: Hashable {
-    let session: AurotroneChatSessionTarget
+    let session: MaxChatSessionTarget
     let generation: UInt64
     let connection: UInt64
     let sessionID: String
     let goalID: String
-    let status: AurotroneChatSessionGoal.Status
+    let status: MaxChatSessionGoal.Status
 
     @MainActor
-    init?(_ model: AurotroneChatViewModel) {
+    init?(_ model: MaxChatViewModel) {
         guard model.canManageGoal, let sessionID = model.sessionId,
               let row = model.currentSessionEntry(), row.sessionId == nil || row.sessionId == sessionID,
               let goal = row.goal, goal.isPresentable, let id = goal.id, let status = goal.status else { return nil }
@@ -44,14 +44,14 @@ struct ChatGoalPillTarget: Hashable {
     }
 
     @MainActor
-    func matchesGoal(in model: AurotroneChatViewModel) -> Bool {
+    func matchesGoal(in model: MaxChatViewModel) -> Bool {
         guard self.session == model.currentSessionTarget, self.generation == model.sessionGeneration,
               self.sessionID == model.sessionId, let row = model.currentSessionEntry() else { return false }
         return row.goal?.id == self.goalID && (row.sessionId == nil || row.sessionId == self.sessionID)
     }
 
     @MainActor
-    func allows(_ action: AurotroneChatGoalMutation.Action, in model: AurotroneChatViewModel) -> Bool {
+    func allows(_ action: MaxChatGoalMutation.Action, in model: MaxChatViewModel) -> Bool {
         guard self == Self(model), !model.goalActivity.pending,
               model.goalActivity.operation?.goalID != self.goalID else { return false }
         switch action {
@@ -64,7 +64,7 @@ struct ChatGoalPillTarget: Hashable {
 }
 
 struct ChatGoalPillMenu: ViewModifier {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     let target: ChatGoalPillTarget
     @Binding var failedGoal: ChatGoalPillTarget?
     @State private var controls = (update: false, clear: false)
@@ -72,7 +72,7 @@ struct ChatGoalPillMenu: ViewModifier {
 
     func body(content: Content) -> some View {
         let active = self.target.status == .active
-        let action: AurotroneChatGoalMutation.Action = active ? .pause : .resume
+        let action: MaxChatGoalMutation.Action = active ? .pause : .resume
         content
             .contextMenu {
                 if self.controls.update, self.target.allows(action, in: self.viewModel) {
@@ -92,17 +92,17 @@ struct ChatGoalPillMenu: ViewModifier {
             .tint(.primary)
             .goalDeleteConfirmation(isPresented: self.$confirmsDelete) { self.perform(.clear) }
             .task {
-                guard let transport = self.viewModel.transport as? any AurotroneChatGoalTransport else { return }
+                guard let transport = self.viewModel.transport as? any MaxChatGoalTransport else { return }
                 let controls = await transport.goalControls()
                 guard !Task.isCancelled else { return }
                 self.controls = controls
             }
     }
 
-    private func perform(_ action: AurotroneChatGoalMutation.Action) {
+    private func perform(_ action: MaxChatGoalMutation.Action) {
         Task {
             guard self.target.allows(action, in: self.viewModel),
-                  let transport = self.viewModel.transport as? any AurotroneChatGoalTransport else { return }
+                  let transport = self.viewModel.transport as? any MaxChatGoalTransport else { return }
             let controls = await transport.goalControls()
             guard self.target.allows(action, in: self.viewModel),
                   action == .clear ? controls.clear : controls.update else { return }

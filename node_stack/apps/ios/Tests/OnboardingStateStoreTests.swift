@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized) struct OnboardingStateStoreTests {
     @Test @MainActor func `should present when fresh and disconnected`() {

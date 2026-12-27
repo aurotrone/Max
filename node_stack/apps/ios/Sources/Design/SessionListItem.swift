@@ -1,4 +1,4 @@
-import AurotroneChatUI
+import MaxChatUI
 
 enum SessionListItem: Identifiable {
     enum ID: Hashable {

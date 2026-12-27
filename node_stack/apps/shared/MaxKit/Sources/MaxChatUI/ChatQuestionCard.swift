@@ -1,10 +1,10 @@
 import Foundation
 import Observation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import SwiftUI
 
-public enum AurotroneQuestionCardStatus: Sendable, Equatable {
+public enum MaxQuestionCardStatus: Sendable, Equatable {
     case pending
     case submitting
     case answered
@@ -16,7 +16,7 @@ public enum AurotroneQuestionCardStatus: Sendable, Equatable {
 
 @MainActor
 @Observable
-public final class AurotroneQuestionCardModel: Identifiable {
+public final class MaxQuestionCardModel: Identifiable {
     public let id: String
     public private(set) var record: QuestionRecord {
         didSet { self.discardTerminalDrafts() }
@@ -84,7 +84,7 @@ public final class AurotroneQuestionCardModel: Identifiable {
             resolvedby: record.resolvedby)
     }
 
-    public func status(at date: Date = Date()) -> AurotroneQuestionCardStatus {
+    public func status(at date: Date = Date()) -> MaxQuestionCardStatus {
         if self.isRecoveryUnavailable { return .unavailable }
         switch self.record.status {
         case .answered:
@@ -222,7 +222,7 @@ public final class AurotroneQuestionCardModel: Identifiable {
         return true
     }
 
-    public func apply(resolved: AurotroneQuestionResolvedEvent) {
+    public func apply(resolved: MaxQuestionResolvedEvent) {
         guard resolved.id == self.id else { return }
         self.isSubmitting = false
         self.isSkipping = false
@@ -348,20 +348,20 @@ public final class AurotroneQuestionCardModel: Identifiable {
     }
 }
 
-struct AurotroneQuestionCard: View {
-    @Bindable private var model: AurotroneQuestionCardModel
-    private let onSubmit: @MainActor @Sendable (AurotroneQuestionCardModel) async -> Void
-    private let onSkip: @MainActor @Sendable (AurotroneQuestionCardModel) async -> Void
-    private let onExpire: @MainActor @Sendable (AurotroneQuestionCardModel) -> Void
+struct MaxQuestionCard: View {
+    @Bindable private var model: MaxQuestionCardModel
+    private let onSubmit: @MainActor @Sendable (MaxQuestionCardModel) async -> Void
+    private let onSkip: @MainActor @Sendable (MaxQuestionCardModel) async -> Void
+    private let onExpire: @MainActor @Sendable (MaxQuestionCardModel) -> Void
     #if os(macOS)
     @FocusState private var focusedQuestionID: String?
     #endif
 
     init(
-        model: AurotroneQuestionCardModel,
-        onSubmit: @escaping @MainActor @Sendable (AurotroneQuestionCardModel) async -> Void,
-        onSkip: @escaping @MainActor @Sendable (AurotroneQuestionCardModel) async -> Void,
-        onExpire: @escaping @MainActor @Sendable (AurotroneQuestionCardModel) -> Void)
+        model: MaxQuestionCardModel,
+        onSubmit: @escaping @MainActor @Sendable (MaxQuestionCardModel) async -> Void,
+        onSkip: @escaping @MainActor @Sendable (MaxQuestionCardModel) async -> Void,
+        onExpire: @escaping @MainActor @Sendable (MaxQuestionCardModel) -> Void)
     {
         self.model = model
         self.onSubmit = onSubmit
@@ -389,13 +389,13 @@ struct AurotroneQuestionCard: View {
     private var pendingCard: some View {
         let status = self.model.status()
         let title = self.model.cardTitle
-        return AurotroneDecisionCard(Text(verbatim: title), error: self.model.errorText) {
-            AurotroneQuestionCountdown(model: self.model, onExpire: self.onExpire)
+        return MaxDecisionCard(Text(verbatim: title), error: self.model.errorText) {
+            MaxQuestionCountdown(model: self.model, onExpire: self.onExpire)
         } content: {
             VStack(alignment: .leading, spacing: 12) {
                 if let message = self.model.record.message, message != title {
                     QuestionMessageText(message: message)
-                        .foregroundStyle(AurotroneChatTheme.muted)
+                        .foregroundStyle(MaxChatTheme.muted)
                         .padding(.horizontal, 2)
                 }
                 ForEach(self.model.record.questions, id: \.questionid) { question in
@@ -412,7 +412,7 @@ struct AurotroneQuestionCard: View {
                     Text("Skip")
                 }
             }
-            .buttonStyle(AurotroneDecisionButtonStyle.quiet)
+            .buttonStyle(MaxDecisionButtonStyle.quiet)
             .disabled(status == .submitting)
             Button {
                 Task { await self.onSubmit(self.model) }
@@ -423,7 +423,7 @@ struct AurotroneQuestionCard: View {
                     Text("Submit")
                 }
             }
-            .buttonStyle(AurotroneDecisionButtonStyle.prominent)
+            .buttonStyle(MaxDecisionButtonStyle.prominent)
             .disabled(!self.model.canSubmit || status == .submitting)
         }
     }
@@ -440,8 +440,8 @@ struct AurotroneQuestionCard: View {
                     Spacer(minLength: 8)
                     if answer == nil {
                         Text(self.model.terminalSummaryText(for: question))
-                            .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
-                            .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
+                            .font(MaxChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
+                            .foregroundStyle(Color(uiColor: MaxIOSBrand.tertiaryText))
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -455,11 +455,11 @@ struct AurotroneQuestionCard: View {
         guard let answer else { return AttributedString(header) }
         var line = AttributedString("\(header): ")
         var value = AttributedString(answer)
-        value.font = AurotroneChatTypography.body(
-            size: AurotroneChatTypography.transcriptBodySize,
+        value.font = MaxChatTypography.body(
+            size: MaxChatTypography.transcriptBodySize,
             weight: .medium,
             relativeTo: .body)
-        value.foregroundColor = AurotroneChatTheme.muted
+        value.foregroundColor = MaxChatTheme.muted
         line.append(value)
         return line
     }
@@ -468,8 +468,8 @@ struct AurotroneQuestionCard: View {
         VStack(alignment: .leading, spacing: 8) {
             if showsQuestion {
                 Text(verbatim: question.question)
-                    .font(AurotroneChatTypography.body(size: 15, weight: .semibold, relativeTo: .subheadline))
-                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
+                    .font(MaxChatTypography.body(size: 15, weight: .semibold, relativeTo: .subheadline))
+                    .foregroundStyle(Color(uiColor: MaxIOSBrand.strongText))
                     .padding(.horizontal, 2)
             }
             if let store = question.secretstore {
@@ -499,15 +499,15 @@ struct AurotroneQuestionCard: View {
                 QuestionChoiceMarker(isMultiSelect: question.multiselect == true, isSelected: selected)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: option.label)
-                        .font(AurotroneChatTypography.body(
-                            size: AurotroneDecisionCardMetrics.textSize,
+                        .font(MaxChatTypography.body(
+                            size: MaxDecisionCardMetrics.textSize,
                             weight: .regular,
                             relativeTo: .subheadline))
-                        .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
+                        .foregroundStyle(Color(uiColor: MaxIOSBrand.strongText))
                     if let description = option.description, !description.isEmpty {
                         Text(verbatim: description)
-                            .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
-                            .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
+                            .font(MaxChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
+                            .foregroundStyle(Color(uiColor: MaxIOSBrand.tertiaryText))
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -546,11 +546,11 @@ struct AurotroneQuestionCard: View {
                     .accessibilityLabel("Other answer")
             }
         }
-        .font(AurotroneChatTypography.body(
-            size: AurotroneDecisionCardMetrics.textSize,
+        .font(MaxChatTypography.body(
+            size: MaxDecisionCardMetrics.textSize,
             weight: .regular,
             relativeTo: .subheadline))
-        .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
+        .foregroundStyle(Color(uiColor: MaxIOSBrand.strongText))
         .disabled(self.model.status() != .pending)
         .modifier(QuestionChoiceRowLayout())
     }
@@ -566,7 +566,7 @@ struct AurotroneQuestionCard: View {
             self.footer
         }
         .padding(16)
-        .background(AurotroneChatTheme.subtleCard, in: RoundedRectangle(cornerRadius: 16))
+        .background(MaxChatTheme.subtleCard, in: RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(.secondary.opacity(0.2)))
     }
 
@@ -575,9 +575,9 @@ struct AurotroneQuestionCard: View {
             ForEach(self.model.record.questions, id: \.questionid) { question in
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(verbatim: "\(question.header):")
-                        .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
+                        .font(MaxChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
                     Text(self.model.terminalSummaryText(for: question))
-                        .font(AurotroneChatTypography.body(size: 14, weight: .regular, relativeTo: .callout))
+                        .font(MaxChatTypography.body(size: 14, weight: .regular, relativeTo: .callout))
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
@@ -585,7 +585,7 @@ struct AurotroneQuestionCard: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .background(AurotroneChatTheme.subtleCard, in: RoundedRectangle(cornerRadius: 12))
+        .background(MaxChatTheme.subtleCard, in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Question summary")
     }
@@ -593,11 +593,11 @@ struct AurotroneQuestionCard: View {
     private func questionSection(_ question: Question) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(question.header.uppercased())
-                .font(AurotroneChatTypography.captionSemiBold)
-                .foregroundStyle(AurotroneChatTheme.accent)
+                .font(MaxChatTypography.captionSemiBold)
+                .foregroundStyle(MaxChatTheme.accent)
             if question.question != self.model.record.message {
                 Text(question.question)
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
             }
             if let store = question.secretstore {
                 self.secretStoreConsent(question: question, store: store)
@@ -614,9 +614,9 @@ struct AurotroneQuestionCard: View {
                             get: { self.model.otherText[question.questionid] ?? "" },
                             set: { self.model.setOtherText(questionID: question.questionid, value: $0) }))
                     {
-                        Text("Secret value").font(AurotroneChatTypography.body)
+                        Text("Secret value").font(MaxChatTypography.body)
                     }
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
                     .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()
                     #if os(iOS)
@@ -631,7 +631,7 @@ struct AurotroneQuestionCard: View {
                             get: { self.model.otherText[question.questionid] ?? "" },
                             set: { self.model.setOtherText(questionID: question.questionid, value: $0) }),
                         axis: .vertical)
-                        .font(AurotroneChatTypography.body)
+                        .font(MaxChatTypography.body)
                         .textFieldStyle(.roundedBorder)
                         .disabled(self.model.status() != .pending)
                         .accessibilityLabel("Other answer")
@@ -668,12 +668,12 @@ struct AurotroneQuestionCard: View {
                 Image(systemName: selected
                     ? (question.multiselect == true ? "checkmark.square.fill" : "largecircle.fill.circle")
                     : (question.multiselect == true ? "square" : "circle"))
-                    .foregroundStyle(selected ? AurotroneChatTheme.accent : .secondary)
+                    .foregroundStyle(selected ? MaxChatTheme.accent : .secondary)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(option.label).font(AurotroneChatTypography.body)
+                    Text(option.label).font(MaxChatTypography.body)
                     if let description = option.description, !description.isEmpty {
                         Text(description)
-                            .font(AurotroneChatTypography.caption)
+                            .font(MaxChatTypography.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -692,17 +692,17 @@ struct AurotroneQuestionCard: View {
         let status = self.model.status()
         if status == .pending || status == .submitting {
             HStack {
-                AurotroneQuestionCountdown(model: self.model, onExpire: self.onExpire)
+                MaxQuestionCountdown(model: self.model, onExpire: self.onExpire)
                 Spacer()
                 Button {
                     Task { await self.onSkip(self.model) }
                 } label: {
                     if self.model.isSkipping {
                         Text("Skipping…")
-                            .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
+                            .font(MaxChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
                     } else {
                         Text("Skip")
-                            .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
+                            .font(MaxChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
                     }
                 }
                 .buttonStyle(.bordered)
@@ -712,25 +712,25 @@ struct AurotroneQuestionCard: View {
                 } label: {
                     if status == .submitting, !self.model.isSkipping {
                         Text("Submitting…")
-                            .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
+                            .font(MaxChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
                     } else {
                         Text("Submit")
-                            .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
+                            .font(MaxChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
                     }
                 }
                 .buttonStyle(.borderedProminent)
                 #if os(iOS)
-                .tint(AurotroneChatTheme.prominentFill)
-                .foregroundStyle(AurotroneChatTheme.prominentForeground)
+                .tint(MaxChatTheme.prominentFill)
+                .foregroundStyle(MaxChatTheme.prominentForeground)
                 #else
-                .tint(AurotroneChatTheme.accent)
+                .tint(MaxChatTheme.accent)
                 #endif
                 .disabled(!self.model.canSubmit || status == .submitting)
             }
             if let errorText = self.model.errorText {
                 Text(errorText)
-                    .font(AurotroneChatTypography.caption)
-                    .foregroundStyle(AurotroneChatTheme.danger)
+                    .font(MaxChatTypography.caption)
+                    .foregroundStyle(MaxChatTheme.danger)
             }
         }
     }
@@ -748,30 +748,30 @@ struct AurotroneQuestionCard: View {
             String(localized: "Agent-readable environment")
         return VStack(alignment: .leading, spacing: 8) {
             Text(String(format: String(localized: "Requested by %@ • %@"), agent, session))
-                .font(AurotroneChatTypography.caption)
+                .font(MaxChatTypography.caption)
                 .foregroundStyle(.secondary)
             Text(String(format: String(localized: "Stores %@ as %@"), store.name, kind))
-                .font(AurotroneChatTypography.body)
+                .font(MaxChatTypography.body)
             if let reason = store.reason, !reason.isEmpty {
-                Text(reason).font(AurotroneChatTypography.body)
+                Text(reason).font(MaxChatTypography.body)
             }
             if let existing = question.secretstoreexisting {
                 let updated = Date(timeIntervalSince1970: Double(existing.updatedatms) / 1000)
                     .formatted(date: .abbreviated, time: .shortened)
                 Text(String(format: String(localized: "Replaces %@ — last updated %@"), store.name, updated))
-                    .font(AurotroneChatTypography.captionSemiBold)
-                    .foregroundStyle(AurotroneChatTheme.danger)
+                    .font(MaxChatTypography.captionSemiBold)
+                    .foregroundStyle(MaxChatTheme.danger)
                 if let updatedBy = existing.updatedby {
                     Text(String(format: String(localized: "Updated by %@"), updatedBy))
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                 }
             }
             if protectedSecret {
-                Text("Allowed HTTPS hosts").font(AurotroneChatTypography.captionSemiBold)
+                Text("Allowed HTTPS hosts").font(MaxChatTypography.captionSemiBold)
                 TextField(text: self.$model.secretStoreAllowedHostsText, axis: .vertical) {
-                    Text("api.example.com, uploads.example.com").font(AurotroneChatTypography.body)
+                    Text("api.example.com, uploads.example.com").font(MaxChatTypography.body)
                 }
-                .font(AurotroneChatTypography.body)
+                .font(MaxChatTypography.body)
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -780,7 +780,7 @@ struct AurotroneQuestionCard: View {
                 .disabled(self.model.status() != .pending)
                 .accessibilityLabel("Allowed HTTPS hosts")
                 Text("Exact HTTPS hosts, separated by commas or spaces. Empty allows config SecretRefs only.")
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
             }
         }
@@ -816,12 +816,12 @@ private struct QuestionMessageText: View {
         }
         return Text(styled.characters.isEmpty ? AttributedString(self.message) : styled)
             #if os(iOS)
-                .font(AurotroneChatTypography.body(
-                    size: AurotroneDecisionCardMetrics.textSize,
+                .font(MaxChatTypography.body(
+                    size: MaxDecisionCardMetrics.textSize,
                     weight: .regular,
                     relativeTo: .subheadline))
             #else
-                .font(AurotroneChatTypography.body)
+                .font(MaxChatTypography.body)
             #endif
     }
 }
@@ -849,7 +849,7 @@ private struct QuestionChoiceMarker: View {
     var body: some View {
         Image(systemName: self.symbol)
             .font(.system(size: 15))
-            .foregroundStyle(Color(uiColor: self.isSelected ? AurotroneIOSBrand.strongText : AurotroneIOSBrand
+            .foregroundStyle(Color(uiColor: self.isSelected ? MaxIOSBrand.strongText : MaxIOSBrand
                     .tertiaryText))
             .frame(width: QuestionChoiceMetrics.markerWidth)
             .accessibilityHidden(true)
@@ -862,7 +862,7 @@ private struct QuestionChoiceRowLayout: ViewModifier {
         content
             .padding(.horizontal, QuestionChoiceMetrics.rowInset)
             .padding(.vertical, 7)
-            .frame(maxWidth: .infinity, minHeight: AurotroneDecisionCardMetrics.rowHeight, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: MaxDecisionCardMetrics.rowHeight, alignment: .leading)
             .contentShape(Rectangle())
     }
 }
@@ -879,9 +879,9 @@ private struct QuestionChoiceSeparator: View {
 }
 #endif
 
-private struct AurotroneQuestionCountdown: View {
-    let model: AurotroneQuestionCardModel
-    let onExpire: @MainActor @Sendable (AurotroneQuestionCardModel) -> Void
+private struct MaxQuestionCountdown: View {
+    let model: MaxQuestionCardModel
+    let onExpire: @MainActor @Sendable (MaxQuestionCardModel) -> Void
 
     var body: some View {
         // Only the label ticks. The view model's expiry task invalidates the card at its deadline.
@@ -889,7 +889,7 @@ private struct AurotroneQuestionCountdown: View {
             let seconds = self.model.remainingSeconds(at: context.date)
             Text(String(format: "%d:%02d", seconds / 60, seconds % 60))
                 #if os(macOS)
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
                 #endif
                 // A forward wall-clock jump can beat the scheduled expiry task. Notify the same owner once.
@@ -901,12 +901,12 @@ private struct AurotroneQuestionCountdown: View {
 }
 
 @MainActor
-struct AurotroneQuestionCards: View {
-    let viewModel: AurotroneChatViewModel
+struct MaxQuestionCards: View {
+    let viewModel: MaxChatViewModel
 
     var body: some View {
         ForEach(self.viewModel.visibleQuestionCards) { card in
-            AurotroneQuestionCard(model: card) { [weak viewModel = self.viewModel] model in
+            MaxQuestionCard(model: card) { [weak viewModel = self.viewModel] model in
                 await viewModel?.submitQuestion(model)
             } onSkip: { [weak viewModel = self.viewModel] model in
                 await viewModel?.skipQuestion(model)
@@ -924,7 +924,7 @@ private enum QuestionLookupResult {
     case failed
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     /// Retained attachment controls may outlive a Gateway account, but its questions cannot.
     public func retireQuestionAuthority() {
         guard !self.isQuestionAuthorityRetired else { return }
@@ -945,7 +945,7 @@ extension AurotroneChatViewModel {
         self.markTimelineChanged()
     }
 
-    public var visibleQuestionCards: [AurotroneQuestionCardModel] {
+    public var visibleQuestionCards: [MaxQuestionCardModel] {
         self.questionCards.filter { card in
             guard let key = card.record.sessionkey else { return true }
             return self.matchesCurrentSessionKey(
@@ -1021,13 +1021,13 @@ extension AurotroneChatViewModel {
     }
 
     private func fetchMissingQuestionLookups(
-        _ models: [AurotroneQuestionCardModel]) async
-        -> [(AurotroneQuestionCardModel, QuestionLookupResult)]
+        _ models: [MaxQuestionCardModel]) async
+        -> [(MaxQuestionCardModel, QuestionLookupResult)]
     {
         // The gateway enumerates pending questions only; terminal records remain addressable
         // briefly by known ID. Cards observed by this view model persist without timed eviction,
         // but session transcripts do not contain enough question data to recreate them on launch.
-        var lookups: [(AurotroneQuestionCardModel, QuestionLookupResult)] = []
+        var lookups: [(MaxQuestionCardModel, QuestionLookupResult)] = []
         for model in models {
             do {
                 let record = try await self.transport.getQuestion(id: model.id)
@@ -1043,14 +1043,14 @@ extension AurotroneChatViewModel {
 
     private func applyQuestionRefresh(
         records: [QuestionRecord],
-        lookups: [(AurotroneQuestionCardModel, QuestionLookupResult)]) -> (complete: Bool, changed: Bool)
+        lookups: [(MaxQuestionCardModel, QuestionLookupResult)]) -> (complete: Bool, changed: Bool)
     {
         var changed = false
         for record in records {
             if let model = self.questionCards.first(where: { $0.id == record.id }) {
                 changed = model.apply(record: record) || changed
             } else {
-                self.questionCards.append(AurotroneQuestionCardModel(record: record))
+                self.questionCards.append(MaxQuestionCardModel(record: record))
                 changed = true
             }
         }
@@ -1132,14 +1132,14 @@ extension AurotroneChatViewModel {
         if let model = self.questionCards.first(where: { $0.id == record.id }) {
             guard model.apply(record: record) else { return }
         } else {
-            self.questionCards.append(AurotroneQuestionCardModel(record: record))
+            self.questionCards.append(MaxQuestionCardModel(record: record))
         }
         self.questionStateRevision &+= 1
         self.syncQuestionExpirations()
         self.markTimelineChanged()
     }
 
-    func resolveQuestionEvent(_ event: AurotroneQuestionResolvedEvent) {
+    func resolveQuestionEvent(_ event: MaxQuestionResolvedEvent) {
         guard !self.isQuestionAuthorityRetired else { return }
         self.questionCards.first(where: { $0.id == event.id })?.apply(resolved: event)
         self.questionStateRevision &+= 1
@@ -1147,7 +1147,7 @@ extension AurotroneChatViewModel {
         self.markTimelineChanged()
     }
 
-    func handleQuestionEvent(_ event: AurotroneChatTransportEvent) -> Task<Void, Never>? {
+    func handleQuestionEvent(_ event: MaxChatTransportEvent) -> Task<Void, Never>? {
         switch event {
         case let .questionRequested(question): self.upsertQuestion(question)
         case let .questionResolved(resolved): self.resolveQuestionEvent(resolved)
@@ -1162,7 +1162,7 @@ extension AurotroneChatViewModel {
         return Task { [weak self] in await self?.refreshQuestions() }
     }
 
-    func submitQuestion(_ model: AurotroneQuestionCardModel) async {
+    func submitQuestion(_ model: MaxQuestionCardModel) async {
         guard !self.isQuestionAuthorityRetired,
               self.questionCards.contains(where: { $0 === model }),
               let answers = model.beginSubmission()
@@ -1190,7 +1190,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    func skipQuestion(_ model: AurotroneQuestionCardModel) async {
+    func skipQuestion(_ model: MaxQuestionCardModel) async {
         guard !self.isQuestionAuthorityRetired,
               self.questionCards.contains(where: { $0 === model }),
               model.beginSkip()
@@ -1211,7 +1211,7 @@ extension AurotroneChatViewModel {
     }
 
     func expireQuestionIfNeeded(
-        _ model: AurotroneQuestionCardModel,
+        _ model: MaxQuestionCardModel,
         at date: Date = Date())
     {
         guard !self.isQuestionAuthorityRetired,

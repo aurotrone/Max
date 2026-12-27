@@ -20,7 +20,7 @@ final class ConnectionModeCoordinator {
         }
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "connection")
+    private let logger = Logger(subsystem: "ai.max", category: "connection")
     private var transition = Transition()
     private var orphanedTunnelCleanupTask: Task<Void, Never>?
     private var localDisconnectTask: Task<Void, Never>?

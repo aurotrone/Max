@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 import org.junit.Assert.assertTrue
 import org.junit.Test

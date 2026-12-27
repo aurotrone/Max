@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.serialized)
 struct NixModeStableSuiteTests {
@@ -11,13 +11,13 @@ struct NixModeStableSuiteTests {
 
     @Test func `selects the stable suite for renamed app bundles`() {
         #expect(ProcessInfo.resolveStableNixSuiteName(
-            bundleIdentifier: "ai.aurotrone.mac.renamed",
+            bundleIdentifier: "ai.max.mac.renamed",
             isAppBundle: true) == launchdLabel)
     }
 
     @Test func `does not select a stable suite outside app bundles`() {
         #expect(ProcessInfo.resolveStableNixSuiteName(
-            bundleIdentifier: "ai.aurotrone.mac.renamed",
+            bundleIdentifier: "ai.max.mac.renamed",
             isAppBundle: false) == nil)
     }
 
@@ -28,7 +28,7 @@ struct NixModeStableSuiteTests {
         let stableName = "NixModeStableSuiteTests.stable.\(UUID().uuidString)"
         let stable = try #require(UserDefaults(suiteName: stableName))
         defer { stable.removePersistentDomain(forName: stableName) }
-        let key = "aurotrone.nixMode"
+        let key = "max.nixMode"
         struct Scenario {
             let environment: String?
             let standard: Bool
@@ -54,7 +54,7 @@ struct NixModeStableSuiteTests {
             standard.set(input.standard, forKey: key)
             stable.set(input.stable ?? false, forKey: key)
             #expect(ProcessInfo.resolveNixMode(
-                environment: input.environment.map { ["AUROTRONE_NIX_MODE": $0] } ?? [:],
+                environment: input.environment.map { ["MAX_NIX_MODE": $0] } ?? [:],
                 standard: standard,
                 stableSuite: input.stable == nil ? nil : stable,
                 isAppBundle: input.isApp) == input.expected, "\(input)")
@@ -73,36 +73,36 @@ struct NixModeStableSuiteTests {
     }
 
     @Test func `detects SwiftPM and XCTest runners`() {
-        #expect(AurotroneProcessInfo.resolveIsRunningTests(
+        #expect(MaxProcessInfo.resolveIsRunningTests(
             environment: [:],
             processName: "swiftpm-testing-helper",
             arguments: [],
             bundleURLs: []))
-        #expect(AurotroneProcessInfo.resolveIsRunningTests(
+        #expect(MaxProcessInfo.resolveIsRunningTests(
             environment: [:],
             processName: "swiftpm-xctest-helper",
             arguments: [],
             bundleURLs: []))
         for helper in ["swiftpm-testing-helper", "swiftpm-xctest-helper"] {
-            #expect(AurotroneProcessInfo.resolveIsRunningTests(
+            #expect(MaxProcessInfo.resolveIsRunningTests(
                 environment: [:],
-                processName: "AurotroneTests",
+                processName: "MaxTests",
                 arguments: ["/Library/Developer/Toolchains/usr/libexec/swift/pm/\(helper)"],
                 bundleURLs: []))
         }
-        #expect(AurotroneProcessInfo.resolveIsRunningTests(
+        #expect(MaxProcessInfo.resolveIsRunningTests(
             environment: ["XCTestSessionIdentifier": "session"],
-            processName: "AurotroneTests",
+            processName: "MaxTests",
             arguments: [],
             bundleURLs: []))
-        #expect(AurotroneProcessInfo.resolveIsRunningTests(
+        #expect(MaxProcessInfo.resolveIsRunningTests(
             environment: [:],
-            processName: "AurotroneTests",
+            processName: "MaxTests",
             arguments: [],
-            bundleURLs: [URL(fileURLWithPath: "/tmp/AurotroneTests.xctest")]))
-        #expect(!AurotroneProcessInfo.resolveIsRunningTests(
+            bundleURLs: [URL(fileURLWithPath: "/tmp/MaxTests.xctest")]))
+        #expect(!MaxProcessInfo.resolveIsRunningTests(
             environment: [:],
-            processName: "Aurotrone",
+            processName: "Max",
             arguments: [],
             bundleURLs: []))
     }

@@ -110,7 +110,7 @@ const shouldRunAutoDoctor = (
 ) =>
   !autoDoctorAttempted &&
   args[0] === "gateway" &&
-  !AUTO_DOCTOR_DISABLE_VALUES.has((env.AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR ?? "").toLowerCase());
+  !AUTO_DOCTOR_DISABLE_VALUES.has((env.MAX_GATEWAY_WATCH_AUTO_DOCTOR ?? "").toLowerCase());
 
 const isProcessAlive = (pid: unknown) => {
   if (typeof pid !== "number" || !Number.isInteger(pid) || pid <= 0) {
@@ -158,7 +158,7 @@ const writeWatchLock = (lockPath: string, payload: WatchLock) => {
 };
 
 const logWatcher = (message: string) => {
-  process.stderr.write(`[aurotrone] ${message}\n`);
+  process.stderr.write(`[max] ${message}\n`);
 };
 
 const isInvalidPackageConfigError = (err: unknown) =>
@@ -175,18 +175,18 @@ const printFriendlyWatchStartupError = (err: unknown) => {
 
   console.error("");
   console.error(
-    "[aurotrone] gateway:watch could not start because a dependency package config looks corrupted.",
+    "[max] gateway:watch could not start because a dependency package config looks corrupted.",
   );
   if (packageConfigPath) {
-    console.error(`[aurotrone] Invalid package config: ${packageConfigPath}`);
+    console.error(`[max] Invalid package config: ${packageConfigPath}`);
   }
-  console.error("[aurotrone] This usually means a file in node_modules is empty or truncated.");
-  console.error("[aurotrone] Recommended recovery:");
-  console.error("[aurotrone]   rm -rf node_modules");
-  console.error("[aurotrone]   pnpm store prune");
-  console.error("[aurotrone]   pnpm install");
+  console.error("[max] This usually means a file in node_modules is empty or truncated.");
+  console.error("[max] Recommended recovery:");
+  console.error("[max]   rm -rf node_modules");
+  console.error("[max]   pnpm store prune");
+  console.error("[max]   pnpm install");
   console.error("");
-  console.error("[aurotrone] Original error:");
+  console.error("[max] Original error:");
   console.error(err);
 };
 
@@ -276,11 +276,11 @@ export async function runWatchMain(): Promise<WatchExit> {
   const watchSession = `${Date.now()}-${process.pid}`;
   const platform = process.platform;
   const useChildProcessGroup = platform !== "win32" && !process.stdin?.isTTY;
-  childEnv.AUROTRONE_WATCH_MODE = "1";
-  childEnv.AUROTRONE_WATCH_SESSION = watchSession;
-  childEnv.AUROTRONE_NO_RESPAWN = "1";
+  childEnv.MAX_WATCH_MODE = "1";
+  childEnv.MAX_WATCH_SESSION = watchSession;
+  childEnv.MAX_NO_RESPAWN = "1";
   if (args.length > 0) {
-    childEnv.AUROTRONE_WATCH_COMMAND = args.join(" ");
+    childEnv.MAX_WATCH_COMMAND = args.join(" ");
   }
 
   return await new Promise<WatchExit>((resolve, reject) => {
@@ -508,7 +508,7 @@ export async function runWatchMain(): Promise<WatchExit> {
 
     const runAutoDoctorAndRestart = () => {
       autoDoctorAttempted = true;
-      logWatcher("Gateway exited early; running `aurotrone doctor --fix --non-interactive` once.");
+      logWatcher("Gateway exited early; running `max doctor --fix --non-interactive` once.");
       startChild(
         [WATCH_NODE_RUNNER, "doctor", "--fix", "--non-interactive"],
         "doctor repair",

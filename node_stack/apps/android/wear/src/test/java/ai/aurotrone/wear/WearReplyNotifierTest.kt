@@ -1,11 +1,11 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearDecodeResult
-import ai.aurotrone.wear.shared.WearEventType
-import ai.aurotrone.wear.shared.WearMessage
-import ai.aurotrone.wear.shared.WearProtocol
-import ai.aurotrone.wear.shared.WearProtocolCodec
-import ai.aurotrone.wear.shared.WearRpcError
+import ai.max.wear.shared.WearDecodeResult
+import ai.max.wear.shared.WearEventType
+import ai.max.wear.shared.WearMessage
+import ai.max.wear.shared.WearProtocol
+import ai.max.wear.shared.WearProtocolCodec
+import ai.max.wear.shared.WearRpcError
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Notification
@@ -341,7 +341,7 @@ class WearReplyNotifierTest {
     val second = replyPendingIntentAction("BB", "notification-1")
 
     assertNotEquals(first, second)
-    assertTrue(first.startsWith("ai.aurotrone.wear.REPLY."))
+    assertTrue(first.startsWith("ai.max.wear.REPLY."))
   }
 
   @Test

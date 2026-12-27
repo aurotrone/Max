@@ -98,7 +98,7 @@ if (values.populated) {
   process.env = { ...env, NODE_OPTIONS: "" };
   const { createPluginStateKeyedStoreV2 } =
     await import("../../src/plugin-state/plugin-state-store.js");
-  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+  const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
   try {
     const store = createPluginStateKeyedStoreV2(
       "crabbox",
@@ -109,7 +109,7 @@ if (values.populated) {
       await store.register(`synthetic-profile-${index}`, { version: 3, allocations: {} });
     }
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     process.env = previousEnv;
   }
 }
@@ -121,7 +121,7 @@ let child: ChildProcess | undefined;
 let phase = "boot";
 let phaseStart = Date.now();
 const evidence = {
-  format: "aurotrone-crabbox-state-polling-v1",
+  format: "max-crabbox-state-polling-v1",
   workload: {
     settleSeconds: 70,
     steadySeconds: 120,

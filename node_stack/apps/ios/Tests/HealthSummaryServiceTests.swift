@@ -1,8 +1,8 @@
 import Foundation
 import HealthKit
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct HealthSummaryServiceTests {
     @Test @MainActor func `disabled summaries fail without enabling sharing`() async {
@@ -21,7 +21,7 @@ struct HealthSummaryServiceTests {
         #expect(!HealthAuthorization.isEnabled)
 
         do {
-            _ = try await service.summary(params: AurotroneHealthSummaryParams(period: .today))
+            _ = try await service.summary(params: MaxHealthSummaryParams(period: .today))
             Issue.record("Disabled health summaries must reject the request")
         } catch {
             let error = error as NSError

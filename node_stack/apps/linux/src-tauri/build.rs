@@ -1,11 +1,11 @@
 fn main() {
-    println!("cargo:rerun-if-env-changed=AUROTRONE_DESKTOP_TEST_PROFILE");
-    let profile = std::env::var("AUROTRONE_DESKTOP_TEST_PROFILE").unwrap_or_default();
+    println!("cargo:rerun-if-env-changed=MAX_DESKTOP_TEST_PROFILE");
+    let profile = std::env::var("MAX_DESKTOP_TEST_PROFILE").unwrap_or_default();
     assert!(
         matches!(profile.as_str(), "" | "aot-test"),
         "Unsupported desktop test profile"
     );
-    println!("cargo:rustc-env=AUROTRONE_DESKTOP_TEST_PROFILE={profile}");
+    println!("cargo:rustc-env=MAX_DESKTOP_TEST_PROFILE={profile}");
     if profile == "aot-test" {
         prepare_gateway_stop_budget();
     }
@@ -66,7 +66,7 @@ fn prepare_gateway_stop_budget() {
         .parse::<u64>()
         .expect("Gateway shutdown budget must be milliseconds");
     assert!(millis > 0, "Gateway shutdown budget must be positive");
-    println!("cargo:rustc-env=AUROTRONE_GATEWAY_SERVICE_STOP_TIMEOUT_MS={millis}");
+    println!("cargo:rustc-env=MAX_GATEWAY_SERVICE_STOP_TIMEOUT_MS={millis}");
 }
 
 fn prepare_runtime_manifest() {

@@ -1,4 +1,4 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest

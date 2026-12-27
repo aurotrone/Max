@@ -1,7 +1,7 @@
 import Foundation
 import SwabbleKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite("Voice Wake manager suppression", .serialized)
 struct VoiceWakeManagerSuppressionTests {
@@ -93,20 +93,20 @@ struct VoiceWakeManagerSuppressionTests {
     @Test
     @MainActor func `push to talk suppression rejects buffered Voice Wake results`() throws {
         let manager = VoiceWakeManager._test_withoutRestartDelays()
-        manager.triggerWords = ["aurotrone"]
+        manager.triggerWords = ["max"]
         manager.isEnabled = true
         manager.isListening = true
         let staleGeneration = manager._test_recognitionGeneration()
 
         manager.setSuppressed(true, reason: .pushToTalk)
 
-        let transcript = "aurotrone hello"
-        let triggerRange = try #require(transcript.range(of: "aurotrone"))
+        let transcript = "max hello"
+        let triggerRange = try #require(transcript.range(of: "max"))
         let commandRange = try #require(transcript.range(of: "hello"))
         manager._test_handleRecognitionCallback(
             transcript: transcript,
             segments: [
-                WakeWordSegment(text: "aurotrone", start: 0, duration: 0.2, range: triggerRange),
+                WakeWordSegment(text: "max", start: 0, duration: 0.2, range: triggerRange),
                 WakeWordSegment(text: "hello", start: 0.8, duration: 0.2, range: commandRange),
             ],
             errorText: nil,

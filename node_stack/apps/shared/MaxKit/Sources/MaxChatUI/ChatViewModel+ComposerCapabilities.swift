@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     #if !os(iOS) && !os(macOS)
     var hasActiveRunForComposerSettings: Bool {
         self.pendingRunCount > 0 || self.hasAdvertisedLiveRun ||
@@ -55,16 +55,16 @@ extension AurotroneChatViewModel {
         self.composerCapabilityState.ownerID == self.composerCapabilityOwnerID
     }
 
-    var composerCapabilityCatalog: AurotroneChatComposerCapabilityCatalog {
-        guard self.composerCapabilityState.phase != .loading else { return AurotroneChatComposerCapabilityCatalog() }
+    var composerCapabilityCatalog: MaxChatComposerCapabilityCatalog {
+        guard self.composerCapabilityState.phase != .loading else { return MaxChatComposerCapabilityCatalog() }
         return self.composerAddCatalog
     }
 
     /// The last read for this chat. Add can display it during a refresh, but it cannot authorize a change.
-    var composerAddCatalog: AurotroneChatComposerCapabilityCatalog {
+    var composerAddCatalog: MaxChatComposerCapabilityCatalog {
         self.composerCapabilityOwnerMatches
             ? self.composerCapabilityState.catalog
-            : AurotroneChatComposerCapabilityCatalog()
+            : MaxChatComposerCapabilityCatalog()
     }
 
     var composerCapabilityControlsAvailable: Bool {
@@ -122,7 +122,7 @@ extension AurotroneChatViewModel {
 
     private func composerCapabilityMutationDisabled(
         ownerMatches: Bool,
-        catalog: AurotroneChatComposerCapabilityCatalog) -> Bool
+        catalog: MaxChatComposerCapabilityCatalog) -> Bool
     {
         !ownerMatches || !catalog.sessionSettingsAvailable ||
             self.composerCapabilityState.phase != .loaded ||
@@ -137,19 +137,19 @@ extension AurotroneChatViewModel {
         self.composerCapabilityOwnerMatches ? self.composerCapabilityState.errorMessage : nil
     }
 
-    func composerSessionSettingsExpectation() -> AurotroneChatSessionSettingsExpectation? {
+    func composerSessionSettingsExpectation() -> MaxChatSessionSettingsExpectation? {
         guard self.composerCapabilityOwnerMatches,
               self.composerCapabilityCatalog.sessionSettingsCASAvailable,
               let entry = self.currentSessionEntry()
         else { return nil }
-        return AurotroneChatSessionSettingsExpectation(
+        return MaxChatSessionSettingsExpectation(
             permissionMode: entry.permissionMode,
             toolOverrides: entry.toolOverrides)
     }
 
-    func durableSessionSettingsExpectation() -> AurotroneChatSessionSettingsExpectation {
+    func durableSessionSettingsExpectation() -> MaxChatSessionSettingsExpectation {
         let entry = self.currentSessionEntry()
-        return AurotroneChatSessionSettingsExpectation(
+        return MaxChatSessionSettingsExpectation(
             permissionMode: entry?.permissionMode,
             toolOverrides: entry?.toolOverrides)
     }
@@ -180,7 +180,7 @@ extension AurotroneChatViewModel {
             return String(localized: "Loading chat settings…")
         }
         if !self.composerCapabilityControlsAvailable {
-            return String(localized: "Update Aurotrone to change chat settings.")
+            return String(localized: "Update Max to change chat settings.")
         }
         if !self.composerCapabilityCatalog.sessionSettingsCASAvailable {
             return String(localized: "Update the Gateway to change permissions.")
@@ -201,16 +201,16 @@ extension AurotroneChatViewModel {
 
     private func composerToolOverrideMutationDisabledReason(
         ownerMatches: Bool,
-        catalog: AurotroneChatComposerCapabilityCatalog) -> String?
+        catalog: MaxChatComposerCapabilityCatalog) -> String?
     {
         if !ownerMatches || self.composerCapabilityState.phase == .loading {
             return String(localized: "Loading chat settings…")
         }
         if !catalog.sessionSettingsAvailable {
-            return String(localized: "Update Aurotrone to change chat settings.")
+            return String(localized: "Update Max to change chat settings.")
         }
         if catalog.toolOverrideMutationRequiresGatewayUpgrade {
-            return String(localized: "Update Aurotrone to change tools.")
+            return String(localized: "Update Max to change tools.")
         }
         if self.composerCapabilityState.isMutating || self.isUpdatingSessionSettings {
             return String(localized: "Saving chat settings…")
@@ -235,7 +235,7 @@ extension AurotroneChatViewModel {
         return self.composerToolOverrideMutationDisabledReason
     }
 
-    func composerSkillDisabledReason(_ skill: AurotroneChatComposerSkill) -> String? {
+    func composerSkillDisabledReason(_ skill: MaxChatComposerSkill) -> String? {
         if !skill.baseEnabled {
             return String(localized: "Disabled in the Gateway configuration.")
         }
@@ -248,7 +248,7 @@ extension AurotroneChatViewModel {
         return self.composerToolOverrideMutationDisabledReason
     }
 
-    func composerSkillStatusMessage(_ skill: AurotroneChatComposerSkill) -> String? {
+    func composerSkillStatusMessage(_ skill: MaxChatComposerSkill) -> String? {
         if let disabledReason = self.composerSkillDisabledReason(skill) {
             return disabledReason
         }
@@ -268,11 +268,11 @@ extension AurotroneChatViewModel {
         self.composerCapabilityState.notice = nil
     }
 
-    var composerPermissionMode: AurotroneChatPermissionMode? {
+    var composerPermissionMode: MaxChatPermissionMode? {
         self.currentSessionEntry()?.permissionMode
     }
 
-    var composerToolOverrides: AurotroneChatSessionToolOverrides {
+    var composerToolOverrides: MaxChatSessionToolOverrides {
         self.composerCapabilitySwitches.overrides
     }
 
@@ -282,7 +282,7 @@ extension AurotroneChatViewModel {
     }
 
     private func composerCapabilitySwitches(
-        entry: AurotroneChatSessionEntry?,
+        entry: MaxChatSessionEntry?,
         target: ModelPatchTarget) -> ChatComposerCapabilitySwitches
     {
         let confirmed = self.confirmedCapabilityToolOverridesByTarget[target]
@@ -291,7 +291,7 @@ extension AurotroneChatViewModel {
             confirmed: confirmed)
     }
 
-    func composerAddCapabilities(entry: AurotroneChatSessionEntry?) -> ChatComposerAddCapabilities {
+    func composerAddCapabilities(entry: MaxChatSessionEntry?) -> ChatComposerAddCapabilities {
         let target = self.currentModelPatchTarget(entry: entry)
         let ownerID = self.composerCapabilityOwnerID(
             target: target, sessionID: self.sessionId?.trimmedNonEmpty ?? entry?.sessionId?.trimmedNonEmpty)
@@ -319,11 +319,11 @@ extension AurotroneChatViewModel {
             self.composerCapabilityCatalog.webSearchBaseEnabled && self.composerToolOverrides.webSearch != false
     }
 
-    func composerSkillEnabled(_ skill: AurotroneChatComposerSkill) -> Bool {
+    func composerSkillEnabled(_ skill: MaxChatComposerSkill) -> Bool {
         self.composerCapabilitySwitches.skillEnabled(skill)
     }
 
-    func composerConnectorEnabled(_ connector: AurotroneChatComposerConnector) -> Bool {
+    func composerConnectorEnabled(_ connector: MaxChatComposerConnector) -> Bool {
         self.composerCapabilitySwitches.connectorEnabled(connector)
     }
 
@@ -340,7 +340,7 @@ extension AurotroneChatViewModel {
         let loadGeneration = self.composerCapabilityState.loadGeneration
         if !self.composerCapabilityOwnerMatches {
             self.composerCapabilityState.addRows = nil
-            self.composerCapabilityState.catalog = AurotroneChatComposerCapabilityCatalog()
+            self.composerCapabilityState.catalog = MaxChatComposerCapabilityCatalog()
         }
         self.composerCapabilityState.ownerID = ownerID
         self.composerCapabilityState.phase = .loading
@@ -391,20 +391,20 @@ extension AurotroneChatViewModel {
         self.composerCapabilityState.ownerID = ""
         self.composerCapabilityState.phase = .idle
         self.composerCapabilityState.addRows = nil
-        self.composerCapabilityState.catalog = AurotroneChatComposerCapabilityCatalog()
+        self.composerCapabilityState.catalog = MaxChatComposerCapabilityCatalog()
         self.composerCapabilityState.isMutating = false
         self.composerCapabilityState.notice = nil
         self.composerCapabilityState.errorMessage = nil
     }
 
-    func selectComposerPermissionMode(_ mode: AurotroneChatPermissionMode?) {
+    func selectComposerPermissionMode(_ mode: MaxChatPermissionMode?) {
         guard self.composerCapabilityControlsAvailable,
               self.composerCapabilityCatalog.permissionMutationAvailable
         else { return }
         guard mode != .full || self.composerCapabilityCatalog.canSelectFullPermission else { return }
         guard mode != self.composerPermissionMode else { return }
         self.performComposerCapabilityPatch(
-            AurotroneChatSessionSettingsPatch(permissionMode: .some(mode)),
+            MaxChatSessionSettingsPatch(permissionMode: .some(mode)),
             notice: Self.permissionsNextRunNotice)
     }
 
@@ -420,7 +420,7 @@ extension AurotroneChatViewModel {
         self.patchComposerToolOverrides(next)
     }
 
-    func toggleComposerSkill(_ skill: AurotroneChatComposerSkill) {
+    func toggleComposerSkill(_ skill: MaxChatComposerSkill) {
         guard self.composerCapabilityControlsAvailable,
               self.composerCapabilityCatalog.toolOverrideMutationAvailable,
               skill.baseEnabled, !skill.missingDependencies,
@@ -433,7 +433,7 @@ extension AurotroneChatViewModel {
         self.patchComposerToolOverrides(next)
     }
 
-    func toggleComposerConnector(_ connector: AurotroneChatComposerConnector) {
+    func toggleComposerConnector(_ connector: MaxChatComposerConnector) {
         guard self.composerCapabilityControlsAvailable,
               self.composerCapabilityCatalog.toolOverrideMutationAvailable
         else { return }
@@ -469,7 +469,7 @@ extension AurotroneChatViewModel {
     func clearComposerToolOverrides() {
         guard !self.composerClearToolOverridesDisabled else { return }
         self.performComposerCapabilityPatch(
-            AurotroneChatSessionSettingsPatch(toolOverrides: .some(nil)),
+            MaxChatSessionSettingsPatch(toolOverrides: .some(nil)),
             notice: Self.toolOverridesClearedNextRunNotice)
     }
 
@@ -485,15 +485,15 @@ extension AurotroneChatViewModel {
         String(localized: "Tool changes apply to the next reply.")
     }
 
-    func patchComposerToolOverrides(_ overrides: AurotroneChatSessionToolOverrides) {
+    func patchComposerToolOverrides(_ overrides: MaxChatSessionToolOverrides) {
         let normalized = overrides.isEmpty ? nil : overrides
         self.performComposerCapabilityPatch(
-            AurotroneChatSessionSettingsPatch(toolOverrides: .some(normalized)),
+            MaxChatSessionSettingsPatch(toolOverrides: .some(normalized)),
             notice: Self.toolChangesNextRunNotice)
     }
 
     private func performComposerCapabilityPatch(
-        _ patch: AurotroneChatSessionSettingsPatch,
+        _ patch: MaxChatSessionSettingsPatch,
         notice: String?)
     {
         guard self.composerCapabilityOwnerMatches,
@@ -516,10 +516,10 @@ extension AurotroneChatViewModel {
         let originalSessionKey = self.sessionKey
         let originalOutboxScope = self.outboxBranchScope(for: self.currentSessionSnapshot())
         let ownerID = self.composerCapabilityOwnerID
-        let expectedToolOverrides: AurotroneChatSessionToolOverrides?? = patch.toolOverrides == nil
+        let expectedToolOverrides: MaxChatSessionToolOverrides?? = patch.toolOverrides == nil
             ? nil
             : .some(self.currentSessionEntry()?.toolOverrides)
-        let expectedPermissionMode: AurotroneChatPermissionMode?? = patch.permissionMode == nil
+        let expectedPermissionMode: MaxChatPermissionMode?? = patch.permissionMode == nil
             ? nil
             : .some(self.currentSessionEntry()?.permissionMode)
         let scopedPatch = patch.withExpectedSessionID(
@@ -549,17 +549,17 @@ extension AurotroneChatViewModel {
             }
             do {
                 guard let routeLease else {
-                    throw AurotroneChatTransportSendError.notDispatched
+                    throw MaxChatTransportSendError.notDispatched
                 }
                 guard isCurrentMutation() else { return }
                 if let outbox = self.outbox, let originalOutboxScope {
                     let parked = await outbox.parkQueuedCommands(
                         in: originalOutboxScope,
-                        lastError: AurotroneChatSQLiteTranscriptCache.outboxSettingsChangedError)
+                        lastError: MaxChatSQLiteTranscriptCache.outboxSettingsChangedError)
                     guard isCurrentMutation() else { return }
                     guard parked else {
                         throw NSError(
-                            domain: "AurotroneChatOutbox",
+                            domain: "MaxChatOutbox",
                             code: 1,
                             userInfo: [
                                 NSLocalizedDescriptionKey: String(

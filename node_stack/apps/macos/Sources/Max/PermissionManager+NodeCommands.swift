@@ -2,8 +2,8 @@ import ApplicationServices
 import AVFoundation
 import CoreLocation
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 import ScreenCaptureKit
 import Speech
 import UserNotifications
@@ -11,22 +11,22 @@ import UserNotifications
 extension PermissionManager {
     /// All native command failures use this owner, including failures found at the effect boundary.
     static func missingPermission(
-        _ states: [(Capability, AurotronePermissionState)]) -> AurotroneNodeError?
+        _ states: [(Capability, MaxPermissionState)]) -> MaxNodeError?
     {
         guard let remediation = self.primaryRemediation(states) else { return nil }
         let capabilities = states.map(\.0.rawValue)
-        return AurotroneNodeError(
+        return MaxNodeError(
             code: .permissionMissing,
             message: "PERMISSION_MISSING: \(capabilities.joined(separator: ", "))",
             details: .init(capabilities: capabilities, state: remediation.state))
     }
 
     static func primaryRemediation(
-        _ states: [(Capability, AurotronePermissionState)])
-        -> (capabilities: [Capability], state: AurotronePermissionState)?
+        _ states: [(Capability, MaxPermissionState)])
+        -> (capabilities: [Capability], state: MaxPermissionState)?
     {
-        let priority: [AurotronePermissionState] = [
-            .disabledInAurotrone, .staleGrant, .restartRequired, .denied, .notDetermined,
+        let priority: [MaxPermissionState] = [
+            .disabledInMax, .staleGrant, .restartRequired, .denied, .notDetermined,
         ]
         guard let state = priority.first(where: { candidate in states.contains { $0.1 == candidate } }) else {
             return nil
@@ -38,12 +38,12 @@ extension PermissionManager {
 
     @MainActor
     static func missingPermissions(
-        _ capabilities: [Capability], disabled: [Capability] = []) async -> AurotroneNodeError?
+        _ capabilities: [Capability], disabled: [Capability] = []) async -> MaxNodeError?
     {
-        var states: [(Capability, AurotronePermissionState)] = []
+        var states: [(Capability, MaxPermissionState)] = []
         for capability in capabilities {
             if disabled.contains(capability) {
-                states.append((capability, .disabledInAurotrone))
+                states.append((capability, .disabledInMax))
             } else if let state = await self.missingState(capability) {
                 states.append((capability, state))
             }
@@ -52,7 +52,7 @@ extension PermissionManager {
     }
 
     @MainActor
-    static func missingState(_ capability: Capability) async -> AurotronePermissionState? {
+    static func missingState(_ capability: Capability) async -> MaxPermissionState? {
         switch capability {
         case .accessibility:
             let snapshot = ComputerControlPermissionSnapshot.probe()
@@ -81,7 +81,7 @@ extension PermissionManager {
         case .location:
             let status = await self.locationAuthorizationStatus()
             let requireAlways = AppDefaults.standard.string(forKey: locationModeKey) ==
-                AurotroneLocationMode.always.rawValue
+                MaxLocationMode.always.rawValue
             if self.isLocationAuthorized(status: status, requireAlways: requireAlways) { return nil }
             let requestable = status == .notDetermined ||
                 self.isLocationAuthorized(status: status, requireAlways: false)
@@ -92,13 +92,13 @@ extension PermissionManager {
             return self.isNotificationAuthorized(status: status)
                 ? nil : status == .notDetermined ? .notDetermined : .denied
         case .cameraEnabled, .computerControl, .canvas:
-            return await self.ensure([capability], interactive: false)[capability] == true ? nil : .disabledInAurotrone
+            return await self.ensure([capability], interactive: false)[capability] == true ? nil : .disabledInMax
         }
     }
 
     static func accessibilityMissingState(
         _ access: ComputerControlPermissionSnapshot.InputAccess,
-        requestAttempted: Bool) -> AurotronePermissionState?
+        requestAttempted: Bool) -> MaxPermissionState?
     {
         switch access {
         case .granted, .postEventMissing: nil
@@ -107,7 +107,7 @@ extension PermissionManager {
         }
     }
 
-    static func eventPostingMissingState(granted: Bool, requestAttempted: Bool) -> AurotronePermissionState? {
+    static func eventPostingMissingState(granted: Bool, requestAttempted: Bool) -> MaxPermissionState? {
         granted ? nil : requestAttempted ? .restartRequired : .notDetermined
     }
 

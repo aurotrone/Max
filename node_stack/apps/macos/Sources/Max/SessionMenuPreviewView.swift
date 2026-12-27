@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import OSLog
 import SwiftUI
 
@@ -201,7 +201,7 @@ struct SessionMenuPreviewView: View {
 }
 
 enum SessionMenuPreviewLoader {
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "SessionPreview")
+    private static let logger = Logger(subsystem: "ai.max", category: "SessionPreview")
     private static let previewTimeoutSeconds: Double = 4
     static let cacheMaxAgeSeconds: TimeInterval = 30
     private static let previewMaxChars = 240
@@ -284,7 +284,7 @@ enum SessionMenuPreviewLoader {
     private static func requestPreview(
         keys: [String],
         maxItems: Int,
-        gateway: GatewayConnection) async throws -> (AurotroneSessionsPreviewPayload, GatewayConnection.ServerLease)
+        gateway: GatewayConnection) async throws -> (MaxSessionsPreviewPayload, GatewayConnection.ServerLease)
     {
         let boundedItems = self.normalizeMaxItems(maxItems)
         let timeoutMs = Int(self.previewTimeoutSeconds * 1000)
@@ -310,7 +310,7 @@ enum SessionMenuPreviewLoader {
     }
 
     private static func snapshot(
-        from entry: AurotroneSessionPreviewEntry,
+        from entry: MaxSessionPreviewEntry,
         maxItems: Int) -> SessionMenuPreviewSnapshot
     {
         let items = self.previewItems(from: entry, maxItems: maxItems)
@@ -330,7 +330,7 @@ enum SessionMenuPreviewLoader {
     }
 
     private static func previewItems(
-        from entry: AurotroneSessionPreviewEntry,
+        from entry: MaxSessionPreviewEntry,
         maxItems: Int) -> [SessionPreviewItem]
     {
         let boundedItems = self.normalizeMaxItems(maxItems)

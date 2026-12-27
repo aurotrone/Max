@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import UIKit
 
@@ -178,7 +178,7 @@ final class GatewayOperatorFleet {
                         BridgeInvokeResponse(
                             id: request.id,
                             ok: false,
-                            error: AurotroneNodeError(
+                            error: MaxNodeError(
                                 code: .invalidRequest,
                                 message: "INVALID_REQUEST: background operator sessions cannot invoke node commands"))
                     })
@@ -216,9 +216,9 @@ final class GatewayOperatorFleet {
             role: "operator",
             scopes: ["operator.read", "operator.write", "operator.talk.secrets"],
             caps: [
-                AurotroneGatewayClientCapability.inlineWidgets,
-                AurotroneGatewayClientCapability.modelSelectionPolicy,
-                AurotroneGatewayClientCapability.ultrafast,
+                MaxGatewayClientCapability.inlineWidgets,
+                MaxGatewayClientCapability.modelSelectionPolicy,
+                MaxGatewayClientCapability.ultrafast,
             ],
             commands: [],
             permissions: [:],
@@ -371,7 +371,7 @@ extension GatewayConnectionController {
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "aurotrone-ios",
+            clientId: "max-ios",
             clientMode: "ui",
             clientDisplayName: displayName,
             allowStoredDeviceAuth: !credentials.suppressStoredDeviceAuth,

@@ -1,16 +1,16 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
-func gatewayErrorDetails(_ error: ErrorShape?) -> [String: AurotroneProtocol.AnyCodable] {
-    var details = error?.details?.value as? [String: AurotroneProtocol.AnyCodable] ?? [:]
+func gatewayErrorDetails(_ error: ErrorShape?) -> [String: MaxProtocol.AnyCodable] {
+    var details = error?.details?.value as? [String: MaxProtocol.AnyCodable] ?? [:]
     if let error {
-        details[details["code"] == nil ? "code" : "errorCode"] = AurotroneProtocol.AnyCodable(error.code)
-        details["message"] = AurotroneProtocol.AnyCodable(error.message)
+        details[details["code"] == nil ? "code" : "errorCode"] = MaxProtocol.AnyCodable(error.code)
+        details["message"] = MaxProtocol.AnyCodable(error.message)
         if let retryable = error.retryable {
-            details["retryable"] = AurotroneProtocol.AnyCodable(retryable)
+            details["retryable"] = MaxProtocol.AnyCodable(retryable)
         }
         if let retryAfterMs = error.retryafterms {
-            details["retryAfterMs"] = AurotroneProtocol.AnyCodable(retryAfterMs)
+            details["retryAfterMs"] = MaxProtocol.AnyCodable(retryAfterMs)
         }
     }
     return details

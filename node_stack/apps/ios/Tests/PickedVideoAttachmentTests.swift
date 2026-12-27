@@ -1,10 +1,10 @@
 import AVFoundation
 import Foundation
-import AurotroneKit
+import MaxKit
 import UIKit
 import XCTest
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 final class PickedVideoAttachmentTests: XCTestCase {
@@ -13,12 +13,12 @@ final class PickedVideoAttachmentTests: XCTestCase {
         try XCTUnwrap(Bundle(for: Self.self).url(forResource: "picked-video-chart", withExtension: "mov"))
     }
 
-    private func model(remaining: Int) -> AurotroneChatViewModel {
-        let model = AurotroneChatViewModel(
+    private func model(remaining: Int) -> MaxChatViewModel {
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         let used = GatewayAttachmentLimits.legacyClientFallback.maxBytes - remaining
         if used > 0 {
-            model.attachments = [AurotronePendingAttachment(
+            model.attachments = [MaxPendingAttachment(
                 url: nil, data: Data(count: used), fileName: "notes.zip", mimeType: "application/zip", preview: nil)]
         }
         return model

@@ -1,8 +1,8 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import UIKit
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 final class ChatPhotoGridLoadingTests: XCTestCase {
@@ -16,17 +16,17 @@ final class ChatPhotoGridLoadingTests: XCTestCase {
         for cacheFirst in [false, true] {
             let key = UUID().uuidString
             let url = "media://inbound/\(key).jpg"
-            let photo = AurotroneChatMessageContent.sentAttachment(
+            let photo = MaxChatMessageContent.sentAttachment(
                 type: "image",
                 mimeType: "image/jpeg",
                 fileName: "local.jpg",
                 data: bytes,
                 durationSeconds: nil)
-            let inbound = AurotroneChatMessageContent(type: "image", mimeType: "image/jpeg", url: url)
-            let local = AurotroneChatMessage(role: "user", content: [photo], timestamp: 1, idempotencyKey: key)
-            let cached = AurotroneChatMessage(role: "user", content: [inbound], timestamp: 2, idempotencyKey: key)
+            let inbound = MaxChatMessageContent(type: "image", mimeType: "image/jpeg", url: url)
+            let local = MaxChatMessage(role: "user", content: [photo], timestamp: 1, idempotencyKey: key)
+            let cached = MaxChatMessage(role: "user", content: [inbound], timestamp: 2, idempotencyKey: key)
             let visibleID = cacheFirst ? cached.id : local.id
-            let pending = AurotroneChatViewModel.cachedMessage(cached, pending: local, visibleID: visibleID)
+            let pending = MaxChatViewModel.cachedMessage(cached, pending: local, visibleID: visibleID)
             XCTAssertEqual(pending.id, visibleID)
             XCTAssertEqual(pending.content.first?.url, url)
             let id = try XCTUnwrap(ChatUserImageSource.pageID(pending.content[0]))
@@ -50,7 +50,7 @@ final class ChatPhotoGridLoadingTests: XCTestCase {
             await self.fulfillment(of: [ready], timeout: 5)
             let preview = try XCTUnwrap(ChatImageViewerSources.view(for: id)?.image)
             XCTAssertEqual(preview.pngData(), expected)
-            let live = AurotroneChatViewModel.reconcileMessageIDs(previous: [pending], incoming: [cached])
+            let live = MaxChatViewModel.reconcileMessageIDs(previous: [pending], incoming: [cached])
             XCTAssertEqual(live.map(\.id), [visibleID])
             let confirmed = try XCTUnwrap(live.first?.content.first)
             XCTAssertEqual(ChatUserImageSource(confirmed)?.loadID, url)
@@ -73,17 +73,17 @@ final class ChatPhotoGridLoadingTests: XCTestCase {
                 UIColor(hue: CGFloat(index) / 5, saturation: 0.7, brightness: 0.8, alpha: 1).setFill()
                 context.fill(CGRect(x: 0, y: 0, width: 900, height: 900))
             }
-            return AurotroneChatMessageContent.sentAttachment(
+            return MaxChatMessageContent.sentAttachment(
                 type: "image",
                 mimeType: "image/png",
                 fileName: "\(prefix)-\(index).png",
                 data: bytes,
                 durationSeconds: nil)
         }
-        let local = AurotroneChatMessage(
+        let local = MaxChatMessage(
             role: "user", content: photos, timestamp: 1, idempotencyKey: prefix)
         var confirmed = photos.enumerated().map { index, photo in
-            AurotroneChatMessageContent(
+            MaxChatMessageContent(
                 type: "image",
                 mimeType: photo.mimeType,
                 fileName: photo.fileName,
@@ -91,7 +91,7 @@ final class ChatPhotoGridLoadingTests: XCTestCase {
                 sizeBytes: photo.sizeBytes)
         }
         if reordered { confirmed.swapAt(0, 1) }
-        let canonical = AurotroneChatMessage(
+        let canonical = MaxChatMessage(
             role: "user", content: confirmed, timestamp: 2, idempotencyKey: prefix)
         let fixture = AlbumConfirmationFixture(photos: photos)
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
@@ -103,7 +103,7 @@ final class ChatPhotoGridLoadingTests: XCTestCase {
         let localIDs = local.content.prefix(4).compactMap(ChatUserImageSource.pageID)
         let previews = try await self.renderedPreviews(localIDs, in: host.view)
 
-        let adopted = try XCTUnwrap(AurotroneChatViewModel.reconcileMessageIDs(
+        let adopted = try XCTUnwrap(MaxChatViewModel.reconcileMessageIDs(
             previous: [local], incoming: [canonical]).first)
         XCTAssertEqual(adopted.id, local.id)
         host.rootView = AlbumConfirmationRow(message: adopted, fixture: fixture)
@@ -147,7 +147,7 @@ final class ChatPhotoGridLoadingTests: XCTestCase {
         let encoded = bytes.base64EncodedString()
         let prefix = UUID().uuidString
         let photos = (1...9).map { index in
-            AurotroneChatMessageContent(
+            MaxChatMessageContent(
                 type: "image",
                 mimeType: "image/png",
                 fileName: "\(prefix)-\(index).png",
@@ -194,11 +194,11 @@ final class ChatPhotoGridLoadingTests: XCTestCase {
 @MainActor
 private final class AlbumConfirmationFixture {
     var thumbnailLoads: [String] = []
-    let photos: [AurotroneChatMessageContent]
+    let photos: [MaxChatMessageContent]
 
     let offline: Bool
 
-    init(photos: [AurotroneChatMessageContent], offline: Bool = false) {
+    init(photos: [MaxChatMessageContent], offline: Bool = false) {
         self.photos = photos
         self.offline = offline
     }
@@ -215,10 +215,10 @@ private final class AlbumConfirmationFixture {
                 self.thumbnailLoads.append(id)
                 guard let photo = self.photos.first(where: { id == "media://inbound/\($0.fileName ?? "")" }),
                       let data = photo.localImageData else { return nil }
-                return AurotroneChatMediaData(data: data, mimeType: "image/png")
+                return MaxChatMediaData(data: data, mimeType: "image/png")
             },
             displayImage: { source, _, receive in
-                guard self.offline, AurotroneChatInboundMedia.canonicalSource(source) != nil else { return false }
+                guard self.offline, MaxChatInboundMedia.canonicalSource(source) != nil else { return false }
                 await receive(.unavailable)
                 return true
             })
@@ -226,7 +226,7 @@ private final class AlbumConfirmationFixture {
 }
 
 private struct AlbumConfirmationRow: View {
-    let message: AurotroneChatMessage
+    let message: MaxChatMessage
     let fixture: AlbumConfirmationFixture
 
     var body: some View {

@@ -4,7 +4,7 @@ use std::{
     time::Duration,
 };
 
-use aurotrone_node_host::{
+use max_node_host::{
     read_sidecar_frame, write_sidecar_frame, AuthenticatedSidecarChannel, SidecarAdmissionDecision,
     SidecarCommandRegistration, SidecarConfigurationExchange, SidecarHandshake,
     SidecarHandshakeState, SidecarInvocation, SidecarInvocationResult, SidecarLimits,
@@ -14,8 +14,8 @@ use aurotrone_node_host::{
 use serde_json::json;
 use tokio::net::{TcpListener, TcpStream};
 
-const CHILD_ENV: &str = "AUROTRONE_SIDECAR_PROCESS_CHILD";
-const CHILD_ADDRESS_ENV: &str = "AUROTRONE_SIDECAR_PROCESS_ADDRESS";
+const CHILD_ENV: &str = "MAX_SIDECAR_PROCESS_CHILD";
+const CHILD_ADDRESS_ENV: &str = "MAX_SIDECAR_PROCESS_ADDRESS";
 const FRAME_LIMIT: u32 = 4_096;
 const SESSION_KEY: [u8; 32] = [0x5a; 32];
 const IO_TIMEOUT: Duration = Duration::from_secs(5);

@@ -1,11 +1,11 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 
 /// Only full macOS windows install this owner; Swift chat remains the default for other callers.
 @MainActor
 @Observable
-public final class AurotroneWebConversation {
+public final class MaxWebConversation {
     public enum Mode { case probing, native, web }
     public enum NavigationSource { case user, synchronization }
 
@@ -93,7 +93,7 @@ public final class AurotroneWebConversation {
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     public func refresh() {
         self.load()
     }
@@ -103,7 +103,7 @@ extension AurotroneChatViewModel {
     }
 
     public var webConversationContext: NativeConversationContext? {
-        guard let agent = AurotroneChatSessionKey.agentID(from: self.sessionKey) ??
+        guard let agent = MaxChatSessionKey.agentID(from: self.sessionKey) ??
             self.currentSessionTarget.agentID ?? self.selectedAgent?.id ?? self.activeAgentId else { return nil }
         return NativeConversationContext(agentId: agent, sessionKey: self.sessionKey)
     }
@@ -137,15 +137,15 @@ extension AurotroneChatViewModel {
         let session = self.currentSessionSnapshot()
         guard let commands = await outbox.loadCommandsIfAvailable() else { return true }
         guard self.isCurrentSession(session) else { return true }
-        let scope = AurotroneChatSendOwnership.Scope(
+        let scope = MaxChatSendOwnership.Scope(
             sessionKey: session.key, agentID: session.deliveryAgentID, routingContract: session.sessionRoutingContract)
         return self.hasPendingNativeConversationInput || commands.contains {
-            AurotroneChatSendOwnership.Scope(
+            MaxChatSendOwnership.Scope(
                 sessionKey: $0.deliverySessionKey, agentID: $0.agentID, routingContract: $0.routingContract) == scope
         }
     }
 
-    public func setWebConversationMode(_ mode: AurotroneWebConversation.Mode) {
+    public func setWebConversationMode(_ mode: MaxWebConversation.Mode) {
         guard !self.isTransportDetached, let webConversation, webConversation.mode != mode else { return }
         self.advanceSessionGeneration()
         self.bootstrapTask?.cancel()
@@ -161,9 +161,9 @@ extension AurotroneChatViewModel {
 
     public func matchesWebConversationContext(_ context: NativeConversationContext) -> Bool {
         guard let current = self.webConversationContext else { return false }
-        return AurotroneChatSendOwnership.Scope(
+        return MaxChatSendOwnership.Scope(
             sessionKey: context.sessionKey, agentID: context.agentId, routingContract: self.sessionRoutingContract) ==
-            AurotroneChatSendOwnership.Scope(
+            MaxChatSendOwnership.Scope(
                 sessionKey: current.sessionKey, agentID: current.agentId, routingContract: self.sessionRoutingContract)
     }
 
@@ -180,7 +180,7 @@ extension AurotroneChatViewModel {
         self.isApplyingWebSession = false
     }
 
-    func handleWebConversationEvent(_ evt: AurotroneChatTransportEvent) {
+    func handleWebConversationEvent(_ evt: MaxChatTransportEvent) {
         switch evt {
         case let .health(ok):
             self.applyTransportHealth(ok, refreshSessionsOnReconnect: false)
@@ -226,7 +226,7 @@ extension AurotroneChatViewModel {
 
     func syncActiveSessionSubscription(
         startingWith sessionKey: String,
-        requestingOpeningPage: Bool) async -> AurotroneChatOpeningPage?
+        requestingOpeningPage: Bool) async -> MaxChatOpeningPage?
     {
         guard sessionKey == self.sessionKey, !self.usesWebConversation else { return nil }
         var requestPage = requestingOpeningPage
@@ -235,7 +235,7 @@ extension AurotroneChatViewModel {
         while true {
             // Subscribe requests are gateway side effects. If a stale request finishes
             // after a newer switch, immediately reassert the latest visible session.
-            let page: AurotroneChatOpeningPage?
+            let page: MaxChatOpeningPage?
             if requestPage {
                 page = try? await transport.subscribeWithOpeningPage(sessionKey: target.key)
             } else {

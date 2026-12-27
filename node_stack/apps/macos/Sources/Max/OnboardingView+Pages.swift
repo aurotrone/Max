@@ -1,6 +1,6 @@
 import AppKit
-import AurotroneDiscovery
-import AurotroneKit
+import MaxDiscovery
+import MaxKit
 import SwiftUI
 
 extension OnboardingView {
@@ -37,13 +37,13 @@ extension OnboardingView {
         }
     }
 
-    /// Introduces Aurotrone and asks where it runs. "On this Mac" is preselected, so
+    /// Introduces Max and asks where it runs. "On this Mac" is preselected, so
     /// the navigation button commits local setup in one action.
     func welcomePage() -> some View {
         // Keep the shorter welcome copy anchored under the mascot in taller windows.
         onboardingPage(centeringBottomInset: 48) {
             VStack(spacing: 8) {
-                Text("Welcome to Aurotrone")
+                Text("Welcome to Max")
                     .font(.largeTitle.weight(.semibold))
                 Text("Your own AI assistant, running on your computer.")
                     .font(.title3)
@@ -59,19 +59,19 @@ extension OnboardingView {
                 {
                     self.selectLocalGateway()
                 }
-                if MacAurotroneIDFeature.isEnabled {
+                if MacMaxIDFeature.isEnabled {
                     self.connectionChoiceButton(
-                        title: "Sign in with Aurotrone ID",
+                        title: "Sign in with Max ID",
                         subtitle: "Use a auro you own, from anywhere. No VPN or token.",
                         systemImage: "person.crop.circle",
                         selected: false)
                     {
-                        self.beginAurotroneIDSignIn()
+                        self.beginMaxIDSignIn()
                     }
                 }
                 self.connectionChoiceButton(
                     title: "On another computer",
-                    subtitle: "Connect this Mac to an Aurotrone that is already running somewhere else.",
+                    subtitle: "Connect this Mac to an Max that is already running somewhere else.",
                     systemImage: "network",
                     selected: self.selectedConnectionMode == .remote)
                 {
@@ -82,12 +82,12 @@ extension OnboardingView {
             Button("Set up later") { self.selectUnconfiguredGateway() }
                 .buttonStyle(.link)
             if self.selectedConnectionMode == .unconfigured {
-                Text("Aurotrone won’t start anything yet. Set up a connection whenever you’re ready.")
+                Text("Max won’t start anything yet. Set up a connection whenever you’re ready.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Label {
                 Text(
-                    "Aurotrone can take actions using the permissions and services you enable. " +
+                    "Max can take actions using the permissions and services you enable. " +
                         "Review prompts and only connect tools you trust.")
             } icon: {
                 Image(systemName: "info.circle")
@@ -101,19 +101,19 @@ extension OnboardingView {
 
     func findGatewayPage() -> some View {
         onboardingPage {
-            Text("Find your Aurotrone")
+            Text("Find your Max")
                 .font(.largeTitle.weight(.semibold))
             Text("How do you reach the computer it runs on?")
                 .foregroundStyle(.secondary)
             self.onboardingCard(spacing: 12, padding: 14) {
-                if MacAurotroneIDFeature.isEnabled {
+                if MacMaxIDFeature.isEnabled {
                     self.connectionChoiceButton(
-                        title: "Sign in with Aurotrone ID",
+                        title: "Sign in with Max ID",
                         subtitle: "Use a auro you own, from anywhere.",
                         systemImage: "person.crop.circle",
                         selected: false)
                     {
-                        self.beginAurotroneIDSignIn()
+                        self.beginMaxIDSignIn()
                     }
                     self.connectionChoiceButton(
                         title: "Use a node invitation",
@@ -175,7 +175,7 @@ extension OnboardingView {
         onboardingPage {
             OnboardingReachabilityContent(unavailableReason: self.openAuroID.accountUnavailableReason) {
                 self.openAuroID.begin(.makeReachable)
-                self.showAurotroneID = true
+                self.showMaxID = true
             }
         }
     }
@@ -275,7 +275,7 @@ extension OnboardingView {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Remote connection")
                         .font(.callout.weight(.semibold))
-                    Text("Verify Aurotrone can reach this gateway.")
+                    Text("Verify Max can reach this gateway.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -573,11 +573,11 @@ extension OnboardingView {
     func cliPage() -> some View {
         let bundled = BundledRuntime.isBundledApp
         let detail = bundled
-            ? "Everything needed to run the Gateway is included in Aurotrone. " +
+            ? "Everything needed to run the Gateway is included in Max. " +
             "The app prepares a private copy in your user folder and starts it on this Mac."
-            : "Aurotrone is setting up its Gateway background service on this Mac. " +
+            : "Max is setting up its Gateway background service on this Mac. " +
             "Published Stable and Beta installs are usually quick. " +
-            "Dev (Git main) downloads and builds Aurotrone from source, so allow several minutes " +
+            "Dev (Git main) downloads and builds Max from source, so allow several minutes " +
             "and several gigabytes of free space. No administrator password is required."
         return onboardingPage {
             Text("Getting things ready")
@@ -591,15 +591,15 @@ extension OnboardingView {
 
             self.onboardingCard(spacing: 14, padding: 16) {
                 self.installStepRow(
-                    title: bundled ? "Prepare Aurotrone" : "Install Aurotrone",
+                    title: bundled ? "Prepare Max" : "Install Max",
                     detail: "A private copy inside your user folder.",
                     state: self.installStepStates.install)
                 self.installStepRow(
                     title: bundled ? "Start the Gateway" : "Start the background service",
                     detail: bundled
                         ? (GatewayProcessManager.shared.gatewayHosting == .service
-                            ? "Keeps running after you quit Aurotrone."
-                            : "Runs while Aurotrone is open.")
+                            ? "Keeps running after you quit Max."
+                            : "Runs while Max is open.")
                         : "Runs quietly and starts again after a restart.",
                     state: self.installStepStates.service)
                 self.installStepRow(
@@ -610,14 +610,14 @@ extension OnboardingView {
                 if bundled {
                     Divider()
                     VStack(alignment: .leading, spacing: 6) {
-                        Toggle("Keep Aurotrone running when the app is closed", isOn: Binding(
+                        Toggle("Keep Max running when the app is closed", isOn: Binding(
                             get: { GatewayProcessManager.shared.gatewayHosting == .service },
                             set: { self.setKeepGatewayRunning($0) }))
                             .disabled(self.installingCLI || self.updatingGatewayHosting ||
                                 !GatewayProcessManager.shared.keepGatewayRunningAvailable)
                         Text(
                             "Runs the Gateway as a background service so channels and automations " +
-                                "keep working after you quit Aurotrone.")
+                                "keep working after you quit Max.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -642,8 +642,8 @@ extension OnboardingView {
                     OnboardingErrorCard(
                         title: self.cliExecutableReady
                             ? "The Gateway didn’t start"
-                            : (bundled ? "Aurotrone preparation failed" : "Aurotrone installation failed"),
-                        message: self.cliStatus ?? "Aurotrone setup did not finish.",
+                            : (bundled ? "Max preparation failed" : "Max installation failed"),
+                        message: self.cliStatus ?? "Max setup did not finish.",
                         docsSlug: "platforms/mac/bundled-gateway",
                         retryTitle: "Try again")
                     {
@@ -778,7 +778,7 @@ extension OnboardingView {
                         subtitle: "Pick Local or Remote in the Connection window whenever you’re ready.",
                         systemImage: "gearshape")
                 } else {
-                    // A joined Aurotrone ID auro owns its AI setup.
+                    // A joined Max ID auro owns its AI setup.
                     self.featureRow(
                         title: "Connected to your Gateway",
                         subtitle: "Your remote connection is ready.",

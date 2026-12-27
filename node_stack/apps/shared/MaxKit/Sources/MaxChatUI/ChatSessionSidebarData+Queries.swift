@@ -1,9 +1,9 @@
 import Foundation
-import struct AurotroneKit.GatewayResponseError
-import AurotroneProtocol
+import struct MaxKit.GatewayResponseError
+import MaxProtocol
 
-extension AurotroneChatSidebarStatus {
-    func includes(_ session: AurotroneChatSessionEntry, now: Date) -> Bool {
+extension MaxChatSidebarStatus {
+    func includes(_ session: MaxChatSessionEntry, now: Date) -> Bool {
         switch self {
         case .active: !session.isArchived && !session.isSnoozed(at: now)
         case .snoozed: !session.isArchived && session.isSnoozed(at: now)
@@ -15,17 +15,17 @@ extension AurotroneChatSidebarStatus {
 
 struct ChatSidebarTranscriptResult: Decodable {
     let results: [SessionsSearchHit]
-    let sessions: [AurotroneChatSessionEntry]?
+    let sessions: [MaxChatSessionEntry]?
     let indexing: Bool?
     let archivedTranscriptsExcluded: Int?
 }
 
 struct ChatSidebarQueryState {
-    let transport: any AurotroneChatSidebarTransport
-    var query: AurotroneChatSidebarQuery
-    var page: AurotroneChatSessionsListResponse?
-    var rosterClock: AurotroneChatSessionSnooze.RosterClock?
-    var owners: [AurotroneChatSessionEntry.CreatedActor]?
+    let transport: any MaxChatSidebarTransport
+    var query: MaxChatSidebarQuery
+    var page: MaxChatSessionsListResponse?
+    var rosterClock: MaxChatSessionSnooze.RosterClock?
+    var owners: [MaxChatSessionEntry.CreatedActor]?
     var pageIDs: [String] = []
     var readRevision = 0
     var searchIDs: [String]?
@@ -40,20 +40,20 @@ struct ChatSidebarQueryState {
     var failedAppend = false
 }
 
-extension AurotroneChatSessionSidebarData {
+extension MaxChatSessionSidebarData {
     public var isQueryEnabled: Bool {
         self.queryState != nil
     }
 
-    public var query: AurotroneChatSidebarQuery {
+    public var query: MaxChatSidebarQuery {
         self.queryState?.query ?? .init(agentID: nil)
     }
 
-    var owners: [AurotroneChatSessionEntry.CreatedActor]? {
+    var owners: [MaxChatSessionEntry.CreatedActor]? {
         self.queryState?.owners
     }
 
-    public var agentScope: AurotroneChatSidebarAgentScope {
+    public var agentScope: MaxChatSidebarAgentScope {
         self.isQueryEnabled && self.query.agentID == nil ? .all : .selected
     }
 
@@ -73,19 +73,19 @@ extension AurotroneChatSessionSidebarData {
         self.queryState?.excluded ?? 0
     }
 
-    public var rows: [AurotroneChatSessionEntry] {
+    public var rows: [MaxChatSessionEntry] {
         self.rows(at: .now)
     }
 
-    public func rows(at now: Date) -> [AurotroneChatSessionEntry] {
+    public func rows(at now: Date) -> [MaxChatSessionEntry] {
         self.queryRows.filter { self.query.status.includes($0, now: now) }
     }
 
     /// Cache query membership and ranking; time-dependent visibility uses the caller's clock.
-    var queryRows: [AurotroneChatSessionEntry] {
+    var queryRows: [MaxChatSessionEntry] {
         guard let state = self.queryState else { return [] }
         return self.cachedProjection(.sidebar) {
-            var candidates: [AurotroneChatSessionEntry] = if let ids = state.searchIDs {
+            var candidates: [MaxChatSessionEntry] = if let ids = state.searchIDs {
                 self.project(ids)
             } else if state.page == nil, state.query.agentID != nil, state.query.wire.status == .active,
                       state.query.involvingMe != true
@@ -116,7 +116,7 @@ extension AurotroneChatSessionSidebarData {
         return page.nextOffsetPresent ? page.nextOffset : state.pageIDs.count
     }
 
-    var rowsIncludingLoadedDescendants: [AurotroneChatSessionEntry] {
+    var rowsIncludingLoadedDescendants: [MaxChatSessionEntry] {
         guard self.query.search.isEmpty, self.query.ownerId != nil,
               self.query.involvingMe != true else { return self.queryRows }
         return self.cachedProjection(.sidebarTree) {
@@ -126,7 +126,7 @@ extension AurotroneChatSessionSidebarData {
             // Owner membership hides navigation rows, not facts from already-loaded, linked children.
             while index < rows.count {
                 let parent = rows[index]
-                let agentID = AurotroneChatSessionKey.agentID(from: parent.key) ?? parent.agentId ?? self.query.agentID
+                let agentID = MaxChatSessionKey.agentID(from: parent.key) ?? parent.agentId ?? self.query.agentID
                 for key in parent.childSessions ?? [] {
                     if let child = self.row(key: key, agentID: agentID), seen.insert(Self.identity(child)).inserted {
                         rows.append(child)
@@ -145,7 +145,7 @@ extension AurotroneChatSessionSidebarData {
             (!state.query.search.isEmpty || state.page?.hasMore != true)
     }
 
-    func configureQueries(transport: any AurotroneChatSidebarTransport, query: AurotroneChatSidebarQuery) {
+    func configureQueries(transport: any MaxChatSidebarTransport, query: MaxChatSidebarQuery) {
         guard self.queryState == nil else {
             self.setQuery(query)
             return
@@ -155,9 +155,9 @@ extension AurotroneChatSessionSidebarData {
     }
 
     @discardableResult
-    public func setQuery(_ query: AurotroneChatSidebarQuery) -> Bool {
+    public func setQuery(_ query: MaxChatSidebarQuery) -> Bool {
         guard let state = self.queryState else { return false }
-        let query = AurotroneChatSidebarQuery(
+        let query = MaxChatSidebarQuery(
             agentID: query.agentID,
             status: query.status,
             search: query.search,
@@ -242,7 +242,7 @@ extension AurotroneChatSessionSidebarData {
             var page = append && offset > 0 ? state.page : nil
             // The clock belongs to the first page's membership, not a later append or another agent's roster.
             var rosterClock = page == nil ? nil : state.rosterClock
-            var incoming: [AurotroneChatSessionEntry] = []
+            var incoming: [MaxChatSessionEntry] = []
             var ids = page != nil ? state.pageIDs : []
             var seen = Set(ids)
             // The Gateway enriches only 100 rows per response (src/shared/session-list-limits.ts).
@@ -250,11 +250,11 @@ extension AurotroneChatSessionSidebarData {
             let limit = !query.search.isEmpty ? 10 : allAgents ? 300 : append ? 100 :
                 max(100, state.pageIDs.count, self.rows.count)
             for consumed in stride(from: 0, to: limit, by: 100) {
-                let payload = try await request(AurotroneChatGatewayRequests.sidebarSessions(
+                let payload = try await request(MaxChatGatewayRequests.sidebarSessions(
                     query: query,
                     limit: min(100, limit - consumed),
                     offset: offset))
-                let next = try AurotroneChatGatewayPayloadCodec.decodeSessionsList(payload, agentID: query.agentID)
+                let next = try MaxChatGatewayPayloadCodec.decodeSessionsList(payload, agentID: query.agentID)
                 guard generation == self.queryState?.generation, !Task.isCancelled else { return }
                 if rosterClock == nil { rosterClock = .init(
                     timestamp: next.ts,
@@ -306,8 +306,8 @@ extension AurotroneChatSessionSidebarData {
     }
 
     private static func appendPage(
-        _ page: AurotroneChatSessionsListResponse, previous: AurotroneChatSessionsListResponse?, count: Int)
-        -> AurotroneChatSessionsListResponse
+        _ page: MaxChatSessionsListResponse, previous: MaxChatSessionsListResponse?, count: Int)
+        -> MaxChatSessionsListResponse
     {
         guard let previous else { return page }
         var page = page
@@ -320,25 +320,25 @@ extension AurotroneChatSessionSidebarData {
     }
 
     private static func searchTranscripts(
-        query: AurotroneChatSidebarQuery,
-        request: @Sendable (AurotroneChatGatewayRequest) async throws -> Data) async
+        query: MaxChatSidebarQuery,
+        request: @Sendable (MaxChatGatewayRequest) async throws -> Data) async
         -> (ChatSidebarTranscriptResult?, String?)
     {
         guard !query.search.isEmpty else { return (nil, nil) }
         do {
-            let data = try await request(AurotroneChatGatewayRequests.sidebarTranscriptSearch(query: query))
+            let data = try await request(MaxChatGatewayRequests.sidebarTranscriptSearch(query: query))
             return try (JSONDecoder().decode(ChatSidebarTranscriptResult.self, from: data), nil)
         } catch { return (nil, error.localizedDescription) }
     }
 
     private static func ranked(
-        _ rows: [AurotroneChatSessionEntry],
-        state: ChatSidebarQueryState) -> [AurotroneChatSessionEntry]
+        _ rows: [MaxChatSessionEntry],
+        state: ChatSidebarQueryState) -> [MaxChatSessionEntry]
     {
         let query = state.query.search.lowercased()
         // Preserve the existing offline matcher only until authoritative search membership arrives.
         let metadataIDs = state.searchIDs == nil ?
-            Set(AurotroneChatSessionListOrganizer.filter(rows, search: query).map(Self.identity)) : state.metadataIDs
+            Set(MaxChatSessionListOrganizer.filter(rows, search: query).map(Self.identity)) : state.metadataIDs
         var hits: [String: Double] = [:]
         for hit in state.hits where hits["\(hit.sessionkey)\u{0}\(hit.sessionid)"] == nil {
             hits["\(hit.sessionkey)\u{0}\(hit.sessionid)"] = hit.score

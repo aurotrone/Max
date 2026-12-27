@@ -904,7 +904,7 @@ mod windows_download {
                 .borrow()
                 .clone()
                 .ok_or("The download request is no longer available.")?;
-            let staging = destination.with_file_name(format!(".aurotrone-download-{}", self.id));
+            let staging = destination.with_file_name(format!(".max-download-{}", self.id));
             args.SetResultFilePath(&HSTRING::from(staging.as_path()))
                 .map_err(|e| e.to_string())?;
             self.destination.replace(Some((staging, destination)));
@@ -1314,7 +1314,7 @@ pub async fn download(webview: &Webview, generation: u64) -> Result<Value, Strin
             if accepted {
                 if let Some(path) = chooser.filename() {
                     let staging =
-                        path.with_file_name(format!(".aurotrone-download-{}", uuid::Uuid::new_v4()));
+                        path.with_file_name(format!(".max-download-{}", uuid::Uuid::new_v4()));
                     let uri = gtk::gio::File::for_path(&staging).uri();
                     destination.replace(Some((staging, path)));
                     download.set_destination(uri.as_str());
@@ -1363,7 +1363,7 @@ mod mac_navigation_events {
 
     define_class!(
         #[unsafe(super = NSObject)]
-        #[name = "AurotroneTauriNavigationProxy"]
+        #[name = "MaxTauriNavigationProxy"]
         #[thread_kind = MainThreadOnly]
         #[ivars = NavigationState]
         struct NavigationProxy;
@@ -1519,7 +1519,7 @@ mod mac_observer {
 
     define_class!(
         #[unsafe(super = NSObject)]
-        #[name = "AurotroneTauriBrowserObserver"]
+        #[name = "MaxTauriBrowserObserver"]
         #[thread_kind = MainThreadOnly]
         #[ivars = Arc<dyn Fn() + Send + Sync>]
         struct BrowserObserver;
@@ -1636,7 +1636,7 @@ mod mac_download {
 
     define_class!(
         #[unsafe(super = NSObject)]
-        #[name = "AurotroneTauriBrowserDownloadDelegate"]
+        #[name = "MaxTauriBrowserDownloadDelegate"]
         #[thread_kind = MainThreadOnly]
         #[ivars = DownloadState]
         struct BrowserDownloadDelegate;
@@ -1705,7 +1705,7 @@ mod mac_download {
                 // WebKit requires a destination that does not exist. Stage beside the selected file
                 // so completion can atomically replace it, including files on another volume.
                 let staging =
-                    path.with_file_name(format!(".aurotrone-download-{}", self.ivars().id));
+                    path.with_file_name(format!(".max-download-{}", self.ivars().id));
                 let url = NSURL::fileURLWithPath(&NSString::from_str(&staging.to_string_lossy()));
                 self.ivars().destination.replace(Some((staging, path)));
                 completion.call((Retained::as_ptr(&url).cast_mut(),));
@@ -1856,7 +1856,7 @@ mod mac_download {
 }
 
 #[cfg(target_os = "linux")]
-const BROWSER_OVERLAY_NAME: &str = "aurotrone-dashboard-browser-overlay";
+const BROWSER_OVERLAY_NAME: &str = "max-dashboard-browser-overlay";
 
 /// Queue teardown before replacing the dashboard WebView. Native window children
 /// outlive an individual WebView, so leaving this wrapper behind would give the

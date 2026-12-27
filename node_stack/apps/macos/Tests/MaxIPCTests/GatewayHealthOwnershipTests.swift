@@ -1,8 +1,8 @@
 import ConcurrencyExtras
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @MainActor
 private final class HealthGatewayFixture {

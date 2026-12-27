@@ -1,6 +1,6 @@
 import Observation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 enum AppAppearancePreference: String, CaseIterable, Identifiable {
@@ -12,7 +12,7 @@ enum AppAppearancePreference: String, CaseIterable, Identifiable {
 
     static var launchArgumentPreference: AppAppearancePreference? {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let flagIndex = arguments.firstIndex(of: "--aurotrone-appearance") else {
+        guard let flagIndex = arguments.firstIndex(of: "--max-appearance") else {
             return nil
         }
         let valueIndex = arguments.index(after: flagIndex)
@@ -58,20 +58,20 @@ final class AppAppearanceModel {
     }
 }
 
-enum AurotroneBrand {
+enum MaxBrand {
     // Carapace semantic palette: these tokens are shared by voice surfaces that
     // need the web system's quieter ink/paper hierarchy in native SwiftUI.
     static let carapaceElevated = Color(red: 32 / 255.0, green: 32 / 255.0, blue: 36 / 255.0)
     static let carapaceCoral = Color(red: 245 / 255.0, green: 101 / 255.0, blue: 74 / 255.0)
     static let carapaceSea = Color(red: 79 / 255.0, green: 200 / 255.0, blue: 174 / 255.0)
-    static let uiAccent = AurotroneIOSBrand.accent
+    static let uiAccent = MaxIOSBrand.accent
     static let uiAccentFill = uiAccent
-    static let uiVoid = AurotroneIOSBrand.canvas
-    static let uiObsidian = AurotroneIOSBrand.raisedSurface
-    static let uiTextSecondary = AurotroneIOSBrand.secondaryText
+    static let uiVoid = MaxIOSBrand.canvas
+    static let uiObsidian = MaxIOSBrand.raisedSurface
+    static let uiTextSecondary = MaxIOSBrand.secondaryText
     static let uiOK = adaptiveUIColor(light: (22, 101, 52), dark: (95, 191, 127))
     static let uiWarn = adaptiveUIColor(light: (146, 64, 14), dark: (245, 158, 11))
-    static let uiDanger = AurotroneIOSBrand.danger
+    static let uiDanger = MaxIOSBrand.danger
     static let uiInfo = adaptiveUIColor(light: (29, 78, 216), dark: (96, 165, 250))
 
     static let accent = Color(uiColor: Self.uiAccent)
@@ -81,20 +81,20 @@ enum AurotroneBrand {
     static let uiDefaultTint = UIColor.label
     static let defaultTint = Color(uiColor: Self.uiDefaultTint)
     /// Filled primary buttons (glass prominent, bordered prominent, the onboarding primary action) use ink.
-    static let prominentFill = Color(uiColor: AurotroneIOSBrand.prominentFill)
-    static let prominentForeground = Color(uiColor: AurotroneIOSBrand.prominentForeground)
-    static let switchOn = Color(uiColor: AurotroneIOSBrand.switchOn)
+    static let prominentFill = Color(uiColor: MaxIOSBrand.prominentFill)
+    static let prominentForeground = Color(uiColor: MaxIOSBrand.prominentForeground)
+    static let switchOn = Color(uiColor: MaxIOSBrand.switchOn)
     static let accentFill = Color(uiColor: Self.uiAccentFill)
     static let canvas = Color(uiColor: Self.uiVoid)
     static let surfaceRaised = Color(uiColor: Self.uiObsidian)
-    static let surfaceMuted = Color(uiColor: AurotroneIOSBrand.mutedSurface)
+    static let surfaceMuted = Color(uiColor: MaxIOSBrand.mutedSurface)
     static let sidebarSurface = Color(uiColor: adaptiveUIColor(light: (245, 244, 243), dark: (35, 35, 34)))
     static let selection = Color(uiColor: adaptiveUIColor(light: (227, 226, 225), dark: (50, 50, 49)))
-    static let border = Color(uiColor: AurotroneIOSBrand.border)
-    static let textStrong = Color(uiColor: AurotroneIOSBrand.strongText)
-    static let text = Color(uiColor: AurotroneIOSBrand.text)
+    static let border = Color(uiColor: MaxIOSBrand.border)
+    static let textStrong = Color(uiColor: MaxIOSBrand.strongText)
+    static let text = Color(uiColor: MaxIOSBrand.text)
     static let textSecondary = Color(uiColor: Self.uiTextSecondary)
-    static let textTertiary = Color(uiColor: AurotroneIOSBrand.tertiaryText)
+    static let textTertiary = Color(uiColor: MaxIOSBrand.tertiaryText)
     static let danger = Color(uiColor: Self.uiDanger)
     static let ok = Color(uiColor: Self.uiOK)
     static let warn = Color(uiColor: Self.uiWarn)
@@ -183,9 +183,9 @@ extension TalkWaveformPalette {
     /// owner so removing a presentation surface cannot remove the app theme.
     static let openAuroBrand = TalkWaveformPalette(
         active: [
-            AurotroneBrand.carapaceCoral,
-            AurotroneBrand.carapaceSea,
-            AurotroneBrand.voiceWaveformAccent,
+            MaxBrand.carapaceCoral,
+            MaxBrand.carapaceSea,
+            MaxBrand.voiceWaveformAccent,
         ],
         inactive: [
             Color(uiColor: .systemGray2),
@@ -194,17 +194,17 @@ extension TalkWaveformPalette {
         ])
 }
 
-struct AurotroneActivationGlyph: View {
+struct MaxActivationGlyph: View {
     let size: CGFloat
-    var mood: AurotroneMascotMood = .idle
+    var mood: MaxMascotMood = .idle
     /// Opt-in tap Easter eggs; leave off when the glyph sits inside a control.
     var interactive = false
 
     var body: some View {
-        AurotroneMascotView(floats: false, mood: self.mood, interactive: self.interactive)
+        MaxMascotView(floats: false, mood: self.mood, interactive: self.interactive)
             .frame(width: self.size, height: self.size)
             .shadow(
-                color: AurotroneBrand.activationGlow.opacity(0.18),
+                color: MaxBrand.activationGlow.opacity(0.18),
                 radius: self.size * 0.12,
                 x: 0,
                 y: self.size * 0.05)
@@ -218,7 +218,7 @@ extension View {
             .openAuroSheetHeaderEdge()
             .tint(.primary)
             .background {
-                AurotroneBrand.sheetBackground
+                MaxBrand.sheetBackground
                     .ignoresSafeArea()
             }
     }
@@ -227,7 +227,7 @@ extension View {
         self
             .background {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(AurotroneBrand.activationSurface)
+                    .fill(MaxBrand.activationSurface)
                     .shadow(
                         color: Color.black.opacity(0.07),
                         radius: 16,
@@ -241,7 +241,7 @@ extension View {
             }
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .stroke(AurotroneBrand.activationHairline, lineWidth: 0.5)
+                    .stroke(MaxBrand.activationHairline, lineWidth: 0.5)
             }
     }
 }
@@ -249,13 +249,13 @@ extension View {
 /// Capsule surface shared by the branded button styles, using system
 /// Liquid Glass (prominent is tinted).
 /// No gradients, sheens, or shadows: they turn into a muddy halo on dark surfaces.
-enum AurotroneButtonSurfaceKind {
+enum MaxButtonSurfaceKind {
     case prominent
     case secondary
 }
 
-private struct AurotroneButtonSurfaceModifier: ViewModifier {
-    let kind: AurotroneButtonSurfaceKind
+private struct MaxButtonSurfaceModifier: ViewModifier {
+    let kind: MaxButtonSurfaceKind
     let isEnabled: Bool
 
     private var isFilled: Bool {
@@ -267,36 +267,36 @@ private struct AurotroneButtonSurfaceModifier: ViewModifier {
     }
 
     private var glass: Glass {
-        self.isFilled ? .regular.tint(AurotroneBrand.prominentFill).interactive() : .regular.interactive(self.isEnabled)
+        self.isFilled ? .regular.tint(MaxBrand.prominentFill).interactive() : .regular.interactive(self.isEnabled)
     }
 }
 
 extension View {
     func openAuroButtonSurface(
-        _ kind: AurotroneButtonSurfaceKind,
+        _ kind: MaxButtonSurfaceKind,
         isEnabled: Bool) -> some View
     {
-        self.modifier(AurotroneButtonSurfaceModifier(kind: kind, isEnabled: isEnabled))
+        self.modifier(MaxButtonSurfaceModifier(kind: kind, isEnabled: isEnabled))
     }
 
     /// System prominent button with the ink fill.
     func openAuroProminentButton() -> some View {
         self.buttonStyle(.borderedProminent)
-            .tint(AurotroneBrand.prominentFill)
-            .foregroundStyle(AurotroneBrand.prominentForeground)
+            .tint(MaxBrand.prominentFill)
+            .foregroundStyle(MaxBrand.prominentForeground)
     }
 }
 
-struct AurotronePrimaryActionButtonStyle: ButtonStyle {
+struct MaxPrimaryActionButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     var height: CGFloat = 54
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(AurotroneType.subheadSemiBold)
-            .foregroundStyle(self.isEnabled ? AurotroneBrand.prominentForeground : Color.secondary)
+            .font(MaxType.subheadSemiBold)
+            .foregroundStyle(self.isEnabled ? MaxBrand.prominentForeground : Color.secondary)
             // Spinners inside the label take the label color, not the tint, over the ink fill.
-            .tint(self.isEnabled ? AurotroneBrand.prominentForeground : Color.secondary)
+            .tint(self.isEnabled ? MaxBrand.prominentForeground : Color.secondary)
             .multilineTextAlignment(.center)
             .lineLimit(2)
             .minimumScaleFactor(0.8)
@@ -307,13 +307,13 @@ struct AurotronePrimaryActionButtonStyle: ButtonStyle {
     }
 }
 
-struct AurotroneSecondaryActionButtonStyle: ButtonStyle {
+struct MaxSecondaryActionButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     var height: CGFloat = 50
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(AurotroneType.subheadSemiBold)
+            .font(MaxType.subheadSemiBold)
             // Neutral ink: the accent belongs to the one primary action on the screen.
             .foregroundStyle(self.isEnabled ? Color.primary : Color.secondary)
             .multilineTextAlignment(.center)

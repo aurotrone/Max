@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct SemverTests {
     @Test func `comparison orders by major minor patch`() {

@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 
 enum ChatSessionMenuPresentation: Identifiable {
-    case appearance(AurotroneChatSessionEntry, AurotroneSessionMenuConnection)
+    case appearance(MaxChatSessionEntry, MaxSessionMenuConnection)
     case defaults(ChatSessionGroupDefaultsModel)
     var id: String {
         switch self {
@@ -52,8 +52,8 @@ extension ChatSessionSidebar {
     }
 }
 
-extension AurotroneChatViewModel {
-    func promptSidebarGroup(name: String? = nil, session: AurotroneChatSessionEntry? = nil) {
+extension MaxChatViewModel {
+    func promptSidebarGroup(name: String? = nil, session: MaxChatSessionEntry? = nil) {
         self.performSidebarAction {
             let lease = try await self.sessionGroupsRouteLease()
             let mutation = await self.transport.acquireSessionMutationRouteLease()
@@ -74,7 +74,7 @@ extension AurotroneChatViewModel {
                 _ = try await self.createSessionGroup(named: value, using: lease)
             }
             if let session {
-                guard let mutation else { throw AurotroneChatTransportSendError.notDispatched }
+                guard let mutation else { throw MaxChatTransportSendError.notDispatched }
                 try await mutation.patchSession(
                     key: session.key,
                     agentID: session.agentId,

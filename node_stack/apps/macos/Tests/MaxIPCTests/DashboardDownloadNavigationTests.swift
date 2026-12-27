@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -37,7 +37,7 @@ struct DashboardDownloadNavigationTests {
         defer { controller.closeDashboard() }
         controller.show(url: controller.currentURL, auth: controller.auth)
         try await waitForNativeDashboardDocument(controller)
-        let proof = ProcessInfo.processInfo.environment["AUROTRONE_DOWNLOAD_PROOF"] == "1"
+        let proof = ProcessInfo.processInfo.environment["MAX_DOWNLOAD_PROOF"] == "1"
         if proof { try await Task.sleep(for: .seconds(3)) }
         _ = try await controller.webView.evaluateJavaScript("document.querySelector('button').click()")
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))

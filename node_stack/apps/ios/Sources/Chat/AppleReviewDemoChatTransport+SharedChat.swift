@@ -1,11 +1,11 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 
-/// `--aurotrone-shared-chat-fixture`: a chat four people write in, with synthetic names. The viewer
+/// `--max-shared-chat-fixture`: a chat four people write in, with synthetic names. The viewer
 /// is `fixture-you` (Victor). Screenshots and UI tests only.
 extension LocalFixtureChatStore {
     static var sharedChatFixture: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-shared-chat-fixture")
+        ProcessInfo.processInfo.arguments.contains("--max-shared-chat-fixture")
     }
 
     /// Who wrote each person row: profile ID and name.
@@ -37,31 +37,31 @@ extension LocalFixtureChatStore {
         ("agent", "Posted it in the release thread. The run took **4 min 12 s**."),
     ]
 
-    static func sharedChatMessages(now: Double) -> [AurotroneChatMessage] {
+    static func sharedChatMessages(now: Double) -> [MaxChatMessage] {
         var rows: [[String: Any]] = []
         var run = 0
         for (index, (author, text)) in self.sharedChatScript.enumerated() {
             let id = "shared-\(index)"
             if let (profile, name) = self.sharedChatPeople[author] {
                 run += 1
-                rows.append(["role": "user", "content": text, "__aurotrone": [
+                rows.append(["role": "user", "content": text, "__max": [
                     "id": id, "senderIdentity": ["type": "profile", "id": profile],
                     "senderId": profile, "senderName": name,
                 ]])
             } else if author == "tool" {
                 let call = "\(id)-call"
                 let meta = ["id": id, "runId": "shared-run-\(run)"]
-                rows.append(["role": "assistant", "__aurotrone": meta, "content": [[
+                rows.append(["role": "assistant", "__max": meta, "content": [[
                     "type": "toolCall", "id": call, "name": "exec", "arguments": ["command": text],
                 ]]])
                 rows.append([
                     "role": "toolResult", "toolCallId": call, "toolName": "exec", "content": "ok",
-                    "__aurotrone": ["id": "\(id)-result", "runId": "shared-run-\(run)"],
+                    "__max": ["id": "\(id)-result", "runId": "shared-run-\(run)"],
                 ])
             } else {
                 rows.append([
                     "role": "assistant", "content": text, "stopReason": "stop",
-                    "__aurotrone": ["id": id, "runId": "shared-run-\(run)"],
+                    "__max": ["id": id, "runId": "shared-run-\(run)"],
                 ])
             }
         }
@@ -70,7 +70,7 @@ extension LocalFixtureChatStore {
             var dated = row
             dated["timestamp"] = Int(now) - (rows.count - index) * 45000
             guard let data = try? JSONSerialization.data(withJSONObject: dated) else { return nil }
-            return try? JSONDecoder().decode(AurotroneChatMessage.self, from: data)
+            return try? JSONDecoder().decode(MaxChatMessage.self, from: data)
         }
     }
 }

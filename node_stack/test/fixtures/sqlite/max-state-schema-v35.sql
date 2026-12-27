@@ -1984,7 +1984,7 @@ CREATE TABLE IF NOT EXISTS worker_environments (
     )
   ),
   bootstrap_bundle_hash TEXT,
-  bootstrap_aurotrone_version TEXT,
+  bootstrap_max_version TEXT,
   bootstrap_protocol_features_json TEXT,
   bootstrap_install_kind TEXT,
   owner_epoch INTEGER NOT NULL DEFAULT 0 CHECK (owner_epoch >= 0),

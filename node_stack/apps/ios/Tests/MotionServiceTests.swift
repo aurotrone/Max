@@ -1,6 +1,6 @@
 import CoreMotion
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct MotionServiceTests {
     @Test func `first motion query can request authorization`() {

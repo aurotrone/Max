@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized) struct GatewayConnectionIssueTests {
     @Test func `detects structured password missing`() {
@@ -71,7 +71,7 @@ import Testing
         #expect(problem.localizedMessage.contains("100.77.74.91:18809"))
         #expect(problem.localizedMessage.contains("Tailscale Serve"))
         #expect(!problem.localizedMessage.contains("install or open Tailscale"))
-        #expect(problem.actionCommand == "aurotrone qr")
+        #expect(problem.actionCommand == "max qr")
         #expect(problem.docsURL == GatewayConnectionIssue.tailscaleServeDocsURL)
         #expect(problem.retryable && !problem.pauseReconnect)
         #expect(GatewayConnectionIssue.addingEndpointGuidance(

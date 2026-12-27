@@ -1,9 +1,9 @@
 import ConcurrencyExtras
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 extension GatewayConnectionControlTests {
     @Test(arguments: ["unavailable", "adopted", "admitted", "reconnect", "shutdown", "replaced-shutdown"]) @MainActor
@@ -96,7 +96,7 @@ extension GatewayConnectionControlTests {
                         .event(EventFrame(
                             type: "event",
                             event: "heartbeat",
-                            payload: AurotroneProtocol.AnyCodable(["ts": 1, "status": acknowledgement]))),
+                            payload: MaxProtocol.AnyCodable(["ts": 1, "status": acknowledgement]))),
                         socketGeneration: socket)
                 }
             }()
@@ -188,7 +188,7 @@ extension GatewayConnectionControlTests {
         .event(EventFrame(
             type: "event",
             event: "agent",
-            payload: AurotroneProtocol.AnyCodable([
+            payload: MaxProtocol.AnyCodable([
                 "runId": "buffered-work", "seq": 1, "stream": "job", "ts": 1,
                 "data": ["sessionKey": sessionKey, "state": "started"],
             ])))

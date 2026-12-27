@@ -1,9 +1,9 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -11,7 +11,7 @@ struct NativeConversationViewModelTests {
     @Test func `probing and web modes keep roster but never use native conversation owners`() async throws {
         let fixture = try Fixture()
         defer { fixture.close() }
-        for mode in [AurotroneWebConversation.Mode.probing, .web] {
+        for mode in [MaxWebConversation.Mode.probing, .web] {
             fixture.model.setWebConversationMode(mode)
             fixture.model.load()
             await fixture.model.bootstrapTask?.value
@@ -37,7 +37,7 @@ struct NativeConversationViewModelTests {
         let fixture = try Fixture()
         defer { fixture.close() }
         var destinations: [NativeConversationContext] = []
-        var sources: [AurotroneWebConversation.NavigationSource] = []
+        var sources: [MaxWebConversation.NavigationSource] = []
         fixture.owner.navigate = { context, source in
             destinations.append(context)
             sources.append(source)
@@ -86,7 +86,7 @@ struct NativeConversationViewModelTests {
         detail.setAccessibilityElement(true)
         detail.setAccessibilityRole(.group)
         detail.setAccessibilityIdentifier("conversation-detail-fixture")
-        let hosting = NSHostingController(rootView: AurotroneChatWindowShell(
+        let hosting = NSHostingController(rootView: MaxChatWindowShell(
             viewModel: fixture.model,
             detailHost: AnyView(ConversationDetailFixture(view: detail)))
             .defaultAppStorage(fixture.defaults))
@@ -108,7 +108,7 @@ struct NativeConversationViewModelTests {
         window.makeKeyAndOrderFront(nil)
         defer { window.close() }
 
-        for mode in [AurotroneWebConversation.Mode.native, .web, .native] {
+        for mode in [MaxWebConversation.Mode.native, .web, .native] {
             fixture.model.setWebConversationMode(mode)
             _ = try await AppKitTestSupport.waitForAccessibilityElement(
                 in: window, description: "the \(mode) conversation layout")
@@ -151,13 +151,13 @@ struct NativeConversationViewModelTests {
         static let session = "agent:main:thread"
         let suiteName = "NativeConversationViewModelTests.\(UUID().uuidString)"
         let defaults: UserDefaults
-        let owner = AurotroneWebConversation()
+        let owner = MaxWebConversation()
         let transport = NativeConversationTestTransport()
-        let model: AurotroneChatViewModel
+        let model: MaxChatViewModel
 
         init() throws {
             self.defaults = try #require(UserDefaults(suiteName: self.suiteName))
-            self.model = AurotroneChatViewModel(
+            self.model = MaxChatViewModel(
                 sessionKey: Self.session, transport: self.transport, webConversation: self.owner,
                 activeAgentId: "main", modelPickerStore: ChatModelPickerStore(defaults: self.defaults))
         }
@@ -170,31 +170,31 @@ struct NativeConversationViewModelTests {
     }
 }
 
-private actor NativeConversationTestTransport: AurotroneChatTransport {
+private actor NativeConversationTestTransport: MaxChatTransport {
     private(set) var historyCount = 0
     private(set) var sendCount = 0
     private(set) var subscriptionCount = 0
     private(set) var rosterCount = 0
     private(set) var readAckCount = 0
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         self.historyCount += 1
         return .init(sessionKey: sessionKey, sessionId: nil, messages: [], thinkingLevel: "off")
     }
 
     func sendMessage(
         sessionKey _: String, message _: String, thinking _: String, idempotencyKey _: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         self.sendCount += 1
         return .init(runId: "native-run", status: "ok")
     }
 
     func listSessions(
-        limit _: Int?, search _: String?, archived _: Bool) async throws -> AurotroneChatSessionsListResponse
+        limit _: Int?, search _: String?, archived _: Bool) async throws -> MaxChatSessionsListResponse
     {
         self.rosterCount += 1
-        return try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data("""
+        return try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: Data("""
         {"sessions":[{"key":"agent:main:thread","agentId":"main","unread":true,"updatedAt":1700000001000}]}
         """.utf8))
     }
@@ -214,7 +214,7 @@ private actor NativeConversationTestTransport: AurotroneChatTransport {
         true
     }
 
-    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }

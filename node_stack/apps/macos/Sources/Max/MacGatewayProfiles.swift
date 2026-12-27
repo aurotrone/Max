@@ -1,7 +1,7 @@
 import ConcurrencyExtras
 import CryptoKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 import Security
 
@@ -27,7 +27,7 @@ enum MacGatewayProfileError: LocalizedError, Equatable {
         case .profileNotFound:
             "That Gateway profile no longer exists."
         case let .unsupportedRegistryVersion(version):
-            "Gateway profiles were written by a newer Aurotrone version (schema \(version))."
+            "Gateway profiles were written by a newer Max version (schema \(version))."
         case let .keychain(status):
             if !AppLaunchRuntimePlan.current.allowsActivation {
                 "Could not access Gateway settings in Keychain (\(status)). " +
@@ -43,10 +43,10 @@ enum MacGatewayProfileError: LocalizedError, Equatable {
 /// Profiles are Keychain-backed so endpoint ownership and its secrets commit together.
 actor MacGatewayProfileStore {
     static let shared = MacGatewayProfileStore()
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "gateway.browser-sign-in")
+    private static let logger = Logger(subsystem: "ai.max", category: "gateway.browser-sign-in")
 
-    static let willChangePrincipalNotification = Notification.Name("aurotrone.gateway-profiles.will-change-principal")
-    static let didChangeNotification = Notification.Name("aurotrone.gateway-profiles.did-change")
+    static let willChangePrincipalNotification = Notification.Name("max.gateway-profiles.will-change-principal")
+    static let didChangeNotification = Notification.Name("max.gateway-profiles.did-change")
     static let changedProfileIDKey = "profileID"
     static let removedProfileKey = "removed"
     static let changeIDKey = "changeID"
@@ -98,9 +98,9 @@ actor MacGatewayProfileStore {
     // poisoning path. Release-config ad-hoc builds stay out of scope; running
     // those against saved Keychain items is already unsupported.
     #if DEBUG
-    private static let baseService = "ai.aurotrone.gateway-profiles.debug"
+    private static let baseService = "ai.max.gateway-profiles.debug"
     #else
-    private static let baseService = "ai.aurotrone.gateway-profiles"
+    private static let baseService = "ai.max.gateway-profiles"
     #endif
     static var service: String {
         AppProfile.current.keychainService(base: self.baseService)
@@ -584,7 +584,7 @@ actor MacGatewayProfileStore {
             return registry
         }
         let migrated = Self.migratingLegacyPrimaryConnection(
-            root: AurotroneConfigFile.loadDict(),
+            root: MaxConfigFile.loadDict(),
             registry: registry)
         try self.saveRegistry(migrated)
         return migrated
@@ -739,7 +739,7 @@ actor MacGatewayConnectionFleet {
         }
         let chatStoreID = MacChatTranscriptCache.gatewayID(
             mode: .local,
-            localStateDir: AurotronePaths.stateDirURL,
+            localStateDir: MaxPaths.stateDirURL,
             remoteTransport: .ssh,
             directURL: nil,
             sshTarget: "",
@@ -756,7 +756,7 @@ actor MacGatewayConnectionFleet {
                     return state.gatewayRoutingGeneration
                 }
                 guard let generation else { throw URLError(.notConnectedToInternet) }
-                let root = AurotroneConfigFile.loadDict()
+                let root = MaxConfigFile.loadDict()
                 guard ConnectionModeResolver.resolve(root: root).mode == .remote else { throw CancellationError() }
                 let endpoint = try GatewayEndpointStore.localEndpoint(hostingBesideRemotePrimary: true, root: root)
                 let isCurrent = await MainActor.run {

@@ -1,5 +1,5 @@
-project("Aurotrone.xcodeproj")
-scheme("AurotroneUITests")
+project("Max.xcodeproj")
+scheme("MaxUITests")
 configuration("Debug")
 
 # The Fastfile screenshot lane resolves concrete device names from the installed
@@ -11,7 +11,7 @@ languages([
 ])
 
 launch_arguments([
-  "--aurotrone-screenshot-mode",
+  "--max-screenshot-mode",
 ])
 
 output_directory("fastlane/screenshots")

@@ -2,15 +2,15 @@ import SwiftUI
 
 /// The phone's task progress switch, like the web chat's `chatShowTaskProgress`: kept on this device only. Off hides
 /// the task progress pill; the saved plan and other clients are unchanged.
-public enum AurotroneChatTaskProgress {
-    public static let showKey = "aurotrone.chat.showTaskProgress"
+public enum MaxChatTaskProgress {
+    public static let showKey = "max.chat.showTaskProgress"
 }
 
 /// The composer dock's activity, right above the approval card it also holds: the pill row when there is
 /// any, and the sheet each pill opens. Order from the transcript down: status strip, pills, approval card,
 /// composer.
 struct ChatActivityDock: View {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     let accessory: AnyView?
     let column: ChatColumnLayout
     /// The chat view's local "Dismiss plan" record, shared with the old card where it still shows.
@@ -20,9 +20,9 @@ struct ChatActivityDock: View {
     @Environment(\.openAuroOpenChildChat) private var openChildChat
     @State private var pendingChild: (key: String, name: String)?
     @State private var failedGoal: ChatGoalPillTarget?
-    @AppStorage(AurotroneChatTaskProgress.showKey) private var showsTaskProgress = true
-    @AppStorage(AurotronePullRequestPillFilter.defaultsKey)
-    private var pullRequestPills = AurotronePullRequestPillFilter.all
+    @AppStorage(MaxChatTaskProgress.showKey) private var showsTaskProgress = true
+    @AppStorage(MaxPullRequestPillFilter.defaultsKey)
+    private var pullRequestPills = MaxPullRequestPillFilter.all
     /// The last state each PR pill showed, so a pill stays shown or hidden while its details reload.
     @State private var knownPullRequestStates: [String: ChatPullRequestState] = [:]
     #endif
@@ -30,7 +30,7 @@ struct ChatActivityDock: View {
     @State private var approvalShown = false
 
     init(
-        _ viewModel: AurotroneChatViewModel,
+        _ viewModel: MaxChatViewModel,
         _ accessory: AnyView?,
         _ column: ChatColumnLayout,
         _ dismissedProgressCards: Binding<Set<String>>,
@@ -48,7 +48,7 @@ struct ChatActivityDock: View {
     nonisolated static func visiblePills(
         _ pills: [ChatActivityPill],
         hidden: Set<String>,
-        filter: AurotronePullRequestPillFilter,
+        filter: MaxPullRequestPillFilter,
         knownStates: [String: ChatPullRequestState] = [:]) -> [ChatActivityPill]
     {
         pills.filter { pill in
@@ -119,9 +119,9 @@ struct ChatActivityDock: View {
             // Your turn waiting for the session creator is the chat's state, so it shows in the strip.
             .onChange(of: self.viewModel.currentParticipantApproval?.approvalId, initial: true) { _, approval in
                 if approval != nil {
-                    self.viewModel.statusStrip.post(AurotroneChatViewModel.participantApprovalStatus())
+                    self.viewModel.statusStrip.post(MaxChatViewModel.participantApprovalStatus())
                 } else {
-                    self.viewModel.statusStrip.clear(AurotroneChatViewModel.participantApprovalStripID)
+                    self.viewModel.statusStrip.clear(MaxChatViewModel.participantApprovalStripID)
                 }
             }
             .onChange(of: Self.pullRequestStates(allPills), initial: true) { _, states in
@@ -186,7 +186,7 @@ struct ChatActivityDock: View {
             .onChange(of: self.viewModel.sessionKey) { _, _ in self.sheet = nil }
             .task(id: pills.first { !$0.isPassive && $0.kind.isSuggestion }?.kind) {
                 // Screenshots open the owner's first suggestion without a tap.
-                guard ProcessInfo.processInfo.arguments.contains("--aurotrone-open-suggestion-sheet"),
+                guard ProcessInfo.processInfo.arguments.contains("--max-open-suggestion-sheet"),
                       self.sheet == nil,
                       case let .suggestion(id)? = pills.first(where: { !$0.isPassive && $0.kind.isSuggestion })?.kind
                 else { return }

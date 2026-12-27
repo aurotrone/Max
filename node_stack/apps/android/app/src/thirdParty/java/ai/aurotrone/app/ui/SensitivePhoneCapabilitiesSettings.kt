@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.accessibility.AccessibilityComponentController
-import ai.aurotrone.app.i18n.nativeString
+import ai.max.app.MainViewModel
+import ai.max.app.accessibility.AccessibilityComponentController
+import ai.max.app.i18n.nativeString
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +68,7 @@ internal fun FlavorPhoneCapabilitiesSettings(viewModel: MainViewModel) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
           Text(
             nativeString(
-              "Enabling lets Aurotrone observe and control other apps' screens when armed. Android accessibility access is required.",
+              "Enabling lets Max observe and control other apps' screens when armed. Android accessibility access is required.",
             ),
           )
         }

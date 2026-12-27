@@ -26,7 +26,7 @@ final class TalkSpeechInterruptMonitor: @unchecked Sendable {
         self.controller = controller
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "talk.interrupt")
+    private let logger = Logger(subsystem: "ai.max", category: "talk.interrupt")
     @MainActor private var globalMonitor: Any?
     @MainActor private var localMonitor: Any?
 

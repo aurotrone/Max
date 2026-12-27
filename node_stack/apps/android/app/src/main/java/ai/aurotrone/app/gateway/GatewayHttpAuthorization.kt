@@ -1,11 +1,11 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 import okhttp3.Request
 
 /** One credential composer for Gateway-owned HTTP resources. */
 internal object GatewayHttpAuthorization {
   const val capability = "gateway-http-authorization-v1"
-  const val header = "X-Aurotrone-Gateway-Authorization"
+  const val header = "X-Max-Gateway-Authorization"
 
   fun readRequests(
     request: Request,

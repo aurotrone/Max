@@ -1,6 +1,6 @@
 import Foundation
 
-public enum AurotroneSidebarAgentAvatarSource {
+public enum MaxSidebarAgentAvatarSource {
     public static let maximumBytes = 2 * 1024 * 1024
     static let maximumCharacters = ((maximumBytes + 2) / 3) * 4 + "data:image/svg+xml;base64,".utf16.count
 
@@ -35,7 +35,7 @@ public enum AurotroneSidebarAgentAvatarSource {
         return result
     }
 
-    public static func resourceURL(_ source: String, context: AurotroneChatSourceContext) -> URL? {
+    public static func resourceURL(_ source: String, context: MaxChatSourceContext) -> URL? {
         // ui/src/lib/identity-avatar.ts:27: only canonical, already-mounted Gateway avatar routes are trusted.
         guard source.hasPrefix("/"), !source.hasPrefix("//"), !source.contains("\\"),
               let path = URLComponents(string: source), path.string == source, path.scheme == nil, path.host == nil,
@@ -63,7 +63,7 @@ struct ChatSidebarAgentAvatarProvider {
     }
 
     let scope: Scope
-    let transport: any AurotroneChatSidebarTransport
+    let transport: any MaxChatSidebarTransport
 }
 
 extension EnvironmentValues {
@@ -73,11 +73,11 @@ extension EnvironmentValues {
 extension View {
     @MainActor
     func sidebarAgentAvatars(
-        owner: AurotroneChatSessionSidebarData?,
-        transport: any AurotroneChatTransport) -> some View
+        owner: MaxChatSessionSidebarData?,
+        transport: any MaxChatTransport) -> some View
     {
         let provider = owner.flatMap { owner in
-            (transport as? any AurotroneChatSidebarTransport).map {
+            (transport as? any MaxChatSidebarTransport).map {
                 ChatSidebarAgentAvatarProvider(
                     scope: .init(owner: ObjectIdentifier(owner), revision: owner.scopeRevision), transport: $0)
             }

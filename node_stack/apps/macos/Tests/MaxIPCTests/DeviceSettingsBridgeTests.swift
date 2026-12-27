@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct DeviceSettingsBridgeTests {
     private static let toggleKeys: [(String, DeviceSettingKey)] = [
@@ -222,7 +222,7 @@ struct DeviceSettingsBridgeTests {
                 "nodeId": "synthetic-mac",
                 "command": "computer.act",
                 "capabilities": ["accessibility", "computerControl"],
-                "state": "disabled-in-aurotrone",
+                "state": "disabled-in-max",
             ],
         ]))
         guard case let .resolvePermission(permission) = request else {
@@ -232,7 +232,7 @@ struct DeviceSettingsBridgeTests {
         #expect(permission.nodeId == "synthetic-mac")
         #expect(permission.command == "computer.act")
         #expect(permission.capabilities == ["accessibility", "computerControl"])
-        #expect(permission.state == .disabledInAurotrone)
+        #expect(permission.state == .disabledInMax)
     }
 
     @Test func `malformed actions never select a default native panel or permission`() {
@@ -251,7 +251,7 @@ struct DeviceSettingsBridgeTests {
     }
 
     @Test func `location and permission statuses encode their web spellings`() throws {
-        let locations: [(AurotroneLocationMode, String)] = [
+        let locations: [(MaxLocationMode, String)] = [
             (.off, "off"), (.whileUsing, "whileUsing"), (.always, "always"),
         ]
         for (native, wire) in locations {

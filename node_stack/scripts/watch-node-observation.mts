@@ -1,6 +1,6 @@
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import type { Root } from "@aurotrone/fs-safe/root";
-import { watch, type WatchSubscription } from "@aurotrone/fs-safe/watch";
+import { FsSafeError } from "@max/fs-safe/errors";
+import type { Root } from "@max/fs-safe/root";
+import { watch, type WatchSubscription } from "@max/fs-safe/watch";
 import {
   resolveFsObservationMode,
   resolveFsObservationIntervalMs,

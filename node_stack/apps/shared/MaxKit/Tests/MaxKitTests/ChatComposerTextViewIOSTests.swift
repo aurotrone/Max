@@ -1,9 +1,9 @@
 #if os(iOS)
-import AurotroneKit
+import MaxKit
 import Testing
 import UIKit
 import UniformTypeIdentifiers
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatComposerTextViewIOSTests {
@@ -88,7 +88,7 @@ struct ChatComposerTextViewIOSTests {
         textView.applyDraftText("Repotted it.", provisional: "What plant is this")
         #expect(textView.text == "Repotted it. What plant is this")
         let dictated = textView.attributedText.attribute(.foregroundColor, at: 14, effectiveRange: nil) as? UIColor
-        #expect(dictated == AurotroneIOSBrand.secondaryText)
+        #expect(dictated == MaxIOSBrand.secondaryText)
         let draft = textView.attributedText.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor
         #expect(draft == .label)
 

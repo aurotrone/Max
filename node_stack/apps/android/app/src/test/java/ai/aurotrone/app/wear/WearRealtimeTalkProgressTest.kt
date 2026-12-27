@@ -1,7 +1,7 @@
-package ai.aurotrone.app.wear
+package ai.max.app.wear
 
-import ai.aurotrone.app.voice.RealtimeAgentConsult
-import ai.aurotrone.app.voice.RealtimeAgentSession
+import ai.max.app.voice.RealtimeAgentConsult
+import ai.max.app.voice.RealtimeAgentSession
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

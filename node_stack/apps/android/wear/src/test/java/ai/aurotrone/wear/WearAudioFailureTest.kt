@@ -1,6 +1,6 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
+import ai.max.wear.shared.WearRealtimeTalkSnapshot
 import android.media.AudioRecord
 import android.os.Looper
 import kotlinx.coroutines.CoroutineScope

@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     struct HistoryRefreshPolicy: Equatable {
         var preservingOptimisticLocalMessages = true
         var syncThinkingOptions = false
@@ -10,12 +10,12 @@ extension AurotroneChatViewModel {
 
     static func decodeMessages(
         _ raw: [AnyCodable],
-        activity: [AurotroneChatHistoryActivity]? = nil) async -> [AurotroneChatMessage]
+        activity: [MaxChatHistoryActivity]? = nil) async -> [MaxChatMessage]
     {
         await self.decodeHistoryRows(raw, activity: activity, isDelta: false) ?? []
     }
 
-    static func decodeHistoryDelta(_ payload: AurotroneChatHistoryPayload) async -> [AurotroneChatMessage]? {
+    static func decodeHistoryDelta(_ payload: MaxChatHistoryPayload) async -> [MaxChatMessage]? {
         guard ChatPayloadDecoding.trimmedNonEmptyString(payload.deltaCursor) != nil,
               let envelopes = payload.messages else { return nil }
         return await Self.decodeHistoryRows(envelopes, activity: payload.activity, isDelta: true)
@@ -24,10 +24,10 @@ extension AurotroneChatViewModel {
     @concurrent
     private nonisolated static func decodeHistoryRows(
         _ raw: [AnyCodable],
-        activity: [AurotroneChatHistoryActivity]?,
-        isDelta: Bool) async -> [AurotroneChatMessage]?
+        activity: [MaxChatHistoryActivity]?,
+        isDelta: Bool) async -> [MaxChatMessage]?
     {
-        var decoded: [AurotroneChatMessage] = []
+        var decoded: [MaxChatMessage] = []
         decoded.reserveCapacity(raw.count)
         for item in raw {
             guard !Task.isCancelled else { return nil }
@@ -36,13 +36,13 @@ extension AurotroneChatViewModel {
                 guard let message = item.dictionaryValue?["message"],
                       // Anchored activities can precede the accepted cursor. Reload canonical order
                       // before decoding drops placement metadata that native rows cannot compose.
-                      message.dictionaryValue?["__aurotrone"]?.dictionaryValue?["transcriptPosition"]?
+                      message.dictionaryValue?["__max"]?.dictionaryValue?["transcriptPosition"]?
                           .dictionaryValue?["activity"] == nil else { return nil }
                 row = message
             } else {
                 row = item
             }
-            if let message = try? GatewayPayloadDecoding.decode(row, as: AurotroneChatMessage.self) {
+            if let message = try? GatewayPayloadDecoding.decode(row, as: MaxChatMessage.self) {
                 decoded.append(message)
             } else if isDelta {
                 return nil
@@ -52,7 +52,7 @@ extension AurotroneChatViewModel {
             (activity ?? []).lazy.map { ($0.messageId, $0.items) },
             uniquingKeysWith: { _, next in next })
         var seen = Set<String>()
-        var messages: [AurotroneChatMessage] = []
+        var messages: [MaxChatMessage] = []
         messages.reserveCapacity(decoded.count)
         for var message in decoded {
             guard !Task.isCancelled else { return nil }
@@ -67,7 +67,7 @@ extension AurotroneChatViewModel {
         return messages
     }
 
-    nonisolated static func stripInboundMetadata(from message: AurotroneChatMessage) -> AurotroneChatMessage {
+    nonisolated static func stripInboundMetadata(from message: MaxChatMessage) -> MaxChatMessage {
         guard message.role.lowercased() == "user" else {
             return message
         }
@@ -82,7 +82,7 @@ extension AurotroneChatViewModel {
         return sanitized
     }
 
-    nonisolated static func messageContentFingerprint(for message: AurotroneChatMessage) -> String {
+    nonisolated static func messageContentFingerprint(for message: MaxChatMessage) -> String {
         var fingerprint = ""
         for (index, item) in message.content.enumerated() {
             let type = (item.type ?? "text").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -98,7 +98,7 @@ extension AurotroneChatViewModel {
         return fingerprint
     }
 
-    static func finalMessageContentFingerprint(for message: AurotroneChatMessage) -> String {
+    static func finalMessageContentFingerprint(for message: MaxChatMessage) -> String {
         message.content.map { item in
             let type = (item.type ?? "text").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             return [type, item.text, item.artifactId, item.url, item.openUrl]
@@ -107,7 +107,7 @@ extension AurotroneChatViewModel {
         }.joined(separator: "\\u{001E}")
     }
 
-    nonisolated static func messageIdentityKey(for message: AurotroneChatMessage) -> String? {
+    nonisolated static func messageIdentityKey(for message: MaxChatMessage) -> String? {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !role.isEmpty else { return nil }
 
@@ -129,7 +129,7 @@ extension AurotroneChatViewModel {
         return [role, timestamp, toolCallId, toolName, contentFingerprint].joined(separator: "|")
     }
 
-    static func userRefreshIdentityKey(for message: AurotroneChatMessage) -> String? {
+    static func userRefreshIdentityKey(for message: MaxChatMessage) -> String? {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard role == "user" else { return nil }
 
@@ -142,7 +142,7 @@ extension AurotroneChatViewModel {
         return [role, toolCallId, toolName, contentFingerprint].joined(separator: "|")
     }
 
-    private static func isFinalAssistantMessage(_ message: AurotroneChatMessage) -> Bool {
+    private static func isFinalAssistantMessage(_ message: MaxChatMessage) -> Bool {
         // Like src/sessions/transcript-events.ts, exclude intermediate tool rows:
         // they carry the same run ID but cannot settle the final reply.
         self.isAssistantMessage(message) &&
@@ -154,7 +154,7 @@ extension AurotroneChatViewModel {
             }
     }
 
-    private static func finalMessageRunID(for message: AurotroneChatMessage) -> String? {
+    private static func finalMessageRunID(for message: MaxChatMessage) -> String? {
         guard self.isFinalAssistantMessage(message) else { return nil }
         // v2026.8.1 projected run correlation through idempotencyKey. Prefer the
         // current recorded run ID so a foreign run never matches a legacy key.
@@ -162,7 +162,7 @@ extension AurotroneChatViewModel {
             .trimmedNonEmptyString(message.idempotencyKey)
     }
 
-    static func finalMessageReconciliationKey(for message: AurotroneChatMessage) -> String? {
+    static func finalMessageReconciliationKey(for message: MaxChatMessage) -> String? {
         guard self.isFinalAssistantMessage(message) else { return nil }
 
         // chat.final and session.message can serialize the same final row with
@@ -183,7 +183,7 @@ extension AurotroneChatViewModel {
     }
 
     private nonisolated static func correlatedMessageIdentityKey(
-        for message: AurotroneChatMessage,
+        for message: MaxChatMessage,
         role: String) -> String?
     {
         if let segmentID = message.streamSegmentID {
@@ -210,8 +210,8 @@ extension AurotroneChatViewModel {
     }
 
     static func adoptingCanonicalMessage(
-        _ incoming: AurotroneChatMessage,
-        over existing: AurotroneChatMessage) -> AurotroneChatMessage
+        _ incoming: MaxChatMessage,
+        over existing: MaxChatMessage) -> MaxChatMessage
     {
         var adopted = incoming
         adopted.id = existing.id
@@ -261,8 +261,8 @@ extension AurotroneChatViewModel {
     }
 
     private static func preservingLocalAudioDurations(
-        in incoming: [AurotroneChatMessageContent],
-        from existing: [AurotroneChatMessageContent]) -> [AurotroneChatMessageContent]
+        in incoming: [MaxChatMessageContent],
+        from existing: [MaxChatMessageContent]) -> [MaxChatMessageContent]
     {
         var previous = existing.lazy.filter { $0.mediaKind == .audio }.makeIterator()
         var result = incoming
@@ -319,7 +319,7 @@ extension AurotroneChatViewModel {
 
     static func containsUserTurn(
         _ latestUserTurn: LatestUserTurn?,
-        in messages: [AurotroneChatMessage]) -> Bool
+        in messages: [MaxChatMessage]) -> Bool
     {
         guard let latestUserTurn else { return false }
         if let idempotencyKey = latestUserTurn.idempotencyKey {
@@ -341,8 +341,8 @@ extension AurotroneChatViewModel {
 
     static func indexAfterLatestUserTurn(
         _ latestUserTurn: LatestUserTurn?,
-        in messages: [AurotroneChatMessage])
-        -> [AurotroneChatMessage].Index
+        in messages: [MaxChatMessage])
+        -> [MaxChatMessage].Index
     {
         guard let latestUserTurn else { return messages.startIndex }
         if let idempotencyKey = latestUserTurn.idempotencyKey,
@@ -377,7 +377,7 @@ extension AurotroneChatViewModel {
 
     static func messageRange(
         after latestUserTurn: LatestUserTurn?,
-        in messages: [AurotroneChatMessage]) -> Range<[AurotroneChatMessage].Index>
+        in messages: [MaxChatMessage]) -> Range<[MaxChatMessage].Index>
     {
         let start = self.indexAfterLatestUserTurn(latestUserTurn, in: messages)
         guard latestUserTurn != nil, start < messages.endIndex else {
@@ -393,7 +393,7 @@ extension AurotroneChatViewModel {
     }
 
     func canonicalFinalMessageIndex(
-        _ message: AurotroneChatMessage,
+        _ message: MaxChatMessage,
         scope: RunMessageScope) -> Int?
     {
         guard let key = Self.finalMessageReconciliationKey(for: message) else { return nil }
@@ -415,7 +415,7 @@ extension AurotroneChatViewModel {
     }
 
     func adoptingProvisionalFinalMessageIDs(
-        in incoming: [AurotroneChatMessage]) -> [AurotroneChatMessage]
+        in incoming: [MaxChatMessage]) -> [MaxChatMessage]
     {
         guard !self.provisionalFinalMessagesByID.isEmpty, !incoming.isEmpty else { return incoming }
         var reconciled = incoming
@@ -468,7 +468,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    func clearProvisionalFinalMarkersAdoptedByHistory(_ incoming: [AurotroneChatMessage]) {
+    func clearProvisionalFinalMarkersAdoptedByHistory(_ incoming: [MaxChatMessage]) {
         let adoptedMessageIDs = Set(incoming.map(\.id))
         self.provisionalFinalMessagesByID = self.provisionalFinalMessagesByID.filter {
             !adoptedMessageIDs.contains($0.key)
@@ -488,8 +488,8 @@ extension AurotroneChatViewModel {
     }
 
     func adoptCorrelatedUserMessage(
-        incoming: AurotroneChatMessage,
-        precedingMessages: [AurotroneChatMessage] = []) -> Bool
+        incoming: MaxChatMessage,
+        precedingMessages: [MaxChatMessage] = []) -> Bool
     {
         guard incoming.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "user" else {
             return false
@@ -571,7 +571,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    func adoptProvisionalFinalMessage(incoming: AurotroneChatMessage) -> Bool {
+    func adoptProvisionalFinalMessage(incoming: MaxChatMessage) -> Bool {
         guard !self.provisionalFinalMessagesByID.isEmpty else { return false }
         let incomingRunId = Self.finalMessageRunID(for: incoming)
         let incomingKey = Self.finalMessageReconciliationKey(for: incoming)
@@ -609,12 +609,12 @@ extension AurotroneChatViewModel {
     }
 
     static func reconcileMessageIDs(
-        previous: [AurotroneChatMessage],
-        incoming: [AurotroneChatMessage]) -> [AurotroneChatMessage]
+        previous: [MaxChatMessage],
+        incoming: [MaxChatMessage]) -> [MaxChatMessage]
     {
         guard !previous.isEmpty, !incoming.isEmpty else { return incoming }
 
-        var previousMessagesByKey: [String: ArraySlice<AurotroneChatMessage>] = [:]
+        var previousMessagesByKey: [String: ArraySlice<MaxChatMessage>] = [:]
         for message in previous {
             guard let key = Self.messageIdentityKey(for: message) else { continue }
             previousMessagesByKey[key, default: []].append(message)
@@ -632,9 +632,9 @@ extension AurotroneChatViewModel {
     }
 
     static func reconcileRunRefreshMessages(
-        previous: [AurotroneChatMessage],
-        incoming: [AurotroneChatMessage],
-        pendingLocalUserEchoIDs: Set<UUID>) -> [AurotroneChatMessage]
+        previous: [MaxChatMessage],
+        incoming: [MaxChatMessage],
+        pendingLocalUserEchoIDs: Set<UUID>) -> [MaxChatMessage]
     {
         guard !previous.isEmpty else { return incoming }
         guard !incoming.isEmpty else { return previous }
@@ -711,8 +711,8 @@ extension AurotroneChatViewModel {
     /// goes to the end. Appending them moved unpersisted voice consult answers below every later turn.
     static func insertingRetainedMessages(
         _ retainedIDs: Set<UUID>,
-        from previous: [AurotroneChatMessage],
-        into reconciled: [AurotroneChatMessage]) -> [AurotroneChatMessage]
+        from previous: [MaxChatMessage],
+        into reconciled: [MaxChatMessage]) -> [MaxChatMessage]
     {
         guard !retainedIDs.isEmpty else { return reconciled }
         let anchors = Set(reconciled.lazy.map(\.id))
@@ -731,7 +731,7 @@ extension AurotroneChatViewModel {
             }
         }
         guard count > 0 else { return reconciled }
-        var result: [AurotroneChatMessage] = []
+        var result: [MaxChatMessage] = []
         result.reserveCapacity(reconciled.count + count)
         func appendRetained(after anchor: UUID?) {
             guard let indices = retained.removeValue(forKey: anchor) else { return }
@@ -748,9 +748,9 @@ extension AurotroneChatViewModel {
         return result
     }
 
-    static func dedupeMessages(_ messages: [AurotroneChatMessage]) -> [AurotroneChatMessage] {
+    static func dedupeMessages(_ messages: [MaxChatMessage]) -> [MaxChatMessage] {
         var seen = Set<String>(minimumCapacity: messages.count)
-        var kept: [AurotroneChatMessage] = []
+        var kept: [MaxChatMessage] = []
         var start = messages.startIndex
         for index in messages.indices {
             guard !Self.isFirstOccurrence(messages[index], seen: &seen) else { continue }
@@ -763,7 +763,7 @@ extension AurotroneChatViewModel {
     }
 
     private nonisolated static func isFirstOccurrence(
-        _ message: AurotroneChatMessage,
+        _ message: MaxChatMessage,
         seen: inout Set<String>) -> Bool
     {
         guard let key = dedupeKey(for: message) else { return true }
@@ -776,7 +776,7 @@ extension AurotroneChatViewModel {
         return first
     }
 
-    nonisolated static func dedupeKey(for message: AurotroneChatMessage) -> String? {
+    nonisolated static func dedupeKey(for message: MaxChatMessage) -> String? {
         if let key = correlatedMessageIdentityKey(for: message, role: message.role) { return key }
         // Retained history can have only a sequence. Scope the content key to its source
         // so equal rows survive and results projected from one carrier stay distinct.
@@ -793,7 +793,7 @@ extension AurotroneChatViewModel {
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     @discardableResult
     public func resumeFromForeground() -> Task<Void, Never> {
         // Reconcile wall-clock expiry before presenting controls, even if a sleeping task has not resumed yet.
@@ -872,7 +872,7 @@ extension AurotroneChatViewModel {
         self.runOwnershipGeneration &+= 1
     }
 
-    func invalidateHistorySnapshots(after event: AurotroneChatTransportEvent? = nil) {
+    func invalidateHistorySnapshots(after event: MaxChatTransportEvent? = nil) {
         self.historyMutationGeneration &+= 1
         if case .routeChanged? = event { self.invalidateHistoryCursor(replacingCanonicalHistory: true) }
     }
@@ -896,7 +896,7 @@ extension AurotroneChatViewModel {
             pendingRunIDs: self.pendingRuns,
             outboxReceiptIDs: self.outboxCommandIDsByMessageID.compactMap { messageID, commandID in
                 switch self.outboxStatesByMessageID[messageID] {
-                case .sending, .confirming, .failed(reason: AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError):
+                case .sending, .confirming, .failed(reason: MaxChatSQLiteTranscriptCache.outboxUnconfirmedError):
                     commandID
                 default:
                     nil
@@ -918,12 +918,12 @@ extension AurotroneChatViewModel {
 
     @discardableResult
     func applyHistoryPayload(
-        _ payload: AurotroneChatHistoryPayload,
+        _ payload: MaxChatHistoryPayload,
         for request: HistoryRequest,
         preservingOptimisticLocalMessages: Bool,
         replacingCanonicalHistory: Bool = false,
         syncThinkingOptions: Bool = false,
-        decodedMessages: [AurotroneChatMessage]?) -> Bool
+        decodedMessages: [MaxChatMessage]?) -> Bool
     {
         guard self.canApplyHistory(request) else { return false }
         // A retained/cache-painted transcript is display, not evidence against a fresh empty page.
@@ -1078,7 +1078,7 @@ extension AurotroneChatViewModel {
         return true
     }
 
-    private func canonicalDeltaKeys(in messages: [AurotroneChatMessage]) -> Set<String> {
+    private func canonicalDeltaKeys(in messages: [MaxChatMessage]) -> Set<String> {
         let canonicalIDs = self.historyDeltaMessageIDs
         var keys = Set<String>()
         for index in messages.indices {
@@ -1090,11 +1090,11 @@ extension AurotroneChatViewModel {
     }
 
     private func retainingLocalMessages(
-        in reconciled: [AurotroneChatMessage],
+        in reconciled: [MaxChatMessage],
         for request: HistoryRequest,
-        canonical: [AurotroneChatMessage],
+        canonical: [MaxChatMessage],
         retainsAnsweredTurn: Bool,
-        unmatchedProvisionalFinalIDs: Set<UUID>) -> [AurotroneChatMessage]
+        unmatchedProvisionalFinalIDs: Set<UUID>) -> [MaxChatMessage]
     {
         var retainedMessageIDs = unmatchedProvisionalFinalIDs
         if retainsAnsweredTurn {
@@ -1132,7 +1132,7 @@ extension AurotroneChatViewModel {
         return nextMessages
     }
 
-    private func applyHistorySessionInfo(_ payload: AurotroneChatHistoryPayload) {
+    private func applyHistorySessionInfo(_ payload: MaxChatHistoryPayload) {
         let reasoningLevel = payload.sessionInfo?.reasoningLevel
         if let key = self.currentSessionEntry()?.key,
            let index = self.sessions.firstIndex(where: { $0.key == key })
@@ -1145,18 +1145,18 @@ extension AurotroneChatViewModel {
            self.matchesCurrentSessionKey(incoming: row.key, current: self.sessionKey),
            (row.updatedAt ?? 0) >= (self.retainedActiveSession?.updatedAt ?? 0)
         {
-            row.agentId = AurotroneChatSessionKey.agentID(from: row.key) ?? row.agentId
+            row.agentId = MaxChatSessionKey.agentID(from: row.key) ?? row.agentId
             row.reasoningLevel = reasoningLevel ?? self.retainedActiveSession?.reasoningLevel
             self.retainedActiveSession = row
         } else if let reasoningLevel {
-            var entry = self.retainedActiveSession ?? AurotroneChatSessionEntry(key: self.sessionKey)
+            var entry = self.retainedActiveSession ?? MaxChatSessionEntry(key: self.sessionKey)
             entry.reasoningLevel = reasoningLevel
             self.retainedActiveSession = entry
         }
     }
 
     private func provisionalFinalMessagesMissing(
-        from incoming: [AurotroneChatMessage]) -> [AurotroneChatMessage]
+        from incoming: [MaxChatMessage]) -> [MaxChatMessage]
     {
         // Adoption above assigns each canonical row at most one provisional ID.
         // Re-matching by content here could consume a second, distinct reply.

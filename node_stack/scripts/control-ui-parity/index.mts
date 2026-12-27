@@ -41,7 +41,7 @@ Selectors are opt-in focused captures; omit them for the complete catalog.`);
       stdio: "inherit",
       env: {
         ...process.env,
-        AUROTRONE_PARITY_OPTIONS: JSON.stringify(values),
+        MAX_PARITY_OPTIONS: JSON.stringify(values),
       },
     },
   );

@@ -1,13 +1,13 @@
-package ai.aurotrone.app.wear
+package ai.max.app.wear
 
-import ai.aurotrone.app.GatewayAgentSummary
-import ai.aurotrone.wear.shared.WearEventType
-import ai.aurotrone.wear.shared.WearMessage
-import ai.aurotrone.wear.shared.WearProtocol
-import ai.aurotrone.wear.shared.WearProtocolCodec
-import ai.aurotrone.wear.shared.WearProxyCapability
-import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
-import ai.aurotrone.wear.shared.WearRpcMethod
+import ai.max.app.GatewayAgentSummary
+import ai.max.wear.shared.WearEventType
+import ai.max.wear.shared.WearMessage
+import ai.max.wear.shared.WearProtocol
+import ai.max.wear.shared.WearProtocolCodec
+import ai.max.wear.shared.WearProxyCapability
+import ai.max.wear.shared.WearRealtimeTalkSnapshot
+import ai.max.wear.shared.WearRpcMethod
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -1466,7 +1466,7 @@ class WearProxyControllerTest {
                   put("timestamp", 7)
                   identity?.let {
                     if (it == "entryId") {
-                      put("__aurotrone", buildJsonObject { put("id", "canonical-identity") })
+                      put("__max", buildJsonObject { put("id", "canonical-identity") })
                     } else {
                       put(it, "canonical-identity")
                     }

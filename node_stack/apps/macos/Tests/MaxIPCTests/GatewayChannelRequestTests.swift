@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 private actor GatewayRequestProbe {
     private var value: String?

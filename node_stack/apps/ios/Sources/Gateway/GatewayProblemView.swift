@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 import UIKit
 
@@ -56,14 +56,14 @@ struct GatewayProblemBanner: View {
     var onShowDetails: (() -> Void)?
 
     var body: some View {
-        AurotroneNoticeBanner(
+        MaxNoticeBanner(
             icon: self.iconName,
             title: .verbatim(self.problem.localizedTitle),
             message: .verbatim(self.problem.localizedMessage),
             ownerLabel: .localized(self.ownerLabel),
             tint: self.tint,
-            detail: self.problem.requestId.map(AurotroneNoticeDetail.requestID),
-            primaryActionTitle: self.primaryActionTitle.map(AurotroneTextValue.verbatim),
+            detail: self.problem.requestId.map(MaxNoticeDetail.requestID),
+            primaryActionTitle: self.primaryActionTitle.map(MaxTextValue.verbatim),
             onPrimaryAction: self.onPrimaryAction,
             secondaryActionTitle: self.problem.docsURL == GatewayConnectionIssue.tailscaleSetupURL
                 ? "Set up Tailscale" : "Details",
@@ -107,11 +107,11 @@ struct GatewayProblemBanner: View {
              .pairingRoleUpgradeRequired,
              .pairingScopeUpgradeRequired,
              .pairingMetadataUpgradeRequired:
-            AurotroneBrand.warn
+            MaxBrand.warn
         case .timeout, .connectionRefused, .reachabilityFailed, .websocketCancelled:
-            AurotroneBrand.warn
+            MaxBrand.warn
         default:
-            AurotroneBrand.danger
+            MaxBrand.danger
         }
     }
 
@@ -148,9 +148,9 @@ struct GatewayProblemDetailsSheet: View {
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(verbatim: self.problem.localizedTitle)
-                            .font(AurotroneType.title3)
+                            .font(MaxType.title3)
                         Text(verbatim: self.problem.localizedMessage)
-                            .font(AurotroneType.body)
+                            .font(MaxType.body)
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -163,7 +163,7 @@ struct GatewayProblemDetailsSheet: View {
                 {
                     Section {
                         Text(verbatim: requestId)
-                            .font(AurotroneType.mono)
+                            .font(MaxType.mono)
                             .textSelection(.enabled)
                     } header: {
                         self.header("Request", copying: requestId, label: "Copy request ID")
@@ -173,7 +173,7 @@ struct GatewayProblemDetailsSheet: View {
                 if let actionCommand = self.problem.actionCommand {
                     Section {
                         Text(verbatim: actionCommand)
-                            .font(AurotroneType.mono)
+                            .font(MaxType.mono)
                             .textSelection(.enabled)
                     } header: {
                         self.header(
@@ -188,12 +188,12 @@ struct GatewayProblemDetailsSheet: View {
                         Link(destination: docsURL) {
                             HStack(spacing: 8) {
                                 Label("Open docs", systemImage: "book")
-                                    .font(AurotroneType.body)
-                                    .foregroundStyle(AurotroneBrand.textStrong)
+                                    .font(MaxType.body)
+                                    .foregroundStyle(MaxBrand.textStrong)
                                 Spacer(minLength: 8)
                                 Image(systemName: "arrow.up.right")
                                     .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(AurotroneBrand.textTertiary)
+                                    .foregroundStyle(MaxBrand.textTertiary)
                                     .accessibilityHidden(true)
                             }
                         }
@@ -203,7 +203,7 @@ struct GatewayProblemDetailsSheet: View {
                 if let technicalDetails = self.problem.technicalDetails {
                     Section {
                         Text(verbatim: technicalDetails)
-                            .font(AurotroneType.monoFootnote)
+                            .font(MaxType.monoFootnote)
                             .foregroundStyle(.secondary)
                             .textSelection(.enabled)
                     } header: {
@@ -215,10 +215,10 @@ struct GatewayProblemDetailsSheet: View {
             .navigationTitle("Connection problem")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                AurotroneSheetCloseItem { self.dismiss() }
+                MaxSheetCloseItem { self.dismiss() }
                 ToolbarItem(placement: .principal) {
                     Text("Connection problem")
-                        .font(AurotroneType.headline)
+                        .font(MaxType.headline)
                 }
             }
             .safeAreaBar(edge: .bottom) {
@@ -239,7 +239,7 @@ struct GatewayProblemDetailsSheet: View {
             Button {
                 self.copy(actionCommand, confirmation: String(localized: "Command copied"))
             } label: {
-                AurotroneFloatingActionLabel("Copy command", systemImage: "doc.on.doc")
+                MaxFloatingActionLabel("Copy command", systemImage: "doc.on.doc")
                     .frame(maxWidth: .infinity)
             }
             .openAuroFloatingAction(prominent: true)
@@ -263,7 +263,7 @@ struct GatewayProblemDetailsSheet: View {
     {
         HStack {
             Text(title)
-                .font(AurotroneType.captionSemiBold)
+                .font(MaxType.captionSemiBold)
             Spacer()
             if let value {
                 Button {

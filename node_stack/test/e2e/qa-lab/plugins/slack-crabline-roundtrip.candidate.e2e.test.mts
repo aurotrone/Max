@@ -3,11 +3,11 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
-  resolveAurotroneCrablineChannelDriverSelection,
+  resolveMaxCrablineChannelDriverSelection,
   type ServerRequestEvent,
-  type StartedAurotroneCrablineAdapter,
-} from "@aurotrone/crabline";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  type StartedMaxCrablineAdapter,
+} from "@max/crabline";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { expect, it, vi } from "vitest";
 import {
   createQaBusState,
@@ -20,19 +20,19 @@ import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-g
 import { createQaPluginEntryObservation } from "../../../helpers/qa-plugin-entry-observation.js";
 import { json, pluginIdentity, sha256 } from "./candidate-test-support.js";
 
-let startedAdapter: StartedAurotroneCrablineAdapter | undefined;
+let startedAdapter: StartedMaxCrablineAdapter | undefined;
 let retainedResources = false;
 function capturedAdapter() {
   return startedAdapter;
 }
-vi.mock("@aurotrone/crabline", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/crabline")>();
+vi.mock("@max/crabline", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/crabline")>();
   return {
     ...actual,
-    startAurotroneCrablineAdapter: async (
-      ...args: Parameters<typeof actual.startAurotroneCrablineAdapter>
+    startMaxCrablineAdapter: async (
+      ...args: Parameters<typeof actual.startMaxCrablineAdapter>
     ) => {
-      const adapter = await actual.startAurotroneCrablineAdapter(...args);
+      const adapter = await actual.startMaxCrablineAdapter(...args);
       startedAdapter = adapter;
       return adapter;
     },
@@ -127,7 +127,7 @@ async function candidateIdentity() {
     name: string;
     exports: { ".": { import: string; types: string } };
   };
-  expect(pkg.name).toBe("@aurotrone/crabline");
+  expect(pkg.name).toBe("@max/crabline");
   const exports: Record<string, string> = {};
   for (const [kind, relative] of Object.entries(pkg.exports["."])) {
     const file = await fs.realpath(path.resolve(root, relative));
@@ -210,7 +210,7 @@ it.for(["nonstreaming", "default-streaming diagnostic"] as const)(
       startedAdapter = undefined;
       const activeTransport = await createQaCrablineTransportAdapter({
         outputDir: directory,
-        selection: resolveAurotroneCrablineChannelDriverSelection({ channel: "slack" }),
+        selection: resolveMaxCrablineChannelDriverSelection({ channel: "slack" }),
         state: bus,
       });
       transport = activeTransport;
@@ -279,7 +279,7 @@ it.for(["nonstreaming", "default-streaming diagnostic"] as const)(
         providerMode: "mock-openai",
         primaryModel: "mock-openai/gpt-5.6-luna",
         alternateModel: "mock-openai/gpt-5.6-luna",
-        forcedRuntime: "aurotrone",
+        forcedRuntime: "max",
         controlUiEnabled: false,
         enabledPluginIds: [...transport.requiredPluginIds],
         runtimeEnvPatch: transport.createRuntimeEnvPatch(),

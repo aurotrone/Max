@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneIPC
+import MaxIPC
 
 struct GatewayConfig {
     var mode: String?
@@ -33,19 +33,19 @@ func resolvedCredential(
 }
 
 /// Keep standalone CLI reads and configure-remote writes on the same profile.
-/// An explicit config path wins; otherwise the selected state directory owns aurotrone.json.
-func resolveAurotroneConfigURL(
+/// An explicit config path wins; otherwise the selected state directory owns max.json.
+func resolveMaxConfigURL(
     profile: MacControlProfile,
     environment: [String: String],
     homeDirectory: URL) -> URL
 {
-    if let configPath = openAuroEnvironmentPath("AUROTRONE_CONFIG_PATH", environment: environment) {
+    if let configPath = openAuroEnvironmentPath("MAX_CONFIG_PATH", environment: environment) {
         return URL(fileURLWithPath: NSString(string: configPath).expandingTildeInPath)
     }
-    let stateDir = openAuroEnvironmentPath("AUROTRONE_STATE_DIR", environment: environment).map {
+    let stateDir = openAuroEnvironmentPath("MAX_STATE_DIR", environment: environment).map {
         URL(fileURLWithPath: NSString(string: $0).expandingTildeInPath, isDirectory: true)
     } ?? profile.stateDirectoryURL(homeDirectory: homeDirectory)
-    return stateDir.appendingPathComponent("aurotrone.json")
+    return stateDir.appendingPathComponent("max.json")
 }
 
 private func openAuroEnvironmentPath(_ key: String, environment: [String: String]) -> String? {

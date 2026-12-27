@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import UIKit
-@testable import AurotroneWatchApp
+@testable import MaxWatchApp
 
 struct WatchTypographyTests {
     @Test func `bundled fonts load from watch app bundle`() {

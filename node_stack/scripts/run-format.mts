@@ -23,7 +23,7 @@ export function compareFormatResults(
 
 export function main(args = process.argv.slice(2), env = process.env) {
   const parity = isCiEnvironment(env) && args.includes("--check");
-  const tool = resolveDevTool("format", parity ? { ...env, AUROTRONE_FORMAT_TOOL: "oxfmt" } : env);
+  const tool = resolveDevTool("format", parity ? { ...env, MAX_FORMAT_TOOL: "oxfmt" } : env);
   const run = (selected: ReturnType<typeof resolveDevTool>, flags: string[], capture = false) => {
     const result = spawnSync(selected.command, [...selected.args, ...flags], {
       env: selected.env,
@@ -38,7 +38,7 @@ export function main(args = process.argv.slice(2), env = process.env) {
   if (!parity) {
     return run(tool, args).status ?? 1;
   }
-  const bun = resolveDevTool("format", { ...env, CI: "", AUROTRONE_FORMAT_TOOL: "bun" });
+  const bun = resolveDevTool("format", { ...env, CI: "", MAX_FORMAT_TOOL: "bun" });
   const flags = args.map((arg) => (arg === "--check" ? "--list-different" : arg));
   const oxResult = run(tool, flags, true);
   const bunResult = run(bun, flags, true);

@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 struct GatewayPresenceProjectionTests {
     @Test func `shared web and native presence stream preserves the roster`() throws {

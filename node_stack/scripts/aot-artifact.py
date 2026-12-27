@@ -206,11 +206,11 @@ def verify_output(root):
     manifest = json.loads((output / "manifest.json").read_text())
     require(manifest["mode"] == "aot", "Expected AOT output, not a JIT fallback")
     require(manifest["target"] == {"platform": "darwin", "arch": "arm64"}, "Output target mismatch")
-    require(manifest["aurotrone"]["commit"] == os.environ["SOURCE_SHA"], "Output source mismatch")
+    require(manifest["max"]["commit"] == os.environ["SOURCE_SHA"], "Output source mismatch")
     require(manifest["macos"]["entitlements"] == {"com.apple.security.cs.disable-library-validation": True}, "Unexpected AOT signing policy")
-    require(manifest["executable"]["path"] == "aurotrone", "Unexpected output executable")
-    require(digest(output / "aurotrone") == manifest["executable"]["sha256"], "Output executable hash mismatch")
-    build_version = macho_build_version(output / "aurotrone")
+    require(manifest["executable"]["path"] == "max", "Unexpected output executable")
+    require(digest(output / "max") == manifest["executable"]["sha256"], "Output executable hash mismatch")
+    build_version = macho_build_version(output / "max")
     write_json(root / "evidence/output-mach-o.json", build_version)
     require(build_version["minimumOperatingSystem"] == EXPECTED_MIN_OS,
         "Output minimum macOS version differs from the macOS 27-only artifact label")
@@ -228,15 +228,15 @@ for (const key of ['path', 'sizeBytes', 'sha256', 'fileCount', 'symlinkCount']) 
     home = root / "smoke-home"
     home.mkdir()
     environment = {"HOME": str(home), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-        "TMPDIR": str(root / "tmp"), "AUROTRONE_STATE_DIR": str(home / "state"),
-        "AUROTRONE_CONFIG_PATH": str(home / "config.json"), "AUROTRONE_NO_RESPAWN": "1"}
+        "TMPDIR": str(root / "tmp"), "MAX_STATE_DIR": str(home / "state"),
+        "MAX_CONFIG_PATH": str(home / "config.json"), "MAX_NO_RESPAWN": "1"}
     with (root / "evidence/smoke.log").open("w") as log:
         for option in ("--version", "--help"):
-            subprocess.run([str(output / "aurotrone"), option], env=environment,
+            subprocess.run([str(output / "max"), option], env=environment,
                 cwd=home, timeout=120, check=True, stdout=log, stderr=subprocess.STDOUT)
     descriptor = {
-        "sourceSha": os.environ["SOURCE_SHA"], "buildTimestamp": os.environ["AUROTRONE_BUILD_TIMESTAMP"],
-        "requestedDeploymentTarget": os.environ["AUROTRONE_MACOS_DEPLOYMENT_TARGET"],
+        "sourceSha": os.environ["SOURCE_SHA"], "buildTimestamp": os.environ["MAX_BUILD_TIMESTAMP"],
+        "requestedDeploymentTarget": os.environ["MAX_MACOS_DEPLOYMENT_TARGET"],
         "machOBuildVersion": build_version, "compatibility": "macOS 27-only experiment; macOS 15 unsupported",
         "bunCommit": BUN, "webkitCommit": WEBKIT,
         "compilerSha256": COMPILER_SHA256, "profile": "emitted-js-standard",
@@ -244,9 +244,9 @@ for (const key of ['path', 'sizeBytes', 'sha256', 'fileCount', 'symlinkCount']) 
         "qualification": "Experimental; not full runtime or distribution qualification",
     }
     write_json(output / "experimental-artifact.json", descriptor)
-    archive = root / "aurotrone-aot-js-darwin-arm64-macos27-only.tar.gz"
+    archive = root / "max-aot-js-darwin-arm64-macos27-only.tar.gz"
     with tarfile.open(archive, "w:gz") as package:
-        package.add(output, arcname="aurotrone-aot-js-darwin-arm64-macos27-only")
+        package.add(output, arcname="max-aot-js-darwin-arm64-macos27-only")
     write_json(root / "evidence/output.json", {**descriptor, "archiveSha256": digest(archive),
         "archiveBytes": archive.stat().st_size, "executableSha256": manifest["executable"]["sha256"]})
 

@@ -1,22 +1,22 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.chat.AndroidClientDatabases
-import ai.aurotrone.app.gateway.DeviceAuthStore
-import ai.aurotrone.app.gateway.DeviceIdentityStore
-import ai.aurotrone.app.gateway.GATEWAY_CONNECT_TIMEOUT_MS
-import ai.aurotrone.app.gateway.GatewayBootstrapHandoff
-import ai.aurotrone.app.gateway.GatewayConnectOptions
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.gateway.GatewayTlsParams
-import ai.aurotrone.app.gateway.GatewayTlsProbeResult
-import ai.aurotrone.app.gateway.gatewayTlsTestFixture
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.GatewayConnectConfig
-import ai.aurotrone.app.ui.GatewayConnectPlan
-import ai.aurotrone.app.ui.GatewaySavedAuthAction
-import ai.aurotrone.app.ui.SettingsRoute
+import ai.max.app.chat.AndroidClientDatabases
+import ai.max.app.gateway.DeviceAuthStore
+import ai.max.app.gateway.DeviceIdentityStore
+import ai.max.app.gateway.GATEWAY_CONNECT_TIMEOUT_MS
+import ai.max.app.gateway.GatewayBootstrapHandoff
+import ai.max.app.gateway.GatewayConnectOptions
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayRegistryEntryKind
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.gateway.GatewayTlsParams
+import ai.max.app.gateway.GatewayTlsProbeResult
+import ai.max.app.gateway.gatewayTlsTestFixture
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.GatewayConnectConfig
+import ai.max.app.ui.GatewayConnectPlan
+import ai.max.app.ui.GatewaySavedAuthAction
+import ai.max.app.ui.SettingsRoute
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
@@ -123,7 +123,7 @@ class NodeForegroundServiceTest {
     val runtime = app.ensureRuntime()
     val endpoint = GatewayEndpoint.manual("127.0.0.1", 18789)
     ReflectionHelpers.setField(runtime, "connectedEndpoint", endpoint)
-    runtime.applyNodeVoiceWakeWords(endpoint.stableId, """{"triggers":["aurotrone"]}""") { true }
+    runtime.applyNodeVoiceWakeWords(endpoint.stableId, """{"triggers":["max"]}""") { true }
     runtime.setVoiceWakeEnabled(true)
     val controller = Robolectric.buildService(NodeForegroundService::class.java).create()
     try {
@@ -217,10 +217,10 @@ class NodeForegroundServiceTest {
       }
       assertFalse(requireNotNull(app.peekRuntime()).isForeground.value)
       val recognizerBeforeWords = ShadowSpeechRecognizer.getLatestSpeechRecognizer()
-      requireNotNull(app.peekRuntime()).applyNodeVoiceWakeWords(endpoint.stableId, """{"triggers":["aurotrone"]}""") { true }
+      requireNotNull(app.peekRuntime()).applyNodeVoiceWakeWords(endpoint.stableId, """{"triggers":["max"]}""") { true }
       Shadows.shadowOf(Looper.getMainLooper()).idle()
       assertEquals(0, controller.get().foregroundServiceType and ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
-      assertEquals(listOf("aurotrone"), requireNotNull(app.peekRuntime()).voiceWakeWords.value)
+      assertEquals(listOf("max"), requireNotNull(app.peekRuntime()).voiceWakeWords.value)
       assertEquals(recognizerBeforeWords, ShadowSpeechRecognizer.getLatestSpeechRecognizer())
     } finally {
       closeNodeServiceTestFixture(controller, app)
@@ -298,7 +298,7 @@ class NodeForegroundServiceTest {
           .get()
           .onStartCommand(
             Intent(app, NodeForegroundService::class.java)
-              .setAction("ai.aurotrone.app.action.STOP"),
+              .setAction("ai.max.app.action.STOP"),
             0,
             1,
           )
@@ -326,7 +326,7 @@ class NodeForegroundServiceTest {
           .get()
           .onStartCommand(
             Intent(app, NodeForegroundService::class.java)
-              .setAction("ai.aurotrone.app.action.STOP"),
+              .setAction("ai.max.app.action.STOP"),
             0,
             1,
           )
@@ -534,7 +534,7 @@ class NodeForegroundServiceTest {
                 app,
                 1,
                 conversationNotificationReplyIntent(app, target)
-                  .setData(Uri.parse("aurotrone://conversation-notification/reply/${target.intentIdentityDigest}")),
+                  .setData(Uri.parse("max://conversation-notification/reply/${target.intentIdentityDigest}")),
                 PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_MUTABLE,
               ),
             ).addRemoteInput(originalAction.remoteInputs.single())
@@ -546,7 +546,7 @@ class NodeForegroundServiceTest {
             .recoverBuilder(app, notification)
             .setActions(legacyAction)
             .build()
-        notification.extras.remove("ai.aurotrone.app.extra.CONVERSATION_PUBLICATION_GENERATION")
+        notification.extras.remove("ai.max.app.extra.CONVERSATION_PUBLICATION_GENERATION")
         manager.notify(posted.tag, posted.id, notification)
       }
       val action = notification.actions.single()
@@ -584,7 +584,7 @@ class NodeForegroundServiceTest {
         val newerIntent = Shadows.shadowOf(newerNotification.actions.single().actionIntent).savedIntent
         val newerReply = requireNotNull(parseConversationNotificationReplyIntent(newerIntent))
         // An old mutable sender can add extras, but cannot turn its fixed v1 data into the new envelope.
-        fillIn.setData(newerIntent.data).putExtra("ai.aurotrone.app.extra.CONVERSATION_PUBLICATION_GENERATION", newerReply.generation)
+        fillIn.setData(newerIntent.data).putExtra("ai.max.app.extra.CONVERSATION_PUBLICATION_GENERATION", newerReply.generation)
       }
       action.actionIntent.send(app, 0, fillIn)
       Shadows.shadowOf(Looper.getMainLooper()).idle()
@@ -924,7 +924,7 @@ class NodeForegroundServiceTest {
       drainWithMainLooper {
         assertEquals(
           originalPin,
-          ai.aurotrone.app.gateway
+          ai.max.app.gateway
             .probeGatewayTlsFingerprint(endpoint.host, endpoint.port)
             .fingerprintSha256,
         )
@@ -940,7 +940,7 @@ class NodeForegroundServiceTest {
         assertTrue(oldOperatorLease.isCurrent())
         assertTrue(nodeFrames.isEmpty())
       } else {
-        val camera = ai.aurotrone.app.protocol.AurotroneCameraCommand.Snap.rawValue
+        val camera = ai.max.app.protocol.MaxCameraCommand.Snap.rawValue
         assertTrue(nextCommands().contains(camera))
         assertTrue(app.prefs.cameraEnabled.value)
         assertFalse(replacementSelection.isCurrent())
@@ -948,7 +948,7 @@ class NodeForegroundServiceTest {
         assertTrue("Subsequent capability changes must refresh the retained context too", applySurfaceChange { runtime.setLocationMode(LocationMode.WhileUsing) })
         val commands = nextCommands()
         assertTrue(commands.contains(camera))
-        assertTrue(commands.contains(ai.aurotrone.app.protocol.AurotroneLocationCommand.Get.rawValue))
+        assertTrue(commands.contains(ai.max.app.protocol.MaxLocationCommand.Get.rawValue))
         assertFalse(originalSelection.isCurrent())
         assertFalse(replacementSelection.isCurrent())
         assertNull(runtime.pendingGatewayTrust.value)
@@ -2049,7 +2049,7 @@ class NodeForegroundServiceTest {
       )
       assertFalse("The deadline must not admit a replacement socket", admitted.isCompleted)
       assertEquals("synthetic-old-setup", app.prefs.loadGatewayCredentials(endpoint.stableId).token)
-      assertFalse("Queued configuration must not be persisted before cleanup", app.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE).getBoolean("gateway.manual.enabled", false))
+      assertFalse("Queued configuration must not be persisted before cleanup", app.getSharedPreferences("max.node", Context.MODE_PRIVATE).getBoolean("gateway.manual.enabled", false))
 
       if (disconnectBeforeRelease) {
         viewModel.disconnect()
@@ -2078,13 +2078,13 @@ class NodeForegroundServiceTest {
       if (disconnectBeforeRelease) {
         assertFalse(admitted.isCompleted)
         assertEquals("synthetic-old-setup", app.prefs.loadGatewayCredentials(endpoint.stableId).token)
-        assertFalse(app.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE).getBoolean("gateway.manual.enabled", false))
+        assertFalse(app.getSharedPreferences("max.node", Context.MODE_PRIVATE).getBoolean("gateway.manual.enabled", false))
         assertEquals("Offline", runtime.gatewayConnectionDisplay.value.statusText)
         assertNull(runtime.gatewayConnectionDisplay.value.problem)
       } else {
         drainWithMainLooper { withTimeout(10_000) { admitted.await() } }
         assertEquals("synthetic-replacement-setup", app.prefs.loadGatewayCredentials(endpoint.stableId).token)
-        assertTrue(app.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE).getBoolean("gateway.manual.enabled", false))
+        assertTrue(app.getSharedPreferences("max.node", Context.MODE_PRIVATE).getBoolean("gateway.manual.enabled", false))
         assertNull(runtime.gatewayConnectionDisplay.value.problem)
       }
     } finally {

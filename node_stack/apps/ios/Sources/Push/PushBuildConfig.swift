@@ -45,10 +45,10 @@ struct PushBuildConfig {
     let proofPolicy: PushProofPolicy
 
     static let current = PushBuildConfig()
-    static let openAuroHostedRelayHost = "ios-push-relay.aurotrone.ai"
-    static let openAuroSandboxRelayHost = "ios-push-relay-sandbox.aurotrone.ai"
+    static let openAuroHostedRelayHost = "ios-push-relay.max.ai"
+    static let openAuroSandboxRelayHost = "ios-push-relay-sandbox.max.ai"
 
-    var usesAurotroneHostedRelay: Bool {
+    var usesMaxHostedRelay: Bool {
         guard self.transport == .relay, self.distribution == .official else { return false }
         guard let relayBaseURL = self.relayBaseURL,
               let components = URLComponents(url: relayBaseURL, resolvingAgainstBaseURL: false)
@@ -71,12 +71,12 @@ struct PushBuildConfig {
     }
 
     private init(readValue: (String) -> Any?) {
-        let rawMode = (readValue("AurotronePushMode") as? String)?
+        let rawMode = (readValue("MaxPushMode") as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         self.mode = PushBuildMode(rawValue: rawMode) ?? PushBuildMode(rawValue: rawMode.lowercased()) ?? .localSandbox
         let relayBaseURLOverride = Self.readURL(
             readValue: readValue,
-            key: "AurotronePushRelayBaseURL")
+            key: "MaxPushRelayBaseURL")
         switch self.mode {
         case .localSandbox, .localProduction:
             self.transport = .direct

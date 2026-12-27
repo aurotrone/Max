@@ -8,12 +8,12 @@ final class CommandPurposeUITests: XCTestCase {
         let app = XCUIApplication()
         setupSnapshot(app)
         app.launchArguments += [
-            "--aurotrone-initial-tab", "chat",
-            "--aurotrone-initial-destination", "chat",
-            "--aurotrone-sidebar-visibility", "hidden",
-            "--aurotrone-ui-test-readiness", "--aurotrone-screenshot-mode",
-            "--aurotrone-appearance", "dark",
-            "--aurotrone-step-labels-fixture", "--aurotrone-command-purpose-fixture",
+            "--max-initial-tab", "chat",
+            "--max-initial-destination", "chat",
+            "--max-sidebar-visibility", "hidden",
+            "--max-ui-test-readiness", "--max-screenshot-mode",
+            "--max-appearance", "dark",
+            "--max-step-labels-fixture", "--max-command-purpose-fixture",
         ]
         continueAfterFailure = false
         app.launch()

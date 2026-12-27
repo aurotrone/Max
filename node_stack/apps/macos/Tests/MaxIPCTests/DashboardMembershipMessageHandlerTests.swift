@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -10,7 +10,7 @@ struct DashboardMembershipMessageHandlerTests {
     @Test func `only the live operator dashboard main frame can request a membership proof`() async throws {
         _ = AppKitTestSupport.application
         let server = try await DashboardHTTPFixture.start(
-            html: "<!doctype html><script>window.__AUROTRONE_NATIVE_COMMANDS_READY__ = true</script><body>Ready",
+            html: "<!doctype html><script>window.__MAX_NATIVE_COMMANDS_READY__ = true</script><body>Ready",
             contentSecurityPolicy: "default-src 'none'; frame-src 'self'; script-src 'unsafe-inline'")
         defer { server.stop() }
         let store: WKContentRuleListStore = .default()
@@ -18,7 +18,7 @@ struct DashboardMembershipMessageHandlerTests {
         defer { store.removeContentRuleList(forIdentifier: identifier) { _ in } }
         let rule = try await store.compileContentRuleList(
             forIdentifier: identifier,
-            encodedContentRuleList: MacAurotroneIDDashboardProxy.cookieRules(for: server.url()))
+            encodedContentRuleList: MacMaxIDDashboardProxy.cookieRules(for: server.url()))
         let auth = DashboardWindowAuth.browserIdentity(gatewayUrl: server.websocketURL().absoluteString)
         let controller = DashboardWindowController(
             url: server.url(),
@@ -37,7 +37,7 @@ struct DashboardMembershipMessageHandlerTests {
         try await TestWait.state("dashboard shell") { controller.canDispatchNativeCommands }
         let proof = try await controller.webView.callAsyncJavaScript(
             """
-            return await window.webkit.messageHandlers.aurotroneIdSignMembership.postMessage('fixture');
+            return await window.webkit.messageHandlers.maxIdSignMembership.postMessage('fixture');
             """,
             arguments: [:],
             in: nil,
@@ -48,7 +48,7 @@ struct DashboardMembershipMessageHandlerTests {
             return await new Promise(resolve => {
               window.finishMembershipTest = resolve;
               const frame = document.createElement('iframe');
-              frame.srcdoc = '<script>window.webkit.messageHandlers.aurotroneIdSignMembership.postMessage("subframe")' +
+              frame.srcdoc = '<script>window.webkit.messageHandlers.maxIdSignMembership.postMessage("subframe")' +
                 '.then(() => parent.finishMembershipTest(false), () => parent.finishMembershipTest(true));</script>';
               document.body.append(frame);
             });
@@ -60,7 +60,7 @@ struct DashboardMembershipMessageHandlerTests {
         controller.documentHost.retireDocument()
         let retired = try await controller.webView.callAsyncJavaScript(
             """
-            return await window.webkit.messageHandlers.aurotroneIdSignMembership.postMessage('retired')
+            return await window.webkit.messageHandlers.maxIdSignMembership.postMessage('retired')
               .then(() => false, () => true);
             """,
             arguments: [:],

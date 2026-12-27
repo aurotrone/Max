@@ -1,6 +1,6 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.gateway.InvokeResult
+import ai.max.app.gateway.InvokeResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -6,12 +6,12 @@ import { exactIdFilter } from "./rolldown-id-filter.mts";
 const NATIVE_MANIFEST_REQUIRE = 'require("../package.json")';
 
 export function resolveFsSafePackageManifest(rootDir = process.cwd()): string {
-  return fs.realpathSync(path.resolve(rootDir, "node_modules/@aurotrone/fs-safe/package.json"));
+  return fs.realpathSync(path.resolve(rootDir, "node_modules/@max/fs-safe/package.json"));
 }
 
 export function resolveFsSafeWindowsHelper(rootDir = process.cwd()): string {
   return fs.realpathSync(
-    path.resolve(rootDir, "node_modules/@aurotrone/fs-safe/dist/windows-security-helper.exe"),
+    path.resolve(rootDir, "node_modules/@max/fs-safe/dist/windows-security-helper.exe"),
   );
 }
 
@@ -29,7 +29,7 @@ export function createFsSafeWindowsHelperAssetPlugin(
   const manifestPath = resolveFsSafePackageManifest(rootDir);
   const nativePath = resolveFsSafeNativePath(rootDir);
   return {
-    name: "aurotrone:fs-safe-windows-helper",
+    name: "max:fs-safe-windows-helper",
     buildStart() {
       const source = resolveFsSafeWindowsHelper(rootDir);
       for (const input of [source, manifestPath]) {

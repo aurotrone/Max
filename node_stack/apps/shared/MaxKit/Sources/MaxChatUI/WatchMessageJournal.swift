@@ -1,25 +1,25 @@
 import CryptoKit
 import Foundation
 import GRDB
-import AurotroneKit
+import MaxKit
 import OSLog
 
 /// The phone's single owner for Watch admission, dispatch claims and receipts.
 /// It shares client-state's queue; network work never runs in its transactions.
-public actor AurotroneWatchMessageJournal {
+public actor MaxWatchMessageJournal {
     struct ClaimIdentity: Equatable, Sendable {
         let commandId: String
         let fingerprint: Data
-        let owner: AurotroneWatchMessageOwner
+        let owner: MaxWatchMessageOwner
         let attemptVersion: Int64
         let expiresAtMs: Int64
 
-        init?(_ entry: AurotroneWatchMessageEntry) throws {
+        init?(_ entry: MaxWatchMessageEntry) throws {
             guard let command = entry.command, let owner = entry.owner, let expiresAtMs = entry.expiresAtMs else {
                 return nil
             }
             self.commandId = entry.commandId
-            self.fingerprint = try AurotroneWatchMessageJournal.fingerprint(command)
+            self.fingerprint = try MaxWatchMessageJournal.fingerprint(command)
             self.owner = owner
             self.attemptVersion = entry.attemptVersion
             self.expiresAtMs = expiresAtMs
@@ -42,7 +42,7 @@ public actor AurotroneWatchMessageJournal {
     let queue: DatabaseQueue
     private var recoveryTask: Task<Void, any Error>?
     private var pendingSettlements: [Data: PendingSettlement] = [:]
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "WatchMessageJournal")
+    private static let logger = Logger(subsystem: "ai.max", category: "WatchMessageJournal")
 
     private let isAdmissionPaused: @Sendable (String) -> Bool
 
@@ -51,7 +51,7 @@ public actor AurotroneWatchMessageJournal {
         self.isAdmissionPaused = isAdmissionPaused
     }
 
-    public func route(gatewayStableID: String) async throws -> AurotroneWatchMessageRoute? {
+    public func route(gatewayStableID: String) async throws -> MaxWatchMessageRoute? {
         try await self.queue.write { db in
             try Self.requireImport(db)
             try Self.requireGatewayAvailable(db, gatewayID: gatewayStableID)
@@ -59,7 +59,7 @@ public actor AurotroneWatchMessageJournal {
                 db,
                 sql: "SELECT * FROM gateway_routing_identity WHERE gateway_id = ?",
                 arguments: [gatewayStableID]),
-                let identity = AurotroneChatSessionRoutingIdentity(
+                let identity = MaxChatSessionRoutingIdentity(
                     scope: row["scope"],
                     mainSessionKey: row["main_session_key"],
                     defaultAgentID: row["default_agent_id"])
@@ -75,22 +75,22 @@ public actor AurotroneWatchMessageJournal {
                     sql: "UPDATE gateway_routing_identity SET watch_route_generation = ? WHERE gateway_id = ?",
                     arguments: [generation, gatewayStableID])
             }
-            return AurotroneWatchMessageRoute(
-                owner: AurotroneWatchMessageOwner(gatewayStableID: gatewayStableID, routeGeneration: generation),
+            return MaxWatchMessageRoute(
+                owner: MaxWatchMessageOwner(gatewayStableID: gatewayStableID, routeGeneration: generation),
                 routingIdentity: identity)
         }
     }
 
     public func admit(
-        _ command: AurotroneWatchChatDeliveryCommand,
+        _ command: MaxWatchChatDeliveryCommand,
         nowMs: Int64,
-        destination: AurotroneWatchMessageReceiptDestination = .watch) async throws -> AurotroneWatchMessageEntry
+        destination: MaxWatchMessageReceiptDestination = .watch) async throws -> MaxWatchMessageEntry
     {
-        try AurotroneWatchChatDeliveryCodec.validateCommand(command, nowMs: nowMs)
+        try MaxWatchChatDeliveryCodec.validateCommand(command, nowMs: nowMs)
         try await self.pruneExpired(nowMs: nowMs)
         let commandJSON = try Self.encode(command)
         let commandFingerprint = Data(SHA256.hash(data: Data(commandJSON.utf8)))
-        let receiptJSON = try Self.encode(AurotroneWatchChatDeliveryReceipt(
+        let receiptJSON = try Self.encode(MaxWatchChatDeliveryReceipt(
             context: command.context, commandId: command.commandId, state: .admitted(atMs: nowMs)))
         return try await self.queue.write { db in
             try Self.requireImport(db)
@@ -103,7 +103,7 @@ public actor AurotroneWatchMessageJournal {
                 // Dismiss removes the body, not its identity. Legacy rows have no
                 // fingerprint and cannot replay as newly admitted commands.
                 guard savedFingerprint == commandFingerprint, existing.destination == destination else {
-                    throw AurotroneWatchChatDeliveryError(
+                    throw MaxWatchChatDeliveryError(
                         code: "identity_conflict",
                         message: String(localized: """
                         This message ID already belongs to different or older work. Start a new message.
@@ -117,10 +117,10 @@ public actor AurotroneWatchMessageJournal {
                 db, sql: "SELECT COUNT(*) FROM watch_message_journal WHERE route_generation IS NOT NULL") ?? 0
             let pending = try Int.fetchOne(
                 db, sql: "SELECT COUNT(*) FROM watch_message_journal WHERE phase IN ('queued', 'sending')") ?? 0
-            guard unexpired < AurotroneWatchChatDeliveryCodec.maxUnexpiredCommands,
-                  pending < AurotroneWatchChatDeliveryCodec.maxPendingCommands
+            guard unexpired < MaxWatchChatDeliveryCodec.maxUnexpiredCommands,
+                  pending < MaxWatchChatDeliveryCodec.maxPendingCommands
             else {
-                throw AurotroneWatchChatDeliveryError(
+                throw MaxWatchChatDeliveryError(
                     code: "capacity", message: "The Watch message queue is full. Review pending messages on iPhone.")
             }
             try db.execute(
@@ -140,19 +140,19 @@ public actor AurotroneWatchMessageJournal {
         }
     }
 
-    public func claim(_ command: AurotroneWatchChatDeliveryCommand, nowMs: Int64) async throws
-        -> AurotroneWatchMessageEntry?
+    public func claim(_ command: MaxWatchChatDeliveryCommand, nowMs: Int64) async throws
+        -> MaxWatchMessageEntry?
     {
         try await self.pruneExpired(nowMs: nowMs)
         return try await self.queue.write { db in
             // A suspended dispatcher may outlive this ID's original row.
             guard let entry = try Self.fetch(db, id: command.commandId), entry.command == command,
-                  entry.owner == AurotroneWatchMessageOwner(context: command.context), entry.phase == .queued,
+                  entry.owner == MaxWatchMessageOwner(context: command.context), entry.phase == .queued,
                   entry.expiresAtMs == command.expiresAtMs, command.expiresAtMs > max(nowMs, Self.nowMs)
             else { return nil }
             do {
                 try Self.requireContext(db, context: command.context, matchRoutingContract: true)
-            } catch let error as AurotroneWatchChatDeliveryError where error.code == "routing_changed" {
+            } catch let error as MaxWatchChatDeliveryError where error.code == "routing_changed" {
                 try Self.storeTerminal(
                     db,
                     entry: entry,
@@ -172,18 +172,18 @@ public actor AurotroneWatchMessageJournal {
 
     /// Only the transport's typed notDispatched result permits this transition.
     /// A timeout, cancellation or lost response leaves execution uncertain.
-    public func releaseNotDispatched(_ entry: AurotroneWatchMessageEntry) async throws -> AurotroneWatchMessageMutation {
+    public func releaseNotDispatched(_ entry: MaxWatchMessageEntry) async throws -> MaxWatchMessageMutation {
         try await self.writeSettlement(entry, phases: [.sending], recovery: .notDispatched) { db, current in
             try Self.storeNotDispatched(db, entry: current)
             return .applied
         }
     }
 
-    public func recordAccepted(_ entry: AurotroneWatchMessageEntry, runID: String) async throws
-        -> AurotroneWatchMessageMutation
+    public func recordAccepted(_ entry: MaxWatchMessageEntry, runID: String) async throws
+        -> MaxWatchMessageMutation
     {
         guard !runID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw AurotroneWatchChatDeliveryError(code: "invalid_run", message: "The Gateway returned no run identity.")
+            throw MaxWatchChatDeliveryError(code: "invalid_run", message: "The Gateway returned no run identity.")
         }
         return try await self
             .writeSettlement(entry, phases: [.sending], recovery: .accepted(runID: runID)) { db, current in
@@ -193,16 +193,16 @@ public actor AurotroneWatchMessageJournal {
     }
 
     public func recordTerminal(
-        _ entry: AurotroneWatchMessageEntry,
-        outcome: AurotroneWatchChatDeliveryOutcome,
+        _ entry: MaxWatchMessageEntry,
+        outcome: MaxWatchChatDeliveryOutcome,
         isSideAnswer: Bool = false,
-        nowMs: Int64) async throws -> AurotroneWatchMessageMutation
+        nowMs: Int64) async throws -> MaxWatchMessageMutation
     {
-        let bounded: AurotroneWatchChatDeliveryOutcome
+        let bounded: MaxWatchChatDeliveryOutcome
         if case let .reply(text) = outcome {
-            let text = AurotroneWatchChatDeliveryCodec.boundedReplyText(text)
+            let text = MaxWatchChatDeliveryCodec.boundedReplyText(text)
             guard !text.isEmpty else {
-                throw AurotroneWatchChatDeliveryError(
+                throw MaxWatchChatDeliveryError(
                     code: "empty_reply",
                     message: "The Gateway returned an empty reply.")
             }
@@ -229,8 +229,8 @@ public actor AurotroneWatchMessageJournal {
         }
     }
 
-    public func acknowledge(_ ack: AurotroneWatchChatDeliveryReceiptAck) async throws -> AurotroneWatchMessageMutation {
-        try AurotroneWatchChatDeliveryCodec.validateReceiptAck(ack)
+    public func acknowledge(_ ack: MaxWatchChatDeliveryReceiptAck) async throws -> MaxWatchMessageMutation {
+        try MaxWatchChatDeliveryCodec.validateReceiptAck(ack)
         return try await self.queue.write { db in
             guard let current = try Self.fetch(db, id: ack.commandId) else { return .missing }
             guard current.receipt?.context == ack.context,
@@ -286,60 +286,60 @@ public actor AurotroneWatchMessageJournal {
         }
     }
 
-    public func entries(owner: AurotroneWatchMessageOwner? = nil) async throws -> [AurotroneWatchMessageEntry] {
+    public func entries(owner: MaxWatchMessageOwner? = nil) async throws -> [MaxWatchMessageEntry] {
         try await self.pruneExpired(nowMs: Self.nowMs)
         return try await self.queue.read { db in try Self.fetchEntries(db, owner: owner) }
     }
 
     public func resumableEntry(
-        id: String, context: AurotroneWatchChatDeliveryContext) async throws -> AurotroneWatchMessageEntry?
+        id: String, context: MaxWatchChatDeliveryContext) async throws -> MaxWatchMessageEntry?
     {
         try await self.pruneExpired(nowMs: Self.nowMs)
         return try await self.queue.read { db in
             guard let entry = try Self.fetch(db, id: id),
-                  entry.owner == AurotroneWatchMessageOwner(context: context), entry.command?.context == context,
+                  entry.owner == MaxWatchMessageOwner(context: context), entry.command?.context == context,
                   [.queued, .accepted].contains(entry.phase), (entry.expiresAtMs ?? 0) > Self.nowMs
             else { return nil }
             do {
                 // New observers wait for Forget to be cancelled; late settlement
                 // still uses its existing persisted-generation-only check.
                 try Self.requireContext(db, context: context, matchRoutingContract: false)
-            } catch is AurotroneWatchChatDeliveryError {
+            } catch is MaxWatchChatDeliveryError {
                 return nil
             }
             return entry
         }
     }
 
-    public func changes(owner: AurotroneWatchMessageOwner? = nil) async throws
-        -> some AsyncSequence<[AurotroneWatchMessageEntry], any Error> & Sendable
+    public func changes(owner: MaxWatchMessageOwner? = nil) async throws
+        -> some AsyncSequence<[MaxWatchMessageEntry], any Error> & Sendable
     {
         try await self.pruneExpired(nowMs: Self.nowMs)
         return ValueObservation.tracking { db in try Self.fetchEntries(db, owner: owner) }
             .values(in: self.queue, bufferingPolicy: .bufferingNewest(1))
     }
 
-    public func accepted(owner: AurotroneWatchMessageOwner) async throws -> [AurotroneWatchMessageEntry] {
+    public func accepted(owner: MaxWatchMessageOwner) async throws -> [MaxWatchMessageEntry] {
         let now = Self.nowMs
         return try await self.entries(owner: owner).filter {
             $0.phase == .accepted && ($0.expiresAtMs ?? 0) > now
         }
     }
 
-    public func pendingReceipts(owner: AurotroneWatchMessageOwner? = nil) async throws -> [AurotroneWatchMessageEntry] {
+    public func pendingReceipts(owner: MaxWatchMessageOwner? = nil) async throws -> [MaxWatchMessageEntry] {
         let now = Self.nowMs
         return try await self.entries(owner: owner).filter { Self.isPendingReceipt($0, nowMs: now) }
     }
 
     public func recoverySnapshot() async throws
-        -> (entries: [AurotroneWatchMessageEntry], pendingReceipts: [AurotroneWatchMessageEntry])
+        -> (entries: [MaxWatchMessageEntry], pendingReceipts: [MaxWatchMessageEntry])
     {
         let now = Self.nowMs
         let entries = try await self.entries()
         return (entries, entries.filter { Self.isPendingReceipt($0, nowMs: now) })
     }
 
-    private static func isPendingReceipt(_ entry: AurotroneWatchMessageEntry, nowMs: Int64) -> Bool {
+    private static func isPendingReceipt(_ entry: MaxWatchMessageEntry, nowMs: Int64) -> Bool {
         entry.destination == .watch && [.receiptReady, .tombstone].contains(entry.phase) &&
             entry.receipt?.terminal != nil && (entry.expiresAtMs ?? 0) > nowMs
     }
@@ -359,7 +359,7 @@ public actor AurotroneWatchMessageJournal {
 
     public func discard(
         id: String,
-        exactOwner: AurotroneWatchMessageOwner?) async throws -> AurotroneWatchMessageMutation
+        exactOwner: MaxWatchMessageOwner?) async throws -> MaxWatchMessageMutation
     {
         try await self.queue.write { db in
             guard let entry = try Self.fetch(db, id: id) else { return .missing }
@@ -375,7 +375,7 @@ public actor AurotroneWatchMessageJournal {
 
     public func dismiss(
         id: String,
-        exactOwner: AurotroneWatchMessageOwner?) async throws -> AurotroneWatchMessageMutation
+        exactOwner: MaxWatchMessageOwner?) async throws -> MaxWatchMessageMutation
     {
         try await self.queue.write { db in
             guard let entry = try Self.fetch(db, id: id) else { return .missing }
@@ -395,12 +395,12 @@ public actor AurotroneWatchMessageJournal {
     }
 
     private func writeSettlement(
-        _ entry: AurotroneWatchMessageEntry,
-        phases: [AurotroneWatchMessagePhase],
+        _ entry: MaxWatchMessageEntry,
+        phases: [MaxWatchMessagePhase],
         nowMs: Int64? = nil,
         recovery: SendingSettlement?,
-        updates: @escaping @Sendable (Database, AurotroneWatchMessageEntry) throws -> AurotroneWatchMessageMutation)
-        async throws -> AurotroneWatchMessageMutation
+        updates: @escaping @Sendable (Database, MaxWatchMessageEntry) throws -> MaxWatchMessageMutation)
+        async throws -> MaxWatchMessageMutation
     {
         let claim = try ClaimIdentity(entry)
         do {

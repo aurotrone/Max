@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized) struct UtilitiesTests {
     @Test func `age strings cover common windows`() {
@@ -48,7 +48,7 @@ import Testing
         let tmp = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: tmp) }
         let dist = tmp.appendingPathComponent("dist/index.js")
-        let bin = tmp.appendingPathComponent("bin/aurotrone.js")
+        let bin = tmp.appendingPathComponent("bin/max.js")
         try FileManager().createDirectory(at: dist.deletingLastPathComponent(), withIntermediateDirectories: true)
         try FileManager().createDirectory(at: bin.deletingLastPathComponent(), withIntermediateDirectories: true)
         FileManager().createFile(atPath: dist.path, contents: Data())
@@ -62,13 +62,13 @@ import Testing
     @Test func `log locator picks newest log file`() async throws {
         let fm = FileManager()
         let dir = fm.temporaryDirectory
-            .appendingPathComponent("aurotrone-log-locator-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-log-locator-\(UUID().uuidString)", isDirectory: true)
         defer { try? fm.removeItem(at: dir) }
 
-        try await TestIsolation.withEnvValues(["AUROTRONE_LOG_DIR": dir.path]) {
+        try await TestIsolation.withEnvValues(["MAX_LOG_DIR": dir.path]) {
             try fm.createDirectory(at: dir, withIntermediateDirectories: true)
-            let older = dir.appendingPathComponent("aurotrone-old-\(UUID().uuidString).log")
-            let newer = dir.appendingPathComponent("aurotrone-new-\(UUID().uuidString).log")
+            let older = dir.appendingPathComponent("max-old-\(UUID().uuidString).log")
+            let newer = dir.appendingPathComponent("max-new-\(UUID().uuidString).log")
             fm.createFile(atPath: older.path, contents: Data("old".utf8))
             fm.createFile(atPath: newer.path, contents: Data("new".utf8))
             try fm.setAttributes(

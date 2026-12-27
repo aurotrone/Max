@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -9,9 +9,9 @@ struct StatusMenuWidthTests {
         "Mac node degraded — node-host worker stopped after 6 unexpected exits while restarting the local " +
         "capability host and reconnecting its registered native tools"
     private static let workerDiagnostic = [
-        "[aurotrone] bootstrap failed: state database uses a newer schema version than this installed CLI",
-        "[aurotrone] run aurotrone doctor to inspect the current installation and its persisted local state",
-        "[aurotrone] check that the application and worker are using the same installed Aurotrone release",
+        "[max] bootstrap failed: state database uses a newer schema version than this installed CLI",
+        "[max] run max doctor to inspect the current installation and its persisted local state",
+        "[max] check that the application and worker are using the same installed Max release",
     ].joined(separator: "\n")
 
     @Test func `long native and hosted content cannot expand the status menu`() throws {
@@ -36,7 +36,7 @@ struct StatusMenuWidthTests {
             from: JSONSerialization.data(withJSONObject: [
                 "id": "long-command",
                 "request": [
-                    "command": "aurotrone doctor --fix --verbose --check-every-registered-capability-host",
+                    "command": "max doctor --fix --verbose --check-every-registered-capability-host",
                     "sessionKey": session.key,
                 ],
                 "createdAtMs": 1,

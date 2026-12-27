@@ -1,7 +1,7 @@
-package ai.aurotrone.app.wear
+package ai.max.app.wear
 
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.wear.shared.WearProtocol
+import ai.max.app.NodeApp
+import ai.max.wear.shared.WearProtocol
 import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.WearableListenerService

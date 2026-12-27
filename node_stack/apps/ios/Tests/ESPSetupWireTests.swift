@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ESPSetupWireTests {
     @Test func `requests match independent firmware vectors`() throws {
@@ -174,7 +174,7 @@ struct ESPSetupWireTests {
     }
 
     @Test func `discovery is distinct from gateway material`() {
-        let valid = #"{"ver":"v1","name":"PROV_OC_1234abcd","username":"aurotrone","pop":"0123456789abcdef0123456789abcdef","transport":"ble"}"#
+        let valid = #"{"ver":"v1","name":"PROV_OC_1234abcd","username":"max","pop":"0123456789abcdef0123456789abcdef","transport":"ble"}"#
         #expect(ESPSetupDiscovery.parse(valid)?.name == "PROV_OC_1234abcd")
         #expect(ESPSetupDiscovery.parse(valid.replacingOccurrences(of: "ble", with: "softap")) == nil)
         #expect(ESPSetupDiscovery.parse(#"{"url":"wss://example.test","bootstrapToken":"fixture"}"#) == nil)

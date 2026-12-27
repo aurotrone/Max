@@ -2,9 +2,9 @@ import Foundation
 import GRDB
 import OSLog
 
-private let cacheLogger = Logger(subsystem: "ai.aurotrone", category: "AurotroneChatTranscriptCache")
+private let cacheLogger = Logger(subsystem: "ai.max", category: "MaxChatTranscriptCache")
 
-extension AurotroneChatSQLiteTranscriptCache {
+extension MaxChatSQLiteTranscriptCache {
     /// The text fields of one cached agent. Every field is optional, so a row written by a newer
     /// build (extra keys) or an older one (missing keys) still loads; new fields go here, not in
     /// new columns, so adding one never needs a cache format bump.
@@ -16,7 +16,7 @@ extension AurotroneChatSQLiteTranscriptCache {
     }
 
     /// Synchronous so the first frame after a cold start can draw the last known agent.
-    public nonisolated func loadAgentIdentities() -> [AurotroneChatCachedAgentIdentity] {
+    public nonisolated func loadAgentIdentities() -> [MaxChatCachedAgentIdentity] {
         do {
             return try self.databases.cacheQueue.read { db in
                 try Row.fetchAll(
@@ -33,7 +33,7 @@ extension AurotroneChatSQLiteTranscriptCache {
                         cacheLogger.error("agent identity cache row skipped: payload does not decode")
                         return nil
                     }
-                    return AurotroneChatCachedAgentIdentity(
+                    return MaxChatCachedAgentIdentity(
                         agentID: agentID,
                         rosterName: payload.rosterName,
                         identityName: payload.identityName,
@@ -49,7 +49,7 @@ extension AurotroneChatSQLiteTranscriptCache {
     }
 
     /// Replaces this Gateway's agent snapshot with the latest complete answer.
-    public func storeAgentIdentities(_ identities: [AurotroneChatCachedAgentIdentity]) async {
+    public func storeAgentIdentities(_ identities: [MaxChatCachedAgentIdentity]) async {
         guard !self.isRetired else { return }
         let gatewayID = self.gatewayID
         do {

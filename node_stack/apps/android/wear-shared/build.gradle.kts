@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-  namespace = "ai.aurotrone.wear.shared"
+  namespace = "ai.max.wear.shared"
   compileSdk = 37
 
   defaultConfig {

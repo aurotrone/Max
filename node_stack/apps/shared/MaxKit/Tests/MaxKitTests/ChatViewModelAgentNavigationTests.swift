@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 private actor AgentNavigationGate {
     private var continuation: CheckedContinuation<Void, Never>?
@@ -35,10 +35,10 @@ private actor AgentNavigationGate {
     }
 }
 
-private actor AgentNavigationTransport: AurotroneChatTransport {
+private actor AgentNavigationTransport: MaxChatTransport {
     enum Failure: Error { case offline }
 
-    let catalogs: [Result<AurotroneChatAgentsListResponse?, Failure>]
+    let catalogs: [Result<MaxChatAgentsListResponse?, Failure>]
     let catalogGate: AgentNavigationGate?
     let sendGate: AgentNavigationGate?
     let supportsAgentScopes: Bool
@@ -50,21 +50,21 @@ private actor AgentNavigationTransport: AurotroneChatTransport {
     private(set) var sentKeys: [String] = []
     private(set) var createdKeys: [String] = []
     private(set) var listedAgentIDs: [String?] = []
-    private(set) var historyTargets: [AurotroneChatSessionTarget] = []
-    private(set) var subscriptionTargets: [AurotroneChatSessionTarget] = []
-    private(set) var sentTargets: [AurotroneChatSessionTarget] = []
-    private(set) var mutationRequests: [AurotroneChatGatewayRequest] = []
-    private(set) var abortTargets: [AurotroneChatSessionTarget] = []
-    private(set) var fullMessageTargets: [AurotroneChatSessionTarget] = []
-    private var sessionsByAgentID: [String: [AurotroneChatSessionEntry]]
+    private(set) var historyTargets: [MaxChatSessionTarget] = []
+    private(set) var subscriptionTargets: [MaxChatSessionTarget] = []
+    private(set) var sentTargets: [MaxChatSessionTarget] = []
+    private(set) var mutationRequests: [MaxChatGatewayRequest] = []
+    private(set) var abortTargets: [MaxChatSessionTarget] = []
+    private(set) var fullMessageTargets: [MaxChatSessionTarget] = []
+    private var sessionsByAgentID: [String: [MaxChatSessionEntry]]
 
     init(
-        catalogs: [Result<AurotroneChatAgentsListResponse?, Failure>],
+        catalogs: [Result<MaxChatAgentsListResponse?, Failure>],
         catalogGate: AgentNavigationGate? = nil,
         sendGate: AgentNavigationGate? = nil,
         supportsAgentScopes: Bool = true,
         firstAbortGate: AgentNavigationGate? = nil,
-        sessionsByAgentID: [String: [AurotroneChatSessionEntry]] = [:])
+        sessionsByAgentID: [String: [MaxChatSessionEntry]] = [:])
     {
         self.catalogs = catalogs
         self.catalogGate = catalogGate
@@ -74,24 +74,24 @@ private actor AgentNavigationTransport: AurotroneChatTransport {
         self.sessionsByAgentID = sessionsByAgentID
     }
 
-    nonisolated func scoped(toAgentID agentID: String) -> (any AurotroneChatTransport)? {
+    nonisolated func scoped(toAgentID agentID: String) -> (any MaxChatTransport)? {
         self.supportsAgentScopes ? AgentScopedNavigationTransport(base: self, agentID: agentID) : nil
     }
 
-    func recordHistory(_ target: AurotroneChatSessionTarget) -> AurotroneChatHistoryPayload {
+    func recordHistory(_ target: MaxChatSessionTarget) -> MaxChatHistoryPayload {
         self.historyTargets.append(target)
-        return AurotroneChatHistoryPayload(
+        return MaxChatHistoryPayload(
             sessionKey: target.sessionKey,
             sessionId: nil,
             messages: [],
             thinkingLevel: "off")
     }
 
-    func recordSubscription(_ target: AurotroneChatSessionTarget) {
+    func recordSubscription(_ target: MaxChatSessionTarget) {
         self.subscriptionTargets.append(target)
     }
 
-    func recordSend(_ target: AurotroneChatSessionTarget) {
+    func recordSend(_ target: MaxChatSessionTarget) {
         self.sentTargets.append(target)
     }
 
@@ -99,22 +99,22 @@ private actor AgentNavigationTransport: AurotroneChatTransport {
         await self.recordAbort(.init(sessionKey: sessionKey, agentID: nil))
     }
 
-    func recordAbort(_ target: AurotroneChatSessionTarget) async {
+    func recordAbort(_ target: MaxChatSessionTarget) async {
         self.abortTargets.append(target)
         await self.abortRequestsGate.arrive()
         if self.abortTargets.count == 1 { await self.firstAbortGate?.wait() }
     }
 
-    func recordFullMessage(_ target: AurotroneChatSessionTarget) {
+    func recordFullMessage(_ target: MaxChatSessionTarget) {
         self.fullMessageTargets.append(target)
     }
 
-    func requestFullMessage(sessionKey: String, messageID _: String) async throws -> AurotroneChatMessage? {
+    func requestFullMessage(sessionKey: String, messageID _: String) async throws -> MaxChatMessage? {
         self.recordFullMessage(.init(sessionKey: sessionKey, agentID: nil))
         return nil
     }
 
-    func recordMutation(_ request: AurotroneChatGatewayRequest) async -> Data {
+    func recordMutation(_ request: MaxChatGatewayRequest) async -> Data {
         self.mutationRequests.append(request)
         if let owner = request.params["agentId"]?.value as? String,
            let key = request.params["key"]?.value as? String,
@@ -127,14 +127,14 @@ private actor AgentNavigationTransport: AurotroneChatTransport {
         return Data("{}".utf8)
     }
 
-    func acquireSessionMutationRouteLease() async -> AurotroneChatSessionMutationRouteLease? {
-        AurotroneChatSessionMutationRouteLease(
+    func acquireSessionMutationRouteLease() async -> MaxChatSessionMutationRouteLease? {
+        MaxChatSessionMutationRouteLease(
             sessionTarget: { .resolve($0, selectedAgentID: "main", policy: .preserveBareKeys) },
             unreadAckContract: true,
             request: { await self.recordMutation($0) })
     }
 
-    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
+    func loadAgents(onUpdate: @escaping MaxChatAgentCatalogUpdate) async throws {
         let index = self.catalogRequests
         self.catalogRequests += 1
         let result = self.catalogs[min(index, self.catalogs.count - 1)]
@@ -143,19 +143,19 @@ private actor AgentNavigationTransport: AurotroneChatTransport {
         await self.catalogUpdatesGate.arrive()
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
-        AurotroneChatHistoryPayload(sessionKey: sessionKey, sessionId: nil, messages: [], thinkingLevel: "off")
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
+        MaxChatHistoryPayload(sessionKey: sessionKey, sessionId: nil, messages: [], thinkingLevel: "off")
     }
 
     func listSessions(
         limit _: Int?,
         search _: String?,
         archived _: Bool,
-        agentID: String?) async throws -> AurotroneChatSessionsListResponse
+        agentID: String?) async throws -> MaxChatSessionsListResponse
     {
         self.listedAgentIDs.append(agentID)
         let sessions = self.sessionsByAgentID[agentID ?? "main"] ?? []
-        return AurotroneChatSessionsListResponse(
+        return MaxChatSessionsListResponse(
             ts: nil, path: nil, count: sessions.count, defaults: nil, sessions: sessions)
     }
 
@@ -164,21 +164,21 @@ private actor AgentNavigationTransport: AurotroneChatTransport {
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         self.sentKeys.append(sessionKey)
         await self.sendGate?.wait()
-        return AurotroneChatSendResponse(runId: idempotencyKey, status: "ok")
+        return MaxChatSendResponse(runId: idempotencyKey, status: "ok")
     }
 
     func createSession(
         key: String,
         label _: String?,
         parentSessionKey _: String?,
-        worktree _: Bool?) async throws -> AurotroneChatCreateSessionResponse
+        worktree _: Bool?) async throws -> MaxChatCreateSessionResponse
     {
         self.createdKeys.append(key)
-        return AurotroneChatCreateSessionResponse(ok: true, key: key, sessionId: nil)
+        return MaxChatCreateSessionResponse(ok: true, key: key, sessionId: nil)
     }
 
     func requestHealth(timeoutMs _: Int) async throws -> Bool {
@@ -187,36 +187,36 @@ private actor AgentNavigationTransport: AurotroneChatTransport {
 
     func deleteSession(key _: String) async throws {}
 
-    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }
 
-private struct AgentScopedNavigationTransport: AurotroneChatTransport {
+private struct AgentScopedNavigationTransport: MaxChatTransport {
     let base: AgentNavigationTransport
     let agentID: String
 
-    func scoped(toAgentID agentID: String) -> (any AurotroneChatTransport)? {
+    func scoped(toAgentID agentID: String) -> (any MaxChatTransport)? {
         self.base.scoped(toAgentID: agentID)
     }
 
-    func requestFullMessage(sessionKey: String, messageID _: String) async throws -> AurotroneChatMessage? {
+    func requestFullMessage(sessionKey: String, messageID _: String) async throws -> MaxChatMessage? {
         await self.base.recordFullMessage(.init(sessionKey: sessionKey, agentID: self.agentID))
         return nil
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         await self.base.recordHistory(.init(sessionKey: sessionKey, agentID: self.agentID))
     }
 
     func listSessions(
-        limit: Int?, search: String?, archived: Bool, agentID: String?) async throws -> AurotroneChatSessionsListResponse
+        limit: Int?, search: String?, archived: Bool, agentID: String?) async throws -> MaxChatSessionsListResponse
     {
         try await self.base.listSessions(
             limit: limit, search: search, archived: archived, agentID: agentID ?? self.agentID)
     }
 
-    func acquireSessionMutationRouteLease() async -> AurotroneChatSessionMutationRouteLease? {
+    func acquireSessionMutationRouteLease() async -> MaxChatSessionMutationRouteLease? {
         await self.base.acquireSessionMutationRouteLease()
     }
 
@@ -233,7 +233,7 @@ private struct AgentScopedNavigationTransport: AurotroneChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         await self.base.recordSend(.init(sessionKey: sessionKey, agentID: self.agentID))
         return try await self.base.sendMessage(
@@ -248,16 +248,16 @@ private struct AgentScopedNavigationTransport: AurotroneChatTransport {
         true
     }
 
-    func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    func events() -> AsyncStream<MaxChatTransportEvent> {
         self.base.events()
     }
 }
 
 @MainActor
 private final class AgentNavigationFixture {
-    let suite = "AurotroneAgentNavigationTests.\(UUID().uuidString)"
+    let suite = "MaxAgentNavigationTests.\(UUID().uuidString)"
     let defaults: UserDefaults
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
 
     init(
         transport: AgentNavigationTransport,
@@ -265,7 +265,7 @@ private final class AgentNavigationFixture {
         routingContract: String = "per-agent|main|main")
     {
         self.defaults = UserDefaults(suiteName: self.suite)!
-        self.viewModel = AurotroneChatViewModel(
+        self.viewModel = MaxChatViewModel(
             sessionKey: sessionKey,
             transport: transport,
             activeAgentId: "main",
@@ -285,7 +285,7 @@ struct ChatViewModelAgentNavigationTests {
     func `cross-agent batches protect the owning Home and mutate ordinary threads`(
         action: ChatSessionBatchAction) async throws
     {
-        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"agent:research:inbox","agentId":"research","sessionId":"home"},
           {"key":"agent:research:plan","agentId":"research","sessionId":"plan"}
@@ -311,15 +311,15 @@ struct ChatViewModelAgentNavigationTests {
     func `main and scoped management reads preserve pin order without navigating or replacing the draft`(
         legacy: Bool) async throws
     {
-        func roster(_ agent: String) -> [AurotroneChatSessionEntry] {
-            let alpha = AurotroneChatSessionEntry(
+        func roster(_ agent: String) -> [MaxChatSessionEntry] {
+            let alpha = MaxChatSessionEntry(
                 key: "alpha",
                 agentId: agent,
                 updatedAt: 10,
                 sessionId: "\(agent)-a",
                 pinned: true,
                 pinnedAt: legacy ? 9 : nil)
-            let beta = AurotroneChatSessionEntry(
+            let beta = MaxChatSessionEntry(
                 key: "beta",
                 agentId: agent,
                 updatedAt: 20,
@@ -366,8 +366,8 @@ struct ChatViewModelAgentNavigationTests {
         #expect(await transport.listedAgentIDs.last == "main")
     }
 
-    private func globalSession(owner: String) -> AurotroneChatSessionEntry {
-        var entry = AurotroneChatSessionEntry(key: "global")
+    private func globalSession(owner: String) -> MaxChatSessionEntry {
+        var entry = MaxChatSessionEntry(key: "global")
         entry.agentId = owner
         entry.label = "\(owner) notes"
         entry.pinned = true
@@ -376,8 +376,8 @@ struct ChatViewModelAgentNavigationTests {
         return entry
     }
 
-    private func catalog(contract: String = "per-agent|main|main") -> AurotroneChatAgentsListResponse {
-        AurotroneChatAgentsListResponse(
+    private func catalog(contract: String = "per-agent|main|main") -> MaxChatAgentsListResponse {
+        MaxChatAgentsListResponse(
             defaultId: "main",
             agents: [.init(id: "main", name: "Assistant"), .init(id: "research", name: "Research")],
             sessionRoutingContract: contract)
@@ -460,7 +460,7 @@ struct ChatViewModelAgentNavigationTests {
         defer { fixture.close() }
         let vm = fixture.viewModel
         vm.switchSession(to: "global", agentID: "research")
-        let research = AurotroneChatSessionTarget(sessionKey: "global", agentID: "research")
+        let research = MaxChatSessionTarget(sessionKey: "global", agentID: "research")
         await vm.bootstrapTask?.value
         #expect(await transport.historyTargets.contains(research))
         #expect(await transport.subscriptionTargets.contains(research))
@@ -474,7 +474,7 @@ struct ChatViewModelAgentNavigationTests {
         vm.input = "research draft"
 
         vm.switchSession(to: "global", agentID: "main")
-        let main = AurotroneChatSessionTarget(sessionKey: "global", agentID: "main")
+        let main = MaxChatSessionTarget(sessionKey: "global", agentID: "main")
         await vm.bootstrapTask?.value
         #expect(await transport.historyTargets.contains(main))
         #expect(vm.input.isEmpty)
@@ -558,7 +558,7 @@ struct ChatViewModelAgentNavigationTests {
         await transport.abortRequestsGate.waitUntilStarted(count: 2)
         #expect(await transport.abortTargets.count == 2)
         #expect(await transport.abortTargets.allSatisfy {
-            $0 == AurotroneChatSessionTarget(sessionKey: "global", agentID: "research")
+            $0 == MaxChatSessionTarget(sessionKey: "global", agentID: "research")
         })
     }
 
@@ -746,7 +746,7 @@ struct ChatViewModelAgentNavigationTests {
     @Test(arguments: [false, true])
     func `reconnect discards a previous route catalog response`(replacement: Bool) async {
         let gate = AgentNavigationGate()
-        let updated = AurotroneChatAgentsListResponse(defaultId: "new", agents: [.init(id: "new")])
+        let updated = MaxChatAgentsListResponse(defaultId: "new", agents: [.init(id: "new")])
         let transport = AgentNavigationTransport(
             catalogs: [.success(self.catalog()), .success(updated)],
             catalogGate: gate)

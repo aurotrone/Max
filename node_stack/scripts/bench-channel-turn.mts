@@ -19,7 +19,7 @@ import { parseArgs } from "node:util";
 import { startQaBusServer, createQaBusState } from "../extensions/qa-lab/bus-api.ts";
 import type { AnyAgentTool } from "../src/agents/agent-tools.types.js";
 import type { ToolHandlerContext } from "../src/agents/embedded-agent-subscribe.handlers.types.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { applyMockOpenAiModelConfig } from "./e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "./lib/gateway-bench-child.ts";
 import { getFreePort } from "./lib/gateway-bench-probes.ts";
@@ -260,7 +260,7 @@ try {
   evidence.ports = { port, mockPort };
   const state = createQaBusState();
   bus = await startQaBusServer({ state });
-  const cfg: AurotroneConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
+  const cfg: MaxConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
   cfg.tools = { codeMode: false };
   const mcpAddress = mcp?.address();
   if (mcpAddress && typeof mcpAddress !== "string") {
@@ -348,7 +348,7 @@ try {
       ...createGatewayBenchEnv(fixture, configPath, { caseEnv: {} }),
       OPENAI_API_KEY: "synthetic-sqlmeasure-fixture",
       SQLMEASURE_OUT: output,
-      NODE_OPTIONS: process.env.AUROTRONE_CHANNEL_BENCH_NODE_OPTIONS ?? "--enable-source-maps",
+      NODE_OPTIONS: process.env.MAX_CHANNEL_BENCH_NODE_OPTIONS ?? "--enable-source-maps",
       NODE_DISABLE_COMPILE_CACHE: process.env.NODE_DISABLE_COMPILE_CACHE,
     },
     "gateway",
@@ -566,7 +566,7 @@ async function measureToolInvocations() {
   ] = await Promise.all([
     import("node:inspector/promises"),
     import("typebox"),
-    import("@aurotrone/normalization-core/record-coerce"),
+    import("@max/normalization-core/record-coerce"),
     import("../src/agents/agent-tools.before-tool-call.wrapper.js"),
     import("../src/agents/agent-tools.before-tool-call.diagnostics.js"),
     import("../src/agents/agent-tools.before-tool-call.state.js"),

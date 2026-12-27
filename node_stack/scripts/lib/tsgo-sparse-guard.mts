@@ -8,7 +8,7 @@ import {
   TSGO_TARGETED_TEST_SHARED_SHARDS,
 } from "./tsgo-core-test-shards.mts";
 
-const TSGO_SPARSE_SKIP_ENV_KEY = "AUROTRONE_TSGO_SPARSE_SKIP";
+const TSGO_SPARSE_SKIP_ENV_KEY = "MAX_TSGO_SPARSE_SKIP";
 
 const CORE_PROD_REQUIRED_PATHS = [
   {
@@ -39,7 +39,7 @@ const CORE_PROD_REQUIRED_PATHS = [
 
 const UI_PROD_REQUIRED_PATHS = [
   {
-    path: "apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json",
+    path: "apps/shared/MaxKit/Sources/MaxKit/Resources/tool-display.json",
     whenPresent: "ui/src/lib/chat/tool-display.ts",
   },
 ];

@@ -48,7 +48,7 @@ struct AppleMobileInstanceMetadata: Equatable, Sendable {
 }
 
 public enum InstanceIdentity {
-    private static let suiteName = "ai.aurotrone.shared"
+    private static let suiteName = "ai.max.shared"
     private static let instanceIdKey = "instanceId"
 
     private static var defaults: UserDefaults {
@@ -97,13 +97,13 @@ public enum InstanceIdentity {
     public static let displayName: String = {
         #if os(iOS)
         if ProcessInfo.processInfo.isiOSAppOnMac {
-            return "Aurotrone Mac App"
+            return "Max Mac App"
         }
-        return Self.readMainActor { UIDevice.current.name.trimmedNonEmpty } ?? "aurotrone"
+        return Self.readMainActor { UIDevice.current.name.trimmedNonEmpty } ?? "max"
         #elseif os(watchOS)
         return Self.readMainActor { WKInterfaceDevice.current().name.trimmedNonEmpty } ?? "Apple Watch"
         #else
-        return Host.current().localizedName?.trimmedNonEmpty ?? "aurotrone"
+        return Host.current().localizedName?.trimmedNonEmpty ?? "max"
         #endif
     }()
 

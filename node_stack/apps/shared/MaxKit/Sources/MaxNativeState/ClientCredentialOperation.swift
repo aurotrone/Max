@@ -44,10 +44,10 @@ public struct ClientCredentialOperation: Codable, Sendable {
 
     public let kind: Kind
     public var identity_key: String?
-    public var identity: AurotroneClientCredentialStore.Identity?
+    public var identity: MaxClientCredentialStore.Identity?
     public var key: TokenKey?
-    public var token: AurotroneClientCredentialStore.Token?
-    public var fallback: AurotroneClientCredentialStore.SocketCredentials?
+    public var token: MaxClientCredentialStore.Token?
+    public var fallback: MaxClientCredentialStore.SocketCredentials?
     public var requested: RequestedSocket?
     public var expectedToken: String?
     public var observedToken: String?
@@ -75,11 +75,11 @@ public struct ClientCredentialOperation: Codable, Sendable {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         self.kind = try values.decode(Kind.self, forKey: .kind)
         self.identity_key = try values.decodeIfPresent(String.self, forKey: .identity_key)
-        self.identity = try values.decodeIfPresent(AurotroneClientCredentialStore.Identity.self, forKey: .identity)
+        self.identity = try values.decodeIfPresent(MaxClientCredentialStore.Identity.self, forKey: .identity)
         self.key = try values.decodeIfPresent(TokenKey.self, forKey: .key)
-        self.token = try values.decodeIfPresent(AurotroneClientCredentialStore.Token.self, forKey: .token)
+        self.token = try values.decodeIfPresent(MaxClientCredentialStore.Token.self, forKey: .token)
         self.fallback = try values.decodeIfPresent(
-            AurotroneClientCredentialStore.SocketCredentials.self,
+            MaxClientCredentialStore.SocketCredentials.self,
             forKey: .fallback)
         self.requested = try values.decodeIfPresent(RequestedSocket.self, forKey: .requested)
         self.hasExpectedToken = values.contains(.expectedToken)
@@ -121,10 +121,10 @@ public struct ClientCredentialResult: Codable, Sendable {
     public enum Kind: String, Codable,
     Sendable { case identity, token, tokens, socket, changed, cleared, identityRepair }
     public let kind: Kind
-    public var identity: AurotroneClientCredentialStore.Identity?
-    public var token: AurotroneClientCredentialStore.Token?
-    public var tokens: [AurotroneClientCredentialStore.Token]?
-    public var socket: AurotroneClientCredentialStore.SocketCredentials?
+    public var identity: MaxClientCredentialStore.Identity?
+    public var token: MaxClientCredentialStore.Token?
+    public var tokens: [MaxClientCredentialStore.Token]?
+    public var socket: MaxClientCredentialStore.SocketCredentials?
     public var changed: Bool?
     public var count: Int?
     public var repaired: Bool?
@@ -158,7 +158,7 @@ extension ClientCredentialResult {
     }
 }
 
-extension AurotroneClientCredentialStore.SocketCredentials {
+extension MaxClientCredentialStore.SocketCredentials {
     public func encode(to encoder: Encoder) throws {
         var values = encoder.container(keyedBy: CodingKeys.self)
         try values.encode("current", forKey: .socketKey)

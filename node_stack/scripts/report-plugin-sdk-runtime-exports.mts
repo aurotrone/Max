@@ -53,8 +53,8 @@ async function readPackage(file: string) {
     },
   });
   const manifest: unknown = JSON.parse(files.get("package/package.json") ?? "null");
-  if (!isRecord(manifest) || manifest.name !== "aurotrone" || !isRecord(manifest.exports)) {
-    throw new Error("Expected a packed Aurotrone manifest with exports");
+  if (!isRecord(manifest) || manifest.name !== "max" || !isRecord(manifest.exports)) {
+    throw new Error("Expected a packed Max manifest with exports");
   }
   return { exports: manifest.exports, files };
 }

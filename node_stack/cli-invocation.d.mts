@@ -1,6 +1,6 @@
 export type StandaloneBuildInfo = {
   mode: "jit" | "bytecode" | "aot";
-  aurotrone: { version: string; commit?: string };
+  max: { version: string; commit?: string };
   bun: { version: string; revision?: string; commit?: string; executableSha256?: string };
   target?: { platform: string; arch: string };
   build?: {
@@ -48,7 +48,7 @@ export function getWindowsNativeRedirectStartup():
 export function resolveStandaloneNpmCliPath(): string | undefined;
 export function resolveRuntimeScriptEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv;
 export function resolveStandaloneSidecarRoot(executable?: string): string | undefined;
-export function resolveAurotroneCliInvocation(params?: {
+export function resolveMaxCliInvocation(params?: {
   execPath?: string;
   /** Null selects an executable CLI command without inheriting the current script. */
   entryPath?: string | null;
@@ -56,7 +56,7 @@ export function resolveAurotroneCliInvocation(params?: {
   execArgv?: readonly string[];
 }): { command: string; args: string[] };
 
-export function resolveAurotroneCliRespawn(params?: {
+export function resolveMaxCliRespawn(params?: {
   execPath?: string;
   entryPath?: string | null;
   args?: readonly string[];

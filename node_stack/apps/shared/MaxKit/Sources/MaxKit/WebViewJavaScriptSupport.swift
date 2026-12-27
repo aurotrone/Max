@@ -14,7 +14,7 @@ public enum WebViewJavaScriptSupport {
         let js = """
         (() => {
           try {
-            const api = globalThis.__aurotrone;
+            const api = globalThis.__max;
             if (!api) return;
             if (typeof api.setDebugStatusEnabled === 'function') {
               api.setDebugStatusEnabled(\(enabled ? "true" : "false"));

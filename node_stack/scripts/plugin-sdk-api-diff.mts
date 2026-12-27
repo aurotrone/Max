@@ -21,7 +21,7 @@ import { ensureKyselyTypes } from "./generate-kysely-types.mts";
 import { isConstrainedCiCheckHost } from "./lib/local-check-runtime.mts";
 import { ensureGitCommit } from "./lib/merge-head-diff-base.mjs";
 import { isRecord } from "./lib/record-shared.mjs";
-import { resolveNpmPreflightSdkSelectors } from "./aurotrone-npm-extended-stable-release.mjs";
+import { resolveNpmPreflightSdkSelectors } from "./max-npm-extended-stable-release.mjs";
 import {
   createPluginSdkApiDiffSet,
   encodePluginSdkApiArtifact,
@@ -195,7 +195,7 @@ async function runAbortableChild(params: {
 async function installRevisionDependencies(repoRoot: string, signal: AbortSignal): Promise<void> {
   await runAbortableChild({
     command: "pnpm",
-    args: ["install", "--frozen-lockfile", "--ignore-scripts", "--filter", "aurotrone"],
+    args: ["install", "--frozen-lockfile", "--ignore-scripts", "--filter", "max"],
     cwd: repoRoot,
     failureMessage: "Plugin SDK revision install failed",
     signal,
@@ -242,7 +242,7 @@ async function renderWorker(argv: string[]): Promise<boolean> {
   }
   if (
     !["state", "agent"].every((name) =>
-      existsSync(path.join(repoRoot, `src/state/aurotrone-${name}-db.generated.d.ts`)),
+      existsSync(path.join(repoRoot, `src/state/max-${name}-db.generated.d.ts`)),
     )
   ) {
     await ensureKyselyTypes(repoRoot);
@@ -258,7 +258,7 @@ export async function renderPluginSdkApiRevisions(
   const temporaryParent = process.env.RUNNER_TEMP ?? os.tmpdir();
   await fs.mkdir(temporaryParent, { recursive: true });
   const temporaryRoot = await fs.mkdtemp(
-    path.join(temporaryParent, "aurotrone-plugin-sdk-api-diff-"),
+    path.join(temporaryParent, "max-plugin-sdk-api-diff-"),
   );
   const addedWorktrees: string[] = [];
   const abortController = new AbortController();

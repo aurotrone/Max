@@ -1,8 +1,8 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearProxyCapability
-import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
-import ai.aurotrone.wear.shared.WearRpcMethod
+import ai.max.wear.shared.WearProxyCapability
+import ai.max.wear.shared.WearRealtimeTalkSnapshot
+import ai.max.wear.shared.WearRpcMethod
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement

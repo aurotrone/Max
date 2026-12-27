@@ -33,8 +33,8 @@ export async function runLegacySourceUpdateBuild(
   build: (env: NodeJS.ProcessEnv) => Promise<SourceUpdateBuildResult>,
 ): Promise<number | undefined> {
   const env = { ...process.env };
-  const restartCommand = env.AUROTRONE_UPDATE_RESTART_CMD ?? "aurotrone gateway restart";
-  if (profile !== "full" || env.AUROTRONE_UPDATE_IN_PROGRESS !== "1" || !restartCommand.trim()) {
+  const restartCommand = env.MAX_UPDATE_RESTART_CMD ?? "max gateway restart";
+  if (profile !== "full" || env.MAX_UPDATE_IN_PROGRESS !== "1" || !restartCommand.trim()) {
     return undefined;
   }
   const root = fs.realpathSync(process.cwd());

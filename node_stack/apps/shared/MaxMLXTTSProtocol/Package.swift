@@ -3,16 +3,16 @@
 import PackageDescription
 
 let package = Package(
-    name: "AurotroneMLXTTSProtocol",
+    name: "MaxMLXTTSProtocol",
     platforms: [
         .macOS(.v15),
     ],
     products: [
-        .library(name: "AurotroneMLXTTSProtocol", targets: ["AurotroneMLXTTSProtocol"]),
+        .library(name: "MaxMLXTTSProtocol", targets: ["MaxMLXTTSProtocol"]),
     ],
     targets: [
-        .target(name: "AurotroneMLXTTSProtocol"),
+        .target(name: "MaxMLXTTSProtocol"),
         .testTarget(
-            name: "AurotroneMLXTTSProtocolTests",
-            dependencies: ["AurotroneMLXTTSProtocol"]),
+            name: "MaxMLXTTSProtocolTests",
+            dependencies: ["MaxMLXTTSProtocol"]),
     ])

@@ -1,10 +1,10 @@
 import AppKit
 import Foundation
 import Observation
-import AurotroneChatUI
+import MaxChatUI
 import OSLog
 
-private let webChatManagerLogger = Logger(subsystem: "ai.aurotrone", category: "WebChatManager")
+private let webChatManagerLogger = Logger(subsystem: "ai.max", category: "WebChatManager")
 
 struct WebChatSessionObserverVisibilityOwners {
     private var ownersByConnection: [ObjectIdentifier: Set<ObjectIdentifier>] = [:]
@@ -126,7 +126,7 @@ final class WebChatManager {
     func show(sessionKey: String? = nil, agentID: String? = nil, draft: String? = nil) {
         self.primaryOpenTask?.cancel()
         self.preparePrimaryGateway(gatewayID: GatewayDiscoveryPreferences.deviceAuthGatewayID(
-            root: AurotroneConfigFile.loadDict()))
+            root: MaxConfigFile.loadDict()))
         if sessionKey == nil, agentID == nil, draft == nil, self.showExistingWindow(for: .primary) { return }
         if let sessionKey {
             self.presentChat(sessionKey: sessionKey, agentID: agentID, draft: draft)
@@ -141,7 +141,7 @@ final class WebChatManager {
                 let resolved = try await Self.resolveMainSession(connection: connection)
                 try Task.checkCancellation()
                 self.preparePrimaryGateway(gatewayID: GatewayDiscoveryPreferences.deviceAuthGatewayID(
-                    root: AurotroneConfigFile.loadDict()))
+                    root: MaxConfigFile.loadDict()))
                 guard generation == self.primaryGeneration else { throw CancellationError() }
                 if let lease = resolved.lease, !connection.serverLeaseMatchesCurrentState(lease) {
                     throw CancellationError()
@@ -205,8 +205,8 @@ final class WebChatManager {
         let controller = WebChatSwiftUIWindowController(
             sessionKey: transport.sessionKey,
             transport: transport,
-            windowTitle: "Aurotrone Swarm Fixture",
-            windowAutosaveName: "AurotroneSwarmFixture")
+            windowTitle: "Max Swarm Fixture",
+            windowAutosaveName: "MaxSwarmFixture")
         self.install(
             controller,
             target: .primary,
@@ -224,7 +224,7 @@ final class WebChatManager {
     {
         if target == .primary {
             self.preparePrimaryGateway(gatewayID: GatewayDiscoveryPreferences.deviceAuthGatewayID(
-                root: AurotroneConfigFile.loadDict()))
+                root: MaxConfigFile.loadDict()))
         }
         let generation = self.windowGeneration
         let primaryGeneration = self.primaryGeneration
@@ -235,7 +235,7 @@ final class WebChatManager {
             do {
                 let name: String
                 switch target {
-                case .primary: name = "Aurotrone Chat"
+                case .primary: name = "Max Chat"
                 case .local: name = "This Mac"
                 case let .profile(id):
                     guard let profile = try await MacGatewayProfileStore.shared.profiles().first(where: { $0.id == id })
@@ -296,7 +296,7 @@ final class WebChatManager {
         try self.requireCurrentWindowRequest(generation, target: target)
         if target == .primary {
             self.preparePrimaryGateway(gatewayID: GatewayDiscoveryPreferences.deviceAuthGatewayID(
-                root: AurotroneConfigFile.loadDict()))
+                root: MaxConfigFile.loadDict()))
             guard primaryGeneration == self.primaryGeneration else { throw CancellationError() }
         }
         if let lease = resolved.lease, !connection.serverLeaseMatchesCurrentState(lease) {
@@ -317,8 +317,8 @@ final class WebChatManager {
             connection: connection,
             gatewayID: chatStoreID,
             gatewayTarget: target,
-            windowTitle: "\(name) — Aurotrone",
-            windowAutosaveName: "AurotroneChatWindow-\(autosaveID)")
+            windowTitle: "\(name) — Max",
+            windowAutosaveName: "MaxChatWindow-\(autosaveID)")
         self.install(controller, target: target, route: route, connection: connection)
     }
 
@@ -576,14 +576,14 @@ final class WebChatManager {
 
             do {
                 if visible {
-                    let subscribe = AurotroneChatGatewayRequests.subscribeSessions()
+                    let subscribe = MaxChatGatewayRequests.subscribeSessions()
                     _ = try await connection.request(
                         subscribe, ifCurrentServerLease: lease)
                 }
                 guard !Task.isCancelled,
                       self.sessionObserverOwners.isVisible(connection: connectionID) == visible
                 else { return }
-                let request = AurotroneChatGatewayRequests.setSessionObserverVisibility(visible)
+                let request = MaxChatGatewayRequests.setSessionObserverVisibility(visible)
                 _ = try await connection.request(
                     request, ifCurrentServerLease: lease)
                 guard !Task.isCancelled else { return }

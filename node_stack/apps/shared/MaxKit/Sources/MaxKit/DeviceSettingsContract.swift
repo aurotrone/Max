@@ -99,14 +99,14 @@ public enum DeviceSettingsAppearance: String, Encodable, Sendable {
     case system, light, dark
 }
 
-public typealias DeviceSettingsLocationMode = AurotroneLocationMode
+public typealias DeviceSettingsLocationMode = MaxLocationMode
 
-extension AurotroneLocationMode {
-    public init(_ mode: AurotroneLocationMode) {
+extension MaxLocationMode {
+    public init(_ mode: MaxLocationMode) {
         self = mode
     }
 
-    public var nativeMode: AurotroneLocationMode {
+    public var nativeMode: MaxLocationMode {
         self
     }
 }
@@ -120,7 +120,7 @@ public struct NodePermissionRequest: Codable, Equatable, Sendable {
     public var nodeName: String?
     public var command: String
     public var capabilities: [String]
-    public var state: AurotronePermissionState
+    public var state: MaxPermissionState
 }
 
 public enum DeviceSettingsRequest: Equatable, Sendable {
@@ -450,12 +450,12 @@ public struct DeviceSettingsSnapshot: Encodable, Sendable {
         public struct Entry: Encodable, Sendable {
             public let id: DeviceSettingsPermission
             public let status: DeviceSettingsPermissionStatus
-            public let state: AurotronePermissionState?
+            public let state: MaxPermissionState?
 
             public init(
                 id: DeviceSettingsPermission,
                 status: DeviceSettingsPermissionStatus,
-                state: AurotronePermissionState? = nil)
+                state: MaxPermissionState? = nil)
             {
                 self.id = id
                 self.status = status
@@ -608,8 +608,8 @@ public struct DeviceSettingsSnapshot: Encodable, Sendable {
 
     public func javaScript() throws -> String {
         let json = try String(bytes: JSONEncoder().encode(self), encoding: .utf8)!
-        return "window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__ = \(json); " +
-            "window.dispatchEvent(new CustomEvent('aurotrone:native-device-settings-changed', " +
-            "{detail: window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__}));"
+        return "window.__MAX_NATIVE_DEVICE_SETTINGS__ = \(json); " +
+            "window.dispatchEvent(new CustomEvent('max:native-device-settings-changed', " +
+            "{detail: window.__MAX_NATIVE_DEVICE_SETTINGS__}));"
     }
 }

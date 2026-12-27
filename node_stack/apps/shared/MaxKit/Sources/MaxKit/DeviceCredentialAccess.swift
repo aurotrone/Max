@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneNativeState
+import MaxNativeState
 import Synchronization
 
 public enum DeviceCredentialAccess {
@@ -11,8 +11,8 @@ public enum DeviceCredentialAccess {
 
     private static let configuration = Mutex(Configuration())
     public static func prepareAppRoots(identityRoot: URL, executionRoot: URL) throws {
-        let separate = try AurotroneClientCredentialStore.canonicalPath(identityRoot) !=
-            AurotroneClientCredentialStore.canonicalPath(executionRoot)
+        let separate = try MaxClientCredentialStore.canonicalPath(identityRoot) !=
+            MaxClientCredentialStore.canonicalPath(executionRoot)
         let roots = separate ? [identityRoot, executionRoot] : [identityRoot]
         let custody = try AppClientCredentialCustody(roots: roots, independentRoots: separate ? [identityRoot] : [])
         self.configuration.withLock { $0.appCustody = custody }
@@ -55,10 +55,10 @@ public enum DeviceCredentialAccess {
 
     public static func executeForApp(root: URL, operation: ClientCredentialOperation) throws -> ClientCredentialResult {
         guard let custody = self.configuration.withLock({ $0.appCustody }) else {
-            throw AurotroneNativeStateError("The app credential owner is closed")
+            throw MaxNativeStateError("The app credential owner is closed")
         }
         guard custody.owns(root: root) else {
-            throw AurotroneNativeStateError("Client credential root does not match an active app owner")
+            throw MaxNativeStateError("Client credential root does not match an active app owner")
         }
         if let missing = try self.missingInspection(root: root, operation: operation) { return missing }
         return try custody.withOwner(root: root, inspection: self.isInspection(operation)) { owner in
@@ -79,10 +79,10 @@ public enum DeviceCredentialAccess {
         operation: ClientCredentialOperation) throws -> ClientCredentialResult?
     {
         guard self.isInspection(operation),
-              !FileManager.default.fileExists(atPath: AurotroneClientCredentialStore.databaseURL(rootURL: root).path)
+              !FileManager.default.fileExists(atPath: MaxClientCredentialStore.databaseURL(rootURL: root).path)
         else { return nil }
         let sharedFile = try ClientCredentialReceipt.SharedFile.inspectIfPresent(
-            root.appendingPathComponent("state/aurotrone.sqlite"))
+            root.appendingPathComponent("state/max.sqlite"))
         var inputs: [URL] = []
         for profile in [GatewayDeviceIdentityProfile.primary, .node, .shareExtension] {
             let directory = root.appendingPathComponent("identity")
@@ -90,8 +90,8 @@ public enum DeviceCredentialAccess {
                 directory.appendingPathComponent(profile.identityFileName),
                 directory.appendingPathComponent(profile.authFileName),
             ]
-            if try AurotroneClientCredentialStore.canonicalPath(root) ==
-                AurotroneClientCredentialStore.canonicalPath(DeviceIdentityPaths.stateDirURL())
+            if try MaxClientCredentialStore.canonicalPath(root) ==
+                MaxClientCredentialStore.canonicalPath(DeviceIdentityPaths.stateDirURL())
             {
                 for source in DeviceIdentityPaths.legacyIdentitySources(profile: profile) {
                     inputs += [source.identityURL, source.authURL]
@@ -102,8 +102,8 @@ public enum DeviceCredentialAccess {
             [$0.appendingPathExtension("native-importing"), $0.appendingPathExtension("doctor-importing")]
         }
         guard sharedFile == nil, !inputs.contains(where: { FileManager.default.fileExists(atPath: $0.path) }) else {
-            throw AurotroneNativeStateError(
-                "Local credentials require migration; run aurotrone doctor --fix before inspecting them")
+            throw MaxNativeStateError(
+                "Local credentials require migration; run max doctor --fix before inspecting them")
         }
         switch operation.kind {
         case .identityRead: return ClientCredentialResult(kind: .identity)
@@ -119,7 +119,7 @@ public enum DeviceCredentialAccess {
 
     private static func execute(
         _ operation: ClientCredentialOperation,
-        owner: AurotroneClientCredentialStore) throws -> ClientCredentialResult
+        owner: MaxClientCredentialStore) throws -> ClientCredentialResult
     {
         let candidate = operation.kind == .identityCreate ? operation.identity : nil
         if let candidate {
@@ -141,7 +141,7 @@ public enum DeviceCredentialAccess {
                     } catch {
                         throw DeviceIdentityStore.storageError(
                             "Local device identity row \"\(identity.key)\": \(error.localizedDescription). " +
-                                "Run aurotrone doctor --fix")
+                                "Run max doctor --fix")
                     }
                 }
             }
@@ -188,7 +188,7 @@ public enum DeviceCredentialAccess {
         (0...9_007_199_254_740_991).contains(value) ? value : nil
     }
 
-    private static func validateIdentity(_ identity: AurotroneClientCredentialStore.Identity) throws {
+    private static func validateIdentity(_ identity: MaxClientCredentialStore.Identity) throws {
         guard self.validTimestamp(identity.createdAtMs) != nil,
               self.validTimestamp(identity.updatedAtMs) != nil
         else {
@@ -201,11 +201,11 @@ public enum DeviceCredentialAccess {
             createdAtMs: identity.createdAtMs)
     }
 
-    static func withOwner<T>(root: URL, _ operation: (AurotroneClientCredentialStore) throws -> T) throws -> T {
+    static func withOwner<T>(root: URL, _ operation: (MaxClientCredentialStore) throws -> T) throws -> T {
         let configured = self.configuration.withLock { $0 }
         if let custody = configured.appCustody { return try custody.withOwner(root: root, operation) }
         guard configured.executor == nil else {
-            throw AurotroneNativeStateError("Local credential import requires the active app owner")
+            throw MaxNativeStateError("Local credential import requires the active app owner")
         }
         return try self.withPreparedOwner(root: root, independent: self.qualifiesIndependentRoot(root), operation)
     }
@@ -215,8 +215,8 @@ public enum DeviceCredentialAccess {
         return true
         #else
         guard let legacy = DeviceIdentityPaths.legacyStateDirURL() else { return false }
-        return try AurotroneClientCredentialStore.canonicalPath(root) ==
-            AurotroneClientCredentialStore.canonicalPath(legacy)
+        return try MaxClientCredentialStore.canonicalPath(root) ==
+            MaxClientCredentialStore.canonicalPath(legacy)
         #endif
     }
 
@@ -224,25 +224,25 @@ public enum DeviceCredentialAccess {
         root: URL,
         independent: Bool,
         inspection: Bool = false,
-        _ operation: (AurotroneClientCredentialStore) throws -> T) throws -> T
+        _ operation: (MaxClientCredentialStore) throws -> T) throws -> T
     {
-        let shared = root.appendingPathComponent("state/aurotrone.sqlite")
-        try AurotroneNativeStateSQLite.assertNoOfflineMaintenance(databaseURL: shared)
-        let owner = try AurotroneClientCredentialStore(rootURL: root, createIfMissing: !inspection, migration: true)
+        let shared = root.appendingPathComponent("state/max.sqlite")
+        try MaxNativeStateSQLite.assertNoOfflineMaintenance(databaseURL: shared)
+        let owner = try MaxClientCredentialStore(rootURL: root, createIfMissing: !inspection, migration: true)
         defer { owner.close() }
         try NativeClientCredentialMigration.prepare(
             root: root, owner: owner, allowIndependentSource: independent, inspection: inspection)
         try owner.assertReady(rootURL: root)
         try Task.checkCancellation()
-        try AurotroneNativeStateSQLite.assertNoOfflineMaintenance(databaseURL: shared)
+        try MaxNativeStateSQLite.assertNoOfflineMaintenance(databaseURL: shared)
         return try operation(owner)
     }
 
-    fileprivate static func prepareLegacy(owner: AurotroneClientCredentialStore, root: URL) throws {
+    fileprivate static func prepareLegacy(owner: MaxClientCredentialStore, root: URL) throws {
         for profile in [GatewayDeviceIdentityProfile.primary, .node, .shareExtension] {
             let sources: [DeviceIdentityPaths.LegacyIdentitySource]
-            if try AurotroneClientCredentialStore.canonicalPath(root) ==
-                AurotroneClientCredentialStore.canonicalPath(DeviceIdentityPaths.stateDirURL())
+            if try MaxClientCredentialStore.canonicalPath(root) ==
+                MaxClientCredentialStore.canonicalPath(DeviceIdentityPaths.stateDirURL())
             {
                 sources = DeviceIdentityPaths.legacyIdentitySources(profile: profile)
             } else {
@@ -282,8 +282,8 @@ final class AppClientCredentialCustody: @unchecked Sendable {
     private var closed = false
 
     init(roots: [URL], independentRoots: [URL]) throws {
-        self.roots = try Set(roots.map(AurotroneClientCredentialStore.canonicalPath))
-        self.independentRoots = try Set(independentRoots.map(AurotroneClientCredentialStore.canonicalPath))
+        self.roots = try Set(roots.map(MaxClientCredentialStore.canonicalPath))
+        self.independentRoots = try Set(independentRoots.map(MaxClientCredentialStore.canonicalPath))
         for root in roots {
             try self.withOwner(root: root) { owner in
                 try DeviceCredentialAccess.prepareLegacy(owner: owner, root: root)
@@ -292,20 +292,20 @@ final class AppClientCredentialCustody: @unchecked Sendable {
     }
 
     func owns(root: URL) -> Bool {
-        guard let key = try? AurotroneClientCredentialStore.canonicalPath(root) else { return false }
+        guard let key = try? MaxClientCredentialStore.canonicalPath(root) else { return false }
         return self.lock.withLock { !self.closed && self.roots.contains(key) }
     }
 
     func withOwner<T>(
         root: URL,
         inspection: Bool = false,
-        _ operation: (AurotroneClientCredentialStore) throws -> T) throws -> T
+        _ operation: (MaxClientCredentialStore) throws -> T) throws -> T
     {
         self.lock.lock()
         defer { self.lock.unlock() }
-        let key = try AurotroneClientCredentialStore.canonicalPath(root)
+        let key = try MaxClientCredentialStore.canonicalPath(root)
         guard !self.closed, self.roots.contains(key) else {
-            throw AurotroneNativeStateError("Client credential root does not match an active app owner")
+            throw MaxNativeStateError("Client credential root does not match an active app owner")
         }
         return try DeviceCredentialAccess.withPreparedOwner(
             root: root,

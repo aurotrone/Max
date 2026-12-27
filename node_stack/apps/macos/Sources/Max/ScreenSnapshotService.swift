@@ -1,11 +1,11 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 @preconcurrency import ScreenCaptureKit
 
 struct ScreenSnapshotResult: Sendable {
     let data: Data
-    let format: AurotroneScreenSnapshotFormat
+    let format: MaxScreenSnapshotFormat
     let width: Int
     let height: Int
     let displayFrameId: String
@@ -38,14 +38,14 @@ enum ScreenCaptureSupport {
 
 struct ScreenCaptureDisplayGeometry {
     let displayID: CGDirectDisplayID
-    let geometry: AurotroneComputerDisplayGeometry
+    let geometry: MaxComputerDisplayGeometry
     let sourceWidth: Double
     let sourceHeight: Double
 
     init(display: SCDisplay, noDisplays: any Error) throws {
         let bounds = CGDisplayBounds(display.displayID)
         self.displayID = display.displayID
-        self.geometry = AurotroneComputerDisplayGeometry(
+        self.geometry = MaxComputerDisplayGeometry(
             originX: bounds.origin.x,
             originY: bounds.origin.y,
             widthPoints: bounds.width,
@@ -53,7 +53,7 @@ struct ScreenCaptureDisplayGeometry {
         self.sourceWidth = Double(display.width)
         self.sourceHeight = Double(display.height)
         // A display can disappear after ScreenCaptureKit enumerates it.
-        guard AurotroneComputerInputGeometry.isValidMappingGeometry(
+        guard MaxComputerInputGeometry.isValidMappingGeometry(
             sourceWidth: self.sourceWidth,
             sourceHeight: self.sourceHeight,
             display: self.geometry)
@@ -61,7 +61,7 @@ struct ScreenCaptureDisplayGeometry {
     }
 
     func frameId(referenceWidth: Int) -> String {
-        AurotroneComputerInputGeometry.displayFrameId(
+        MaxComputerInputGeometry.displayFrameId(
             displayID: self.displayID,
             sourceWidth: self.sourceWidth,
             sourceHeight: self.sourceHeight,
@@ -101,7 +101,7 @@ final class ScreenSnapshotService {
         screenIndex: Int?,
         maxWidth: Int?,
         quality: Double?,
-        format: AurotroneScreenSnapshotFormat?) async throws
+        format: MaxScreenSnapshotFormat?) async throws
         -> ScreenSnapshotResult
     {
         let format = format ?? .jpeg
@@ -167,7 +167,7 @@ final class ScreenSnapshotService {
 
     nonisolated static func encodeFrame(
         _ frame: CapturedFrame,
-        _ format: AurotroneScreenSnapshotFormat,
+        _ format: MaxScreenSnapshotFormat,
         _ quality: Double) throws -> ScreenSnapshotResult
     {
         let bitmap = NSBitmapImageRep(cgImage: frame.image)

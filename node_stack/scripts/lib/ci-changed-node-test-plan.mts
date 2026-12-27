@@ -296,7 +296,7 @@ const SERIAL_CHANGED_TARGET_RE = /^extensions\/memory-core\//u;
 const BOUNDARY_NODE_TEST_CONFIG = "test/vitest/vitest.boundary.config.ts";
 
 const BUILD_INPUT_RE =
-  /^(?:src|extensions|packages)\/|^(?:aurotrone\.mjs|cli-invocation\.mjs|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$|^tsconfig[^/]*\.json$|^tsdown(?:\.[^/]+)?\.config\.ts$|^scripts\/(?:build-[^/]+|runtime-postbuild\.mts|tsdown-build\.mts|write-(?:plugin-sdk|unified)-entry-dts\.ts)$|^scripts\/lib\/(?:copy-assets\.ts|plugin-sdk-entries\.mts|(?:build-artifact-cache|compiler-input-snapshot|declaration-stage|tsdown-[^/]+)\.mts)$/u;
+  /^(?:src|extensions|packages)\/|^(?:max\.mjs|cli-invocation\.mjs|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$|^tsconfig[^/]*\.json$|^tsdown(?:\.[^/]+)?\.config\.ts$|^scripts\/(?:build-[^/]+|runtime-postbuild\.mts|tsdown-build\.mts|write-(?:plugin-sdk|unified)-entry-dts\.ts)$|^scripts\/lib\/(?:copy-assets\.ts|plugin-sdk-entries\.mts|(?:build-artifact-cache|compiler-input-snapshot|declaration-stage|tsdown-[^/]+)\.mts)$/u;
 const BUILT_ARTIFACT_TEST_INPUTS = new Set([
   "extensions/browser/chrome-extension/relay-key.test-support.ts",
   "extensions/browser/src/browser/extension-install.native-host.e2e.test.ts",
@@ -361,9 +361,9 @@ export function hasPromptSnapshotAffectingChange(changedPaths: string[], options
 }
 
 const SQLITE_SESSION_LIFECYCLE_PREFIX_RE =
-  /^(?:src\/(?:agents\/(?:sessions\/|[^/]*(?:session|transcript|compaction)[^/]*)|commands\/doctor-session-|config\/sessions\/|gateway\/(?:agent-turn\/agent-session-persist|server-chat\.(?:load-gateway-session-row|persist-session-lifecycle)|server-methods\/sessions|server\.sessions|session-|sessions-)|plugin-sdk\/session-|sessions\/|state\/aurotrone-agent-(?:db|schema))|\.github\/actions\/setup-node-env\/)/u;
+  /^(?:src\/(?:agents\/(?:sessions\/|[^/]*(?:session|transcript|compaction)[^/]*)|commands\/doctor-session-|config\/sessions\/|gateway\/(?:agent-turn\/agent-session-persist|server-chat\.(?:load-gateway-session-row|persist-session-lifecycle)|server-methods\/sessions|server\.sessions|session-|sessions-)|plugin-sdk\/session-|sessions\/|state\/max-agent-(?:db|schema))|\.github\/actions\/setup-node-env\/)/u;
 const SQLITE_SESSION_LIFECYCLE_EXACT_RE =
-  /^(?:src\/config\/sessions\.ts|test\/helpers\/(?:aurotrone-test-instance|sqlite-sessions-transcripts-flip-proof(?:-assertions)?)\.ts|test\/scripts\/(?:sqlite-sessions-transcripts-flip-proof(?:\.built-cli)?\.e2e\.test|vitest-e2e-global-setup\.test)\.ts|test\/vitest\/vitest\.e2e\.(?:config|global-setup)\.ts|scripts\/lib\/ci-changed-node-test-plan\.mts|\.github\/workflows\/ci\.yml|aurotrone\.mjs|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/u;
+  /^(?:src\/config\/sessions\.ts|test\/helpers\/(?:max-test-instance|sqlite-sessions-transcripts-flip-proof(?:-assertions)?)\.ts|test\/scripts\/(?:sqlite-sessions-transcripts-flip-proof(?:\.built-cli)?\.e2e\.test|vitest-e2e-global-setup\.test)\.ts|test\/vitest\/vitest\.e2e\.(?:config|global-setup)\.ts|scripts\/lib\/ci-changed-node-test-plan\.mts|\.github\/workflows\/ci\.yml|max\.mjs|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/u;
 const SQLITE_SESSION_LIFECYCLE_ENTRY =
   "test/scripts/sqlite-sessions-transcripts-flip-proof.e2e.test.ts";
 const SQLITE_SESSION_LIFECYCLE_IMPORT_CANDIDATE_RE = /^src\/agents\/embedded-agent-runner\/run\//u;
@@ -1120,7 +1120,7 @@ export function packChangedNodeBoundary(shards: ChangedNodeTestShard[]): Changed
   if (!boundary) {
     return shards;
   }
-  const boundarySeconds = process.env.AUROTRONE_CI_TEST_RUNTIME_POLICY === "bun-all" ? 60 : 90;
+  const boundarySeconds = process.env.MAX_CI_TEST_RUNTIME_POLICY === "bun-all" ? 60 : 90;
   const recipient = shards
     .filter(
       (shard) =>
@@ -1131,7 +1131,7 @@ export function packChangedNodeBoundary(shards: ChangedNodeTestShard[]): Changed
         !shard.pretestBuildMode &&
         !shard.targets &&
         Object.entries(shard.env ?? {}).every(
-          ([key, value]) => key === "AUROTRONE_VITEST_MAX_WORKERS" && value === "2",
+          ([key, value]) => key === "MAX_VITEST_MAX_WORKERS" && value === "2",
         ) &&
         !shard.timeoutMinutes &&
         shard.groups?.length &&
@@ -1447,7 +1447,7 @@ export function createChangedNodeTestShards(
                 ...options.volumeContext,
                 environment: {
                   ...options.volumeContext.environment,
-                  AUROTRONE_E2E_USE_PREBUILT_DIST: "1",
+                  MAX_E2E_USE_PREBUILT_DIST: "1",
                 },
               }))
             : describeVolume;

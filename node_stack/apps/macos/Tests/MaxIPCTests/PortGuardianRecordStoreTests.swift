@@ -2,25 +2,25 @@ import ConcurrencyExtras
 import Foundation
 import SQLite3
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct PortGuardianRecordStoreTests {
     @Test
-    func `storage marker distinguishes older Aurotrone writers from aligned copies`() {
+    func `storage marker distinguishes older Max writers from aligned copies`() {
         #expect(!PortGuardian.usesLegacyPortGuardianStorage(
             bundleIdentifier: "com.example.unrelated",
             storageVersion: nil))
         #expect(PortGuardian.usesLegacyPortGuardianStorage(
-            bundleIdentifier: "ai.aurotrone.mac",
+            bundleIdentifier: "ai.max.mac",
             storageVersion: nil))
         #expect(PortGuardian.usesLegacyPortGuardianStorage(
-            bundleIdentifier: "ai.aurotrone.mac.debug",
+            bundleIdentifier: "ai.max.mac.debug",
             storageVersion: 1))
         #expect(!PortGuardian.usesLegacyPortGuardianStorage(
-            bundleIdentifier: "ai.aurotrone.mac",
+            bundleIdentifier: "ai.max.mac",
             storageVersion: 2))
         #expect(!PortGuardian.usesLegacyPortGuardianStorage(
-            bundleIdentifier: "ai.aurotrone.mac.debug",
+            bundleIdentifier: "ai.max.mac.debug",
             storageVersion: 3))
     }
 
@@ -30,11 +30,11 @@ struct PortGuardianRecordStoreTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-        let infoURL = macOSRoot.appendingPathComponent("Sources/Aurotrone/Resources/Info.plist")
+        let infoURL = macOSRoot.appendingPathComponent("Sources/Max/Resources/Info.plist")
         let data = try Data(contentsOf: infoURL)
         let values = try #require(
             PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-        let version = try #require(values["AurotronePortGuardianStorageVersion"] as? NSNumber)
+        let version = try #require(values["MaxPortGuardianStorageVersion"] as? NSNumber)
 
         #expect(version.intValue == PortGuardian.portGuardianStorageVersion)
     }
@@ -574,8 +574,8 @@ struct PortGuardianRecordStoreTests {
         }
         let manifestData = try Data(contentsOf: repositoryRoot.appendingPathComponent("package.json"))
         let manifest = try #require(JSONSerialization.jsonObject(with: manifestData) as? [String: Any])
-        let aurotrone = try #require(manifest["aurotrone"] as? [String: Any])
-        let schemaVersions = try #require(aurotrone["schemaVersions"] as? [String: Any])
+        let max = try #require(manifest["max"] as? [String: Any])
+        let schemaVersions = try #require(max["schemaVersions"] as? [String: Any])
         let currentSchemaVersion = try #require(schemaVersions["state"] as? Int)
         try #require(currentSchemaVersion >= 4)
 
@@ -660,7 +660,7 @@ struct PortGuardianRecordStoreTests {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         return Fixture(
             root: root,
-            databaseURL: root.appendingPathComponent("state/aurotrone.sqlite"),
+            databaseURL: root.appendingPathComponent("state/max.sqlite"),
             legacyURL: root.appendingPathComponent("port-guard.json"),
             lockURL: root.appendingPathComponent("port-guard.lock"))
     }

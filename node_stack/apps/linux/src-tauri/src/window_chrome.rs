@@ -111,7 +111,7 @@ fn publish_current(window: &Window) {
         .and_then(|state| serde_json::to_string(&state).map_err(|error| error.to_string()))
     {
         let _ = webview.eval(format!(
-            "window.dispatchEvent(new CustomEvent('aurotrone:window-state', {{detail:{state}}}));"
+            "window.dispatchEvent(new CustomEvent('max:window-state', {{detail:{state}}}));"
         ));
     }
 }
@@ -127,7 +127,7 @@ pub fn observe_history(webview: &Webview) {
             tauri::async_runtime::spawn(async move {
                 if let Some(view) = app.get_webview(&label) {
                     let _ = view.eval(
-                        "window.dispatchEvent(new Event('aurotrone:window-history-changed'));",
+                        "window.dispatchEvent(new Event('max:window-history-changed'));",
                     );
                 }
             });

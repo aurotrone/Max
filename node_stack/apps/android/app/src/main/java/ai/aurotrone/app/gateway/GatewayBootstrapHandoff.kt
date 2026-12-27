@@ -1,4 +1,4 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 /** One connection intent's authority to retire its saved bootstrap after durable role writes. */
 class GatewayBootstrapHandoff(

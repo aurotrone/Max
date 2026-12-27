@@ -1,7 +1,7 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
-import ai.aurotrone.app.asJsonStringOrNull
-import ai.aurotrone.app.node.parseJsonParamsObject
+import ai.max.app.asJsonStringOrNull
+import ai.max.app.node.parseJsonParamsObject
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -439,7 +439,7 @@ internal class RealtimeAgentCoordinator(
           put(
             "message",
             JsonPrimitive(
-              "Tell the person briefly that you are checking, then wait for the final Aurotrone result before answering with the actual result.",
+              "Tell the person briefly that you are checking, then wait for the final Max result before answering with the actual result.",
             ),
           )
         },
@@ -558,8 +558,8 @@ internal class RealtimeAgentCoordinator(
 
   private companion object {
     const val TAG = "RealtimeAgent"
-    const val AGENT_CONSULT_TOOL = "aurotrone_agent_consult"
-    const val AGENT_CONTROL_TOOL = "aurotrone_agent_control"
+    const val AGENT_CONSULT_TOOL = "max_agent_consult"
+    const val AGENT_CONTROL_TOOL = "max_agent_control"
     const val TOOL_CALL_TIMEOUT_MILLIS = 15_000L
     const val MAX_CACHED_COMPLETIONS = 128
     val TERMINAL_STATES = setOf("final", "aborted", "error")

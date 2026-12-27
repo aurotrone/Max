@@ -1,7 +1,7 @@
 import Foundation
 import Network
 import Observation
-import AurotroneKit
+import MaxKit
 
 @MainActor
 @Observable
@@ -67,7 +67,7 @@ final class GatewayDiscoveryModel {
         self.appendDebugLog("start()")
 
         self.browserSession.start(
-            queueLabelPrefix: "ai.aurotronefoundation.app.gateway-discovery",
+            queueLabelPrefix: "ai.maxfoundation.app.gateway-discovery",
             onState: { [weak self] domain, state, status in
                 guard let self else { return }
                 self.statusText = status

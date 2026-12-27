@@ -1,15 +1,15 @@
 import AppKit
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 import WebKit
 
 extension Notification.Name {
-    static let aurotroneDeviceSettingsChanged = Notification.Name("aurotrone.deviceSettings.changed")
+    static let maxDeviceSettingsChanged = Notification.Name("max.deviceSettings.changed")
 }
 
 extension DashboardWindowController {
-    static let deviceSettingsMessageHandlerName = "aurotroneDeviceSettings"
+    static let deviceSettingsMessageHandlerName = "maxDeviceSettings"
 
     func receiveDeviceSettingsMessage(
         _ message: WKScriptMessage,
@@ -43,7 +43,7 @@ extension DashboardWindowController {
 
     func applyDeviceSettingsRequest(_ request: DeviceSettingsRequest) async throws -> Task<Void, Error>? {
         // Publish even a failed transition: recovery may have changed the hosting state.
-        defer { NotificationCenter.default.post(name: .aurotroneDeviceSettingsChanged, object: nil) }
+        defer { NotificationCenter.default.post(name: .maxDeviceSettingsChanged, object: nil) }
         switch request {
         case .status:
             await self.publishDeviceSettings()
@@ -77,7 +77,7 @@ extension DashboardWindowController {
         let sourceID = self.notificationSourceID
         let capabilities = request.capabilities.compactMap(Capability.init(rawValue:))
         guard capabilities.count == request.capabilities.count else {
-            throw NSError(domain: "Aurotrone", code: 1, userInfo: [
+            throw NSError(domain: "Max", code: 1, userInfo: [
                 NSLocalizedDescriptionKey: "This permission is not supported by this Mac app.",
             ])
         }
@@ -86,7 +86,7 @@ extension DashboardWindowController {
                 self.canUseDeviceSettings(sourceID: sourceID)
         }
         guard isCurrent() else {
-            throw NSError(domain: "Aurotrone", code: 1, userInfo: [
+            throw NSError(domain: "Max", code: 1, userInfo: [
                 NSLocalizedDescriptionKey: "Open the Mac app connected to the requested node and try again.",
             ])
         }
@@ -103,8 +103,8 @@ extension DashboardWindowController {
         case .canvas where !AppStateStore.shared.canvasEnabled: (.canvasEnabled, .boolean(true))
         case .cameraEnabled where !AppDefaults.standard.bool(forKey: cameraEnabledKey): (.cameraEnabled, .boolean(true))
         case .location where AppDefaults.standard.string(forKey: locationModeKey) == nil ||
-            AppDefaults.standard.string(forKey: locationModeKey) == AurotroneLocationMode.off.rawValue:
-            (.locationMode, .string(AurotroneLocationMode.whileUsing.rawValue))
+            AppDefaults.standard.string(forKey: locationModeKey) == MaxLocationMode.off.rawValue:
+            (.locationMode, .string(MaxLocationMode.whileUsing.rawValue))
         default: nil
         }
         guard let (key, value) = setting else { return true }
@@ -114,7 +114,7 @@ extension DashboardWindowController {
         case .computerControl: isComputerControlEnabled()
         case .canvas: AppStateStore.shared.canvasEnabled
         case .cameraEnabled: AppDefaults.standard.bool(forKey: cameraEnabledKey)
-        case .location: AppDefaults.standard.string(forKey: locationModeKey) != AurotroneLocationMode.off.rawValue
+        case .location: AppDefaults.standard.string(forKey: locationModeKey) != MaxLocationMode.off.rawValue
         default: true
         }
     }
@@ -125,7 +125,7 @@ extension DashboardWindowController {
     {
         let state = AppStateStore.shared
         let locationMode = AppDefaults.standard.string(forKey: locationModeKey)
-            .flatMap(AurotroneLocationMode.init(rawValue:)) ?? .off
+            .flatMap(MaxLocationMode.init(rawValue:)) ?? .off
         return DeviceSettingsConsent.required(
             for: key,
             value: value,
@@ -222,7 +222,7 @@ extension DashboardWindowController {
             defaults.set(enabled, forKey: cameraEnabledKey)
         case .desktopSharingEnabled:
             defaults.set(enabled, forKey: desktopSharingEnabledKey)
-            NotificationCenter.default.post(name: .aurotroneConfigDidChange, object: nil)
+            NotificationCenter.default.post(name: .maxConfigDidChange, object: nil)
         case .computerControlEnabled:
             defaults.set(enabled, forKey: computerControlEnabledKey)
             state.applyComputerControlHostState()
@@ -279,7 +279,7 @@ extension DashboardWindowController {
 
     private func openDeviceSettingsPanel(_ panel: DeviceSettingsPanel) async {
         let publish: () -> Void = {
-            NotificationCenter.default.post(name: .aurotroneDeviceSettingsChanged, object: nil)
+            NotificationCenter.default.post(name: .maxDeviceSettingsChanged, object: nil)
         }
         switch panel {
         case .quickChatShortcut:

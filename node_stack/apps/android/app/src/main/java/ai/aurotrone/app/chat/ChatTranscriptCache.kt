@@ -1,4 +1,4 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
 import androidx.room3.Dao
 import androidx.room3.Entity
@@ -43,7 +43,7 @@ private data class CachedMessageContent(
 private data class CachedMessagePayload(
   val content: List<CachedMessageContent>,
   val provenance: ChatMessageProvenance? = null,
-  @SerialName("__aurotrone") val transcriptMarker: ChatTranscriptMarker? = null,
+  @SerialName("__max") val transcriptMarker: ChatTranscriptMarker? = null,
   val senderLabel: String? = null,
   val provider: String? = null,
   val model: String? = null,
@@ -477,7 +477,7 @@ class RoomChatTranscriptCache internal constructor(
               message.usage != null || message.cost != null || message.turnBoundary
           // An empty real call still ends the previous call’s usage snapshot.
           val isRealAssistantBoundary =
-            message.role == "assistant" && !message.isSyntheticDisplay && !message.isTranscriptOnlyAurotroneAssistant()
+            message.role == "assistant" && !message.isSyntheticDisplay && !message.isTranscriptOnlyMaxAssistant()
           if (content.isEmpty() && !hasPersistedMetadata && !isRealAssistantBoundary) return@mapNotNull null
           val payload =
             CachedMessagePayload(

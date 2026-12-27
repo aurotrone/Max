@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Photos
 import UIKit
 
@@ -18,7 +18,7 @@ final class PhotoLibraryService: PhotosServicing {
     /// within the native 16 MiB and Gateway 25 MiB WebSocket limits.
     private static let maxPerPhotoBase64Chars = 300 * 1024
 
-    func latest(params: AurotronePhotosLatestParams) async throws -> AurotronePhotosLatestPayload {
+    func latest(params: MaxPhotosLatestParams) async throws -> MaxPhotosLatestPayload {
         let status = PhotoLibraryAccess.authorizationStatus()
         guard PhotoLibraryAccess.canRead(status) else {
             throw NSError(domain: "Photos", code: 1, userInfo: [
@@ -32,7 +32,7 @@ final class PhotoLibraryService: PhotosServicing {
         fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
         let assets = PHAsset.fetchAssets(with: .image, options: fetchOptions)
 
-        var results: [AurotronePhotoPayload] = []
+        var results: [MaxPhotoPayload] = []
         let maxWidth = params.maxWidth.flatMap { $0 > 0 ? $0 : nil } ?? 1600
         let quality = params.quality.map { max(0.1, min(1.0, $0)) } ?? 0.85
         let formatter = ISO8601DateFormatter()
@@ -48,14 +48,14 @@ final class PhotoLibraryService: PhotosServicing {
             }
         }
 
-        return AurotronePhotosLatestPayload(photos: results)
+        return MaxPhotosLatestPayload(photos: results)
     }
 
     private static func renderAsset(
         _ asset: PHAsset,
         maxWidth: Int,
         quality: Double,
-        formatter: ISO8601DateFormatter) throws -> AurotronePhotoPayload
+        formatter: ISO8601DateFormatter) throws -> MaxPhotoPayload
     {
         let manager = PHImageManager.default()
         let options = PHImageRequestOptions()
@@ -88,7 +88,7 @@ final class PhotoLibraryService: PhotosServicing {
             quality: quality)
 
         let created = asset.creationDate.map { formatter.string(from: $0) }
-        return AurotronePhotoPayload(
+        return MaxPhotoPayload(
             format: "jpeg",
             base64: data.base64EncodedString(),
             width: Int(finalImage.size.width),

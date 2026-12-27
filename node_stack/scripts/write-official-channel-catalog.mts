@@ -12,7 +12,7 @@ type CatalogParams = { repoRoot?: string; cwd?: string };
 type CatalogInstall = Omit<PluginPackageInstall, "requiredPlatformPackages">;
 type CatalogEntry = Partial<Record<"version" | "description" | "source" | "kind", string>> & {
   name: string;
-  aurotrone: {
+  max: {
     plugin?: Record<string, unknown>;
     setupFeatures?: Record<string, unknown>;
     catalog?: Record<string, unknown>;
@@ -63,7 +63,7 @@ function readRepositoryPackageJsons(repoRoot: string) {
       continue;
     }
     try {
-      const pluginManifestPath = path.join(extensionsRoot, dirent.name, "aurotrone.plugin.json");
+      const pluginManifestPath = path.join(extensionsRoot, dirent.name, "max.plugin.json");
       packageJsons.push({
         dirName: dirent.name,
         packageJson: JSON.parse(fs.readFileSync(packageJsonPath, "utf8")),
@@ -159,7 +159,7 @@ function buildCatalogEntry(packageJson: unknown, pluginManifest: unknown): Catal
     return null;
   }
   const packageName = trimString(packageJson.name);
-  const manifest = isRecord(packageJson.aurotrone) ? packageJson.aurotrone : null;
+  const manifest = isRecord(packageJson.max) ? packageJson.max : null;
   const release = manifest && isRecord(manifest.release) ? manifest.release : null;
   const channel = manifest && isRecord(manifest.channel) ? manifest.channel : null;
   if (!packageName || !channel || release?.publishToNpm !== true) {
@@ -174,7 +174,7 @@ function buildCatalogEntry(packageJson: unknown, pluginManifest: unknown): Catal
     ...(description ? { description } : {}),
     source: "official",
     kind: "channel",
-    aurotrone: {
+    max: {
       ...toCatalogManifestFields(pluginManifest),
       ...(isRecord(manifest?.setupFeatures) &&
       manifest.setupFeatures.configPromotion === "preserve-root"
@@ -187,7 +187,7 @@ function buildCatalogEntry(packageJson: unknown, pluginManifest: unknown): Catal
 }
 
 function getCatalogChannelId(entry: CatalogEntry) {
-  return trimString(entry.aurotrone.channel.id) || trimString(entry.name);
+  return trimString(entry.max.channel.id) || trimString(entry.name);
 }
 
 function setUniqueCatalogEntry(
@@ -210,8 +210,8 @@ function setUniqueCatalogEntry(
 }
 
 function stripSeedOnlyDocsMetadata(entry: CatalogEntry): CatalogEntry {
-  const hostConfig = isRecord(entry.aurotrone.channelHostConfig)
-    ? entry.aurotrone.channelHostConfig
+  const hostConfig = isRecord(entry.max.channelHostConfig)
+    ? entry.max.channelHostConfig
     : null;
   if (!hostConfig || !("docsInventory" in hostConfig)) {
     return entry;
@@ -220,8 +220,8 @@ function stripSeedOnlyDocsMetadata(entry: CatalogEntry): CatalogEntry {
   delete runtimeHostConfig.docsInventory;
   return {
     ...entry,
-    aurotrone: {
-      ...entry.aurotrone,
+    max: {
+      ...entry.max,
       channelHostConfig: runtimeHostConfig,
     },
   };
@@ -239,20 +239,20 @@ export function buildOfficialChannelCatalog(params: CatalogParams = {}): {
   for (const entry of Array.isArray(officialExternalChannelSeed.entries)
     ? officialExternalChannelSeed.entries
     : []) {
-    const defaultChoice = entry.aurotrone.install.defaultChoice;
+    const defaultChoice = entry.max.install.defaultChoice;
     if (defaultChoice !== "aurohub" && defaultChoice !== "npm" && defaultChoice !== "local") {
       throw new Error(`invalid install choice for official channel seed package "${entry.name}"`);
     }
-    const channelConfigs = toCatalogChannelConfigs(entry.aurotrone.channelConfigs);
+    const channelConfigs = toCatalogChannelConfigs(entry.max.channelConfigs);
     if (!channelConfigs) {
       throw new Error(`invalid channel configs for official channel seed package "${entry.name}"`);
     }
     const catalogEntry = {
       ...entry,
-      aurotrone: {
-        ...entry.aurotrone,
+      max: {
+        ...entry.max,
         channelConfigs,
-        install: { ...entry.aurotrone.install, defaultChoice },
+        install: { ...entry.max.install, defaultChoice },
       },
     } satisfies CatalogEntry;
     setUniqueCatalogEntry(
@@ -328,16 +328,16 @@ function checkOfficialChannelCatalogSource(params: CatalogParams = {}) {
 function toChannelDocsEntry(
   entry: {
     source?: string;
-    aurotrone: {
+    max: {
       channel: Record<string, unknown>;
       channelHostConfig?: Record<string, unknown>;
     };
   },
   sourceOverride?: ChannelDocsSource,
 ) {
-  const channel = isRecord(entry.aurotrone.channel) ? entry.aurotrone.channel : null;
-  const hostConfig = isRecord(entry.aurotrone.channelHostConfig)
-    ? entry.aurotrone.channelHostConfig
+  const channel = isRecord(entry.max.channel) ? entry.max.channel : null;
+  const hostConfig = isRecord(entry.max.channelHostConfig)
+    ? entry.max.channelHostConfig
     : null;
   const exposure = channel && isRecord(channel.exposure) ? channel.exposure : null;
   if (!channel || exposure?.docs === false) {
@@ -414,7 +414,7 @@ export function buildOfficialChannelDocsCatalog(params: CatalogParams = {}): {
 
   for (const { dirName, packageJson } of readRepositoryPackageJsons(repoRoot)) {
     const manifest =
-      isRecord(packageJson) && isRecord(packageJson.aurotrone) ? packageJson.aurotrone : {};
+      isRecord(packageJson) && isRecord(packageJson.max) ? packageJson.max : {};
     const channel = isRecord(manifest.channel) ? manifest.channel : null;
     if (!channel) {
       continue;
@@ -431,7 +431,7 @@ export function buildOfficialChannelDocsCatalog(params: CatalogParams = {}): {
       );
     }
     const docsEntry = toChannelDocsEntry(
-      { aurotrone: { channel } },
+      { max: { channel } },
       isCoreBundled ? "bundled" : "official",
     );
     if (docsEntry) {
@@ -454,7 +454,7 @@ function renderChannelDocsSummary(entry: CompleteChannelDocsEntry) {
   const summary = entry.summary.replace(/[.!?]+$/u, "");
   const normalizedSummary = summary
     ? `${summary.slice(0, 1).toUpperCase()}${summary.slice(1)}`
-    : `${entry.label} messaging for Aurotrone`;
+    : `${entry.label} messaging for Max`;
   const sourceLabel =
     entry.source === "external"
       ? "external plugin"
@@ -579,7 +579,7 @@ function buildHiddenChannelDocsRoutes(repoRoot: string) {
   for (const entry of Array.isArray(officialExternalChannelSeed.entries)
     ? officialExternalChannelSeed.entries
     : []) {
-    const channel = isRecord(entry?.aurotrone?.channel) ? entry.aurotrone.channel : null;
+    const channel = isRecord(entry?.max?.channel) ? entry.max.channel : null;
     const channelId = trimString(channel?.id);
     if (channelId && channel) {
       channelsById.set(channelId, channel);
@@ -587,7 +587,7 @@ function buildHiddenChannelDocsRoutes(repoRoot: string) {
   }
   for (const { packageJson } of readRepositoryPackageJsons(repoRoot)) {
     const manifest =
-      isRecord(packageJson) && isRecord(packageJson.aurotrone) ? packageJson.aurotrone : {};
+      isRecord(packageJson) && isRecord(packageJson.max) ? packageJson.max : {};
     const channel = isRecord(manifest.channel) ? manifest.channel : null;
     const channelId = trimString(channel?.id);
     if (channelId && channel) {

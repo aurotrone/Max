@@ -1,8 +1,8 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.gateway.GatewayRequestNotEnqueued
-import ai.aurotrone.app.gateway.GatewayRequestOutcomeUnknown
-import ai.aurotrone.app.gateway.GatewaySession
+import ai.max.app.gateway.GatewayRequestNotEnqueued
+import ai.max.app.gateway.GatewayRequestOutcomeUnknown
+import ai.max.app.gateway.GatewaySession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

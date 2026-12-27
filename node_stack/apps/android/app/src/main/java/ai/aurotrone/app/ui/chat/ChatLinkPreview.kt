@@ -1,9 +1,9 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.takeUtf16Safe
-import ai.aurotrone.app.ui.image.SafeWebFetcher
-import ai.aurotrone.app.ui.image.isPubliclyRoutableHost
-import ai.aurotrone.app.ui.image.safePublicHttpClient
+import ai.max.app.takeUtf16Safe
+import ai.max.app.ui.image.SafeWebFetcher
+import ai.max.app.ui.image.isPubliclyRoutableHost
+import ai.max.app.ui.image.safePublicHttpClient
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import org.commonmark.node.Code

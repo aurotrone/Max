@@ -1,9 +1,9 @@
-package ai.aurotrone.app.ui.design
+package ai.max.app.ui.design
 
-import ai.aurotrone.app.GatewayAgentSummary
-import ai.aurotrone.app.ui.image.RemoteImageResult
-import ai.aurotrone.app.ui.image.decodeRemoteImageBitmap
-import ai.aurotrone.app.ui.image.safeRemoteImageStore
+import ai.max.app.GatewayAgentSummary
+import ai.max.app.ui.image.RemoteImageResult
+import ai.max.app.ui.image.decodeRemoteImageBitmap
+import ai.max.app.ui.image.safeRemoteImageStore
 import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size

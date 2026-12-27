@@ -525,7 +525,7 @@ export function runRuntimePostBuild(params: RuntimePostBuildParams = {}) {
   const phaseParams = { ...params, cwd: rootDir, repoRoot: rootDir, rootDir };
   assertRealOutputRoot(path.join(rootDir, "dist"), { fs: fsImpl });
   assertRealOutputRoot(path.join(rootDir, "dist-runtime"), { fs: fsImpl });
-  const timingsSetting = params.timings ?? process.env.AUROTRONE_RUNTIME_POSTBUILD_TIMINGS;
+  const timingsSetting = params.timings ?? process.env.MAX_RUNTIME_POSTBUILD_TIMINGS;
   const timingsEnabled = timingsSetting !== "0" && timingsSetting !== false;
   const perPhaseEnabled = timingsSetting === "verbose" || timingsSetting === true;
   const phaseTimings: Array<{ label: string; durationMs: number }> = [];

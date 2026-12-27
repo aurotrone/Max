@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 
 struct NativeConversationContractTests {

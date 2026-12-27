@@ -27,8 +27,8 @@ if (process.argv[2] === "--peer") {
   assert.ok(process.argv[2], "Supply an isolated fixture root");
   const root = path.resolve(process.argv[2]);
   fs.mkdirSync(root, { recursive: true, mode: 0o700 });
-  process.env.AUROTRONE_STATE_DIR = path.join(root, "state");
-  process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+  process.env.MAX_STATE_DIR = path.join(root, "state");
+  process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
   const { GATEWAY_PER_MESSAGE_DEFLATE, installGatewayDeflateCodec } =
     await import("../../src/gateway/server/ws-compression.js");
   const { createGatewayWebSocketTransport } =

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
 /// Your own turn waiting for the session creator, and the suggestions waiting for the owner.
 @MainActor
@@ -9,14 +9,14 @@ import AurotroneProtocol
 final class ChatSessionParticipationState {
     @MainActor
     final class DraftEdit {
-        let target: AurotroneChatSessionTarget
+        let target: MaxChatSessionTarget
         let key: String
         let routeID: UUID
         let userID: String
         var leftSource = false
         var acceptedText: String?
 
-        init(target: AurotroneChatSessionTarget, key: String, routeID: UUID, userID: String) {
+        init(target: MaxChatSessionTarget, key: String, routeID: UUID, userID: String) {
             self.target = target
             self.key = key
             self.routeID = routeID
@@ -26,9 +26,9 @@ final class ChatSessionParticipationState {
 
     @ObservationIgnored var draftEdits: [DraftEdit] = []
     @ObservationIgnored var draftAccess: (
-        session: AurotroneChatViewModel.SessionSnapshot,
-        lease: AurotroneChatCollaborationRouteLease)?
-    var approval: AurotroneSessionParticipantApproval?
+        session: MaxChatViewModel.SessionSnapshot,
+        lease: MaxChatCollaborationRouteLease)?
+    var approval: MaxSessionParticipantApproval?
     @ObservationIgnored var approvalExpiry: Task<Void, Never>?
     var suggestions = ChatSessionSuggestionsState()
     @ObservationIgnored var suggestionsTask: Task<Void, Never>?
@@ -36,12 +36,12 @@ final class ChatSessionParticipationState {
 
 /// What other people do in a shared chat that the chat itself shows: your turn waiting for the
 /// creator's approval, and suggestions waiting for the owner.
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     var sessionParticipation: ChatSessionParticipationState {
         self.sessionPresence.participation
     }
 
-    func handleParticipantApproval(_ approval: AurotroneSessionParticipantApproval) {
+    func handleParticipantApproval(_ approval: MaxSessionParticipantApproval) {
         guard self.healthOK,
               self.matchesCurrentSessionKey(
                   incoming: approval.sessionKey,
@@ -78,10 +78,10 @@ extension AurotroneChatViewModel {
     /// The status strip's line while your turn waits for the session creator. Only the creator decides, so it
     /// has no button; it leaves when the approval ends or expires. The chat's strip owner clears it, so it
     /// does not depend on the order of a chat switch.
-    nonisolated static func participantApprovalStatus() -> AurotroneChatStatus {
-        AurotroneChatStatus(
+    nonisolated static func participantApprovalStatus() -> MaxChatStatus {
+        MaxChatStatus(
             id: self.participantApprovalStripID,
-            priority: AurotroneChatStatusPriority.participantApproval,
+            priority: MaxChatStatusPriority.participantApproval,
             text: String(localized: "Waiting for the creator’s approval"),
             tone: .info,
             systemImage: "hourglass",
@@ -89,7 +89,7 @@ extension AurotroneChatViewModel {
     }
 
     /// The notice for this chat only; a stale one from the previous chat never shows.
-    var currentParticipantApproval: AurotroneSessionParticipantApproval? {
+    var currentParticipantApproval: MaxSessionParticipantApproval? {
         guard let approval = self.sessionParticipation.approval,
               self.matchesCurrentSessionKey(
                   incoming: approval.sessionKey,
@@ -99,7 +99,7 @@ extension AurotroneChatViewModel {
         return approval
     }
 
-    func handleSessionSuggestionEvent(_ event: AurotroneSessionSuggestionEvent) {
+    func handleSessionSuggestionEvent(_ event: MaxSessionSuggestionEvent) {
         guard self.healthOK, let target = self.sessionParticipation.suggestions.target,
               target == self.currentSessionTarget,
               self.matchesCurrentSessionKey(
@@ -114,7 +114,7 @@ extension AurotroneChatViewModel {
     func syncSessionSuggestions() {
         let target = self.currentSessionTarget
         guard !self.usesWebConversation, self.healthOK, !self.isTransportDetached,
-              AurotroneChatSessionKey.catalogSource(self.sessionKey) == nil
+              MaxChatSessionKey.catalogSource(self.sessionKey) == nil
         else {
             self.resetSessionSuggestions()
             return
@@ -140,7 +140,7 @@ extension AurotroneChatViewModel {
             if lease.supports("session.suggestions.add") { self.sessionParticipation.suggestions.addLease = lease }
             let request = self.suggestionListRequest(for: session)
             do {
-                let result = try await lease.request(request, as: AurotroneSessionSuggestionsList.self)
+                let result = try await lease.request(request, as: MaxSessionSuggestionsList.self)
                 guard !Task.isCancelled, self.isCurrentSession(session),
                       self.sessionParticipation.suggestions.target == target else { return }
                 self.sessionParticipation.suggestions.role = result.role
@@ -168,7 +168,7 @@ extension AurotroneChatViewModel {
     /// Sends, queues, hands to the composer, or dismisses a suggestion. The Gateway's answer, not
     /// this tap, decides what happened; a failure keeps the suggestion and says so.
     @discardableResult
-    func resolveSessionSuggestion(_ suggestion: AurotroneSessionSuggestion, resolution: String) async -> Bool {
+    func resolveSessionSuggestion(_ suggestion: MaxSessionSuggestion, resolution: String) async -> Bool {
         let target = self.currentSessionTarget
         guard self.sessionParticipation.suggestions.target == target, self.sessionParticipation.suggestions.canResolve,
               self.sessionParticipation.suggestions.pending.contains(suggestion),
@@ -195,7 +195,7 @@ extension AurotroneChatViewModel {
             "id": AnyCodable(suggestion.id),
             "resolution": AnyCodable(resolution),
         ]
-        let request = AurotroneChatGatewayRequest(
+        let request = MaxChatGatewayRequest(
             method: "session.suggestions.resolve",
             params: params,
             timeoutMs: 15000)
@@ -212,7 +212,7 @@ extension AurotroneChatViewModel {
                 self.sessionParticipation.draftEdits.append(edit)
                 draftEdit = edit
             }
-            let resolved = try await lease.request(request, as: AurotroneSessionSuggestionResult.self)
+            let resolved = try await lease.request(request, as: MaxSessionSuggestionResult.self)
             guard self.isCurrentSession(session), ownsResolution() else {
                 if !self.isTransportDetached, let draftEdit, draftEdit.leftSource,
                    self.sessionParticipation.draftEdits.contains(where: { $0 === draftEdit }),
@@ -237,15 +237,15 @@ extension AurotroneChatViewModel {
         }
     }
 
-    private func suggestionListRequest(for session: SessionSnapshot) -> AurotroneChatGatewayRequest {
+    private func suggestionListRequest(for session: SessionSnapshot) -> MaxChatGatewayRequest {
         var params = ["sessionKey": AnyCodable(session.key)]
         if let agentID = session.deliveryAgentID { params["agentId"] = AnyCodable(agentID) }
-        return AurotroneChatGatewayRequest(method: "session.suggestions.list", params: params, timeoutMs: 10000)
+        return MaxChatGatewayRequest(method: "session.suggestions.list", params: params, timeoutMs: 10000)
     }
 
     private func appendAcceptedSuggestion(_ text: String) {
         self.editComposerDraft { current in
-            current.utf8.elementsEqual(text.utf8) ? current : AurotroneChatComposerDraft.appending(text, to: current)
+            current.utf8.elementsEqual(text.utf8) ? current : MaxChatComposerDraft.appending(text, to: current)
         }
     }
 
@@ -258,7 +258,7 @@ extension AurotroneChatViewModel {
         self.resetSessionSuggestions()
     }
 
-    private func discardSuggestionDraftEditsIfDenied(_ error: Error, for target: AurotroneChatSessionTarget) {
+    private func discardSuggestionDraftEditsIfDenied(_ error: Error, for target: MaxChatSessionTarget) {
         if let error = error as? GatewayResponseError,
            ["FORBIDDEN", "INVALID_REQUEST", "UNAUTHORIZED", "NOT_PAIRED"].contains(error.code)
         {
@@ -266,7 +266,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    private func discardSuggestionDraftEdits(for target: AurotroneChatSessionTarget) {
+    private func discardSuggestionDraftEdits(for target: MaxChatSessionTarget) {
         self.sessionParticipation.draftEdits.removeAll { $0.target == target }
     }
 
@@ -299,7 +299,7 @@ extension AurotroneChatViewModel {
             }
             do {
                 let result = try await live.request(
-                    self.suggestionListRequest(for: access.session), as: AurotroneSessionSuggestionsList.self)
+                    self.suggestionListRequest(for: access.session), as: MaxSessionSuggestionsList.self)
                 guard stillVisible() else { return }
                 guard ChatSessionSuggestionsState.canResolve(role: result.role) else {
                     self.discardSuggestionDraftEdits(for: target)
@@ -351,7 +351,7 @@ extension AurotroneChatViewModel {
         return Task {
             var params = ["sessionKey": AnyCodable(session.key), "text": AnyCodable(text)]
             if let agentID = session.deliveryAgentID { params["agentId"] = AnyCodable(agentID) }
-            let request = AurotroneChatGatewayRequest(
+            let request = MaxChatGatewayRequest(
                 method: "session.suggestions.add",
                 params: params,
                 timeoutMs: 15000)
@@ -361,7 +361,7 @@ extension AurotroneChatViewModel {
             }
             defer { if isCurrent() { self.sessionParticipation.suggestions.isAdding = false } }
             do {
-                let result = try await lease.request(request, as: AurotroneSessionSuggestionResult.self)
+                let result = try await lease.request(request, as: MaxSessionSuggestionResult.self)
                 if isCurrent() { self.sessionParticipation.suggestions.apply(result.suggestion) }
                 await self.retireSubmittedSuggestionDraft(
                     text, key: key, revision: revision, stored: stored, recalled: recalled)

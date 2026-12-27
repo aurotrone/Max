@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 @preconcurrency import WebRTC
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 /// The user's speech recognition can finish after the reply's transcript. Persisted history
 /// must still follow conversation order, whichever final arrives first.

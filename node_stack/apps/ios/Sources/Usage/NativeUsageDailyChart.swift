@@ -65,12 +65,12 @@ struct NativeUsageDailyChart: View {
                             if date == end {
                                 // Today's label ends at the bar's trailing edge, so it is never clipped.
                                 AxisValueLabel(anchor: .topTrailing, collisionResolution: .disabled) {
-                                    Text("Today").font(AurotroneType.caption2SemiBold).foregroundStyle(.primary)
+                                    Text("Today").font(MaxType.caption2SemiBold).foregroundStyle(.primary)
                                 }
                             } else {
                                 AxisValueLabel(anchor: .top, collisionResolution: .disabled) {
                                     Text(verbatim: self.axisLabel(date, first: date == labeled.first))
-                                        .font(AurotroneType.caption2)
+                                        .font(MaxType.caption2)
                                 }
                             }
                         }
@@ -89,12 +89,12 @@ struct NativeUsageDailyChart: View {
                                     Text(amount.formatted(.currency(code: "USD")
                                             .precision(.fractionLength(amount == 0 ? 0 : Self
                                                     .decimals(scale.step)))))
-                                        .font(AurotroneType.caption2)
+                                        .font(MaxType.caption2)
                                 }
                             }
                         } else {
                             AxisValueLabel(format: FloatingPointFormatStyle<Double>.number.notation(.compactName))
-                                .font(AurotroneType.caption2)
+                                .font(MaxType.caption2)
                         }
                     }
                 }
@@ -134,7 +134,7 @@ struct NativeUsageDailyChart: View {
             HStack(spacing: 14) { self.legendItems }
             VStack(alignment: .leading, spacing: 4) { self.legendItems }
         }
-        .font(AurotroneType.caption).foregroundStyle(.secondary)
+        .font(MaxType.caption).foregroundStyle(.secondary)
     }
 
     private var legendItems: some View {

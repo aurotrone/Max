@@ -4,7 +4,7 @@ import path from "node:path";
 
 export type IsolatedVitestMount = { source: string; target: string };
 const PRIVATE_SEGMENT =
-  /^(?:\.git|\.aurotrone|\.local|\.artifacts|\.env(?:\..*)?|node_modules|dist)$/u;
+  /^(?:\.git|\.max|\.local|\.artifacts|\.env(?:\..*)?|node_modules|dist)$/u;
 
 export function isIsolatedSourcePath(file: string): boolean {
   return (
@@ -32,7 +32,7 @@ export function prepareIsolatedVitestScratch(snapshot: string): void {
   if (fs.realpathSync(snapshot) !== snapshot) {
     throw new Error("Isolated scratch requires the admitted physical snapshot root.");
   }
-  const state = path.join(snapshot, ".aurotrone");
+  const state = path.join(snapshot, ".max");
   fs.mkdirSync(state, { mode: 0o700 });
   fs.mkdirSync(path.join(state, "tmp"), { mode: 0o700 });
 }
@@ -112,7 +112,7 @@ export function prepareIsolatedVitestDependencies(
         dotenvFiles.push(path.relative(root, file));
         continue;
       }
-      if (/^(?:\.git|\.aurotrone|\.env(?:\..*)?)$/u.test(entry.name)) {
+      if (/^(?:\.git|\.max|\.env(?:\..*)?)$/u.test(entry.name)) {
         throw new Error(`Private metadata in prepared dependencies: ${path.relative(root, file)}`);
       }
       if (entry.isSymbolicLink()) {

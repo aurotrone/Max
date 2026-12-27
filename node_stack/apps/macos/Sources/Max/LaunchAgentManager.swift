@@ -5,10 +5,10 @@ import OSLog
 final class LaunchAgentManager {
     static let shared = LaunchAgentManager()
 
-    private nonisolated static let logger = Logger(subsystem: "ai.aurotrone", category: "app.login-agent")
+    private nonisolated static let logger = Logger(subsystem: "ai.max", category: "app.login-agent")
     private nonisolated static var defaultPlistURL: URL {
         FileManager().homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/LaunchAgents/ai.aurotrone.mac.plist")
+            .appendingPathComponent("Library/LaunchAgents/ai.max.mac.plist")
     }
 
     private let plistURL: URL
@@ -151,7 +151,7 @@ final class LaunchAgentManager {
         command: String, status: Int32, previousPlist: Data?) async -> (enabled: Bool?, error: String?)
     {
         var message = String(localized: """
-        Could not enable Launch at Login. Check Aurotrone in System Settings → General → Login Items and try again.
+        Could not enable Launch at Login. Check Max in System Settings → General → Login Items and try again.
         """)
         message += " (launchctl \(command): \(status))"
         do {
@@ -196,12 +196,12 @@ final class LaunchAgentManager {
         preferredPaths: [String] = CommandResolver.preferredPaths()) throws -> Data
     {
         var environment = ["PATH": preferredPaths.joined(separator: ":")]
-        for key in ["AUROTRONE_CONFIG_PATH", "AUROTRONE_STATE_DIR"] {
-            environment[key] = AurotroneEnv.path(key)
+        for key in ["MAX_CONFIG_PATH", "MAX_STATE_DIR"] {
+            environment[key] = MaxEnv.path(key)
         }
         let plist: [String: Any] = [
-            "Label": "ai.aurotrone.mac",
-            "ProgramArguments": ["\(bundlePath)/Contents/MacOS/Aurotrone"],
+            "Label": "ai.max.mac",
+            "ProgramArguments": ["\(bundlePath)/Contents/MacOS/Max"],
             "WorkingDirectory": FileManager().homeDirectoryForCurrentUser.path,
             "RunAtLoad": true,
             "EnvironmentVariables": environment,

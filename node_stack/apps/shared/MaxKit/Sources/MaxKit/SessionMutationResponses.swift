@@ -1,18 +1,18 @@
 import Foundation
 
-public struct AurotroneSessionsCompactResponse: Decodable, Sendable {
+public struct MaxSessionsCompactResponse: Decodable, Sendable {
     public let ok: Bool
     public let reason: String?
 
     public static func requireSuccess(from data: Data) throws {
         let response = try JSONDecoder().decode(Self.self, from: data)
         guard response.ok else {
-            throw AurotroneSessionsCompactError(reason: response.reason)
+            throw MaxSessionsCompactError(reason: response.reason)
         }
     }
 }
 
-struct AurotroneSessionsCompactError: Error, LocalizedError, Sendable {
+struct MaxSessionsCompactError: Error, LocalizedError, Sendable {
     let reason: String?
 
     var errorDescription: String? {

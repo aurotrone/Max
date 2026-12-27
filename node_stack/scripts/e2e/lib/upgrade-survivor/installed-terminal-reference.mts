@@ -23,9 +23,9 @@ import { readWorkerCellPackageIdentity } from "./worker-cell-package.mjs";
 
 const currentRoots = [
   "@clack/prompts",
-  "@aurotrone/fs-safe",
-  "@aurotrone/proc-safe",
-  "@aurotrone/proxyline",
+  "@max/fs-safe",
+  "@max/proc-safe",
+  "@max/proxyline",
   "chalk",
   "commander",
   "dotenv",
@@ -44,12 +44,12 @@ const currentRoots = [
   "ws",
   "yaml",
 ];
-const historicalRoots = ["@aurotrone/fs-safe", "chalk", "json5", "koffi"];
+const historicalRoots = ["@max/fs-safe", "chalk", "json5", "koffi"];
 const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 
 function prepareInstalledTerminalDependencyReference(role: "current" | "historical") {
   const source = fs.realpathSync(
-    process.env.AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT ||
+    process.env.MAX_NPM_PACKAGE_LOCK_REPO_ROOT ||
       fileURLToPath(new URL("../../../../", import.meta.url)),
   );
   const inputs: Record<string, { bytes: number; sha256: string }> = {};
@@ -92,7 +92,7 @@ function prepareInstalledTerminalDependencyReference(role: "current" | "historic
   const overrides = readNpmLockOverrides(selected, source);
   const normalized = packageJsonForNpmLock(selected, overrides);
   const requiredPackages = {
-    "@aurotrone/fs-safe-linux-x64-gnu": role === "current" ? "0.27.1" : "0.26.0",
+    "@max/fs-safe-linux-x64-gnu": role === "current" ? "0.27.1" : "0.26.0",
   };
   const reference = {
     policy: {
@@ -134,7 +134,7 @@ async function preparePackage(tarball: string, output: string) {
           "-C",
           directory,
           "package/package.json",
-          "package/aurotrone.mjs",
+          "package/max.mjs",
           "package/dist",
         ],
         timeoutMs: Math.min(remaining - 90_000, 60_000),

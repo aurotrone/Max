@@ -3,8 +3,8 @@ import CryptoKit
 import Foundation
 import Testing
 import WebKit
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -110,7 +110,7 @@ struct DashboardTokenlessRouteTests {
                         .replacingOccurrences(of: "_", with: "/") + "=="))
                 let key = try Curve25519.Signing.PublicKey(rawRepresentation: #require(
                     Data(base64Encoded: identity.publicKey)))
-                let payload = "v2|\(identity.deviceId)|aurotrone-macos|ui|operator|operator.read|123|issued-native-grant|challenge"
+                let payload = "v2|\(identity.deviceId)|max-macos|ui|operator|operator.read|123|issued-native-grant|challenge"
                 #expect(key.isValidSignature(signature, for: Data(payload.utf8)))
                 DeviceAuthStore.clearToken(
                     deviceId: identity.deviceId, role: "operator", gatewayID: "tokenless-primary")
@@ -131,7 +131,7 @@ struct DashboardTokenlessRouteTests {
     private static func challenge(_ controller: DashboardWindowController) async throws -> [String: Any] {
         let json = try #require(try await controller.webView.callAsyncJavaScript("""
         try {
-          return JSON.stringify(await window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage({
+          return JSON.stringify(await window.webkit.messageHandlers.MaxNativeGatewayAuth.postMessage({
             id: 'request', nonce: 'challenge', signedAt: 123
           }));
         } catch (error) { return JSON.stringify({error:String(error)}); }

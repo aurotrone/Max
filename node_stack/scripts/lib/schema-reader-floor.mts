@@ -48,7 +48,7 @@ const LIST_KEYS = {
 } as const;
 const LANDING = "If the raise is intended, a maintainer lands this PR by hand.";
 const STATE_GREEN_PATH =
-  "The shared-state store raises its floor on every version bump, even an additive one, so keep the version and add a table that its owner creates on first use, or a nullable column through the startup-additive owner (`AURO_STARTUP_ADDITIVE_STATE_COLUMN_DEFINITIONS` in `src/state/aurotrone-state-db-additive-columns.ts`).";
+  "The shared-state store raises its floor on every version bump, even an additive one, so keep the version and add a table that its owner creates on first use, or a nullable column through the startup-additive owner (`AURO_STARTUP_ADDITIVE_STATE_COLUMN_DEFINITIONS` in `src/state/max-state-db-additive-columns.ts`).";
 
 type Catalog = {
   db: DatabaseSync;
@@ -168,7 +168,7 @@ function findAllowlistBypasses(
 }
 
 const FLOOR_WRITE =
-  /\b(?:INSERT\s+INTO|UPDATE|ALTER\s+TABLE|DELETE\s+FROM|DROP\s+TABLE|TRUNCATE(?:\s+TABLE)?)\s+(?:IF\s+EXISTS\s+)?(?:[\w"]+\.)?"?aurotrone_schema_meta\b/iu;
+  /\b(?:INSERT\s+INTO|UPDATE|ALTER\s+TABLE|DELETE\s+FROM|DROP\s+TABLE|TRUNCATE(?:\s+TABLE)?)\s+(?:IF\s+EXISTS\s+)?(?:[\w"]+\.)?"?max_schema_meta\b/iu;
 
 function migrationSchemaOrError(schema: (version: number) => string, version: number): string {
   try {
@@ -217,12 +217,12 @@ function evaluateAgentContent(input: FloorInput): string[] {
     }
     if (rewritten.length > 0) {
       messages.push(
-        `schema-reader-floor: \`getAurotroneAgentMigrationSchema\` changes the SQLite schema of released versions ${rewritten.join(", ")}. Admission and the reader-floor simulation compare stores with these schemas, so they must stay byte for byte; add a branch for the new version only. ${LANDING}`,
+        `schema-reader-floor: \`getMaxAgentMigrationSchema\` changes the SQLite schema of released versions ${rewritten.join(", ")}. Admission and the reader-floor simulation compare stores with these schemas, so they must stay byte for byte; add a branch for the new version only. ${LANDING}`,
       );
     }
     if (migrationSchemaOrError(after.migrationSchema, after.version) !== after.sql) {
       messages.push(
-        `schema-reader-floor: \`getAurotroneAgentMigrationSchema(${after.version})\` differs from \`src/state/aurotrone-agent-schema.sql\`. The current version must answer the canonical schema. ${LANDING}`,
+        `schema-reader-floor: \`getMaxAgentMigrationSchema(${after.version})\` differs from \`src/state/max-agent-schema.sql\`. The current version must answer the canonical schema. ${LANDING}`,
       );
     }
   }
@@ -272,12 +272,12 @@ export function evaluateSchemaReaderFloor(input: FloorInput): string[] {
     if (after.version > before.version) {
       if (family === "state" || issues.length > 0) {
         messages.push(
-          `schema-reader-floor: the ${store.sqlite} moves from schema ${before.version} to ${after.version}, and its floor rises from ${before.version} to ${after.version}, so Aurotrone builds older than schema ${after.version} can no longer open it. Cause: ${issues.length > 0 ? causes : "the version bump itself; the tables change additively"}. ${additiveWay(issues)}${stateGreenPath} ${LANDING}`,
+          `schema-reader-floor: the ${store.sqlite} moves from schema ${before.version} to ${after.version}, and its floor rises from ${before.version} to ${after.version}, so Max builds older than schema ${after.version} can no longer open it. Cause: ${issues.length > 0 ? causes : "the version bump itself; the tables change additively"}. ${additiveWay(issues)}${stateGreenPath} ${LANDING}`,
         );
       }
     } else if (issues.length > 0) {
       messages.push(
-        `schema-reader-floor: the ${store.sqlite} changes its tables without a version bump, so its floor stays at ${before.version} (old floor ${before.version}, new floor ${before.version}) while Aurotrone builds at schema ${before.version} still expect the old tables and refuse or rewrite the store. Cause: ${causes}. ${additiveWay(issues)}${stateGreenPath} ${LANDING}`,
+        `schema-reader-floor: the ${store.sqlite} changes its tables without a version bump, so its floor stays at ${before.version} (old floor ${before.version}, new floor ${before.version}) while Max builds at schema ${before.version} still expect the old tables and refuse or rewrite the store. Cause: ${causes}. ${additiveWay(issues)}${stateGreenPath} ${LANDING}`,
       );
     }
     const bypasses = findAllowlistBypasses(before.compatibility, after.compatibility, baseCatalog);
@@ -321,7 +321,7 @@ export function evaluateSchemaReaderFloor(input: FloorInput): string[] {
         const floor = minReader ?? version;
         if (old !== undefined && floor > old) {
           messages.push(
-            `schema-reader-floor: the ${store.postgres} migration to schema ${version} raises its declared floor from ${old} to ${floor}, so Aurotrone builds older than schema ${floor} can no longer open a store that took this step. Keep the step's \`minReader\` at ${old}. ${LANDING}`,
+            `schema-reader-floor: the ${store.postgres} migration to schema ${version} raises its declared floor from ${old} to ${floor}, so Max builds older than schema ${floor} can no longer open a store that took this step. Keep the step's \`minReader\` at ${old}. ${LANDING}`,
           );
         }
         continue;

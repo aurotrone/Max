@@ -7,7 +7,7 @@ import OSLog
 public final class TalkBufferedAudioPlayer: NSObject {
     public static let shared = TalkBufferedAudioPlayer()
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "talk.tts")
+    private let logger = Logger(subsystem: "ai.max", category: "talk.tts")
     private var player: AVAudioPlayer?
     private var continuation: CheckedContinuation<StreamingPlaybackResult, Never>?
     private var watchdog: Task<Void, Never>?

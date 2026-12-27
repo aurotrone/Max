@@ -1,13 +1,13 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
-public struct AurotroneChatSessionAgentStatus: Codable, Sendable, Hashable {
+public struct MaxChatSessionAgentStatus: Codable, Sendable, Hashable {
     public let note: String
     public let expiresAt: Double
     public let attention: String?
 }
 
-public struct AurotroneChatSessionObserverDigest: Codable, Sendable, Hashable {
+public struct MaxChatSessionObserverDigest: Codable, Sendable, Hashable {
     public let agentId: String?
     public let runId: String?
     public let revision: Int
@@ -42,7 +42,7 @@ public struct AurotroneChatSessionObserverDigest: Codable, Sendable, Hashable {
     }
 }
 
-public struct AurotroneChatThinkingLevelOption: Codable, Identifiable, Sendable, Hashable {
+public struct MaxChatThinkingLevelOption: Codable, Identifiable, Sendable, Hashable {
     public let id: String
     public let label: String
 
@@ -52,14 +52,14 @@ public struct AurotroneChatThinkingLevelOption: Codable, Identifiable, Sendable,
     }
 }
 
-public struct AurotroneChatThinkingProfile: Sendable {
-    public let levels: [AurotroneChatThinkingLevelOption]?
+public struct MaxChatThinkingProfile: Sendable {
+    public let levels: [MaxChatThinkingLevelOption]?
     public let defaultLevel: String?
 
     public static func resolve(
-        session: AurotroneChatSessionEntry?,
-        defaults: AurotroneChatSessionsDefaults?,
-        model: AurotroneChatModelChoice?) -> Self?
+        session: MaxChatSessionEntry?,
+        defaults: MaxChatSessionsDefaults?,
+        model: MaxChatModelChoice?) -> Self?
     {
         if let profile = self.profile(
             levels: session?.thinkingLevels,
@@ -82,12 +82,12 @@ public struct AurotroneChatThinkingProfile: Sendable {
         return self.profile(levels: model?.thinkingLevels, legacyOptions: nil, defaultLevel: model?.thinkingDefault)
     }
 
-    private static func routesMatch(_ session: AurotroneChatAgentRuntime?, _ other: AurotroneChatAgentRuntime?) -> Bool {
+    private static func routesMatch(_ session: MaxChatAgentRuntime?, _ other: MaxChatAgentRuntime?) -> Bool {
         session?.id == nil || other?.id == nil || session?.id == other?.id
     }
 
     private static func profile(
-        levels: [AurotroneChatThinkingLevelOption]?, legacyOptions: [String]?, defaultLevel: String?) -> Self?
+        levels: [MaxChatThinkingLevelOption]?, legacyOptions: [String]?, defaultLevel: String?) -> Self?
     {
         guard levels != nil || legacyOptions != nil || defaultLevel != nil else { return nil }
         return Self(
@@ -96,7 +96,7 @@ public struct AurotroneChatThinkingProfile: Sendable {
     }
 }
 
-public enum AurotroneChatFastMode: Sendable, Equatable, Hashable, Codable {
+public enum MaxChatFastMode: Sendable, Equatable, Hashable, Codable {
     case off
     case on
     case automatic
@@ -137,10 +137,10 @@ public enum AurotroneChatFastMode: Sendable, Equatable, Hashable, Codable {
     }
 }
 
-public struct AurotroneChatFastModeProfile: Sendable, Equatable {
+public struct MaxChatFastModeProfile: Sendable, Equatable {
     public let supportsFastMode: Bool
-    public let override: AurotroneChatFastMode?
-    public let effective: AurotroneChatFastMode?
+    public let override: MaxChatFastMode?
+    public let effective: MaxChatFastMode?
 
     public var isEnabled: Bool {
         self.effective?.isEnabled == true
@@ -151,8 +151,8 @@ public struct AurotroneChatFastModeProfile: Sendable, Equatable {
     }
 
     public static func resolve(
-        session: AurotroneChatSessionEntry?,
-        model: AurotroneChatModelChoice?) -> Self
+        session: MaxChatSessionEntry?,
+        model: MaxChatModelChoice?) -> Self
     {
         Self(
             supportsFastMode: model?.supportsFastMode == true,
@@ -161,7 +161,7 @@ public struct AurotroneChatFastModeProfile: Sendable, Equatable {
     }
 }
 
-public struct AurotroneChatModelChoice: Identifiable, Codable, Sendable, Hashable {
+public struct MaxChatModelChoice: Identifiable, Codable, Sendable, Hashable {
     public var id: String {
         self.selectionID
     }
@@ -176,11 +176,11 @@ public struct AurotroneChatModelChoice: Identifiable, Codable, Sendable, Hashabl
     public let contextWindow: Int?
     public let reasoning: Bool?
     public let supportsFastMode: Bool?
-    public let effectiveFastMode: AurotroneChatFastMode?
-    public let thinkingLevels: [AurotroneChatThinkingLevelOption]?
+    public let effectiveFastMode: MaxChatFastMode?
+    public let thinkingLevels: [MaxChatThinkingLevelOption]?
     public let thinkingDefault: String?
     public let input: [String]?
-    public let agentRuntime: AurotroneChatAgentRuntime?
+    public let agentRuntime: MaxChatAgentRuntime?
     /// The name an operator configured for the provider, when there is one.
     public let providerName: String?
     /// Service tiers the selected account advertises; nil means unknown.
@@ -197,11 +197,11 @@ public struct AurotroneChatModelChoice: Identifiable, Codable, Sendable, Hashabl
         contextWindow: Int?,
         reasoning: Bool? = nil,
         supportsFastMode: Bool? = nil,
-        effectiveFastMode: AurotroneChatFastMode? = nil,
-        thinkingLevels: [AurotroneChatThinkingLevelOption]? = nil,
+        effectiveFastMode: MaxChatFastMode? = nil,
+        thinkingLevels: [MaxChatThinkingLevelOption]? = nil,
         thinkingDefault: String? = nil,
         input: [String]? = nil,
-        agentRuntime: AurotroneChatAgentRuntime? = nil,
+        agentRuntime: MaxChatAgentRuntime? = nil,
         providerName: String? = nil,
         serviceTiers: [String]? = nil)
     {
@@ -239,8 +239,8 @@ public struct AurotroneChatModelChoice: Identifiable, Codable, Sendable, Hashabl
         self.selectionID
     }
 
-    public var availabilityReason: AurotroneChatModelUnavailableReason? {
-        AurotroneChatModelUnavailableReason(rawValue: self.unavailableReason)
+    public var availabilityReason: MaxChatModelUnavailableReason? {
+        MaxChatModelUnavailableReason(rawValue: self.unavailableReason)
     }
 
     public var capabilityDescription: String {
@@ -260,7 +260,7 @@ public struct AurotroneChatModelChoice: Identifiable, Codable, Sendable, Hashabl
     }
 }
 
-public enum AurotroneChatModelUnavailableReason: Sendable, Equatable, Hashable {
+public enum MaxChatModelUnavailableReason: Sendable, Equatable, Hashable {
     case missingAuth
     case authFailed
     case cooldown
@@ -297,17 +297,17 @@ public enum AurotroneChatModelUnavailableReason: Sendable, Equatable, Hashable {
     }
 }
 
-public struct AurotroneChatSessionSettingsPatch: Sendable, Equatable {
+public struct MaxChatSessionSettingsPatch: Sendable, Equatable {
     /// Outer optional means unchanged; inner optional clears the override.
     public let expectedSessionID: String?
-    public let expectedPermissionMode: AurotroneChatPermissionMode??
-    public let expectedToolOverrides: AurotroneChatSessionToolOverrides??
+    public let expectedPermissionMode: MaxChatPermissionMode??
+    public let expectedToolOverrides: MaxChatSessionToolOverrides??
     public let model: String??
     public let thinkingLevel: String??
-    public let fastMode: AurotroneChatFastMode??
+    public let fastMode: MaxChatFastMode??
     public let verboseLevel: String??
-    public let permissionMode: AurotroneChatPermissionMode??
-    public let toolOverrides: AurotroneChatSessionToolOverrides??
+    public let permissionMode: MaxChatPermissionMode??
+    public let toolOverrides: MaxChatSessionToolOverrides??
 
     public var requiresSessionSettingsContract: Bool {
         self.expectedSessionID != nil || self.permissionMode != nil || self.toolOverrides != nil
@@ -320,14 +320,14 @@ public struct AurotroneChatSessionSettingsPatch: Sendable, Equatable {
 
     public init(
         expectedSessionID: String? = nil,
-        expectedPermissionMode: AurotroneChatPermissionMode?? = nil,
-        expectedToolOverrides: AurotroneChatSessionToolOverrides?? = nil,
+        expectedPermissionMode: MaxChatPermissionMode?? = nil,
+        expectedToolOverrides: MaxChatSessionToolOverrides?? = nil,
         model: String?? = nil,
         thinkingLevel: String?? = nil,
-        fastMode: AurotroneChatFastMode?? = nil,
+        fastMode: MaxChatFastMode?? = nil,
         verboseLevel: String?? = nil,
-        permissionMode: AurotroneChatPermissionMode?? = nil,
-        toolOverrides: AurotroneChatSessionToolOverrides?? = nil)
+        permissionMode: MaxChatPermissionMode?? = nil,
+        toolOverrides: MaxChatSessionToolOverrides?? = nil)
     {
         self.expectedSessionID = expectedSessionID
         self.expectedPermissionMode = expectedPermissionMode
@@ -342,8 +342,8 @@ public struct AurotroneChatSessionSettingsPatch: Sendable, Equatable {
 
     func withExpectedSessionID(
         _ expectedSessionID: String,
-        expectedPermissionMode: AurotroneChatPermissionMode?? = nil,
-        expectedToolOverrides: AurotroneChatSessionToolOverrides?? = nil) -> Self
+        expectedPermissionMode: MaxChatPermissionMode?? = nil,
+        expectedToolOverrides: MaxChatSessionToolOverrides?? = nil) -> Self
     {
         Self(
             expectedSessionID: expectedSessionID,
@@ -359,39 +359,39 @@ public struct AurotroneChatSessionSettingsPatch: Sendable, Equatable {
 }
 
 /// Authority-bearing session settings a chat turn must still match at admission.
-public struct AurotroneChatSessionSettingsExpectation: Codable, Hashable, Sendable {
-    public let permissionMode: AurotroneChatPermissionMode?
-    public let toolOverrides: AurotroneChatSessionToolOverrides?
+public struct MaxChatSessionSettingsExpectation: Codable, Hashable, Sendable {
+    public let permissionMode: MaxChatPermissionMode?
+    public let toolOverrides: MaxChatSessionToolOverrides?
 
     public init(
-        permissionMode: AurotroneChatPermissionMode?,
-        toolOverrides: AurotroneChatSessionToolOverrides?)
+        permissionMode: MaxChatPermissionMode?,
+        toolOverrides: MaxChatSessionToolOverrides?)
     {
         self.permissionMode = permissionMode
         self.toolOverrides = toolOverrides
     }
 }
 
-public enum AurotroneChatQueueMode: String, Codable, Hashable, Sendable {
+public enum MaxChatQueueMode: String, Codable, Hashable, Sendable {
     case steer
     case followup
 }
 
-public struct AurotroneChatSendTarget: Hashable, Sendable {
+public struct MaxChatSendTarget: Hashable, Sendable {
     public let agentID: String?
     public let expectedSessionRoutingContract: String?
-    public let expectedSessionSettings: AurotroneChatSessionSettingsExpectation?
-    public let queueMode: AurotroneChatQueueMode?
+    public let expectedSessionSettings: MaxChatSessionSettingsExpectation?
+    public let queueMode: MaxChatQueueMode?
     /// The recorded message this one replies to.
     public internal(set) var replyToId: String?
     /// People the message names, picked in the composer; only a live send carries them.
-    public internal(set) var mentions: [AurotroneChatHumanMention] = []
+    public internal(set) var mentions: [MaxChatHumanMention] = []
 
     public init(
         agentID: String?,
         expectedSessionRoutingContract: String?,
-        expectedSessionSettings: AurotroneChatSessionSettingsExpectation?,
-        queueMode: AurotroneChatQueueMode? = nil)
+        expectedSessionSettings: MaxChatSessionSettingsExpectation?,
+        queueMode: MaxChatQueueMode? = nil)
     {
         self.agentID = agentID
         self.expectedSessionRoutingContract = expectedSessionRoutingContract
@@ -401,29 +401,29 @@ public struct AurotroneChatSendTarget: Hashable, Sendable {
 }
 
 /// Authoritative model identity and thinking state returned by `sessions.patch`.
-public struct AurotroneChatModelPatchResult: Decodable, Sendable, Equatable {
+public struct MaxChatModelPatchResult: Decodable, Sendable, Equatable {
     public let key: String?
     public let modelProvider: String?
     public let model: String?
     public let thinkingLevel: String?
-    public let thinkingLevels: [AurotroneChatThinkingLevelOption]?
-    public let fastMode: AurotroneChatFastMode?
-    public let effectiveFastMode: AurotroneChatFastMode?
+    public let thinkingLevels: [MaxChatThinkingLevelOption]?
+    public let fastMode: MaxChatFastMode?
+    public let effectiveFastMode: MaxChatFastMode?
     public let verboseLevel: String?
-    public let permissionMode: AurotroneChatPermissionMode?
-    public let toolOverrides: AurotroneChatSessionToolOverrides?
+    public let permissionMode: MaxChatPermissionMode?
+    public let toolOverrides: MaxChatSessionToolOverrides?
 
     public init(
         key: String? = nil,
         modelProvider: String?,
         model: String?,
         thinkingLevel: String?,
-        thinkingLevels: [AurotroneChatThinkingLevelOption]? = nil,
-        fastMode: AurotroneChatFastMode? = nil,
-        effectiveFastMode: AurotroneChatFastMode? = nil,
+        thinkingLevels: [MaxChatThinkingLevelOption]? = nil,
+        fastMode: MaxChatFastMode? = nil,
+        effectiveFastMode: MaxChatFastMode? = nil,
         verboseLevel: String? = nil,
-        permissionMode: AurotroneChatPermissionMode? = nil,
-        toolOverrides: AurotroneChatSessionToolOverrides? = nil)
+        permissionMode: MaxChatPermissionMode? = nil,
+        toolOverrides: MaxChatSessionToolOverrides? = nil)
     {
         self.key = key
         self.modelProvider = modelProvider
@@ -466,16 +466,16 @@ public struct AurotroneChatModelPatchResult: Decodable, Sendable, Equatable {
         let entryModel = try entry.decodeIfPresent(String.self, forKey: .model)
             ?? entry.decodeIfPresent(String.self, forKey: .modelOverride)
         let entryThinkingLevel = try entry.decodeIfPresent(String.self, forKey: .thinkingLevel)
-        let entryFastMode = try entry.decodeIfPresent(AurotroneChatFastMode.self, forKey: .fastMode)
+        let entryFastMode = try entry.decodeIfPresent(MaxChatFastMode.self, forKey: .fastMode)
         let entryEffectiveFastMode = try entry.decodeIfPresent(
-            AurotroneChatFastMode.self,
+            MaxChatFastMode.self,
             forKey: .effectiveFastMode)
         let entryVerboseLevel = try entry.decodeIfPresent(String.self, forKey: .verboseLevel)
         let entryPermissionMode = try entry.decodeIfPresent(
-            AurotroneChatPermissionMode.self,
+            MaxChatPermissionMode.self,
             forKey: .permissionMode)
         let entryToolOverrides = try entry.decodeIfPresent(
-            AurotroneChatSessionToolOverrides.self,
+            MaxChatSessionToolOverrides.self,
             forKey: .toolOverrides)
         let resolved = try container.contains(.resolved)
             ? container.nestedContainer(keyedBy: EntryKeys.self, forKey: .resolved) : nil
@@ -483,26 +483,26 @@ public struct AurotroneChatModelPatchResult: Decodable, Sendable, Equatable {
         self.model = try resolved?.decodeIfPresent(String.self, forKey: .model) ?? entryModel
         self.thinkingLevel = try resolved?.decodeIfPresent(String.self, forKey: .thinkingLevel) ?? entryThinkingLevel
         self.thinkingLevels = try resolved?.decodeIfPresent(
-            [AurotroneChatThinkingLevelOption].self,
+            [MaxChatThinkingLevelOption].self,
             forKey: .thinkingLevels)
-        self.fastMode = try resolved?.decodeIfPresent(AurotroneChatFastMode.self, forKey: .fastMode) ?? entryFastMode
+        self.fastMode = try resolved?.decodeIfPresent(MaxChatFastMode.self, forKey: .fastMode) ?? entryFastMode
         self.effectiveFastMode = try resolved?.decodeIfPresent(
-            AurotroneChatFastMode.self, forKey: .effectiveFastMode) ?? entryEffectiveFastMode
+            MaxChatFastMode.self, forKey: .effectiveFastMode) ?? entryEffectiveFastMode
         self.verboseLevel = try resolved?.decodeIfPresent(String.self, forKey: .verboseLevel) ?? entryVerboseLevel
         self.permissionMode = try resolved?.decodeIfPresent(
-            AurotroneChatPermissionMode.self, forKey: .permissionMode) ?? entryPermissionMode
+            MaxChatPermissionMode.self, forKey: .permissionMode) ?? entryPermissionMode
         self.toolOverrides = try resolved?.decodeIfPresent(
-            AurotroneChatSessionToolOverrides.self, forKey: .toolOverrides) ?? entryToolOverrides
+            MaxChatSessionToolOverrides.self, forKey: .toolOverrides) ?? entryToolOverrides
     }
 }
 
-public struct AurotroneChatSessionsDefaults: Codable, Sendable {
-    public let agentRuntime: AurotroneChatAgentRuntime?
+public struct MaxChatSessionsDefaults: Codable, Sendable {
+    public let agentRuntime: MaxChatAgentRuntime?
     public let modelProvider: String?
     public let model: String?
     public let modelSelectionTarget: String?
     public let contextTokens: Int?
-    public let thinkingLevels: [AurotroneChatThinkingLevelOption]?
+    public let thinkingLevels: [MaxChatThinkingLevelOption]?
     public let thinkingOptions: [String]?
     public let thinkingDefault: String?
     public var mainSessionKey: String?
@@ -511,12 +511,12 @@ public struct AurotroneChatSessionsDefaults: Codable, Sendable {
         modelProvider: String? = nil,
         model: String?,
         contextTokens: Int?,
-        thinkingLevels: [AurotroneChatThinkingLevelOption]? = nil,
+        thinkingLevels: [MaxChatThinkingLevelOption]? = nil,
         thinkingOptions: [String]? = nil,
         thinkingDefault: String? = nil,
         mainSessionKey: String? = nil,
         modelSelectionTarget: String? = nil,
-        agentRuntime: AurotroneChatAgentRuntime? = nil)
+        agentRuntime: MaxChatAgentRuntime? = nil)
     {
         self.modelProvider = modelProvider
         self.agentRuntime = agentRuntime
@@ -530,7 +530,7 @@ public struct AurotroneChatSessionsDefaults: Codable, Sendable {
     }
 }
 
-public struct AurotroneChatSessionWorktree: Codable, Sendable, Hashable {
+public struct MaxChatSessionWorktree: Codable, Sendable, Hashable {
     public let id: String?
     public let branch: String?
     public let repoRoot: String?
@@ -542,13 +542,13 @@ public struct AurotroneChatSessionWorktree: Codable, Sendable, Hashable {
     }
 }
 
-public struct AurotroneChatAgentRuntime: Codable, Sendable, Hashable {
+public struct MaxChatAgentRuntime: Codable, Sendable, Hashable {
     public let id: String
     public let fallback: String?
     public let source: String?
 }
 
-public struct AurotroneChatSessionGroup: Codable, Identifiable, Sendable, Hashable {
+public struct MaxChatSessionGroup: Codable, Identifiable, Sendable, Hashable {
     public var id: String {
         self.name
     }
@@ -562,18 +562,18 @@ public struct AurotroneChatSessionGroup: Codable, Identifiable, Sendable, Hashab
     }
 }
 
-public struct AurotroneChatSessionGroupsResponse: Codable, Sendable, Equatable {
-    public let groups: [AurotroneChatSessionGroup]
+public struct MaxChatSessionGroupsResponse: Codable, Sendable, Equatable {
+    public let groups: [MaxChatSessionGroup]
     public var sectionOrder: [String]?
 }
 
-public struct AurotroneChatSessionGroupsMutationResponse: Codable, Sendable, Equatable {
+public struct MaxChatSessionGroupsMutationResponse: Codable, Sendable, Equatable {
     public let ok: Bool
-    public let groups: [AurotroneChatSessionGroup]
+    public let groups: [MaxChatSessionGroup]
     public let updatedSessions: Int?
 }
 
-public struct AurotroneChatSessionEntry: Codable, Identifiable, Sendable, Hashable {
+public struct MaxChatSessionEntry: Codable, Identifiable, Sendable, Hashable {
     public struct CreatedActor: Codable, Sendable, Hashable {
         public let type: String
         public let id: String?
@@ -604,7 +604,7 @@ public struct AurotroneChatSessionEntry: Codable, Identifiable, Sendable, Hashab
     public var participantCount: Int?
     public var visibility: SessionVisibility?
     public var sharingRole: SessionSharingRole?
-    public var invitedAccess: AurotroneChatSessionAccess?
+    public var invitedAccess: MaxChatSessionAccess?
 
     var usesSuggestionComposer: Bool {
         guard self.sharingRole == .member || self.sharingRole == .viewer else { return false }
@@ -664,8 +664,8 @@ public struct AurotroneChatSessionEntry: Codable, Identifiable, Sendable, Hashab
     public var snoozedUntil: Double?
     public var snoozedAt: Double?
     public var unread: Bool?
-    public var agentStatus: AurotroneChatSessionAgentStatus?
-    public var observerDigest: AurotroneChatSessionObserverDigest?
+    public var agentStatus: MaxChatSessionAgentStatus?
+    public var observerDigest: MaxChatSessionObserverDigest?
     public var surface: String?
     public var subject: String?
     public var room: String?
@@ -699,26 +699,26 @@ public struct AurotroneChatSessionEntry: Codable, Identifiable, Sendable, Hashab
     public var swarmPhase: String?
     public var swarmPhaseRank: Int?
     public var swarmLog: String?
-    public var worktree: AurotroneChatSessionWorktree?
+    public var worktree: MaxChatSessionWorktree?
     /// `ready`, or why the conversation's workspace is gone: `removed-snapshot`, `removed-fresh` or `unavailable`.
     public var worktreeState: String?
     public var startedAt: Double?
     public var endedAt: Double?
     public var runtimeMs: Double?
-    public var agentRuntime: AurotroneChatAgentRuntime?
+    public var agentRuntime: MaxChatAgentRuntime?
     /// The chat's Goal; an explicit null in a change clears it.
-    public var goal: AurotroneChatSessionGoal?
+    public var goal: MaxChatSessionGoal?
 
     public var systemSent: Bool?
     public var abortedLastRun: Bool?
     public var thinkingLevel: String?
     public var reasoningLevel: String?
     public var verboseLevel: String?
-    public var fastMode: AurotroneChatFastMode?
-    public var effectiveFastMode: AurotroneChatFastMode?
+    public var fastMode: MaxChatFastMode?
+    public var effectiveFastMode: MaxChatFastMode?
     public var effectiveQueueMode: String?
-    public var permissionMode: AurotroneChatPermissionMode?
-    public var toolOverrides: AurotroneChatSessionToolOverrides?
+    public var permissionMode: MaxChatPermissionMode?
+    public var toolOverrides: MaxChatSessionToolOverrides?
 
     public var inputTokens: Int?
     public var outputTokens: Int?
@@ -730,7 +730,7 @@ public struct AurotroneChatSessionEntry: Codable, Identifiable, Sendable, Hashab
     public var activeModelProvider: String?
     public var activeModel: String?
     public var contextTokens: Int?
-    public var thinkingLevels: [AurotroneChatThinkingLevelOption]?
+    public var thinkingLevels: [MaxChatThinkingLevelOption]?
     public var thinkingOptions: [String]?
     public var thinkingDefault: String?
 
@@ -762,7 +762,7 @@ public struct AurotroneChatSessionEntry: Codable, Identifiable, Sendable, Hashab
         modelProvider: String? = nil,
         model: String? = nil,
         contextTokens: Int? = nil,
-        thinkingLevels: [AurotroneChatThinkingLevelOption]? = nil,
+        thinkingLevels: [MaxChatThinkingLevelOption]? = nil,
         thinkingOptions: [String]? = nil,
         thinkingDefault: String? = nil,
         label: String? = nil,
@@ -776,8 +776,8 @@ public struct AurotroneChatSessionEntry: Codable, Identifiable, Sendable, Hashab
         snoozedUntil: Double? = nil,
         snoozedAt: Double? = nil,
         unread: Bool? = nil,
-        agentStatus: AurotroneChatSessionAgentStatus? = nil,
-        observerDigest: AurotroneChatSessionObserverDigest? = nil,
+        agentStatus: MaxChatSessionAgentStatus? = nil,
+        observerDigest: MaxChatSessionObserverDigest? = nil,
         lastReadAt: Double? = nil,
         markedUnreadAt: Double? = nil,
         lastInteractionAt: Double? = nil,
@@ -795,15 +795,15 @@ public struct AurotroneChatSessionEntry: Codable, Identifiable, Sendable, Hashab
         swarmPhase: String? = nil,
         swarmPhaseRank: Int? = nil,
         swarmLog: String? = nil,
-        worktree: AurotroneChatSessionWorktree? = nil,
-        fastMode: AurotroneChatFastMode? = nil,
-        effectiveFastMode: AurotroneChatFastMode? = nil,
-        permissionMode: AurotroneChatPermissionMode? = nil,
-        toolOverrides: AurotroneChatSessionToolOverrides? = nil,
+        worktree: MaxChatSessionWorktree? = nil,
+        fastMode: MaxChatFastMode? = nil,
+        effectiveFastMode: MaxChatFastMode? = nil,
+        permissionMode: MaxChatPermissionMode? = nil,
+        toolOverrides: MaxChatSessionToolOverrides? = nil,
         startedAt: Double? = nil,
         endedAt: Double? = nil,
         runtimeMs: Double? = nil,
-        agentRuntime: AurotroneChatAgentRuntime? = nil,
+        agentRuntime: MaxChatAgentRuntime? = nil,
         derivedTitle: String? = nil,
         effectiveQueueMode: String? = nil)
     {
@@ -896,9 +896,9 @@ public struct AurotroneChatSessionEntry: Codable, Identifiable, Sendable, Hashab
 }
 
 /// Legacy pins use their timestamp; personal pins carry their order in the list itself.
-public enum AurotroneChatSessionListOrganizer {
+public enum MaxChatSessionListOrganizer {
     public static func organize(
-        _ sessions: [AurotroneChatSessionEntry], preservingPersonalPinOrder: Bool = false) -> [AurotroneChatSessionEntry]
+        _ sessions: [MaxChatSessionEntry], preservingPersonalPinOrder: Bool = false) -> [MaxChatSessionEntry]
     {
         sessions.sorted { lhs, rhs in
             if preservingPersonalPinOrder {
@@ -924,8 +924,8 @@ public enum AurotroneChatSessionListOrganizer {
     /// Local fallback for the server-side `sessions.list` search when the
     /// gateway is unreachable and only cached entries are available.
     public static func filter(
-        _ sessions: [AurotroneChatSessionEntry],
-        search: String) -> [AurotroneChatSessionEntry]
+        _ sessions: [MaxChatSessionEntry],
+        search: String) -> [MaxChatSessionEntry]
     {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !query.isEmpty else { return sessions }
@@ -936,25 +936,25 @@ public enum AurotroneChatSessionListOrganizer {
     }
 }
 
-public struct AurotroneChatChildSessionsResult: Sendable {
-    public let rows: [AurotroneChatSessionEntry]
+public struct MaxChatChildSessionsResult: Sendable {
+    public let rows: [MaxChatSessionEntry]
     public let isComplete: Bool
 
-    public init(rows: [AurotroneChatSessionEntry], isComplete: Bool) {
+    public init(rows: [MaxChatSessionEntry], isComplete: Bool) {
         self.rows = rows
         self.isComplete = isComplete
     }
 }
 
-public enum AurotroneChatChildSessionPager {
+public enum MaxChatChildSessionPager {
     private static let maxCollectedSessions = 100_000
     private static let maxPageRequests = 100
 
     public static func collect(
-        fetchPage: (Int) async throws -> AurotroneChatSessionsListResponse) async throws
-        -> AurotroneChatChildSessionsResult
+        fetchPage: (Int) async throws -> MaxChatSessionsListResponse) async throws
+        -> MaxChatChildSessionsResult
     {
-        var rowsByKey: [String: AurotroneChatSessionEntry] = [:]
+        var rowsByKey: [String: MaxChatSessionEntry] = [:]
         var expectedTotal: Int?
         var offset = 0
         for _ in 0..<Self.maxPageRequests {
@@ -966,24 +966,24 @@ public enum AurotroneChatChildSessionPager {
             for row in page.sessions {
                 rowsByKey[row.key] = row
                 if rowsByKey.count >= Self.maxCollectedSessions {
-                    return AurotroneChatChildSessionsResult(rows: Array(rowsByKey.values), isComplete: false)
+                    return MaxChatChildSessionsResult(rows: Array(rowsByKey.values), isComplete: false)
                 }
             }
             // A moving list is best effort; callers already refresh or offer retry.
             let hasMore = page.hasMore ?? page.totalCount.map { offset + page.sessions.count < $0 } ?? false
             if !hasMore {
-                return AurotroneChatChildSessionsResult(
+                return MaxChatChildSessionsResult(
                     rows: Array(rowsByKey.values), isComplete: expectedTotal.map { rowsByKey.count >= $0 } ?? true)
             }
             let nextOffset = page.nextOffset ?? ((page.offset ?? offset) + page.sessions.count)
             guard nextOffset > offset else { break }
             offset = nextOffset
         }
-        return AurotroneChatChildSessionsResult(rows: Array(rowsByKey.values), isComplete: false)
+        return MaxChatChildSessionsResult(rows: Array(rowsByKey.values), isComplete: false)
     }
 }
 
-public struct AurotroneChatSessionsListResponse: Codable, Sendable {
+public struct MaxChatSessionsListResponse: Codable, Sendable {
     public let ts: Double?
     public let activityExpiresAt: Double?
     public let path: String?
@@ -993,14 +993,14 @@ public struct AurotroneChatSessionsListResponse: Codable, Sendable {
     public var nextOffset: Int?
     public var nextOffsetPresent: Bool
     public var hasMore: Bool?
-    public let owners: [AurotroneChatSessionEntry.CreatedActor]?
+    public let owners: [MaxChatSessionEntry.CreatedActor]?
     public let ownerSessionCounts: [SessionOwnerSessionCount]?
     public let people: [SessionPerson]?
     public let peopleIncomplete: Bool?
     public let peopleSessionCount: Int?
     public let involvingProfileId: String?
-    public var defaults: AurotroneChatSessionsDefaults?
-    public var sessions: [AurotroneChatSessionEntry]
+    public var defaults: MaxChatSessionsDefaults?
+    public var sessions: [MaxChatSessionEntry]
 
     public init(
         ts: Double?,
@@ -1012,14 +1012,14 @@ public struct AurotroneChatSessionsListResponse: Codable, Sendable {
         nextOffset: Int? = nil,
         nextOffsetPresent: Bool? = nil,
         hasMore: Bool? = nil,
-        owners: [AurotroneChatSessionEntry.CreatedActor]? = nil,
+        owners: [MaxChatSessionEntry.CreatedActor]? = nil,
         ownerSessionCounts: [SessionOwnerSessionCount]? = nil,
         people: [SessionPerson]? = nil,
         peopleIncomplete: Bool? = nil,
         peopleSessionCount: Int? = nil,
         involvingProfileId: String? = nil,
-        defaults: AurotroneChatSessionsDefaults?,
-        sessions: [AurotroneChatSessionEntry])
+        defaults: MaxChatSessionsDefaults?,
+        sessions: [MaxChatSessionEntry])
     {
         self.ts = ts
         self.activityExpiresAt = activityExpiresAt
@@ -1057,13 +1057,13 @@ public struct AurotroneChatSessionsListResponse: Codable, Sendable {
             nextOffset: container.decodeIfPresent(Int.self, forKey: .nextOffset),
             nextOffsetPresent: container.contains(.nextOffset),
             hasMore: container.decodeIfPresent(Bool.self, forKey: .hasMore),
-            owners: container.decodeIfPresent([AurotroneChatSessionEntry.CreatedActor].self, forKey: .owners),
+            owners: container.decodeIfPresent([MaxChatSessionEntry.CreatedActor].self, forKey: .owners),
             ownerSessionCounts: container.decodeIfPresent([SessionOwnerSessionCount].self, forKey: .ownerSessionCounts),
             people: container.decodeIfPresent([SessionPerson].self, forKey: .people),
             peopleIncomplete: container.decodeIfPresent(Bool.self, forKey: .peopleIncomplete),
             peopleSessionCount: container.decodeIfPresent(Int.self, forKey: .peopleSessionCount),
             involvingProfileId: container.decodeIfPresent(String.self, forKey: .involvingProfileId),
-            defaults: container.decodeIfPresent(AurotroneChatSessionsDefaults.self, forKey: .defaults),
+            defaults: container.decodeIfPresent(MaxChatSessionsDefaults.self, forKey: .defaults),
             sessions: ChatSessionSharedFacts.decodeRows(from: decoder))
     }
 }

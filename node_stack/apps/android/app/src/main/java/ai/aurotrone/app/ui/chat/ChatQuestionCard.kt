@@ -1,12 +1,12 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatQuestionDraft
-import ai.aurotrone.app.chat.ChatQuestionPrompt
-import ai.aurotrone.app.chat.ChatQuestionStatus
-import ai.aurotrone.app.gateway.Question
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroPrimaryButton
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.chat.ChatQuestionDraft
+import ai.max.app.chat.ChatQuestionPrompt
+import ai.max.app.chat.ChatQuestionStatus
+import ai.max.app.gateway.Question
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.design.AuroPrimaryButton
+import ai.max.app.ui.design.AuroTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

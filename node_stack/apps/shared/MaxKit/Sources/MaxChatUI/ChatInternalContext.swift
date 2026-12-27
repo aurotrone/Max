@@ -1,13 +1,13 @@
 import Foundation
 
 enum ChatInternalContext {
-    static let begin = "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>"
-    static let end = "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>"
-    static let header = "Aurotrone runtime context:"
-    static let footer = "End Aurotrone runtime context."
+    static let begin = "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>"
+    static let end = "<<<END_MAX_INTERNAL_CONTEXT>>>"
+    static let header = "Max runtime context:"
+    static let footer = "End Max runtime context."
 
     static func mayContainProtectedContext(_ text: String) -> Bool {
-        text.contains("AUROTRONE_INTERNAL_CONTEXT") || text.contains(self.header)
+        text.contains("MAX_INTERNAL_CONTEXT") || text.contains(self.header)
     }
 
     static func strip(_ text: String) -> String {

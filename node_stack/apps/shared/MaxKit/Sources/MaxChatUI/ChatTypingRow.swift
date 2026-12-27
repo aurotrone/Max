@@ -4,7 +4,7 @@ import SwiftUI
 /// Who else is typing, in one line above the composer: their initials, three dots and their names.
 /// Never what they type.
 struct ChatTypingRow: View {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     private static let face: CGFloat = 16
 
     var body: some View {
@@ -15,15 +15,15 @@ struct ChatTypingRow: View {
                 HStack(spacing: -3) {
                     ForEach(typists.prefix(2)) { typist in
                         Text(verbatim: typist.name.first.map { String($0).uppercased() } ?? "?")
-                            .font(AurotroneChatTypography.avatarMark(diameter: Self.face, fraction: 0.5))
+                            .font(MaxChatTypography.avatarMark(diameter: Self.face, fraction: 0.5))
                             .foregroundStyle(.white)
                             .frame(width: Self.face, height: Self.face)
-                            .background(Circle().fill(AurotroneChatTheme.muted))
+                            .background(Circle().fill(MaxChatTheme.muted))
                     }
                 }
                 ChatTypingDots()
                 Text(verbatim: label)
-                    .font(AurotroneChatTypography.footnote)
+                    .font(MaxChatTypography.footnote)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)

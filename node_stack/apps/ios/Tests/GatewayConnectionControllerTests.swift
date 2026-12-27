@@ -3,13 +3,13 @@ import CoreLocation
 import Foundation
 import Network
 import Observation
-import AurotroneChatUI
+import MaxChatUI
 import os
 import Speech
 import Testing
 import UIKit
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @MainActor
 func makeOrdinaryIngress() -> GatewayIngressController {
@@ -123,19 +123,19 @@ struct GatewayRegistryTestIsolation {
     }
 }
 
-struct TemporaryAurotroneState {
+struct TemporaryMaxState {
     private let previousStateDirectory: String?
     private let previousInstanceID: Any?
     private let instanceID: String?
     private let dir: URL
 
     init(instanceID: String? = nil) throws {
-        self.previousStateDirectory = ProcessInfo.processInfo.environment["AUROTRONE_STATE_DIR"]
+        self.previousStateDirectory = ProcessInfo.processInfo.environment["MAX_STATE_DIR"]
         self.previousInstanceID = UserDefaults.standard.object(forKey: "node.instanceId")
         self.instanceID = instanceID
         self.dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: self.dir, withIntermediateDirectories: true)
-        setenv("AUROTRONE_STATE_DIR", self.dir.path, 1)
+        setenv("MAX_STATE_DIR", self.dir.path, 1)
         if let instanceID {
             UserDefaults.standard.set(instanceID, forKey: "node.instanceId")
         }
@@ -149,9 +149,9 @@ struct TemporaryAurotroneState {
         if let previousInstanceID {
             UserDefaults.standard.set(previousInstanceID, forKey: "node.instanceId")
         }
-        unsetenv("AUROTRONE_STATE_DIR")
+        unsetenv("MAX_STATE_DIR")
         if let previousStateDirectory {
-            setenv("AUROTRONE_STATE_DIR", previousStateDirectory, 1)
+            setenv("MAX_STATE_DIR", previousStateDirectory, 1)
         }
         try? FileManager.default.removeItem(at: self.dir)
     }
@@ -350,8 +350,8 @@ private func pendingHandoffDiagnostic(
             ingress: makeOrdinaryIngress())
         // A service nobody advertises: each resolve ends through NetService's 2 s timeout.
         let endpoint = NWEndpoint.service(
-            name: "aurotrone-missing-\(UUID().uuidString)",
-            type: "_aurotrone-gw._tcp",
+            name: "max-missing-\(UUID().uuidString)",
+            type: "_max-gw._tcp",
             domain: "local.",
             interface: nil)
         let completions = Completions()
@@ -399,7 +399,7 @@ private func pendingHandoffDiagnostic(
             case .discoveredGatewayConnect:
                 let gateway = GatewayDiscoveryModel.DiscoveredGateway(
                     name: "Nearby",
-                    endpoint: .service(name: "Nearby", type: "_aurotrone-gw._tcp", domain: "local.", interface: nil),
+                    endpoint: .service(name: "Nearby", type: "_max-gw._tcp", domain: "local.", interface: nil),
                     stableID: "test|\(UUID().uuidString)",
                     debugID: "nearby",
                     lanHost: nil,
@@ -479,7 +479,7 @@ private func pendingHandoffDiagnostic(
             "node.instanceId": "ios-test",
             "node.displayName": "Test Node",
             "camera.enabled": true,
-            "location.enabledMode": AurotroneLocationMode.always.rawValue,
+            "location.enabledMode": MaxLocationMode.always.rawValue,
             VoiceWakePreferences.enabledKey: true,
         ]) {
             let appModel = NodeAppModel()
@@ -490,14 +490,14 @@ private func pendingHandoffDiagnostic(
             let options = await controller.makeConnectOptions(deviceAuthGatewayID: nil)
             let caps = Set(options.caps)
 
-            #expect(!caps.contains(AurotroneCapability.canvas.rawValue))
-            #expect(caps.contains(AurotroneCapability.screen.rawValue))
-            #expect(!caps.contains(AurotroneGatewayClientCapability.inlineWidgets))
-            #expect(!caps.contains(AurotroneGatewayClientCapability.modelSelectionPolicy))
-            #expect(caps.contains(AurotroneCapability.camera.rawValue))
-            #expect(caps.contains(AurotroneCapability.location.rawValue))
-            #expect(caps.contains(AurotroneCapability.voiceWake.rawValue))
-            #expect(caps.contains(AurotroneCapability.talk.rawValue))
+            #expect(!caps.contains(MaxCapability.canvas.rawValue))
+            #expect(caps.contains(MaxCapability.screen.rawValue))
+            #expect(!caps.contains(MaxGatewayClientCapability.inlineWidgets))
+            #expect(!caps.contains(MaxGatewayClientCapability.modelSelectionPolicy))
+            #expect(caps.contains(MaxCapability.camera.rawValue))
+            #expect(caps.contains(MaxCapability.location.rawValue))
+            #expect(caps.contains(MaxCapability.voiceWake.rawValue))
+            #expect(caps.contains(MaxCapability.talk.rawValue))
 
             var expectedCommands = [
                 "screen.record", "system.notify", "chat.push",
@@ -524,7 +524,7 @@ private func pendingHandoffDiagnostic(
     @Test @MainActor func `current commands include location when enabled`() {
         withUserDefaults([
             "node.instanceId": "ios-test",
-            "location.enabledMode": AurotroneLocationMode.whileUsing.rawValue,
+            "location.enabledMode": MaxLocationMode.whileUsing.rawValue,
         ]) {
             let appModel = NodeAppModel()
             let controller = GatewayConnectionController(
@@ -533,7 +533,7 @@ private func pendingHandoffDiagnostic(
                 ingress: makeOrdinaryIngress())
             let commands = Set(controller._test_currentCommands())
 
-            #expect(commands.contains(AurotroneLocationCommand.get.rawValue))
+            #expect(commands.contains(MaxLocationCommand.get.rawValue))
         }
     }
 
@@ -585,7 +585,7 @@ private func pendingHandoffDiagnostic(
         withUserDefaults([
             "node.instanceId": "ios-test",
             "camera.enabled": true,
-            "location.enabledMode": AurotroneLocationMode.whileUsing.rawValue,
+            "location.enabledMode": MaxLocationMode.whileUsing.rawValue,
         ]) {
             let appModel = NodeAppModel()
             let controller = GatewayConnectionController(
@@ -595,27 +595,27 @@ private func pendingHandoffDiagnostic(
             let commands = Set(controller._test_currentCommands())
 
             // iOS should expose notify, but not host shell/exec-approval commands.
-            #expect(commands.contains(AurotroneSystemCommand.notify.rawValue))
-            #expect(!commands.contains(AurotroneSystemCommand.run.rawValue))
-            #expect(!commands.contains(AurotroneSystemCommand.which.rawValue))
-            #expect(!commands.contains(AurotroneSystemCommand.execApprovalsGet.rawValue))
-            #expect(!commands.contains(AurotroneSystemCommand.execApprovalsSet.rawValue))
+            #expect(commands.contains(MaxSystemCommand.notify.rawValue))
+            #expect(!commands.contains(MaxSystemCommand.run.rawValue))
+            #expect(!commands.contains(MaxSystemCommand.which.rawValue))
+            #expect(!commands.contains(MaxSystemCommand.execApprovalsGet.rawValue))
+            #expect(!commands.contains(MaxSystemCommand.execApprovalsSet.rawValue))
         }
     }
 
     @Test @MainActor func `operator connect options only request approval scope when enabled`() {
         let appModel = NodeAppModel()
         let withoutApprovalScope = appModel._test_makeOperatorConnectOptions(
-            clientId: "aurotrone-ios",
-            displayName: "Aurotrone iOS",
+            clientId: "max-ios",
+            displayName: "Max iOS",
             includeApprovalScope: false)
         let withApprovalScope = appModel._test_makeOperatorConnectOptions(
-            clientId: "aurotrone-ios",
-            displayName: "Aurotrone iOS",
+            clientId: "max-ios",
+            displayName: "Max iOS",
             includeApprovalScope: true)
         let withAdminScope = appModel._test_makeOperatorConnectOptions(
-            clientId: "aurotrone-ios",
-            displayName: "Aurotrone iOS",
+            clientId: "max-ios",
+            displayName: "Max iOS",
             includeAdminScope: true,
             includeApprovalScope: false)
 
@@ -628,14 +628,14 @@ private func pendingHandoffDiagnostic(
         #expect(withoutApprovalScope.scopes.contains("operator.talk.secrets"))
         #expect(!withoutApprovalScope.scopesAreExplicit)
         #expect(withoutApprovalScope.caps == [
-            AurotroneGatewayClientCapability.chatVideoUpload,
-            AurotroneGatewayClientCapability.agentKind,
-            AurotroneGatewayClientCapability.approvals,
-            AurotroneGatewayClientCapability.inlineWidgets,
-            AurotroneGatewayClientCapability.modelSelectionPolicy,
-            AurotroneGatewayClientCapability.sessionEditorAttachmentWarnings,
+            MaxGatewayClientCapability.chatVideoUpload,
+            MaxGatewayClientCapability.agentKind,
+            MaxGatewayClientCapability.approvals,
+            MaxGatewayClientCapability.inlineWidgets,
+            MaxGatewayClientCapability.modelSelectionPolicy,
+            MaxGatewayClientCapability.sessionEditorAttachmentWarnings,
             GatewayServerCapability.sessionScopedStreamDeltas.rawValue,
-            AurotroneGatewayClientCapability.ultrafast,
+            MaxGatewayClientCapability.ultrafast,
         ])
 
         #expect(withApprovalScope.scopes.contains("operator.approvals"))
@@ -646,8 +646,8 @@ private func pendingHandoffDiagnostic(
     @Test @MainActor func `operator talk permission upgrade uses explicit least privilege scopes`() {
         let appModel = NodeAppModel()
         let options = appModel._test_makeOperatorConnectOptions(
-            clientId: "aurotrone-ios",
-            displayName: "Aurotrone iOS",
+            clientId: "max-ios",
+            displayName: "Max iOS",
             includeApprovalScope: false,
             forceExplicitScopes: true)
 
@@ -1199,7 +1199,7 @@ private func pendingHandoffDiagnostic(
         let registryIsolation = await GatewayRegistryTestIsolation()
         defer { registryIsolation.restore() }
         let instanceID = "ios-test-\(UUID().uuidString)"
-        let temporaryState = try TemporaryAurotroneState(instanceID: instanceID)
+        let temporaryState = try TemporaryMaxState(instanceID: instanceID)
         defer { temporaryState.restore() }
         GatewaySettingsStore.saveGatewayCredentials(
             token: "stored-token",
@@ -1245,13 +1245,13 @@ private func pendingHandoffDiagnostic(
         let registryIsolation = await GatewayRegistryTestIsolation()
         defer { registryIsolation.restore() }
         let instanceID = "ios-context-path-\(UUID().uuidString)"
-        let temporaryState = try TemporaryAurotroneState(instanceID: instanceID)
+        let temporaryState = try TemporaryMaxState(instanceID: instanceID)
         defer { temporaryState.restore() }
         let link = GatewayConnectDeepLink(
             host: "192.168.1.41",
             port: 18789,
             tls: false,
-            contextPath: "/aurotrone%2Fgateway",
+            contextPath: "/max%2Fgateway",
             bootstrapToken: nil,
             token: nil,
             password: nil)
@@ -1280,11 +1280,11 @@ private func pendingHandoffDiagnostic(
         await waitUntil { appModel.activeGatewayConnectConfig != nil }
 
         #expect(
-            percentEncodedPath(of: appModel.activeGatewayConnectConfig?.url) == "/aurotrone%2Fgateway",
+            percentEncodedPath(of: appModel.activeGatewayConnectConfig?.url) == "/max%2Fgateway",
             pendingHandoffDiagnostic(controller, model: appModel, expectedGeneration: setupGeneration))
         #expect(appModel.activeGatewayConnectConfig?.effectiveStableID == setupAuth.targetStableID)
         let stored = try #require(GatewaySettingsStore.activeGatewayEntry())
-        #expect(stored.contextPath == "/aurotrone%2Fgateway")
+        #expect(stored.contextPath == "/max%2Fgateway")
 
         appModel.disconnectGateway()
         await appModel.waitForGatewaySessionResetIfNeeded()
@@ -1293,7 +1293,7 @@ private func pendingHandoffDiagnostic(
         await waitUntil { appModel.activeGatewayConnectConfig != nil }
 
         #expect(
-            percentEncodedPath(of: appModel.activeGatewayConnectConfig?.url) == "/aurotrone%2Fgateway",
+            percentEncodedPath(of: appModel.activeGatewayConnectConfig?.url) == "/max%2Fgateway",
             """
             \(pendingHandoffDiagnostic(controller, model: appModel, expectedGeneration: expectedGeneration).rawValue), \
             resetEntered=\(resetEntered), resetCompleted=\(resetCompleted)
@@ -1305,7 +1305,7 @@ private func pendingHandoffDiagnostic(
         let registryIsolation = await GatewayRegistryTestIsolation()
         defer { registryIsolation.restore() }
         let instanceID = "legacy-relay-\(UUID().uuidString)"
-        let temporaryState = try TemporaryAurotroneState(instanceID: instanceID)
+        let temporaryState = try TemporaryMaxState(instanceID: instanceID)
         defer { temporaryState.restore() }
         let gatewayService = GatewaySettingsStore._testGatewayService
 
@@ -1444,7 +1444,7 @@ private func pendingHandoffDiagnostic(
     }
 
     @Test @MainActor func `foreground frame schedules deferred Share cleanup`() async throws {
-        let temporaryState = try TemporaryAurotroneState()
+        let temporaryState = try TemporaryMaxState()
         defer { temporaryState.restore() }
         _ = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .first(where: { $0.activationState == .foregroundActive }))
@@ -1461,7 +1461,7 @@ private func pendingHandoffDiagnostic(
             gatewayID: "maintenance-gateway",
             profile: .shareExtension))
 
-        let delegate = AurotroneAppDelegate()
+        let delegate = MaxAppDelegate()
         delegate.scenePhaseChanged(.active)
         #expect(DeviceAuthStore.loadToken(
             deviceId: identity.deviceId, role: "node", profile: .shareExtension)?.token == "legacy-share-token")
@@ -1480,7 +1480,7 @@ private func pendingHandoffDiagnostic(
         let previousStableID = "manual|previous.gateway.example.com|443"
         let stableID = "manual|new.gateway.example.com|443"
         let instanceID = "bootstrap-handoff-\(UUID().uuidString)"
-        let temporaryState = try TemporaryAurotroneState(instanceID: instanceID)
+        let temporaryState = try TemporaryMaxState(instanceID: instanceID)
         defer { temporaryState.restore() }
         let identity = DeviceIdentityStore.loadOrCreate()
         _ = DeviceAuthStore.storeToken(
@@ -1578,7 +1578,7 @@ private func pendingHandoffDiagnostic(
     @Test(arguments: [false, true]) @MainActor
     func `incomplete setup distinguishes missing roles from failed storage`(receivedOperator: Bool) async throws {
         let stableID = "manual|handoff.gateway.example.com|443"
-        let temporaryState = try TemporaryAurotroneState(instanceID: UUID().uuidString)
+        let temporaryState = try TemporaryMaxState(instanceID: UUID().uuidString)
         defer { temporaryState.restore() }
         let options = Self.makeNodeOptions(allowStoredDeviceAuth: false, deviceAuthGatewayID: stableID)
         let appModel = NodeAppModel()
@@ -1612,7 +1612,7 @@ private func pendingHandoffDiagnostic(
     @Test @MainActor func `onboarding reset forgets saved chat focus for every paired gateway`() async throws {
         let registryIsolation = await GatewayRegistryTestIsolation()
         defer { registryIsolation.restore() }
-        let temporaryState = try TemporaryAurotroneState()
+        let temporaryState = try TemporaryMaxState()
         defer { temporaryState.restore() }
         let gatewayIDs = (0..<2).map { "manual|reset-\($0)-\(UUID().uuidString).example.com|443" }
         defer {
@@ -1640,7 +1640,7 @@ private func pendingHandoffDiagnostic(
     }
 
     @Test @MainActor func `bootstrap pairing clears only the target gateway`() async throws {
-        let temporaryState = try TemporaryAurotroneState()
+        let temporaryState = try TemporaryMaxState()
         defer { temporaryState.restore() }
         let gatewayA = "manual|gateway-a-\(UUID().uuidString)|443"
         let gatewayB = "manual|gateway-b-\(UUID().uuidString)|443"
@@ -1933,7 +1933,7 @@ private func pendingHandoffDiagnostic(
     @Test @MainActor func `reconnects keep the user's auto-connect choice`() async throws {
         let registryIsolation = await GatewayRegistryTestIsolation()
         defer { registryIsolation.restore() }
-        let state = try TemporaryAurotroneState(instanceID: "autoconnect-\(UUID().uuidString)")
+        let state = try TemporaryMaxState(instanceID: "autoconnect-\(UUID().uuidString)")
         defer { state.restore() }
         try await withUserDefaults(["gateway.autoconnect": false]) {
             let defaults = UserDefaults.standard
@@ -1954,7 +1954,7 @@ private func pendingHandoffDiagnostic(
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "aurotrone-ios",
+                    clientId: "max-ios",
                     clientMode: "node",
                     clientDisplayName: "Auto-connect Test",
                     deviceAuthGatewayID: stableID),
@@ -2110,7 +2110,7 @@ private func pendingHandoffDiagnostic(
         let stableID = "\u{0085}gateway-e\u{0301}"
         let endpoint: NWEndpoint = .service(
             name: "Exact Owner",
-            type: "_aurotrone-gw._tcp",
+            type: "_max-gw._tcp",
             domain: "local.",
             interface: nil)
         let gateway = GatewayDiscoveryModel.DiscoveredGateway(
@@ -2187,7 +2187,7 @@ private func pendingHandoffDiagnostic(
         let appModel = NodeAppModel()
         defer { appModel.disconnectGateway() }
         let options = Self.makeNodeOptions(
-            client: ("aurotrone-ios", nil),
+            client: ("max-ios", nil),
             deviceAuthGatewayID: stableID)
         let config = try GatewayConnectConfig(
             url: #require(URL(string: "wss://127.0.0.1:1")),
@@ -2736,7 +2736,7 @@ private func pendingHandoffDiagnostic(
             sessionKey: "main",
             requiresForegroundSignIn: requiresSignIn)
         #expect(ShareGatewayRelaySettings.saveConfig(config))
-        let defaults = try #require(UserDefaults(suiteName: AurotroneAppGroup.identifier))
+        let defaults = try #require(UserDefaults(suiteName: MaxAppGroup.identifier))
         let data = try #require(defaults.data(forKey: "share.gatewayRelay.config.v1"))
         let metadata = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(metadata["requiresForegroundSignIn"] as? Bool == requiresSignIn)
@@ -2759,7 +2759,7 @@ private func pendingHandoffDiagnostic(
             password: password,
             sessionKey: "main")))
 
-        let defaults = try #require(UserDefaults(suiteName: AurotroneAppGroup.identifier))
+        let defaults = try #require(UserDefaults(suiteName: MaxAppGroup.identifier))
         let persisted = try #require(defaults.data(forKey: "share.gatewayRelay.config.v1"))
         #expect(persisted.range(of: Data(token.utf8)) == nil)
         #expect(persisted.range(of: Data(password.utf8)) == nil)
@@ -2784,7 +2784,7 @@ private func pendingHandoffDiagnostic(
         defer { registryIsolation.restore() }
         let token = "legacy-token-\(UUID().uuidString)"
         let password = "legacy-password-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: AurotroneAppGroup.identifier))
+        let defaults = try #require(UserDefaults(suiteName: MaxAppGroup.identifier))
         let legacy = try JSONSerialization.data(withJSONObject: [
             "gatewayURLString": "wss://legacy-relay.example.com",
             "gatewayStableID": "manual|legacy-relay.example.com|443",
@@ -3066,7 +3066,7 @@ private func pendingHandoffDiagnostic(
         let registryIsolation = await GatewayRegistryTestIsolation()
         defer { registryIsolation.restore() }
         let host = "context-path-trust.example.com"
-        let contextPath = "/aurotrone-gateway"
+        let contextPath = "/max-gateway"
         let stableID = GatewayConnectionController.ManualAuthOverride.manualStableID(
             host: host,
             port: 443,
@@ -3576,7 +3576,7 @@ private func pendingHandoffDiagnostic(
     @Test @MainActor func `chat cache remains isolated when active gateway switches`() async throws {
         let registryIsolation = await GatewayRegistryTestIsolation()
         defer { registryIsolation.restore() }
-        let temporaryState = try TemporaryAurotroneState()
+        let temporaryState = try TemporaryMaxState()
         defer { temporaryState.restore() }
         let gatewayA = "manual|gateway-a|18789"
         let gatewayB = "manual|gateway-b|18789"
@@ -3590,7 +3590,7 @@ private func pendingHandoffDiagnostic(
             useTLS: false,
             lastConnectedAtMs: nil))
         let appModel = NodeAppModel()
-        var session = AurotroneChatSessionEntry(
+        var session = MaxChatSessionEntry(
             key: "agent:main:a",
             kind: nil,
             displayName: "Gateway A session",

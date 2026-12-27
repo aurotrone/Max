@@ -3,8 +3,8 @@ import WebKit
 
 @MainActor
 final class DashboardAppLinkMessageHandler: NSObject, WKScriptMessageHandler {
-    static let name = "aurotroneAppLink"
-    static let world = WKContentWorld.world(name: "Aurotrone App Links")
+    static let name = "maxAppLink"
+    static let world = WKContentWorld.world(name: "Max App Links")
     weak var owner: DashboardWindowController?
 
     func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -25,7 +25,7 @@ extension DashboardWindowController {
           if (!anchor || anchor.hasAttribute('download') || anchor.hasAttribute('data-file-path')) return;
           if (anchor.target && anchor.target !== '_self' && anchor.target !== '_blank') return;
           const url = new URL(anchor.href, location.href);
-          if (url.protocol !== 'aurotrone:') return;
+          if (url.protocol !== 'max:') return;
           window.webkit.messageHandlers.\(DashboardAppLinkMessageHandler.name).postMessage(url.href);
           event.preventDefault();
         });

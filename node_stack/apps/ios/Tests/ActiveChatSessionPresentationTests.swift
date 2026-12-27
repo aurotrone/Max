@@ -1,10 +1,10 @@
 import Foundation
 import Observation
-import AurotroneProtocol
+import MaxProtocol
 import Synchronization
 import XCTest
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 final class ActiveChatSessionPresentationTests: XCTestCase {
@@ -17,8 +17,8 @@ final class ActiveChatSessionPresentationTests: XCTestCase {
         defer { model.detachTransport() }
         // Let the fixture bootstrap finish so it cannot replace the roster under test.
         await model.bootstrapTask?.value
-        let active = AurotroneChatSessionEntry(key: model.sessionKey, label: "Active")
-        let other = AurotroneChatSessionEntry(
+        let active = MaxChatSessionEntry(key: model.sessionKey, label: "Active")
+        let other = MaxChatSessionEntry(
             key: "agent:main:other", hasActiveRun: true, activeRunIds: ["other-run"])
         model.sessions = [active, other]
         try await self.waitUntil { owner.activeSessionPresentation?.header?.title == "Active" }

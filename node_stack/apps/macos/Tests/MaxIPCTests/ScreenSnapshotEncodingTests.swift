@@ -1,12 +1,12 @@
 import AppKit
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct ScreenSnapshotEncodingTests {
-    @Test(arguments: [AurotroneScreenSnapshotFormat.jpeg, .png])
-    func `captured frame preserves format and metadata`(format: AurotroneScreenSnapshotFormat) throws {
+    @Test(arguments: [MaxScreenSnapshotFormat.jpeg, .png])
+    func `captured frame preserves format and metadata`(format: MaxScreenSnapshotFormat) throws {
         let context = try #require(CGContext(
             data: nil,
             width: 6,

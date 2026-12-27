@@ -12,7 +12,7 @@ export async function resolveCiExtensionLintSelection(
   const fullReasons: string[] = [];
   const relevantFiles: string[] = [];
   if (forceFull) {
-    fullReasons.push("AUROTRONE_CI_EXTENSION_LINT_FULL");
+    fullReasons.push("MAX_CI_EXTENSION_LINT_FULL");
   }
   for (const file of [...new Set(changedFiles)].toSorted()) {
     if (path.isAbsolute(file) || file.split("/").some((part) => part === ".." || !part)) {
@@ -52,8 +52,8 @@ export async function resolveCiExtensionLintSelection(
         "scripts/ci-static-step.sh",
         "scripts/lib/plugin-sdk-entrypoints.json",
         "scripts/lib/plugin-sdk-private-local-only-subpaths.json",
-        "src/state/aurotrone-state-schema.sql",
-        "src/state/aurotrone-agent-schema.sql",
+        "src/state/max-state-schema.sql",
+        "src/state/max-agent-schema.sql",
       ].includes(file)
     ) {
       fullReasons.push(`lint or type policy: ${file}`);

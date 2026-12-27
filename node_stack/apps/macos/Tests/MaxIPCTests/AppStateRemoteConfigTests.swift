@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private struct StoredGatewayPreference {
     let stableID: String?
@@ -131,10 +131,10 @@ struct AppStateRemoteConfigTests {
     func `route edit during config read fails the source snapshot closed`() async {
         let configPath = TestIsolation.tempConfigPath()
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath],
+            env: ["MAX_CONFIG_PATH": configPath],
             defaults: [connectionModeKey: AppState.ConnectionMode.remote.rawValue])
         {
-            #expect(AurotroneConfigFile.saveDict([
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -210,10 +210,10 @@ struct AppStateRemoteConfigTests {
     func `invalid remote edit retires the prior canonical gateway route`() async {
         let configPath = TestIsolation.tempConfigPath()
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath],
+            env: ["MAX_CONFIG_PATH": configPath],
             defaults: [connectionModeKey: AppState.ConnectionMode.remote.rawValue])
         {
-            #expect(AurotroneConfigFile.saveDict([
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -244,10 +244,10 @@ struct AppStateRemoteConfigTests {
     func `remote identity edit updates canonical SSH config before routing resumes`() async {
         let configPath = TestIsolation.tempConfigPath()
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath],
+            env: ["MAX_CONFIG_PATH": configPath],
             defaults: [connectionModeKey: AppState.ConnectionMode.remote.rawValue])
         {
-            #expect(AurotroneConfigFile.saveDict([
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -268,7 +268,7 @@ struct AppStateRemoteConfigTests {
             #expect(state.gatewayConfigIsCurrentForRouting)
             let persisted = CommandResolver.connectionSettings()
             #expect(persisted.identity == "/tmp/new-identity")
-            let remote = (AurotroneConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
+            let remote = (MaxConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
                 as? [String: Any]
             #expect(remote?["sshIdentity"] as? String == "/tmp/new-identity")
         }
@@ -277,10 +277,10 @@ struct AppStateRemoteConfigTests {
     @Test(arguments: [nil, "wss://previous.example.test"] as [String?])
     func `incomplete direct URL edits survive sync until completed`(savedURL: String?) async {
         let configPath = TestIsolation.tempConfigPath()
-        await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             var remote: [String: Any] = ["transport": "direct"]
             remote["url"] = savedURL
-            #expect(AurotroneConfigFile.saveDict(["gateway": ["mode": "remote", "remote": remote]]))
+            #expect(MaxConfigFile.saveDict(["gateway": ["mode": "remote", "remote": remote]]))
             let state = AppState(preview: true)
             state._testEnableGatewayConfigSync()
 
@@ -291,7 +291,7 @@ struct AppStateRemoteConfigTests {
                 #expect(state.remoteUrl == draft)
                 #expect(state._testDirtyGatewayConfigFields == ["gateway.remote.url"])
                 #expect(!state.gatewayConfigIsCurrentForRouting)
-                #expect(GatewayRemoteConfig.resolveUrlString(root: AurotroneConfigFile.loadDict()) == savedURL)
+                #expect(GatewayRemoteConfig.resolveUrlString(root: MaxConfigFile.loadDict()) == savedURL)
             }
 
             state.remoteUrl += "gateway.example.test"
@@ -299,43 +299,43 @@ struct AppStateRemoteConfigTests {
             #expect(state.remoteUrl == "wss://gateway.example.test")
             #expect(state._testDirtyGatewayConfigFields.isEmpty)
             #expect(state.gatewayConfigIsCurrentForRouting)
-            #expect(GatewayRemoteConfig.resolveUrlString(root: AurotroneConfigFile.loadDict()) == state.remoteUrl)
+            #expect(GatewayRemoteConfig.resolveUrlString(root: MaxConfigFile.loadDict()) == state.remoteUrl)
         }
     }
 
     @Test
     func `incomplete direct URL retains ownership across external config edits`() async {
         let configPath = TestIsolation.tempConfigPath()
-        await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             var remote = ["transport": "direct", "url": "wss://previous.example.test", "token": "old-token"]
-            #expect(AurotroneConfigFile.saveDict(["gateway": ["mode": "remote", "remote": remote]]))
+            #expect(MaxConfigFile.saveDict(["gateway": ["mode": "remote", "remote": remote]]))
             let state = AppState(preview: true)
             state._testEnableGatewayConfigSync()
             state.remoteUrl = "wss://"
             await state._testAwaitGatewayConfigSync()
 
             remote["token"] = "new-token"
-            var externalRoot = AurotroneConfigFile.loadDict()
+            var externalRoot = MaxConfigFile.loadDict()
             var externalGateway = externalRoot["gateway"] as? [String: Any] ?? [:]
             externalGateway["remote"] = remote
             externalRoot["gateway"] = externalGateway
-            #expect(AurotroneConfigFile.saveDict(externalRoot))
+            #expect(MaxConfigFile.saveDict(externalRoot))
             state.applyConfigFromDisk()
             #expect(state.remoteUrl == "wss://")
             #expect(state.remoteToken == "new-token")
             #expect(state.gatewayConfigConflict == nil)
 
             remote["url"] = "wss://external.example.test"
-            externalRoot = AurotroneConfigFile.loadDict()
+            externalRoot = MaxConfigFile.loadDict()
             externalGateway = externalRoot["gateway"] as? [String: Any] ?? [:]
             externalGateway["remote"] = remote
             externalRoot["gateway"] = externalGateway
-            #expect(AurotroneConfigFile.saveDict(externalRoot))
+            #expect(MaxConfigFile.saveDict(externalRoot))
             state.applyConfigFromDisk()
             #expect(state.remoteUrl == "wss://")
             #expect(state._testConflictedGatewayConfigFields == ["gateway.remote.url"])
             #expect(!state.keepGatewayConfigEdits())
-            #expect(GatewayRemoteConfig.resolveUrlString(root: AurotroneConfigFile.loadDict()) == remote["url"])
+            #expect(GatewayRemoteConfig.resolveUrlString(root: MaxConfigFile.loadDict()) == remote["url"])
             #expect(state.useFileGatewayConfigConflict())
             #expect(state.remoteUrl == remote["url"])
             #expect(state._testDirtyGatewayConfigFields.isEmpty)
@@ -346,8 +346,8 @@ struct AppStateRemoteConfigTests {
     @Test
     func `successful gateway config sync clears dirty fields`() async {
         let configPath = TestIsolation.tempConfigPath()
-        await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(AurotroneConfigFile.saveDict([
+        await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -367,7 +367,7 @@ struct AppStateRemoteConfigTests {
             #expect(!state.remoteTokenDirty)
             #expect(state._testDirtyGatewayConfigFields.isEmpty)
             #expect(state.gatewayConfigIsCurrentForRouting)
-            let remote = (AurotroneConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
+            let remote = (MaxConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
                 as? [String: Any]
             #expect(remote?["token"] as? String == "app-token")
 
@@ -385,11 +385,11 @@ struct AppStateRemoteConfigTests {
     {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             let priorToken: Any = storedTokenIsReference
                 ? ["$secretRef": "gateway-a-token"]
                 : "gateway-a-token"
-            #expect(AurotroneConfigFile.saveDict([
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -428,7 +428,7 @@ struct AppStateRemoteConfigTests {
             }
             await state._testAwaitGatewayConfigSync()
 
-            let persisted = AurotroneConfigFile.loadDict()
+            let persisted = MaxConfigFile.loadDict()
             #expect(GatewayRemoteConfig.resolveGatewayUrl(root: persisted) == expectedURL)
             #expect(GatewayRemoteConfig.resolveTokenString(root: persisted) ==
                 (promoteProfile ? "gateway-b-token" : nil))
@@ -458,8 +458,8 @@ struct AppStateRemoteConfigTests {
     {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(AurotroneConfigFile.saveDict([
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -470,7 +470,7 @@ struct AppStateRemoteConfigTests {
                     ],
                 ],
             ]))
-            let original = AurotroneConfigFile.loadDict()
+            let original = MaxConfigFile.loadDict()
             var saveAttempts = 0
             let state = AppState(preview: true, gatewayConfigSaver: { _, _ in
                 saveAttempts += 1
@@ -494,7 +494,7 @@ struct AppStateRemoteConfigTests {
             await state._testAwaitGatewayConfigSync()
 
             #expect(saveAttempts == (failure == "save" ? 1 : 0))
-            #expect(NSDictionary(dictionary: AurotroneConfigFile.loadDict()).isEqual(to: original))
+            #expect(NSDictionary(dictionary: MaxConfigFile.loadDict()).isEqual(to: original))
             #expect(state.remoteUrl == "wss://gateway-a.example.test")
             #expect(state.remoteToken.isEmpty)
             #expect(state.remoteTokenUnsupported)
@@ -507,8 +507,8 @@ struct AppStateRemoteConfigTests {
     func `trusted setup commits its route credentials and pin together`(usesPassword: Bool) async throws {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(AurotroneConfigFile.saveDict([
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "auth": ["token": "local-token"],
@@ -526,7 +526,7 @@ struct AppStateRemoteConfigTests {
             var saveAttempts = 0
             let state = AppState(preview: true, gatewayConfigSaver: { root, allowRemoval in
                 saveAttempts += 1
-                return AurotroneConfigFile.saveDict(root, allowGatewayModeRemoval: allowRemoval)
+                return MaxConfigFile.saveDict(root, allowGatewayModeRemoval: allowRemoval)
             })
             state._testEnableGatewayConfigSync()
             let pin = String(repeating: "a", count: 64)
@@ -541,7 +541,7 @@ struct AppStateRemoteConfigTests {
 
             try DashboardPrimaryGatewayAdapter(state: state).apply(link: link)
 
-            let persisted = AurotroneConfigFile.loadDict()
+            let persisted = MaxConfigFile.loadDict()
             let gateway = try #require(persisted["gateway"] as? [String: Any])
             let remote = try #require(gateway["remote"] as? [String: Any])
             #expect(saveAttempts == 1)
@@ -565,13 +565,13 @@ struct AppStateRemoteConfigTests {
     func `profile promotion follows current primary authority`(interruption: String) async throws {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(AurotroneConfigFile.saveDict([
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
+            #expect(MaxConfigFile.saveDict([
                 "gateway": ["mode": "remote", "remote": [
                     "transport": "direct", "url": "wss://previous.example:443", "token": "previous-token",
                 ]],
             ]))
-            let original = AurotroneConfigFile.loadDict()
+            let original = MaxConfigFile.loadDict()
             let state = AppState(preview: true)
             state._testEnableGatewayConfigSync()
             let gate = GatewayConfigReadGate()
@@ -597,7 +597,7 @@ struct AppStateRemoteConfigTests {
                     throw error
                 }
             } else {
-                var root = AurotroneConfigFile.loadDict()
+                var root = MaxConfigFile.loadDict()
                 if interruption == "file" || interruption == "observed-file" ||
                     interruption == "observed-file-round-trip"
                 {
@@ -606,13 +606,13 @@ struct AppStateRemoteConfigTests {
                     ]]
                 }
                 root["agents"] = ["defaults": ["workspace": "/example/updated-workspace"]]
-                #expect(AurotroneConfigFile.saveDict(root))
+                #expect(MaxConfigFile.saveDict(root))
                 if interruption.hasPrefix("observed-") {
                     state.applyConfigOverrides(root)
                 }
                 if interruption == "observed-file-round-trip" {
                     root["gateway"] = original["gateway"]
-                    #expect(AurotroneConfigFile.saveDict(root))
+                    #expect(MaxConfigFile.saveDict(root))
                     state.applyConfigOverrides(root)
                 }
             }
@@ -625,7 +625,7 @@ struct AppStateRemoteConfigTests {
                 await #expect(throws: Error.self) { try await promotion.value }
             }
 
-            let root = AurotroneConfigFile.loadDict()
+            let root = MaxConfigFile.loadDict()
             let expectedHost = interruption == "cancel" || interruption == "observed-file-round-trip" ? "previous" :
                 canPromote ? "delayed" : "newer"
             let expectedURL = interruption == "selection"
@@ -644,8 +644,8 @@ struct AppStateRemoteConfigTests {
     @Test
     func `failed gateway config sync retains dirty fields`() async {
         let configPath = TestIsolation.tempConfigPath()
-        await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(AurotroneConfigFile.saveDict([
+        await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -664,7 +664,7 @@ struct AppStateRemoteConfigTests {
             #expect(state.remoteTokenDirty)
             #expect(state._testDirtyGatewayConfigFields == ["gateway.remote.token"])
             #expect(!state.gatewayConfigIsCurrentForRouting)
-            let remote = (AurotroneConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
+            let remote = (MaxConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
                 as? [String: Any]
             #expect(remote?["token"] as? String == "disk-token")
         }
@@ -673,8 +673,8 @@ struct AppStateRemoteConfigTests {
     @Test
     func `config watcher adopts non-dirty remote gateway fields`() async {
         let configPath = TestIsolation.tempConfigPath()
-        await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(AurotroneConfigFile.saveDict([
+        await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -686,7 +686,7 @@ struct AppStateRemoteConfigTests {
             ]))
             let state = AppState(preview: true)
 
-            #expect(AurotroneConfigFile.saveDict([
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -713,8 +713,8 @@ struct AppStateRemoteConfigTests {
     @Test
     func `external token edit after successful sync is not reverted`() async {
         let configPath = TestIsolation.tempConfigPath()
-        await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(AurotroneConfigFile.saveDict([
+        await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -731,17 +731,17 @@ struct AppStateRemoteConfigTests {
             await state._testAwaitGatewayConfigSync()
             #expect(!state.remoteTokenDirty)
 
-            var externalRoot = AurotroneConfigFile.loadDict()
+            var externalRoot = MaxConfigFile.loadDict()
             var gateway = externalRoot["gateway"] as? [String: Any] ?? [:]
             var remote = gateway["remote"] as? [String: Any] ?? [:]
             remote["token"] = "external-token"
             gateway["remote"] = remote
             externalRoot["gateway"] = gateway
-            #expect(AurotroneConfigFile.saveDict(externalRoot))
+            #expect(MaxConfigFile.saveDict(externalRoot))
 
             #expect(state.syncGatewayConfigNow())
             #expect(state.remoteToken == "external-token")
-            let persistedRemote = (AurotroneConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
+            let persistedRemote = (MaxConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
                 as? [String: Any]
             #expect(persistedRemote?["token"] as? String == "external-token")
         }
@@ -750,8 +750,8 @@ struct AppStateRemoteConfigTests {
     @Test
     func `dirty external token conflict offers both recovery choices`() async {
         let configPath = TestIsolation.tempConfigPath()
-        await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(AurotroneConfigFile.saveDict([
+        await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -767,19 +767,19 @@ struct AppStateRemoteConfigTests {
             let state = AppState(
                 preview: true,
                 gatewayConfigSaver: { root, _ in
-                    rejectSaves ? false : AurotroneConfigFile.saveDict(root)
+                    rejectSaves ? false : MaxConfigFile.saveDict(root)
                 })
             state.remoteIdentity = "/tmp/app-identity"
             state.remoteToken = "app-token"
 
-            var externalRoot = AurotroneConfigFile.loadDict()
+            var externalRoot = MaxConfigFile.loadDict()
             var gateway = externalRoot["gateway"] as? [String: Any] ?? [:]
             var remote = gateway["remote"] as? [String: Any] ?? [:]
             remote.removeValue(forKey: "sshIdentity")
             remote["token"] = "external-token"
             gateway["remote"] = remote
             externalRoot["gateway"] = gateway
-            #expect(AurotroneConfigFile.saveDict(externalRoot))
+            #expect(MaxConfigFile.saveDict(externalRoot))
             state.applyConfigFromDisk()
 
             #expect(state.remoteIdentity == "/tmp/app-identity")
@@ -799,7 +799,7 @@ struct AppStateRemoteConfigTests {
 
             state._testEnableGatewayConfigSync()
             #expect(!state.syncGatewayConfigNow())
-            var persistedRemote = (AurotroneConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
+            var persistedRemote = (MaxConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
                 as? [String: Any]
             #expect(persistedRemote?["token"] as? String == "external-token")
             #expect(state.remoteToken == "app-token")
@@ -813,18 +813,18 @@ struct AppStateRemoteConfigTests {
             #expect(state.gatewayConfigIsCurrentForRouting)
 
             state.remoteToken = "kept-token"
-            externalRoot = AurotroneConfigFile.loadDict()
+            externalRoot = MaxConfigFile.loadDict()
             gateway = externalRoot["gateway"] as? [String: Any] ?? [:]
             remote = gateway["remote"] as? [String: Any] ?? [:]
             remote["token"] = "second-external-token"
             gateway["remote"] = remote
             externalRoot["gateway"] = gateway
-            #expect(AurotroneConfigFile.saveDict(externalRoot))
+            #expect(MaxConfigFile.saveDict(externalRoot))
             state.applyConfigFromDisk()
 
             #expect(state.gatewayConfigConflict?.fields == [.remoteToken])
             #expect(state.keepGatewayConfigEdits())
-            persistedRemote = (AurotroneConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
+            persistedRemote = (MaxConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
                 as? [String: Any]
             #expect(persistedRemote?["token"] as? String == "kept-token")
             #expect(state.remoteToken == "kept-token")
@@ -834,18 +834,18 @@ struct AppStateRemoteConfigTests {
             #expect(state.gatewayConfigIsCurrentForRouting)
 
             state.remoteToken = "unsaved-token"
-            externalRoot = AurotroneConfigFile.loadDict()
+            externalRoot = MaxConfigFile.loadDict()
             gateway = externalRoot["gateway"] as? [String: Any] ?? [:]
             remote = gateway["remote"] as? [String: Any] ?? [:]
             remote["token"] = "third-external-token"
             gateway["remote"] = remote
             externalRoot["gateway"] = gateway
-            #expect(AurotroneConfigFile.saveDict(externalRoot))
+            #expect(MaxConfigFile.saveDict(externalRoot))
             state.applyConfigFromDisk()
 
             rejectSaves = true
             #expect(!state.keepGatewayConfigEdits())
-            persistedRemote = (AurotroneConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
+            persistedRemote = (MaxConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
                 as? [String: Any]
             #expect(persistedRemote?["token"] as? String == "third-external-token")
             #expect(state.remoteToken == "unsaved-token")
@@ -858,8 +858,8 @@ struct AppStateRemoteConfigTests {
     @Test
     func `dirty token does not claim an externally changed remote URL`() async {
         let configPath = TestIsolation.tempConfigPath()
-        await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(AurotroneConfigFile.saveDict([
+        await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -872,13 +872,13 @@ struct AppStateRemoteConfigTests {
             let state = AppState(preview: true)
             state.remoteToken = "app-token"
 
-            var externalRoot = AurotroneConfigFile.loadDict()
+            var externalRoot = MaxConfigFile.loadDict()
             var gateway = externalRoot["gateway"] as? [String: Any] ?? [:]
             var remote = gateway["remote"] as? [String: Any] ?? [:]
             remote["url"] = "wss://new-gateway.example.test"
             gateway["remote"] = remote
             externalRoot["gateway"] = gateway
-            #expect(AurotroneConfigFile.saveDict(externalRoot))
+            #expect(MaxConfigFile.saveDict(externalRoot))
             state.applyConfigFromDisk()
 
             #expect(state.remoteToken == "app-token")
@@ -887,7 +887,7 @@ struct AppStateRemoteConfigTests {
 
             state._testEnableGatewayConfigSync()
             #expect(state.syncGatewayConfigNow())
-            let persistedRemote = (AurotroneConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
+            let persistedRemote = (MaxConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"]
                 as? [String: Any]
             #expect(persistedRemote?["token"] as? String == "app-token")
             #expect(persistedRemote?["url"] as? String == "wss://new-gateway.example.test")
@@ -1013,10 +1013,10 @@ struct AppStateRemoteConfigTests {
         defer { restoreGatewayPreference(previousGatewayPreference) }
 
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath],
+            env: ["MAX_CONFIG_PATH": configPath],
             defaults: [connectionModeKey: AppState.ConnectionMode.remote.rawValue])
         {
-            #expect(AurotroneConfigFile.saveDict([
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -1053,13 +1053,13 @@ extension AppStateRemoteConfigTests {
         defer { restoreGatewayPreference(previousGatewayPreference) }
 
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath],
+            env: ["MAX_CONFIG_PATH": configPath],
             defaults: [
                 connectionModeKey: AppState.ConnectionMode.remote.rawValue,
                 remoteTargetKey: "alice@gateway-a.example.test",
                 remoteIdentityKey: "/tmp/gateway-a-id",
             ]) {
-                #expect(AurotroneConfigFile.saveDict([
+                #expect(MaxConfigFile.saveDict([
                     "gateway": [
                         "mode": "remote",
                         "remote": [
@@ -1099,13 +1099,13 @@ extension AppStateRemoteConfigTests {
         defer { restoreGatewayPreference(previousGatewayPreference) }
 
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath],
+            env: ["MAX_CONFIG_PATH": configPath],
             defaults: [
                 connectionModeKey: AppState.ConnectionMode.remote.rawValue,
                 remoteTargetKey: "alice@gateway-a.example.test",
                 remoteIdentityKey: "/tmp/gateway-a-id",
             ]) {
-                #expect(AurotroneConfigFile.saveDict([
+                #expect(MaxConfigFile.saveDict([
                     "gateway": [
                         "mode": "remote",
                         "remote": [
@@ -1280,10 +1280,10 @@ extension AppStateRemoteConfigTests {
     func `app state init does not infer loopback host into remote target`() async {
         let configPath = TestIsolation.tempConfigPath()
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath],
+            env: ["MAX_CONFIG_PATH": configPath],
             defaults: [remoteTargetKey: nil])
         {
-            AurotroneConfigFile.saveDict([
+            MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -1301,10 +1301,10 @@ extension AppStateRemoteConfigTests {
     func `app state init preserves existing remote target when remote url is loopback`() async {
         let configPath = TestIsolation.tempConfigPath()
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath],
+            env: ["MAX_CONFIG_PATH": configPath],
             defaults: [remoteTargetKey: "alice@gateway.example"])
         {
-            AurotroneConfigFile.saveDict([
+            MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -1322,15 +1322,15 @@ extension AppStateRemoteConfigTests {
     func `app state init preserves legacy SSH tunnel config until transport is explicit`() async {
         let configPath = TestIsolation.tempConfigPath()
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath],
+            env: ["MAX_CONFIG_PATH": configPath],
             defaults: [remoteTargetKey: nil])
         {
-            AurotroneConfigFile.saveDict([
+            MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
                         "url": "ws://127.0.0.1:18789",
-                        "sshTarget": "aurotrone@192.168.0.202",
+                        "sshTarget": "max@192.168.0.202",
                     ],
                 ],
             ])
@@ -1485,7 +1485,7 @@ extension AppStateRemoteConfigTests {
     func `CLI primary saves authorize removal only for an explicit clear`(selection: String) async throws {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             let unconfigured = selection != "local"
             let hadMode = selection != "clear-url"
             var gateway: [String: Any] = [
@@ -1505,7 +1505,7 @@ extension AppStateRemoteConfigTests {
                 try state.setPrimaryGateway(configuration)
             }
             #expect(removalPermissions == [unconfigured && hadMode])
-            #expect(NSDictionary(dictionary: AurotroneConfigFile.loadDict()).isEqual(to: original))
+            #expect(NSDictionary(dictionary: MaxConfigFile.loadDict()).isEqual(to: original))
         }
     }
 
@@ -1516,7 +1516,7 @@ extension AppStateRemoteConfigTests {
     func `set up later leaves the config file untouched and holds across re-reads`(fileMode: String) async throws {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             var gateway: [String: Any] = ["mode": fileMode, "auth": ["token": "local-token"]]
             if fileMode == "remote" {
                 gateway["remote"] = ["transport": "direct", "url": "wss://gateway.example"]
@@ -1542,7 +1542,7 @@ extension AppStateRemoteConfigTests {
             #expect(state.gatewayConfigIsCurrentForRouting)
             #expect(state.connectionMode == .unconfigured)
             #expect(state._testDirtyGatewayConfigFields.isEmpty)
-            #expect(NSDictionary(dictionary: AurotroneConfigFile.loadDict()).isEqual(to: original))
+            #expect(NSDictionary(dictionary: MaxConfigFile.loadDict()).isEqual(to: original))
 
             // The file watcher re-reads the unchanged file: the deferral holds.
             state.applyConfigOverrides(original)
@@ -1563,7 +1563,7 @@ extension AppStateRemoteConfigTests {
     func `explicit primary selection retires a deferral without a file change`() async throws {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             let original: [String: Any] = ["gateway": ["mode": "local", "auth": ["token": "local-token"]]]
             try JSONSerialization.data(withJSONObject: original).write(to: URL(fileURLWithPath: configPath))
             var saves = 0
@@ -1583,7 +1583,7 @@ extension AppStateRemoteConfigTests {
             // A later re-read of the unchanged file keeps the explicit choice.
             state.applyConfigOverrides(original)
             #expect(state.connectionMode == .local)
-            #expect(NSDictionary(dictionary: AurotroneConfigFile.loadDict()).isEqual(to: original))
+            #expect(NSDictionary(dictionary: MaxConfigFile.loadDict()).isEqual(to: original))
         }
     }
 }
@@ -1591,7 +1591,7 @@ extension AppStateRemoteConfigTests {
 @MainActor
 struct ConnectionModeResolverDeferralTests {
     private func isolatedDefaults() throws -> (UserDefaults, String) {
-        let suiteName = "ai.aurotrone.tests.resolver-deferral.\(UUID().uuidString)"
+        let suiteName = "ai.max.tests.resolver-deferral.\(UUID().uuidString)"
         return try (#require(UserDefaults(suiteName: suiteName)), suiteName)
     }
 

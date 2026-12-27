@@ -1,4 +1,4 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 import okhttp3.Request
 import okhttp3.Response

@@ -1,14 +1,14 @@
 import AppKit
 import SwiftUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
 struct StatusMenuRecoveryPresentationTests {
     @Test func `worker recovery row renders guidance and only offers a callable update`() async throws {
         _ = AppKitTestSupport.application
-        let diagnostic = "Aurotrone state database uses newer schema version 18; this build supports 17."
+        let diagnostic = "Max state database uses newer schema version 18; this build supports 17."
         let mismatch = MacNodeChannelState.connected(
             workerUnavailableReason: "worker exited with status exited(1)",
             diagnostic: diagnostic)
@@ -65,7 +65,7 @@ struct StatusMenuRecoveryPresentationTests {
         let controls = elements.filter {
             $0.accessibilityRole?() == .button || $0.accessibilityRole?() == .link
         }
-        let directory = try #require(ProcessInfo.processInfo.environment["AUROTRONE_TEST_MENU_CAPTURE_DIR"])
+        let directory = try #require(ProcessInfo.processInfo.environment["MAX_TEST_MENU_CAPTURE_DIR"])
         let image = try #require(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
         hosting.cacheDisplay(in: hosting.bounds, to: image)
         let png = try #require(image.representation(using: .png, properties: [:]))

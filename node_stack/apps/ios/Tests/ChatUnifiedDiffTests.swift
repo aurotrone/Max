@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ChatUnifiedDiffTests {
     private let patch = """

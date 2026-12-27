@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 import Observation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 #if os(macOS)
 import AppKit
 import SwiftUI
@@ -59,7 +59,7 @@ struct ChatMediaVideoPlayerTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let coordinator = ChatMediaPlaybackCoordinator()
         let video = try await ChatMediaVideoPlayer(
-            loaded: .stream(AurotroneChatMediaStream(url: url)),
+            loaded: .stream(MaxChatMediaStream(url: url)),
             title: "Silent test clip",
             playbackAllowed: { true },
             playbackCoordinator: coordinator)
@@ -80,7 +80,7 @@ struct ChatMediaVideoPlayerTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let coordinator = ChatMediaPlaybackCoordinator()
         let video = try await ChatMediaVideoPlayer(
-            loaded: .stream(AurotroneChatMediaStream(url: url)),
+            loaded: .stream(MaxChatMediaStream(url: url)),
             title: "Silent test clip",
             playbackAllowed: { true },
             playbackCoordinator: coordinator)
@@ -100,7 +100,7 @@ struct ChatMediaVideoPlayerTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let coordinator = ChatMediaPlaybackCoordinator()
         let video = try await ChatMediaVideoPlayer(
-            loaded: .stream(AurotroneChatMediaStream(url: url)),
+            loaded: .stream(MaxChatMediaStream(url: url)),
             title: "Silent test clip",
             playbackAllowed: { true },
             playbackCoordinator: coordinator)
@@ -119,7 +119,7 @@ struct ChatMediaVideoPlayerTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let coordinator = ChatMediaPlaybackCoordinator()
         let video = try await ChatMediaVideoPlayer(
-            loaded: .stream(AurotroneChatMediaStream(url: url)),
+            loaded: .stream(MaxChatMediaStream(url: url)),
             title: "Silent test clip",
             playbackAllowed: { true },
             playbackCoordinator: coordinator)

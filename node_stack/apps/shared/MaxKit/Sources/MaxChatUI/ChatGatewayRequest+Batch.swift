@@ -1,10 +1,10 @@
 #if os(macOS)
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
-extension AurotroneChatGatewayRequests {
+extension MaxChatGatewayRequests {
     static func sidebarBatchPatch(
-        _ rows: [AurotroneChatSessionEntry], patch: [String: AnyCodable]) -> AurotroneChatGatewayRequest
+        _ rows: [MaxChatSessionEntry], patch: [String: AnyCodable]) -> MaxChatGatewayRequest
     {
         let targets = rows.map { row in
             var target = self.sessionMenuTarget(row)
@@ -18,7 +18,7 @@ extension AurotroneChatGatewayRequests {
             timeoutMs: patch["archived"]?.value as? Bool == true ? 600_000 : 15000)
     }
 
-    static func sidebarBatchDelete(_ row: AurotroneChatSessionEntry) -> AurotroneChatGatewayRequest {
+    static func sidebarBatchDelete(_ row: MaxChatSessionEntry) -> MaxChatGatewayRequest {
         var params = self.sessionMenuTarget(row)
         params["deleteTranscript"] = .init(true)
         if let id = row.sessionId { params["expectedSessionId"] = .init(id) }

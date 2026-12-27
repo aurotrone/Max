@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { loadavg } from "node:os";
 import { parseArgs } from "node:util";
-import type { AurotroneConfig } from "../src/config/config.js";
+import type { MaxConfig } from "../src/config/config.js";
 import { callGateway } from "../src/gateway/call.js";
 
 const { values } = parseArgs({
@@ -10,7 +10,7 @@ const { values } = parseArgs({
     "baseline-config": { type: "string" },
     "candidate-config": { type: "string" },
     output: { type: "string" },
-    package: { type: "string", default: "@aurotrone/research-monitor" },
+    package: { type: "string", default: "@max/research-monitor" },
     version: { type: "string", default: "0.1.2" },
     samples: { type: "string", default: "5" },
   },
@@ -22,7 +22,7 @@ const samples = Number(values.samples);
 assert(Number.isSafeInteger(samples) && samples >= 5);
 const configs = await Promise.all(
   [values["baseline-config"], values["candidate-config"]].map(
-    async (file) => JSON.parse(await fs.readFile(file!, "utf8")) as AurotroneConfig,
+    async (file) => JSON.parse(await fs.readFile(file!, "utf8")) as MaxConfig,
   ),
 );
 const runs: Array<{ arm: string; sample: number; ms: number; loadavg: number[] }> = [];

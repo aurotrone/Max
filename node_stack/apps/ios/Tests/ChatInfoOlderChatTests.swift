@@ -1,18 +1,18 @@
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 struct ChatInfoOlderChatTests {
     @Test func `details of a chat the roster leaves out keep its name`() throws {
         let key = "agent:main:field-notes"
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: key,
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
         // The capped roster holds newer chats only; the chat's own history row is kept on the side.
-        model.sessions = [AurotroneChatSessionEntry(key: "agent:main:newer", label: "Newer chat")]
-        model.retainedActiveSession = AurotroneChatSessionEntry(key: key, label: "Field recording plan")
+        model.sessions = [MaxChatSessionEntry(key: "agent:main:newer", label: "Newer chat")]
+        model.retainedActiveSession = MaxChatSessionEntry(key: key, label: "Field recording plan")
         #expect(model.currentSessionEntry() == nil)
 
         let visit = ChatInfoVisit(

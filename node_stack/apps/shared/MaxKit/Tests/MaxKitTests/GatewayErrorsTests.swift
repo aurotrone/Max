@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 
 struct GatewayErrorsTests {
@@ -106,8 +106,8 @@ struct GatewayErrorsTests {
             titleOverride: "Additional permissions required",
             userMessageOverride: "Approve the requested permissions on the gateway, then reconnect.",
             actionLabel: "Approve on gateway",
-            actionCommand: "aurotrone devices approve req-123",
-            docsURLString: "https://docs.aurotrone.ai/gateway/pairing",
+            actionCommand: "max devices approve req-123",
+            docsURLString: "https://docs.max.ai/gateway/pairing",
             retryableOverride: false,
             pauseReconnectOverride: true,
             clientMinProtocol: 4,
@@ -119,8 +119,8 @@ struct GatewayErrorsTests {
         #expect(error.detailsReason == "scope-upgrade")
         #expect(error.ownerRaw == "gateway")
         #expect(error.titleOverride == "Additional permissions required")
-        #expect(error.actionCommand == "aurotrone devices approve req-123")
-        #expect(error.docsURLString == "https://docs.aurotrone.ai/gateway/pairing")
+        #expect(error.actionCommand == "max devices approve req-123")
+        #expect(error.docsURLString == "https://docs.max.ai/gateway/pairing")
         #expect(error.pauseReconnectOverride == true)
         #expect(error.clientMinProtocol == 4)
         #expect(error.clientMaxProtocol == 4)
@@ -257,7 +257,7 @@ struct GatewayErrorsTests {
         #expect(problem?.kind == .protocolMismatch)
         #expect(problem?.owner == .iphone)
         #expect(problem?.title == "App update required")
-        #expect(problem?.message == "This app is older than the gateway. Update Aurotrone on this device, then retry.")
+        #expect(problem?.message == "This app is older than the gateway. Update Max on this device, then retry.")
         #expect(problem?.retryable == false)
         #expect(problem?.pauseReconnect == true)
         #expect(problem?.technicalDetails?.contains("clientProtocol=4") == true)
@@ -280,9 +280,9 @@ struct GatewayErrorsTests {
         #expect(problem?.owner == .gateway)
         #expect(problem?.title == "Gateway update required")
         #expect(problem?
-            .message == "The gateway is older than this app. Update Aurotrone on the gateway host, then retry.")
+            .message == "The gateway is older than this app. Update Max on the gateway host, then retry.")
         #expect(problem?.actionLabel == "Copy update command")
-        #expect(problem?.actionCommand == "aurotrone update")
+        #expect(problem?.actionCommand == "max update")
         #expect(problem?.retryable == false)
         #expect(problem?.pauseReconnect == true)
     }
@@ -298,7 +298,7 @@ struct GatewayErrorsTests {
         #expect(problem?.kind == .protocolMismatch)
         #expect(problem?.owner == .both)
         #expect(problem?
-            .message == "The app and gateway use incompatible protocol versions. Update Aurotrone on both, then retry.")
+            .message == "The app and gateway use incompatible protocol versions. Update Max on both, then retry.")
         #expect(problem?.retryable == false)
         #expect(problem?.pauseReconnect == true)
     }
@@ -316,7 +316,7 @@ struct GatewayErrorsTests {
         #expect(problem?.kind == .pairingScopeUpgradeRequired)
         #expect(problem?.requestId == "req-123")
         #expect(problem?.pauseReconnect == true)
-        #expect(problem?.actionCommand == "aurotrone devices approve req-123")
+        #expect(problem?.actionCommand == "max devices approve req-123")
     }
 
     @Test func `scope mismatch maps to pairing or repair problem`() {
@@ -446,7 +446,7 @@ struct GatewayErrorsTests {
         #expect(problem?.actionLabel == "Retry")
         #expect(problem?.titlePresentation == .localized("Gateway certificate unavailable"))
         #expect(problem?.messagePresentation == .localizedFormat(
-            "Aurotrone could not securely save the TLS certificate pin for %@.",
+            "Max could not securely save the TLS certificate pin for %@.",
             ["gateway.example.com"]))
     }
 
@@ -485,18 +485,18 @@ struct GatewayErrorsTests {
                 pauseReconnect: false)
         }
 
-        #expect(problem(.gateway, command: "aurotrone devices approve 7f3k").commandIsTheFix)
-        #expect(problem(.both, command: "aurotrone devices approve 7f3k").commandIsTheFix)
+        #expect(problem(.gateway, command: "max devices approve 7f3k").commandIsTheFix)
+        #expect(problem(.both, command: "max devices approve 7f3k").commandIsTheFix)
         // A refused port offers a new setup code as an alternate route; retrying stays the fix.
-        #expect(!problem(.network, command: "aurotrone qr").commandIsTheFix)
+        #expect(!problem(.network, command: "max qr").commandIsTheFix)
         #expect(!problem(.gateway, command: nil).commandIsTheFix)
     }
 
     @Test(arguments: [
-        ("_aurotrone-gw._tcp|local.|studio", "studio.local", true),
-        ("_aurotrone-gw._tcp|gw.example.com.|studio", "Studio.GW.example.com.", true),
-        ("_aurotrone-gw._tcp|local.|studio", "gateway.example.com", false),
-        ("_aurotrone-gw._tcp|gw.example.com.|studio", "gw.example.com.evil.test", false),
+        ("_max-gw._tcp|local.|studio", "studio.local", true),
+        ("_max-gw._tcp|gw.example.com.|studio", "Studio.GW.example.com.", true),
+        ("_max-gw._tcp|local.|studio", "gateway.example.com", false),
+        ("_max-gw._tcp|gw.example.com.|studio", "gw.example.com.evil.test", false),
     ])
     func `discovered pin offers rotation only for a host in its discovery domain`(
         storeKey: String, host: String, offersRotation: Bool)
@@ -592,7 +592,7 @@ struct GatewayErrorsTests {
         #expect(attempts == 1)
     }
 
-    private static let troubleshootingDocs = "https://docs.aurotrone.ai/gateway/troubleshooting"
+    private static let troubleshootingDocs = "https://docs.max.ai/gateway/troubleshooting"
 
     private static func transportProblem(
         kind: GatewayConnectionProblem.Kind,
@@ -609,7 +609,7 @@ struct GatewayErrorsTests {
                 "Retry")
         case .reachabilityFailed:
             facts = (
-                "Gateway is not reachable", "Aurotrone could not reach the gateway over the current network.",
+                "Gateway is not reachable", "Max could not reach the gateway over the current network.",
                 "Check network")
         case .websocketCancelled:
             facts = (

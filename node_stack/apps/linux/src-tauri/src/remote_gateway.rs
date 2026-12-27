@@ -69,7 +69,7 @@ impl TunnelManager {
     pub fn begin(&self) -> Result<TunnelWork<'_>, String> {
         let mut state = self.state.lock().expect("tunnel state");
         if state.closing {
-            return Err("Aurotrone is quitting.".to_string());
+            return Err("Max is quitting.".to_string());
         }
         state.preparing += 1;
         Ok(TunnelWork(self))
@@ -370,33 +370,33 @@ pub(crate) fn validate_ssh_target(raw: &str) -> Result<(String, Option<u16>), St
 }
 
 pub(crate) fn config_path() -> Result<PathBuf, String> {
-    if let Some(path) = env::var_os("AUROTRONE_CONFIG_PATH").filter(|path| !path.is_empty()) {
+    if let Some(path) = env::var_os("MAX_CONFIG_PATH").filter(|path| !path.is_empty()) {
         return Ok(PathBuf::from(path));
     }
-    let state_dir = env::var_os("AUROTRONE_STATE_DIR")
+    let state_dir = env::var_os("MAX_STATE_DIR")
         .filter(|path| !path.is_empty())
         .map(|path| Ok(PathBuf::from(path)))
-        .unwrap_or_else(|| crate::cli::aurotrone_home().map_err(|error| error.to_string()))?;
-    Ok(state_dir.join("aurotrone.json"))
+        .unwrap_or_else(|| crate::cli::max_home().map_err(|error| error.to_string()))?;
+    Ok(state_dir.join("max.json"))
 }
 
 fn read_config(path: &Path) -> Result<Option<Value>, String> {
     let metadata = match fs::symlink_metadata(path) {
         Ok(metadata) => metadata,
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(format!("Could not inspect Aurotrone configuration: {error}")),
+        Err(error) => return Err(format!("Could not inspect Max configuration: {error}")),
     };
     if metadata.file_type().is_symlink() || !metadata.is_file() {
-        return Err("Aurotrone configuration must be a regular file, not a symlink.".to_string());
+        return Err("Max configuration must be a regular file, not a symlink.".to_string());
     }
     let raw = fs::read_to_string(path)
-        .map_err(|error| format!("Could not read Aurotrone configuration: {error}"))?;
+        .map_err(|error| format!("Could not read Max configuration: {error}"))?;
     let value: Value = tauri_utils::config::parse::parse_json5_value(&raw, path).map_err(|_| {
-        "Aurotrone configuration is not valid JSON5. Run `aurotrone doctor --fix`, then try again."
+        "Max configuration is not valid JSON5. Run `max doctor --fix`, then try again."
             .to_string()
     })?;
     if !value.is_object() {
-        return Err("Aurotrone configuration must contain a JSON object.".to_string());
+        return Err("Max configuration must contain a JSON object.".to_string());
     }
     Ok(Some(value))
 }
@@ -851,13 +851,13 @@ fn ensure_private_parent(parent: &Path) -> Result<(), String> {
             builder.mode(0o700);
         }
         builder.create(parent).map_err(|error| {
-            format!("Could not create Aurotrone configuration directory: {error}")
+            format!("Could not create Max configuration directory: {error}")
         })?;
     }
     let metadata = fs::symlink_metadata(parent)
-        .map_err(|error| format!("Could not inspect Aurotrone configuration directory: {error}"))?;
+        .map_err(|error| format!("Could not inspect Max configuration directory: {error}"))?;
     if metadata.file_type().is_symlink() || !metadata.is_dir() {
-        return Err("Aurotrone configuration directory must not be a symlink.".to_string());
+        return Err("Max configuration directory must not be a symlink.".to_string());
     }
     Ok(())
 }
@@ -874,7 +874,7 @@ pub(crate) fn save_config_at(
     }
     let parent = path
         .parent()
-        .ok_or_else(|| "Aurotrone configuration path has no parent directory.".to_string())?;
+        .ok_or_else(|| "Max configuration path has no parent directory.".to_string())?;
     ensure_private_parent(parent)?;
     let mut root = read_config(path)?.unwrap_or_else(|| json!({}));
     let root_object = root
@@ -884,7 +884,7 @@ pub(crate) fn save_config_at(
         .entry("gateway")
         .or_insert_with(|| json!({}))
         .as_object_mut()
-        .ok_or_else(|| "Aurotrone Gateway configuration must contain a JSON object.".to_string())?;
+        .ok_or_else(|| "Max Gateway configuration must contain a JSON object.".to_string())?;
     gateway.insert("mode".to_string(), json!("remote"));
     let old_remote = gateway
         .get("remote")
@@ -935,7 +935,7 @@ pub(crate) fn save_config_at(
     gateway.insert("remote".to_string(), Value::Object(remote));
 
     let temporary = parent.join(format!(
-        ".aurotrone-config-{}.{}",
+        ".max-config-{}.{}",
         std::process::id(),
         uuid::Uuid::new_v4()
     ));
@@ -948,27 +948,27 @@ pub(crate) fn save_config_at(
     }
     let mut file = options
         .open(&temporary)
-        .map_err(|error| format!("Could not prepare secure Aurotrone configuration: {error}"))?;
+        .map_err(|error| format!("Could not prepare secure Max configuration: {error}"))?;
     let result = (|| {
         serde_json::to_writer_pretty(&mut file, &root)
-            .map_err(|error| format!("Could not serialize Aurotrone configuration: {error}"))?;
+            .map_err(|error| format!("Could not serialize Max configuration: {error}"))?;
         file.write_all(b"\n")
             .and_then(|()| file.sync_all())
-            .map_err(|error| format!("Could not save Aurotrone configuration: {error}"))?;
+            .map_err(|error| format!("Could not save Max configuration: {error}"))?;
         if path.exists() {
             let metadata = fs::symlink_metadata(path)
-                .map_err(|error| format!("Could not verify Aurotrone configuration: {error}"))?;
+                .map_err(|error| format!("Could not verify Max configuration: {error}"))?;
             if metadata.file_type().is_symlink() || !metadata.is_file() {
-                return Err("Aurotrone configuration must remain a regular file.".to_string());
+                return Err("Max configuration must remain a regular file.".to_string());
             }
         }
         fs::rename(&temporary, path)
-            .map_err(|error| format!("Could not replace Aurotrone configuration: {error}"))?;
+            .map_err(|error| format!("Could not replace Max configuration: {error}"))?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
             fs::set_permissions(path, fs::Permissions::from_mode(0o600))
-                .map_err(|error| format!("Could not secure Aurotrone configuration: {error}"))?;
+                .map_err(|error| format!("Could not secure Max configuration: {error}"))?;
         }
         Ok(())
     })();
@@ -1139,7 +1139,7 @@ mod tests {
     fn request() -> RemoteGatewayRequest {
         RemoteGatewayRequest {
             transport: "direct".to_string(),
-            url: Some("http://192.168.1.25:18789/aurotrone".to_string()),
+            url: Some("http://192.168.1.25:18789/max".to_string()),
             ssh_target: None,
             token: Some("test-token".to_string()),
             password: None,
@@ -1150,8 +1150,8 @@ mod tests {
 
     fn isolated_path() -> std::path::PathBuf {
         std::env::temp_dir()
-            .join(format!("aurotrone-remote-config-{}", uuid::Uuid::new_v4()))
-            .join("aurotrone.json")
+            .join(format!("max-remote-config-{}", uuid::Uuid::new_v4()))
+            .join("max.json")
     }
 
     fn reconnect_saved_at(path: &Path) -> RemoteGatewayRequest {
@@ -1214,16 +1214,16 @@ mod tests {
     #[test]
     fn normalizes_dashboard_and_websocket_urls_without_exposing_auth() {
         assert_eq!(
-            normalize_gateway_url("https://gateway.example.com:443/aurotrone")
+            normalize_gateway_url("https://gateway.example.com:443/max")
                 .expect("TLS URL")
                 .as_str(),
-            "wss://gateway.example.com/aurotrone"
+            "wss://gateway.example.com/max"
         );
         assert_eq!(
-            normalize_gateway_url("http://192.168.1.25:18789/aurotrone")
+            normalize_gateway_url("http://192.168.1.25:18789/max")
                 .expect("private HTTP URL")
                 .as_str(),
-            "ws://192.168.1.25:18789/aurotrone"
+            "ws://192.168.1.25:18789/max"
         );
         assert!(normalize_gateway_url("http://gateway.example.com:18789").is_err());
         let userinfo = ["user", "fixture"].join(":");
@@ -1354,10 +1354,10 @@ mod tests {
 
     #[test]
     fn dashboard_url_preserves_gateway_path_without_credentials() {
-        let url = normalize_gateway_url("wss://gateway.example.com/aurotrone").expect("URL");
+        let url = normalize_gateway_url("wss://gateway.example.com/max").expect("URL");
         let dashboard = dashboard_url(&url).expect("dashboard");
         assert_eq!(dashboard.scheme(), "https");
-        assert_eq!(dashboard.path(), "/aurotrone");
+        assert_eq!(dashboard.path(), "/max");
         assert_eq!(dashboard.query(), None);
         assert_eq!(dashboard.fragment(), None);
     }
@@ -1433,50 +1433,50 @@ mod tests {
         for (name, old, submitted, same_credentials, retain_map) in [
             (
                 "direct HTTP normalization",
-                json!({"url": "ws://127.0.0.1:18789/aurotrone"}),
-                json!({"transport": "direct", "url": "http://127.0.0.1:18789/aurotrone"}),
+                json!({"url": "ws://127.0.0.1:18789/max"}),
+                json!({"transport": "direct", "url": "http://127.0.0.1:18789/max"}),
                 true,
                 true,
             ),
             (
                 "direct host and default port normalization",
-                json!({"url": "https://GATEWAY.example.com:443/aurotrone"}),
-                json!({"transport": "direct", "url": "wss://gateway.example.com/aurotrone"}),
+                json!({"url": "https://GATEWAY.example.com:443/max"}),
+                json!({"transport": "direct", "url": "wss://gateway.example.com/max"}),
                 true,
                 false,
             ),
             (
                 "direct path change",
-                json!({"url": "wss://gateway.example.com/aurotrone"}),
+                json!({"url": "wss://gateway.example.com/max"}),
                 json!({"transport": "direct", "url": "wss://gateway.example.com/other"}),
                 false,
                 false,
             ),
             (
                 "direct host change",
-                json!({"url": "wss://gateway.example.com/aurotrone"}),
-                json!({"transport": "direct", "url": "wss://other.example.com/aurotrone"}),
+                json!({"url": "wss://gateway.example.com/max"}),
+                json!({"transport": "direct", "url": "wss://other.example.com/max"}),
                 false,
                 false,
             ),
             (
                 "direct port change",
-                json!({"url": "ws://127.0.0.1:18789/aurotrone"}),
-                json!({"transport": "direct", "url": "ws://127.0.0.1:18790/aurotrone"}),
+                json!({"url": "ws://127.0.0.1:18789/max"}),
+                json!({"transport": "direct", "url": "ws://127.0.0.1:18790/max"}),
                 false,
                 false,
             ),
             (
                 "direct scheme change",
-                json!({"url": "ws://127.0.0.1:18789/aurotrone"}),
-                json!({"transport": "direct", "url": "wss://127.0.0.1:18789/aurotrone"}),
+                json!({"url": "ws://127.0.0.1:18789/max"}),
+                json!({"transport": "direct", "url": "wss://127.0.0.1:18789/max"}),
                 false,
                 false,
             ),
             (
                 "malformed saved URL",
                 json!({"url": "not a URL"}),
-                json!({"transport": "direct", "url": "ws://127.0.0.1:18789/aurotrone"}),
+                json!({"transport": "direct", "url": "ws://127.0.0.1:18789/max"}),
                 false,
                 false,
             ),
@@ -1777,7 +1777,7 @@ mod tests {
                         "mode": "remote",
                         "remote": {
                             "transport": "direct",
-                            "url": "ws://127.0.0.1:18789/aurotrone",
+                            "url": "ws://127.0.0.1:18789/max",
                         },
                     },
                 });
@@ -1792,7 +1792,7 @@ mod tests {
                     assert_eq!(serde_json::to_value(restored).unwrap()[field], expected);
                     let mut noncanonical = config.clone();
                     noncanonical["gateway"]["remote"]["url"] =
-                        json!("http://127.0.0.1:18789/aurotrone");
+                        json!("http://127.0.0.1:18789/max");
                     fs::write(&path, noncanonical.to_string()).unwrap();
                     let effective = reconnect_submitted_at(&path);
                     assert_eq!(serde_json::to_value(effective).unwrap()[field], expected);
@@ -1812,7 +1812,7 @@ mod tests {
                 let mut input = request();
                 input.transport = "ssh".to_string();
                 input.ssh_target = Some("fixture".to_string());
-                input.url = Some("ws://127.0.0.1:49153/aurotrone".to_string());
+                input.url = Some("ws://127.0.0.1:49153/max".to_string());
                 input.token = None;
                 let effective = resolve_submitted_credentials_at(&path, &input).unwrap();
                 assert_eq!(
@@ -1844,7 +1844,7 @@ mod tests {
 
                 // Explicit submission replaces the ref even when the value matches its last resolution.
                 let mut input = request();
-                input.url = Some("ws://127.0.0.1:18789/aurotrone".to_string());
+                input.url = Some("ws://127.0.0.1:18789/max".to_string());
                 input.token = (field == "token").then(|| "fixture-rotated-secret".to_string());
                 input.password =
                     (field == "password").then(|| "fixture-rotated-secret".to_string());
@@ -1869,9 +1869,9 @@ mod tests {
 
     #[test]
     fn saved_remote_env_credentials_survive_reconnect_and_rotation() {
-        const CONFIG_PATH: &str = "AUROTRONE_TEST_REMOTE_CONFIG_PATH";
-        const CREDENTIAL: &str = "AUROTRONE_TEST_REMOTE_CREDENTIAL";
-        const UNAVAILABLE: &str = "AUROTRONE_TEST_REMOTE_UNAVAILABLE";
+        const CONFIG_PATH: &str = "MAX_TEST_REMOTE_CONFIG_PATH";
+        const CREDENTIAL: &str = "MAX_TEST_REMOTE_CREDENTIAL";
+        const UNAVAILABLE: &str = "MAX_TEST_REMOTE_UNAVAILABLE";
         if let Some(path) = env::var_os(CONFIG_PATH) {
             let path = PathBuf::from(path);
             let config = read_config(&path).unwrap().unwrap();

@@ -2,8 +2,8 @@ import AppKit
 import ConcurrencyExtras
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 struct DashboardIdentityFixture: Sendable {
     let config: GatewayConnection.Config
@@ -186,7 +186,7 @@ struct GatewayConnectionDashboardIdentityTests {
         await fixture.connection.shutdown()
     }
 
-    @Test(arguments: [nil, "/__aurotrone__"])
+    @Test(arguments: [nil, "/__max__"])
     @MainActor
     func `remote dashboards open under the Control UI mount advertised by hello`(basePath: String?) async throws {
         let fixture = try DashboardIdentityFixture(announcement: nil, controlUiBasePath: basePath)

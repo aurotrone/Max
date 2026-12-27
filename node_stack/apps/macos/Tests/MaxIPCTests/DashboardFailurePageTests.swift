@@ -1,17 +1,17 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct DashboardFailurePageTests {
     @Test func `generic failure page offers reload through the native bridge`() {
         let html = DashboardFailurePage.html(
-            title: "Aurotrone unavailable", message: "The Gateway returned HTTP 503.",
+            title: "Max unavailable", message: "The Gateway returned HTTP 503.",
             detail: "Choose Reload to try again.", url: nil)
         #expect(html.contains("class=\"primary\""))
         #expect(html.contains("id=\"dashboard-reload\""))
         #expect(html.contains(">Reload</span>"))
-        #expect(html.contains("window.webkit.messageHandlers.aurotroneGateways"))
+        #expect(html.contains("window.webkit.messageHandlers.maxGateways"))
         #expect(html.contains(".postMessage({type:'reload'})"))
         #expect(html.contains("Connection Settings…"))
     }
@@ -80,7 +80,7 @@ struct DashboardFailurePageTests {
             for: (endpointURL, fragmentAuth ? token : nil, nil),
             mode: .remote)
         let html = DashboardFailurePage.html(
-            title: "Aurotrone unavailable",
+            title: "Max unavailable",
             message: "Could not connect to the server.",
             detail: nil,
             url: url)

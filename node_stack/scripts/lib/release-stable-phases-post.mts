@@ -25,7 +25,7 @@ async function ensureCapabilities(ctx: ReleaseContext): Promise<void> {
 }
 
 async function betaSynced(ctx: ReleaseContext, syncedPlaceholder: boolean): Promise<boolean> {
-  const result = await ctx.run("npm", ["view", "aurotrone", "dist-tags", "--json"], {
+  const result = await ctx.run("npm", ["view", "max", "dist-tags", "--json"], {
     dryRunStdout: JSON.stringify({ beta: syncedPlaceholder ? ctx.state.release : "previous-beta" }),
   });
   const tags = parseJson(result.stdout, "npm dist-tags");
@@ -69,7 +69,7 @@ export async function syncBeta(ctx: ReleaseContext): Promise<void> {
       if (!state.syncBeta.runId) {
         const dispatched = await dispatchReleaseWorkflow(ctx, {
           phase: "sync-beta",
-          workflow: "aurotrone-npm-dist-tags.yml",
+          workflow: "max-npm-dist-tags.yml",
           repo: state.releasesRepo,
           ref: "main",
           inputs: ["mode=sync_beta_to_stable", `tag=${state.tag}`],
@@ -217,7 +217,7 @@ export async function macos(ctx: ReleaseContext): Promise<void> {
       throw new ReleaseRefusal(`macOS ${lane} run ${id} concluded ${String(run.conclusion)}.`, [
         workflowCommand(
           state.releasesRepo,
-          lane === "validate" ? "aurotrone-macos-validate.yml" : "aurotrone-macos-publish.yml",
+          lane === "validate" ? "max-macos-validate.yml" : "max-macos-publish.yml",
           lane === "validate"
             ? [`tag=${state.tag}`]
             : [
@@ -241,7 +241,7 @@ export async function macos(ctx: ReleaseContext): Promise<void> {
     }
     const dispatched = await dispatchReleaseWorkflow(ctx, {
       phase: "macos",
-      workflow: "aurotrone-macos-publish.yml",
+      workflow: "max-macos-publish.yml",
       repo: state.releasesRepo,
       ref: "main",
       inputs: [
@@ -334,7 +334,7 @@ function closeoutMainRecovery(ctx: ReleaseContext): string[] {
 }
 
 async function closeoutAssetsPresent(ctx: ReleaseContext): Promise<boolean> {
-  const asset = `aurotrone-${ctx.state.release}-stable-main-closeout.json`;
+  const asset = `max-${ctx.state.release}-stable-main-closeout.json`;
   const expected = [asset, `${asset}.sha256`];
   const result = await ctx.run(
     "gh",
@@ -359,7 +359,7 @@ async function closeoutAssetsPresent(ctx: ReleaseContext): Promise<boolean> {
 }
 
 async function verifyWebsite(ctx: ReleaseContext): Promise<void> {
-  const repo = "aurotrone/aurotrone.ai";
+  const repo = "max/Max.ai";
   const workflow = "companion-downloads-deployed.yml";
   if (ctx.state.closeout.verifiedAt) {
     delete ctx.state.closeout.websiteRunId;
@@ -381,7 +381,7 @@ async function verifyWebsite(ctx: ReleaseContext): Promise<void> {
         "-F",
         "return_run_details=true",
         "-f",
-        "inputs[site_url]=https://aurotrone.ai/",
+        "inputs[site_url]=https://max.ai/",
         "--jq",
         ".workflow_run_id",
       ],
@@ -468,7 +468,7 @@ export async function closeout(ctx: ReleaseContext): Promise<void> {
     const inputs = [`tag=${state.tag}`];
     const dispatched = await dispatchReleaseWorkflow(ctx, {
       phase: "closeout",
-      workflow: "aurotrone-stable-main-closeout.yml",
+      workflow: "max-stable-main-closeout.yml",
       repo: state.repo,
       ref: "main",
       inputs,

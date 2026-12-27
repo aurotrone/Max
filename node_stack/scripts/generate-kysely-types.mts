@@ -8,7 +8,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { isDirectRunUrl } from "./lib/direct-run.mjs";
 
-const SCHEMAS = ["aurotrone-state", "aurotrone-agent"];
+const SCHEMAS = ["max-state", "max-agent"];
 const REPO_ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 function toInterfaceName(tableName: string): string {

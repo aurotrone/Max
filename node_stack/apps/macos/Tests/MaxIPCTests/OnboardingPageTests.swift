@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct OnboardingPageTests {
@@ -22,7 +22,7 @@ struct OnboardingPageTests {
         await view.openAuroID.perform(.checkApproval)?.value
         try #require(view.canAdvanceFromFind)
         #expect(view.findPageAdvanceDecision == .init(canAdvance: true, shouldProbe: false))
-        if existingMode == .remote, ProcessInfo.processInfo.environment["AUROTRONE_ONBOARDING_RENDER_DIR"] != nil {
+        if existingMode == .remote, ProcessInfo.processInfo.environment["MAX_ONBOARDING_RENDER_DIR"] != nil {
             try OnboardingRenderTests.capture(
                 view.navigationBar,
                 name: "node-completion-navigation",
@@ -47,7 +47,7 @@ struct OnboardingPageTests {
     func `unavailable invitation entry preserves an existing browser completion`() {
         let view = OnboardingView(
             state: AppState(preview: true),
-            openAuroIDService: UnavailableOnboardingAurotroneIDService())
+            openAuroIDService: UnavailableOnboardingMaxIDService())
         view.savedBrowserGatewayName = "Existing browser Gateway"
         #expect(view.beginNodeInvitation() == nil)
         #expect(view.savedBrowserGatewayName == "Existing browser Gateway")
@@ -69,14 +69,14 @@ struct OnboardingPageTests {
 }
 
 @MainActor
-private struct NodeCompletionFixture: OnboardingAurotroneIDService {
+private struct NodeCompletionFixture: OnboardingMaxIDService {
     let unavailableReason: String? = nil
 
-    func start(_: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
+    func start(_: OnboardingMaxIDIntent) async throws -> OnboardingMaxIDStep {
         .nodeConnection(auro: "node-fixture", connected: false)
     }
 
-    func perform(_: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
+    func perform(_: OnboardingMaxIDAction) async throws -> OnboardingMaxIDStep {
         .nodeConnection(auro: "node-fixture", connected: true)
     }
 

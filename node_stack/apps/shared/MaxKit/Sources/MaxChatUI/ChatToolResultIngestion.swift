@@ -1,19 +1,19 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
-extension AurotroneChatMessage {
+extension MaxChatMessage {
     /// Normalize embedded assistant results and expand user result carriers from CLI history.
     /// Expand those rows before they reach turn ownership or presentation. A confirmed
     /// `sessions_yield` receipt's public acknowledgment follows it as visible assistant text
     /// (web chat-sessions-yield.ts:200-230); the yield card itself never shows.
-    var ingestedMessages: [AurotroneChatMessage] {
+    var ingestedMessages: [MaxChatMessage] {
         self.expandedMessages.flatMap { message in
             message.yieldAcknowledgment.map { [message, $0] } ?? [message]
         }
     }
 
-    private var yieldAcknowledgment: AurotroneChatMessage? {
-        let receipts: [AurotroneChatMessageContent]
+    private var yieldAcknowledgment: MaxChatMessage? {
+        let receipts: [MaxChatMessageContent]
         if self.isToolResult {
             guard self.toolName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "sessions_yield"
             else { return nil }
@@ -40,7 +40,7 @@ extension AurotroneChatMessage {
             var bytes = self.id.uuid
             bytes.1 ^= 0x80
             let receiptID = receipt.id ?? self.toolCallId ?? ""
-            return AurotroneChatMessage(
+            return MaxChatMessage(
                 id: UUID(uuid: bytes),
                 role: "assistant",
                 content: [.init(type: "text", text: acknowledgment)],
@@ -54,7 +54,7 @@ extension AurotroneChatMessage {
         return nil
     }
 
-    private var expandedMessages: [AurotroneChatMessage] {
+    private var expandedMessages: [MaxChatMessage] {
         if self.role.lowercased() == "assistant" || self.isNestedToolActivity,
            self.content.contains(where: \.isToolResult)
         {
@@ -79,7 +79,7 @@ extension AurotroneChatMessage {
             return [self]
         }
         let userContent = self.content.filter { !$0.isToolResult }
-        var messages: [AurotroneChatMessage] = []
+        var messages: [MaxChatMessage] = []
         for block in self.content where block.isToolResult {
             let content = block.toolResultContent
             var result = self
@@ -105,12 +105,12 @@ extension AurotroneChatMessage {
     }
 }
 
-extension AurotroneChatMessageContent {
-    fileprivate var toolResultContent: [AurotroneChatMessageContent] {
+extension MaxChatMessageContent {
+    fileprivate var toolResultContent: [MaxChatMessageContent] {
         if let text = self.text { return [.init(type: "text", text: text)] }
-        return self.content.flatMap { payload -> [AurotroneChatMessageContent]? in
+        return self.content.flatMap { payload -> [MaxChatMessageContent]? in
             if let text = payload.stringValue { return [.init(type: "text", text: text)] }
-            return try? GatewayPayloadDecoding.decode(payload, as: [AurotroneChatMessageContent].self)
+            return try? GatewayPayloadDecoding.decode(payload, as: [MaxChatMessageContent].self)
         } ?? []
     }
 }

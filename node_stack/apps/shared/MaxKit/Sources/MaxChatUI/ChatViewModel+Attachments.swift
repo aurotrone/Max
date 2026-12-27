@@ -1,7 +1,7 @@
 import AVFoundation
 import CoreGraphics
 import Foundation
-import AurotroneKit
+import MaxKit
 import UniformTypeIdentifiers
 
 private enum ChatAttachmentReadError: Error {
@@ -9,7 +9,7 @@ private enum ChatAttachmentReadError: Error {
     case unreadable
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     static let maxAttachmentBytes = 5_000_000
     /// Bound memory for resize input independently of the encoded upload budget.
     private static let maxImageSourceBytes = 64 * 1024 * 1024
@@ -74,12 +74,12 @@ extension AurotroneChatViewModel {
     func beginAttachmentPreparation(
         fileName: String,
         mimeType: String,
-        preview: AurotronePlatformImage? = nil,
+        preview: MaxPlatformImage? = nil,
         durationSeconds: Double? = nil) -> UUID?
     {
         #if os(iOS)
         let id = UUID()
-        self.preparingAttachments.append(AurotronePreparingAttachment(
+        self.preparingAttachments.append(MaxPreparingAttachment(
             id: id,
             fileName: fileName,
             mimeType: mimeType,
@@ -94,7 +94,7 @@ extension AurotroneChatViewModel {
     /// What the tile's retry runs: the same read again, under the same id and staging pin.
     func setAttachmentPreparationReload(
         _ id: UUID?,
-        _ work: @escaping @MainActor (AurotroneChatViewModel) async -> Void)
+        _ work: @escaping @MainActor (MaxChatViewModel) async -> Void)
     {
         guard let id, let index = self.preparingAttachments.firstIndex(where: { $0.id == id }) else { return }
         self.preparingAttachments[index].reload = { [weak self] in
@@ -141,7 +141,7 @@ extension AurotroneChatViewModel {
     }
 
     /// What a person calls an attachment: a recorded voice note is "Voice note", never its temporary file name.
-    static func displayName(_ attachment: AurotronePendingAttachment) -> String {
+    static func displayName(_ attachment: MaxPendingAttachment) -> String {
         attachment.mimeType.hasPrefix("audio/") && attachment.durationSeconds != nil
             ? String(localized: "Voice note")
             : attachment.fileName
@@ -180,7 +180,7 @@ extension AurotroneChatViewModel {
     }
 
     func validateAttachmentBudgetForSend(
-        _ draftAttachments: [AurotronePendingAttachment],
+        _ draftAttachments: [MaxPendingAttachment],
         session: SessionSnapshot) async -> Bool
     {
         guard !draftAttachments.isEmpty else { return self.isCurrentSession(session) }
@@ -190,7 +190,7 @@ extension AurotroneChatViewModel {
     }
 
     private func validateAttachmentBudget(
-        _ candidates: [AurotronePendingAttachment],
+        _ candidates: [MaxPendingAttachment],
         limits: GatewayAttachmentLimits,
         preparation: UUID? = nil) -> Bool
     {
@@ -220,7 +220,7 @@ extension AurotroneChatViewModel {
     /// A prepared attachment carries its tile's id, so it takes the tile's place without moving.
     @discardableResult
     private func stageAttachment(
-        _ attachment: AurotronePendingAttachment,
+        _ attachment: MaxPendingAttachment,
         limits: GatewayAttachmentLimits,
         preparation: UUID? = nil) -> Bool
     {
@@ -237,14 +237,14 @@ extension AurotroneChatViewModel {
     }
 
     /// Removing a tile that is still preparing cancels it; its read finishes and is dropped.
-    public func removeAttachment(_ id: AurotronePendingAttachment.ID) {
+    public func removeAttachment(_ id: MaxPendingAttachment.ID) {
         preparingAttachments.removeAll { $0.id == id }
         attachments.removeAll { $0.id == id }
         applyDeferredExternalStateIfReady()
     }
 
     func restoreEditorAttachments(
-        _ editorAttachments: [AurotroneChatEditorAttachment]?,
+        _ editorAttachments: [MaxChatEditorAttachment]?,
         incomplete: Bool = false)
     {
         self.attachments = (editorAttachments ?? []).enumerated().compactMap { index, attachment in
@@ -257,12 +257,12 @@ extension AurotroneChatViewModel {
                   data.count <= limit
             else { return nil }
             let fileExtension = contentType.preferredFilenameExtension ?? (isImage ? "img" : "bin")
-            return AurotronePendingAttachment(
+            return MaxPendingAttachment(
                 url: nil,
                 data: data,
                 fileName: attachment.fileName ?? "\(isImage ? "image" : "attachment")-\(index + 1).\(fileExtension)",
                 mimeType: attachment.mimeType,
-                preview: isImage ? AurotronePlatformImage(data: data) : nil)
+                preview: isImage ? MaxPlatformImage(data: data) : nil)
         }
         if incomplete || self.attachments.count < (editorAttachments?.count ?? 0) {
             self.composerNoticesBySession[self.visibleComposerKey] = String(
@@ -271,13 +271,13 @@ extension AurotroneChatViewModel {
     }
 
     /// What the composer shows: everything except what a send took at its tap.
-    public var composerAttachments: [AurotronePendingAttachment] {
+    public var composerAttachments: [MaxPendingAttachment] {
         self.heldAttachmentIDs.isEmpty ? self.attachments : self.attachments.filter {
             !self.heldAttachmentIDs.contains($0.id)
         }
     }
 
-    public var composerPreparingAttachments: [AurotronePreparingAttachment] {
+    public var composerPreparingAttachments: [MaxPreparingAttachment] {
         self.heldAttachmentIDs.isEmpty ? self.preparingAttachments : self.preparingAttachments.filter {
             !self.heldAttachmentIDs.contains($0.id)
         }
@@ -337,7 +337,7 @@ extension AurotroneChatViewModel {
     /// Stages a recorded m4a voice note and removes its temporary file.
     public func addVoiceNoteAttachment(fileURL: URL, durationSeconds: Double) async {
         let normalizedDuration = durationSeconds.isFinite
-            ? min(max(0, durationSeconds), AurotroneVoiceNoteRecorder.maximumDurationSeconds)
+            ? min(max(0, durationSeconds), MaxVoiceNoteRecorder.maximumDurationSeconds)
             : 0
         // The recording is gone once read, so its tile has no retry.
         let preparation = self.beginAttachmentPreparation(
@@ -377,7 +377,7 @@ extension AurotroneChatViewModel {
 
         let limits = await self.transport.attachmentLimits() ?? .legacyClientFallback
         self.stageAttachment(
-            AurotronePendingAttachment(
+            MaxPendingAttachment(
                 url: nil,
                 data: data,
                 fileName: fileURL.lastPathComponent,
@@ -506,8 +506,8 @@ extension AurotroneChatViewModel {
         }
     }
 
-    func imageAttachmentForComment(_ image: AurotronePendingAttachment, in session: SessionSnapshot)
-        async -> AurotronePendingAttachment?
+    func imageAttachmentForComment(_ image: MaxPendingAttachment, in session: SessionSnapshot)
+        async -> MaxPendingAttachment?
     {
         let limits = await self.transport.attachmentLimits() ?? .legacyClientFallback
         guard image.data.count > min(limits.maxBytes, limits.maxImageBytes) else { return image }
@@ -528,9 +528,9 @@ extension AurotroneChatViewModel {
         limits: GatewayAttachmentLimits,
         expectedSession: SessionSnapshot?,
         preparation: UUID? = nil)
-        async throws(ChatAttachmentReadError) -> AurotronePendingAttachment?
+        async throws(ChatAttachmentReadError) -> MaxPendingAttachment?
     {
-        let processed: (data: Data, preview: AurotronePlatformImage?)
+        let processed: (data: Data, preview: MaxPlatformImage?)
         do {
             processed = try await Task.detached(priority: .userInitiated) {
                 let data = try ChatImageProcessor.processForUpload(data: data)
@@ -591,13 +591,13 @@ extension AurotroneChatViewModel {
 
     private func preparedImageAttachment(
         _ processed: Data,
-        preview: AurotronePlatformImage?,
+        preview: MaxPlatformImage?,
         fileName: String,
         url: URL?,
         type: String,
         limits: GatewayAttachmentLimits,
         preparation: UUID?)
-        throws(ChatAttachmentReadError) -> AurotronePendingAttachment
+        throws(ChatAttachmentReadError) -> MaxPendingAttachment
     {
         if processed.count > limits.maxImageBytes {
             self.reportAttachmentFailure(
@@ -611,7 +611,7 @@ extension AurotroneChatViewModel {
             return baseName.isEmpty ? "image.jpg" : "\(baseName).jpg"
         }()
 
-        return AurotronePendingAttachment(
+        return MaxPendingAttachment(
             url: url,
             data: processed,
             fileName: outputFileName,
@@ -719,16 +719,16 @@ extension AurotroneChatViewModel {
 
         let video = mimeType.hasPrefix("video/") ? await Self.videoPreview(url: url) : nil
         guard self.ownsAttachmentSession(expectedSession) else { return }
-        var attachment = AurotronePendingAttachment(
+        var attachment = MaxPendingAttachment(
             url: nil,
             data: data,
             fileName: fileName,
             mimeType: mimeType,
             preview: video.map {
                 #if canImport(UIKit)
-                return AurotronePlatformImage(cgImage: $0.poster)
+                return MaxPlatformImage(cgImage: $0.poster)
                 #else
-                return AurotronePlatformImage(cgImage: $0.poster, size: .zero)
+                return MaxPlatformImage(cgImage: $0.poster, size: .zero)
                 #endif
             },
             durationSeconds: video?.duration,

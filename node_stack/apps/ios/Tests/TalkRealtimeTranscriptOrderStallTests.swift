@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 @preconcurrency import WebRTC
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 /// Ordering must never cost a transcript: a turn that never finishes gives up its place.
 @MainActor
@@ -232,7 +232,7 @@ final class TalkRealtimeTranscriptOrderStallTests: XCTestCase {
                 #"{"type":"conversation.item.added","item":{"id":"reply-0","type":"message","role":"assistant"}}"#,
                 #"{"type":"input_audio_buffer.committed","item_id":"user-1"}"#,
                 #"{"type":"conversation.item.input_audio_transcription.completed","item_id":"user-1","#
-                    + #""transcript":"Ask Aurotrone."}"#,
+                    + #""transcript":"Ask Max."}"#,
             ],
             expecting: 1,
             makeSession: { gateway, delegate in
@@ -251,7 +251,7 @@ final class TalkRealtimeTranscriptOrderStallTests: XCTestCase {
                 await talk.flushTranscriptWrites()
                 await expiry.value
             })
-        XCTAssertEqual(saved.map(\.text), ["Ask Aurotrone."])
+        XCTAssertEqual(saved.map(\.text), ["Ask Max."])
     }
 
     func testConsultDoesNotWaitForSuccessiveHoldTimers() async throws {

@@ -3,14 +3,14 @@ import { isRecord } from "./record-shared.mjs";
 import { ReleaseRefusal, type ReleaseRunner } from "./release-stable-state.mts";
 import { parseJson, positiveInteger } from "./release-stable-workflows.mts";
 
-const PUBLISH_WORKFLOW = ".github/workflows/aurotrone-release-publish.yml";
+const PUBLISH_WORKFLOW = ".github/workflows/max-release-publish.yml";
 const PLUGIN_NPM_WORKFLOW = ".github/workflows/plugin-npm-release.yml";
 const BOOTSTRAP_WORKFLOW = ".github/workflows/plugin-aurohub-new.yml";
 const PUBLICATION_CHILD_WORKFLOWS = [
   PLUGIN_NPM_WORKFLOW,
   ".github/workflows/plugin-aurohub-release.yml",
   BOOTSTRAP_WORKFLOW,
-  ".github/workflows/aurotrone-npm-release.yml",
+  ".github/workflows/max-npm-release.yml",
 ] as const;
 const PUBLISH_TOOLING_TAG = /^release-publish\/([a-f0-9]{12})-[1-9][0-9]*$/u;
 const FAILED_JOB_CONCLUSIONS = new Set([
@@ -174,7 +174,7 @@ function requireParentIdentity(
     !Number.isFinite(Date.parse(dispatchedAt))
   ) {
     throw new Error(
-      `Run ${target.parentRunId} is not an Aurotrone Release Publish parent on a protected release-publish tag${target.toolingTag ? " matching retained release state" : ""}.`,
+      `Run ${target.parentRunId} is not an Max Release Publish parent on a protected release-publish tag${target.toolingTag ? " matching retained release state" : ""}.`,
     );
   }
   const completedAt =
@@ -380,7 +380,7 @@ function failedPublicationJobs(observed: RunObservation, jobs: unknown[]): JobOb
 
 function initialApprovalExpiry(jobs: unknown[]): string | undefined {
   const records = jobs.filter(isRecord);
-  const publisher = records.find((job) => job.name === "Publish plugins, then Aurotrone");
+  const publisher = records.find((job) => job.name === "Publish plugins, then Max");
   const resolution = records.find((job) => job.name === "Resolve release target");
   if (
     publisher?.status !== "waiting" ||

@@ -1,13 +1,13 @@
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 
 actor MacNodeRuntime {
     private static let maxGatewayPayloadBytes = 25 * 1024 * 1024
     private static let maxInlineMediaRawBytes = (maxGatewayPayloadBytes / 4) * 3
     private static let cuaOwnedCommands = Set([
-        AurotroneScreenCommand.snapshot.rawValue,
-        AurotroneComputerCommand.act.rawValue,
+        MaxScreenCommand.snapshot.rawValue,
+        MaxComputerCommand.act.rawValue,
     ])
     private let cameraCapture = CameraCaptureService()
     private let cameraPTZ: any CameraPTZServicing
@@ -92,21 +92,21 @@ actor MacNodeRuntime {
         }
         do {
             switch command {
-            case AurotroneCanvasCommand.present.rawValue,
-                 AurotroneCanvasCommand.hide.rawValue,
-                 AurotroneCanvasCommand.navigate.rawValue:
+            case MaxCanvasCommand.present.rawValue,
+                 MaxCanvasCommand.hide.rawValue,
+                 MaxCanvasCommand.navigate.rawValue:
                 return try await handleCanvasInvoke(req)
-            case AurotroneCameraCommand.snap.rawValue,
-                 AurotroneCameraCommand.clip.rawValue,
-                 AurotroneCameraCommand.list.rawValue,
-                 AurotroneCameraCommand.ptzStatus.rawValue,
-                 AurotroneCameraCommand.ptzControl.rawValue:
+            case MaxCameraCommand.snap.rawValue,
+                 MaxCameraCommand.clip.rawValue,
+                 MaxCameraCommand.list.rawValue,
+                 MaxCameraCommand.ptzStatus.rawValue,
+                 MaxCameraCommand.ptzControl.rawValue:
                 return try await handleCameraInvoke(req)
-            case AurotroneLocationCommand.get.rawValue:
+            case MaxLocationCommand.get.rawValue:
                 return try await handleLocationInvoke(req)
-            case AurotroneScreenCommand.record.rawValue:
+            case MaxScreenCommand.record.rawValue:
                 return try await handleScreenRecordInvoke(req)
-            case AurotroneSystemCommand.notify.rawValue:
+            case MaxSystemCommand.notify.rawValue:
                 return try await handleSystemNotify(req)
             case MacNodeCodexThreadCatalogContract.listCommand,
                  MacNodeCodexThreadCatalogContract.turnsCommand:
@@ -122,7 +122,7 @@ actor MacNodeRuntime {
                 }
                 return Self.errorResponse(req, code: .invalidRequest, message: "INVALID_REQUEST: unknown command")
             }
-        } catch let error as AurotroneNodeError {
+        } catch let error as MaxNodeError {
             return BridgeInvokeResponse(id: req.id, ok: false, error: error)
         } catch let error as MacNodeCodexThreadCatalog.CatalogError {
             return Self.errorResponse(
@@ -130,7 +130,7 @@ actor MacNodeRuntime {
                 code: error.isInvalidRequest ? .invalidRequest : .unavailable,
                 message: error.localizedDescription)
         } catch let error as CameraPTZError {
-            let code: AurotroneNodeErrorCode = switch error {
+            let code: MaxNodeErrorCode = switch error {
             case .invalidRequest, .axisUnsupported: .invalidRequest
             case .deviceNotFound, .unsupported, .partial: .unavailable
             }
@@ -159,7 +159,7 @@ actor MacNodeRuntime {
                 return Self.errorResponse(req, code: .invalidRequest, message: "INVALID_REQUEST: invalid executionId")
             }
             let generation = self.computerInputReleaseGeneration
-            let closing = req.command == AurotroneComputerCommand.act.rawValue && envelope.action == "__close_execution"
+            let closing = req.command == MaxComputerCommand.act.rawValue && envelope.action == "__close_execution"
             let desktop = if let desktopAvailability {
                 desktopAvailability
             } else {
@@ -188,7 +188,7 @@ actor MacNodeRuntime {
             self.activeDesktopInvokes[req.id] = permit
             defer { self.activeDesktopInvokes.removeValue(forKey: req.id) }
             let services = await self.mainActorServices()
-            let controlsComputer = req.command == AurotroneComputerCommand.act.rawValue ||
+            let controlsComputer = req.command == MaxComputerCommand.act.rawValue ||
                 self.computerControlProvider() == .cua
             let capabilities: [Capability] = controlsComputer
                 ? [.accessibility, .eventPosting, .screenRecording, .computerControl] : [.screenRecording]
@@ -205,7 +205,7 @@ actor MacNodeRuntime {
                 return Self.errorResponse(
                     req, code: .unavailable, message: "UNAVAILABLE: computer control lifecycle changed")
             }
-            if req.command == AurotroneComputerCommand.act.rawValue || self.computerControlProvider() == .cua,
+            if req.command == MaxComputerCommand.act.rawValue || self.computerControlProvider() == .cua,
                !self.computerControlEnabled()
             {
                 await desktop.invalidate(permit, reason: "computer-disabled")
@@ -214,7 +214,7 @@ actor MacNodeRuntime {
                     id: req.id,
                     ok: false,
                     error:
-                    PermissionManager.missingPermission([(.computerControl, .disabledInAurotrone)]))
+                    PermissionManager.missingPermission([(.computerControl, .disabledInMax)]))
             }
             let response: BridgeInvokeResponse
             do {
@@ -243,7 +243,7 @@ actor MacNodeRuntime {
                         throw MacDesktopAvailabilityCoordinator.AvailabilityError.executionClosed
                     }
                     try Task.checkCancellation()
-                    response = req.command == AurotroneScreenCommand.snapshot.rawValue
+                    response = req.command == MaxScreenCommand.snapshot.rawValue
                         ? try await self.handleScreenSnapshotInvoke(req, desktopPermit: permit)
                         : try await self.handleComputerActInvoke(req, desktopPermit: permit)
                 }
@@ -254,7 +254,7 @@ actor MacNodeRuntime {
             }
             await desktop.finishInvocation(permit)
             return response
-        } catch let error as AurotroneNodeError {
+        } catch let error as MaxNodeError {
             return BridgeInvokeResponse(id: req.id, ok: false, error: error)
         } catch {
             return Self.errorResponse(req, code: .unavailable, message: error.localizedDescription)
@@ -289,7 +289,7 @@ actor MacNodeRuntime {
                 let params = ["action": "__close_execution", "executionId": executionId, "reason": reason]
                 if let json = try? Self.encodePayload(params) {
                     let response = await nodeHostWorker.invoke(BridgeInvokeRequest(
-                        id: UUID().uuidString, command: AurotroneComputerCommand.act.rawValue, paramsJSON: json))
+                        id: UUID().uuidString, command: MaxComputerCommand.act.rawValue, paramsJSON: json))
                     succeeded = response.ok
                 } else {
                     succeeded = false
@@ -300,9 +300,9 @@ actor MacNodeRuntime {
     }
 
     private static let canvasCommands: Set<String> = [
-        AurotroneCanvasCommand.present.rawValue,
-        AurotroneCanvasCommand.hide.rawValue,
-        AurotroneCanvasCommand.navigate.rawValue,
+        MaxCanvasCommand.present.rawValue,
+        MaxCanvasCommand.hide.rawValue,
+        MaxCanvasCommand.navigate.rawValue,
     ]
 
     private static func canvasCommandRejection(_ req: BridgeInvokeRequest) -> BridgeInvokeResponse? {
@@ -318,7 +318,7 @@ actor MacNodeRuntime {
                 id: req.id,
                 ok: false,
                 error:
-                PermissionManager.missingPermission([(.canvas, .disabledInAurotrone)]))
+                PermissionManager.missingPermission([(.canvas, .disabledInMax)]))
         }
         return nil
     }
@@ -396,17 +396,17 @@ actor MacNodeRuntime {
 extension MacNodeRuntime {
     private func handleCanvasInvoke(_ req: BridgeInvokeRequest) async throws -> BridgeInvokeResponse {
         switch req.command {
-        case AurotroneCanvasCommand.present.rawValue, AurotroneCanvasCommand.navigate.rawValue:
+        case MaxCanvasCommand.present.rawValue, MaxCanvasCommand.navigate.rawValue:
             let target: String?
             let placement: CanvasPlacement?
-            if req.command == AurotroneCanvasCommand.present.rawValue {
-                let params = try Self.decodeOptionalParams(AurotroneCanvasPresentParams.self, from: req)
+            if req.command == MaxCanvasCommand.present.rawValue {
+                let params = try Self.decodeOptionalParams(MaxCanvasPresentParams.self, from: req)
                 target = params.url
                 placement = params.placement.map {
                     CanvasPlacement(x: $0.x, y: $0.y, width: $0.width, height: $0.height)
                 }
             } else {
-                target = try Self.decodeParams(AurotroneCanvasNavigateParams.self, from: req.paramsJSON).url
+                target = try Self.decodeParams(MaxCanvasNavigateParams.self, from: req.paramsJSON).url
                 placement = nil
             }
             let effectiveURL = try await resolveCanvasTarget(target)
@@ -418,7 +418,7 @@ extension MacNodeRuntime {
                     placement: placement)
             }
             return BridgeInvokeResponse(id: req.id, ok: true)
-        case AurotroneCanvasCommand.hide.rawValue:
+        case MaxCanvasCommand.hide.rawValue:
             let sessionKey = self.mainSessionKey
             await MainActor.run {
                 CanvasManager.shared.hide(sessionKey: sessionKey)
@@ -454,7 +454,7 @@ private enum MacNodeCanvasTargetError: LocalizedError {
 // MARK: - Device command handling
 
 extension MacNodeRuntime {
-    /// Enumeration needs only Aurotrone consent; other camera commands also need OS authorization.
+    /// Enumeration needs only Max consent; other camera commands also need OS authorization.
     private func requireCameraAccess(_ osCapabilities: [Capability]) async throws {
         let services = await self.mainActorServices()
         if let error = await services.missingPermissions(
@@ -466,8 +466,8 @@ extension MacNodeRuntime {
 
     private func handleCameraInvoke(_ req: BridgeInvokeRequest) async throws -> BridgeInvokeResponse {
         switch req.command {
-        case AurotroneCameraCommand.snap.rawValue:
-            let params = try Self.decodeOptionalParams(AurotroneCameraSnapParams.self, from: req)
+        case MaxCameraCommand.snap.rawValue:
+            let params = try Self.decodeOptionalParams(MaxCameraSnapParams.self, from: req)
             try await self.requireCameraAccess([.camera])
             let delayMs = min(10000, max(0, params.delayMs ?? 2000))
             let res = try await cameraCapture.snap(
@@ -488,8 +488,8 @@ extension MacNodeRuntime {
                 width: Int(res.size.width),
                 height: Int(res.size.height)))
             return BridgeInvokeResponse(id: req.id, ok: true, payloadJSON: payload)
-        case AurotroneCameraCommand.clip.rawValue:
-            let params = try Self.decodeOptionalParams(AurotroneCameraClipParams.self, from: req)
+        case MaxCameraCommand.clip.rawValue:
+            let params = try Self.decodeOptionalParams(MaxCameraClipParams.self, from: req)
             let includeAudio = params.includeAudio ?? true
             try await self.requireCameraAccess(includeAudio ? [.camera, .microphone] : [.camera])
             let res = try await cameraCapture.clip(
@@ -516,26 +516,26 @@ extension MacNodeRuntime {
                 return Self.recordingPayloadTooLarge(req, hint: "reduce durationMs")
             }
             return BridgeInvokeResponse(id: req.id, ok: true, payloadJSON: payload)
-        case AurotroneCameraCommand.list.rawValue:
+        case MaxCameraCommand.list.rawValue:
             try await self.requireCameraAccess([])
             let devices = await cameraCapture.listDevices()
             let payload = try Self.encodePayload(["devices": devices])
             return BridgeInvokeResponse(id: req.id, ok: true, payloadJSON: payload)
-        case AurotroneCameraCommand.ptzStatus.rawValue:
+        case MaxCameraCommand.ptzStatus.rawValue:
             try await self.requireCameraAccess([.camera])
-            let params: AurotroneCameraPTZStatusParams
+            let params: MaxCameraPTZStatusParams
             do {
-                params = try Self.decodeParams(AurotroneCameraPTZStatusParams.self, from: req.paramsJSON)
+                params = try Self.decodeParams(MaxCameraPTZStatusParams.self, from: req.paramsJSON)
             } catch {
                 throw CameraPTZError.invalidRequest("invalid camera.ptz.status params")
             }
             let payload = try await Self.encodePayload(self.cameraPTZ.status(deviceId: params.deviceId))
             return BridgeInvokeResponse(id: req.id, ok: true, payloadJSON: payload)
-        case AurotroneCameraCommand.ptzControl.rawValue:
+        case MaxCameraCommand.ptzControl.rawValue:
             try await self.requireCameraAccess([.camera])
-            let params: AurotroneCameraPTZControlParams
+            let params: MaxCameraPTZControlParams
             do {
-                params = try Self.decodeParams(AurotroneCameraPTZControlParams.self, from: req.paramsJSON)
+                params = try Self.decodeParams(MaxCameraPTZControlParams.self, from: req.paramsJSON)
             } catch {
                 throw CameraPTZError.invalidRequest("invalid camera.ptz.control params")
             }
@@ -548,7 +548,7 @@ extension MacNodeRuntime {
 
     private func handleLocationInvoke(_ req: BridgeInvokeRequest) async throws -> BridgeInvokeResponse {
         let mode = Self.locationMode()
-        let params = try Self.decodeOptionalParams(AurotroneLocationGetParams.self, from: req)
+        let params = try Self.decodeOptionalParams(MaxLocationGetParams.self, from: req)
         let desired = params.desiredAccuracy ??
             (Self.locationPreciseEnabled() ? .precise : .balanced)
         let services = await mainActorServices()
@@ -570,7 +570,7 @@ extension MacNodeRuntime {
                 maxAgeMs: params.maxAgeMs,
                 timeoutMs: params.timeoutMs)
             let isPrecise = await services.locationAccuracyAuthorization() == .fullAccuracy
-            let payload = AurotroneLocationPayload(
+            let payload = MaxLocationPayload(
                 lat: location.coordinate.latitude,
                 lon: location.coordinate.longitude,
                 accuracyMeters: location.horizontalAccuracy,
@@ -600,11 +600,11 @@ extension MacNodeRuntime {
         desktopPermit: MacDesktopAvailabilityCoordinator.Permit) async throws -> BridgeInvokeResponse
     {
         guard self.computerControlEnabled() else {
-            throw PermissionManager.missingPermission([(.computerControl, .disabledInAurotrone)])!
+            throw PermissionManager.missingPermission([(.computerControl, .disabledInMax)])!
         }
-        let params: AurotroneComputerActParams
+        let params: MaxComputerActParams
         do {
-            params = try Self.decodeParams(AurotroneComputerActParams.self, from: req.paramsJSON)
+            params = try Self.decodeParams(MaxComputerActParams.self, from: req.paramsJSON)
         } catch {
             return Self.invalidDesktopParamsResponse(req)
         }
@@ -625,7 +625,7 @@ extension MacNodeRuntime {
             let payload = try Self.encodePayload(result)
             return BridgeInvokeResponse(id: req.id, ok: true, payloadJSON: payload)
         } catch let error as ComputerActionService.ComputerActionError {
-            let (code, message): (AurotroneNodeErrorCode, String) = switch error {
+            let (code, message): (MaxNodeErrorCode, String) = switch error {
             case .accessibilityNotTrusted:
                 throw PermissionManager.missingPermission([(.accessibility, .notDetermined)])!
             case .accessibilityGrantMayBeStale:
@@ -653,7 +653,7 @@ extension MacNodeRuntime {
     }
 
     private func handleScreenRecordInvoke(_ req: BridgeInvokeRequest) async throws -> BridgeInvokeResponse {
-        let params = try Self.decodeOptionalParams(AurotroneScreenRecordParams.self, from: req)
+        let params = try Self.decodeOptionalParams(MaxScreenRecordParams.self, from: req)
         if let format = params.format?.lowercased(), !format.isEmpty, format != "mp4" {
             return Self.errorResponse(
                 req,
@@ -716,7 +716,7 @@ extension MacNodeRuntime {
                 quality: params.quality,
                 format: params.format,
                 desktopPermit: desktopPermit)
-        } catch let error as AurotroneNodeError {
+        } catch let error as MaxNodeError {
             throw error
         } catch ScreenSnapshotService.ScreenSnapshotError.noDisplays {
             return Self.errorResponse(
@@ -804,7 +804,7 @@ extension MacNodeRuntime {
 
 extension MacNodeRuntime {
     private func handleSystemNotify(_ req: BridgeInvokeRequest) async throws -> BridgeInvokeResponse {
-        let params = try Self.decodeParams(AurotroneSystemNotifyParams.self, from: req.paramsJSON)
+        let params = try Self.decodeParams(MaxSystemNotifyParams.self, from: req.paramsJSON)
         let title = params.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let body = params.body.trimmingCharacters(in: .whitespacesAndNewlines)
         if title.isEmpty, body.isEmpty {
@@ -843,7 +843,7 @@ extension MacNodeRuntime {
 
 extension MacNodeRuntime {
     private static func invalidDesktopParamsResponse(_ req: BridgeInvokeRequest) -> BridgeInvokeResponse {
-        if req.command == AurotroneScreenCommand.snapshot.rawValue {
+        if req.command == MaxScreenCommand.snapshot.rawValue {
             return self.errorResponse(
                 req, code: .invalidRequest, message: "INVALID_REQUEST: invalid screen snapshot params")
         }
@@ -864,7 +864,7 @@ extension MacNodeRuntime {
         do {
             return try self.decodeParams(type, from: req.paramsJSON ?? "{}")
         } catch {
-            throw AurotroneNodeError(code: .invalidRequest, message: "INVALID_REQUEST: invalid \(req.command) params")
+            throw MaxNodeError(code: .invalidRequest, message: "INVALID_REQUEST: invalid \(req.command) params")
         }
     }
 
@@ -903,9 +903,9 @@ extension MacNodeRuntime {
         AppDefaults.standard.object(forKey: cameraEnabledKey) as? Bool ?? false
     }
 
-    private nonisolated static func locationMode() -> AurotroneLocationMode {
+    private nonisolated static func locationMode() -> MaxLocationMode {
         let raw = AppDefaults.standard.string(forKey: locationModeKey) ?? "off"
-        return AurotroneLocationMode(rawValue: raw) ?? .off
+        return MaxLocationMode(rawValue: raw) ?? .off
     }
 
     private nonisolated static func locationPreciseEnabled() -> Bool {
@@ -917,12 +917,12 @@ extension MacNodeRuntime {
 
     private static func errorResponse(
         _ req: BridgeInvokeRequest,
-        code: AurotroneNodeErrorCode,
+        code: MaxNodeErrorCode,
         message: String) -> BridgeInvokeResponse
     {
         BridgeInvokeResponse(
             id: req.id,
             ok: false,
-            error: AurotroneNodeError(code: code, message: message))
+            error: MaxNodeError(code: code, message: message))
     }
 }

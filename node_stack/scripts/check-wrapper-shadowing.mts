@@ -50,10 +50,10 @@ function resolveSourceModulePath(
   specifier: string,
   modulesByPath: ReadonlyMap<string, ModuleExports>,
 ) {
-  const pluginSdkPrefix = specifier.startsWith("aurotrone/plugin-sdk/")
-    ? "aurotrone/plugin-sdk/"
-    : specifier.startsWith("@aurotrone/plugin-sdk/")
-      ? "@aurotrone/plugin-sdk/"
+  const pluginSdkPrefix = specifier.startsWith("max/plugin-sdk/")
+    ? "max/plugin-sdk/"
+    : specifier.startsWith("@max/plugin-sdk/")
+      ? "@max/plugin-sdk/"
       : null;
   if (!pluginSdkPrefix) {
     return resolveExportModulePath(sourcePath, specifier, modulesByPath);

@@ -3,12 +3,12 @@ import Contacts
 import CoreLocation
 import EventKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import Photos
 import Speech
 import Testing
 import UserNotifications
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct IOSDeviceSettingsSnapshotTests {
@@ -156,15 +156,15 @@ private final class SnapshotLocationService: LocationServicing {
     }
 
     func ensureAuthorization(
-        mode _: AurotroneLocationMode,
+        mode _: MaxLocationMode,
         isCurrent _: @MainActor () -> Bool) async -> CLAuthorizationStatus
     {
         self.authorizationStatus()
     }
 
     func currentLocation(
-        params _: AurotroneLocationGetParams,
-        desiredAccuracy _: AurotroneLocationAccuracy,
+        params _: MaxLocationGetParams,
+        desiredAccuracy _: MaxLocationAccuracy,
         maxAgeMs _: Int?,
         timeoutMs _: Int?) async throws -> CLLocation
     {

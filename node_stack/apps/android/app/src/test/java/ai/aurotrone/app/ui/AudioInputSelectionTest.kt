@@ -1,15 +1,15 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.voice.audioInputDeviceKey
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.voice.audioInputDeviceKey
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -180,7 +180,7 @@ class AudioInputSelectionTest {
 
   private fun clearPlainPreferences() {
     app
-      .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
+      .getSharedPreferences("max.node", Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()

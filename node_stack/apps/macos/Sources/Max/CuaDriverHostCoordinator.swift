@@ -1,12 +1,12 @@
 import AppKit
 import Darwin
 import Foundation
-import AurotroneIPC
+import MaxIPC
 import OSLog
 
 extension Notification.Name {
-    static let aurotroneCuaDriverAvailabilityChanged = Notification.Name(
-        "aurotrone.cua-driver.availability-changed")
+    static let maxCuaDriverAvailabilityChanged = Notification.Name(
+        "max.cua-driver.availability-changed")
 }
 
 struct CuaDriverProcessLaunch: Sendable {
@@ -40,7 +40,7 @@ enum CuaDriverHostError: LocalizedError {
     }
 }
 
-/// Owns the embedded CUA daemon as a direct Aurotrone.app child so macOS TCC
+/// Owns the embedded CUA daemon as a direct Max.app child so macOS TCC
 /// attributes Accessibility and Screen Recording checks to this signed app.
 @MainActor
 final class CuaDriverHostCoordinator {
@@ -71,7 +71,7 @@ final class CuaDriverHostCoordinator {
         let executableURL: URL
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "cua-driver-host")
+    private let logger = Logger(subsystem: "ai.max", category: "cua-driver-host")
     private let notificationCenter: NotificationCenter
     private let artifactURL: @MainActor () -> URL?
     private let applicationSupportURL: @MainActor () -> URL
@@ -128,7 +128,7 @@ final class CuaDriverHostCoordinator {
         self.beforeDaemonStop = beforeDaemonStop
 
         guard observeNotifications else { return }
-        for name in [Notification.Name.aurotronePermissionsChanged, NSApplication.didBecomeActiveNotification] {
+        for name in [Notification.Name.maxPermissionsChanged, NSApplication.didBecomeActiveNotification] {
             notificationCenter.addObserver(
                 self, selector: #selector(self.permissionsMayHaveChanged), name: name, object: nil)
         }
@@ -335,7 +335,7 @@ final class CuaDriverHostCoordinator {
     private func setReadyEndpoint(_ endpoint: CuaDriverWorkerEndpoint?) {
         guard self.readyEndpoint != endpoint else { return }
         self.readyEndpoint = endpoint
-        self.notificationCenter.post(name: .aurotroneCuaDriverAvailabilityChanged, object: nil)
+        self.notificationCenter.post(name: .maxCuaDriverAvailabilityChanged, object: nil)
     }
 
     @objc private nonisolated func permissionsMayHaveChanged(_: Notification) {
@@ -376,7 +376,7 @@ final class CuaDriverHostCoordinator {
         environment["CUA_DRIVER_EMBEDDED_HOST_PID"] = String(ProcessInfo.processInfo.processIdentifier)
         // Unrestricted is deliberate: CUA bounded mode accepts only exact launch-time resource grants
         // (cua-driver-core/src/session_manifest.rs), not arbitrary runtime-discovered windows/elements.
-        // Aurotrone command arming, pairing, and tool policy own authorization upstream, matching the
+        // Max command arming, pairing, and tool policy own authorization upstream, matching the
         // shipped Peekaboo fulfiller; the owner-only 0700 socket directory is the local trust boundary.
         return CuaDriverProcessLaunch(
             executableURL: executableURL,
@@ -389,7 +389,7 @@ final class CuaDriverHostCoordinator {
                 socketPath,
                 // No --pid-file: `serve` ignores it and always writes the driver's
                 // global default path, which every cua-driver on the machine shares.
-                // Aurotrone records the spawned pid itself so reaping can attribute
+                // Max records the spawned pid itself so reaping can attribute
                 // exactly the daemon this app owns.
                 "--host-bundle-id",
                 hostBundleID,
@@ -406,7 +406,7 @@ final class CuaDriverHostCoordinator {
     {
         let process = Process()
         let livenessPipe = try Self.makeLivenessPipe()
-        let logger = Logger(subsystem: "ai.aurotrone", category: "cua-driver-host")
+        let logger = Logger(subsystem: "ai.max", category: "cua-driver-host")
         let stderrRelay = CuaDriverStderrRelay { event in
             switch event {
             case let .notice(message):
@@ -454,7 +454,7 @@ final class CuaDriverHostCoordinator {
     }
 
     static func createSocketDirectory(in applicationSupportURL: URL) throws -> CuaDriverSocketDirectory {
-        let openAuroRoot = applicationSupportURL.appendingPathComponent("Aurotrone", isDirectory: true)
+        let openAuroRoot = applicationSupportURL.appendingPathComponent("Max", isDirectory: true)
         let root = openAuroRoot.appendingPathComponent("cua", isDirectory: true)
         for directory in [applicationSupportURL, openAuroRoot, root] {
             var status = stat()

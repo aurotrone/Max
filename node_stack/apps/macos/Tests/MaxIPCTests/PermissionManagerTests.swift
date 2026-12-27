@@ -1,10 +1,10 @@
 import CoreLocation
-import AurotroneIPC
-import AurotroneWebKitTestSupport
+import MaxIPC
+import MaxWebKitTestSupport
 import Speech
 import Testing
 import UserNotifications
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -60,12 +60,12 @@ struct PermissionManagerTests {
     }
 
     @Test func `speech authorization completion can enter from a background queue`() async throws {
-        try #require(AurotroneInstallSpeechAuthorizationFixture())
-        defer { AurotroneRestoreSpeechAuthorizationFixture() }
+        try #require(MaxInstallSpeechAuthorizationFixture())
+        defer { MaxRestoreSpeechAuthorizationFixture() }
         let result = await PermissionManager.ensure([.speechRecognition], interactive: true)
         MainActor.assertIsolated()
         #expect(result[.speechRecognition] == true)
-        #expect(AurotroneSpeechAuthorizationRequestCount() == 1)
+        #expect(MaxSpeechAuthorizationRequestCount() == 1)
     }
 
     @Test func `voice wake permission helpers match status`() async {

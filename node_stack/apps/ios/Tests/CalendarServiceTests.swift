@@ -1,6 +1,6 @@
 import EventKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct CalendarServiceTests {
     @Test(arguments: [nil, "Team"] as [String?])

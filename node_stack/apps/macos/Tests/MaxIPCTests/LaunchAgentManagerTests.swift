@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct LaunchAgentManagerTests {
@@ -15,12 +15,12 @@ struct LaunchAgentManagerTests {
             await calls.record(arguments)
             return 0
         }
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "work"])
+        let profile = AppProfile(environment: ["MAX_PROFILE": "work"])
         var loaded: Bool?
         await manager.loadStatus(profile: profile) { loaded = $0 }.value
         #expect(loaded == false)
-        #expect(await !manager.set(enabled: true, bundlePath: "/Applications/Aurotrone.app", profile: profile).value)
-        #expect(await !manager.set(enabled: false, bundlePath: "/Applications/Aurotrone.app", profile: profile).value)
+        #expect(await !manager.set(enabled: true, bundlePath: "/Applications/Max.app", profile: profile).value)
+        #expect(await !manager.set(enabled: false, bundlePath: "/Applications/Max.app", profile: profile).value)
         #expect(await !manager.restart(profile: profile).value)
         #expect(try String(contentsOf: plistURL, encoding: .utf8) == "original")
         #expect(await calls.arguments.isEmpty)
@@ -39,13 +39,13 @@ struct LaunchAgentManagerTests {
         }
         let reloaded = await manager.set(
             enabled: true,
-            bundlePath: "/Applications/Aurotrone.app",
+            bundlePath: "/Applications/Max.app",
             profile: AppProfile(environment: [:])).value
 
         #expect(reloaded)
         let plist = try #require(PropertyListSerialization.propertyList(
             from: Data(contentsOf: plistURL), format: nil) as? [String: Any])
-        #expect(plist["ProgramArguments"] as? [String] == ["/Applications/Aurotrone.app/Contents/MacOS/Aurotrone"])
+        #expect(plist["ProgramArguments"] as? [String] == ["/Applications/Max.app/Contents/MacOS/Max"])
         let operations = await calls.arguments.map(\.first)
         #expect(operations == (loaded ? ["print"] : ["print", "bootstrap", "print"]))
     }
@@ -71,7 +71,7 @@ struct LaunchAgentManagerTests {
         var failure: String?
         let applied = await manager.set(
             enabled: true,
-            bundlePath: "/Applications/Aurotrone.app",
+            bundlePath: "/Applications/Max.app",
             profile: AppProfile(environment: [:]),
             onResult: { observed = $0
                 failure = $1
@@ -101,7 +101,7 @@ struct LaunchAgentManagerTests {
 
         let applied = await manager.set(
             enabled: true,
-            bundlePath: "/Applications/Aurotrone.app",
+            bundlePath: "/Applications/Max.app",
             profile: AppProfile(environment: [:])).value
 
         #expect(!applied)
@@ -124,7 +124,7 @@ struct LaunchAgentManagerTests {
         }
 
         #expect(await !manager.set(
-            enabled: true, bundlePath: "/Applications/Aurotrone.app",
+            enabled: true, bundlePath: "/Applications/Max.app",
             profile: AppProfile(environment: [:])).value)
         #expect(try String(contentsOf: plistURL, encoding: .utf8) == "original")
         #expect(await calls.arguments.allSatisfy { $0.first == "print" })
@@ -134,7 +134,7 @@ struct LaunchAgentManagerTests {
         let directory = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: directory) }
         let plistURL = directory.appendingPathComponent("login.plist")
-        let configURL = directory.appendingPathComponent("aurotrone.json")
+        let configURL = directory.appendingPathComponent("max.json")
         try "{}".write(to: configURL, atomically: true, encoding: .utf8)
         let calls = LoginAgentCalls()
         let manager = LaunchAgentManager(plistURL: plistURL) { arguments in
@@ -145,8 +145,8 @@ struct LaunchAgentManagerTests {
             return 0
         }
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": configURL.path,
-            "AUROTRONE_STATE_DIR": directory.appendingPathComponent("state").path,
+            "MAX_CONFIG_PATH": configURL.path,
+            "MAX_STATE_DIR": directory.appendingPathComponent("state").path,
         ]) {
             let state = AppState(preview: true, launchAtLoginManager: manager)
             do {
@@ -173,7 +173,7 @@ struct LaunchAgentManagerTests {
         let directory = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: directory) }
         let plistURL = directory.appendingPathComponent("login.plist")
-        let configURL = directory.appendingPathComponent("aurotrone.json")
+        let configURL = directory.appendingPathComponent("max.json")
         try "{}".write(to: configURL, atomically: true, encoding: .utf8)
         let entered = AsyncTestGate()
         let release = AsyncTestGate()
@@ -189,8 +189,8 @@ struct LaunchAgentManagerTests {
             return 0
         }
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": configURL.path,
-            "AUROTRONE_STATE_DIR": directory.appendingPathComponent("state").path,
+            "MAX_CONFIG_PATH": configURL.path,
+            "MAX_STATE_DIR": directory.appendingPathComponent("state").path,
         ]) {
             let state = AppState(preview: true, launchAtLoginManager: manager)
             let queue = DeviceSettingsRequestQueue()
@@ -252,13 +252,13 @@ struct LaunchAgentManagerTests {
         let hydration = manager.loadStatus(profile: profile) { delivered.append($0) }
         await entered.wait()
         let disabled = await manager.set(
-            enabled: false, bundlePath: "/Applications/Aurotrone.app", profile: profile).value
+            enabled: false, bundlePath: "/Applications/Max.app", profile: profile).value
         release.open()
         await hydration.value
 
         #expect(disabled)
         #expect(await manager.set(
-            enabled: false, bundlePath: "/Applications/Aurotrone.app", profile: profile).value)
+            enabled: false, bundlePath: "/Applications/Max.app", profile: profile).value)
         #expect(delivered.isEmpty)
         #expect(!FileManager.default.fileExists(atPath: plistURL.path))
     }
@@ -280,9 +280,9 @@ struct LaunchAgentManagerTests {
             return 0
         }
         let profile = AppProfile(environment: [:])
-        let enabling = manager.set(enabled: true, bundlePath: "/Applications/Aurotrone.app", profile: profile)
+        let enabling = manager.set(enabled: true, bundlePath: "/Applications/Max.app", profile: profile)
         await entered.wait()
-        let disabling = manager.set(enabled: false, bundlePath: "/Applications/Aurotrone.app", profile: profile)
+        let disabling = manager.set(enabled: false, bundlePath: "/Applications/Max.app", profile: profile)
         release.open()
         #expect(await !enabling.value)
         #expect(await disabling.value)
@@ -291,7 +291,7 @@ struct LaunchAgentManagerTests {
     }
 
     @Test func `launch at login plist does not keep app alive after manual quit`() throws {
-        let data = try LaunchAgentManager.plistContents(bundlePath: "/Applications/Aurotrone.app")
+        let data = try LaunchAgentManager.plistContents(bundlePath: "/Applications/Max.app")
         let object = try #require(
             PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
 
@@ -299,17 +299,17 @@ struct LaunchAgentManagerTests {
         #expect(object["KeepAlive"] == nil)
 
         let args = try #require(object["ProgramArguments"] as? [String])
-        #expect(args == ["/Applications/Aurotrone.app/Contents/MacOS/Aurotrone"])
+        #expect(args == ["/Applications/Max.app/Contents/MacOS/Max"])
     }
 
     @MainActor
     @Test func `launch at login plist preserves normalized profile environment once`() async throws {
-        let bundlePath = "/Applications/R&D <Team>/Aurotrone.app"
-        let logDirectory = "/tmp/aurotrone-login-&<logs>"
+        let bundlePath = "/Applications/R&D <Team>/Max.app"
+        let logDirectory = "/tmp/max-login-&<logs>"
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": "  /tmp/custom&<aurotrone>\"'.json  ",
-            "AUROTRONE_LOG_DIR": logDirectory,
-            "AUROTRONE_STATE_DIR": "/tmp/aurotrone-state",
+            "MAX_CONFIG_PATH": "  /tmp/custom&<max>\"'.json  ",
+            "MAX_LOG_DIR": logDirectory,
+            "MAX_STATE_DIR": "/tmp/max-state",
         ]) {
             let data = try LaunchAgentManager.plistContents(
                 bundlePath: bundlePath,
@@ -319,24 +319,24 @@ struct LaunchAgentManagerTests {
                 PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
 
             let environment = try #require(object["EnvironmentVariables"] as? [String: String])
-            #expect(object["ProgramArguments"] as? [String] == ["\(bundlePath)/Contents/MacOS/Aurotrone"])
-            #expect(object["StandardOutPath"] as? String == "\(logDirectory)/aurotrone-stdout.log")
-            #expect(object["StandardErrorPath"] as? String == "\(logDirectory)/aurotrone-stdout.log")
-            #expect(environment["AUROTRONE_CONFIG_PATH"] == "/tmp/custom&<aurotrone>\"'.json")
-            #expect(environment["AUROTRONE_STATE_DIR"] == "/tmp/aurotrone-state")
+            #expect(object["ProgramArguments"] as? [String] == ["\(bundlePath)/Contents/MacOS/Max"])
+            #expect(object["StandardOutPath"] as? String == "\(logDirectory)/max-stdout.log")
+            #expect(object["StandardErrorPath"] as? String == "\(logDirectory)/max-stdout.log")
+            #expect(environment["MAX_CONFIG_PATH"] == "/tmp/custom&<max>\"'.json")
+            #expect(environment["MAX_STATE_DIR"] == "/tmp/max-state")
             #expect(environment["PATH"]?.contains("/tmp/custom&<bin>") == true)
-            #expect(plist.components(separatedBy: "<key>AUROTRONE_CONFIG_PATH</key>").count == 2)
-            #expect(plist.components(separatedBy: "<key>AUROTRONE_STATE_DIR</key>").count == 2)
+            #expect(plist.components(separatedBy: "<key>MAX_CONFIG_PATH</key>").count == 2)
+            #expect(plist.components(separatedBy: "<key>MAX_STATE_DIR</key>").count == 2)
         }
     }
 
     @MainActor
     @Test func `launch at login plist omits unset and blank profile environment`() async throws {
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": nil,
-            "AUROTRONE_STATE_DIR": " \n ",
+            "MAX_CONFIG_PATH": nil,
+            "MAX_STATE_DIR": " \n ",
         ]) {
-            let data = try LaunchAgentManager.plistContents(bundlePath: "/Applications/Aurotrone.app")
+            let data = try LaunchAgentManager.plistContents(bundlePath: "/Applications/Max.app")
             let object = try #require(
                 PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
 

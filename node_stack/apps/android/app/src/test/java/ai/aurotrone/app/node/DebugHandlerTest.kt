@@ -1,6 +1,6 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.gateway.testDeviceIdentityStore
+import ai.max.app.gateway.testDeviceIdentityStore
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive

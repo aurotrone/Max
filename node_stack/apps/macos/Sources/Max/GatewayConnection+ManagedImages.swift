@@ -1,19 +1,19 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 
 extension GatewayConnection {
     func loadMediaArtifact(
         sessionKey: String,
         agentID: String?,
         artifactId: String,
-        kind: AurotroneChatMediaKind,
-        playback: AurotroneChatPlaybackMode?,
-        ifCurrentServerLease lease: ServerLease) async throws -> AurotroneChatLoadedMedia?
+        kind: MaxChatMediaKind,
+        playback: MaxChatPlaybackMode?,
+        ifCurrentServerLease lease: ServerLease) async throws -> MaxChatLoadedMedia?
     {
         guard kind.acceptsManagedArtifactID(artifactId) else { return nil }
-        let request = AurotroneChatGatewayRequests.artifactDownload(
+        let request = MaxChatGatewayRequests.artifactDownload(
             sessionKey: sessionKey,
             agentID: agentID,
             artifactId: artifactId)
@@ -21,16 +21,16 @@ extension GatewayConnection {
             request,
             ifCurrentServerLease: lease)
         let response = try JSONDecoder().decode(ArtifactsDownloadResult.self, from: responseData)
-        let loaded: AurotroneChatLoadedMedia
+        let loaded: MaxChatLoadedMedia
         do {
-            loaded = try await AurotroneChatMediaArtifactLoader.load(
+            loaded = try await MaxChatMediaArtifactLoader.load(
                 response: response, kind: kind, playback: playback)
             { ticketedPath in
-                guard let url = AurotroneChatMediaURL.resolve(
+                guard let url = MaxChatMediaURL.resolve(
                     gatewayURL: lease.route.url,
                     ticketedPath: ticketedPath,
                     playback: playback)
-                else { throw AurotroneChatMediaArtifactLoader.LoadError.invalidSource }
+                else { throw MaxChatMediaArtifactLoader.LoadError.invalidSource }
                 return (url, lease.route.browserSession == nil && lease.route.tls == nil, { urlRequest in
                     var urlRequest = urlRequest
                     // Artifact tickets do not bypass the ingress issuer. Reuse the socket's
@@ -49,7 +49,7 @@ extension GatewayConnection {
                         allowsStoredCredentials: lease.route.browserSession == nil)
                     defer { session.finishTasksAndInvalidate() }
                     guard await self.isCurrentServerLease(lease) else {
-                        throw AurotroneChatTransportSendError.notDispatched
+                        throw MaxChatTransportSendError.notDispatched
                     }
                     let (data, urlResponse) = try await self.transferMedia(
                         request: urlRequest,
@@ -57,19 +57,19 @@ extension GatewayConnection {
                         maximumBytes: kind.maximumDownloadBytes,
                         lease: lease)
                     guard await self.isCurrentServerLease(lease) else {
-                        throw AurotroneChatTransportSendError.notDispatched
+                        throw MaxChatTransportSendError.notDispatched
                     }
                     guard let http = urlResponse as? HTTPURLResponse else {
-                        throw AurotroneChatMediaArtifactLoader.LoadError.invalidResponse
+                        throw MaxChatMediaArtifactLoader.LoadError.invalidResponse
                     }
                     return (data, http)
                 })
             }
-        } catch is AurotroneChatMediaArtifactLoader.LoadError {
+        } catch is MaxChatMediaArtifactLoader.LoadError {
             return nil
         }
         guard await isCurrentServerLease(lease) else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
         return loaded
     }

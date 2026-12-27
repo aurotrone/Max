@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import os
 
 struct GatewayIngressAuthorization: Sendable {
@@ -49,7 +49,7 @@ struct GatewayIngressAuthorization: Sendable {
 @MainActor
 @Observable
 final class GatewayIngressController {
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "CloudflareAccess")
+    private static let logger = Logger(subsystem: "ai.max", category: "CloudflareAccess")
     typealias RequestDeadline = @Sendable (
         TimeInterval, @escaping @Sendable () async throws -> (Data, HTTPURLResponse)) async throws
         -> (Data, HTTPURLResponse)

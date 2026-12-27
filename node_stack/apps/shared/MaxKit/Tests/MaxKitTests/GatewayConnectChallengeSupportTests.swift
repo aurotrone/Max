@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 struct GatewayConnectChallengeSupportTests {
     @Test func `parses gateway issued timestamp`() {

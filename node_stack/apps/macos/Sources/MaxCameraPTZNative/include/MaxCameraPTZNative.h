@@ -1,29 +1,29 @@
-#ifndef AUROTRONE_CAMERA_PTZ_NATIVE_H
-#define AUROTRONE_CAMERA_PTZ_NATIVE_H
+#ifndef MAX_CAMERA_PTZ_NATIVE_H
+#define MAX_CAMERA_PTZ_NATIVE_H
 
 #include <stddef.h>
 #include <stdint.h>
 
-typedef struct AurotroneUVCController AurotroneUVCController;
+typedef struct MaxUVCController MaxUVCController;
 
-int aurotrone_uvc_parse_camera_terminal_descriptor(
+int max_uvc_parse_camera_terminal_descriptor(
     const uint8_t *descriptor,
     size_t descriptor_length,
     uint8_t *terminal_id_out,
     uint32_t *controls_out
 );
 
-int aurotrone_uvc_open(
+int max_uvc_open(
     uint32_t location_id,
     uint16_t vendor_id,
     uint16_t product_id,
-    AurotroneUVCController **controller_out,
+    MaxUVCController **controller_out,
     uint32_t *controls_out,
     char **error_out
 );
 
-int aurotrone_uvc_control(
-    AurotroneUVCController *controller,
+int max_uvc_control(
+    MaxUVCController *controller,
     uint8_t selector,
     uint8_t request,
     void *data,
@@ -31,6 +31,6 @@ int aurotrone_uvc_control(
     char **error_out
 );
 
-void aurotrone_uvc_close(AurotroneUVCController *controller);
+void max_uvc_close(MaxUVCController *controller);
 
 #endif

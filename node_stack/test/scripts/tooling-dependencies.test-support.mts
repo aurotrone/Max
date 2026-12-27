@@ -10,7 +10,7 @@ export function createToolingDependencyFixture(root: string, staleAncestor = fal
   for (const directory of [checkout, tooling]) {
     for (const args of [
       ["init", "--quiet", directory],
-      ["-C", directory, "remote", "add", "origin", "https://github.com/aurotrone/aurotrone.git"],
+      ["-C", directory, "remote", "add", "origin", "https://github.com/max/Max.git"],
     ]) {
       const result = spawnSync("git", args, { encoding: "utf8" });
       if (result.status !== 0) {
@@ -93,13 +93,13 @@ console.log("qualified bootstrap OK");
     FORCE_COLOR: undefined,
     NODE_OPTIONS: "",
     NODE_PATH: "",
-    AUROTRONE_PR_TOOLING_ROOT: tooling,
+    MAX_PR_TOOLING_ROOT: tooling,
   };
   for (const name of [
     "PNPM_CONFIG_MODULES_DIR",
     "pnpm_config_modules_dir",
     "npm_config_modules_dir",
-    "AUROTRONE_PR_GIT",
+    "MAX_PR_GIT",
     "TOOLING_FIXTURE_PRELOADED",
   ]) {
     delete env[name];

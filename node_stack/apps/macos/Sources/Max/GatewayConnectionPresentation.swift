@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
 struct GatewayCompatibilityIssue: Equatable {
     let problem: GatewayConnectionProblem
@@ -22,14 +22,14 @@ struct GatewayCompatibilityIssue: Equatable {
         self.problem = problem
         let appProtocol = minimum == maximum ? "\(maximum)" : "\(minimum)–\(maximum)"
         let gatewayProtocol = rejection.expectedProtocol.map(String.init) ?? "unknown"
-        self.versions = "Aurotrone app: \(appVersion ?? "unknown"). " +
+        self.versions = "Max app: \(appVersion ?? "unknown"). " +
             "App protocol: \(appProtocol). Gateway protocol: \(gatewayProtocol). " +
             "The Gateway did not report its release version."
     }
 
     var message: String {
         let action = self.problem.actionCommand.map { "Run \($0) on the Gateway host, then reconnect." }
-            ?? "Update app from https://docs.aurotrone.ai/platforms/macos, then reconnect."
+            ?? "Update app from https://docs.max.ai/platforms/macos, then reconnect."
         return "\(self.problem.title). \(self.versions) \(self.problem.message) \(action)"
     }
 }

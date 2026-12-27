@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 struct GatewayLaunchAgentManagerTests {
@@ -55,12 +55,12 @@ struct GatewayLaunchAgentManagerTests {
             let retained = ["legacy", "retained-bun"].contains(mode)
             let restoring = mode.hasPrefix("restore")
                 ? GatewayLaunchAgentManager.InstalledServiceCLI(
-                    prefix: ["/fixture/node", "/fixture/old package/aurotrone.mjs"], sqliteLibrary: nil) : nil
+                    prefix: ["/fixture/node", "/fixture/old package/max.mjs"], sqliteLibrary: nil) : nil
             let legacy: GatewayLaunchAgentManager.InstalledServiceCLI? = retained
                 ? .init(
                     prefix: [
                         mode == "legacy" ? "/fixture/node" : "/fixture/runtime/old/bin/bun",
-                        "/fixture/aurotrone.mjs",
+                        "/fixture/max.mjs",
                     ],
                     sqliteLibrary: nil) : nil
             let arguments = ["install", "--force"] + (restoring == nil ? [] : ["--runtime", "node"])
@@ -76,7 +76,7 @@ struct GatewayLaunchAgentManagerTests {
                 })
             let calls = GatewayLaunchAgentManager.testingDaemonCommandCallsSnapshot()
             if rejected {
-                #expect(error?.contains("Reinstall Aurotrone.app") == true)
+                #expect(error?.contains("Reinstall Max.app") == true)
                 #expect(calls.isEmpty)
                 return
             }
@@ -91,7 +91,7 @@ struct GatewayLaunchAgentManagerTests {
                     : #"{"definition":null,"revision":"observed-pin"}"#
                 let restoration = restoring == nil ? [] : [
                     "--restore-service-cli",
-                    #"{"entrypoint":"/fixture/old package/aurotrone.mjs","# +
+                    #"{"entrypoint":"/fixture/old package/max.mjs","# +
                         #""executable":"/fixture/node","sqliteLibrary":null}"#,
                 ]
                 #expect(calls == [
@@ -141,7 +141,7 @@ struct GatewayLaunchAgentManagerTests {
         await TestIsolation.withIsolatedState(launchAgentHomeDirectory: home) {
             GatewayLaunchAgentManager.setTestingInterceptDaemonCommands(true)
             GatewayLaunchAgentManager.setTestingDaemonStatusPayload(
-                #"{"service":{"runtimeIntent":{"status":"migrationPending","nextStep":"run aurotrone doctor"}}}"#)
+                #"{"service":{"runtimeIntent":{"status":"migrationPending","nextStep":"run max doctor"}}}"#)
             GatewayLaunchAgentManager.clearTestingDaemonCommandCalls()
             defer {
                 GatewayLaunchAgentManager.setTestingInterceptDaemonCommands(false)
@@ -157,44 +157,44 @@ struct GatewayLaunchAgentManagerTests {
     }
 
     @Test func `attach-only marker belongs to the selected state directory`() {
-        let stateDirectory = URL(fileURLWithPath: "/tmp/aurotrone-elevation-state", isDirectory: true)
+        let stateDirectory = URL(fileURLWithPath: "/tmp/max-elevation-state", isDirectory: true)
 
         #expect(GatewayLaunchAgentManager.disableLaunchAgentMarkerURL(in: stateDirectory).path ==
-            "/tmp/aurotrone-elevation-state/disable-launchagent")
+            "/tmp/max-elevation-state/disable-launchagent")
     }
 
     @Test func `gateway launchd artifacts follow default and named profile labels`() {
         let home = URL(fileURLWithPath: "/Users/test", isDirectory: true)
         let directory = URL(fileURLWithPath: "/state/service-env", isDirectory: true)
         let base = AppProfile(environment: [:])
-        let work = AppProfile(environment: ["AUROTRONE_PROFILE": "work"])
+        let work = AppProfile(environment: ["MAX_PROFILE": "work"])
 
         #expect(GatewayLaunchAgentManager.plistURL(homeDirectory: home, profile: base).path ==
-            "/Users/test/Library/LaunchAgents/ai.aurotrone.gateway.plist")
+            "/Users/test/Library/LaunchAgents/ai.max.gateway.plist")
         #expect(GatewayLaunchAgentManager.plistURL(homeDirectory: home, profile: work).path ==
-            "/Users/test/Library/LaunchAgents/ai.aurotrone.work.plist")
+            "/Users/test/Library/LaunchAgents/ai.max.work.plist")
         let baseArtifacts = GatewayLaunchAgentManager.generatedEnvironmentArtifacts(
             directory: directory,
             profile: base)
         let workArtifacts = GatewayLaunchAgentManager.generatedEnvironmentArtifacts(
             directory: directory,
             profile: work)
-        #expect(baseArtifacts.environment.path == "/state/service-env/ai.aurotrone.gateway.env")
-        #expect(baseArtifacts.wrapper.path == "/state/service-env/ai.aurotrone.gateway-env-wrapper.sh")
-        #expect(workArtifacts.environment.path == "/state/service-env/ai.aurotrone.work.env")
-        #expect(workArtifacts.wrapper.path == "/state/service-env/ai.aurotrone.work-env-wrapper.sh")
+        #expect(baseArtifacts.environment.path == "/state/service-env/ai.max.gateway.env")
+        #expect(baseArtifacts.wrapper.path == "/state/service-env/ai.max.gateway-env-wrapper.sh")
+        #expect(workArtifacts.environment.path == "/state/service-env/ai.max.work.env")
+        #expect(workArtifacts.wrapper.path == "/state/service-env/ai.max.work-env-wrapper.sh")
     }
 
     @Test func `gateway daemon command selects named profile at the root`() async throws {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let executable = root.appendingPathComponent("node_modules/.bin/aurotrone")
+        let executable = root.appendingPathComponent("node_modules/.bin/max")
         try makeExecutableForTests(at: executable)
         let command = await CommandResolver.localOpenauroCommand(
             subcommand: "gateway",
             extraArgs: ["status", "--json"],
             projectRoot: root,
-            profile: AppProfile(environment: ["AUROTRONE_PROFILE": "work"]))
+            profile: AppProfile(environment: ["MAX_PROFILE": "work"]))
 
         #expect(command == [
             executable.path, "--profile", "work", "gateway", "status", "--json",
@@ -212,19 +212,19 @@ struct GatewayLaunchAgentManagerTests {
         try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
         let data = try PropertyListSerialization.data(
             fromPropertyList: [
-                "ProgramArguments": ["node", "aurotrone.mjs", "gateway"],
+                "ProgramArguments": ["node", "max.mjs", "gateway"],
                 "EnvironmentVariables": [
-                    "AUROTRONE_SERVICE_MARKER": "aurotrone",
-                    "AUROTRONE_SERVICE_KIND": "gateway",
+                    "MAX_SERVICE_MARKER": "max",
+                    "MAX_SERVICE_KIND": "gateway",
                 ],
             ],
             format: .xml,
             options: 0)
-        try data.write(to: agents.appendingPathComponent("ai.aurotrone.p1402.plist"))
+        try data.write(to: agents.appendingPathComponent("ai.max.p1402.plist"))
 
         let claim = GatewayLaunchAgentManager.conflictingProfileClaimOwner(
             port: 55636,
-            excludingLabel: "ai.aurotrone.p2380",
+            excludingLabel: "ai.max.p2380",
             homeDirectory: home)
 
         #expect(claim?.contains("p1402") == true)
@@ -241,12 +241,12 @@ struct GatewayLaunchAgentManagerTests {
             ],
             format: .xml,
             options: 0)
-        try data.write(to: agents.appendingPathComponent("ai.aurotrone.gateway-tunnel.plist"))
-        try Data("not a plist".utf8).write(to: agents.appendingPathComponent("ai.aurotrone.unrelated.plist"))
+        try data.write(to: agents.appendingPathComponent("ai.max.gateway-tunnel.plist"))
+        try Data("not a plist".utf8).write(to: agents.appendingPathComponent("ai.max.unrelated.plist"))
 
         #expect(GatewayLaunchAgentManager.conflictingProfileClaimOwner(
             port: 55636,
-            excludingLabel: "ai.aurotrone.qa",
+            excludingLabel: "ai.max.qa",
             homeDirectory: home) == nil)
     }
 
@@ -257,19 +257,19 @@ struct GatewayLaunchAgentManagerTests {
         try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
         let data = try PropertyListSerialization.data(
             fromPropertyList: [
-                "ProgramArguments": ["node", "aurotrone.mjs", "gateway", "--port", "18789"],
+                "ProgramArguments": ["node", "max.mjs", "gateway", "--port", "18789"],
                 "EnvironmentVariables": [
-                    "AUROTRONE_SERVICE_MARKER": "aurotrone",
-                    "AUROTRONE_SERVICE_KIND": "gateway",
+                    "MAX_SERVICE_MARKER": "max",
+                    "MAX_SERVICE_KIND": "gateway",
                 ],
             ],
             format: .xml,
             options: 0)
-        try data.write(to: agents.appendingPathComponent("ai.aurotrone.gateway.plist"))
+        try data.write(to: agents.appendingPathComponent("ai.max.gateway.plist"))
 
         #expect(GatewayLaunchAgentManager.conflictingProfileClaimOwner(
             port: 18789,
-            excludingLabel: "ai.aurotrone.qa",
+            excludingLabel: "ai.max.qa",
             homeDirectory: home)?.contains("default") == true)
     }
 
@@ -282,8 +282,8 @@ struct GatewayLaunchAgentManagerTests {
                 at: url.deletingLastPathComponent(),
                 withIntermediateDirectories: true)
             let arguments = [
-                "/Users/Test/.aurotrone/tools/node/bin/node",
-                "/Users/Test/.aurotrone/lib/node_modules/aurotrone/dist/index.js",
+                "/Users/Test/.max/tools/node/bin/node",
+                "/Users/Test/.max/lib/node_modules/max/dist/index.js",
                 "gateway",
             ]
             let data = try PropertyListSerialization.data(
@@ -337,7 +337,7 @@ struct GatewayLaunchAgentManagerTests {
     @Test func `attach only runtime override blocks gateway launch agent writes`() async throws {
         try await TestIsolation.withIsolatedState {
             let dir = FileManager().temporaryDirectory
-                .appendingPathComponent("aurotrone-attach-only-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("max-attach-only-\(UUID().uuidString)", isDirectory: true)
             let marker = dir.appendingPathComponent("disable-launchagent")
             try FileManager().createDirectory(at: dir, withIntermediateDirectories: true)
             defer { try? FileManager().removeItem(at: dir) }
@@ -394,7 +394,7 @@ struct GatewayLaunchAgentManagerTests {
     @Test func `unintercepted daemon commands fail closed during tests`() async {
         await TestIsolation.withIsolatedState {
             let marker = FileManager.default.temporaryDirectory
-                .appendingPathComponent("aurotrone-no-disable-marker-\(UUID().uuidString)")
+                .appendingPathComponent("max-no-disable-marker-\(UUID().uuidString)")
             defer {
                 GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(nil)
                 GatewayLaunchAgentManager.setTestingInterceptDaemonCommands(false)
@@ -451,7 +451,7 @@ struct GatewayLaunchAgentManagerTests {
     func `gateway daemon failures preserve actionable recovery hints`(_ scenario: String) async {
         await TestIsolation.withIsolatedState {
             let marker = FileManager.default.temporaryDirectory
-                .appendingPathComponent("aurotrone-no-disable-marker-\(UUID().uuidString)")
+                .appendingPathComponent("max-no-disable-marker-\(UUID().uuidString)")
             defer {
                 GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(nil)
                 GatewayLaunchAgentManager.setTestingInterceptDaemonCommands(false)
@@ -462,10 +462,10 @@ struct GatewayLaunchAgentManagerTests {
             case "failure-with-hints":
                 """
                 {"ok":false,"error":"Gateway service not installed.",
-                "hints":["aurotrone gateway install","aurotrone gateway start","third hint"]}
+                "hints":["max gateway install","max gateway start","third hint"]}
                 """
             case "failure-hints-only":
-                #"{"ok":false,"hints":["aurotrone gateway install","aurotrone gateway start"]}"#
+                #"{"ok":false,"hints":["max gateway install","max gateway start"]}"#
             case "failure-without-hints":
                 #"{"ok":false,"error":"Gateway service not installed."}"#
             default:
@@ -473,8 +473,8 @@ struct GatewayLaunchAgentManagerTests {
             }
             let expected: String? = switch scenario {
             case "failure-with-hints":
-                "Gateway service not installed. (aurotrone gateway install · aurotrone gateway start)"
-            case "failure-hints-only": "aurotrone gateway install · aurotrone gateway start"
+                "Gateway service not installed. (max gateway install · max gateway start)"
+            case "failure-hints-only": "max gateway install · max gateway start"
             case "failure-without-hints": "Gateway service not installed."
             default: nil
             }
@@ -497,7 +497,7 @@ struct GatewayLaunchAgentManagerTests {
             }
 
             let expected = switch scenario {
-            case "load-state": "launchctl inspection failed; run aurotrone gateway status --deep"
+            case "load-state": "launchctl inspection failed; run max gateway status --deep"
             default: "launchd runtime inspection failed; retry from a GUI login"
             }
             let payload = switch scenario {
@@ -532,12 +532,12 @@ struct GatewayLaunchAgentManagerTests {
 
     @Test func `launch agent plist snapshot parses args and env`() throws {
         let url = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-launchd-\(UUID().uuidString).plist")
+            .appendingPathComponent("max-launchd-\(UUID().uuidString).plist")
         let plist: [String: Any] = [
-            "ProgramArguments": ["aurotrone", "gateway", "--port", "18789", "--bind", "loopback"],
+            "ProgramArguments": ["max", "gateway", "--port", "18789", "--bind", "loopback"],
             "EnvironmentVariables": [
-                "AUROTRONE_GATEWAY_TOKEN": " secret ",
-                "AUROTRONE_GATEWAY_PASSWORD": "pw",
+                "MAX_GATEWAY_TOKEN": " secret ",
+                "MAX_GATEWAY_PASSWORD": "pw",
             ],
         ]
         let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
@@ -553,19 +553,19 @@ struct GatewayLaunchAgentManagerTests {
 
     @Test func `launch agent plist snapshot merges canonical generated environment`() throws {
         let directory = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-launchd-env-\(UUID().uuidString)", isDirectory: true)
-        let plistURL = directory.appendingPathComponent("ai.aurotrone.gateway.plist")
-        let environmentFileURL = directory.appendingPathComponent("ai.aurotrone.gateway.env")
-        let wrapperURL = directory.appendingPathComponent("ai.aurotrone.gateway-env-wrapper.sh")
+            .appendingPathComponent("max-launchd-env-\(UUID().uuidString)", isDirectory: true)
+        let plistURL = directory.appendingPathComponent("ai.max.gateway.plist")
+        let environmentFileURL = directory.appendingPathComponent("ai.max.gateway.env")
+        let wrapperURL = directory.appendingPathComponent("ai.max.gateway-env-wrapper.sh")
         try FileManager().createDirectory(at: directory, withIntermediateDirectories: true)
         try "#!/bin/sh\n".write(to: wrapperURL, atomically: true, encoding: .utf8)
         try """
-        # Generated by Aurotrone. Do not edit while the gateway service is installed.
+        # Generated by Max. Do not edit while the gateway service is installed.
         export CUSTOM_GATEWAY_TOKEN='custom-token'
         export MULTILINE_FIXTURE='first line
         second line'\\''s literal $VALUE and `command`'
-        export AUROTRONE_GATEWAY_PASSWORD='service'\\''pass'
-        export AUROTRONE_GATEWAY_TOKEN=' service-token '
+        export MAX_GATEWAY_PASSWORD='service'\\''pass'
+        export MAX_GATEWAY_TOKEN=' service-token '
 
         """.write(to: environmentFileURL, atomically: true, encoding: .utf8)
         let plist: [String: Any] = [
@@ -573,12 +573,12 @@ struct GatewayLaunchAgentManagerTests {
                 "/bin/sh",
                 wrapperURL.path,
                 environmentFileURL.path,
-                "aurotrone",
+                "max",
                 "gateway",
                 "--port",
                 "18789",
             ],
-            "EnvironmentVariables": ["AUROTRONE_GATEWAY_TOKEN": "stale-inline-token"],
+            "EnvironmentVariables": ["MAX_GATEWAY_TOKEN": "stale-inline-token"],
         ]
         let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
         try data.write(to: plistURL, options: [.atomic])
@@ -597,16 +597,16 @@ struct GatewayLaunchAgentManagerTests {
 
     @Test func `launch agent plist snapshot ignores unreferenced generated environment`() throws {
         let directory = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-launchd-env-\(UUID().uuidString)", isDirectory: true)
-        let plistURL = directory.appendingPathComponent("ai.aurotrone.gateway.plist")
-        let environmentFileURL = directory.appendingPathComponent("ai.aurotrone.gateway.env")
-        let wrapperURL = directory.appendingPathComponent("ai.aurotrone.gateway-env-wrapper.sh")
+            .appendingPathComponent("max-launchd-env-\(UUID().uuidString)", isDirectory: true)
+        let plistURL = directory.appendingPathComponent("ai.max.gateway.plist")
+        let environmentFileURL = directory.appendingPathComponent("ai.max.gateway.env")
+        let wrapperURL = directory.appendingPathComponent("ai.max.gateway-env-wrapper.sh")
         try FileManager().createDirectory(at: directory, withIntermediateDirectories: true)
         try "#!/bin/sh\n".write(to: wrapperURL, atomically: true, encoding: .utf8)
-        try "export AUROTRONE_GATEWAY_TOKEN='unreferenced-token'\n"
+        try "export MAX_GATEWAY_TOKEN='unreferenced-token'\n"
             .write(to: environmentFileURL, atomically: true, encoding: .utf8)
         let plist: [String: Any] = [
-            "ProgramArguments": ["aurotrone", "gateway"],
+            "ProgramArguments": ["max", "gateway"],
         ]
         let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
         try data.write(to: plistURL, options: [.atomic])
@@ -622,9 +622,9 @@ struct GatewayLaunchAgentManagerTests {
 
     @Test func `launch agent plist snapshot allows missing bind`() throws {
         let url = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-launchd-\(UUID().uuidString).plist")
+            .appendingPathComponent("max-launchd-\(UUID().uuidString).plist")
         let plist: [String: Any] = [
-            "ProgramArguments": ["aurotrone", "gateway", "--port", "18789"],
+            "ProgramArguments": ["max", "gateway", "--port", "18789"],
         ]
         let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
         try data.write(to: url, options: [.atomic])
@@ -636,17 +636,17 @@ struct GatewayLaunchAgentManagerTests {
     }
 
     @Test(arguments: [
-        ["/fixture/managed/aurotrone"],
-        ["/fixture/node", "/fixture/aurotrone.mjs"],
-        ["/fixture/app runtime/bun", "/fixture/aurotrone.mjs"],
-        ["bun", "/fixture/aurotrone.mjs"],
+        ["/fixture/managed/max"],
+        ["/fixture/node", "/fixture/max.mjs"],
+        ["/fixture/app runtime/bun", "/fixture/max.mjs"],
+        ["bun", "/fixture/max.mjs"],
     ])
     func `all daemon actions resolve locally before the execution intercept`(
         cliPrefix: [String]) async
     {
-        await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": TestIsolation.tempConfigPath()]) {
+        await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": TestIsolation.tempConfigPath()]) {
             let marker = FileManager.default.temporaryDirectory
-                .appendingPathComponent("aurotrone-no-disable-marker-\(UUID().uuidString)")
+                .appendingPathComponent("max-no-disable-marker-\(UUID().uuidString)")
             GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(marker)
             GatewayLaunchAgentManager.setTestingInterceptDaemonCommands(
                 true, resolveCLI: { _, _ in .executable(cliPrefix) })

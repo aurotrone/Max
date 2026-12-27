@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 @MainActor
-public struct AurotroneGroupDefaultsBrowser {
+public struct MaxGroupDefaultsBrowser {
     let listDirectory: (String?) async throws -> FsListDirResult
     let inspectRepository: (String) async throws -> WorktreeRepositoryStatus
 
@@ -15,8 +15,8 @@ public struct AurotroneGroupDefaultsBrowser {
     }
 }
 
-extension AurotroneChatGatewayRequests {
-    static func groupDefaultsUpdate(name: String, cwd: String, worktree: Bool) -> AurotroneChatGatewayRequest {
+extension MaxChatGatewayRequests {
+    static func groupDefaultsUpdate(name: String, cwd: String, worktree: Bool) -> MaxChatGatewayRequest {
         let path = cwd.trimmingCharacters(in: .whitespacesAndNewlines)
         return .init(
             method: "sessions.groups.update",
@@ -26,14 +26,14 @@ extension AurotroneChatGatewayRequests {
             timeoutMs: 15000)
     }
 
-    public static func groupDefaultsDirectory(_ path: String?) -> AurotroneChatGatewayRequest {
+    public static func groupDefaultsDirectory(_ path: String?) -> MaxChatGatewayRequest {
         .init(
             method: "fs.listDir",
             params: path.map { ["path": .init($0)] } ?? [:],
             timeoutMs: 15000)
     }
 
-    public static func groupDefaultsRepository(_ path: String) -> AurotroneChatGatewayRequest {
+    public static func groupDefaultsRepository(_ path: String) -> MaxChatGatewayRequest {
         .init(
             method: "worktrees.branches",
             params: [

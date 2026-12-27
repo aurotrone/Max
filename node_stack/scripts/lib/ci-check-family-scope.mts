@@ -17,7 +17,7 @@ const ADDITIONAL_GROUPS = [
 const CODE_PATH_RE = /\.[cm]?[jt]sx?$/u;
 const SOURCE_PATH_RE = /^(?:src|extensions|packages)\//u;
 const PROTOCOL_OUTPUT_PATH_RE =
-  /^(?:apps\/shared\/AurotroneKit\/Sources\/AurotroneProtocol\/GatewayModels\.swift|apps\/android\/app\/src\/main\/java\/ai\/aurotrone\/app\/(?:gateway\/GatewayProtocol|protocol\/AurotroneProtocolConstants)\.kt)$/u;
+  /^(?:apps\/shared\/MaxKit\/Sources\/MaxProtocol\/GatewayModels\.swift|apps\/android\/app\/src\/main\/java\/ai\/max\/app\/(?:gateway\/GatewayProtocol|protocol\/MaxProtocolConstants)\.kt)$/u;
 
 type CiCheckFamilyScope = {
   mode: "full" | "scoped";
@@ -47,9 +47,9 @@ export function resolveCiCheckFamilyScope(changedPaths: readonly string[]): CiCh
   const facts = changedPaths.map((path) => getChangedPathFacts(normalizeChangedPath(path)));
   const bunLauncher = changedPaths.some(
     (file) =>
-      file === "aurotrone.mjs" ||
+      file === "max.mjs" ||
       file === "cli-invocation.mjs" ||
-      file === "test/aurotrone-launcher.e2e.test.ts" ||
+      file === "test/max-launcher.e2e.test.ts" ||
       /^src\/plugins\/plugin-module-generation(?:\.|-)/u.test(file) ||
       file.startsWith("src/infra/sqlite-existing-database."),
   );
@@ -89,12 +89,12 @@ export function resolveCiCheckFamilyScope(changedPaths: readonly string[]): CiCh
       surface !== "docs" && SOURCE_PATH_RE.test(path) && !isTestFileTarget(path),
   );
   const nativeSchema = paths.includes(
-    "apps/shared/AurotroneKit/Sources/AurotroneNativeState/AurotroneNativeStateSQLite.swift",
+    "apps/shared/MaxKit/Sources/MaxNativeState/MaxNativeStateSQLite.swift",
   );
   const toolDisplaySnapshot = paths.includes(
-    "apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json",
+    "apps/shared/MaxKit/Sources/MaxKit/Resources/tool-display.json",
   );
-  const nativeStorage = matches(/^apps\/macos\/Sources\/Aurotrone\/.*\.swift$/u);
+  const nativeStorage = matches(/^apps\/macos\/Sources\/Max\/.*\.swift$/u);
   const schemaBaseline = paths.includes(
     "docs/.generated/sqlite-session-transcript-schema-baseline.sha256",
   );

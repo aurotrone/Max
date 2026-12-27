@@ -8,32 +8,32 @@ final class WakeWordGateTests: XCTestCase {
         let segments = makeSegments(
             transcript: transcript,
             words: [("hello", 0.0, 0.1), ("world", 0.2, 0.1)])
-        let config = WakeWordGateConfig(triggers: ["aurotrone"])
+        let config = WakeWordGateConfig(triggers: ["max"])
 
         XCTAssertNil(WakeWordGate.match(transcript: transcript, segments: segments, config: config))
     }
 
     func testMatchRequiresCommandAfterTrigger() {
-        let transcript = "hey aurotrone"
+        let transcript = "hey max"
         let segments = makeSegments(
             transcript: transcript,
-            words: [("hey", 0.0, 0.1), ("aurotrone", 0.2, 0.1)])
-        let config = WakeWordGateConfig(triggers: ["aurotrone"])
+            words: [("hey", 0.0, 0.1), ("max", 0.2, 0.1)])
+        let config = WakeWordGateConfig(triggers: ["max"])
 
         XCTAssertNil(WakeWordGate.match(transcript: transcript, segments: segments, config: config))
     }
 
     func testMatchNormalizesTriggerWords() {
-        let transcript = "hey aurotrone do thing"
+        let transcript = "hey max do thing"
         let segments = makeSegments(
             transcript: transcript,
             words: [
                 ("hey", 0.0, 0.1),
-                ("aurotrone", 0.2, 0.1),
+                ("max", 0.2, 0.1),
                 ("do", 0.9, 0.1),
                 ("thing", 1.1, 0.1),
             ])
-        for triggers in [["  aurotrone  "], ["", "   ", "aurotrone"]] {
+        for triggers in [["  max  "], ["", "   ", "max"]] {
             let config = WakeWordGateConfig(triggers: triggers, minPostTriggerGap: 0.3)
             let match = WakeWordGate.match(transcript: transcript, segments: segments, config: config)
 

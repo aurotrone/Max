@@ -4,7 +4,7 @@ import Synchronization
 import UIKit
 import UserNotifications
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 private struct NotificationActivationProbe {
     var authorization: UNAuthorizationStatus = .authorized

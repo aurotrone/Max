@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ChatInfoAutomationTests {
     let formatter = ChatInfoAutomationSchedule(
@@ -81,7 +81,7 @@ struct ChatInfoAutomationTests {
             "https://auro.example.ts.net:9000/ui/automations?job=release",
             "https://elsewhere.example.com:8448/ui/automations?job=release",
             "https://auro.example.ts.net:8448/ui/sessions?job=release",
-            "aurotrone://auro.example.ts.net:8448/ui/automations?job=release",
+            "max://auro.example.ts.net:8448/ui/automations?job=release",
         ] {
             #expect(try AutomationLink.jobID(in: #require(URL(string: link)), automationsPage: page) == nil)
         }
@@ -114,7 +114,7 @@ struct ChatInfoAutomationTests {
     }
 
     @Test func `chat reads its bindings while both profiles read the agent`() throws {
-        let target = AurotroneChatSessionTarget(sessionKey: "agent:ink:notes", agentID: "ink")
+        let target = MaxChatSessionTarget(sessionKey: "agent:ink:notes", agentID: "ink")
         let chat = try #require(ChatInfoVisit.automationQuery(for: target, isProfile: false))
         #expect(chat.sessionkey == target.sessionKey && chat.sessionagentid == "ink" && chat.agentid == nil)
         #expect(chat.limit == 2 && chat.includedisabled == true && chat.compact == true)

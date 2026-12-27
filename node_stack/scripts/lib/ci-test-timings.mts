@@ -17,7 +17,7 @@ let cachedTimings: CiTestTimings | null | undefined;
 let cachedReadFileSync: typeof fs.readFileSync | undefined;
 
 function readTestTimings(): CiTestTimings | null {
-  if (process.env.AUROTRONE_CI_TEST_TIMINGS === "0") {
+  if (process.env.MAX_CI_TEST_TIMINGS === "0") {
     return null;
   }
   if (cachedTimings === undefined || cachedReadFileSync !== fs.readFileSync) {
@@ -43,8 +43,8 @@ export function readUiE2eFileTimings(): {
 }
 
 function selectedTimingPrefix(): string {
-  const policy = process.env.AUROTRONE_CI_TEST_RUNTIME_POLICY;
-  const runtime = process.env.AUROTRONE_CI_TEST_RUNTIME;
+  const policy = process.env.MAX_CI_TEST_RUNTIME_POLICY;
+  const runtime = process.env.MAX_CI_TEST_RUNTIME;
   if (policy !== "bun-all" && policy !== "dual-all") {
     return "";
   }
@@ -105,8 +105,8 @@ export function readRuntimePlacementTimings(
   }
   const selected = observations.flatMap((observation) => {
     const {
-      AUROTRONE_CI_TEST_RUNTIME_POLICY: measuredPolicy = "",
-      AUROTRONE_CI_TEST_RUNTIME: measuredRuntime = "",
+      MAX_CI_TEST_RUNTIME_POLICY: measuredPolicy = "",
+      MAX_CI_TEST_RUNTIME: measuredRuntime = "",
       ...env
     } = observation.env;
     return measuredPolicy === policy && measuredRuntime === runtime

@@ -1,11 +1,11 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
 struct CLIInstallerSelectionTests {
-    private let externalCLI = "/opt/external/bin/aurotrone"
+    private let externalCLI = "/opt/external/bin/max"
 
     @Test func `managed inspection keeps the selected external CLI`() async throws {
         try await self.withManagedCLI { managed, homeDirectory in
@@ -56,7 +56,7 @@ struct CLIInstallerSelectionTests {
         try """
         #!/bin/sh
         if [ "$1" = "--version" ]; then
-          printf 'Aurotrone \(self.fixtureVersion)\\n'
+          printf 'Max \(self.fixtureVersion)\\n'
         else
           printf '{"status":"ok","before":{"version":"2026.8.1"}}\\n'
         fi
@@ -65,10 +65,10 @@ struct CLIInstallerSelectionTests {
         let node = managed.deletingLastPathComponent().appendingPathComponent("node")
         try makeExecutableForTests(at: node)
         try "#!/bin/sh\nprintf 'v24.22.1\\n'\n".write(to: node, atomically: false, encoding: .utf8)
-        let config = root.appendingPathComponent("aurotrone.json")
+        let config = root.appendingPathComponent("max.json")
         try "{}".write(to: config, atomically: false, encoding: .utf8)
         try await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": config.path],
+            env: ["MAX_CONFIG_PATH": config.path],
             defaults: [
                 cliValidatedExecutableKey: self.externalCLI,
                 cliValidatedVersionKey: "2026.1.1",

@@ -11,7 +11,7 @@
         "id": "ops",
         "name": "ops",
         "workspace": "/home/fixture/workspace-ops",
-        "agentDir": "/home/fixture/.aurotrone/agents/ops/agent"
+        "agentDir": "/home/fixture/.max/agents/ops/agent"
       }
     ]
   },

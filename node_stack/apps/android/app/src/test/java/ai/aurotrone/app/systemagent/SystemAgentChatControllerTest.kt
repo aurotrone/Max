@@ -1,8 +1,8 @@
-package ai.aurotrone.app.systemagent
+package ai.max.app.systemagent
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.gateway.GatewaySession
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.GatewaySession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,14 +44,14 @@ class SystemAgentChatControllerTest {
       advanceUntilIdle()
 
       val request = harness.requests.single()
-      assertEquals("aurotrone.chat", request.method)
+      assertEquals("max.chat", request.method)
       assertEquals(190_000, request.timeoutMs)
       val params = json.parseToJsonElement(request.paramsJson).jsonObject
       assertTrue(
         params
           .getValue("sessionId")
           .jsonPrimitive.content
-          .startsWith("android-settings-aurotrone-"),
+          .startsWith("android-settings-max-"),
       )
       assertFalse("message" in params)
       assertFalse("welcomeVariant" in params)
@@ -205,7 +205,7 @@ class SystemAgentChatControllerTest {
           .isEmpty(),
       )
       assertEquals(
-        "The Gateway connection changed. Restart Aurotrone to reconnect.",
+        "The Gateway connection changed. Restart Max to reconnect.",
         harness.controller.state.value.errorText,
       )
     }
@@ -291,7 +291,7 @@ class SystemAgentChatControllerTest {
       advanceUntilIdle()
 
       assertEquals(
-        "The Gateway connection changed. Restart Aurotrone to reconnect.",
+        "The Gateway connection changed. Restart Max to reconnect.",
         harness.controller.state.value.errorText,
       )
       assertFalse(
@@ -477,7 +477,7 @@ class SystemAgentChatControllerTest {
       "question": {
         "id": "connection",
         "header": "Connection",
-        "question": "How should Aurotrone connect?",
+        "question": "How should Max connect?",
         "options": [
           {
             "label": "Use Tailscale",

@@ -117,7 +117,7 @@ const internalFacadeImportPatterns = [
 
 function resolveInternalFacadeModulePath(repoPath: string, specifier: string) {
   const stripped = specifier.replace(/\.[cm]?[jt]sx?$/u, "");
-  const packageSubpath = stripped.replace(/^@?aurotrone\/plugin-sdk\//u, "");
+  const packageSubpath = stripped.replace(/^@?max\/plugin-sdk\//u, "");
   if (packageSubpath !== stripped) {
     return `src/plugin-sdk/${packageSubpath}`;
   }

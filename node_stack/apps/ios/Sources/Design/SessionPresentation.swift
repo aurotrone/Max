@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 /// Session titles and row details shared by the sidebar, All Sessions and search. Nonisolated, as search ranks
@@ -18,7 +18,7 @@ enum SessionPresentation {
     }
 
     static func workItem(
-        for session: AurotroneChatSessionEntry,
+        for session: MaxChatSessionEntry,
         currentSessionKey: String,
         now: Date = .now) -> WorkItem
     {
@@ -28,17 +28,17 @@ enum SessionPresentation {
             title: Self.title(session),
             detail: Self.detail(session, now: now),
             state: isCurrent ? "open" : "recent",
-            color: isCurrent ? AurotroneBrand.accent : AurotroneBrand.ok,
+            color: isCurrent ? MaxBrand.accent : MaxBrand.ok,
             isUnread: session.unread == true,
             isPinned: session.pinned == true,
             sessionColor: session.color)
     }
 
-    static func title(_ session: AurotroneChatSessionEntry) -> String {
+    static func title(_ session: MaxChatSessionEntry) -> String {
         self.title(session, includesRoutingFallback: true) ?? String(localized: "Untitled session")
     }
 
-    static func title(_ session: AurotroneChatSessionEntry, includesRoutingFallback: Bool) -> String? {
+    static func title(_ session: MaxChatSessionEntry, includesRoutingFallback: Bool) -> String? {
         func titleFrom(_ value: String) -> String? {
             guard let placeholder = Self.redactedSessionTitle(for: value) else { return value }
             return includesRoutingFallback ? placeholder : nil
@@ -141,9 +141,9 @@ enum SessionPresentation {
             .joined(separator: " ")
     }
 
-    static func detail(_ session: AurotroneChatSessionEntry, now: Date = .now) -> String {
+    static func detail(_ session: MaxChatSessionEntry, now: Date = .now) -> String {
         if session.archived != true, session.isSnoozed(at: now), let milliseconds = session.snoozedUntil {
-            let wake = AurotroneChatSessionSnooze.wakeDescription(
+            let wake = MaxChatSessionSnooze.wakeDescription(
                 Date(timeIntervalSince1970: milliseconds / 1000), now: now)
             return String(format: String(localized: "Wakes %@"), wake)
         }

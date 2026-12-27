@@ -1,13 +1,13 @@
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 use super::ensure_ready;
-use crate::cli::AurotroneCli;
+use crate::cli::MaxCli;
 use serde_json::{json, Value};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::process::Command;
 
-const CHILD: &str = "AUROTRONE_STATUS_CONTRACT_CHILD";
+const CHILD: &str = "MAX_STATUS_CONTRACT_CHILD";
 const TEST: &str = "gateway::status_tests::cli_service_status_lifecycle_contract";
 const BROWSER_URL: &str = "http://127.0.0.1:18789/#bootstrapToken=fixture-status-grant";
 const INSPECTION_ERROR: &str = "systemctl is-enabled timed out";
@@ -77,7 +77,7 @@ fn cli_service_status_lifecycle_contract() {
     // A fresh process owns CLI discovery and HOME; parallel Rust tests never
     // observe a temporary override or share this test's service-call recorder.
     if let Some(root) = std::env::var_os(CHILD) {
-        let cli = AurotroneCli::discover().expect("discover isolated fixture CLI");
+        let cli = MaxCli::discover().expect("discover isolated fixture CLI");
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         let result = match super::status(&cli) {
             Ok(snapshot) => json!({
@@ -113,7 +113,7 @@ fn cli_service_status_lifecycle_contract() {
     unknown_healthy["rpc"] = json!({"ok": true});
     let mut unknown_with_command = unknown.clone();
     unknown_with_command["service"]["command"] =
-        json!({"programArguments": ["aurotrone", "gateway"]});
+        json!({"programArguments": ["max", "gateway"]});
     let mut unknown_runtime = unknown.clone();
     unknown_runtime["service"]["loaded"] = json!(true);
     unknown_runtime["service"]["loadState"] = json!({"status": "loaded"});
@@ -235,12 +235,12 @@ fn cli_service_status_lifecycle_contract() {
     let mut failures = Vec::new();
     for (name, initial_status, expected) in cases {
         let directory = TestDirectory(
-            std::env::temp_dir().join(format!("aurotrone-status-contract-{}", uuid::Uuid::new_v4())),
+            std::env::temp_dir().join(format!("max-status-contract-{}", uuid::Uuid::new_v4())),
         );
         let root = &directory.0;
         fs::create_dir(root).unwrap();
         fs::set_permissions(root, fs::Permissions::from_mode(0o700)).unwrap();
-        let executable = root.join("aurotrone");
+        let executable = root.join("max");
         fs::write(&executable, CLI).unwrap();
         fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).unwrap();
         fs::write(root.join("status.json"), initial_status).unwrap();
@@ -274,7 +274,7 @@ fn cli_service_status_lifecycle_contract() {
             .env(CHILD, root)
             .env("HOME", root)
             .env("PATH", "/usr/bin:/bin")
-            .env("AUROTRONE_DESKTOP_CLI", &executable)
+            .env("MAX_DESKTOP_CLI", &executable)
             .output()
             .expect("run isolated Gateway connection contract");
         assert!(
@@ -329,7 +329,7 @@ fn cli_service_status_lifecycle_contract() {
             Expected::Unknown { inspection, auth } => {
                 let error = result["error"].as_str().unwrap_or("");
                 result["ok"] == false
-                    && error.contains("aurotrone gateway status")
+                    && error.contains("max gateway status")
                     && !error.contains("invalid JSON")
                     && (!inspection || error.contains(INSPECTION_ERROR))
                     && (!auth || error.contains(RPC_ERROR))

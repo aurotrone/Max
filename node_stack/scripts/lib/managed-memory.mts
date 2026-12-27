@@ -12,7 +12,7 @@ export async function runLinuxMemoryCommand(
   run: (options: RunManagedCommandOptions) => Promise<number>,
 ) {
   const { memoryLimitBytes, onMemoryScope, ...command } = options;
-  const unit = "aurotrone-check-" + randomUUID() + ".scope";
+  const unit = "max-check-" + randomUUID() + ".scope";
   options.signal?.throwIfAborted();
   const control = (args: string[]) =>
     spawnSync("systemctl", ["--user", ...args, unit], {
@@ -31,9 +31,9 @@ export async function runLinuxMemoryCommand(
   onMemoryScope?.(unit);
   options.signal?.throwIfAborted();
   const env = { ...(options.env ?? process.env) };
-  env.AUROTRONE_MANAGED_NODE_OPTIONS = env.NODE_OPTIONS ?? "";
+  env.MAX_MANAGED_NODE_OPTIONS = env.NODE_OPTIONS ?? "";
   delete env.NODE_OPTIONS;
-  delete env.AUROTRONE_MANAGED_MEMORY_SCOPE;
+  delete env.MAX_MANAGED_MEMORY_SCOPE;
   const cleanupScope = async (failure: unknown) => {
     control(["kill", "--kill-whom=all", "--signal=SIGKILL"]);
     control(["stop"]);

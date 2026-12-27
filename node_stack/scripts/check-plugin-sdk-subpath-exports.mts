@@ -65,7 +65,7 @@ function readPrivateLocalOnlySubpaths(): Set<string> {
 }
 
 function parsePluginSdkSubpath(specifier: string): string | null {
-  return specifier.match(/^@?aurotrone\/plugin-sdk\/(.+)$/u)?.[1] ?? null;
+  return specifier.match(/^@?max\/plugin-sdk\/(.+)$/u)?.[1] ?? null;
 }
 
 function isGeneratedBuildArtifact(filePath: string): boolean {
@@ -173,12 +173,12 @@ async function collectViolations(): Promise<PluginSdkViolation[]> {
 async function main(): Promise<void> {
   const violations = await collectViolations();
   if (violations.length === 0) {
-    console.log("OK: all referenced aurotrone/plugin-sdk/<subpath> imports are exported.");
+    console.log("OK: all referenced max/plugin-sdk/<subpath> imports are exported.");
     return;
   }
 
   console.error(
-    "Rule: every referenced aurotrone/plugin-sdk/<subpath> must be public or use its required private boundary.",
+    "Rule: every referenced max/plugin-sdk/<subpath> must be public or use its required private boundary.",
   );
   for (const violation of violations) {
     console.error(

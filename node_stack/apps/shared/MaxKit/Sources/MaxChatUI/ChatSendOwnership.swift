@@ -1,7 +1,7 @@
 import Foundation
 
 /// Shared by a Mac Gateway connection and its outbox; no ownership survives a process restart.
-public final class AurotroneChatSendOwnership: @unchecked Sendable {
+public final class MaxChatSendOwnership: @unchecked Sendable {
     public struct Scope: Hashable, Sendable {
         public let sessionKey: String
         public let agentID: String?
@@ -13,8 +13,8 @@ public final class AurotroneChatSendOwnership: @unchecked Sendable {
             mainKey: String? = nil,
             defaultAgentID: String? = nil)
         {
-            let key = AurotroneChatSessionKey.comparisonKey(sessionKey)
-            let owner = AurotroneChatSessionKey.agentID(from: key) ?? agentID ?? defaultAgentID
+            let key = MaxChatSessionKey.comparisonKey(sessionKey)
+            let owner = MaxChatSessionKey.agentID(from: key) ?? agentID ?? defaultAgentID
             self.agentID = owner?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             let main = mainKey?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? "main"
             let parts = key.split(separator: ":", maxSplits: 2, omittingEmptySubsequences: false)
@@ -32,7 +32,7 @@ public final class AurotroneChatSendOwnership: @unchecked Sendable {
         }
 
         public init(sessionKey: String, agentID: String?, routingContract: String?) {
-            let routing = AurotroneChatSessionRoutingContract.parse(routingContract)
+            let routing = MaxChatSessionRoutingContract.parse(routingContract)
             self.init(
                 sessionKey: sessionKey,
                 agentID: agentID,
@@ -97,7 +97,7 @@ public final class AurotroneChatSendOwnership: @unchecked Sendable {
     }
 }
 
-public enum AurotroneChatSendOwnershipError: LocalizedError {
+public enum MaxChatSendOwnershipError: LocalizedError {
     case webOwned
     public var errorDescription: String? {
         String(

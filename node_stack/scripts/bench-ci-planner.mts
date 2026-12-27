@@ -97,20 +97,20 @@ function plannerEnvironment(workload: string, selection: PlannerCase): NodeJS.Pr
     LANG: "C",
     LC_ALL: "C",
     NODE_OPTIONS: "--max-old-space-size=8192",
-    AUROTRONE_CI_EVENT_NAME: selection.event,
-    AUROTRONE_CI_REPOSITORY: "aurotrone/aurotrone",
-    AUROTRONE_CI_HEAD_REPOSITORY: "aurotrone/aurotrone",
-    AUROTRONE_CI_PR_AUTHOR_TYPE: "User",
-    AUROTRONE_CI_CHANGED_PATHS_JSON: JSON.stringify(selection.paths),
-    AUROTRONE_CI_CHECKOUT_REVISION: command("git", ["rev-parse", "HEAD"], workload),
-    AUROTRONE_CI_WORKFLOW_REVISION: command("git", ["rev-parse", "HEAD"], workload),
-    AUROTRONE_CI_RUN_NODE: "true",
-    AUROTRONE_CI_RUNNER_PROFILE: "github",
-    AUROTRONE_CI_NODE_RUNNER_BACKEND: "github",
-    AUROTRONE_CI_RUNNER_BACKEND: "github",
-    AUROTRONE_CI_RELEASE_GATE: "false",
-    AUROTRONE_CI_RELEASE_SCOPE: "full",
-    AUROTRONE_CI_VALIDATION_TIER: "full",
+    MAX_CI_EVENT_NAME: selection.event,
+    MAX_CI_REPOSITORY: "max/Max",
+    MAX_CI_HEAD_REPOSITORY: "max/Max",
+    MAX_CI_PR_AUTHOR_TYPE: "User",
+    MAX_CI_CHANGED_PATHS_JSON: JSON.stringify(selection.paths),
+    MAX_CI_CHECKOUT_REVISION: command("git", ["rev-parse", "HEAD"], workload),
+    MAX_CI_WORKFLOW_REVISION: command("git", ["rev-parse", "HEAD"], workload),
+    MAX_CI_RUN_NODE: "true",
+    MAX_CI_RUNNER_PROFILE: "github",
+    MAX_CI_NODE_RUNNER_BACKEND: "github",
+    MAX_CI_RUNNER_BACKEND: "github",
+    MAX_CI_RELEASE_GATE: "false",
+    MAX_CI_RELEASE_SCOPE: "full",
+    MAX_CI_VALIDATION_TIER: "full",
     GITHUB_REF: selection.event === "push" ? "refs/heads/main" : "refs/pull/1/merge",
   };
 }
@@ -306,7 +306,7 @@ async function runPlannerFlow(workload: string, name: string, signal?: AbortSign
       check = await measurePlannerStage({
         cwd: workload,
         script: "scripts/ci-check-plan.mts",
-        env: { ...env, AUROTRONE_CI_CHECK_PLAN_INPUT_JSON: input },
+        env: { ...env, MAX_CI_CHECK_PLAN_INPUT_JSON: input },
         signal,
       });
       if (check.status !== "success") {
@@ -527,7 +527,7 @@ async function main() {
   const valid =
     sourceUnchanged && flows.length === expectedFlows && flows.every((flow) => flow.valid);
   const report = {
-    schema: "aurotrone-ci-planner-benchmark.v1",
+    schema: "max-ci-planner-benchmark.v1",
     valid,
     expectedFlows,
     observedFlows: flows.length,

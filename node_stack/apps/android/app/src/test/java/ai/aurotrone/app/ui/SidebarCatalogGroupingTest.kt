@@ -1,18 +1,18 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayConnectionDisplay
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.SessionCatalog
-import ai.aurotrone.app.SessionCatalogEntry
-import ai.aurotrone.app.SessionCatalogHost
-import ai.aurotrone.app.SessionCatalogState
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.GatewayConnectionDisplay
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.SessionCatalog
+import ai.max.app.SessionCatalogEntry
+import ai.max.app.SessionCatalogHost
+import ai.max.app.SessionCatalogState
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.ui.design.AuroDesignTheme
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.runtime.mutableStateOf
@@ -67,8 +67,8 @@ class SidebarCatalogGroupingTest {
                   nextCursor = "next",
                   sessions =
                     listOf(
-                      entry("older", cwd = "C:\\work\\aurotrone", recency = 10.0),
-                      entry("newer", cwd = "C:\\work\\aurotrone", recency = 20.0),
+                      entry("older", cwd = "C:\\work\\max", recency = 10.0),
+                      entry("newer", cwd = "C:\\work\\max", recency = 20.0),
                       entry("other", cwd = null, recency = 30.0),
                       entry("named-other", cwd = "/work/Other work", recency = 35.0),
                       entry("archived", cwd = "/work/hidden", recency = 40.0, archived = true),
@@ -84,7 +84,7 @@ class SidebarCatalogGroupingTest {
     assertEquals("Desktop", host.label)
     assertTrue(host.connected)
     assertTrue(host.canLoadMore)
-    assertEquals(listOf("aurotrone", "Other work", "Other work"), host.workspaces.map(SidebarCatalogWorkspace::label))
+    assertEquals(listOf("max", "Other work", "Other work"), host.workspaces.map(SidebarCatalogWorkspace::label))
     assertEquals(
       listOf("newer", "older"),
       host.workspaces
@@ -323,7 +323,7 @@ class SidebarCatalogGroupingTest {
       ReflectionHelpers.getField<MutableStateFlow<NodeRuntime?>>(viewModel, "runtimeRef").value = runtime
       composeRule.setContent {
         AuroDesignTheme {
-          AurotroneSidebar(
+          MaxSidebar(
             viewModel = viewModel,
             agents = emptyList(),
             selectedAgentId = "main",
@@ -419,7 +419,7 @@ class SidebarCatalogGroupingTest {
       ReflectionHelpers.getField<MutableStateFlow<NodeRuntime?>>(viewModel, "runtimeRef").value = runtime
       composeRule.setContent {
         AuroDesignTheme {
-          AurotroneSidebar(
+          MaxSidebar(
             viewModel = viewModel,
             agents = emptyList(),
             selectedAgentId = "main",
@@ -508,7 +508,7 @@ class SidebarCatalogGroupingTest {
       ReflectionHelpers.getField<MutableStateFlow<NodeRuntime?>>(viewModel, "runtimeRef").value = runtime
       composeRule.setContent {
         AuroDesignTheme {
-          AurotroneSidebar(
+          MaxSidebar(
             viewModel = viewModel,
             agents = emptyList(),
             selectedAgentId = "main",
@@ -535,9 +535,9 @@ class SidebarCatalogGroupingTest {
       composeRule.onNodeWithText("topic/native").assertIsDisplayed()
 
       composeRule.runOnIdle {
-        liveSessions.value = liveSessions.value.map { it.copy(label = "Renamed in Aurotrone") }
+        liveSessions.value = liveSessions.value.map { it.copy(label = "Renamed in Max") }
       }
-      composeRule.onNodeWithText("Renamed in Aurotrone").performScrollTo().assertIsDisplayed()
+      composeRule.onNodeWithText("Renamed in Max").performScrollTo().assertIsDisplayed()
       composeRule.onNodeWithText("Native title").assertDoesNotExist()
 
       composeRule.runOnIdle {
@@ -547,7 +547,7 @@ class SidebarCatalogGroupingTest {
             catalogs = listOf(catalog.copy(hosts = listOf(refreshedHost))),
           )
       }
-      composeRule.onNodeWithText("Renamed in Aurotrone").assertIsDisplayed()
+      composeRule.onNodeWithText("Renamed in Max").assertIsDisplayed()
       composeRule.onNodeWithText("Refreshed native title").assertDoesNotExist()
 
       composeRule.runOnIdle {

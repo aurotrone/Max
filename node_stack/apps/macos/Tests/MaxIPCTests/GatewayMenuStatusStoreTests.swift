@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private enum GatewayMenuProbeError: Error {
     case unreachable

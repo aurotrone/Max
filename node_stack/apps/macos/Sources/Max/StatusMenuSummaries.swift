@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import QuartzCore
 
 @MainActor

@@ -1,9 +1,9 @@
 import CoreGraphics
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
-enum AurotronePersonalPinError: LocalizedError {
+enum MaxPersonalPinError: LocalizedError {
     case unsupportedGateway, placementChanged
 
     var errorDescription: String? {
@@ -14,27 +14,27 @@ enum AurotronePersonalPinError: LocalizedError {
     }
 }
 
-public enum AurotroneChatTransportEvent: Sendable {
+public enum MaxChatTransportEvent: Sendable {
     case health(ok: Bool)
     case tick
     case chatMetadataChanged(modelCatalogChanged: Bool = true, agentID: String? = nil)
     case personalPinsChanged
     case modelSelectionChanged
-    case sessionsChanged(AurotroneChatSessionsChangedEvent)
+    case sessionsChanged(MaxChatSessionsChangedEvent)
     case sessionObserver(SessionObserverDigest)
-    case chat(AurotroneChatEventPayload)
-    case sessionMessage(AurotroneSessionMessageEventPayload)
-    case sessionReaction(AurotroneChatReactionEvent)
-    case agent(AurotroneAgentEventPayload)
+    case chat(MaxChatEventPayload)
+    case sessionMessage(MaxSessionMessageEventPayload)
+    case sessionReaction(MaxChatReactionEvent)
+    case agent(MaxAgentEventPayload)
     case progressCardChanged(ProgressCardChangedEvent)
-    case sessionPullRequestsChanged(AurotroneSessionPullRequestsChangedEvent)
+    case sessionPullRequestsChanged(MaxSessionPullRequestsChangedEvent)
     case questionRequested(QuestionRecord)
-    case questionResolved(AurotroneQuestionResolvedEvent)
+    case questionResolved(MaxQuestionResolvedEvent)
     /// The Gateway's presence roster changed; the raw `presence` event payload.
     case presence(Data)
-    case sessionTyping(AurotroneSessionTypingEvent)
-    case sessionParticipantApproval(AurotroneSessionParticipantApproval)
-    case sessionSuggestion(AurotroneSessionSuggestionEvent)
+    case sessionTyping(MaxSessionTypingEvent)
+    case sessionParticipantApproval(MaxSessionParticipantApproval)
+    case sessionSuggestion(MaxSessionSuggestionEvent)
     case routeChanged
     case reconnected
     case seqGap
@@ -54,7 +54,7 @@ public enum AurotroneChatTransportEvent: Sendable {
     }
 }
 
-public struct AurotroneQuestionResolvedEvent: Codable, Sendable {
+public struct MaxQuestionResolvedEvent: Codable, Sendable {
     public let id: String
     public let status: QuestionStatus
     public let answers: QuestionAnswers?
@@ -67,7 +67,7 @@ public struct AurotroneQuestionResolvedEvent: Codable, Sendable {
     }
 }
 
-public struct AurotroneChatSessionsChangedEvent: Codable, Sendable, Equatable {
+public struct MaxChatSessionsChangedEvent: Codable, Sendable, Equatable {
     public let sessionKey: String?
     public let agentId: String?
     public let parentSessionKey: String?
@@ -75,12 +75,12 @@ public struct AurotroneChatSessionsChangedEvent: Codable, Sendable, Equatable {
     public let reason: String
     public let phase: String?
     public let runId: String?
-    public let session: AurotroneChatSessionEntry?
+    public let session: MaxChatSessionEntry?
     public let updatedAt: Double?
     public let lastReadAt: Double?
     public let color: String?
-    public let agentStatus: AurotroneChatSessionAgentStatus?
-    public let observerDigest: AurotroneChatSessionObserverDigest?
+    public let agentStatus: MaxChatSessionAgentStatus?
+    public let observerDigest: MaxChatSessionObserverDigest?
     public let status: String?
     public let lastRunError: String?
     public let hasActiveRun: Bool?
@@ -113,12 +113,12 @@ public struct AurotroneChatSessionsChangedEvent: Codable, Sendable, Equatable {
         reason: String = "",
         phase: String? = nil,
         runId: String? = nil,
-        session: AurotroneChatSessionEntry? = nil,
+        session: MaxChatSessionEntry? = nil,
         updatedAt: Double? = nil,
         lastReadAt: Double? = nil,
         color: String? = nil,
-        agentStatus: AurotroneChatSessionAgentStatus? = nil,
-        observerDigest: AurotroneChatSessionObserverDigest? = nil,
+        agentStatus: MaxChatSessionAgentStatus? = nil,
+        observerDigest: MaxChatSessionObserverDigest? = nil,
         status: String? = nil,
         lastRunError: String? = nil,
         hasActiveRun: Bool? = nil,
@@ -170,13 +170,13 @@ public struct AurotroneChatSessionsChangedEvent: Codable, Sendable, Equatable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        var session = try container.decodeIfPresent(AurotroneChatSessionEntry.self, forKey: .session)
+        var session = try container.decodeIfPresent(MaxChatSessionEntry.self, forKey: .session)
         var sessionPayload = try container.decodeIfPresent(SessionPayload.self, forKey: .session)
         // The Gateway emits sidebar clearing receipts on the outer envelope. Carry their
         // presence into the row patch so projection and replay do not restore stale values.
         func overlay<T: Decodable>(
             _ key: CodingKeys,
-            _ path: WritableKeyPath<AurotroneChatSessionEntry, T?>) throws
+            _ path: WritableKeyPath<MaxChatSessionEntry, T?>) throws
         {
             guard container.contains(key) else { return }
             session?[keyPath: path] = try container.decodeIfPresent(T.self, forKey: key)
@@ -216,8 +216,8 @@ public struct AurotroneChatSessionsChangedEvent: Codable, Sendable, Equatable {
         self.lastReadAt = try decode(Double.self, forKey: .lastReadAt)
         self.color = try decode(String.self, forKey: .color)
         self.colorPresent = container.contains(.color) || nested?.contains(.color) == true
-        self.agentStatus = try decode(AurotroneChatSessionAgentStatus.self, forKey: .agentStatus)
-        self.observerDigest = try decode(AurotroneChatSessionObserverDigest.self, forKey: .observerDigest)
+        self.agentStatus = try decode(MaxChatSessionAgentStatus.self, forKey: .agentStatus)
+        self.observerDigest = try decode(MaxChatSessionObserverDigest.self, forKey: .observerDigest)
         self.status = try decode(String.self, forKey: .status)
         self.lastRunError = try decode(String.self, forKey: .lastRunError)
         self.hasActiveRun = try decode(Bool.self, forKey: .hasActiveRun)
@@ -306,27 +306,27 @@ public struct AurotroneChatSessionsChangedEvent: Codable, Sendable, Equatable {
 /// One immutable transport route used by an entire outbox flush. Route-aware
 /// transports bind both sends and confirmation reads to the same connection;
 /// a gateway switch then cancels the old work instead of retargeting it.
-public struct AurotroneChatTransportRouteLease: Sendable {
+public struct MaxChatTransportRouteLease: Sendable {
     public typealias SendTargetedMessage = @Sendable (
         _ sessionKey: String,
-        _ target: AurotroneChatSendTarget,
+        _ target: MaxChatSendTarget,
         _ message: String,
         _ thinking: String,
         _ idempotencyKey: String,
-        _ attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        _ attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     public typealias RequestHistoryWithReceipts = @Sendable (
         _ sessionKey: String,
         _ agentID: String?,
-        _ inputRunIDs: [String]) async throws -> AurotroneChatHistoryPayload
+        _ inputRunIDs: [String]) async throws -> MaxChatHistoryPayload
 
     public typealias PrepareVideo = @Sendable (
-        AurotroneChatOutboxAttachment,
+        MaxChatOutboxAttachment,
         Int,
-        AurotroneChatOutboxCommand) async throws -> String
+        MaxChatOutboxCommand) async throws -> String
     private let prepareVideo: PrepareVideo?
     private let inlineLimit: Int?
 
-    public func attachments(for command: AurotroneChatOutboxCommand) async throws -> [AurotroneChatAttachmentPayload] {
+    public func attachments(for command: MaxChatOutboxCommand) async throws -> [MaxChatAttachmentPayload] {
         // A queued command can outlive a Gateway downgrade or a move to a WebSocket-only route.
         if let inlineLimit {
             var remaining = inlineLimit
@@ -335,7 +335,7 @@ public struct AurotroneChatTransportRouteLease: Sendable {
                 remaining -= file.data.count
             }
         }
-        var result: [AurotroneChatAttachmentPayload] = []
+        var result: [MaxChatAttachmentPayload] = []
         for (index, attachment) in command.attachments.enumerated() {
             let uploadID: String? = if attachment.mimeType.hasPrefix("video/"), let prepareVideo {
                 try await prepareVideo(attachment, index, command)
@@ -379,16 +379,16 @@ public struct AurotroneChatTransportRouteLease: Sendable {
     public func sendMessage(
         sessionKey: String,
         agentID: String? = nil,
-        expectedSessionSettings: AurotroneChatSessionSettingsExpectation? = nil,
-        queueMode: AurotroneChatQueueMode? = nil,
+        expectedSessionSettings: MaxChatSessionSettingsExpectation? = nil,
+        queueMode: MaxChatQueueMode? = nil,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         try await self.sendMessage(
             sessionKey: sessionKey,
-            target: AurotroneChatSendTarget(
+            target: MaxChatSendTarget(
                 agentID: agentID,
                 expectedSessionRoutingContract: self.sessionRoutingContract,
                 expectedSessionSettings: expectedSessionSettings,
@@ -401,11 +401,11 @@ public struct AurotroneChatTransportRouteLease: Sendable {
 
     public func sendMessage(
         sessionKey: String,
-        target: AurotroneChatSendTarget,
+        target: MaxChatSendTarget,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         try await self.sendTargetedMessageImpl(sessionKey, target, message, thinking, idempotencyKey, attachments)
     }
@@ -413,24 +413,24 @@ public struct AurotroneChatTransportRouteLease: Sendable {
     public func requestHistory(
         sessionKey: String,
         agentID: String? = nil,
-        inputRunIDs: [String] = []) async throws -> AurotroneChatHistoryPayload
+        inputRunIDs: [String] = []) async throws -> MaxChatHistoryPayload
     {
         try await self.requestTargetedHistoryImpl(sessionKey, agentID, inputRunIDs)
     }
 }
 
-public enum AurotroneChatTransportRouteLeaseResult: Sendable {
-    case available(AurotroneChatTransportRouteLease)
+public enum MaxChatTransportRouteLeaseResult: Sendable {
+    case available(MaxChatTransportRouteLease)
     case unavailable(reason: String?, allowsLiveSend: Bool = false)
 }
 
 /// One physical gateway connection captured before a settings mutation waits
 /// behind earlier mutations for the same session.
-public struct AurotroneChatSessionSettingsRouteLease: Sendable {
+public struct MaxChatSessionSettingsRouteLease: Sendable {
     public typealias PatchSessionSettings = @Sendable (
         _ sessionKey: String,
         _ agentID: String?,
-        _ patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
+        _ patch: MaxChatSessionSettingsPatch) async throws -> MaxChatModelPatchResult?
 
     public let patchSessionSettings: PatchSessionSettings
 
@@ -441,7 +441,7 @@ public struct AurotroneChatSessionSettingsRouteLease: Sendable {
 
 /// One physical gateway connection captured before a session mutation waits
 /// behind an earlier mutation for the same session.
-public struct AurotroneChatSessionMutationRouteLease: Sendable {
+public struct MaxChatSessionMutationRouteLease: Sendable {
     public typealias PatchSession = @Sendable (
         _ key: String,
         _ expectedSessionID: String?,
@@ -453,10 +453,10 @@ public struct AurotroneChatSessionMutationRouteLease: Sendable {
         _ archived: Bool?,
         _ unread: Bool?) async throws -> Void
     public typealias DeleteSession = @Sendable (_ key: String) async throws -> Void
-    public typealias DeleteTarget = @Sendable (_ target: AurotroneChatSessionTarget) async throws -> Void
+    public typealias DeleteTarget = @Sendable (_ target: MaxChatSessionTarget) async throws -> Void
 
     private typealias SnoozePatchTarget = @Sendable (
-        _ target: AurotroneChatSessionTarget,
+        _ target: MaxChatSessionTarget,
         _ expectedSessionID: String?,
         _ expectedMarkedUnreadAt: Double??,
         _ label: String??,
@@ -464,8 +464,8 @@ public struct AurotroneChatSessionMutationRouteLease: Sendable {
         _ color: String??,
         _ pinned: Bool?,
         _ archived: Bool?,
-        _ snoozedUntil: AurotroneChatSnoozePatch?,
-        _ unread: Bool?) async throws -> AurotroneChatSessionPatchReceipt?
+        _ snoozedUntil: MaxChatSnoozePatch?,
+        _ unread: Bool?) async throws -> MaxChatSessionPatchReceipt?
 
     private let patchSessionImpl: SnoozePatchTarget
     private let deleteSessionImpl: DeleteTarget?
@@ -478,7 +478,7 @@ public struct AurotroneChatSessionMutationRouteLease: Sendable {
             .patchSessionImpl =
             { target, expectedID, expectedUnreadAt, label, category, color, pinned, archived, snoozedUntil, unread in
                 guard target.agentID == nil, snoozedUntil == nil else {
-                    throw AurotroneChatTransportSendError.notDispatched
+                    throw MaxChatTransportSendError.notDispatched
                 }
                 try await patchSession(
                     target.sessionKey, expectedID, expectedUnreadAt, label, category, color, pinned, archived, unread)
@@ -486,7 +486,7 @@ public struct AurotroneChatSessionMutationRouteLease: Sendable {
             }
         if let deleteSession {
             self.deleteSessionImpl = { target in
-                guard target.agentID == nil else { throw AurotroneChatTransportSendError.notDispatched }
+                guard target.agentID == nil else { throw MaxChatTransportSendError.notDispatched }
                 try await deleteSession(target.sessionKey)
             }
         } else {
@@ -497,19 +497,19 @@ public struct AurotroneChatSessionMutationRouteLease: Sendable {
     /// The caller binds requests to its captured connection. Resolve targets at
     /// invocation time because transport copies can share mutable agent routing.
     public init(
-        sessionTarget: @escaping @Sendable (String) -> AurotroneChatSessionTarget,
+        sessionTarget: @escaping @Sendable (String) -> MaxChatSessionTarget,
         unreadAckContract: Bool?,
         allowPinWrites: Bool = true,
         receivesPatchReceipts: Bool = false,
-        request: @escaping @Sendable (AurotroneChatGatewayRequest) async throws -> Data)
+        request: @escaping @Sendable (MaxChatGatewayRequest) async throws -> Data)
     {
         self.patchSessionImpl = { requested, id, unreadAt, label, category, color, pinned, archived, snooze, unread in
-            guard pinned == nil || allowPinWrites else { throw AurotronePersonalPinError.unsupportedGateway }
+            guard pinned == nil || allowPinWrites else { throw MaxPersonalPinError.unsupportedGateway }
             guard unread != false || unreadAckContract != nil else {
-                throw AurotroneChatTransportSendError.notDispatched
+                throw MaxChatTransportSendError.notDispatched
             }
             let target = requested.agentID == nil ? sessionTarget(requested.sessionKey) : requested
-            let data = try await request(AurotroneChatGatewayRequests.patchSession(
+            let data = try await request(MaxChatGatewayRequests.patchSession(
                 sessionKey: target.sessionKey,
                 agentID: target.agentID,
                 expectedSessionID: id,
@@ -524,13 +524,13 @@ public struct AurotroneChatSessionMutationRouteLease: Sendable {
                     expectedMarkedUnreadAt: unreadAt,
                     supportsReadContract: unreadAckContract == true)))
             guard receivesPatchReceipts else { return nil }
-            var receipt = try JSONDecoder().decode(AurotroneChatSessionPatchReceipt.self, from: data)
-            receipt.agentID = AurotroneChatSessionKey.agentID(from: target.sessionKey) ?? target.agentID
+            var receipt = try JSONDecoder().decode(MaxChatSessionPatchReceipt.self, from: data)
+            receipt.agentID = MaxChatSessionKey.agentID(from: target.sessionKey) ?? target.agentID
             return receipt
         }
         self.deleteSessionImpl = { requested in
             let target = requested.agentID == nil ? sessionTarget(requested.sessionKey) : requested
-            _ = try await request(AurotroneChatGatewayRequests.deleteSession(
+            _ = try await request(MaxChatGatewayRequests.deleteSession(
                 sessionKey: target.sessionKey,
                 agentID: target.agentID))
         }
@@ -547,11 +547,11 @@ public struct AurotroneChatSessionMutationRouteLease: Sendable {
         color: String?? = nil,
         pinned: Bool? = nil,
         archived: Bool? = nil,
-        snoozedUntil: AurotroneChatSnoozePatch? = nil,
-        unread: Bool? = nil) async throws -> AurotroneChatSessionPatchReceipt?
+        snoozedUntil: MaxChatSnoozePatch? = nil,
+        unread: Bool? = nil) async throws -> MaxChatSessionPatchReceipt?
     {
         try await self.patchSessionImpl(
-            AurotroneChatSessionTarget(sessionKey: key, agentID: agentID),
+            MaxChatSessionTarget(sessionKey: key, agentID: agentID),
             expectedSessionID,
             expectedMarkedUnreadAt,
             label,
@@ -565,20 +565,20 @@ public struct AurotroneChatSessionMutationRouteLease: Sendable {
 
     public func deleteSession(key: String, agentID: String? = nil) async throws {
         guard let deleteSessionImpl else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
-        try await deleteSessionImpl(AurotroneChatSessionTarget(sessionKey: key, agentID: agentID))
+        try await deleteSessionImpl(MaxChatSessionTarget(sessionKey: key, agentID: agentID))
     }
 }
 
 /// One physical gateway connection captured while a group catalog is shown.
 /// Group replacement submits the complete catalog, so list and mutations must
 /// never retarget independently when the selected gateway changes.
-public struct AurotroneChatSessionGroupsRouteLease: Sendable {
-    public typealias ListGroups = @Sendable () async throws -> AurotroneChatSessionGroupsResponse?
-    public typealias PutGroups = @Sendable ([String]) async throws -> AurotroneChatSessionGroupsMutationResponse
-    public typealias RenameGroup = @Sendable (String, String) async throws -> AurotroneChatSessionGroupsMutationResponse
-    public typealias DeleteGroup = @Sendable (String) async throws -> AurotroneChatSessionGroupsMutationResponse
+public struct MaxChatSessionGroupsRouteLease: Sendable {
+    public typealias ListGroups = @Sendable () async throws -> MaxChatSessionGroupsResponse?
+    public typealias PutGroups = @Sendable ([String]) async throws -> MaxChatSessionGroupsMutationResponse
+    public typealias RenameGroup = @Sendable (String, String) async throws -> MaxChatSessionGroupsMutationResponse
+    public typealias DeleteGroup = @Sendable (String) async throws -> MaxChatSessionGroupsMutationResponse
 
     public let listGroups: ListGroups
     public let putGroups: PutGroups
@@ -600,15 +600,15 @@ public struct AurotroneChatSessionGroupsRouteLease: Sendable {
 
 /// One physical gateway connection captured while new-session options are
 /// shown. Agent capabilities and the resulting create request share the route.
-public struct AurotroneChatNewSessionRouteLease: Sendable {
-    public typealias LoadAgents = @Sendable (@escaping AurotroneChatAgentCatalogUpdate) async throws -> Void
+public struct MaxChatNewSessionRouteLease: Sendable {
+    public typealias LoadAgents = @Sendable (@escaping MaxChatAgentCatalogUpdate) async throws -> Void
     public typealias CreateSession = @Sendable (
         _ key: String,
         _ label: String?,
         _ agentID: String?,
         _ parentSessionKey: String?,
         _ worktree: Bool?,
-        _ worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
+        _ worktreeBaseRef: String?) async throws -> MaxChatCreateSessionResponse
 
     public let loadAgents: LoadAgents
     private let createSessionImpl: CreateSession
@@ -627,7 +627,7 @@ public struct AurotroneChatNewSessionRouteLease: Sendable {
         agentID: String?,
         parentSessionKey: String?,
         worktree: Bool?,
-        worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
+        worktreeBaseRef: String?) async throws -> MaxChatCreateSessionResponse
     {
         try await self.createSessionImpl(
             key,
@@ -641,38 +641,38 @@ public struct AurotroneChatNewSessionRouteLease: Sendable {
 
 /// The transport rejected a send before it reached its request channel. This
 /// is the only failure class safe for automatic outbox retry.
-public enum AurotroneChatTransportSendError: Error, Sendable {
+public enum MaxChatTransportSendError: Error, Sendable {
     case notDispatched
 }
 
-struct AurotroneChatQueueModeUnsupportedError: LocalizedError, Sendable {
+struct MaxChatQueueModeUnsupportedError: LocalizedError, Sendable {
     var errorDescription: String? {
         String(localized: "This connection can’t send with Steer or Queue. Send normally or reconnect.")
     }
 }
 
-public enum AurotroneChatProgressCardError: LocalizedError, Sendable {
+public enum MaxChatProgressCardError: LocalizedError, Sendable {
     case ownerScopeUnavailable
 
     public var errorDescription: String? {
-        AurotroneChatTransportUpgradeMessage.progressCardAgentScope
+        MaxChatTransportUpgradeMessage.progressCardAgentScope
     }
 }
 
-public enum AurotroneChatTransportUpgradeMessage {
+public enum MaxChatTransportUpgradeMessage {
     public static let progressCardAgentScope =
-        String(localized: "Update Aurotrone to see plans for this agent.")
+        String(localized: "Update Max to see plans for this agent.")
     public static let routingContract = String(
-        localized: "Update Aurotrone before sending queued messages.")
+        localized: "Update Max before sending queued messages.")
 }
 
-public enum AurotroneChatRunTerminalState: Sendable, Equatable {
+public enum MaxChatRunTerminalState: Sendable, Equatable {
     case completed
     case failed(message: String)
 }
 
-public enum AurotroneChatRunObservation: Sendable, Equatable {
-    case terminal(AurotroneChatRunTerminalState)
+public enum MaxChatRunObservation: Sendable, Equatable {
+    case terminal(MaxChatRunTerminalState)
     case checkAgain
     case unavailable
 
@@ -757,7 +757,7 @@ public enum AurotroneChatRunObservation: Sendable, Equatable {
     }
 }
 
-public struct AurotroneChatMetadataCapabilities: Codable, Sendable, Equatable {
+public struct MaxChatMetadataCapabilities: Codable, Sendable, Equatable {
     public let swarmEnabled: Bool
 
     public init(from decoder: Decoder) throws {
@@ -770,22 +770,22 @@ public struct AurotroneChatMetadataCapabilities: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneChatModelSelectionPolicy: Codable, Sendable, Equatable {
+public struct MaxChatModelSelectionPolicy: Codable, Sendable, Equatable {
     public let restricted: Bool
     public let defaultModel: String?
 }
 
-public struct AurotroneChatModelCatalogSnapshot: Sendable, Equatable {
-    public let choices: [AurotroneChatModelChoice]
+public struct MaxChatModelCatalogSnapshot: Sendable, Equatable {
+    public let choices: [MaxChatModelChoice]
     public let availabilityIsSessionScoped: Bool
     public let refreshFailed: Bool
-    public let modelSelectionPolicy: AurotroneChatModelSelectionPolicy?
+    public let modelSelectionPolicy: MaxChatModelSelectionPolicy?
 
     public init(
-        choices: [AurotroneChatModelChoice],
+        choices: [MaxChatModelChoice],
         availabilityIsSessionScoped: Bool,
         refreshFailed: Bool = false,
-        modelSelectionPolicy: AurotroneChatModelSelectionPolicy? = nil)
+        modelSelectionPolicy: MaxChatModelSelectionPolicy? = nil)
     {
         self.choices = choices
         self.availabilityIsSessionScoped = availabilityIsSessionScoped
@@ -794,7 +794,7 @@ public struct AurotroneChatModelCatalogSnapshot: Sendable, Equatable {
     }
 }
 
-public enum AurotroneChatMediaKind: String, Sendable {
+public enum MaxChatMediaKind: String, Sendable {
     case image
     case audio
     case video
@@ -828,7 +828,7 @@ public enum AurotroneChatMediaKind: String, Sendable {
     }
 }
 
-public struct AurotroneChatMediaData: Sendable {
+public struct MaxChatMediaData: Sendable {
     public let data: Data
     public let mimeType: String
     public let etag: String?
@@ -840,7 +840,7 @@ public struct AurotroneChatMediaData: Sendable {
     }
 }
 
-public struct AurotroneChatMediaStream: Sendable {
+public struct MaxChatMediaStream: Sendable {
     public let url: URL
     public let mimeType: String?
     public let sizeBytes: Int?
@@ -852,17 +852,17 @@ public struct AurotroneChatMediaStream: Sendable {
     }
 }
 
-public enum AurotroneChatLoadedMedia: Sendable {
-    case data(AurotroneChatMediaData)
-    case stream(AurotroneChatMediaStream)
+public enum MaxChatLoadedMedia: Sendable {
+    case data(MaxChatMediaData)
+    case stream(MaxChatMediaStream)
     case preparing
 }
 
 /// One physical Gateway route for Swarm capability discovery and child paging.
 /// All pages use the captured route so a reconnect cannot combine two servers.
-public struct AurotroneChatSwarmRouteLease: Sendable {
+public struct MaxChatSwarmRouteLease: Sendable {
     public typealias IsEnabled = @Sendable (_ sessionKey: String) async throws -> Bool
-    public typealias ListChildSessions = @Sendable (_ parentKey: String) async throws -> AurotroneChatChildSessionsResult
+    public typealias ListChildSessions = @Sendable (_ parentKey: String) async throws -> MaxChatChildSessionsResult
 
     public let isEnabled: IsEnabled
     public let listChildSessions: ListChildSessions
@@ -876,28 +876,28 @@ public struct AurotroneChatSwarmRouteLease: Sendable {
     }
 }
 
-public typealias AurotroneChatOpeningPage = @Sendable () async -> AurotroneChatHistoryPayload?
+public typealias MaxChatOpeningPage = @Sendable () async -> MaxChatHistoryPayload?
 
-public protocol AurotroneChatTransport: Sendable {
+public protocol MaxChatTransport: Sendable {
     /// A fixed agent fallback sharing the same Gateway connection and route guards.
-    func scoped(toAgentID agentID: String) -> (any AurotroneChatTransport)?
+    func scoped(toAgentID agentID: String) -> (any MaxChatTransport)?
     func createSession(
         key: String,
         label: String?,
         parentSessionKey: String?,
-        worktree: Bool?) async throws -> AurotroneChatCreateSessionResponse
+        worktree: Bool?) async throws -> MaxChatCreateSessionResponse
     func createSession(
         key: String,
         label: String?,
         agentID: String?,
         parentSessionKey: String?,
         worktree: Bool?,
-        worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
+        worktreeBaseRef: String?) async throws -> MaxChatCreateSessionResponse
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload
-    func requestHistory(sessionKey: String, cursor: String) async throws -> AurotroneChatHistoryPayload
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload
+    func requestHistory(sessionKey: String, cursor: String) async throws -> MaxChatHistoryPayload
     func requestHistory(sessionKey: String, cursor: String?, inputRunIDs: [String]) async throws
-        -> AurotroneChatHistoryPayload
+        -> MaxChatHistoryPayload
     /// Tri-state hello-catalog negotiation: true/false when the connected
     /// gateway's advertised method set answers, nil when no catalog is known
     /// (disconnected, pre-catalog gateway, or non-gateway transport).
@@ -908,32 +908,32 @@ public protocol AurotroneChatTransport: Sendable {
     func refreshProgressCard(
         sessionKey: String,
         agentID: String?,
-        idempotencyKey: String) async throws -> AurotroneChatProgressCardRefreshResult
-    func acquireReactionsRouteLease() async -> AurotroneChatReactionsRouteLease?
-    func acquireCollaborationRouteLease() async -> AurotroneChatCollaborationRouteLease?
+        idempotencyKey: String) async throws -> MaxChatProgressCardRefreshResult
+    func acquireReactionsRouteLease() async -> MaxChatReactionsRouteLease?
+    func acquireCollaborationRouteLease() async -> MaxChatCollaborationRouteLease?
     /// Tells the Gateway which chat this presentation shows, so other people see you in it.
     /// Nil when it no longer shows one. Presentations of one connection share a declaration.
-    func setViewedSession(_ target: AurotroneChatSessionTarget?, owner: UUID) async
-    func requestFullMessage(sessionKey: String, messageID: String) async throws -> AurotroneChatMessage?
-    func listModels(agentID: String?) async throws -> [AurotroneChatModelChoice]
-    func acquireModelSignInContext(agentID: String?) async -> AurotroneChatModelSignInContext?
+    func setViewedSession(_ target: MaxChatSessionTarget?, owner: UUID) async
+    func requestFullMessage(sessionKey: String, messageID: String) async throws -> MaxChatMessage?
+    func listModels(agentID: String?) async throws -> [MaxChatModelChoice]
+    func acquireModelSignInContext(agentID: String?) async -> MaxChatModelSignInContext?
     func loadModelCatalog(
         sessionKey: String,
-        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
+        agentID: String?) async throws -> MaxChatModelCatalogSnapshot
     var supportsComposerCapabilities: Bool { get }
     func loadComposerCapabilityCatalog(
         sessionKey: String,
         agentID: String?,
-        isLocalDraft: Bool) async -> AurotroneChatComposerCapabilityCatalog
+        isLocalDraft: Bool) async -> MaxChatComposerCapabilityCatalog
     func isSwarmEnabled(sessionKey: String) async throws -> Bool
     var supportsSlashCommandCatalog: Bool { get }
-    func listCommands(sessionKey: String) async throws -> [AurotroneChatCommandChoice]
+    func listCommands(sessionKey: String) async throws -> [MaxChatCommandChoice]
     func sendMessage(
         sessionKey: String,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     func sendMessage(
         sessionKey: String,
         agentID: String?,
@@ -941,42 +941,42 @@ public protocol AurotroneChatTransport: Sendable {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     func sendMessage(
         sessionKey: String,
-        target: AurotroneChatSendTarget,
+        target: MaxChatSendTarget,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
 
     /// Captures the current route for a durable outbox flush. Implementations
     /// backed by a mutable gateway must override this with route-checked calls.
-    func acquireOutboxRouteLease() async -> AurotroneChatTransportRouteLeaseResult
+    func acquireOutboxRouteLease() async -> MaxChatTransportRouteLeaseResult
     var outboxRequiresSessionRoutingContract: Bool { get }
 
     func abortRun(sessionKey: String, runId: String) async throws
     func listSessions(
         limit: Int?,
         search: String?,
-        archived: Bool) async throws -> AurotroneChatSessionsListResponse
+        archived: Bool) async throws -> MaxChatSessionsListResponse
     func listSessions(
         limit: Int?,
         search: String?,
         archived: Bool,
-        agentID: String?) async throws -> AurotroneChatSessionsListResponse
-    func listChildSessions(parentKey: String) async throws -> AurotroneChatChildSessionsResult
+        agentID: String?) async throws -> MaxChatSessionsListResponse
+    func listChildSessions(parentKey: String) async throws -> MaxChatChildSessionsResult
     /// Watches these sessions' PRs on this connection, replacing the set it watched before. Nil: this
     /// transport has no PR feed. Snapshots arrive as `.sessionPullRequestsChanged`.
     func watchSessionPullRequests(sessionKeys: [String]) async throws -> Bool?
-    func acquireSwarmRouteLease() async -> AurotroneChatSwarmRouteLease?
-    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws
-    func acquireNewSessionRouteLease() async -> AurotroneChatNewSessionRouteLease?
-    func listSessionGroups() async throws -> AurotroneChatSessionGroupsResponse?
-    func putSessionGroups(names: [String]) async throws -> AurotroneChatSessionGroupsMutationResponse
-    func renameSessionGroup(name: String, to: String) async throws -> AurotroneChatSessionGroupsMutationResponse
-    func deleteSessionGroup(name: String) async throws -> AurotroneChatSessionGroupsMutationResponse
-    func acquireSessionGroupsRouteLease() async -> AurotroneChatSessionGroupsRouteLease?
+    func acquireSwarmRouteLease() async -> MaxChatSwarmRouteLease?
+    func loadAgents(onUpdate: @escaping MaxChatAgentCatalogUpdate) async throws
+    func acquireNewSessionRouteLease() async -> MaxChatNewSessionRouteLease?
+    func listSessionGroups() async throws -> MaxChatSessionGroupsResponse?
+    func putSessionGroups(names: [String]) async throws -> MaxChatSessionGroupsMutationResponse
+    func renameSessionGroup(name: String, to: String) async throws -> MaxChatSessionGroupsMutationResponse
+    func deleteSessionGroup(name: String) async throws -> MaxChatSessionGroupsMutationResponse
+    func acquireSessionGroupsRouteLease() async -> MaxChatSessionGroupsRouteLease?
     // Keep optional patch fields aligned with the writer; protocol requirements cannot declare their defaults.
     // swiftlint:disable:next function_parameter_count
     func patchSession(
@@ -988,32 +988,32 @@ public protocol AurotroneChatTransport: Sendable {
         pinned: Bool?,
         archived: Bool?,
         unread: Bool?) async throws
-    func acquireSessionMutationRouteLease() async -> AurotroneChatSessionMutationRouteLease?
+    func acquireSessionMutationRouteLease() async -> MaxChatSessionMutationRouteLease?
     func deleteSession(key: String) async throws
     func forkSession(parentKey: String) async throws -> String
     func forkSession(parentKey: String, fromLastCompleted: Bool) async throws -> String
     func forkSession(parentKey: String, fromLastCompleted: Bool, agentID: String?) async throws -> String
-    func rewindSession(sessionKey: String, entryId: String) async throws -> AurotroneChatRewindResponse
+    func rewindSession(sessionKey: String, entryId: String) async throws -> MaxChatRewindResponse
     func forkSessionAtMessage(
         sessionKey: String,
-        entryId: String) async throws -> AurotroneChatForkAtMessageResponse
+        entryId: String) async throws -> MaxChatForkAtMessageResponse
     func listSessionBranches(
         sessionKey: String,
-        agentID: String?) async throws -> AurotroneChatSessionBranchesResponse
+        agentID: String?) async throws -> MaxChatSessionBranchesResponse
     func switchSessionBranch(sessionKey: String, agentID: String?, leafEntryId: String) async throws
     func setSessionModel(sessionKey: String, model: String?) async throws
     func patchSessionModel(
         sessionKey: String,
         agentID: String?,
-        model: String?) async throws -> AurotroneChatModelPatchResult?
+        model: String?) async throws -> MaxChatModelPatchResult?
     func setSessionThinking(sessionKey: String, thinkingLevel: String) async throws
     func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
+        patch: MaxChatSessionSettingsPatch) async throws -> MaxChatModelPatchResult?
     /// Mutable gateway transports must capture the physical connection here;
     /// queued settings work must never resolve its route after waiting.
-    func acquireSessionSettingsRouteLease() async -> AurotroneChatSessionSettingsRouteLease?
+    func acquireSessionSettingsRouteLease() async -> MaxChatSessionSettingsRouteLease?
 
     func requestHealth(timeoutMs: Int) async throws -> Bool
     func listQuestions() async throws -> [QuestionRecord]
@@ -1023,22 +1023,22 @@ public protocol AurotroneChatTransport: Sendable {
         answers: [String: [String]],
         secretStoreAllowedHosts: [String]?) async throws -> QuestionAnswers
     func cancelQuestion(id: String) async throws
-    func waitForRunCompletion(runId: String, timeoutMs: Int) async -> AurotroneChatRunObservation
-    func events() -> AsyncStream<AurotroneChatTransportEvent>
+    func waitForRunCompletion(runId: String, timeoutMs: Int) async -> MaxChatRunObservation
+    func events() -> AsyncStream<MaxChatTransportEvent>
     func resolveInlineWidgetResource(
         path: String,
-        replacing failedResource: AurotroneChatWidgetResource?) async -> AurotroneChatWidgetResource?
+        replacing failedResource: MaxChatWidgetResource?) async -> MaxChatWidgetResource?
     func resolveInlineWidgetURL(path: String, replacing failedURL: URL?) async -> URL?
     func loadMediaArtifact(
         sessionKey: String,
         artifactId: String,
-        kind: AurotroneChatMediaKind,
-        playback: AurotroneChatPlaybackMode?) async throws -> AurotroneChatLoadedMedia?
+        kind: MaxChatMediaKind,
+        playback: MaxChatPlaybackMode?) async throws -> MaxChatLoadedMedia?
 
     /// A bounded transcript preview. Never fall back to the original for this request.
-    func loadImageThumbnail(sessionKey: String, artifactId: String) async throws -> AurotroneChatMediaData?
+    func loadImageThumbnail(sessionKey: String, artifactId: String) async throws -> MaxChatMediaData?
 
-    func loadSourceContext() async -> AurotroneChatSourceContext?
+    func loadSourceContext() async -> MaxChatSourceContext?
     func loadEmbedScriptsPermission() async -> Bool
     func loadSourceFavicon(host: String) async -> CGImage?
     #if os(iOS)
@@ -1047,31 +1047,31 @@ public protocol AurotroneChatTransport: Sendable {
 
     func releaseActiveSessionSubscription() async
     func setActiveSessionKey(_ sessionKey: String) async throws
-    func subscribeWithOpeningPage(sessionKey: String) async throws -> AurotroneChatOpeningPage?
+    func subscribeWithOpeningPage(sessionKey: String) async throws -> MaxChatOpeningPage?
     func resetSession(sessionKey: String) async throws
     func compactSession(sessionKey: String) async throws
 }
 
-extension AurotroneChatTransport {
+extension MaxChatTransport {
     public func requestHistory(sessionKey: String, cursor: String?, inputRunIDs _: [String]) async throws
-        -> AurotroneChatHistoryPayload
+        -> MaxChatHistoryPayload
     {
         if let cursor { return try await self.requestHistory(sessionKey: sessionKey, cursor: cursor) }
         return try await self.requestHistory(sessionKey: sessionKey)
     }
 
-    public func requestHistory(sessionKey: String, cursor _: String) async throws -> AurotroneChatHistoryPayload {
+    public func requestHistory(sessionKey: String, cursor _: String) async throws -> MaxChatHistoryPayload {
         try await self.requestHistory(sessionKey: sessionKey)
     }
 
     private static func unsupportedOperation(_ description: String) -> NSError {
         NSError(
-            domain: "AurotroneChatTransport",
+            domain: "MaxChatTransport",
             code: 0,
             userInfo: [NSLocalizedDescriptionKey: description])
     }
 
-    public func loadSourceContext() async -> AurotroneChatSourceContext? {
+    public func loadSourceContext() async -> MaxChatSourceContext? {
         nil
     }
 
@@ -1089,7 +1089,7 @@ extension AurotroneChatTransport {
     }
     #endif
 
-    public func scoped(toAgentID _: String) -> (any AurotroneChatTransport)? {
+    public func scoped(toAgentID _: String) -> (any MaxChatTransport)? {
         nil
     }
 
@@ -1100,9 +1100,9 @@ extension AurotroneChatTransport {
     public func loadComposerCapabilityCatalog(
         sessionKey _: String,
         agentID _: String?,
-        isLocalDraft _: Bool) async -> AurotroneChatComposerCapabilityCatalog
+        isLocalDraft _: Bool) async -> MaxChatComposerCapabilityCatalog
     {
-        AurotroneChatComposerCapabilityCatalog()
+        MaxChatComposerCapabilityCatalog()
     }
 
     public func gatewayAdvertisesMethod(_: String) async -> Bool? {
@@ -1124,30 +1124,30 @@ extension AurotroneChatTransport {
     public func refreshProgressCard(
         sessionKey _: String,
         agentID _: String?,
-        idempotencyKey _: String) async throws -> AurotroneChatProgressCardRefreshResult
+        idempotencyKey _: String) async throws -> MaxChatProgressCardRefreshResult
     {
         throw CancellationError()
     }
 
-    public func acquireReactionsRouteLease() async -> AurotroneChatReactionsRouteLease? {
+    public func acquireReactionsRouteLease() async -> MaxChatReactionsRouteLease? {
         nil
     }
 
-    public func acquireCollaborationRouteLease() async -> AurotroneChatCollaborationRouteLease? {
+    public func acquireCollaborationRouteLease() async -> MaxChatCollaborationRouteLease? {
         nil
     }
 
-    public func setViewedSession(_: AurotroneChatSessionTarget?, owner _: UUID) async {}
+    public func setViewedSession(_: MaxChatSessionTarget?, owner _: UUID) async {}
 
-    public func loadImageThumbnail(sessionKey _: String, artifactId _: String) async throws -> AurotroneChatMediaData? {
+    public func loadImageThumbnail(sessionKey _: String, artifactId _: String) async throws -> MaxChatMediaData? {
         nil
     }
 
     public func loadMediaArtifact(
         sessionKey _: String,
         artifactId _: String,
-        kind _: AurotroneChatMediaKind,
-        playback _: AurotroneChatPlaybackMode?) async throws -> AurotroneChatLoadedMedia?
+        kind _: MaxChatMediaKind,
+        playback _: MaxChatPlaybackMode?) async throws -> MaxChatLoadedMedia?
     {
         nil
     }
@@ -1156,8 +1156,8 @@ extension AurotroneChatTransport {
         false
     }
 
-    public func acquireSwarmRouteLease() async -> AurotroneChatSwarmRouteLease? {
-        AurotroneChatSwarmRouteLease(
+    public func acquireSwarmRouteLease() async -> MaxChatSwarmRouteLease? {
+        MaxChatSwarmRouteLease(
             isEnabled: self.isSwarmEnabled,
             listChildSessions: self.listChildSessions)
     }
@@ -1182,16 +1182,16 @@ extension AurotroneChatTransport {
         throw Self.unsupportedOperation("question.resolve cancellation not supported by this transport")
     }
 
-    public func requestFullMessage(sessionKey _: String, messageID _: String) async throws -> AurotroneChatMessage? {
+    public func requestFullMessage(sessionKey _: String, messageID _: String) async throws -> MaxChatMessage? {
         nil
     }
 
     public func resolveInlineWidgetResource(
         path: String,
-        replacing failedResource: AurotroneChatWidgetResource?) async -> AurotroneChatWidgetResource?
+        replacing failedResource: MaxChatWidgetResource?) async -> MaxChatWidgetResource?
     {
         guard let url = await resolveInlineWidgetURL(path: path, replacing: failedResource?.url) else { return nil }
-        return AurotroneChatWidgetResource(url: url)
+        return MaxChatWidgetResource(url: url)
     }
 
     public func resolveInlineWidgetURL(path _: String, replacing _: URL?) async -> URL? {
@@ -1202,8 +1202,8 @@ extension AurotroneChatTransport {
         false
     }
 
-    public func acquireOutboxRouteLease() async -> AurotroneChatTransportRouteLeaseResult {
-        .available(AurotroneChatTransportRouteLease(
+    public func acquireOutboxRouteLease() async -> MaxChatTransportRouteLeaseResult {
+        .available(MaxChatTransportRouteLease(
             sendTargetedMessage: { sessionKey, target, message, thinking, idempotencyKey, attachments in
                 try await self.sendMessage(
                     sessionKey: sessionKey,
@@ -1218,12 +1218,12 @@ extension AurotroneChatTransport {
             }))
     }
 
-    public func acquireSessionSettingsRouteLease() async -> AurotroneChatSessionSettingsRouteLease? {
-        AurotroneChatSessionSettingsRouteLease(patchSessionSettings: self.patchSessionSettings)
+    public func acquireSessionSettingsRouteLease() async -> MaxChatSessionSettingsRouteLease? {
+        MaxChatSessionSettingsRouteLease(patchSessionSettings: self.patchSessionSettings)
     }
 
-    public func acquireSessionMutationRouteLease() async -> AurotroneChatSessionMutationRouteLease? {
-        AurotroneChatSessionMutationRouteLease(
+    public func acquireSessionMutationRouteLease() async -> MaxChatSessionMutationRouteLease? {
+        MaxChatSessionMutationRouteLease(
             patchSession: { key, expectedSessionID, _, label, category, color, pinned, archived, unread in
                 try await self.patchSession(
                     key: key,
@@ -1238,16 +1238,16 @@ extension AurotroneChatTransport {
             deleteSession: self.deleteSession)
     }
 
-    public func acquireSessionGroupsRouteLease() async -> AurotroneChatSessionGroupsRouteLease? {
-        AurotroneChatSessionGroupsRouteLease(
+    public func acquireSessionGroupsRouteLease() async -> MaxChatSessionGroupsRouteLease? {
+        MaxChatSessionGroupsRouteLease(
             listGroups: self.listSessionGroups,
             putGroups: self.putSessionGroups,
             renameGroup: self.renameSessionGroup,
             deleteGroup: self.deleteSessionGroup)
     }
 
-    public func acquireNewSessionRouteLease() async -> AurotroneChatNewSessionRouteLease? {
-        AurotroneChatNewSessionRouteLease(
+    public func acquireNewSessionRouteLease() async -> MaxChatNewSessionRouteLease? {
+        MaxChatNewSessionRouteLease(
             loadAgents: self.loadAgents,
             createSession: self.createSession)
     }
@@ -1259,7 +1259,7 @@ extension AurotroneChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         try await self.sendMessage(
             sessionKey: sessionKey,
@@ -1271,13 +1271,13 @@ extension AurotroneChatTransport {
 
     public func sendMessage(
         sessionKey: String,
-        target: AurotroneChatSendTarget,
+        target: MaxChatSendTarget,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
-        guard target.queueMode == nil else { throw AurotroneChatQueueModeUnsupportedError() }
+        guard target.queueMode == nil else { throw MaxChatQueueModeUnsupportedError() }
         return try await self.sendMessage(
             sessionKey: sessionKey,
             agentID: target.agentID,
@@ -1292,7 +1292,7 @@ extension AurotroneChatTransport {
         key _: String,
         label _: String?,
         parentSessionKey _: String?,
-        worktree _: Bool?) async throws -> AurotroneChatCreateSessionResponse
+        worktree _: Bool?) async throws -> MaxChatCreateSessionResponse
     {
         throw Self.unsupportedOperation("sessions.create not supported by this transport")
     }
@@ -1303,7 +1303,7 @@ extension AurotroneChatTransport {
         agentID: String?,
         parentSessionKey: String?,
         worktree: Bool?,
-        worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
+        worktreeBaseRef: String?) async throws -> MaxChatCreateSessionResponse
     {
         // Fail closed: a transport on this default cannot honor agent/base-ref
         // selection; delegating would report success while creating the wrong session.
@@ -1317,7 +1317,7 @@ extension AurotroneChatTransport {
             worktree: worktree)
     }
 
-    public func subscribeWithOpeningPage(sessionKey: String) async throws -> AurotroneChatOpeningPage? {
+    public func subscribeWithOpeningPage(sessionKey: String) async throws -> MaxChatOpeningPage? {
         try await self.setActiveSessionKey(sessionKey)
         return nil
     }
@@ -1325,7 +1325,7 @@ extension AurotroneChatTransport {
     public func setActiveSessionKey(_: String) async throws {}
     public func releaseActiveSessionSubscription() async {}
 
-    public func waitForRunCompletion(runId _: String, timeoutMs _: Int) async -> AurotroneChatRunObservation {
+    public func waitForRunCompletion(runId _: String, timeoutMs _: Int) async -> MaxChatRunObservation {
         .unavailable
     }
 
@@ -1344,7 +1344,7 @@ extension AurotroneChatTransport {
     public func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
+        archived _: Bool) async throws -> MaxChatSessionsListResponse
     {
         throw Self.unsupportedOperation("sessions.list not supported by this transport")
     }
@@ -1353,8 +1353,8 @@ extension AurotroneChatTransport {
         nil
     }
 
-    public func listChildSessions(parentKey _: String) async throws -> AurotroneChatChildSessionsResult {
-        AurotroneChatChildSessionsResult(rows: [], isComplete: true)
+    public func listChildSessions(parentKey _: String) async throws -> MaxChatChildSessionsResult {
+        MaxChatChildSessionsResult(rows: [], isComplete: true)
     }
 
     /// Existing custom transports retain their own roster scope until they adopt explicit agent routing.
@@ -1362,7 +1362,7 @@ extension AurotroneChatTransport {
         limit: Int?,
         search: String?,
         archived: Bool,
-        agentID _: String?) async throws -> AurotroneChatSessionsListResponse
+        agentID _: String?) async throws -> MaxChatSessionsListResponse
     {
         try await self.listSessions(limit: limit, search: search, archived: archived)
     }
@@ -1371,30 +1371,30 @@ extension AurotroneChatTransport {
     /// implement the canonical `listSessions(limit:search:archived:)`
     /// requirement; same-name methods on a conformer are shadowed by this
     /// sugar and never called through the protocol.
-    public func listSessions(limit: Int?, archived: Bool) async throws -> AurotroneChatSessionsListResponse {
+    public func listSessions(limit: Int?, archived: Bool) async throws -> MaxChatSessionsListResponse {
         try await self.listSessions(limit: limit, search: nil, archived: archived)
     }
 
-    public func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
+    public func loadAgents(onUpdate: @escaping MaxChatAgentCatalogUpdate) async throws {
         await onUpdate(nil)
     }
 
-    public func listSessionGroups() async throws -> AurotroneChatSessionGroupsResponse? {
+    public func listSessionGroups() async throws -> MaxChatSessionGroupsResponse? {
         nil
     }
 
-    public func putSessionGroups(names _: [String]) async throws -> AurotroneChatSessionGroupsMutationResponse {
+    public func putSessionGroups(names _: [String]) async throws -> MaxChatSessionGroupsMutationResponse {
         throw Self.unsupportedOperation("sessions.groups.put not supported by this transport")
     }
 
     public func renameSessionGroup(
         name _: String,
-        to _: String) async throws -> AurotroneChatSessionGroupsMutationResponse
+        to _: String) async throws -> MaxChatSessionGroupsMutationResponse
     {
         throw Self.unsupportedOperation("sessions.groups.rename not supported by this transport")
     }
 
-    public func deleteSessionGroup(name _: String) async throws -> AurotroneChatSessionGroupsMutationResponse {
+    public func deleteSessionGroup(name _: String) async throws -> MaxChatSessionGroupsMutationResponse {
         throw Self.unsupportedOperation("sessions.groups.delete not supported by this transport")
     }
 
@@ -1422,11 +1422,11 @@ extension AurotroneChatTransport {
         color: String?? = nil,
         pinned: Bool? = nil,
         archived: Bool? = nil,
-        snoozedUntil: AurotroneChatSnoozePatch?,
+        snoozedUntil: MaxChatSnoozePatch?,
         unread: Bool? = nil) async throws
     {
         guard let lease = await self.acquireSessionMutationRouteLease() else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
         try await lease.patchSession(
             key: key,
@@ -1453,27 +1453,27 @@ extension AurotroneChatTransport {
     }
 
     public func forkSession(parentKey: String, fromLastCompleted: Bool, agentID: String?) async throws -> String {
-        guard agentID == nil else { throw AurotroneChatTransportSendError.notDispatched }
+        guard agentID == nil else { throw MaxChatTransportSendError.notDispatched }
         return try await self.forkSession(parentKey: parentKey, fromLastCompleted: fromLastCompleted)
     }
 
     public func rewindSession(
         sessionKey _: String,
-        entryId _: String) async throws -> AurotroneChatRewindResponse
+        entryId _: String) async throws -> MaxChatRewindResponse
     {
         throw Self.unsupportedOperation("sessions.rewind not supported by this transport")
     }
 
     public func forkSessionAtMessage(
         sessionKey _: String,
-        entryId _: String) async throws -> AurotroneChatForkAtMessageResponse
+        entryId _: String) async throws -> MaxChatForkAtMessageResponse
     {
         throw Self.unsupportedOperation("sessions.fork not supported by this transport")
     }
 
     public func listSessionBranches(
         sessionKey _: String,
-        agentID _: String?) async throws -> AurotroneChatSessionBranchesResponse
+        agentID _: String?) async throws -> MaxChatSessionBranchesResponse
     {
         throw Self.unsupportedOperation("sessions.branches.list not supported by this transport")
     }
@@ -1482,20 +1482,20 @@ extension AurotroneChatTransport {
         throw Self.unsupportedOperation("sessions.branches.switch not supported by this transport")
     }
 
-    public func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
+    public func listModels(agentID _: String?) async throws -> [MaxChatModelChoice] {
         throw Self.unsupportedOperation("models.list not supported by this transport")
     }
 
-    public func acquireModelSignInContext(agentID _: String?) async -> AurotroneChatModelSignInContext? {
+    public func acquireModelSignInContext(agentID _: String?) async -> MaxChatModelSignInContext? {
         nil
     }
 
     public func loadModelCatalog(
         sessionKey _: String,
-        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
+        agentID: String?) async throws -> MaxChatModelCatalogSnapshot
     {
         let choices = try await self.listModels(agentID: agentID)
-        return AurotroneChatModelCatalogSnapshot(
+        return MaxChatModelCatalogSnapshot(
             choices: choices,
             availabilityIsSessionScoped: false)
     }
@@ -1504,7 +1504,7 @@ extension AurotroneChatTransport {
         false
     }
 
-    public func listCommands(sessionKey _: String) async throws -> [AurotroneChatCommandChoice] {
+    public func listCommands(sessionKey _: String) async throws -> [MaxChatCommandChoice] {
         []
     }
 
@@ -1515,7 +1515,7 @@ extension AurotroneChatTransport {
     public func patchSessionModel(
         sessionKey: String,
         agentID _: String?,
-        model: String?) async throws -> AurotroneChatModelPatchResult?
+        model: String?) async throws -> MaxChatModelPatchResult?
     {
         try await self.setSessionModel(sessionKey: sessionKey, model: model)
         return nil
@@ -1528,9 +1528,9 @@ extension AurotroneChatTransport {
     public func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
+        patch: MaxChatSessionSettingsPatch) async throws -> MaxChatModelPatchResult?
     {
-        var result: AurotroneChatModelPatchResult?
+        var result: MaxChatModelPatchResult?
         if let model = patch.model {
             result = try await self.patchSessionModel(
                 sessionKey: sessionKey,
@@ -1544,7 +1544,7 @@ extension AurotroneChatTransport {
             try await self.setSessionThinking(
                 sessionKey: sessionKey,
                 thinkingLevel: thinkingLevel)
-            result = AurotroneChatModelPatchResult(
+            result = MaxChatModelPatchResult(
                 key: result?.key ?? sessionKey,
                 modelProvider: result?.modelProvider,
                 model: result?.model,
@@ -1555,7 +1555,7 @@ extension AurotroneChatTransport {
     }
 }
 
-public enum AurotroneChatSessionRoutingContract {
+public enum MaxChatSessionRoutingContract {
     public static let changedErrorReason = "session-routing-changed"
 
     public struct Components: Equatable, Sendable {
@@ -1602,6 +1602,6 @@ public enum AurotroneChatSessionRoutingContract {
     }
 }
 
-enum AurotroneChatSessionSettingsContract {
+enum MaxChatSessionSettingsContract {
     static let changedErrorReason = "session-settings-changed"
 }

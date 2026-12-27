@@ -16,13 +16,13 @@ FIXTURE = Path(__file__).with_name('fixture_bridge.py').resolve()
 
 class BridgeContract(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='aurotrone-omarchy-test-')
+        self.temp = tempfile.TemporaryDirectory(prefix='max-omarchy-test-')
         self.addCleanup(self.temp.cleanup)
         self.folder = Path(self.temp.name)
         self.config = self.folder / 'desktop.json'
         self.configure_desktop()
-        cli = self.folder / 'aurotrone'
-        for name, mode in (('aurotrone', 'cli'), ('omarchy-launch-terminal', 'terminal')):
+        cli = self.folder / 'max'
+        for name, mode in (('max', 'cli'), ('omarchy-launch-terminal', 'terminal')):
             executable = self.folder / name
             executable.write_text('#!' + sys.executable + '\nimport os, sys\nos.execv(' +
                                   repr(sys.executable) + ', [' + repr(sys.executable) + ', ' +
@@ -31,7 +31,7 @@ class BridgeContract(unittest.TestCase):
         # Avoid inheriting real CLI/Gateway credentials or the user's desktop bus.
         self.env = {'PATH': str(self.folder) + ':/usr/bin:/bin', 'HOME': str(self.folder),
                     'XDG_CONFIG_HOME': str(self.folder / 'config'),
-                    'AUROTRONE_DESKTOP_CLI': str(cli), 'FIXTURE_DIR': str(self.folder),
+                    'MAX_DESKTOP_CLI': str(cli), 'FIXTURE_DIR': str(self.folder),
                     'PYTHONUNBUFFERED': '1'}
         self.messages = queue.Queue()
         self.serial = 0
@@ -177,7 +177,7 @@ class BridgeContract(unittest.TestCase):
             calls = self.calls('terminal')
             self.assertEqual(len(calls), index)
             self.assertEqual(calls[-1]['params'],
-                             [self.env['AUROTRONE_DESKTOP_CLI'], 'tui', '--session', expected])
+                             [self.env['MAX_DESKTOP_CLI'], 'tui', '--session', expected])
         self.assertEqual(self.calls(), [])
 
     def test_cli_route_change_rejects_prompt_from_previous_snapshot(self):

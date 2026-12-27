@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 extension DashboardGatewayHealthTests {
@@ -60,8 +60,8 @@ extension DashboardGatewayHealthTests {
             try await TestWait.state("Gateway document healthy") { controller.gatewayHealth == .ok }
             // The message lies; only the current document value is read.
             try await controller.webView.evaluateJavaScript("""
-            window.__AUROTRONE_NATIVE_GATEWAY_HEALTH__.health = 'error';
-            window.webkit.messageHandlers.aurotroneGateways.postMessage({
+            window.__MAX_NATIVE_GATEWAY_HEALTH__.health = 'error';
+            window.webkit.messageHandlers.maxGateways.postMessage({
               type: 'connection-state-changed', health: 'ok', id: 'profile:second'
             });
             true;
@@ -71,16 +71,16 @@ extension DashboardGatewayHealthTests {
             }
             #expect(self.health(.profile("second"), in: manager) == .unknown)
             try await controller.webView.evaluateJavaScript("""
-            window.__AUROTRONE_NATIVE_GATEWAY_HEALTH__ = {gatewayUrl: 'wss://other.invalid/', health: 'ok'};
-            window.dispatchEvent(new Event('aurotrone:native-gateway-health-changed'));
+            window.__MAX_NATIVE_GATEWAY_HEALTH__ = {gatewayUrl: 'wss://other.invalid/', health: 'ok'};
+            window.dispatchEvent(new Event('max:native-gateway-health-changed'));
             """)
             try await TestWait.state("mismatched Gateway health cleared") { controller.gatewayHealth == nil }
             #expect(self.health(target, in: manager) == .unknown)
             try await self.report(.ok, from: controller)
             try await TestWait.state("matching Gateway healthy") { controller.gatewayHealth == .ok }
             try await controller.webView.evaluateJavaScript("""
-            window.__AUROTRONE_NATIVE_GATEWAY_HEALTH__.health = 'not-a-health';
-            window.dispatchEvent(new Event('aurotrone:native-gateway-health-changed'));
+            window.__MAX_NATIVE_GATEWAY_HEALTH__.health = 'not-a-health';
+            window.dispatchEvent(new Event('max:native-gateway-health-changed'));
             """)
             try await TestWait.state("invalid Gateway health cleared") { controller.gatewayHealth == nil }
         }
@@ -92,11 +92,11 @@ extension DashboardGatewayHealthTests {
             let controller = try await self.open(target, in: manager)
             try await TestWait.state("main document Gateway healthy") { controller.gatewayHealth == .ok }
             try await controller.webView.evaluateJavaScript("""
-            window.__AUROTRONE_NATIVE_GATEWAY_HEALTH__.health = 'error';
+            window.__MAX_NATIVE_GATEWAY_HEALTH__.health = 'error';
             const frame = document.createElement('iframe');
             frame.id = 'health-frame';
             frame.srcdoc = `<script>
-              window.webkit.messageHandlers.aurotroneGateways.postMessage({type: 'connection-state-changed'});
+              window.webkit.messageHandlers.maxGateways.postMessage({type: 'connection-state-changed'});
               parent.healthFrameSent = true;
             <\\/script>`;
             document.body.append(frame);
@@ -108,7 +108,7 @@ extension DashboardGatewayHealthTests {
             #expect(controller.gatewayHealth == .ok)
             // The identical main-frame wake must consume the pending current value.
             try await controller.webView.evaluateJavaScript(
-                "window.dispatchEvent(new Event('aurotrone:native-gateway-health-changed'))")
+                "window.dispatchEvent(new Event('max:native-gateway-health-changed'))")
             try await TestWait.state("main-frame Gateway error") { controller.gatewayHealth == .error }
 
             controller.webView.load(URLRequest(url: server.url("/login")))
@@ -117,8 +117,8 @@ extension DashboardGatewayHealthTests {
             }
             _ = try await controller.webView.callAsyncJavaScript(
                 """
-                window.__AUROTRONE_NATIVE_GATEWAY_HEALTH__ = {gatewayUrl, health: 'ok'};
-                window.webkit.messageHandlers.aurotroneGateways.postMessage({type: 'connection-state-changed'});
+                window.__MAX_NATIVE_GATEWAY_HEALTH__ = {gatewayUrl, health: 'ok'};
+                window.webkit.messageHandlers.maxGateways.postMessage({type: 'connection-state-changed'});
                 """,
                 arguments: ["gatewayUrl": server.websocketURL("/control/").absoluteString],
                 in: nil,
@@ -161,7 +161,7 @@ extension DashboardGatewayHealthTests {
             try await TestWait.state("terminated dashboard failure page") {
                 guard controller.isShowingFailurePage, !controller.webView.isLoading else { return false }
                 let text = try? await controller.webView.evaluateJavaScript("document.body.innerText") as? String
-                return text?.contains("Aurotrone unavailable") == true
+                return text?.contains("Max unavailable") == true
             }
             manager.recoverDashboard(controller)
             try await TestWait.state("replacement dashboard controller") {
@@ -239,7 +239,7 @@ extension DashboardGatewayHealthTests {
                 controller.notificationSourceID != sourceID
             }
             try await controller.webView.evaluateJavaScript("""
-            window.webkit.messageHandlers.aurotroneGateways.postMessage({
+            window.webkit.messageHandlers.maxGateways.postMessage({
               type: 'connection-state-changed', health: 'ok'
             });
             true;

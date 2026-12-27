@@ -1,33 +1,33 @@
 import CryptoKit
 import Foundation
-import AurotroneKit
+import MaxKit
 
 /// Owns the one canonical interpretation of projected chat rows shared by Watch
 /// previews and run-correlated voice replies.
-public enum AurotroneChatHistoryPresentation {
+public enum MaxChatHistoryPresentation {
     private static let previewItemLimit = 5
 
     private struct MessageEntry {
-        let message: AurotroneChatMessage
+        let message: MaxChatMessage
         let text: String
         let isMessageToolMirror: Bool
 
-        init(_ message: AurotroneChatMessage, source: AurotroneKit.AnyCodable) {
+        init(_ message: MaxChatMessage, source: MaxKit.AnyCodable) {
             self.message = message
             self.text = ChatMessageVisibleText.visibleText(in: message)
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            self.isMessageToolMirror = source.dictionaryValue?["aurotroneMessageToolMirror"]?.dictionaryValue != nil
+            self.isMessageToolMirror = source.dictionaryValue?["maxMessageToolMirror"]?.dictionaryValue != nil
         }
     }
 
     /// Only callers retaining the submitted text and time may match legacy user rows.
     /// Realtime callers without them require recorded run or input-consumption ownership.
     public nonisolated static func replyText(
-        from rawMessages: [AurotroneKit.AnyCodable],
+        from rawMessages: [MaxKit.AnyCodable],
         runID: String,
         submittedText: String? = nil,
         submittedAtMs: Int64? = nil,
-        inputConsumptions: [AurotroneChatHistoryPayload.InputConsumption]? = nil) -> String?
+        inputConsumptions: [MaxChatHistoryPayload.InputConsumption]? = nil) -> String?
     {
         self.replyEntry(
             from: rawMessages,
@@ -39,9 +39,9 @@ public enum AurotroneChatHistoryPresentation {
     }
 
     public nonisolated static func completedReply(
-        from rawMessages: [AurotroneKit.AnyCodable],
+        from rawMessages: [MaxKit.AnyCodable],
         runID: String,
-        inputConsumptions: [AurotroneChatHistoryPayload.InputConsumption]?) -> AurotroneChatMessage?
+        inputConsumptions: [MaxChatHistoryPayload.InputConsumption]?) -> MaxChatMessage?
     {
         self.replyEntry(
             from: rawMessages,
@@ -51,11 +51,11 @@ public enum AurotroneChatHistoryPresentation {
     }
 
     private nonisolated static func replyEntry(
-        from rawMessages: [AurotroneKit.AnyCodable],
+        from rawMessages: [MaxKit.AnyCodable],
         runID: String,
         submittedText: String? = nil,
         submittedAtMs: Int64? = nil,
-        inputConsumptions: [AurotroneChatHistoryPayload.InputConsumption]?,
+        inputConsumptions: [MaxChatHistoryPayload.InputConsumption]?,
         isTerminal: (MessageEntry) -> Bool) -> MessageEntry?
     {
         let consumedEventID = inputConsumptions?.first { $0.runId == runID }?.consumedByEventId
@@ -101,7 +101,7 @@ public enum AurotroneChatHistoryPresentation {
     }
 
     public nonisolated static func makeWatchItems(
-        from rawMessages: [AurotroneKit.AnyCodable]) -> [AurotroneWatchChatItem]
+        from rawMessages: [MaxKit.AnyCodable]) -> [MaxWatchChatItem]
     {
         var occurrences: [String: Int] = [:]
         let identified = rawMessages.compactMap { raw in
@@ -113,7 +113,7 @@ public enum AurotroneChatHistoryPresentation {
             return (entry, "\(baseID)-\(occurrences[baseID]!)")
         }
         return identified.suffix(Self.previewItemLimit).map { entry, stableID in
-            AurotroneWatchChatItem(
+            MaxWatchChatItem(
                 id: stableID,
                 role: entry.message.role,
                 text: Self.truncatedText(entry.text),
@@ -129,8 +129,8 @@ public enum AurotroneChatHistoryPresentation {
         return stopReason != "tooluse" && stopReason != "tool_use" && stopReason != "tool_calls"
     }
 
-    private nonisolated static func decodeMessage(_ raw: AurotroneKit.AnyCodable) -> AurotroneChatMessage? {
-        try? GatewayPayloadDecoding.decode(raw, as: AurotroneChatMessage.self)
+    private nonisolated static func decodeMessage(_ raw: MaxKit.AnyCodable) -> MaxChatMessage? {
+        try? GatewayPayloadDecoding.decode(raw, as: MaxChatMessage.self)
     }
 
     private nonisolated static func fallbackKey(_ entry: MessageEntry) -> String {

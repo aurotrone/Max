@@ -1,4 +1,4 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration

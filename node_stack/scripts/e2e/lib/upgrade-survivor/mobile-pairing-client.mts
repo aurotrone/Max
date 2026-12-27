@@ -11,7 +11,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
 type JsonRecord = Record<string, unknown>;
 type MobileClientMetadata = {
@@ -80,7 +80,7 @@ type ConnectResult = {
 };
 
 export const MOBILE_PAIRING_CLIENT: MobileClientMetadata = Object.freeze({
-  id: "aurotrone-ios",
+  id: "max-ios",
   displayName: "Upgrade Survivor iPhone",
   version: "2026.8.10",
   platform: "iOS 26.6.1",
@@ -447,7 +447,7 @@ function loadWebSocket(packageRoot: string): WebSocketConstructor {
       ? loaded
       : (loaded as { WebSocket?: WebSocketConstructor }).WebSocket;
   if (!WebSocket) {
-    throw new Error("installed Aurotrone WebSocket runtime missing");
+    throw new Error("installed Max WebSocket runtime missing");
   }
   return WebSocket;
 }

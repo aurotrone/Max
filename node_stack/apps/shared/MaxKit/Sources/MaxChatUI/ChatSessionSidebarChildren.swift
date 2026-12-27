@@ -1,16 +1,16 @@
 #if os(macOS)
 import Foundation
 import Observation
-import AurotroneProtocol
+import MaxProtocol
 
 @MainActor @Observable
 final class ChatSessionSidebarChildren {
     struct Scope: Equatable {
         let owner: ObjectIdentifier
         let revision: Int
-        let query: AurotroneChatSidebarQuery
+        let query: MaxChatSidebarQuery
 
-        @MainActor init(_ owner: AurotroneChatSessionSidebarData) {
+        @MainActor init(_ owner: MaxChatSessionSidebarData) {
             self.owner = ObjectIdentifier(owner)
             self.revision = owner.scopeRevision
             self.query = owner.query
@@ -29,7 +29,7 @@ final class ChatSessionSidebarChildren {
         let sessionID: String?
         let parentKey: String?
 
-        init(identity: String, session: AurotroneChatSessionEntry?) {
+        init(identity: String, session: MaxChatSessionEntry?) {
             self.identity = identity
             self.sessionID = session?.sessionId
             self.parentKey = (ChatPayloadDecoding.trimmedNonEmptyString(session?.parentSessionKey) ??
@@ -48,11 +48,11 @@ final class ChatSessionSidebarChildren {
     private(set) var lineageError: String?
     private(set) var loading: Set<String> = []
 
-    static func key(for row: AurotroneChatSessionEntry) -> String {
-        AurotroneChatSessionSidebarData.identity(row)
+    static func key(for row: MaxChatSessionEntry) -> String {
+        MaxChatSessionSidebarData.identity(row)
     }
 
-    func homeSession(model: AurotroneChatViewModel, agentID: String? = nil) -> AurotroneChatSessionEntry {
+    func homeSession(model: MaxChatViewModel, agentID: String? = nil) -> MaxChatSessionEntry {
         let agent = agentID ?? model.selectedAgentID
         let key = agentID.map { model.mainSessionKey(forAgent: $0) } ?? model.selectedAgentMainSessionKey
         let rows = ["global", key, "main", model.sessionKey].compactMap {
@@ -65,11 +65,11 @@ final class ChatSessionSidebarChildren {
         return home
     }
 
-    private func currentWindows(_ owner: AurotroneChatSessionSidebarData) -> [String: Window] {
+    private func currentWindows(_ owner: MaxChatSessionSidebarData) -> [String: Window] {
         self.windows.filter { owner.project([$0.key]).first?.sessionId == $0.value.sessionID }
     }
 
-    func supplementaryRows(owner: AurotroneChatSessionSidebarData) -> [AurotroneChatSessionEntry] {
+    func supplementaryRows(owner: MaxChatSessionSidebarData) -> [MaxChatSessionEntry] {
         guard self.owns(owner) else { return [] }
         let windows = self.currentWindows(owner)
         let ids = windows.values.flatMap(\.ids) + self.lineage.values.flatMap(\.self) + [self.rootID]
@@ -77,7 +77,7 @@ final class ChatSessionSidebarChildren {
         let parents = Dictionary(windows.sorted { $0.key < $1.key }.flatMap { _, window in
             window.ids.map { ($0, window.key) }
         }, uniquingKeysWith: { first, _ in first })
-        return AurotroneChatSessionListOrganizer.organize(owner.project(Array(Set(ids)).sorted())).map { row in
+        return MaxChatSessionListOrganizer.organize(owner.project(Array(Set(ids)).sorted())).map { row in
             var row = row
             // app-sidebar-session-parent.ts:43: child-side ancestry wins over parent-owned discovery.
             if row.parentSessionKey == nil, row.spawnedBy == nil {
@@ -87,7 +87,7 @@ final class ChatSessionSidebarChildren {
         }
     }
 
-    func childrenKeysByParent(owner: AurotroneChatSessionSidebarData) -> [String: [String]] {
+    func childrenKeysByParent(owner: MaxChatSessionSidebarData) -> [String: [String]] {
         guard self.owns(owner) else { return [:] }
         return Dictionary(self.currentWindows(owner).compactMap { parent, window in
             // Only a complete, current window may erase a parent's discovery links.
@@ -98,11 +98,11 @@ final class ChatSessionSidebarChildren {
         }, uniquingKeysWith: { first, last in Array(Set(first + last)).sorted() })
     }
 
-    func lineageRootKey(owner: AurotroneChatSessionSidebarData) -> String? {
+    func lineageRootKey(owner: MaxChatSessionSidebarData) -> String? {
         self.owns(owner) ? self.rootID.flatMap { owner.project([$0]).first?.key } : nil
     }
 
-    private func owns(_ owner: AurotroneChatSessionSidebarData) -> Bool {
+    private func owns(_ owner: MaxChatSessionSidebarData) -> Bool {
         self.scope == Scope(owner)
     }
 
@@ -119,7 +119,7 @@ final class ChatSessionSidebarChildren {
         self.loading = []
     }
 
-    func synchronize(model: AurotroneChatViewModel, requiredParents: [AurotroneChatSessionEntry]) async {
+    func synchronize(model: MaxChatViewModel, requiredParents: [MaxChatSessionEntry]) async {
         guard let owner = model.sidebarData, owner.query.search.isEmpty, model.healthOK,
               !model.isTransportDetached
         else {
@@ -210,7 +210,7 @@ final class ChatSessionSidebarChildren {
         }
     }
 
-    func retry(parent: AurotroneChatSessionEntry, model: AurotroneChatViewModel) async {
+    func retry(parent: MaxChatSessionEntry, model: MaxChatViewModel) async {
         guard let owner = model.sidebarData, self.owns(owner), !owner.isLoading else { return }
         let id = Self.key(for: parent)
         let selectedID = Self.identity(key: model.sessionKey, agentID: model.currentSessionSnapshot().deliveryAgentID)
@@ -226,10 +226,10 @@ final class ChatSessionSidebarChildren {
     }
 
     private func discoverLineage(
-        model: AurotroneChatViewModel, owner: AurotroneChatSessionSidebarData, isCurrent: () -> Bool) async
+        model: MaxChatViewModel, owner: MaxChatSessionSidebarData, isCurrent: () -> Bool) async
     {
-        struct Descriptor: Decodable { let session: AurotroneChatSessionEntry? }
-        guard let transport = model.defaultTransport as? any AurotroneChatSidebarTransport else { return }
+        struct Descriptor: Decodable { let session: MaxChatSessionEntry? }
+        guard let transport = model.defaultTransport as? any MaxChatSidebarTransport else { return }
         var key = model.sessionKey
         var agentID = model.currentSessionSnapshot().deliveryAgentID
         let selectedID = Self.identity(key: key, agentID: agentID)
@@ -246,7 +246,7 @@ final class ChatSessionSidebarChildren {
                 var row = known.contains(id) ? owner.project([id]).first : nil
                 if row == nil {
                     var params = ["key": AnyCodable(key)]
-                    if AurotroneChatSessionKey.agentID(from: key) == nil, let agentID {
+                    if MaxChatSessionKey.agentID(from: key) == nil, let agentID {
                         params["agentId"] = AnyCodable(agentID)
                     }
                     let read = owner.beginRead()
@@ -264,8 +264,8 @@ final class ChatSessionSidebarChildren {
                 root = rowID
                 guard let parent = ChatPayloadDecoding.trimmedNonEmptyString(row.parentSessionKey) ??
                     ChatPayloadDecoding.trimmedNonEmptyString(row.spawnedBy) else { break }
-                agentID = AurotroneChatSessionKey.agentID(from: parent) ??
-                    AurotroneChatSessionKey.agentID(from: row.key) ?? row.agentId ?? agentID
+                agentID = MaxChatSessionKey.agentID(from: parent) ??
+                    MaxChatSessionKey.agentID(from: row.key) ?? row.agentId ?? agentID
                 links[Self.identity(key: parent, agentID: agentID), default: []].append(rowID)
                 key = parent
             }
@@ -279,7 +279,7 @@ final class ChatSessionSidebarChildren {
     }
 
     private static func identity(key: String, agentID: String?) -> String {
-        var row = AurotroneChatSessionEntry(key: key)
+        var row = MaxChatSessionEntry(key: key)
         row.agentId = agentID
         return Self.key(for: row)
     }

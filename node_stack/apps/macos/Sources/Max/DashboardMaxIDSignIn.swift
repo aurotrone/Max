@@ -5,10 +5,10 @@ import WebKit
 /// Presents only the login. The Gateway still owns PKCE and token redemption, and the
 /// requesting Control UI document owns the resulting account. Native auro enrollment is separate.
 @MainActor
-final class DashboardAurotroneIDSignIn: NSObject, WKScriptMessageHandlerWithReply,
+final class DashboardMaxIDSignIn: NSObject, WKScriptMessageHandlerWithReply,
     WKNavigationDelegate, WKUIDelegate, NSWindowDelegate
 {
-    static let name = "aurotroneIdSignIn"
+    static let name = "maxIdSignIn"
     typealias Reply = @MainActor (Any?, String?) -> Void
 
     weak var owner: DashboardWindowController?
@@ -40,7 +40,7 @@ final class DashboardAurotroneIDSignIn: NSObject, WKScriptMessageHandlerWithRepl
               redirect.user == nil, redirect.password == nil,
               ControlUIDocumentHost.isTrustedLinkSource(redirect, dashboardURL: owner.currentURL),
               ControlUIDocumentHost.appPath(fromDocumentPath: redirect.path, baseURL: owner.currentURL) ==
-              "/aurotrone-id/callback"
+              "/max-id/callback"
         else {
             replyHandler(nil, "Sign-in did not finish. Try again.")
             return
@@ -61,7 +61,7 @@ final class DashboardAurotroneIDSignIn: NSObject, WKScriptMessageHandlerWithRepl
             styleMask: [.titled, .closable, .resizable],
             backing: .buffered,
             defer: false)
-        window.title = "Aurotrone ID"
+        window.title = "Max ID"
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.contentView = webView

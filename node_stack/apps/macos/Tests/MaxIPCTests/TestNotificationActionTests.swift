@@ -1,6 +1,6 @@
 import Testing
 import UserNotifications
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct TestNotificationActionTests {
@@ -62,7 +62,7 @@ struct TestNotificationActionTests {
         #expect(center.statusReads == 1)
         #expect(center.requests.isEmpty)
         #expect(center.enqueued.count == 1)
-        #expect(center.enqueued.first?.content.title == "Aurotrone")
+        #expect(center.enqueued.first?.content.title == "Max")
         #expect(center.enqueued.first?.content.body == "Test notification")
     }
 }

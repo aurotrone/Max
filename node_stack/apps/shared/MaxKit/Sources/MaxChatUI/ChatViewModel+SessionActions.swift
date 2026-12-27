@@ -2,10 +2,10 @@ import Foundation
 import OSLog
 
 private let chatSessionActionsLogger = Logger(
-    subsystem: "ai.aurotrone",
-    category: "AurotroneChat")
+    subsystem: "ai.max",
+    category: "MaxChat")
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     static let sessionListFetchLimit = 200
 
     /// Shows plain words for an action that failed and keeps the error itself for the log, so a
@@ -47,7 +47,7 @@ extension AurotroneChatViewModel {
         Task {
             do {
                 guard let routeLease = await transport.acquireSessionMutationRouteLease() else {
-                    throw AurotroneChatTransportSendError.notDispatched
+                    throw MaxChatTransportSendError.notDispatched
                 }
                 try await routeLease.deleteSession(key: sessionKey, agentID: target.agentID)
             } catch {
@@ -79,22 +79,22 @@ extension AurotroneChatViewModel {
         }
     }
 
-    func sessionMutationTarget(key: String, agentID: String? = nil) -> AurotroneChatSessionTarget {
+    func sessionMutationTarget(key: String, agentID: String? = nil) -> MaxChatSessionTarget {
         let owner = agentID ?? self.rosterEntry(key: key, agentID: self.explicitSessionAgentID ?? self.activeAgentId)?
             .agentId ??
             self.explicitSessionAgentID
-        return AurotroneChatSessionTarget(
+        return MaxChatSessionTarget(
             sessionKey: key,
-            agentID: AurotroneChatSessionKey.agentID(from: key) == nil ? owner : nil)
+            agentID: MaxChatSessionKey.agentID(from: key) == nil ? owner : nil)
     }
 
-    func sessionMatchesTarget(_ entry: AurotroneChatSessionEntry, target: AurotroneChatSessionTarget) -> Bool {
+    func sessionMatchesTarget(_ entry: MaxChatSessionEntry, target: MaxChatSessionTarget) -> Bool {
         guard entry.key == target.sessionKey else { return false }
         return target.agentID == nil ||
             (entry.agentId ?? self.currentSessionSnapshot().deliveryAgentID) == target.agentID
     }
 
-    func mainSessionKey(for session: AurotroneChatSessionEntry) -> String {
+    func mainSessionKey(for session: MaxChatSessionEntry) -> String {
         let agentID = ChatSessionSidebarModel.sidebarAgentID(session) ?? self.selectedAgentID
         return agentID.map { self.mainSessionKey(forAgent: $0) } ?? self.resolvedMainSessionKey
     }
@@ -149,11 +149,11 @@ extension AurotroneChatViewModel {
     func generatedNewSessionKey(agentID explicitAgentID: String? = nil) -> String {
         let baseKey = "ios-\(UUID().uuidString.lowercased())"
         guard let agentID = explicitAgentID ??
-            AurotroneChatSessionKey.agentID(from: sessionKey) ??
+            MaxChatSessionKey.agentID(from: sessionKey) ??
             explicitSessionAgentID ??
             activeAgentId ??
-            AurotroneChatSessionKey.agentID(from: resolvedMainSessionKey) ??
-            sessions.lazy.compactMap({ AurotroneChatSessionKey.agentID(from: $0.key) }).first
+            MaxChatSessionKey.agentID(from: resolvedMainSessionKey) ??
+            sessions.lazy.compactMap({ MaxChatSessionKey.agentID(from: $0.key) }).first
         else {
             return baseKey
         }
@@ -168,7 +168,7 @@ extension AurotroneChatViewModel {
         inheritCurrentSession: Bool = false,
         worktree: Bool,
         worktreeBaseRef: String? = nil,
-        routeLease: AurotroneChatNewSessionRouteLease? = nil) async -> Bool
+        routeLease: MaxChatNewSessionRouteLease? = nil) async -> Bool
     {
         guard !self.isCreatingSession, self.canCreateSessionForImmediateSwitch() else { return false }
         self.isCreatingSession = true
@@ -179,10 +179,10 @@ extension AurotroneChatViewModel {
         // Only authoritative identities decide agent ownership; scanning the roster
         // could adopt an unrelated agent and hand sessions.create a cross-agent parent.
         let currentAgentID = (
-            AurotroneChatSessionKey.agentID(from: self.sessionKey) ??
+            MaxChatSessionKey.agentID(from: self.sessionKey) ??
                 self.explicitSessionAgentID ??
                 self.activeAgentId ??
-                AurotroneChatSessionKey.agentID(from: self.resolvedMainSessionKey))?
+                MaxChatSessionKey.agentID(from: self.resolvedMainSessionKey))?
             .lowercased()
         // Global/sidebar creation uses Gateway defaults; only in-chat /new inherits.
         let parentSessionKey = inheritCurrentSession && (requestedAgentID == nil || requestedAgentID == currentAgentID)
@@ -190,7 +190,7 @@ extension AurotroneChatViewModel {
             : nil
         let next: String
         do {
-            let create: AurotroneChatNewSessionRouteLease.CreateSession = if let routeLease {
+            let create: MaxChatNewSessionRouteLease.CreateSession = if let routeLease {
                 routeLease.createSession
             } else {
                 self.transport.createSession
@@ -233,7 +233,7 @@ extension AurotroneChatViewModel {
 
     static func isUnsupportedCreateSessionError(_ error: Error) -> Bool {
         let nsError = error as NSError
-        return nsError.domain == "AurotroneChatTransport"
+        return nsError.domain == "MaxChatTransport"
             && nsError.localizedDescription == "sessions.create not supported by this transport"
     }
 
@@ -254,7 +254,7 @@ extension AurotroneChatViewModel {
         agentID: String,
         worktree: Bool,
         worktreeBaseRef: String?,
-        using routeLease: AurotroneChatNewSessionRouteLease) async -> Bool
+        using routeLease: MaxChatNewSessionRouteLease) async -> Bool
     {
         await self.performStartNewSession(
             agentID: agentID,
@@ -263,27 +263,27 @@ extension AurotroneChatViewModel {
             routeLease: routeLease)
     }
 
-    func newSessionRouteLease() async throws -> AurotroneChatNewSessionRouteLease {
+    func newSessionRouteLease() async throws -> MaxChatNewSessionRouteLease {
         guard let routeLease = await self.transport.acquireNewSessionRouteLease() else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
         return routeLease
     }
 
-    public func fetchSessionGroups() async throws -> [AurotroneChatSessionGroup] {
+    public func fetchSessionGroups() async throws -> [MaxChatSessionGroup] {
         let routeLease = try await self.sessionGroupsRouteLease()
         return try await self.fetchSessionGroups(using: routeLease)
     }
 
-    func sessionGroupsRouteLease() async throws -> AurotroneChatSessionGroupsRouteLease {
+    func sessionGroupsRouteLease() async throws -> MaxChatSessionGroupsRouteLease {
         guard let routeLease = await self.transport.acquireSessionGroupsRouteLease() else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
         return routeLease
     }
 
     func fetchSessionGroups(
-        using routeLease: AurotroneChatSessionGroupsRouteLease) async throws -> [AurotroneChatSessionGroup]
+        using routeLease: MaxChatSessionGroupsRouteLease) async throws -> [MaxChatSessionGroup]
     {
         let response = try await routeLease.listGroups()
         return (response?.groups ?? []).sorted { lhs, rhs in
@@ -294,7 +294,7 @@ extension AurotroneChatViewModel {
     @discardableResult
     func createSessionGroup(
         named rawName: String,
-        using routeLease: AurotroneChatSessionGroupsRouteLease) async throws -> [AurotroneChatSessionGroup]
+        using routeLease: MaxChatSessionGroupsRouteLease) async throws -> [MaxChatSessionGroup]
     {
         let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return try await self.fetchSessionGroups(using: routeLease) }
@@ -313,7 +313,7 @@ extension AurotroneChatViewModel {
     func renameSessionGroup(
         _ name: String,
         to rawName: String,
-        using routeLease: AurotroneChatSessionGroupsRouteLease) async throws -> [AurotroneChatSessionGroup]
+        using routeLease: MaxChatSessionGroupsRouteLease) async throws -> [MaxChatSessionGroup]
     {
         let nextName = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !nextName.isEmpty else { return try await self.fetchSessionGroups(using: routeLease) }
@@ -326,7 +326,7 @@ extension AurotroneChatViewModel {
     @discardableResult
     func deleteSessionGroup(
         _ name: String,
-        using routeLease: AurotroneChatSessionGroupsRouteLease) async throws -> [AurotroneChatSessionGroup]
+        using routeLease: MaxChatSessionGroupsRouteLease) async throws -> [MaxChatSessionGroup]
     {
         let response = try await routeLease.deleteGroup(name)
         self.sessionGroupsRevision += 1
@@ -341,10 +341,10 @@ extension AurotroneChatViewModel {
         let row = self.rosterEntry(key: key, agentID: target.agentID ?? self.activeAgentId)
         let token = row
             .flatMap { owner?.beginMutation(target: $0, field: .category, update: { $0.category = nextGroup }) }
-        var receipt: AurotroneChatSessionPatchReceipt?
+        var receipt: MaxChatSessionPatchReceipt?
         defer { owner?.finishMutation(token, receipt: receipt) }
         let routeLease = await self.transport.acquireSessionMutationRouteLease()
-        guard let routeLease else { throw AurotroneChatTransportSendError.notDispatched }
+        guard let routeLease else { throw MaxChatTransportSendError.notDispatched }
         receipt = try await routeLease.patchSession(
             key: key,
             agentID: target.agentID,
@@ -358,7 +358,7 @@ extension AurotroneChatViewModel {
     }
 
     func performSessionBatch(
-        sessions selectedSessions: [AurotroneChatSessionEntry],
+        sessions selectedSessions: [MaxChatSessionEntry],
         action: ChatSessionBatchAction) async -> ChatSessionBatchResult
     {
         let orderedKeys = selectedSessions.map(\.key)
@@ -402,7 +402,7 @@ extension AurotroneChatViewModel {
                     break
                 }
             }
-            var receipt: AurotroneChatSessionPatchReceipt?
+            var receipt: MaxChatSessionPatchReceipt?
             let token = entries[key].flatMap { owner?.beginBatchMutation(target: $0, action: action) }
             defer { owner?.finishMutation(token, receipt: receipt) }
             switch action {
@@ -443,7 +443,7 @@ extension AurotroneChatViewModel {
                 self.sessions[index].pinned = pinned
                 self.sessions[index].pinnedAt = pinned ? Date().timeIntervalSince1970 * 1000 : nil
             }
-            if owner == nil { self.sessions = AurotroneChatSessionListOrganizer.organize(self.sessions) }
+            if owner == nil { self.sessions = MaxChatSessionListOrganizer.organize(self.sessions) }
         case .archive, .delete:
             if owner == nil {
                 self.sessions.removeAll {
@@ -473,7 +473,7 @@ extension AurotroneChatViewModel {
         search: String?,
         archived: Bool,
         agentID: String? = nil,
-        preservingPersonalPinOrder: Bool = false) async -> [AurotroneChatSessionEntry]
+        preservingPersonalPinOrder: Bool = false) async -> [MaxChatSessionEntry]
     {
         let session = self.currentSessionSnapshot()
         let query = ChatPayloadDecoding.trimmedNonEmptyString(search)
@@ -484,7 +484,7 @@ extension AurotroneChatViewModel {
                 archived: archived,
                 agentID: agentID ?? session.deliveryAgentID)
             guard self.isCurrentSession(session) else { return [] }
-            return AurotroneChatSessionListOrganizer.organize(
+            return MaxChatSessionListOrganizer.organize(
                 res.sessions,
                 preservingPersonalPinOrder: preservingPersonalPinOrder)
         } catch {
@@ -503,7 +503,7 @@ extension AurotroneChatViewModel {
                 }
             } ?? self.sessions
             guard let query else { return cached }
-            return AurotroneChatSessionListOrganizer.filter(cached, search: query)
+            return MaxChatSessionListOrganizer.filter(cached, search: query)
         }
     }
 
@@ -529,17 +529,17 @@ extension AurotroneChatViewModel {
     }
 
     private func mutateSessionOptimistically(
-        target: AurotroneChatSessionTarget,
-        field: AurotroneChatSessionSidebarData.Field,
+        target: MaxChatSessionTarget,
+        field: MaxChatSessionSidebarData.Field,
         incarnation: String? = nil,
-        update: @escaping (inout AurotroneChatSessionEntry) -> Void,
-        mutation: @escaping @MainActor (AurotroneChatSessionMutationRouteLease) async throws
-            -> AurotroneChatSessionPatchReceipt?)
+        update: @escaping (inout MaxChatSessionEntry) -> Void,
+        mutation: @escaping @MainActor (MaxChatSessionMutationRouteLease) async throws
+            -> MaxChatSessionPatchReceipt?)
     {
         let transport = self.transport
         let presentation = self.currentSessionSnapshot()
         let owner = self.sidebarData
-        var originals: [AurotroneChatSessionEntry] = []
+        var originals: [MaxChatSessionEntry] = []
         let token = owner?.row(key: target.sessionKey, agentID: target.agentID ?? presentation.deliveryAgentID)
             .flatMap { row in
                 incarnation == nil || row.sessionId == incarnation ? owner?.beginMutation(
@@ -555,12 +555,12 @@ extension AurotroneChatViewModel {
                 update(&row)
                 return field == .archived && row.isArchived ? nil : row
             }
-            if field == .pinned { self.sessions = AurotroneChatSessionListOrganizer.organize(self.sessions) }
+            if field == .pinned { self.sessions = MaxChatSessionListOrganizer.organize(self.sessions) }
         }
         Task {
             do {
                 guard let routeLease = await transport.acquireSessionMutationRouteLease() else {
-                    throw AurotroneChatTransportSendError.notDispatched
+                    throw MaxChatTransportSendError.notDispatched
                 }
                 let receipt = try await mutation(routeLease)
                 owner?.finishMutation(token, receipt: receipt)
@@ -578,12 +578,12 @@ extension AurotroneChatViewModel {
     }
 
     private func undoSessionMutation(
-        _ field: AurotroneChatSessionSidebarData.Field,
-        originals: [AurotroneChatSessionEntry],
-        update: (inout AurotroneChatSessionEntry) -> Void)
+        _ field: MaxChatSessionSidebarData.Field,
+        originals: [MaxChatSessionEntry],
+        update: (inout MaxChatSessionEntry) -> Void)
     {
         guard self.sidebarData == nil, !originals.isEmpty else { return }
-        typealias Sidebar = AurotroneChatSessionSidebarData
+        typealias Sidebar = MaxChatSessionSidebarData
         var rows = self.sessions
         for original in originals {
             let index = rows.firstIndex { $0.key == original.key && Sidebar.identity($0) == Sidebar.identity(original) }
@@ -605,7 +605,7 @@ extension AurotroneChatViewModel {
         }
         guard rows != self.sessions else { return }
         if field == .archived { rows = self.applyingLocalUnreadOverrides(to: rows) }
-        self.sessions = field == .label ? rows : AurotroneChatSessionListOrganizer.organize(rows)
+        self.sessions = field == .label ? rows : MaxChatSessionListOrganizer.organize(rows)
     }
 
     public func forkSession(key: String, fromLastCompleted: Bool? = nil, agentID: String? = nil) async {
@@ -634,7 +634,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    public func rewindToMessage(_ message: AurotroneChatMessage) async {
+    public func rewindToMessage(_ message: MaxChatMessage) async {
         guard let entryID = Self.sessionMutationEntryID(for: message) else { return }
         guard self.canPerformMessageSessionAction else { return }
         let initiatingSession = self.currentSessionSnapshot()
@@ -743,7 +743,7 @@ extension AurotroneChatViewModel {
 
     func refreshSessionBranches(
         for session: SessionSnapshot,
-        preBootstrapBranchState: AurotroneChatOutboxBranchState?) async -> Bool
+        preBootstrapBranchState: MaxChatOutboxBranchState?) async -> Bool
     {
         let refreshGeneration = self.beginSessionBranchesRefresh()
         return await self.performSessionBranchesRefresh(
@@ -762,7 +762,7 @@ extension AurotroneChatViewModel {
     private func performSessionBranchesRefresh(
         for session: SessionSnapshot,
         refreshGeneration: UInt64,
-        previousState: AurotroneChatOutboxBranchState?,
+        previousState: MaxChatOutboxBranchState?,
         purpose: SessionBranchesRefreshPurpose) async -> Bool
     {
         let connectionGeneration = self.outboxBranchConnectionGeneration
@@ -932,7 +932,7 @@ extension AurotroneChatViewModel {
     /// Dispatch parity with forkSession(key:): per-request server-lease guards in the
     /// transport plus post-RPC staleness re-checks, not the patch-flow route lease,
     /// which does not expose fork/rewind and would widen the lease API for no sibling.
-    public func forkAtMessage(_ message: AurotroneChatMessage) async {
+    public func forkAtMessage(_ message: MaxChatMessage) async {
         guard let entryID = Self.sessionMutationEntryID(for: message) else { return }
         guard self.canPerformMessageSessionAction else { return }
         guard self.canCreateSessionForImmediateSwitch() else { return }
@@ -975,7 +975,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    private static func sessionMutationEntryID(for message: AurotroneChatMessage) -> String? {
+    private static func sessionMutationEntryID(for message: MaxChatMessage) -> String? {
         guard message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "user"
         else { return nil }
         return ChatPayloadDecoding.trimmedNonEmptyString(message.transcriptMessageID)
@@ -1052,11 +1052,11 @@ extension AurotroneChatViewModel {
         let owner = self.sidebarData
         let row = self.rosterEntry(key: key, agentID: target.agentID ?? self.activeAgentId)
         let token = row.flatMap { owner?.beginMutation(target: $0, field: .color, update: { $0.color = color }) }
-        var receipt: AurotroneChatSessionPatchReceipt?
+        var receipt: MaxChatSessionPatchReceipt?
         defer { owner?.finishMutation(token, receipt: receipt) }
         do {
             let routeLease = await self.transport.acquireSessionMutationRouteLease()
-            guard let routeLease else { throw AurotroneChatTransportSendError.notDispatched }
+            guard let routeLease else { throw MaxChatTransportSendError.notDispatched }
             receipt = try await routeLease.patchSession(
                 key: key,
                 agentID: target.agentID,
@@ -1096,7 +1096,7 @@ extension AurotroneChatViewModel {
             })
     }
 
-    public func setSessionArchived(_ session: AurotroneChatSessionEntry, archived: Bool) {
+    public func setSessionArchived(_ session: MaxChatSessionEntry, archived: Bool) {
         let key = session.key
         let target = self.sessionMutationTarget(key: key, agentID: session.agentId)
         guard archived else {
@@ -1134,7 +1134,7 @@ extension AurotroneChatViewModel {
     /// Restores an archived session. Returns false (with `errorText` set) on
     /// failure so open-flows can avoid switching into a still-archived session.
     @discardableResult
-    public func restoreSession(_ session: AurotroneChatSessionEntry) async -> Bool {
+    public func restoreSession(_ session: MaxChatSessionEntry) async -> Bool {
         let target = self.sessionMutationTarget(key: session.key, agentID: session.agentId)
         guard let expectedSessionID = ChatPayloadDecoding.trimmedNonEmptyString(session.sessionId) else {
             self.errorText = String(localized: "Couldn’t restore this chat.")
@@ -1144,11 +1144,11 @@ extension AurotroneChatViewModel {
         let token = owner?.beginMutation(target: session, field: .archived, update: { $0.archived = false
             $0.archivedAt = nil
         })
-        var receipt: AurotroneChatSessionPatchReceipt?
+        var receipt: MaxChatSessionPatchReceipt?
         defer { owner?.finishMutation(token, receipt: receipt) }
         do {
             guard let routeLease = await self.transport.acquireSessionMutationRouteLease() else {
-                throw AurotroneChatTransportSendError.notDispatched
+                throw MaxChatTransportSendError.notDispatched
             }
             receipt = try await routeLease.patchSession(
                 key: session.key,
@@ -1165,7 +1165,7 @@ extension AurotroneChatViewModel {
 
     func markCurrentSessionReadAfterActivation(
         _ session: SessionSnapshot,
-        fallbackEntry: AurotroneChatSessionEntry?) async
+        fallbackEntry: MaxChatSessionEntry?) async
     {
         guard self.isCurrentSession(session), self.hasAppliedLiveHistory,
               let entry = self.currentSessionEntry() ?? fallbackEntry,
@@ -1205,18 +1205,18 @@ extension AurotroneChatViewModel {
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     /// A new conversation has a stable local address before its first submission.
     /// Keeping it out of the roster avoids empty server-side sessions on navigation.
     struct NewChatDraft {
         let key: String
         let agentID: String?
-        var settings = AurotroneChatSessionSettingsPatch()
+        var settings = MaxChatSessionSettingsPatch()
         var settingsApplied = false
         var requestsComposerFocus = false
 
-        var entry: AurotroneChatSessionEntry {
-            var entry = AurotroneChatSessionEntry(
+        var entry: MaxChatSessionEntry {
+            var entry = MaxChatSessionEntry(
                 key: self.key,
                 agentId: self.agentID,
                 isMain: false,
@@ -1236,20 +1236,20 @@ extension AurotroneChatViewModel {
             !self.messages.contains(where: { $0.role == "user" })
     }
 
-    func newChatDraftSettingsLease(for target: ModelPatchTarget) -> AurotroneChatSessionSettingsRouteLease? {
+    func newChatDraftSettingsLease(for target: ModelPatchTarget) -> MaxChatSessionSettingsRouteLease? {
         guard let draft = self.newChatDraft, draft.key == self.sessionKey,
               self.matchesCurrentSessionKey(incoming: target.canonicalSessionKey, current: draft.key)
         else { return nil }
         let key = draft.key
-        return AurotroneChatSessionSettingsRouteLease { [weak self] _, _, patch in
+        return MaxChatSessionSettingsRouteLease { [weak self] _, _, patch in
             guard let self else { throw CancellationError() }
             return try await self.stageNewChatDraftSettings(patch, expectedKey: key)
         }
     }
 
     func stageNewChatDraftSettings(
-        _ patch: AurotroneChatSessionSettingsPatch,
-        expectedKey: String) throws -> AurotroneChatModelPatchResult?
+        _ patch: MaxChatSessionSettingsPatch,
+        expectedKey: String) throws -> MaxChatModelPatchResult?
     {
         guard self.newChatDraft?.key == expectedKey, self.sessionKey == expectedKey else {
             throw CancellationError()
@@ -1258,10 +1258,10 @@ extension AurotroneChatViewModel {
     }
 
     @discardableResult
-    func stageNewChatDraftSettings(_ patch: AurotroneChatSessionSettingsPatch) -> AurotroneChatModelPatchResult? {
+    func stageNewChatDraftSettings(_ patch: MaxChatSessionSettingsPatch) -> MaxChatModelPatchResult? {
         guard var draft = self.newChatDraft, draft.key == self.sessionKey else { return nil }
         let previous = draft.settings
-        draft.settings = AurotroneChatSessionSettingsPatch(
+        draft.settings = MaxChatSessionSettingsPatch(
             model: patch.model == nil ? previous.model : patch.model,
             thinkingLevel: patch.thinkingLevel == nil ? previous.thinkingLevel : patch.thinkingLevel,
             fastMode: patch.fastMode == nil ? previous.fastMode : patch.fastMode,
@@ -1271,7 +1271,7 @@ extension AurotroneChatViewModel {
         draft.settingsApplied = false
         self.newChatDraft = draft
         let entry = draft.entry
-        return AurotroneChatModelPatchResult(
+        return MaxChatModelPatchResult(
             key: entry.key,
             modelProvider: entry.modelProvider,
             model: entry.model,
@@ -1290,7 +1290,7 @@ extension AurotroneChatViewModel {
             return false
         }
         let settings = draft.settings
-        guard !draft.settingsApplied, settings != AurotroneChatSessionSettingsPatch() else { return true }
+        guard !draft.settingsApplied, settings != MaxChatSessionSettingsPatch() else { return true }
         if !self.healthOK {
             await self.pollHealthIfNeeded(force: true, sessionSnapshot: session)
         }
@@ -1302,7 +1302,7 @@ extension AurotroneChatViewModel {
         do {
             guard let lease = await self.transport.acquireSessionSettingsRouteLease(),
                   self.isCurrentSession(session)
-            else { throw AurotroneChatTransportSendError.notDispatched }
+            else { throw MaxChatTransportSendError.notDispatched }
             // This UUID belongs to the local draft. Retrying the same settings
             // on that address is idempotent even if an earlier reply was lost.
             _ = try await lease.patchSessionSettings(session.key, session.deliveryAgentID, settings)

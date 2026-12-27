@@ -1,7 +1,7 @@
-package ai.aurotrone.app.i18n
+package ai.max.app.i18n
 
-import ai.aurotrone.app.AppearanceThemeMode
-import ai.aurotrone.app.ui.appearanceThemeSummary
+import ai.max.app.AppearanceThemeMode
+import ai.max.app.ui.appearanceThemeSummary
 import android.content.Context
 import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatDelegate

@@ -1,6 +1,6 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.NodeEventSendOutcome
+import ai.max.app.gateway.NodeEventSendOutcome
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel

@@ -38,8 +38,8 @@ export function createEveryFileTestMatrix(): { include: EveryFileTestRow[] } {
       requiresDist: false,
       runner: "ubuntu-24.04",
       env: {
-        AUROTRONE_VITEST_MAX_WORKERS: "2",
-        AUROTRONE_TEST_PROJECTS_PARALLEL: "1",
+        MAX_VITEST_MAX_WORKERS: "2",
+        MAX_TEST_PROJECTS_PARALLEL: "1",
       },
       pretestBuildMode: /\.e2e\.test\./u.test(file)
         ? "private-qa"

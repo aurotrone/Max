@@ -1,5 +1,5 @@
-module AurotroneIrohFFI {
-    header "AurotroneIrohFFI.h"
+module MaxIrohFFI {
+    header "MaxIrohFFI.h"
     export *
     use "Darwin"
     use "_Builtin_stdbool"

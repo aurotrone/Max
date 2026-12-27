@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
-public typealias AurotroneChatAgentCatalogUpdate = @MainActor @Sendable (AurotroneChatAgentsListResponse?) -> Void
+public typealias MaxChatAgentCatalogUpdate = @MainActor @Sendable (MaxChatAgentsListResponse?) -> Void
 
-public struct AurotroneChatAgentChoice: Codable, Identifiable, Sendable, Hashable {
+public struct MaxChatAgentChoice: Codable, Identifiable, Sendable, Hashable {
     public let id: String
     public let name: String?
     public let emoji: String?
@@ -54,7 +54,7 @@ public struct AurotroneChatAgentChoice: Codable, Identifiable, Sendable, Hashabl
 
     static func imageAvatar(_ value: String?) -> String? {
         guard let value = ChatPayloadDecoding.trimmedNonEmptyString(value),
-              value.utf16.count <= AurotroneSidebarAgentAvatarSource.maximumCharacters,
+              value.utf16.count <= MaxSidebarAgentAvatarSource.maximumCharacters,
               value.lowercased().hasPrefix("data:image/") || (value.hasPrefix("/") && !value.hasPrefix("//"))
         else { return nil }
         return value
@@ -73,14 +73,14 @@ public struct AurotroneChatAgentChoice: Codable, Identifiable, Sendable, Hashabl
     }
 }
 
-public struct AurotroneChatAgentsListResponse: Codable, Sendable, Equatable {
+public struct MaxChatAgentsListResponse: Codable, Sendable, Equatable {
     public let defaultId: String
-    public let agents: [AurotroneChatAgentChoice]
+    public let agents: [MaxChatAgentChoice]
     public let sessionRoutingContract: String?
 
     public init(
         defaultId: String,
-        agents: [AurotroneChatAgentChoice],
+        agents: [MaxChatAgentChoice],
         sessionRoutingContract: String? = nil)
     {
         self.defaultId = defaultId
@@ -91,19 +91,19 @@ public struct AurotroneChatAgentsListResponse: Codable, Sendable, Equatable {
     /// Publishes the roster before starting optional identity requests, then each resolved identity.
     /// Requests and currentness checks must retain the same Gateway connection for the entire load.
     public static func load(
-        request: @escaping @Sendable (AurotroneChatGatewayRequest) async throws -> Data,
+        request: @escaping @Sendable (MaxChatGatewayRequest) async throws -> Data,
         isCurrent: @Sendable () async -> Bool,
-        onUpdate: AurotroneChatAgentCatalogUpdate) async throws
+        onUpdate: MaxChatAgentCatalogUpdate) async throws
     {
-        let data = try await request(AurotroneChatGatewayRequests.agentsList())
-        let catalog = try AurotroneChatGatewayPayloadCodec.decodeAgentsList(data)
+        let data = try await request(MaxChatGatewayRequests.agentsList())
+        let catalog = try MaxChatGatewayPayloadCodec.decodeAgentsList(data)
         try Task.checkCancellation()
         guard await isCurrent() else { throw CancellationError() }
         await onUpdate(catalog)
-        try await withThrowingTaskGroup(of: (Int, AurotroneChatAgentChoice).self) { group in
+        try await withThrowingTaskGroup(of: (Int, MaxChatAgentChoice).self) { group in
             for (index, agent) in catalog.agents.enumerated() {
                 group.addTask {
-                    let data = try? await request(AurotroneChatGatewayRequests.agentIdentity(agentID: agent.id))
+                    let data = try? await request(MaxChatGatewayRequests.agentIdentity(agentID: agent.id))
                     let identity = data.flatMap { try? JSONDecoder().decode(AgentIdentityResult.self, from: $0) }
                     return (index, agent.resolving(identity))
                 }

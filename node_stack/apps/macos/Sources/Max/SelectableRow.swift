@@ -16,11 +16,11 @@ struct SelectionStateIndicator: View {
 
 extension View {
     func openAuroSelectableRowChrome(selected: Bool, enabled: Bool = true) -> some View {
-        self.modifier(AurotroneSelectableRowChrome(selected: selected, enabled: enabled))
+        self.modifier(MaxSelectableRowChrome(selected: selected, enabled: enabled))
     }
 }
 
-private struct AurotroneSelectableRowChrome: ViewModifier {
+private struct MaxSelectableRowChrome: ViewModifier {
     @Environment(\.isEnabled) private var isEnabled
     @State private var hovered = false
     let selected: Bool

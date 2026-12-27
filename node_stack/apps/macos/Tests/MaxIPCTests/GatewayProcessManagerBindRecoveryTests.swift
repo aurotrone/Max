@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 extension GatewayProcessManagerTests {
     @Test(.testWaitLimit, arguments: ["::1", "my host"], [false, true])
@@ -20,7 +20,7 @@ extension GatewayProcessManagerTests {
             }
             let store = GatewayEndpointStore.shared
             await store.setLocalUnavailableReason(nil)
-            let configURL = AurotronePaths.configURL
+            let configURL = MaxPaths.configURL
             func config(_ host: String) throws -> Data {
                 try JSONSerialization.data(withJSONObject: [
                     "gateway": [
@@ -109,8 +109,8 @@ extension GatewayProcessManagerTests {
 
             // Enable hosting through its owner with distinct ports, then model
             // an external file edit that makes the primary collide with the companion.
-            let configURL = AurotronePaths.configURL
-            var root = AurotroneConfigFile.loadDict()
+            let configURL = MaxPaths.configURL
+            var root = MaxConfigFile.loadDict()
             var gateway = try #require(root["gateway"] as? [String: Any])
             var remote = try #require(gateway["remote"] as? [String: Any])
             remote["url"] = "ws://127.0.0.1:\(port)"

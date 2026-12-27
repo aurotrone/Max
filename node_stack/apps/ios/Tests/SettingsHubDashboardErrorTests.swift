@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 /// WebKit navigation waits have no deadline of their own; this limit bounds a lost signal.
 @Suite(.timeLimit(.minutes(10)))

@@ -1,7 +1,7 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.RpcResult
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.RpcResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString

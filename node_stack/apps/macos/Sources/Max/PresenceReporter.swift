@@ -1,13 +1,13 @@
 import Cocoa
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 @MainActor
 final class PresenceReporter {
     static let shared = PresenceReporter()
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "presence")
+    private let logger = Logger(subsystem: "ai.max", category: "presence")
     private var task: Task<Void, Never>?
     private let interval: TimeInterval = 180 // a few minutes
     private let instanceId: String = InstanceIdentity.instanceId

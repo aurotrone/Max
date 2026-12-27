@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct AutomationExamplesTests {
     @Test func `examples that need a missing tool are hidden`() throws {

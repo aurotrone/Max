@@ -8,8 +8,8 @@ import path from "node:path";
 import { monitorEventLoopDelay, performance } from "node:perf_hooks";
 import { setTimeout } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
-import { copyTree, createCloneSource, probeTreeClone } from "@aurotrone/fs-safe/copy";
+import { configureFsSafeNative } from "@max/fs-safe/config";
+import { copyTree, createCloneSource, probeTreeClone } from "@max/fs-safe/copy";
 
 const args = process.argv.slice(2);
 const option = (name: string) => args[args.indexOf(name) + 1];
@@ -43,7 +43,7 @@ const childCopy = path.join(runtime, "dist/infra/fs-safe-copy.worker.actual.mjs"
 const ownerCopy = path.join(runtime, "dist/filesystem-native.mjs");
 fs.copyFileSync(child, childCopy);
 fs.copyFileSync(owner, ownerCopy);
-for (const asset of ["aurotrone-agent-schema.sql", "aurotrone-state-schema.sql"]) {
+for (const asset of ["max-agent-schema.sql", "max-state-schema.sql"]) {
   fs.copyFileSync(path.join(path.dirname(owner), asset), path.join(runtime, "dist", asset));
 }
 const wrapper = path.join(runtime, "dist/infra/fs-safe-copy.worker.js");

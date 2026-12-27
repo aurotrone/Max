@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 
 enum GatewayPushSubscription {
     @MainActor

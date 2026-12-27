@@ -1,20 +1,20 @@
-import AurotroneChatUI
+import MaxChatUI
 import SwiftUI
 
 /// Settings › Coding: which pull request pills the chat shows, and where this device opens pull requests.
 struct NativeCodingSettingsScreen: View {
-    @AppStorage(AurotronePullRequestPillFilter.defaultsKey)
-    private var pullRequestPills = AurotronePullRequestPillFilter.all
-    @AppStorage(AurotronePullRequestOpenTarget.defaultsKey)
-    private var openPullRequestsIn = AurotronePullRequestOpenTarget.openAuro
+    @AppStorage(MaxPullRequestPillFilter.defaultsKey)
+    private var pullRequestPills = MaxPullRequestPillFilter.all
+    @AppStorage(MaxPullRequestOpenTarget.defaultsKey)
+    private var openPullRequestsIn = MaxPullRequestOpenTarget.openAuro
 
     var body: some View {
         Form {
             Section {
                 Picker(selection: self.$pullRequestPills) {
-                    Text("All").font(AurotroneType.body).tag(AurotronePullRequestPillFilter.all)
-                    Text("Open and drafts").font(AurotroneType.body).tag(AurotronePullRequestPillFilter.openAndDrafts)
-                    Text("None").font(AurotroneType.body).tag(AurotronePullRequestPillFilter.none)
+                    Text("All").font(MaxType.body).tag(MaxPullRequestPillFilter.all)
+                    Text("Open and drafts").font(MaxType.body).tag(MaxPullRequestPillFilter.openAndDrafts)
+                    Text("None").font(MaxType.body).tag(MaxPullRequestPillFilter.none)
                 } label: {
                     Text("Pull request pills").font(SettingsType.label)
                 }
@@ -22,8 +22,8 @@ struct NativeCodingSettingsScreen: View {
                 .accessibilityIdentifier("coding-pull-request-pills")
 
                 Picker(selection: self.$openPullRequestsIn) {
-                    Text("Aurotrone").font(AurotroneType.body).tag(AurotronePullRequestOpenTarget.openAuro)
-                    Text("GitHub").font(AurotroneType.body).tag(AurotronePullRequestOpenTarget.gitHub)
+                    Text("Max").font(MaxType.body).tag(MaxPullRequestOpenTarget.openAuro)
+                    Text("GitHub").font(MaxType.body).tag(MaxPullRequestOpenTarget.gitHub)
                 } label: {
                     Text("Open pull requests in").font(SettingsType.label)
                 }

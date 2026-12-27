@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 @MainActor
 public final class RealtimeTalkVoiceSelection {

@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import UserNotifications
 import WebKit
 
@@ -46,7 +46,7 @@ struct DashboardNotificationsSnapshot: Encodable, Equatable {
 }
 
 extension DashboardWindowController {
-    static let notificationsMessageHandlerName = "aurotroneNotifications"
+    static let notificationsMessageHandlerName = "maxNotifications"
 
     static func notificationsRequest(from body: Any) -> DashboardNotificationsRequest? {
         guard let payload = body as? [String: Any],
@@ -134,9 +134,9 @@ extension DashboardWindowController {
         // Keep a global snapshot so late subscribers can read status without a bridge round-trip.
         _ = try? await self.webView.evaluateJavaScript(ControlUIDocumentHost.scopedDashboardScript(
             """
-            window.__AUROTRONE_NATIVE_NOTIFICATIONS__ = \(json);
-            window.dispatchEvent(new CustomEvent('aurotrone:native-notifications-status', \
-            {detail:window.__AUROTRONE_NATIVE_NOTIFICATIONS__}));
+            window.__MAX_NATIVE_NOTIFICATIONS__ = \(json);
+            window.dispatchEvent(new CustomEvent('max:native-notifications-status', \
+            {detail:window.__MAX_NATIVE_NOTIFICATIONS__}));
             """, url: self.currentURL))
     }
 }

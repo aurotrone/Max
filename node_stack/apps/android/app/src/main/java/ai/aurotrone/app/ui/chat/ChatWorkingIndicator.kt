@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.nativeStringResource
-import ai.aurotrone.app.ui.rememberSystemAnimationsEnabled
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.nativeStringResource
+import ai.max.app.ui.rememberSystemAnimationsEnabled
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit

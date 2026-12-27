@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -14,9 +14,9 @@ class SessionKeyTest {
 
   @Test
   fun buildAndroidAppSessionLabelIncludesDeviceDisplayName() {
-    assertEquals("Aurotrone App · 1234567890ab", buildAndroidAppSessionLabel(null, "1234567890abcdef"))
+    assertEquals("Max App · 1234567890ab", buildAndroidAppSessionLabel(null, "1234567890abcdef"))
     assertEquals(
-      "Aurotrone App · Pixel · 1234567890ab",
+      "Max App · Pixel · 1234567890ab",
       buildAndroidAppSessionLabel(" Pixel ", "1234567890abcdef"),
     )
   }
@@ -26,13 +26,13 @@ class SessionKeyTest {
     val deviceId = "1234567890abcdef"
     val splitPairPrefix = "a".repeat(95)
     assertEquals(
-      "Aurotrone App · $splitPairPrefix · 1234567890ab",
+      "Max App · $splitPairPrefix · 1234567890ab",
       buildAndroidAppSessionLabel("$splitPairPrefix😀tail", deviceId),
     )
 
     val completePairPrefix = "a".repeat(94)
     assertEquals(
-      "Aurotrone App · $completePairPrefix😀 · 1234567890ab",
+      "Max App · $completePairPrefix😀 · 1234567890ab",
       buildAndroidAppSessionLabel("$completePairPrefix😀tail", deviceId),
     )
   }

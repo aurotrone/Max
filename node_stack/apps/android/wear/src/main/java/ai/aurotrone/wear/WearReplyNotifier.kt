@@ -1,7 +1,7 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.isWearNotificationReplyTerminal
-import ai.aurotrone.wear.shared.wearSha256Hex
+import ai.max.wear.shared.isWearNotificationReplyTerminal
+import ai.max.wear.shared.wearSha256Hex
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -53,7 +53,7 @@ internal class WearReplyNotifier(
       replyNotificationTag(sessionKey, message, fallbackIdentity, "${inbound.sourceNodeId}\u0000${event.gatewayRoute.orEmpty()}")
     notify(notificationTag) {
       val replyAction = createReplyAction(sessionKey, notificationTag, inbound.sourceNodeId, event.gatewayRoute)
-      val agent = Person.Builder().setName("Aurotrone").build()
+      val agent = Person.Builder().setName("Max").build()
       replyNotification(
         context.getString(R.string.notification_title),
         message.text,
@@ -249,7 +249,7 @@ internal class WearReplyNotifier(
   }
 
   private companion object {
-    const val CHANNEL_ID = "aurotrone_wear_replies"
+    const val CHANNEL_ID = "max_wear_replies"
   }
 }
 
@@ -352,11 +352,11 @@ class WearReplyReceiver : BroadcastReceiver() {
   }
 }
 
-private const val EXTRA_INPUT_ID = "aurotrone_wear_input_id"
-internal const val EXTRA_SESSION_KEY = "aurotrone_wear_session_key"
-internal const val EXTRA_NOTIFICATION_TAG = "aurotrone_wear_notification_tag"
-internal const val EXTRA_PHONE_NODE_ID = "aurotrone_wear_phone_node_id"
-internal const val EXTRA_GATEWAY_ROUTE = "aurotrone_wear_gateway_route"
+private const val EXTRA_INPUT_ID = "max_wear_input_id"
+internal const val EXTRA_SESSION_KEY = "max_wear_session_key"
+internal const val EXTRA_NOTIFICATION_TAG = "max_wear_notification_tag"
+internal const val EXTRA_PHONE_NODE_ID = "max_wear_phone_node_id"
+internal const val EXTRA_GATEWAY_ROUTE = "max_wear_gateway_route"
 
 internal fun replyNotificationTag(
   sessionKey: String,
@@ -370,13 +370,13 @@ internal fun replyNotificationTag(
       message.timestamp != null -> "timestamp:${message.timestamp}\u0000${message.role}\u0000${message.text}"
       else -> "fallback:$fallbackIdentity"
     }
-  return "ai.aurotrone.wear.NOTIFICATION.${wearSha256Hex("$origin\u0000$sessionKey\u0000$messageIdentity")}"
+  return "ai.max.wear.NOTIFICATION.${wearSha256Hex("$origin\u0000$sessionKey\u0000$messageIdentity")}"
 }
 
 internal fun replyPendingIntentAction(
   sessionKey: String,
   notificationTag: String,
-): String = "ai.aurotrone.wear.REPLY.${wearSha256Hex("$sessionKey\u0000$notificationTag")}"
+): String = "ai.max.wear.REPLY.${wearSha256Hex("$sessionKey\u0000$notificationTag")}"
 
 internal fun notificationReplyIdempotencyKey(
   sessionKey: String,
@@ -384,6 +384,6 @@ internal fun notificationReplyIdempotencyKey(
   reply: String,
 ): String = "wear-notification-${wearSha256Hex("$sessionKey\u0000$notificationTag\u0000$reply")}"
 
-private const val LOG_TAG = "AurotroneWear"
+private const val LOG_TAG = "MaxWear"
 private const val NOTIFICATION_ID = 7301
 private const val REPLY_BROADCAST_TIMEOUT_MS = 5_000L

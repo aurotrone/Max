@@ -1,15 +1,15 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @MainActor
 struct SessionDashboardScreenTests {
     @Test func `session roster distinguishes a dashboard from the preferred face`() throws {
-        let chat = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
+        let chat = try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(
             #"{"key":"agent:main:notes","hasBoard":true,"boardFace":"chat"}"#.utf8))
-        let empty = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
+        let empty = try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(
             #"{"key":"agent:main:notes","hasBoard":false,"boardFace":"dashboard","agentId":"main"}"#.utf8))
         #expect(chat.hasBoard == true)
         #expect(empty.hasBoard == false)
@@ -20,9 +20,9 @@ struct SessionDashboardScreenTests {
     }
 
     @Test func `legacy sessions retain only the dashboard shortcut they already offered`() throws {
-        let dashboard = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
+        let dashboard = try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(
             #"{"key":"agent:main:notes","boardFace":"dashboard"}"#.utf8))
-        let chat = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
+        let chat = try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(
             #"{"key":"agent:main:notes","boardFace":"chat"}"#.utf8))
         #expect(dashboard.hasBoard == nil)
         #expect(dashboard.offersDashboardShortcut)
@@ -111,7 +111,7 @@ struct SessionDashboardScreenTests {
             legacyCredentials: nil,
             usesNativeNavigationChrome: true)
 
-        #expect(script?.contains("__AUROTRONE_NATIVE_WEB_CHROME__") == true)
+        #expect(script?.contains("__MAX_NATIVE_WEB_CHROME__") == true)
     }
 
     @Test @MainActor func `tailscale sign-in keeps the shared token and password out of the dashboard`() throws {
@@ -145,7 +145,7 @@ struct SessionDashboardScreenTests {
 
     @Test func `dashboard URL routes a global session through its roster agent`() throws {
         let config = try GatewayConnectConfig(
-            url: #require(URL(string: "wss://gateway.example.com/aurotrone")),
+            url: #require(URL(string: "wss://gateway.example.com/max")),
             stableID: "manual|gateway.example.com|443",
             tls: nil,
             token: "secret-token",
@@ -166,7 +166,7 @@ struct SessionDashboardScreenTests {
             sessionKey: "global",
             agentId: "work")
 
-        #expect(url?.absoluteString == "https://gateway.example.com/aurotrone/focus/dashboard/work")
+        #expect(url?.absoluteString == "https://gateway.example.com/max/focus/dashboard/work")
     }
 
     @Test func `dashboard URL mounts under the advertised Control UI base path unless the URL has one`() throws {
@@ -193,7 +193,7 @@ struct SessionDashboardScreenTests {
                 "http://gateway.example.com:18789/gateway/focus/dashboard/main/~key/main")
 
         let pathConfig = try GatewayConnectConfig(
-            url: #require(URL(string: "ws://gateway.example.com:18789/aurotrone")),
+            url: #require(URL(string: "ws://gateway.example.com:18789/max")),
             stableID: config.stableID,
             tls: nil,
             token: config.token,
@@ -203,7 +203,7 @@ struct SessionDashboardScreenTests {
             controlUiBasePath: "/gateway")
         #expect(
             SessionDashboardScreen.dashboardURL(config: pathConfig, sessionKey: "agent:main:main")?.absoluteString ==
-                "http://gateway.example.com:18789/aurotrone/focus/dashboard/main/~key/main")
+                "http://gateway.example.com:18789/max/focus/dashboard/main/~key/main")
     }
 
     @Test func `dashboard URL rejects an unscoped session key without a roster agent`() throws {

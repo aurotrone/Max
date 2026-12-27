@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -277,7 +277,7 @@ struct GatewayAccessDeviceAuthBindingTests {
     @Test func `node reconnect withholds another principal's token and binds actual Gateway rotation`() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryAurotroneState(instanceID: "node-binding-\(UUID().uuidString)")
+        let state = try TemporaryMaxState(instanceID: "node-binding-\(UUID().uuidString)")
         defer { state.restore() }
         let server = try await NativeGatewayWebSocketFixture.start(issuedDeviceTokens: [])
         defer { server.stop() }
@@ -333,7 +333,7 @@ struct GatewayAccessDeviceAuthBindingTests {
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "aurotrone-ios",
+                    clientId: "max-ios",
                     clientMode: "node",
                     clientDisplayName: "Binding Test",
                     deviceAuthGatewayID: gatewayID),

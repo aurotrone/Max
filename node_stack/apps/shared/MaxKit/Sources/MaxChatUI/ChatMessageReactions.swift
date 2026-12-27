@@ -2,8 +2,8 @@ import SwiftUI
 
 @MainActor
 struct ChatMessageReactions: View {
-    let viewModel: AurotroneChatViewModel
-    let message: AurotroneChatMessage
+    let viewModel: MaxChatViewModel
+    let message: MaxChatMessage
 
     var body: some View {
         if let messageID = self.message.transcriptMessageID,
@@ -20,8 +20,8 @@ struct ChatMessageReactions: View {
                 }
                 if let error = self.viewModel.reactionError(for: self.message) {
                     Text(error)
-                        .font(AurotroneChatTypography.caption)
-                        .foregroundStyle(AurotroneChatTheme.danger)
+                        .font(MaxChatTypography.caption)
+                        .foregroundStyle(MaxChatTheme.danger)
                         .accessibilityIdentifier("chat-reaction-error")
                 }
             }
@@ -56,20 +56,20 @@ struct ChatMessageReactions: View {
         }
     }
 
-    private func chip(_ reaction: AurotroneChatReactionSummary, selected: Bool) -> some View {
+    private func chip(_ reaction: MaxChatReactionSummary, selected: Bool) -> some View {
         HStack(spacing: 4) {
-            Text(verbatim: reaction.emoji).font(AurotroneChatTypography.body)
-            Text(reaction.count, format: .number).font(AurotroneChatTypography.captionSemiBold)
+            Text(verbatim: reaction.emoji).font(MaxChatTypography.body)
+            Text(reaction.count, format: .number).font(MaxChatTypography.captionSemiBold)
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
-        .foregroundStyle(selected ? AurotroneChatTheme.accent : Color.primary)
-        .background(selected ? AurotroneChatTheme.accent.opacity(0.14) : Color.secondary.opacity(0.1), in: Capsule())
-        .overlay(Capsule().strokeBorder(selected ? AurotroneChatTheme.accent.opacity(0.6) : Color.clear))
+        .foregroundStyle(selected ? MaxChatTheme.accent : Color.primary)
+        .background(selected ? MaxChatTheme.accent.opacity(0.14) : Color.secondary.opacity(0.1), in: Capsule())
+        .overlay(Capsule().strokeBorder(selected ? MaxChatTheme.accent.opacity(0.6) : Color.clear))
         .accessibilityElement(children: .ignore)
     }
 
-    private func reactorsLabel(_ reaction: AurotroneChatReactionSummary) -> String {
+    private func reactorsLabel(_ reaction: MaxChatReactionSummary) -> String {
         ChatReactionNames.label(reaction, viewerID: self.viewModel.viewerReactionUserID)
     }
 }
@@ -86,7 +86,7 @@ struct ChatReactionSummary: Equatable {
     /// Each person once across emoji. Capped identity lists still contribute their unnamed reactors.
     let people: Int
 
-    init?(_ reactions: [AurotroneChatReactionSummary]) {
+    init?(_ reactions: [MaxChatReactionSummary]) {
         guard !reactions.isEmpty else { return nil }
         // Ties keep arrival order, so the faces do not reshuffle when counts match.
         let ranked = reactions.enumerated()
@@ -116,8 +116,8 @@ struct ChatReactionSummary: Equatable {
 /// what and toggles your own reactions.
 @MainActor
 struct ChatReactionPill: View {
-    let viewModel: AurotroneChatViewModel
-    let message: AurotroneChatMessage
+    let viewModel: MaxChatViewModel
+    let message: MaxChatMessage
     var alignsWithReply = false
     let openPicker: () -> Void
 
@@ -184,13 +184,13 @@ struct ChatReactionPillLabel: View {
         HStack(spacing: 2) {
             ForEach(self.summary.faces, id: \.self) { face in
                 Text(verbatim: face)
-                    .font(AurotroneChatTypography.reactionEmoji)
+                    .font(MaxChatTypography.reactionEmoji)
             }
             if self.summary.people > 1 {
                 Text(self.summary.people, format: .number.notation(.compactName))
-                    .font(AurotroneChatTypography.reactionCount)
+                    .font(MaxChatTypography.reactionCount)
                     .monospacedDigit()
-                    .foregroundStyle(AurotroneChatTheme.muted)
+                    .foregroundStyle(MaxChatTheme.muted)
                     .padding(.horizontal, 1)
             }
         }
@@ -199,7 +199,7 @@ struct ChatReactionPillLabel: View {
         .frame(minWidth: self.onUserBubble ? self.height + 6 : self.height, minHeight: self.height)
         .background(self.fill, in: Capsule())
         .padding(Self.ring)
-        .background { AurotroneChatTheme.background.clipShape(Capsule()) }
+        .background { MaxChatTheme.background.clipShape(Capsule()) }
         .contentShape(Capsule())
         // A flexible frame takes the width it is offered; the pill never takes less than its faces.
         .fixedSize()
@@ -214,8 +214,8 @@ struct ChatReactionPillLabel: View {
 
     /// Agent replies have no bubble, so their pill keeps the quiet card fill.
     private var fill: AnyShapeStyle {
-        guard self.onUserBubble else { return AurotroneChatTheme.subtleCard }
-        return AnyShapeStyle(AurotroneChatTheme.userBubbleSurface(
+        guard self.onUserBubble else { return MaxChatTheme.subtleCard }
+        return AnyShapeStyle(MaxChatTheme.userBubbleSurface(
             in: self.colorScheme, accent: self.userAccent, author: self.peer))
     }
 }
@@ -227,7 +227,7 @@ extension EnvironmentValues {
 #endif
 
 enum ChatReactionNames {
-    static func label(_ reaction: AurotroneChatReactionSummary, viewerID: String?) -> String {
+    static func label(_ reaction: MaxChatReactionSummary, viewerID: String?) -> String {
         var names: [String] = []
         if let viewerID, reaction.identities.contains(where: { $0.id == viewerID }) {
             names.append(String(localized: "You"))
@@ -257,15 +257,15 @@ enum ChatReactionNames {
 
 @MainActor
 struct ChatMessageReactionAction: View {
-    let viewModel: AurotroneChatViewModel
-    let message: AurotroneChatMessage
+    let viewModel: MaxChatViewModel
+    let message: MaxChatMessage
     let openPicker: () -> Void
 
     var body: some View {
         if self.viewModel.canReact(to: self.message) {
             Button(action: self.openPicker) {
                 Label("Add Reaction", systemImage: "face.smiling")
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
             }
             .accessibilityIdentifier("chat-add-reaction")
         }
@@ -274,8 +274,8 @@ struct ChatMessageReactionAction: View {
 
 @MainActor
 struct ChatMessageReactionPicker: View {
-    let viewModel: AurotroneChatViewModel
-    let message: AurotroneChatMessage
+    let viewModel: MaxChatViewModel
+    let message: MaxChatMessage
     @Environment(\.dismiss) private var dismiss
     @State private var showsCustom = false
     @State private var emoji = ""
@@ -291,14 +291,14 @@ struct ChatMessageReactionPicker: View {
                 }
                 #endif
                 HStack(spacing: 6) {
-                    ForEach(AurotroneChatReactionEmoji.quick, id: \.self) { emoji in
+                    ForEach(MaxChatReactionEmoji.quick, id: \.self) { emoji in
                         let selected = self.isSelected(emoji)
                         Button { self.apply(emoji) } label: {
                             Text(verbatim: emoji)
-                                .font(AurotroneChatTypography.body(size: 26, weight: .regular, relativeTo: .title2))
+                                .font(MaxChatTypography.body(size: 26, weight: .regular, relativeTo: .title2))
                                 .frame(maxWidth: .infinity, minHeight: 44)
                                 .background(
-                                    selected ? AurotroneChatTheme.accent.opacity(0.16) : Color.secondary.opacity(0.08),
+                                    selected ? MaxChatTheme.accent.opacity(0.16) : Color.secondary.opacity(0.08),
                                     in: RoundedRectangle(cornerRadius: 12))
                         }
                         .buttonStyle(.plain)
@@ -315,7 +315,7 @@ struct ChatMessageReactionPicker: View {
                         self.showsCustom = true
                         self.customFocused = true
                     } label: {
-                        Text("More…").font(AurotroneChatTypography.body)
+                        Text("More…").font(MaxChatTypography.body)
                     }
                     .accessibilityIdentifier("chat-reaction-more")
                 }
@@ -329,7 +329,7 @@ struct ChatMessageReactionPicker: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { self.dismiss() } label: {
-                        Text("Cancel").font(AurotroneChatTypography.body)
+                        Text("Cancel").font(MaxChatTypography.body)
                     }
                 }
             }
@@ -345,7 +345,7 @@ struct ChatMessageReactionPicker: View {
         }
     }
 
-    private var current: [AurotroneChatReactionSummary] {
+    private var current: [MaxChatReactionSummary] {
         self.viewModel.messageReactions(for: self.message)
     }
 
@@ -368,11 +368,11 @@ struct ChatMessageReactionPicker: View {
                     Button { self.apply(reaction.emoji) } label: {
                         HStack(spacing: 4) {
                             Text(verbatim: reaction.emoji)
-                                .font(AurotroneChatTypography.body)
+                                .font(MaxChatTypography.body)
                             Text(reaction.count, format: .number)
-                                .font(AurotroneChatTypography.footnoteSemiBold)
+                                .font(MaxChatTypography.footnoteSemiBold)
                                 .monospacedDigit()
-                                .foregroundStyle(selected ? Color.primary : AurotroneChatTheme.muted)
+                                .foregroundStyle(selected ? Color.primary : MaxChatTheme.muted)
                         }
                         .padding(.horizontal, 12)
                         .frame(minHeight: 36)
@@ -399,9 +399,9 @@ struct ChatMessageReactionPicker: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 TextField(text: self.$emoji) {
-                    Text("Emoji").font(AurotroneChatTypography.body)
+                    Text("Emoji").font(MaxChatTypography.body)
                 }
-                .font(AurotroneChatTypography.body)
+                .font(MaxChatTypography.body)
                 .textFieldStyle(.roundedBorder)
                 .focused(self.$customFocused)
                 .accessibilityLabel(Text("Emoji"))
@@ -409,7 +409,7 @@ struct ChatMessageReactionPicker: View {
                 .onSubmit { self.applyCustom() }
                 .onChange(of: self.emoji) { _, _ in self.invalid = false }
                 Button { self.applyCustom() } label: {
-                    Text("React").font(AurotroneChatTypography.body)
+                    Text("React").font(MaxChatTypography.body)
                 }
                 .disabled(self.viewModel.isReactionPending(
                     for: self.message,
@@ -417,8 +417,8 @@ struct ChatMessageReactionPicker: View {
                 .accessibilityIdentifier("chat-reaction-submit")
             }
             Text(self.invalid ? String(localized: "Enter one emoji.") : String(localized: "Type or paste one emoji."))
-                .font(AurotroneChatTypography.footnote)
-                .foregroundStyle(self.invalid ? AurotroneChatTheme.danger : Color.secondary)
+                .font(MaxChatTypography.footnote)
+                .foregroundStyle(self.invalid ? MaxChatTheme.danger : Color.secondary)
         }
     }
 
@@ -430,7 +430,7 @@ struct ChatMessageReactionPicker: View {
 
     private func applyCustom() {
         let value = self.emoji.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard AurotroneChatReactionEmoji.isValid(value) else {
+        guard MaxChatReactionEmoji.isValid(value) else {
             self.invalid = true
             return
         }

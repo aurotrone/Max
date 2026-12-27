@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 import Testing
 import UniformTypeIdentifiers
-@testable import AurotroneKit
+@testable import MaxKit
 
 struct ChatImageProcessorTests {
     private func syntheticJPEG(width: Int, height: Int) throws -> Data {

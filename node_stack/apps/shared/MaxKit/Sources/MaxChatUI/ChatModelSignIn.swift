@@ -1,11 +1,11 @@
 import Foundation
 import Observation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import SwiftUI
 
 /// Requests stay bound to the agent and physical connection captured when the sheet opens.
-public struct AurotroneChatModelSignInContext: Sendable {
+public struct MaxChatModelSignInContext: Sendable {
     public let agentID: String
     public let canRemoveSignIn: Bool
     public let canStartSignIn: Bool
@@ -165,13 +165,13 @@ final class ChatModelSignInModel {
     var text = ""
     var selection = 0
     var confirmation = false
-    private let context: AurotroneChatModelSignInContext
+    private let context: MaxChatModelSignInContext
     private let onAuthChanged: @MainActor () async -> Void
     var onSignedIn: ((String) -> Void)?
     private var closed = false
     private var cancelRequested = false
 
-    init(context: AurotroneChatModelSignInContext, onAuthChanged: @escaping @MainActor () async -> Void) {
+    init(context: MaxChatModelSignInContext, onAuthChanged: @escaping @MainActor () async -> Void) {
         self.context = context
         self.onAuthChanged = onAuthChanged
     }
@@ -535,17 +535,17 @@ final class ChatModelSignInModel {
 
 #if os(macOS)
 @MainActor
-struct AurotroneChatModelSignInSheet: View {
+struct MaxChatModelSignInSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model: ChatModelSignInModel
 
-    init(context: AurotroneChatModelSignInContext, onAuthChanged: @escaping @MainActor () async -> Void) {
+    init(context: MaxChatModelSignInContext, onAuthChanged: @escaping @MainActor () async -> Void) {
         self._model = State(initialValue: ChatModelSignInModel(context: context, onAuthChanged: onAuthChanged))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Model sign-in").font(AurotroneChatTypography.heading(level: 2))
+            Text("Model sign-in").font(MaxChatTypography.heading(level: 2))
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if let step = self.model.step {
@@ -555,22 +555,22 @@ struct AurotroneChatModelSignInSheet: View {
                     }
                     if self.model.busy || self.model.cancelling { ProgressView() }
                     if let message = self.model.outcome.map(Self.message) {
-                        Text(message).font(AurotroneChatTypography.callout).textSelection(.enabled)
+                        Text(message).font(MaxChatTypography.callout).textSelection(.enabled)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack {
                 Button { self.dismiss() } label: {
-                    Text("Close").font(AurotroneChatTypography.body)
+                    Text("Close").font(MaxChatTypography.body)
                 }
                 if self.model.sessionID != nil {
                     Button { Task { await self.model.cancel() } } label: {
-                        Text("Cancel sign-in").font(AurotroneChatTypography.body)
+                        Text("Cancel sign-in").font(MaxChatTypography.body)
                     }.disabled(self.model.cancelling)
                 } else {
                     Button { Task { await self.model.refresh() } } label: {
-                        Text("Refresh").font(AurotroneChatTypography.body)
+                        Text("Refresh").font(MaxChatTypography.body)
                     }.disabled(self.model.busy)
                 }
             }
@@ -613,9 +613,9 @@ struct AurotroneChatModelSignInSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(self.model.authStatus?.providers ?? []) { provider in
                 HStack {
-                    Text(provider.displayName).font(AurotroneChatTypography.body)
+                    Text(provider.displayName).font(MaxChatTypography.body)
                     Spacer()
-                    Text(provider.statusLabel).font(AurotroneChatTypography.caption)
+                    Text(provider.statusLabel).font(MaxChatTypography.caption)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("model-auth-provider-\(provider.id)")
@@ -623,14 +623,14 @@ struct AurotroneChatModelSignInSheet: View {
             ForEach(self.model.authStatus?.loginOptions ?? []) { option in
                 Button { Task { await self.model.start(option) } } label: {
                     VStack(alignment: .leading) {
-                        Text(option.label).font(AurotroneChatTypography.body)
-                        if let hint = option.hint { Text(hint).font(AurotroneChatTypography.caption) }
+                        Text(option.label).font(MaxChatTypography.body)
+                        if let hint = option.hint { Text(hint).font(MaxChatTypography.caption) }
                     }
                 }.disabled(self.model.busy)
             }
             if self.model.authStatus?.loginOptions.isEmpty == true {
                 Text("No native sign-in options are available. Open Models in the web app, or update the Gateway.")
-                    .font(AurotroneChatTypography.callout)
+                    .font(MaxChatTypography.callout)
             }
         }
     }
@@ -638,20 +638,20 @@ struct AurotroneChatModelSignInSheet: View {
     @ViewBuilder
     private func wizardStep(_ step: WizardStep) -> some View {
         @Bindable var model = self.model
-        if let title = step.title { Text(title).font(AurotroneChatTypography.headline) }
+        if let title = step.title { Text(title).font(MaxChatTypography.headline) }
         if let message = step.message {
-            Text(message).font(AurotroneChatTypography.callout).textSelection(.enabled)
+            Text(message).font(MaxChatTypography.callout).textSelection(.enabled)
         }
         if let code = parseWizardDeviceCode(step.devicecode) {
-            Text(code.code).font(AurotroneChatTypography.mono(size: 24, weight: .semibold, relativeTo: .title2))
+            Text(code.code).font(MaxChatTypography.mono(size: 24, weight: .semibold, relativeTo: .title2))
                 .textSelection(.enabled)
-            if let message = code.message { Text(message).font(AurotroneChatTypography.callout) }
+            if let message = code.message { Text(message).font(MaxChatTypography.callout) }
         }
         if let rawURL = step.externalurl, let url = URL(string: rawURL),
            url.scheme == "https" || url.scheme == "http", url.host != nil
         {
             Link(destination: url) {
-                Text("Open sign-in page").font(AurotroneChatTypography.body)
+                Text("Open sign-in page").font(MaxChatTypography.body)
             }
             .accessibilityIdentifier("model-auth-external-url")
         }
@@ -660,32 +660,32 @@ struct AurotroneChatModelSignInSheet: View {
             case "text":
                 if step.sensitive == true {
                     SecureField(text: $model.text) {
-                        Text(step.placeholder ?? String(localized: "Value")).font(AurotroneChatTypography.body)
-                    }.font(AurotroneChatTypography.body)
+                        Text(step.placeholder ?? String(localized: "Value")).font(MaxChatTypography.body)
+                    }.font(MaxChatTypography.body)
                 } else {
                     TextField(text: $model.text) {
-                        Text(step.placeholder ?? String(localized: "Value")).font(AurotroneChatTypography.body)
-                    }.font(AurotroneChatTypography.body)
+                        Text(step.placeholder ?? String(localized: "Value")).font(MaxChatTypography.body)
+                    }.font(MaxChatTypography.body)
                 }
             case "confirm":
                 Toggle(isOn: $model.confirmation) {
-                    Text("Confirm").font(AurotroneChatTypography.body)
+                    Text("Confirm").font(MaxChatTypography.body)
                 }
                 #if os(iOS)
-                .tint(AurotroneChatTheme.switchOn)
+                .tint(MaxChatTheme.switchOn)
                 #endif
             case "select":
                 Picker(selection: $model.selection) {
                     ForEach(Array(parseWizardOptions(step.options).enumerated()), id: \.offset) { index, option in
-                        Text(option.label).font(AurotroneChatTypography.body).tag(index)
+                        Text(option.label).font(MaxChatTypography.body).tag(index)
                     }
                 } label: {
-                    Text("Option").font(AurotroneChatTypography.body)
+                    Text("Option").font(MaxChatTypography.body)
                 }
             default: EmptyView()
             }
             Button { Task { await self.model.answer() } } label: {
-                Text("Continue").font(AurotroneChatTypography.body)
+                Text("Continue").font(MaxChatTypography.body)
             }.disabled(self.model.busy || self.model.cancelling)
         }
     }

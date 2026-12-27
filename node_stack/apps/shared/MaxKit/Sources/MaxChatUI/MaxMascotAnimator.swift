@@ -4,7 +4,7 @@ import SwiftUI
 /// High-level emotional state for the animated mascot. Callers describe *how
 /// the mascot should feel*; the animator owns how that feeling looks, including
 /// the transition gesture played when a mood is entered.
-public enum AurotroneMascotMood: String, CaseIterable, Equatable, Sendable {
+public enum MaxMascotMood: String, CaseIterable, Equatable, Sendable {
     /// Site-parity float/wiggle plus randomized blinks, glances, and rare quirks.
     case idle
     /// Looks around a lot — searching (gateway discovery, permission list).
@@ -26,7 +26,7 @@ public enum AurotroneMascotMood: String, CaseIterable, Equatable, Sendable {
 }
 
 /// Ambient particle overlay drawn around the mascot for one pose frame.
-enum AurotroneMascotEffect: Equatable {
+enum MaxMascotEffect: Equatable {
     case none
     case sparkles
     case hearts
@@ -40,7 +40,7 @@ enum AurotroneMascotEffect: Equatable {
 /// gestures, and interaction Easter eggs (click reactions, dizzy spiral,
 /// auto-sleep). Not thread-safe by design — SwiftUI drives it from the view
 /// body on the main thread only.
-final class AurotroneMascotAnimator {
+final class MaxMascotAnimator {
     /// Deterministic xorshift64* so tests can seed the behavior schedule.
     struct SeededGenerator: RandomNumberGenerator {
         private var state: UInt64
@@ -57,16 +57,16 @@ final class AurotroneMascotAnimator {
         }
     }
 
-    private(set) var mood: AurotroneMascotMood = .idle
+    private(set) var mood: MaxMascotMood = .idle
 
     private var rng: SeededGenerator
     private var startTime: TimeInterval?
     private var lastPoseTime: TimeInterval = 0
 
     // One-shot gesture playback (single slot; quirks wait for a free slot).
-    private var activeGesture: AurotroneMascotGesture?
+    private var activeGesture: MaxMascotGesture?
     private var activeGestureStart: TimeInterval = 0
-    private var pendingGesture: AurotroneMascotGesture?
+    private var pendingGesture: MaxMascotGesture?
     private var pendingGestureAt: TimeInterval = 0
 
     // Randomized micro-behavior schedule.
@@ -80,7 +80,7 @@ final class AurotroneMascotAnimator {
     private var nextAuroSnapAt: TimeInterval = 0
     private var nextQuirkAt: TimeInterval = 0
     private var nextMoodBeatAt: TimeInterval = 0
-    private var lastClickReaction: AurotroneMascotGesture?
+    private var lastClickReaction: MaxMascotGesture?
 
     // Interaction state.
     private var pointerTarget: CGSize?
@@ -90,7 +90,7 @@ final class AurotroneMascotAnimator {
     private var dizzyRecoveryQueued = false
 
     // Explicit consumer headwear overrides the mood-owned accessory channel.
-    private var requestedAccessory: AurotroneMascotAccessory = .none
+    private var requestedAccessory: MaxMascotAccessory = .none
     private var accessorySetAt: TimeInterval = 0
     /// Hard-hat amount from the last rendered frame; gates the hat-tip exit.
     private var lastHardHat: CGFloat = 0
@@ -113,7 +113,7 @@ final class AurotroneMascotAnimator {
 
     // MARK: - Inputs
 
-    func setMood(_ mood: AurotroneMascotMood, at time: TimeInterval) {
+    func setMood(_ mood: MaxMascotMood, at time: TimeInterval) {
         guard mood != self.mood else { return }
         let wasWorking = self.mood == .working
         self.mood = mood
@@ -128,7 +128,7 @@ final class AurotroneMascotAnimator {
         }
     }
 
-    func setAccessory(_ accessory: AurotroneMascotAccessory, at time: TimeInterval) {
+    func setAccessory(_ accessory: MaxMascotAccessory, at time: TimeInterval) {
         guard accessory != self.requestedAccessory else { return }
         self.requestedAccessory = accessory
         self.accessorySetAt = time
@@ -173,7 +173,7 @@ final class AurotroneMascotAnimator {
             self.startGesture(.heartBurst, at: time)
             return
         }
-        var reactions: [AurotroneMascotGesture] = [.hop, .wave, .wink]
+        var reactions: [MaxMascotGesture] = [.hop, .wave, .wink]
         if let last = self.lastClickReaction {
             reactions.removeAll { $0 == last }
         }
@@ -184,7 +184,7 @@ final class AurotroneMascotAnimator {
 
     // MARK: - Pose
 
-    func pose(at time: TimeInterval) -> AurotroneMascotPose {
+    func pose(at time: TimeInterval) -> MaxMascotPose {
         if self.startTime == nil {
             self.begin(at: time)
         }
@@ -194,7 +194,7 @@ final class AurotroneMascotAnimator {
 
         let dozing = self.isDozing(at: time)
         // Auto-doze reuses the sleepy base pose, including its nightcap.
-        let effectiveMood: AurotroneMascotMood = dozing ? .sleepy : self.mood
+        let effectiveMood: MaxMascotMood = dozing ? .sleepy : self.mood
         var pose = self.basePose(for: effectiveMood, at: time)
         self.applyGaze(&pose, mood: effectiveMood, at: time, dt: dt)
         self.applyBlinks(&pose, at: time)
@@ -212,7 +212,7 @@ final class AurotroneMascotAnimator {
         if self.requestedAccessory != .none {
             pose.accessory = self.requestedAccessory
             let progress = CGFloat((time - self.accessorySetAt) / 0.5).clamped(to: 0...1)
-            pose.accessoryAmount = AurotroneMascotGesture.easeOut(progress)
+            pose.accessoryAmount = MaxMascotGesture.easeOut(progress)
         }
         // One hat at a time: the working hard hat (including its hat-tip exit)
         // owns the crown; any mood- or consumer-requested accessory waits
@@ -274,7 +274,7 @@ final class AurotroneMascotAnimator {
                 self.nextBlinkAt = time + self.blinkInterval()
             }
         }
-        self.blinkStarts.removeAll { time - $0 > AurotroneMascotGesture.blinkDuration }
+        self.blinkStarts.removeAll { time - $0 > MaxMascotGesture.blinkDuration }
 
         if time >= self.nextGlanceAt {
             self.gazeTarget = self.randomGlanceTarget()
@@ -335,7 +335,7 @@ final class AurotroneMascotAnimator {
         }
     }
 
-    private func randomQuirk() -> AurotroneMascotGesture {
+    private func randomQuirk() -> MaxMascotGesture {
         // Weighted grab bag; the sneeze stays rare so it keeps surprising.
         let roll = self.random(in: 0...11)
         switch roll {
@@ -370,12 +370,12 @@ final class AurotroneMascotAnimator {
         self.nextMoodBeatAt = time + self.random(in: 6...12)
     }
 
-    private func startGesture(_ gesture: AurotroneMascotGesture, at time: TimeInterval) {
+    private func startGesture(_ gesture: MaxMascotGesture, at time: TimeInterval) {
         self.activeGesture = gesture
         self.activeGestureStart = time
     }
 
-    private static func entranceGesture(for mood: AurotroneMascotMood) -> AurotroneMascotGesture? {
+    private static func entranceGesture(for mood: MaxMascotMood) -> MaxMascotGesture? {
         switch mood {
         case .happy: .hop
         case .celebrating: .celebrate
@@ -390,8 +390,8 @@ final class AurotroneMascotAnimator {
 
     /// Per-mood base loop. `.idle` keeps the exact site-parity waves (float 4s,
     /// antenna ±3° at 2s); other moods reshape speed, depth, and expression.
-    private func basePose(for mood: AurotroneMascotMood, at time: TimeInterval) -> AurotroneMascotPose {
-        var pose = AurotroneMascotPose()
+    private func basePose(for mood: MaxMascotMood, at time: TimeInterval) -> MaxMascotPose {
+        var pose = MaxMascotPose()
         switch mood {
         case .idle:
             pose.floatOffset = -4.8 * (1 - cos(2 * .pi * Self.cyclePhase(time, period: 4)))
@@ -411,15 +411,15 @@ final class AurotroneMascotAnimator {
             if phase < 0.05 {
                 pose.rightAuroDegrees = -6
             } else if phase < 0.60 {
-                pose.rightAuroDegrees = -6 - 28 * AurotroneMascotGesture.easeInOut((phase - 0.05) / 0.55)
+                pose.rightAuroDegrees = -6 - 28 * MaxMascotGesture.easeInOut((phase - 0.05) / 0.55)
             } else if phase < 0.72 {
                 let strike = ((phase - 0.60) / 0.12).clamped(to: 0...1)
                 pose.rightAuroDegrees = -34 + 46 * strike * strike
             } else {
-                pose.rightAuroDegrees = 12 - 18 * AurotroneMascotGesture.easeInOut((phase - 0.72) / 0.28)
+                pose.rightAuroDegrees = 12 - 18 * MaxMascotGesture.easeInOut((phase - 0.72) / 0.28)
             }
             pose.leftAuroDegrees = 4 + 2 * sin(2 * .pi * phase)
-            let impact = AurotroneMascotGesture.bell(((phase - 0.72) / 0.14).clamped(to: 0...1))
+            let impact = MaxMascotGesture.bell(((phase - 0.72) / 0.14).clamped(to: 0...1))
             pose.floatOffset = -2 * (1 - cos(2 * .pi * Self.cyclePhase(time, period: 3.8))) + 0.8 * impact
             pose.bodyStretch = 1 - 0.03 * impact
             pose.bodyTilt = 2.2 + 0.6 * sin(2 * .pi * Self.cyclePhase(time, period: 5))
@@ -481,8 +481,8 @@ final class AurotroneMascotAnimator {
     }
 
     private func applyGaze(
-        _ pose: inout AurotroneMascotPose,
-        mood: AurotroneMascotMood,
+        _ pose: inout MaxMascotPose,
+        mood: MaxMascotMood,
         at time: TimeInterval,
         dt: TimeInterval)
     {
@@ -520,19 +520,19 @@ final class AurotroneMascotAnimator {
         pose.gaze = self.currentGaze
     }
 
-    private func applyBlinks(_ pose: inout AurotroneMascotPose, at time: TimeInterval) {
+    private func applyBlinks(_ pose: inout MaxMascotPose, at time: TimeInterval) {
         guard pose.happyEyes < 0.6 else { return }
         for start in self.blinkStarts {
-            let progress = (time - start) / AurotroneMascotGesture.blinkDuration
+            let progress = (time - start) / MaxMascotGesture.blinkDuration
             guard progress >= 0, progress <= 1 else { continue }
-            let closure = AurotroneMascotGesture.bell(CGFloat(progress))
+            let closure = MaxMascotGesture.bell(CGFloat(progress))
             pose.leftEyeOpenness = min(pose.leftEyeOpenness, 1 - closure)
             pose.rightEyeOpenness = min(pose.rightEyeOpenness, 1 - closure)
             pose.eyeGlowOpacity *= max(0.3, 1 - closure)
         }
     }
 
-    private func applyDizzy(_ pose: inout AurotroneMascotPose, at time: TimeInterval) {
+    private func applyDizzy(_ pose: inout MaxMascotPose, at time: TimeInterval) {
         guard time < self.dizzyUntil else { return }
         let remaining = self.dizzyUntil - time
         // Ramp in from the first dizzy tap, out toward the recovery shake;
@@ -555,7 +555,7 @@ final class AurotroneMascotAnimator {
 }
 
 /// One-shot animation clips layered over the mood base pose.
-enum AurotroneMascotGesture: Equatable {
+enum MaxMascotGesture: Equatable {
     case wave
     case hop
     case wink
@@ -596,7 +596,7 @@ enum AurotroneMascotGesture: Equatable {
         }
     }
 
-    func apply(to pose: inout AurotroneMascotPose, progress p: CGFloat) {
+    func apply(to pose: inout MaxMascotPose, progress p: CGFloat) {
         switch self {
         case .wave:
             let raised = Self.plateau(p, attack: 0.18, release: 0.82)
@@ -645,7 +645,7 @@ enum AurotroneMascotGesture: Equatable {
             pose.glowScale = max(pose.glowScale, 1.1)
         case .sneeze:
             if p < 0.42 {
-                let inhale = AurotroneMascotGesture.easeInOut(p / 0.42)
+                let inhale = MaxMascotGesture.easeInOut(p / 0.42)
                 pose.bodyStretch += 0.04 * inhale
                 pose.gaze = CGSize(width: 0, height: -0.8 * inhale)
                 pose.mouthRound = max(pose.mouthRound, 0.55 * inhale)
@@ -658,7 +658,7 @@ enum AurotroneMascotGesture: Equatable {
                 pose.antennaDroop = max(pose.antennaDroop, 0.9 * burst)
                 pose.bodyTilt += 3 * burst
             } else {
-                let recover = 1 - AurotroneMascotGesture.easeInOut((p - 0.58) / 0.42)
+                let recover = 1 - MaxMascotGesture.easeInOut((p - 0.58) / 0.42)
                 pose.antennaDroop = max(pose.antennaDroop, 0.5 * recover)
                 pose.eyeGlowOpacity *= 1 - 0.4 * recover
                 pose.mouthRound = max(pose.mouthRound, 0.2 * recover)
@@ -669,8 +669,8 @@ enum AurotroneMascotGesture: Equatable {
             pose.glowScale = max(pose.glowScale, 1 + 0.55 * Self.bell(p))
             pose.eyeGlowOpacity = 1
         case .sigh:
-            let rise = AurotroneMascotGesture.easeInOut((p / 0.3).clamped(to: 0...1))
-            let fall = AurotroneMascotGesture.easeInOut(((p - 0.3) / 0.45).clamped(to: 0...1))
+            let rise = MaxMascotGesture.easeInOut((p / 0.3).clamped(to: 0...1))
+            let fall = MaxMascotGesture.easeInOut(((p - 0.3) / 0.45).clamped(to: 0...1))
             pose.bodyStretch += 0.025 * rise - 0.08 * fall * (1 - ((p - 0.85) / 0.15).clamped(to: 0...1))
             pose.gaze = CGSize(width: pose.gaze.width, height: 0.5 * fall)
             pose.antennaDroop = min(1, pose.antennaDroop + 0.15 * fall)

@@ -1,6 +1,6 @@
 import Foundation
 
-/// One provider on the phone's accounts page: whether Aurotrone can use it, what is wrong when something is,
+/// One provider on the phone's accounts page: whether Max can use it, what is wrong when something is,
 /// and the ways to sign in to it.
 struct ChatModelAccount: Identifiable, Equatable {
     /// Shown under the name only when something needs attention.
@@ -33,7 +33,7 @@ struct ChatModelAccount: Identifiable, Equatable {
     let usage: ChatModelAuthStatus.Usage?
     let supportsAPIKey: Bool
     /// How a sign-in without a saved profile reaches the provider: a key in settings or the environment, or
-    /// the provider's own app on the Aurotrone host.
+    /// the provider's own app on the Max host.
     let source: Source?
     /// Every provider id this account answers to: its own, its credential owner's and its options' provider.
     let keys: Set<String>
@@ -49,7 +49,7 @@ struct ChatModelAccount: Identifiable, Equatable {
     }
 }
 
-/// The accounts page: providers Aurotrone can use first, then the ones it can't until someone signs in.
+/// The accounts page: providers Max can use first, then the ones it can't until someone signs in.
 struct ChatModelAccountGroups: Equatable {
     let signedIn: [ChatModelAccount]
     let notSignedIn: [ChatModelAccount]
@@ -153,7 +153,7 @@ struct ChatModelAccountGroups: Equatable {
 extension ChatModelProviderSection {
     /// Set when none of this provider's models can be used until someone signs in: every model is unavailable
     /// for a missing or failed sign-in. Any other reason, or one usable model, leaves it nil.
-    var signInNeed: AurotroneChatModelUnavailableReason? {
+    var signInNeed: MaxChatModelUnavailableReason? {
         guard !self.models.isEmpty else { return nil }
         let reasons = self.models.map { $0.available == false ? $0.availabilityReason : nil }
         guard reasons.allSatisfy({ $0 == .missingAuth || $0 == .authFailed }) else { return nil }

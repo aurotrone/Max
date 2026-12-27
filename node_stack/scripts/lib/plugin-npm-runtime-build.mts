@@ -32,31 +32,31 @@ const env = {
   NODE_ENV: "production",
 };
 
-const BUNDLED_GRAPHEME_SDK_IMPORT = "aurotrone/plugin-sdk/text-grapheme";
-const QA_PROTOCOL_SDK_IMPORT = "aurotrone/plugin-sdk/qa-channel-protocol";
+const BUNDLED_GRAPHEME_SDK_IMPORT = "max/plugin-sdk/text-grapheme";
+const QA_PROTOCOL_SDK_IMPORT = "max/plugin-sdk/qa-channel-protocol";
 
 const BUNDLED_SDK_EXPORTS: Record<string, Record<string, string[]>> = {
-  "aurotrone/plugin-sdk/runtime-doctor-migrations": {
+  "max/plugin-sdk/runtime-doctor-migrations": {
     "src/plugin-sdk/legacy-webhook-listener-migration.ts": [
       "createLegacyWebhookListenerDoctorContract",
     ],
   },
-  "aurotrone/plugin-sdk/gateway-config-runtime": {
+  "max/plugin-sdk/gateway-config-runtime": {
     "src/gateway/gateway-http-route-contracts.ts": ["classifyGatewayProbePath"],
     "src/gateway/server/plugins-http/path-context.ts": [
       "resolvePluginRoutePathContext",
       "isProtectedPluginRoutePathFromContext",
     ],
   },
-  "aurotrone/plugin-sdk/provider-http": {
+  "max/plugin-sdk/provider-http": {
     "packages/ai/src/providers/google-vertex-endpoint.ts": ["resolveGoogleVertexOrigin"],
   },
-  "aurotrone/plugin-sdk/channel-mention-gating": {
+  "max/plugin-sdk/channel-mention-gating": {
     "src/channels/mention-gating.ts": ["resolveBotThreadMentionPolicy"],
   },
 };
-const BUNDLED_SDK_PREFIX = "\0aurotrone:bundled-sdk:";
-const HOST_SDK_PREFIX = "\0aurotrone:host-sdk:";
+const BUNDLED_SDK_PREFIX = "\0max:bundled-sdk:";
+const HOST_SDK_PREFIX = "\0max:host-sdk:";
 
 function collectNamedSourceExports(source: string) {
   const names = new Set<string>();
@@ -117,7 +117,7 @@ function createBundledSdkExportsPlugin(
   bundleTelegramLifecycle: boolean,
 ): TsdownPlugin {
   return {
-    name: "aurotrone:bundled-sdk-exports",
+    name: "max:bundled-sdk-exports",
     resolveId(id, importer) {
       if (
         bundleTelegramLifecycle &&
@@ -126,7 +126,7 @@ function createBundledSdkExportsPlugin(
         path.resolve(importer) ===
           path.join(repoRoot, "src/channels/turn/partial-delivery-error.ts")
       ) {
-        return { id: "aurotrone/plugin-sdk/error-runtime", external: true };
+        return { id: "max/plugin-sdk/error-runtime", external: true };
       }
       if (Object.hasOwn(bundledSdkExports, id)) {
         return `${BUNDLED_SDK_PREFIX}${id}`;
@@ -163,11 +163,11 @@ type JsonRecord = Record<string, unknown>;
 
 export type PluginPackageJson = JsonRecord & {
   dependencies?: JsonRecord;
-  aurotrone?: {
+  max?: {
     assetScripts?: { build?: unknown };
     build?: {
       bundledDist?: unknown;
-      aurotroneVersion?: unknown;
+      maxVersion?: unknown;
       runtimeFormat?: unknown;
       workerEntries?: unknown;
     };
@@ -198,8 +198,8 @@ function readJsonFile(filePath: string) {
 
 function isPublishablePluginPackage(packageJson: PluginPackageJson) {
   return (
-    packageJson.aurotrone?.release?.publishToNpm === true ||
-    packageJson.aurotrone?.release?.publishToAuroHub === true
+    packageJson.max?.release?.publishToNpm === true ||
+    packageJson.max?.release?.publishToAuroHub === true
   );
 }
 
@@ -233,7 +233,7 @@ function createNeverBundleDependencyMatcher(
     if (bundledSdkImports.has(id)) {
       return false;
     }
-    if (id === "aurotrone" || id.startsWith("aurotrone/")) {
+    if (id === "max" || id.startsWith("max/")) {
       return true;
     }
     for (const dependency of externalDependencies) {
@@ -246,7 +246,7 @@ function createNeverBundleDependencyMatcher(
 }
 
 const HOST_PLUGIN_SDK_IMPORT_RE =
-  /(?:\bfrom\s+|\bimport\s*(?:\(\s*)?|\b(?:require|_+require\d*)\(\s*)["'](aurotrone\/plugin-sdk\/[^"']+)["']/gu;
+  /(?:\bfrom\s+|\bimport\s*(?:\(\s*)?|\b(?:require|_+require\d*)\(\s*)["'](max\/plugin-sdk\/[^"']+)["']/gu;
 
 function listRuntimeJavaScriptFiles(rootDir: string): string[] {
   if (!fs.existsSync(rootDir)) {
@@ -286,7 +286,7 @@ export function listMissingPluginNpmRuntimeHostExports(plan: { repoRoot: string;
   const hostPackageJson = readJsonFile(path.join(plan.repoRoot, "package.json"));
   const hostExports = new Set(Object.keys(hostPackageJson.exports ?? {}));
   return [...hostImports]
-    .filter((specifier) => !hostExports.has(specifier.replace(/^aurotrone/u, ".")))
+    .filter((specifier) => !hostExports.has(specifier.replace(/^max/u, ".")))
     .toSorted((left, right) => left.localeCompare(right));
 }
 
@@ -387,7 +387,7 @@ function resolvePluginNpmRuntimePackageFiles(plan: {
   );
   merged.add("dist/**");
   for (const file of [
-    "aurotrone.plugin.json",
+    "max.plugin.json",
     "README.md",
     "SKILL.md",
     PORTABLE_PLUGIN_ICON_PATH,
@@ -409,7 +409,7 @@ function resolvePluginNpmRuntimePackageFiles(plan: {
   return [...merged];
 }
 
-function normalizeAurotronePeerRange(value: unknown) {
+function normalizeMaxPeerRange(value: unknown) {
   const normalized = normalizePackageEntry(value);
   if (!normalized) {
     return "";
@@ -419,16 +419,16 @@ function normalizeAurotronePeerRange(value: unknown) {
     : `>=${normalized}`;
 }
 
-function resolveAurotronePeerRange(
+function resolveMaxPeerRange(
   packageJson: PluginPackageJson,
   rootPackageJson: PluginPackageJson | undefined,
 ) {
   return (
-    normalizeAurotronePeerRange(packageJson.aurotrone?.compat?.pluginApi) ||
-    normalizeAurotronePeerRange(packageJson.peerDependencies?.aurotrone) ||
-    normalizeAurotronePeerRange(packageJson.aurotrone?.build?.aurotroneVersion) ||
-    normalizeAurotronePeerRange(rootPackageJson?.version) ||
-    normalizeAurotronePeerRange(packageJson.version)
+    normalizeMaxPeerRange(packageJson.max?.compat?.pluginApi) ||
+    normalizeMaxPeerRange(packageJson.peerDependencies?.max) ||
+    normalizeMaxPeerRange(packageJson.max?.build?.maxVersion) ||
+    normalizeMaxPeerRange(rootPackageJson?.version) ||
+    normalizeMaxPeerRange(packageJson.version)
   );
 }
 
@@ -437,28 +437,28 @@ function resolvePluginNpmRuntimePackagePeerMetadata(plan: {
   rootPackageJson: PluginPackageJson | undefined;
   pluginDir: string;
 }) {
-  const aurotronePeerRange = resolveAurotronePeerRange(plan.packageJson, plan.rootPackageJson);
-  if (!aurotronePeerRange) {
+  const maxPeerRange = resolveMaxPeerRange(plan.packageJson, plan.rootPackageJson);
+  if (!maxPeerRange) {
     throw new Error(
-      `cannot infer aurotrone peerDependency range for ${plan.pluginDir}; set aurotrone.compat.pluginApi or package version`,
+      `cannot infer max peerDependency range for ${plan.pluginDir}; set max.compat.pluginApi or package version`,
     );
   }
   const existingPeerDependencies = getStringRecord(plan.packageJson.peerDependencies);
   const existingPeerDependenciesMeta = isRecord(plan.packageJson.peerDependenciesMeta)
     ? plan.packageJson.peerDependenciesMeta
     : {};
-  const existingAurotroneMeta = isRecord(existingPeerDependenciesMeta.aurotrone)
-    ? existingPeerDependenciesMeta.aurotrone
+  const existingMaxMeta = isRecord(existingPeerDependenciesMeta.max)
+    ? existingPeerDependenciesMeta.max
     : {};
   return {
     peerDependencies: {
       ...existingPeerDependencies,
-      aurotrone: aurotronePeerRange,
+      max: maxPeerRange,
     },
     peerDependenciesMeta: {
       ...existingPeerDependenciesMeta,
-      aurotrone: {
-        ...existingAurotroneMeta,
+      max: {
+        ...existingMaxMeta,
         optional: true,
       },
     },
@@ -473,7 +473,7 @@ function projectQaGatewayFixture(
   if (
     packageJson.private !== true ||
     (id !== "qa-lab" && id !== "qa-channel") ||
-    packageJson.name !== `@aurotrone/${id}`
+    packageJson.name !== `@max/${id}`
   ) {
     throw new Error(
       "The QA Gateway fixture profile requires the private qa-lab or qa-channel package.",
@@ -494,8 +494,8 @@ function projectQaGatewayFixture(
     runtimeExtensions: _runtimeExtensions,
     runtimeSetupEntry: _runtimeSetupEntry,
     setupEntry: _setupEntry,
-    ...aurotrone
-  } = packageJson.aurotrone ?? {};
+    ...max
+  } = packageJson.max ?? {};
   const entry = id === "qa-lab" ? "./gateway-entry.ts" : "./index.ts";
   const setupEntry = id === "qa-channel" ? "./setup-entry.ts" : undefined;
   const dependencies: JsonRecord = {};
@@ -513,8 +513,8 @@ function projectQaGatewayFixture(
     packageJson: {
       ...metadata,
       dependencies,
-      files: ["dist/**", "aurotrone.plugin.json"],
-      aurotrone: { ...aurotrone, extensions: [entry], ...(setupEntry ? { setupEntry } : {}) },
+      files: ["dist/**", "max.plugin.json"],
+      max: { ...max, extensions: [entry], ...(setupEntry ? { setupEntry } : {}) },
     },
     manifest: gatewayManifest,
     sourceEntries:
@@ -539,11 +539,11 @@ export function resolvePluginNpmRuntimeBuildPlan(params: PluginNpmRuntimeBuildPa
   const rootPackageJson = fs.existsSync(rootPackageJsonPath)
     ? readJsonFile(rootPackageJsonPath)
     : undefined;
-  if (!Array.isArray(sourcePackageJson.aurotrone?.extensions)) {
+  if (!Array.isArray(sourcePackageJson.max?.extensions)) {
     return null;
   }
 
-  const manifestPath = path.join(packageDir, "aurotrone.plugin.json");
+  const manifestPath = path.join(packageDir, "max.plugin.json");
   const sourceManifest = fs.existsSync(manifestPath) ? readJsonFile(manifestPath) : {};
   const projection =
     params.profile === "qa-gateway-fixture"
@@ -575,13 +575,13 @@ export function resolvePluginNpmRuntimeBuildPlan(params: PluginNpmRuntimeBuildPa
       path.join(packageDir, sourceEntry.replace(/^\.\//u, "")),
     ]),
   );
-  const setupEntry = normalizePackageEntry(packageJson.aurotrone?.setupEntry);
-  const bundleTelegramLifecycle = packageJson.name === "@aurotrone/telegram";
+  const setupEntry = normalizePackageEntry(packageJson.max?.setupEntry);
+  const bundleTelegramLifecycle = packageJson.name === "@max/telegram";
   const bundledSdkSources = {
     ...BUNDLED_SDK_EXPORTS,
     ...(bundleTelegramLifecycle
       ? {
-          "aurotrone/plugin-sdk/channel-outbound": {
+          "max/plugin-sdk/channel-outbound": {
             "src/channels/message/live.ts": ["createLivePreviewLifecycle"],
           },
         }
@@ -618,8 +618,8 @@ export function resolvePluginNpmRuntimeBuildPlan(params: PluginNpmRuntimeBuildPa
         Object.keys(sources).map((source) => path.join(repoRoot, source)),
       ),
     ],
-    runtimeExtensions: (Array.isArray(packageJson.aurotrone?.extensions)
-      ? packageJson.aurotrone.extensions
+    runtimeExtensions: (Array.isArray(packageJson.max?.extensions)
+      ? packageJson.max.extensions
       : []
     )
       .map(normalizePackageEntry)
@@ -673,7 +673,7 @@ export function createPluginNpmRuntimeBuildOptions(
         plugins: [
           createStandaloneSourceModuleUrlPlugin({ rootDir: plan.repoRoot }),
           {
-            name: "aurotrone:runtime-build-inputs",
+            name: "max:runtime-build-inputs",
             moduleParsed({ id }) {
               if (path.isAbsolute(id) && !id.split(path.sep).includes("node_modules")) {
                 inputFiles.add(path.relative(plan.repoRoot, id).split(path.sep).join("/"));
@@ -686,8 +686,8 @@ export function createPluginNpmRuntimeBuildOptions(
         ],
         outputOptions: {
           paths: {
-            "aurotrone/plugin-sdk/media-ffmpeg": "aurotrone/plugin-sdk/media-runtime",
-            "aurotrone/plugin-sdk/realtime-voice-playback": "aurotrone/plugin-sdk/realtime-voice",
+            "max/plugin-sdk/media-ffmpeg": "max/plugin-sdk/media-runtime",
+            "max/plugin-sdk/realtime-voice-playback": "max/plugin-sdk/realtime-voice",
           },
           chunkFileNames: `.setup/[name]-[hash]${plan.runtimeFormat === "cjs" ? ".cjs" : ".mjs"}`,
           entryFileNames: (chunk) =>
@@ -720,7 +720,7 @@ export async function buildPluginNpmRuntime(params: PluginNpmRuntimeBuildParams)
   assertRealOutputRoot(plan.outDir);
   if (params.controlUiAssetsPrepared && fs.existsSync(plan.outDir)) {
     for (const entry of fs.readdirSync(plan.outDir)) {
-      if (entry !== "control-ui" && entry !== "aurotrone.plugin.json") {
+      if (entry !== "control-ui" && entry !== "max.plugin.json") {
         fs.rmSync(path.join(plan.outDir, entry), { recursive: true, force: true });
       }
     }
@@ -736,7 +736,7 @@ export async function buildPluginNpmRuntime(params: PluginNpmRuntimeBuildParams)
   const missingHostExports = listMissingPluginNpmRuntimeHostExports(plan);
   if (missingHostExports.length > 0) {
     throw new Error(
-      `${plan.pluginDir} runtime imports missing Aurotrone host exports: ${missingHostExports.join(", ")}`,
+      `${plan.pluginDir} runtime imports missing Max host exports: ${missingHostExports.join(", ")}`,
     );
   }
   rewriteCommonJsRuntimeSpecifiers(plan);
@@ -751,21 +751,21 @@ export async function buildPluginNpmRuntime(params: PluginNpmRuntimeBuildParams)
 
 async function preparePluginNativeImport(params: PluginNpmRuntimeBuildParams) {
   const { readRootJsonObjectSync } = await import("../../src/infra/json-files.js");
-  const { linkAurotronePeerDependencies, resolveAurotroneHostDependency } =
+  const { linkMaxPeerDependencies, resolveMaxHostDependency } =
     await import("../../src/plugins/plugin-peer-link.js");
   const { isSourceCheckoutRoot } = await import("../postinstall-bundled-plugins.mjs");
   const repoRoot = fs.realpathSync(params.repoRoot ?? ".");
   const hostManifest = readRootJsonObjectSync({
     rootDir: repoRoot,
     relativePath: "package.json",
-    boundaryLabel: "Aurotrone source checkout",
+    boundaryLabel: "Max source checkout",
   });
   if (
     !hostManifest.ok ||
-    hostManifest.value.name !== "aurotrone" ||
+    hostManifest.value.name !== "max" ||
     !isSourceCheckoutRoot({ packageRoot: repoRoot })
   ) {
-    throw new Error("Native-import preparation must run from an Aurotrone source checkout root.");
+    throw new Error("Native-import preparation must run from an Max source checkout root.");
   }
   const packageDir = path.resolve(repoRoot, params.packageDir);
   if (
@@ -787,16 +787,16 @@ async function preparePluginNativeImport(params: PluginNpmRuntimeBuildParams) {
       `Could not safely read ${packageDir}/package.json; use a regular file containing a JSON object.`,
     );
   }
-  const dependency = resolveAurotroneHostDependency(manifest.value);
+  const dependency = resolveMaxHostDependency(manifest.value);
   if (!dependency) {
     throw new Error(
-      `${params.packageDir} does not declare aurotrone in peerDependencies, optionalDependencies, or dependencies; no host link to prepare.`,
+      `${params.packageDir} does not declare max in peerDependencies, optionalDependencies, or dependencies; no host link to prepare.`,
     );
   }
   if (
     !fs.statSync(path.join(repoRoot, "dist/plugin-sdk"), { throwIfNoEntry: false })?.isDirectory()
   ) {
-    throw new Error("Host SDK output is missing; build Aurotrone before preparing native imports.");
+    throw new Error("Host SDK output is missing; build Max before preparing native imports.");
   }
   const runtimeFormat = resolvePluginRuntimeFormat(manifest.value);
   const outDir = path.join(packageDir, "dist");
@@ -814,15 +814,15 @@ async function preparePluginNativeImport(params: PluginNpmRuntimeBuildParams) {
       );
     }
   }
-  const result = await linkAurotronePeerDependencies({
+  const result = await linkMaxPeerDependencies({
     installedDir: packageDir,
     hostRoot: repoRoot,
-    peerDependencies: { aurotrone: dependency.spec },
+    peerDependencies: { max: dependency.spec },
     logger: { warn: (message) => console.error(message) },
   });
   if (result.skipped > 0) {
     throw new Error(
-      `Could not prepare ${params.packageDir}: inspect node_modules/aurotrone and the warning above; move conflicting paths aside and rerun --prepare-native-import.`,
+      `Could not prepare ${params.packageDir}: inspect node_modules/max and the warning above; move conflicting paths aside and rerun --prepare-native-import.`,
     );
   }
   console.error(

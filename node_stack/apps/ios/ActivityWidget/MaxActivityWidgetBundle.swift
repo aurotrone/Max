@@ -2,8 +2,8 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct AurotroneActivityWidgetBundle: WidgetBundle {
+struct MaxActivityWidgetBundle: WidgetBundle {
     var body: some Widget {
-        AurotroneLiveActivity()
+        MaxLiveActivity()
     }
 }

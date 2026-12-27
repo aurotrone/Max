@@ -1,7 +1,7 @@
 import AppKit
 @preconcurrency import ApplicationServices
 import Foundation
-import AurotroneKit
+import MaxKit
 
 struct QuickChatTextContext: Equatable, Sendable {
     let appName: String
@@ -244,7 +244,7 @@ enum QuickChatFocusedTextCaptureService {
 
     private static func confirmAccessibilityRequest(appName: String) async -> Bool {
         let alert = NSAlert()
-        alert.messageText = String(format: String(localized: "Allow Aurotrone to read text from %@"), appName)
+        alert.messageText = String(format: String(localized: "Allow Max to read text from %@"), appName)
         alert.informativeText = String(localized: "Attaching focused-window text uses macOS Accessibility access.")
         alert.addButton(withTitle: String(localized: "Grant Access"))
         alert.addButton(withTitle: String(localized: "Cancel"))

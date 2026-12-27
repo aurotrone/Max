@@ -1,14 +1,14 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import XCTest
-@testable import AurotroneWatchApp
+@testable import MaxWatchApp
 
 @MainActor
 final class WatchSpeechPlaybackTests: XCTestCase {
     func testLiveReplacementAndStopRetainCurrentPlaybackState() async throws {
         try XCTSkipUnless(
-            ProcessInfo.processInfo.environment["AUROTRONE_LIVE_TEST"] == "1",
-            "Requires working native speech/audio services; run with AUROTRONE_LIVE_TEST=1.")
+            ProcessInfo.processInfo.environment["MAX_LIVE_TEST"] == "1",
+            "Requires working native speech/audio services; run with MAX_LIVE_TEST=1.")
         let speaker = TalkSystemSpeechSynthesizer.shared
         defer { speaker.stop() }
         var nativeSpeechStarted = false

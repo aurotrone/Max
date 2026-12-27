@@ -30,26 +30,26 @@ import {
 } from "../src/infra/database-engine/postgres-catalog.ts";
 import { withLegacyPostgresIndexOrdering } from "../src/infra/database-engine/postgres-index-ordering.ts";
 import { extractSqliteTableSchema } from "../src/infra/sqlite-schema-sql.ts";
-import { AGENT_TRANSCRIPT_SEARCH_POSTGRES_SQL } from "../src/state/aurotrone-agent-search-schema.ts";
+import { AGENT_TRANSCRIPT_SEARCH_POSTGRES_SQL } from "../src/state/max-agent-search-schema.ts";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../src/state/aurotrone-schema-versions.ts";
-import { DOCTOR_OWNED_STATE_TABLES } from "../src/state/aurotrone-state-db-contract.ts";
+  MAX_AGENT_SCHEMA_VERSION,
+  MAX_STATE_SCHEMA_VERSION,
+} from "../src/state/max-schema-versions.ts";
+import { DOCTOR_OWNED_STATE_TABLES } from "../src/state/max-state-db-contract.ts";
 import {
   TASK_RUN_INDEX_RETIREMENT_V24_SQL,
   TASK_RUN_INDEX_REPLACEMENTS_V24,
-} from "../src/state/aurotrone-state-db-schema-v24-indexes.ts";
+} from "../src/state/max-state-db-schema-v24-indexes.ts";
 import {
   STATE_WRITE_INDEX_RETIREMENT_V27_SQL,
   withLegacyStateWriteIndexes,
-} from "../src/state/aurotrone-state-db-schema-v27-indexes.ts";
+} from "../src/state/max-state-db-schema-v27-indexes.ts";
 import {
   WORKSPACE_CAS_COLUMNS,
   WORKSPACE_CAS_TABLES,
-} from "../src/state/aurotrone-state-db-schema-v35-workspace-cas.ts";
-import { listAurotroneStateFeatureSchemas } from "../src/state/aurotrone-state-feature-schema.ts";
-import { withLegacySubagentMaintenanceProtected } from "../src/state/aurotrone-state-schema-runtime.ts";
+} from "../src/state/max-state-db-schema-v35-workspace-cas.ts";
+import { listMaxStateFeatureSchemas } from "../src/state/max-state-feature-schema.ts";
+import { withLegacySubagentMaintenanceProtected } from "../src/state/max-state-schema-runtime.ts";
 import { isDirectRunUrl } from "./lib/direct-run.mjs";
 import { formatGeneratedModule } from "./lib/format-generated-module.mts";
 import { checkAgentPostgresBehavior } from "./lib/postgres-agent-conformance.mts";
@@ -217,7 +217,7 @@ export function generateLogbookPostgresSchema() {
 
 export async function generatePostgresSchemas(
   root = ROOT,
-  prefix = "aurotrone",
+  prefix = "max",
   options: { reportOnly?: boolean; includeJsonReport?: boolean } = {},
 ) {
   if (!prefix || Buffer.byteLength(`${prefix}_state`) > 63 || prefix.includes("\0")) {
@@ -229,7 +229,7 @@ export async function generatePostgresSchemas(
   const fragments =
     root === ROOT
       ? [
-          ...listAurotroneStateFeatureSchemas(),
+          ...listMaxStateFeatureSchemas(),
           ...DOCTOR_OWNED_STATE_TABLES.map((id) => ({
             id,
             tables: [id],
@@ -238,7 +238,7 @@ export async function generatePostgresSchemas(
             activation: "version-additive" as const,
             sql: () =>
               extractSqliteTableSchema(
-                fs.readFileSync(path.join(root, "src/state/aurotrone-state-schema.sql"), "utf8"),
+                fs.readFileSync(path.join(root, "src/state/max-state-schema.sql"), "utf8"),
                 id,
               ),
           })),
@@ -258,10 +258,10 @@ export async function generatePostgresSchemas(
       // SQLite permits same-version additive columns/indexes; PostgreSQL v42 seals exact catalogs.
       // Adopt subagent_runs.maintenance_protected and its partial index with the next state migration.
       const rawSchemaSql = fs.readFileSync(
-        path.join(root, `src/state/aurotrone-${name}-schema.sql`),
+        path.join(root, `src/state/max-${name}-schema.sql`),
         "utf8",
       );
-      const stateSchemaVersion: number = AUROTRONE_STATE_SCHEMA_VERSION;
+      const stateSchemaVersion: number = MAX_STATE_SCHEMA_VERSION;
       db.exec(
         name === "state" && stateSchemaVersion === 42
           ? withLegacySubagentMaintenanceProtected(rawSchemaSql)
@@ -281,7 +281,7 @@ export async function generatePostgresSchemas(
     if (name === "agent") {
       // SQLite permits extra indexes on downgrade; PostgreSQL v48 seals exact catalogs.
       // Adopt this index with the next natural agent migration, preserving v48 DDL.
-      if (AUROTRONE_AGENT_SCHEMA_VERSION === 48) {
+      if (MAX_AGENT_SCHEMA_VERSION === 48) {
         for (const item of data.objects) {
           if (
             item.kind === "index" &&
@@ -358,7 +358,7 @@ export async function generatePostgresSchemas(
         using historical = new DatabaseSync(":memory:");
         historical.exec(
           withLegacyStateWriteIndexes(
-            fs.readFileSync(path.join(root, "src/state/aurotrone-state-schema.sql"), "utf8"),
+            fs.readFileSync(path.join(root, "src/state/max-state-schema.sql"), "utf8"),
           ),
         );
         for (const item of catalog(historical, "").objects) {
@@ -427,7 +427,7 @@ export async function generatePostgresSchemas(
           ...replacements,
         ].join("\n\n")}\n`;
         files["state-v24-v25.postgres.sql"] =
-          "-- Generated v24-to-v25 metadata-only transition; the engine owner publishes aurotrone_schema_meta.\n" +
+          "-- Generated v24-to-v25 metadata-only transition; the engine owner publishes max_schema_meta.\n" +
           "-- Subagent operator recovery requires the new reader; catalog and retained rows are unchanged.\n" +
           "UPDATE schema_meta SET schema_version = 25 WHERE meta_key = 'primary' AND schema_version = 24;\n" +
           "UPDATE config_machine_state SET value_json = '25' WHERE state_key = 'state.schema.contentVersion' AND value_json = '24';\n";
@@ -522,7 +522,7 @@ export async function generatePostgresSchemas(
         : (["state", "agent"] as const).map((store) => ({
             id: store,
             store,
-            sql: fs.readFileSync(path.join(root, `src/state/aurotrone-${store}-schema.sql`), "utf8"),
+            sql: fs.readFileSync(path.join(root, `src/state/max-${store}-schema.sql`), "utf8"),
           }));
     Object.assign(
       files,
@@ -576,7 +576,7 @@ export async function generatePostgresSchemas(
     "STRICT and WITHOUT ROWID options are removed. Identity sequences do not reproduce SQLite rowid/AUTOINCREMENT/sqlite_sequence allocation or rollback semantics; each rowid alias adds a PostgreSQL PK index absent from SQLite's index_list.",
     "Not covered: runtime-created memory FTS5 in src/infra/database-engine/sqlite-search-schema.ts; vec0 in src/infra/database-engine/sqlite-vector.ts.",
     "Not covered: plugin-owned databases, including extensions/workboard/src/sqlite-store-schema.ts, extensions/logbook/src/store-schema.ts and extensions/team-reports/src/store-schema.ts.",
-    "Not covered: additive/startup repair DDL in src/state/*-schema.ts and *migration*.ts, including aurotrone-agent-transcript-fts-schema.ts, aurotrone-agent-board-schema.ts and aurotrone-agent-canonical-validation-migration.ts.",
+    "Not covered: additive/startup repair DDL in src/state/*-schema.ts and *migration*.ts, including max-agent-transcript-fts-schema.ts, max-agent-board-schema.ts and max-agent-canonical-validation-migration.ts.",
     "Agent runtime update: the preceding agent search/cutover limitation is superseded. The generated PostgreSQL-only transcript projection and engine search admission enable agent transcript text search. PostgreSQL memory search still awaits its owner cutover.",
   ];
   const report = {
@@ -693,7 +693,7 @@ async function checkPostgresCatalog(connection: string): Promise<void> {
     );
     await client.query(`SET search_path = ${quote(`${prefix}_agent`)}`);
     await client.query("BEGIN");
-    await client.query(`CREATE OR REPLACE FUNCTION aurotrone_session_entry_snapshots_trigger()
+    await client.query(`CREATE OR REPLACE FUNCTION max_session_entry_snapshots_trigger()
       RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $broken$
       BEGIN UPDATE session_nodes SET snapshot_revision = snapshot_revision + 2
       WHERE session_key IN (OLD.session_key, NEW.session_key); RETURN NULL; END;
@@ -753,7 +753,7 @@ async function generateTeamReportsPostgresSchema(verify: boolean) {
 }
 
 function generateAgentPortMetadata(root: string, data: Catalog, postgres: string) {
-  const sqlite = fs.readFileSync(path.join(root, "src/state/aurotrone-agent-schema.sql"), "utf8");
+  const sqlite = fs.readFileSync(path.join(root, "src/state/max-agent-schema.sql"), "utf8");
   const db = new (process.getBuiltinModule("node:sqlite").DatabaseSync)(":memory:");
   try {
     db.exec(sqlite);
@@ -790,10 +790,10 @@ function generateAgentPortMetadata(root: string, data: Catalog, postgres: string
 function generateStatePortMetadata(
   root: string,
   data: Catalog,
-  fragments: ReturnType<typeof listAurotroneStateFeatureSchemas>,
+  fragments: ReturnType<typeof listMaxStateFeatureSchemas>,
   files: Record<string, string>,
 ) {
-  const sqlite = fs.readFileSync(path.join(root, "src/state/aurotrone-state-schema.sql"), "utf8");
+  const sqlite = fs.readFileSync(path.join(root, "src/state/max-state-schema.sql"), "utf8");
   const fragmentTables = new Set(fragments.flatMap((fragment) => fragment.tables));
   const schema = (tables: ReadonlySet<string>, postgres: string) => {
     const subset = {
@@ -836,7 +836,7 @@ if (isDirectRunUrl(process.argv[1], import.meta.url)) {
     options: {
       target: { type: "string", default: "canonical" },
       out: { type: "string" },
-      "schema-prefix": { type: "string", default: "aurotrone" },
+      "schema-prefix": { type: "string", default: "max" },
       "verify-psql": { type: "string" },
       "check-connection": { type: "string" },
       verify: { type: "boolean" },
@@ -847,7 +847,7 @@ if (isDirectRunUrl(process.argv[1], import.meta.url)) {
     await checkPostgresCatalog(values["check-connection"]);
   } else if (values.help) {
     console.log(
-      "Usage: pnpm db:postgres:gen [--out <dir>] [--schema-prefix aurotrone] [--verify]\n       pnpm db:postgres:gen --target workboard [--verify]\n       pnpm db:postgres:gen --check-connection <dsn>\n--out also exports the diagnostic portability-report.json; default tracked outputs omit it.\n--verify-psql accepts a trusted psql shell command and expects eager DDL plus all fragments already applied.",
+      "Usage: pnpm db:postgres:gen [--out <dir>] [--schema-prefix max] [--verify]\n       pnpm db:postgres:gen --target workboard [--verify]\n       pnpm db:postgres:gen --check-connection <dsn>\n--out also exports the diagnostic portability-report.json; default tracked outputs omit it.\n--verify-psql accepts a trusted psql shell command and expects eager DDL plus all fragments already applied.",
     );
   } else if (values.target === "workboard" || values.target === "logbook") {
     const target = values.target;

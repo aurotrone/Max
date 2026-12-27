@@ -1,6 +1,6 @@
 import Contacts
 import Foundation
-import AurotroneKit
+import MaxKit
 
 final class ContactsService: ContactsServicing {
     private let authorizationStatus: @Sendable () -> CNAuthorizationStatus
@@ -28,7 +28,7 @@ final class ContactsService: ContactsServicing {
         ]
     }
 
-    func search(params: AurotroneContactsSearchParams) async throws -> AurotroneContactsSearchPayload {
+    func search(params: MaxContactsSearchParams) async throws -> MaxContactsSearchPayload {
         let store = try self.authorizedStore()
 
         let limit = max(1, min(params.limit ?? 25, 200))
@@ -47,10 +47,10 @@ final class ContactsService: ContactsServicing {
             }
         }
 
-        return AurotroneContactsSearchPayload(contacts: contacts.prefix(limit).map(Self.payload(from:)))
+        return MaxContactsSearchPayload(contacts: contacts.prefix(limit).map(Self.payload(from:)))
     }
 
-    func add(params: AurotroneContactsAddParams) async throws -> AurotroneContactsAddPayload {
+    func add(params: MaxContactsAddParams) async throws -> MaxContactsAddPayload {
         let store = try self.authorizedStore()
 
         let givenName = params.givenName?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -74,7 +74,7 @@ final class ContactsService: ContactsServicing {
             phoneNumbers: phoneNumbers,
             emails: emails)
         {
-            return AurotroneContactsAddPayload(contact: Self.payload(from: existing))
+            return MaxContactsAddPayload(contact: Self.payload(from: existing))
         }
 
         let contact = CNMutableContact()
@@ -103,7 +103,7 @@ final class ContactsService: ContactsServicing {
             contact
         }
 
-        return AurotroneContactsAddPayload(contact: Self.payload(from: persisted))
+        return MaxContactsAddPayload(contact: Self.payload(from: persisted))
     }
 
     private func authorizedStore() throws -> CNContactStore {
@@ -152,8 +152,8 @@ final class ContactsService: ContactsServicing {
         return normalized.isEmpty ? trimmed : normalized
     }
 
-    private static func payload(from contact: CNContact) -> AurotroneContactPayload {
-        AurotroneContactPayload(
+    private static func payload(from contact: CNContact) -> MaxContactPayload {
+        MaxContactPayload(
             identifier: contact.identifier,
             displayName: CNContactFormatter.string(from: contact, style: .fullName)
                 ?? "\(contact.givenName) \(contact.familyName)".trimmingCharacters(in: .whitespacesAndNewlines),

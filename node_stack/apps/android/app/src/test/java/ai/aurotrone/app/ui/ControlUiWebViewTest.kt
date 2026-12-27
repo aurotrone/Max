@@ -1,7 +1,7 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.AppearanceThemeMode
-import ai.aurotrone.app.NodeRuntime
+import ai.max.app.AppearanceThemeMode
+import ai.max.app.NodeRuntime
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Looper
@@ -36,9 +36,9 @@ class ControlUiWebViewTest {
     val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
     var interactive by mutableStateOf(false)
     val external = mutableListOf<String>()
-    val url = "https://gateway.example.test/focus/browser?sessionKey=agent%3Amain%3Aproof&target=host&profile=aurotrone&targetId=t1"
+    val url = "https://gateway.example.test/focus/browser?sessionKey=agent%3Amain%3Aproof&target=host&profile=max&targetId=t1"
     controller.get().setContent {
-      AurotroneTheme(themeMode = AppearanceThemeMode.System) {
+      MaxTheme(themeMode = AppearanceThemeMode.System) {
         ControlUiWebView(
           page = NodeRuntime.GatewayControlPage(baseUrl = "https://gateway.example.test", tlsFingerprintSha256 = null),
           url = url,
@@ -104,7 +104,7 @@ class ControlUiWebViewTest {
     var mode by mutableStateOf(AppearanceThemeMode.Dark)
     try {
       controller.get().setContent {
-        AurotroneTheme(themeMode = mode) {
+        MaxTheme(themeMode = mode) {
           TestControlUiWebView()
         }
       }
@@ -129,7 +129,7 @@ class ControlUiWebViewTest {
     val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
     try {
       controller.get().setContent {
-        AurotroneTheme(themeMode = AppearanceThemeMode.System) {
+        MaxTheme(themeMode = AppearanceThemeMode.System) {
           TestControlUiWebView()
         }
       }
@@ -156,7 +156,7 @@ class ControlUiWebViewTest {
   private fun mountControlUiWebView(themeMode: AppearanceThemeMode): MountedControlUiWebView {
     val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
     controller.get().setContent {
-      AurotroneTheme(themeMode = themeMode) {
+      MaxTheme(themeMode = themeMode) {
         TestControlUiWebView()
       }
     }

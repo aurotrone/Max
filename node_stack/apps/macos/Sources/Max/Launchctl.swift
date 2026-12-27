@@ -51,8 +51,8 @@ enum LaunchAgentPlist {
         let stderrPath = (root["StandardErrorPath"] as? String)?.nonEmpty
         let port = Self.extractFlagString(programArguments, flag: "--port").flatMap(Int.init)
         let bind = Self.extractFlagString(programArguments, flag: "--bind")?.lowercased()
-        let token = env["AUROTRONE_GATEWAY_TOKEN"]?.nonEmpty
-        let password = env["AUROTRONE_GATEWAY_PASSWORD"]?.nonEmpty
+        let token = env["MAX_GATEWAY_TOKEN"]?.nonEmpty
+        let password = env["MAX_GATEWAY_PASSWORD"]?.nonEmpty
         return LaunchAgentPlistSnapshot(
             programArguments: programArguments,
             environment: env,
@@ -79,7 +79,7 @@ enum LaunchAgentPlist {
         let usesDirectWrapper = programArguments.count >= 2 &&
             programArguments[0] == wrapperPath &&
             programArguments[1] == filePath
-        // Read only the canonical file when the LaunchAgent uses Aurotrone's generated wrapper.
+        // Read only the canonical file when the LaunchAgent uses Max's generated wrapper.
         // This keeps arbitrary ProgramArguments paths from becoming app-readable secret sources.
         guard usesShellWrapper || usesDirectWrapper,
               FileManager.default.fileExists(atPath: wrapperPath),

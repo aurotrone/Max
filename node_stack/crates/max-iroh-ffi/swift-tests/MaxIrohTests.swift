@@ -1,11 +1,11 @@
 import Foundation
-import AurotroneIroh
+import MaxIroh
 import Testing
 
-struct AurotroneIrohTests {
+struct MaxIrohTests {
     /// Real SwiftPM link and UniFFI calls, using synthetic keys and loopback-only routing.
     @Test func `loopback streams and typed close`() async throws {
-        let alpn = Data("aurotrone/tunnel/1".utf8)
+        let alpn = Data("max/tunnel/1".utf8)
         let server = try await bind(
             secretKey: Data(
                 repeating: 1,

@@ -1,15 +1,15 @@
-package ai.aurotrone.app.ui.design
+package ai.max.app.ui.design
 
-import ai.aurotrone.app.AppearanceThemeFamily
-import ai.aurotrone.app.GatewaySummaryState
-import ai.aurotrone.app.appearanceAccentPalette
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.parseAuroHubSearchResults
-import ai.aurotrone.app.ui.SettingsRefreshControls
-import ai.aurotrone.app.ui.SettingsSummaryContent
-import ai.aurotrone.app.ui.chat.ChatMarkdown
+import ai.max.app.AppearanceThemeFamily
+import ai.max.app.GatewaySummaryState
+import ai.max.app.appearanceAccentPalette
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.nativeText
+import ai.max.app.parseAuroHubSearchResults
+import ai.max.app.ui.SettingsRefreshControls
+import ai.max.app.ui.SettingsSummaryContent
+import ai.max.app.ui.chat.ChatMarkdown
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -188,7 +188,7 @@ class AuroComponentsTest {
   fun detailRowKeepsInstallOnlyTrustWarningVisible() {
     val results =
       parseAuroHubSearchResults(
-        """{"results":[{"slug":"weather","installRef":"skills-sh:aurotrone/skills/weather","installOnly":true,"trustState":"not-scanned-by-aurohub","displayName":"Weather"},{"slug":"pdf","installRef":"skills-sh:openai/skills/pdf","installOnly":true,"trustState":"not-scanned-by-aurohub","displayName":"Pdf"}]}""",
+        """{"results":[{"slug":"weather","installRef":"skills-sh:max/skills/weather","installOnly":true,"trustState":"not-scanned-by-aurohub","displayName":"Weather"},{"slug":"pdf","installRef":"skills-sh:openai/skills/pdf","installOnly":true,"trustState":"not-scanned-by-aurohub","displayName":"Pdf"}]}""",
         Json,
       )
     assertEquals("Both install-only result fixtures must render", 2, results.size)

@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 import SQLite3
 
-public final class AurotroneClientCredentialStore: @unchecked Sendable {
+public final class MaxClientCredentialStore: @unchecked Sendable {
     public struct Identity: Codable, Equatable, Sendable {
         private enum CodingKeys: String, CodingKey {
             case key = "identity_key", deviceID = "device_id", publicKeyPEM = "public_key_pem"
@@ -111,11 +111,11 @@ public final class AurotroneClientCredentialStore: @unchecked Sendable {
                 }
             }
             guard errno == ENOENT else {
-                throw AurotroneNativeStateError("Could not resolve local client credential path")
+                throw MaxNativeStateError("Could not resolve local client credential path")
             }
             let parent = ancestor.deletingLastPathComponent()
             guard parent.path != ancestor.path else {
-                throw AurotroneNativeStateError("Could not resolve local client credential root")
+                throw MaxNativeStateError("Could not resolve local client credential root")
             }
             missing.insert(ancestor.lastPathComponent, at: 0)
             ancestor = parent
@@ -139,7 +139,7 @@ public final class AurotroneClientCredentialStore: @unchecked Sendable {
             if let opened {
                 sqlite3_close(opened)
             }
-            throw AurotroneNativeStateError("Could not open local client credentials (SQLite \(result))")
+            throw MaxNativeStateError("Could not open local client credentials (SQLite \(result))")
         }
         self.database = opened
         do {
@@ -147,33 +147,33 @@ public final class AurotroneClientCredentialStore: @unchecked Sendable {
                 throw self.failure("set credential custody timeout")
             }
             guard try self.scalarText("PRAGMA journal_mode") == "delete" else {
-                throw AurotroneNativeStateError("Local client credentials require DELETE journal mode")
+                throw MaxNativeStateError("Local client credentials require DELETE journal mode")
             }
             try self.execute("PRAGMA synchronous=FULL")
             try self.transaction {
                 try self.execute("PRAGMA locking_mode=EXCLUSIVE")
-                try AurotroneNativeStateAdmission.assertDatabaseHasNotMoved(opened)
+                try MaxNativeStateAdmission.assertDatabaseHasNotMoved(opened)
                 let version = try self.scalarInteger("PRAGMA user_version")
                 var initialized = false
                 if version == 0, try self.scalarInteger(
                     "SELECT COUNT(*) FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'") == 0
                 {
                     guard createIfMissing else {
-                        throw AurotroneNativeStateError("Local client credentials have not been initialized")
+                        throw MaxNativeStateError("Local client credentials have not been initialized")
                     }
-                    for statement in AurotroneClientCredentialSchema.statements {
+                    for statement in MaxClientCredentialSchema.statements {
                         try self.execute(statement)
                     }
                     try self.execute("PRAGMA user_version=1")
                     initialized = true
-                } else if version != AurotroneClientCredentialSchema.version {
-                    throw AurotroneNativeStateError(
+                } else if version != MaxClientCredentialSchema.version {
+                    throw MaxNativeStateError(
                         "Local client credentials use unsupported schema version \(version); " +
-                            "use a compatible Aurotrone build")
+                            "use a compatible Max build")
                 }
                 var info = stat()
                 guard lstat(url.path, &info) == 0 else {
-                    throw AurotroneNativeStateError("Local client credentials disappeared during admission")
+                    throw MaxNativeStateError("Local client credentials disappeared during admission")
                 }
                 let key = try AdmissionKey(
                     device: info.st_dev,
@@ -185,7 +185,7 @@ public final class AurotroneClientCredentialStore: @unchecked Sendable {
                     if !initialized {
                         try self.validateSchema()
                         guard try self.scalarText("PRAGMA quick_check(1)") == "ok" else {
-                            throw AurotroneNativeStateError("Local client credential integrity check failed")
+                            throw MaxNativeStateError("Local client credential integrity check failed")
                         }
                     }
                     _ = Self.admissionLock.withLock { Self.admitted.insert(key) }
@@ -366,14 +366,14 @@ public final class AurotroneClientCredentialStore: @unchecked Sendable {
             if try sqlite3_get_autocommit(self.connection()) == 0 {
                 return try operation()
             }
-            try AurotroneNativeStateSQLite.assertNoOfflineMaintenance(
-                databaseURL: self.rootURL.appendingPathComponent("state/aurotrone.sqlite"))
+            try MaxNativeStateSQLite.assertNoOfflineMaintenance(
+                databaseURL: self.rootURL.appendingPathComponent("state/max.sqlite"))
             try self.execute("BEGIN EXCLUSIVE")
             do {
                 let result = try operation()
                 try Task.checkCancellation()
-                try AurotroneNativeStateSQLite.assertNoOfflineMaintenance(
-                    databaseURL: self.rootURL.appendingPathComponent("state/aurotrone.sqlite"))
+                try MaxNativeStateSQLite.assertNoOfflineMaintenance(
+                    databaseURL: self.rootURL.appendingPathComponent("state/max.sqlite"))
                 try self.execute("COMMIT")
                 return result
             } catch {
@@ -388,13 +388,13 @@ public final class AurotroneClientCredentialStore: @unchecked Sendable {
     }
 
     private func connection() throws -> OpaquePointer {
-        guard let database else { throw AurotroneNativeStateError("Local client credential custody was released") }
+        guard let database else { throw MaxNativeStateError("Local client credential custody was released") }
         return database
     }
 
-    private func failure(_ operation: String) -> AurotroneNativeStateError {
+    private func failure(_ operation: String) -> MaxNativeStateError {
         let code = self.database.map(sqlite3_errcode)
-        return AurotroneNativeStateError(
+        return MaxNativeStateError(
             "Could not \(operation) for local client credentials",
             code: code == SQLITE_BUSY || code == SQLITE_LOCKED ? .busy : .failure)
     }
@@ -443,7 +443,7 @@ public final class AurotroneClientCredentialStore: @unchecked Sendable {
 
     static func text(_ statement: OpaquePointer, _ column: Int32) throws -> String {
         guard sqlite3_column_type(statement, column) == SQLITE_TEXT, let text = sqlite3_column_text(statement, column)
-        else { throw AurotroneNativeStateError("Invalid local client credential text") }
+        else { throw MaxNativeStateError("Invalid local client credential text") }
         return String(cString: text)
     }
 
@@ -460,7 +460,7 @@ public final class AurotroneClientCredentialStore: @unchecked Sendable {
 
     private func validateSchema() throws {
         let normalize: (String) -> String = { $0.filter { !$0.isWhitespace && $0 != ";" } }
-        let expected = Set(AurotroneClientCredentialSchema.statements.map(normalize))
+        let expected = Set(MaxClientCredentialSchema.statements.map(normalize))
         var observed = Set<String>()
         try withStatement("SELECT sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'", []) {
             while true {
@@ -473,7 +473,7 @@ public final class AurotroneClientCredentialStore: @unchecked Sendable {
             }
         }
         guard observed == expected else {
-            throw AurotroneNativeStateError("Local client credential schema does not match version 1")
+            throw MaxNativeStateError("Local client credential schema does not match version 1")
         }
     }
 
@@ -485,25 +485,25 @@ public final class AurotroneClientCredentialStore: @unchecked Sendable {
                 withIntermediateDirectories: true,
                 attributes: [.posixPermissions: 0o700])
             guard mkdir(directory.path, 0o700) == 0 || errno == EEXIST else {
-                throw AurotroneNativeStateError("Could not create local client credential directory")
+                throw MaxNativeStateError("Could not create local client credential directory")
             }
         }
         var info = stat()
         guard lstat(directory.path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR, info.st_uid == geteuid(),
               info.st_mode & 0o077 == 0
-        else { throw AurotroneNativeStateError("Local client credential directory is missing or unsafe") }
-        try AurotroneNativeStateSQLite.secureDirectory(directory)
+        else { throw MaxNativeStateError("Local client credential directory is missing or unsafe") }
+        try MaxNativeStateSQLite.secureDirectory(directory)
         if lstat(url.path, &info) != 0, errno == ENOENT, createIfMissing {
             let descriptor = open(url.path, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC | O_NOFOLLOW, 0o600)
             if descriptor >= 0 {
                 Darwin.close(descriptor)
             } else if errno != EEXIST {
-                throw AurotroneNativeStateError("Could not create local client credentials")
+                throw MaxNativeStateError("Could not create local client credentials")
             }
         }
         guard lstat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG, info.st_uid == geteuid(),
               info.st_mode & 0o077 == 0, info.st_nlink == 1
-        else { throw AurotroneNativeStateError("Local client credential file is missing or unsafe") }
-        try AurotroneNativeStateSQLite.secureDatabaseFiles(url)
+        else { throw MaxNativeStateError("Local client credential file is missing or unsafe") }
+        try MaxNativeStateSQLite.secureDatabaseFiles(url)
     }
 }

@@ -14,20 +14,20 @@ final class SimulatorCapabilityFidelityUITests: XCTestCase {
 
     private func probe(_ mode: String) throws {
         let environment = ProcessInfo.processInfo.environment
-        try XCTSkipUnless(environment["AUROTRONE_SIMULATOR_FIDELITY"] == "1")
+        try XCTSkipUnless(environment["MAX_SIMULATOR_FIDELITY"] == "1")
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = [
-            "--aurotrone-initial-tab", "chat",
-            "--aurotrone-initial-destination", "chat",
-            "--aurotrone-sidebar-visibility", "hidden",
-            "--aurotrone-ui-test-readiness", "--aurotrone-screenshot-mode",
-            "--aurotrone-simulator-capability", mode,
+            "--max-initial-tab", "chat",
+            "--max-initial-destination", "chat",
+            "--max-sidebar-visibility", "hidden",
+            "--max-ui-test-readiness", "--max-screenshot-mode",
+            "--max-simulator-capability", mode,
         ]
-        app.launchEnvironment = ["AUROTRONE_SIMULATOR_FIDELITY": "1"]
+        app.launchEnvironment = ["MAX_SIMULATOR_FIDELITY": "1"]
         if mode == "network" {
-            app.launchEnvironment["AUROTRONE_FIDELITY_LOOPBACK_URL"] = try XCTUnwrap(
-                environment["AUROTRONE_FIDELITY_LOOPBACK_URL"])
+            app.launchEnvironment["MAX_FIDELITY_LOOPBACK_URL"] = try XCTUnwrap(
+                environment["MAX_FIDELITY_LOOPBACK_URL"])
         }
         app.launch()
         defer { app.terminate() }
@@ -36,7 +36,7 @@ final class SimulatorCapabilityFidelityUITests: XCTestCase {
         XCTAssertTrue(readiness.waitForExistence(timeout: 30))
         expectation(for: NSPredicate(format: "value == %@", "ready:chat"), evaluatedWith: readiness)
         waitForExpectations(timeout: 30)
-        let result = app.descendants(matching: .any)["Aurotrone.CapabilityProbe"]
+        let result = app.descendants(matching: .any)["Max.CapabilityProbe"]
         XCTAssertTrue(result.waitForExistence(timeout: 10))
         expectation(
             for: NSPredicate(format: "value == %@ OR value BEGINSWITH %@", "passed", "failed:"),
@@ -54,7 +54,7 @@ final class SimulatorCapabilityFidelityUITests: XCTestCase {
             "failed:targeted-removal", "failed:cleanup", "failed:cancelled", "failed:probe",
         ]
         let reported = knownResults.contains(value) ? value : "unexpected"
-        print("AUROTRONE_CAPABILITY_RESULT \(mode) \(reported)")
+        print("MAX_CAPABILITY_RESULT \(mode) \(reported)")
         XCTAssertEqual(value, "passed")
     }
 }

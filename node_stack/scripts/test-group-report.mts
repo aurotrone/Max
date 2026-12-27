@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import pMap from "p-map";
 import {
   booleanFlag,
@@ -546,7 +546,7 @@ async function runVitestJsonReport(params: RunVitestParams) {
     env: {
       ...process.env,
       ...params.env,
-      AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "0",
+      MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "0",
     },
     killGraceMs: params.killGraceMs,
     logPath: params.logPath,
@@ -762,15 +762,15 @@ function withUniqueLabels<Plan extends { label: string }>(plans: Plan[]) {
 }
 
 function buildFullSuiteLeafRunPlans() {
-  const previousLeafShards = process.env.AUROTRONE_TEST_PROJECTS_LEAF_SHARDS;
-  process.env.AUROTRONE_TEST_PROJECTS_LEAF_SHARDS = "1";
+  const previousLeafShards = process.env.MAX_TEST_PROJECTS_LEAF_SHARDS;
+  process.env.MAX_TEST_PROJECTS_LEAF_SHARDS = "1";
   try {
     return buildFullSuiteVitestRunPlans([], process.cwd());
   } finally {
     if (previousLeafShards === undefined) {
-      delete process.env.AUROTRONE_TEST_PROJECTS_LEAF_SHARDS;
+      delete process.env.MAX_TEST_PROJECTS_LEAF_SHARDS;
     } else {
-      process.env.AUROTRONE_TEST_PROJECTS_LEAF_SHARDS = previousLeafShards;
+      process.env.MAX_TEST_PROJECTS_LEAF_SHARDS = previousLeafShards;
     }
   }
 }
@@ -802,14 +802,14 @@ export function resolveFullSuiteVitestEnv(
 ): NodeJS.ProcessEnv {
   if (
     !args.fullSuite ||
-    env.AUROTRONE_VITEST_MAX_WORKERS?.trim() ||
-    env.AUROTRONE_TEST_WORKERS?.trim()
+    env.MAX_VITEST_MAX_WORKERS?.trim() ||
+    env.MAX_TEST_WORKERS?.trim()
   ) {
     return {};
   }
 
   return {
-    AUROTRONE_VITEST_MAX_WORKERS: label === "commands" ? "1" : "2",
+    MAX_VITEST_MAX_WORKERS: label === "commands" ? "1" : "2",
   };
 }
 

@@ -1,7 +1,7 @@
 import Foundation
 import Network
 import Observation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 struct HealthSnapshot: Codable {
@@ -90,7 +90,7 @@ final class HealthStore {
 
     static let shared = HealthStore()
 
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "health")
+    private static let logger = Logger(subsystem: "ai.max", category: "health")
 
     private struct Output {
         let revision: UInt64?
@@ -278,7 +278,7 @@ final class HealthStore {
             guard self.ownsRefresh(refresh) else { return }
             if reason != .background { self.output.snapshot = nil }
             guard !(error is CancellationError), self.refreshIsCurrent(refresh) else { return }
-            let desc = MacAurotroneIDConnectionIssue.current(error)?.message ?? error.localizedDescription
+            let desc = MacMaxIDConnectionIssue.current(error)?.message ?? error.localizedDescription
             self.output.lastError = desc
             if previousError != desc {
                 Self.logger.error("health refresh failed \(desc, privacy: .public)")
@@ -353,9 +353,9 @@ final class HealthStore {
             // Linking is optional if another channel is healthy; keep the state and label in agreement.
             if let fallback = self.resolveFallbackChannel(snap, excluding: link.id) {
                 let label = snap.channelLabels?[fallback.id] ?? fallback.id.capitalized
-                return (.degraded("Not linked"), "\(label) ok · Not linked — run aurotrone login")
+                return (.degraded("Not linked"), "\(label) ok · Not linked — run max login")
             }
-            return (.linkingNeeded, "Not linked — run aurotrone login")
+            return (.linkingNeeded, "Not linked — run max login")
         }
         if link.summary.linked == nil, link.summary.configured != true {
             return (.unknown, "\(label) not configured")
@@ -395,7 +395,7 @@ final class HealthStore {
             if lower.contains("connection refused") {
                 let port = GatewayEnvironment.gatewayPort()
                 let host = GatewayConnectivityCoordinator.shared.localEndpointHostLabel ?? "127.0.0.1:\(port)"
-                return "The gateway control port (\(host)) isn’t listening — restart Aurotrone to bring it back."
+                return "The gateway control port (\(host)) isn’t listening — restart Max to bring it back."
             }
             if lower.contains("timeout") {
                 return "Timed out waiting for the control server; the gateway may be crashed or still starting."
@@ -407,7 +407,7 @@ final class HealthStore {
 
     func describeFailure(from snap: HealthSnapshot, fallback: String?) -> String {
         if let link = self.resolveHealthChannel(snap) {
-            if link.summary.linked == false { return "Not linked — run aurotrone login" }
+            if link.summary.linked == false { return "Not linked — run max login" }
             if let failure = Self.currentChannelFailure(link.summary) { return failure }
         }
         if let fallback, !fallback.isEmpty {

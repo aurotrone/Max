@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import Testing
 
 private func setupCode(from payload: String) -> String {
@@ -42,28 +42,28 @@ private func agentAction(
 
 @Suite struct DeepLinksSecurityTests {
     @Test func parseRejectsUnknownHost() {
-        let url = URL(string: "aurotrone://nope?message=hi")!
+        let url = URL(string: "max://nope?message=hi")!
         #expect(DeepLinkParser.parse(url) == nil)
     }
 
     @Test func parseHostIsCaseInsensitive() {
-        let url = URL(string: "aurotrone://AGENT?message=Hello")!
+        let url = URL(string: "max://AGENT?message=Hello")!
         #expect(DeepLinkParser.parse(url) == agentAction(message: "Hello"))
     }
 
-    @Test func parseRejectsNonAurotroneScheme() {
+    @Test func parseRejectsNonMaxScheme() {
         let url = URL(string: "https://example.com/agent?message=hi")!
         #expect(DeepLinkParser.parse(url) == nil)
     }
 
     @Test func parseRejectsEmptyMessage() {
-        let url = URL(string: "aurotrone://agent?message=%20%20%0A")!
+        let url = URL(string: "max://agent?message=%20%20%0A")!
         #expect(DeepLinkParser.parse(url) == nil)
     }
 
     @Test func parseAgentLinkParsesCommonFields() {
         let url =
-            URL(string: "aurotrone://agent?message=Hello&deliver=1&sessionKey=node-test&thinking=low&timeoutSeconds=30")!
+            URL(string: "max://agent?message=Hello&deliver=1&sessionKey=node-test&thinking=low&timeoutSeconds=30")!
         #expect(DeepLinkParser.parse(url) == agentAction(
             message: "Hello",
             sessionKey: "node-test",
@@ -75,7 +75,7 @@ private func agentAction(
     @Test func parseAgentLinkParsesTargetRoutingFields() {
         let url =
             URL(
-                string: "aurotrone://agent?message=Hello%20World&deliver=1&to=%2B15551234567&channel=whatsapp&key=secret")!
+                string: "max://agent?message=Hello%20World&deliver=1&to=%2B15551234567&channel=whatsapp&key=secret")!
         #expect(DeepLinkParser.parse(url) == agentAction(
             message: "Hello World",
             deliver: true,
@@ -85,17 +85,17 @@ private func agentAction(
     }
 
     @Test func parseRejectsNegativeTimeoutSeconds() {
-        let url = URL(string: "aurotrone://agent?message=Hello&timeoutSeconds=-1")!
+        let url = URL(string: "max://agent?message=Hello&timeoutSeconds=-1")!
         #expect(DeepLinkParser.parse(url) == agentAction(message: "Hello"))
     }
 
     @Test func parseGatewayLinkParsesCommonFields() {
         let url = URL(
-            string: "aurotrone://gateway?host=aurotrone.local&port=18789&tls=1&token=abc&password=def")!
+            string: "max://gateway?host=max.local&port=18789&tls=1&token=abc&password=def")!
         #expect(
             DeepLinkParser.parse(url) == .gateway(
                 .init(
-                    host: "aurotrone.local",
+                    host: "max.local",
                     port: 18789,
                     tls: true,
                     bootstrapToken: nil,
@@ -105,11 +105,11 @@ private func agentAction(
 
     @Test func parseGatewayLinkAllowsPrivateLanWs() {
         let url = URL(
-            string: "aurotrone://gateway?host=aurotrone.local&port=18789&tls=0&token=abc")!
+            string: "max://gateway?host=max.local&port=18789&tls=0&token=abc")!
         #expect(
             DeepLinkParser.parse(url) == .gateway(
                 .init(
-                    host: "aurotrone.local",
+                    host: "max.local",
                     port: 18789,
                     tls: false,
                     bootstrapToken: nil,
@@ -118,12 +118,12 @@ private func agentAction(
     }
 
     @Test func parseGatewayLinkRejectsInvalidPort() {
-        let url = URL(string: "aurotrone://gateway?host=gateway.example.com&port=70000&tls=1")!
+        let url = URL(string: "max://gateway?host=gateway.example.com&port=70000&tls=1")!
         #expect(DeepLinkParser.parse(url) == nil)
     }
 
     @Test func parseGatewayLinkRejectsMalformedPort() {
-        let url = URL(string: "aurotrone://gateway?host=gateway.example.com&port=not-a-port&tls=1")!
+        let url = URL(string: "max://gateway?host=gateway.example.com&port=not-a-port&tls=1")!
         #expect(DeepLinkParser.parse(url) == nil)
     }
 
@@ -218,20 +218,20 @@ private func agentAction(
     }
 
     @Test func dashboardDeepLinkParses() {
-        let url = URL(string: "aurotrone://dashboard")!
+        let url = URL(string: "max://dashboard")!
         #expect(DeepLinkParser.parse(url) == .dashboard)
     }
 
     @Test func debugDashboardDeepLinkParses() {
-        let url = URL(string: "aurotrone-debug://dashboard")!
+        let url = URL(string: "max-debug://dashboard")!
         #expect(DeepLinkParser.parse(url) == .dashboard)
     }
 
-    @Test(arguments: ["aurotrone", "aurotrone-debug"])
+    @Test(arguments: ["max", "max-debug"])
     func gatewayAddDeepLinkPreservesAddressAndLabel(scheme: String) throws {
         var components = URLComponents(string: "\(scheme)://gateway/add")!
         components.queryItems = [
-            URLQueryItem(name: "url", value: "HTTPS://Gateway.Example:8443/aurotrone%20gateway/"),
+            URLQueryItem(name: "url", value: "HTTPS://Gateway.Example:8443/max%20gateway/"),
             URLQueryItem(name: "name", value: " Research & Design "),
         ]
         let route = DeepLinkParser.parse(try #require(components.url))
@@ -239,7 +239,7 @@ private func agentAction(
             Issue.record("Expected a gateway-add intent")
             return
         }
-        #expect(link.url.absoluteString == "https://gateway.example:8443/aurotrone%20gateway/")
+        #expect(link.url.absoluteString == "https://gateway.example:8443/max%20gateway/")
         #expect(link.name == "Research & Design")
         #expect(GatewayConnectDeepLink.fromSetupInput(components.url!.absoluteString) == nil)
     }
@@ -247,11 +247,11 @@ private func agentAction(
     @Test(arguments: [
         "https://gateway.example/",
         "https://127.0.0.1:8443/",
-        "https://aurotrone.local/gateway",
+        "https://max.local/gateway",
         "https://gateway.example/operator%2Fteam",
     ])
     func gatewayAddDeepLinkDoesNotRequireADeploymentHostname(address: String) throws {
-        var components = URLComponents(string: "aurotrone://gateway/add")!
+        var components = URLComponents(string: "max://gateway/add")!
         components.queryItems = [URLQueryItem(name: "url", value: address)]
         guard case let .gatewayAdd(link) = DeepLinkParser.parse(try #require(components.url)) else {
             Issue.record("Expected a gateway-add intent")
@@ -275,7 +275,7 @@ private func agentAction(
         "https://gateway.example:65536/",
     ])
     func gatewayAddDeepLinkRejectsNonAddressMetadata(address: String) throws {
-        var components = URLComponents(string: "aurotrone://gateway/add")!
+        var components = URLComponents(string: "max://gateway/add")!
         components.queryItems = [URLQueryItem(name: "url", value: address)]
         #expect(DeepLinkParser.parse(try #require(components.url)) == nil)
     }
@@ -284,58 +284,58 @@ private func agentAction(
         var address = try #require(URLComponents(string: "https://gateway.example/"))
         address.user = "fixture-user"
         address.password = "fixture-password"
-        var link = try #require(URLComponents(string: "aurotrone://gateway/add"))
+        var link = try #require(URLComponents(string: "max://gateway/add"))
         link.queryItems = [URLQueryItem(name: "url", value: try #require(address.url).absoluteString)]
         #expect(DeepLinkParser.parse(try #require(link.url)) == nil)
     }
 
     @Test(arguments: [
-        "aurotrone://gateway/add?url=https%3A%2F%2Fgateway.example&token=secret",
-        "aurotrone://gateway/add?url=https%3A%2F%2Fgateway.example&password=secret",
-        "aurotrone://gateway/add?url=https%3A%2F%2Fgateway.example&url=https%3A%2F%2Fother.example",
-        "aurotrone://gateway/add?url=https%3A%2F%2Fgateway.example&name=One&name=Two",
-        "aurotrone://gateway/add?url=https%3A%2F%2Fgateway.example#secret",
-        "aurotrone://user@gateway/add?url=https%3A%2F%2Fgateway.example",
-        "aurotrone://gateway:443/add?url=https%3A%2F%2Fgateway.example",
-        "aurotrone://gateway/add?host=gateway.example&tls=1&token=secret",
+        "max://gateway/add?url=https%3A%2F%2Fgateway.example&token=secret",
+        "max://gateway/add?url=https%3A%2F%2Fgateway.example&password=secret",
+        "max://gateway/add?url=https%3A%2F%2Fgateway.example&url=https%3A%2F%2Fother.example",
+        "max://gateway/add?url=https%3A%2F%2Fgateway.example&name=One&name=Two",
+        "max://gateway/add?url=https%3A%2F%2Fgateway.example#secret",
+        "max://user@gateway/add?url=https%3A%2F%2Fgateway.example",
+        "max://gateway:443/add?url=https%3A%2F%2Fgateway.example",
+        "max://gateway/add?host=gateway.example&tls=1&token=secret",
     ])
     func gatewayAddDeepLinkRejectsCredentialsAndAmbiguousParameters(raw: String) throws {
         #expect(DeepLinkParser.parse(try #require(URL(string: raw))) == nil)
     }
 
     @Test func gatewayDeepLinkUsesTlsDefaultPortWhenPortMissing() {
-        let link = gatewayLink(from: "aurotrone://gateway?host=gateway.example.com&tls=1")
+        let link = gatewayLink(from: "max://gateway?host=gateway.example.com&tls=1")
         #expect(link?.port == 443)
         #expect(link?.tls == true)
     }
 
     @Test func gatewayDeepLinkUsesPlaintextDefaultPortWhenPortMissing() {
-        let link = gatewayLink(from: "aurotrone://gateway?host=127.0.0.1&tls=0")
+        let link = gatewayLink(from: "max://gateway?host=127.0.0.1&tls=0")
         #expect(link?.port == 18789)
         #expect(link?.tls == false)
     }
 
     @Test func gatewayDeepLinkPreservesExplicitTlsPort() {
-        let link = gatewayLink(from: "aurotrone://gateway?host=gateway.example.com&port=18789&tls=1")
+        let link = gatewayLink(from: "max://gateway?host=gateway.example.com&port=18789&tls=1")
         #expect(link?.port == 18789)
         #expect(link?.tls == true)
     }
 
     @Test func gatewayDeepLinkRejectsInsecureNonLoopbackWs() {
         let url = URL(
-            string: "aurotrone://gateway?host=attacker.example&port=18789&tls=0&token=abc")!
+            string: "max://gateway?host=attacker.example&port=18789&tls=0&token=abc")!
         #expect(DeepLinkParser.parse(url) == nil)
     }
 
     @Test func gatewayDeepLinkRejectsInsecurePrefixBypassHost() {
         let url = URL(
-            string: "aurotrone://gateway?host=127.attacker.example&port=18789&tls=0&token=abc")!
+            string: "max://gateway?host=127.attacker.example&port=18789&tls=0&token=abc")!
         #expect(DeepLinkParser.parse(url) == nil)
     }
 
     @Test func gatewayDeepLinkAllowsLoopbackWs() {
         let url = URL(
-            string: "aurotrone://gateway?host=127.0.0.1&port=18789&tls=0&token=abc")!
+            string: "max://gateway?host=127.0.0.1&port=18789&tls=0&token=abc")!
         #expect(
             DeepLinkParser.parse(url) == .gateway(
                 .init(
@@ -402,35 +402,35 @@ private func agentAction(
     }
 
     @Test func setupCodePreservesPrimaryGatewayContextPath() {
-        let payload = #"{"url":"wss://gateway.example/aurotrone-gw","bootstrapToken":"tok"}"#
+        let payload = #"{"url":"wss://gateway.example/max-gw","bootstrapToken":"tok"}"#
         let link = GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload))
 
-        #expect(link?.contextPath == "/aurotrone-gw")
-        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/aurotrone-gw")
+        #expect(link?.contextPath == "/max-gw")
+        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/max-gw")
     }
 
     @Test func setupCodeDecodesGatewayContextPathExactlyOnce() {
-        let payload = #"{"url":"wss://gateway.example/aurotrone%20gateway","bootstrapToken":"tok"}"#
+        let payload = #"{"url":"wss://gateway.example/max%20gateway","bootstrapToken":"tok"}"#
         let link = GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload))
 
-        #expect(link?.contextPath == "/aurotrone%20gateway")
-        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/aurotrone%20gateway")
+        #expect(link?.contextPath == "/max%20gateway")
+        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/max%20gateway")
     }
 
     @Test func setupCodePreservesEscapedGatewayPathDelimiter() {
-        let payload = #"{"url":"wss://gateway.example/aurotrone%2Fgateway","bootstrapToken":"tok"}"#
+        let payload = #"{"url":"wss://gateway.example/max%2Fgateway","bootstrapToken":"tok"}"#
         let link = GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload))
 
-        #expect(link?.contextPath == "/aurotrone%2Fgateway")
-        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/aurotrone%2Fgateway")
+        #expect(link?.contextPath == "/max%2Fgateway")
+        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/max%2Fgateway")
     }
 
     @Test func setupCodePreservesNonUTF8GatewayPathOctet() {
-        let payload = #"{"url":"wss://gateway.example/aurotrone%FFgateway","bootstrapToken":"tok"}"#
+        let payload = #"{"url":"wss://gateway.example/max%FFgateway","bootstrapToken":"tok"}"#
         let link = GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload))
 
-        #expect(link?.contextPath == "/aurotrone%FFgateway")
-        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/aurotrone%FFgateway")
+        #expect(link?.contextPath == "/max%FFgateway")
+        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/max%FFgateway")
     }
 
     @Test func setupCodeAllowsPrivateLanWs() {
@@ -446,10 +446,10 @@ private func agentAction(
     }
 
     @Test func setupCodeAllowsMDNSWs() {
-        let payload = #"{"url":"ws://aurotrone.local:18789","bootstrapToken":"tok"}"#
+        let payload = #"{"url":"ws://max.local:18789","bootstrapToken":"tok"}"#
         #expect(
             GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload)) == .init(
-                host: "aurotrone.local",
+                host: "max.local",
                 port: 18789,
                 tls: false,
                 bootstrapToken: "tok",
@@ -563,9 +563,9 @@ private func agentAction(
 
     @Test func setupCodeRejectsGatewayURLMetadata() {
         let urls = [
-            "wss://user@gateway.example/aurotrone-gw",
-            "wss://gateway.example/aurotrone-gw?mode=setup",
-            "wss://gateway.example/aurotrone-gw#fragment",
+            "wss://user@gateway.example/max-gw",
+            "wss://gateway.example/max-gw?mode=setup",
+            "wss://gateway.example/max-gw#fragment",
         ]
 
         for url in urls {
@@ -658,10 +658,10 @@ private func agentAction(
     }
 
     @Test func setupCodeAllowsPrivateLanHostPayload() {
-        let payload = #"{"host":"aurotrone.local","port":18789,"tls":false,"bootstrapToken":"tok"}"#
+        let payload = #"{"host":"max.local","port":18789,"tls":false,"bootstrapToken":"tok"}"#
         #expect(
             GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload)) == .init(
-                host: "aurotrone.local",
+                host: "max.local",
                 port: 18789,
                 tls: false,
                 bootstrapToken: "tok",

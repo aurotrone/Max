@@ -4,7 +4,7 @@ import Foundation
 import OSLog
 
 final class ExecApprovalsSocketServer: @unchecked Sendable {
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "exec-approvals.socket")
+    private let logger = Logger(subsystem: "ai.max", category: "exec-approvals.socket")
     private let token: String
     private let onPrompt: @Sendable (ExecApprovalPromptRequest) async -> ExecApprovalDecision?
     private let onExec: @Sendable (ExecHostRequest) async -> ExecHostResponse
@@ -24,7 +24,7 @@ final class ExecApprovalsSocketServer: @unchecked Sendable {
         self.onUnexpectedStop = onUnexpectedStop
         self.listener = LocalSocketServer(
             socketPath: socketPath,
-            logger: Logger(subsystem: "ai.aurotrone", category: "exec-approvals.socket"))
+            logger: Logger(subsystem: "ai.max", category: "exec-approvals.socket"))
     }
 
     var isListening: Bool {

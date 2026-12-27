@@ -24,16 +24,16 @@ import { appendBoundedTail, formatBoundedTail } from "./lib/bounded-output-tail.
 import { terminateManagedChild } from "./lib/managed-child-process.mts";
 import { resolveNpmJsonEntries } from "./lib/npm-json-output.mts";
 import {
-  cleanPackedAurotroneTarballs,
+  cleanPackedMaxTarballs,
   validatePackedTarballOutputName,
-} from "./lib/packed-aurotrone-tarballs.mts";
+} from "./lib/packed-max-tarballs.mts";
 import { resolveRepoRoot } from "./lib/repo-root.mjs";
 import { resolveNpmRunner } from "./npm-runner.mts";
 import { validatePackageSourceDir } from "./package-source-preflight.mjs";
 import { createPrepublishPluginRegistryArtifact } from "./prepublish-plugin-registry-artifact.mjs";
 
 const ROOT_DIR = resolveRepoRoot(import.meta.url);
-const DEFAULT_OUTPUT_NAME = "aurotrone-current.tgz";
+const DEFAULT_OUTPUT_NAME = "max-current.tgz";
 const PACKAGE_URL_DOWNLOAD_TIMEOUT_MS = 60_000;
 const PACKAGE_URL_MAX_BYTES = 250 * 1024 * 1024;
 const PACKAGE_URL_MAX_REDIRECTS = 5;
@@ -121,7 +121,7 @@ const SIGNAL_EXIT_CODES = {
 } as const;
 type ForwardedSignal = keyof typeof SIGNAL_EXIT_CODES;
 const TRUSTED_PACKAGE_SOURCE_POLICY = ".github/package-trusted-sources.json";
-const TRUSTED_PACKAGE_SOURCE_TOKEN_ENV = "AUROTRONE_TRUSTED_PACKAGE_TOKEN";
+const TRUSTED_PACKAGE_SOURCE_TOKEN_ENV = "MAX_TRUSTED_PACKAGE_TOKEN";
 const BLOCKED_PACKAGE_HOSTNAMES = new Set([
   "localhost",
   "localhost.localdomain",
@@ -148,11 +148,11 @@ for (const signal of Object.keys(SIGNAL_EXIT_CODES) as ForwardedSignal[]) {
     }, FORWARDED_SIGNAL_KILL_AFTER_MS);
   });
 }
-export const AUROTRONE_PACKAGE_SPEC_RE =
-  /^aurotrone@(beta|extended-stable|latest|[0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*(-[1-9][0-9]*|-(alpha|beta)\.[1-9][0-9]*)?)$/u;
+export const MAX_PACKAGE_SPEC_RE =
+  /^max@(beta|extended-stable|latest|[0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*(-[1-9][0-9]*|-(alpha|beta)\.[1-9][0-9]*)?)$/u;
 
 function usage() {
-  return `Usage: node --import tsx scripts/resolve-aurotrone-package-candidate.mts --source <ref|npm|url|trusted-url|artifact> --output-dir <dir> [options]
+  return `Usage: node --import tsx scripts/resolve-max-package-candidate.mts --source <ref|npm|url|trusted-url|artifact> --output-dir <dir> [options]
 
 Options:
   --package-spec <spec>       Published npm spec for source=npm.
@@ -242,28 +242,28 @@ export function parseArgs(argv: readonly string[]) {
   return options;
 }
 
-function resolvePackedAurotroneTarballFilename(value: unknown) {
+function resolvePackedMaxTarballFilename(value: unknown) {
   const filename = typeof value === "string" ? value.trim() : "";
   if (
-    !/^aurotrone-[A-Za-z0-9._-]+\.tgz$/u.test(filename) ||
+    !/^max-[A-Za-z0-9._-]+\.tgz$/u.test(filename) ||
     filename.includes("\0") ||
     filename !== path.basename(filename) ||
     filename !== path.win32.basename(filename)
   ) {
     throw new Error(
-      `npm pack reported unsafe Aurotrone tarball filename: ${JSON.stringify(filename)}`,
+      `npm pack reported unsafe Max tarball filename: ${JSON.stringify(filename)}`,
     );
   }
   return filename;
 }
 
-export function validateAurotronePackageSpec(spec: string) {
-  if (spec === "aurotrone@alpha") {
+export function validateMaxPackageSpec(spec: string) {
+  if (spec === "max@alpha") {
     throw new Error("Alpha releases are retired; use a beta prerelease instead.");
   }
-  if (!AUROTRONE_PACKAGE_SPEC_RE.test(spec)) {
+  if (!MAX_PACKAGE_SPEC_RE.test(spec)) {
     throw new Error(
-      `package_spec must be aurotrone@beta, aurotrone@extended-stable, aurotrone@latest, or an exact Aurotrone release version; got: ${spec}`,
+      `package_spec must be max@beta, max@extended-stable, max@latest, or an exact Max release version; got: ${spec}`,
     );
   }
 }
@@ -279,7 +279,7 @@ export function resolveNpmPackageCandidatePackRunner(
     platform?: typeof process.platform;
   } = {},
 ): NpmPackageCandidatePackRunner {
-  validateAurotronePackageSpec(packageSpec);
+  validateMaxPackageSpec(packageSpec);
   return resolveNpmRunner({
     comSpec: params.comSpec,
     env: params.env,
@@ -289,7 +289,7 @@ export function resolveNpmPackageCandidatePackRunner(
       "pack",
       packageSpec,
       "--ignore-scripts",
-      "--min-release-age-exclude=aurotrone",
+      "--min-release-age-exclude=max",
       "--json",
       "--pack-destination",
       outputDir,
@@ -663,7 +663,7 @@ async function resolveTrustedRepoRef(ref: string) {
   }
 
   throw new Error(
-    `package_ref ${ref} resolved to ${selectedSha}, which is not reachable from an Aurotrone branch or release tag`,
+    `package_ref ${ref} resolved to ${selectedSha}, which is not reachable from an Max branch or release tag`,
   );
 }
 
@@ -671,7 +671,7 @@ async function preparePackageSourceWorktree(ref: string) {
   const { selectedSha, trustedReason } = await resolveTrustedRepoRef(ref);
   const sourceDir = path.join(
     process.env.RUNNER_TEMP || os.tmpdir(),
-    `aurotrone-package-source-${process.pid}`,
+    `max-package-source-${process.pid}`,
   );
   await fs.rm(sourceDir, { recursive: true, force: true });
   await run("git", ["worktree", "add", "--detach", sourceDir, selectedSha]);
@@ -733,7 +733,7 @@ async function moveNewestPackedTarball(outputDir: string, packOutput: string, ou
     const packedFilename =
       packedEntry && typeof packedEntry.filename === "string" ? packedEntry.filename : "";
     if (packedFilename) {
-      filename = resolvePackedAurotroneTarballFilename(packedFilename);
+      filename = resolvePackedMaxTarballFilename(packedFilename);
     }
   }
   if (!filename) {
@@ -741,12 +741,12 @@ async function moveNewestPackedTarball(outputDir: string, packOutput: string, ou
       const trimmed = line.trim();
       if (
         trimmed.endsWith(".tgz") &&
-        (trimmed.startsWith("aurotrone-") ||
+        (trimmed.startsWith("max-") ||
           trimmed.includes(":") ||
           trimmed.includes("/") ||
           trimmed.includes("\\"))
       ) {
-        filename = resolvePackedAurotroneTarballFilename(trimmed);
+        filename = resolvePackedMaxTarballFilename(trimmed);
       }
     }
   }
@@ -756,7 +756,7 @@ async function moveNewestPackedTarball(outputDir: string, packOutput: string, ou
       entries
         .filter((entry) => {
           try {
-            return resolvePackedAurotroneTarballFilename(entry) === entry;
+            return resolvePackedMaxTarballFilename(entry) === entry;
           } catch {
             return false;
           }
@@ -765,7 +765,7 @@ async function moveNewestPackedTarball(outputDir: string, packOutput: string, ou
         .at(-1) ?? "";
   }
   if (!filename) {
-    throw new Error(`npm pack produced no Aurotrone tarball in ${outputDir}`);
+    throw new Error(`npm pack produced no Max tarball in ${outputDir}`);
   }
   const packed = path.join(outputDir, filename);
   const target = path.join(outputDir, outputName);
@@ -1446,7 +1446,7 @@ async function resolveCandidate(options: PackageCandidateOptions) {
       validatePackageSourceDir(packageSource.sourceDir, { allowUnreleasedChangelog: true });
       await installPackageSourceDeps(packageSource.sourceDir);
       await run("node", [
-        "scripts/package-aurotrone-for-docker.mjs",
+        "scripts/package-max-for-docker.mjs",
         "--allow-unreleased-changelog",
         "--source-dir",
         packageSource.sourceDir,
@@ -1459,7 +1459,7 @@ async function resolveCandidate(options: PackageCandidateOptions) {
       const npmPackRunner = resolveNpmPackageCandidatePackRunner(options.packageSpec, outputDir, {
         env: process.env,
       });
-      await cleanPackedAurotroneTarballs(outputDir);
+      await cleanPackedMaxTarballs(outputDir);
       const packOutput = await run(npmPackRunner.command, npmPackRunner.args, {
         capture: true,
         env: npmPackRunner.env,
@@ -1572,13 +1572,13 @@ async function resolveCandidate(options: PackageCandidateOptions) {
 
   const artifactSha256 = typeof artifactMetadata.sha256 === "string" ? artifactMetadata.sha256 : "";
   const digest = await assertExpectedSha256(target, options.packageSha256 || artifactSha256);
-  console.error(`Checking Aurotrone package tarball: ${target}`);
+  console.error(`Checking Max package tarball: ${target}`);
   const checkStartedAt = Date.now();
-  await run("node", ["scripts/check-aurotrone-package-tarball.mjs", target], {
+  await run("node", ["scripts/check-max-package-tarball.mjs", target], {
     timeoutMs: 5 * 60 * 1000,
   });
   console.error(
-    `Aurotrone package tarball check finished in ${Math.round((Date.now() - checkStartedAt) / 1000)}s`,
+    `Max package tarball check finished in ${Math.round((Date.now() - checkStartedAt) / 1000)}s`,
   );
   const pkg = await readPackageJson(target);
   if (!packageSourceSha) {
@@ -1610,8 +1610,8 @@ async function resolveCandidate(options: PackageCandidateOptions) {
     version: pkg.version,
   };
 
-  if (pkg.name !== "aurotrone") {
-    throw new Error(`package candidate must be named "aurotrone"; got: ${pkg.name || "<missing>"}`);
+  if (pkg.name !== "max") {
+    throw new Error(`package candidate must be named "max"; got: ${pkg.name || "<missing>"}`);
   }
   if (!pkg.version) {
     throw new Error("package candidate package.json has no version");

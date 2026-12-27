@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 
 @MainActor
 final class ScreenRecordingPermissionState {
@@ -25,7 +25,7 @@ final class ScreenRecordingPermissionState {
         return await check(true)
     }
 
-    func missingState(granted: Bool) -> AurotronePermissionState? {
+    func missingState(granted: Bool) -> MaxPermissionState? {
         if self.needsRestart { return .restartRequired }
         return granted ? nil : self.requestAttempted ? .denied : .notDetermined
     }

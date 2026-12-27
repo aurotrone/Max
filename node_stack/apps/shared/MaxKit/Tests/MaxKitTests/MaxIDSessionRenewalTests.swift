@@ -1,10 +1,10 @@
 import Foundation
 import Synchronization
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 /// Discovery session renewal against a scripted issuer and Discovery.
-struct AurotroneIDSessionRenewalTests {
+struct MaxIDSessionRenewalTests {
     private static let now: Int64 = 1_800_000_000
     private static let issuerURL = URL(string: "https://id.example.test/api/auth")!
 
@@ -117,7 +117,7 @@ struct AurotroneIDSessionRenewalTests {
 
     @Test func `a sign in that lands during renewal wins`() async {
         let (renewal, storage, http) = Self.fixture(saved: Self.session(expiresIn: 1800))
-        let replacement = AurotroneIDDiscoverySession(
+        let replacement = MaxIDDiscoverySession(
             token: "ds_signed_in",
             accountID: "acct",
             email: nil,
@@ -187,21 +187,21 @@ struct AurotroneIDSessionRenewalTests {
 
     // MARK: Fixtures
 
-    private static func fixture(saved: AurotroneIDDiscoverySession?)
-        -> (AurotroneIDSessionRenewal, MemoryStorage, ScriptedHTTP)
+    private static func fixture(saved: MaxIDDiscoverySession?)
+        -> (MaxIDSessionRenewal, MemoryStorage, ScriptedHTTP)
     {
         let storage = MemoryStorage(saved)
         let http = ScriptedHTTP()
-        let renewal = AurotroneIDSessionRenewal(
+        let renewal = MaxIDSessionRenewal(
             storage: storage,
-            issuer: AurotroneIDIssuer(issuer: Self.issuerURL, clientID: "fixture-client", http: http),
-            discovery: AurotroneIDDiscoveryAccount(
+            issuer: MaxIDIssuer(issuer: Self.issuerURL, clientID: "fixture-client", http: http),
+            discovery: MaxIDDiscoveryAccount(
                 origin: URL(string: "https://discovery.example.test")!, http: http, now: { Self.now }),
             now: { Self.now })
         return (renewal, storage, http)
     }
 
-    private static func session(expiresIn seconds: Int64) -> AurotroneIDDiscoverySession {
+    private static func session(expiresIn seconds: Int64) -> MaxIDDiscoverySession {
         .init(
             token: "ds_1",
             accountID: "acct",
@@ -210,13 +210,13 @@ struct AurotroneIDSessionRenewalTests {
             refreshToken: "rt_1")
     }
 
-    private static var tokens: AurotroneIDNodeEnrollmentHTTPResponse {
+    private static var tokens: MaxIDNodeEnrollmentHTTPResponse {
         self.tokens(rotated: "rt_2")
     }
 
     private static func tokens(
         rotated: String,
-        idTokenLife: Int64 = 36000) -> AurotroneIDNodeEnrollmentHTTPResponse
+        idTokenLife: Int64 = 36000) -> MaxIDNodeEnrollmentHTTPResponse
     {
         .init(
             status: 200,
@@ -230,17 +230,17 @@ struct AurotroneIDSessionRenewalTests {
         return "e30.\(claims).sig"
     }
 
-    private final class MemoryStorage: AurotroneIDSessionStorage {
-        private let value: Mutex<AurotroneIDDiscoverySession?>
-        init(_ value: AurotroneIDDiscoverySession?) {
+    private final class MemoryStorage: MaxIDSessionStorage {
+        private let value: Mutex<MaxIDDiscoverySession?>
+        init(_ value: MaxIDDiscoverySession?) {
             self.value = Mutex(value)
         }
 
-        func load() -> AurotroneIDDiscoverySession? {
+        func load() -> MaxIDDiscoverySession? {
             self.value.withLock { $0 }
         }
 
-        func save(_ session: AurotroneIDDiscoverySession?) {
+        func save(_ session: MaxIDDiscoverySession?) {
             self.value.withLock { $0 = session }
         }
     }
@@ -251,9 +251,9 @@ struct AurotroneIDSessionRenewalTests {
         let bearer: String?
     }
 
-    private actor ScriptedHTTP: AurotroneIDNodeEnrollmentHTTP {
+    private actor ScriptedHTTP: MaxIDNodeEnrollmentHTTP {
         private(set) var requests: [Request] = []
-        private var token: AurotroneIDNodeEnrollmentHTTPResponse? = AurotroneIDSessionRenewalTests.tokens
+        private var token: MaxIDNodeEnrollmentHTTPResponse? = MaxIDSessionRenewalTests.tokens
         private var revokeStatus = 200
         private var discoveryDown = false
         private var tokenHook: (@Sendable () -> Void)?
@@ -265,7 +265,7 @@ struct AurotroneIDSessionRenewalTests {
             self.holding = on
         }
 
-        func reply(token: AurotroneIDNodeEnrollmentHTTPResponse?) {
+        func reply(token: MaxIDNodeEnrollmentHTTPResponse?) {
             self.token = token
         }
 
@@ -285,7 +285,7 @@ struct AurotroneIDSessionRenewalTests {
             self.revokeHook = hook
         }
 
-        func send(_ request: URLRequest) async throws -> AurotroneIDNodeEnrollmentHTTPResponse {
+        func send(_ request: URLRequest) async throws -> MaxIDNodeEnrollmentHTTPResponse {
             let path = request.url?.path ?? ""
             let pairs = URLComponents(string: "?" + (String(bytes: request.httpBody ?? Data(), encoding: .utf8) ?? ""))?
                 .queryItems?.map { ($0.name, $0.value ?? "") } ?? []
@@ -319,7 +319,7 @@ struct AurotroneIDSessionRenewalTests {
                 if self.discoveryDown { throw URLError(.timedOut) }
                 return .init(status: 200, body: Data("""
                 {"session":"ds_renewed","account_id":"acct","email":"a@example.test",
-                 "expires_at":\(AurotroneIDSessionRenewalTests.now + 12 * 3600)}
+                 "expires_at":\(MaxIDSessionRenewalTests.now + 12 * 3600)}
                 """.utf8))
             default:
                 return .init(status: 404, body: Data())

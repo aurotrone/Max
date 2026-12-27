@@ -1,4 +1,4 @@
-package ai.aurotrone.app.accessibility
+package ai.max.app.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.atomic.AtomicLong
 
-class AurotroneAccessibilityService : AccessibilityService() {
+class MaxAccessibilityService : AccessibilityService() {
   override fun onServiceConnected() {
     super.onServiceConnected()
     connectionState.connect(this)
@@ -53,13 +53,13 @@ class AurotroneAccessibilityService : AccessibilityService() {
   }
 
   companion object {
-    private val connectionState = ObservableServiceInstance<AurotroneAccessibilityService>()
+    private val connectionState = ObservableServiceInstance<MaxAccessibilityService>()
     private val uiEpochCounter = AtomicLong(0)
 
-    val instance: AurotroneAccessibilityService?
+    val instance: MaxAccessibilityService?
       get() = connectionState.connection.value.instance
 
-    internal val connection: StateFlow<AccessibilityServiceConnection<AurotroneAccessibilityService>> =
+    internal val connection: StateFlow<AccessibilityServiceConnection<MaxAccessibilityService>> =
       connectionState.connection
 
     val isConnected: StateFlow<Boolean> = connectionState.isConnected

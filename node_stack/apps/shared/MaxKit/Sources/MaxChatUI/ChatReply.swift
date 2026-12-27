@@ -1,6 +1,6 @@
 import Foundation
 
-public struct AurotroneChatReplyTarget: Equatable, Sendable {
+public struct MaxChatReplyTarget: Equatable, Sendable {
     public let selectionID: UUID
     public let messageID: UUID
     public let text: String
@@ -43,7 +43,7 @@ enum ChatReplyQuote {
         return (truncated, text.utf16.count > self.previewUTF16Limit)
     }
 
-    static func prepend(message: String, replyTarget: AurotroneChatReplyTarget) -> String {
+    static func prepend(message: String, replyTarget: MaxChatReplyTarget) -> String {
         let senderLabel = replyTarget.senderLabel.trimmingCharacters(in: .whitespacesAndNewlines)
         let label = self.escapeMarkdownInline(senderLabel.isEmpty ? "User" : senderLabel)
         let body = replyTarget.text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -84,7 +84,7 @@ enum ChatReplyQuote {
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     func isLocalChatSend(_ messageID: UUID) -> Bool {
         self.optimisticSendMessageID == messageID || self.outboxState(for: messageID) != nil ||
             self.pendingLocalUserEchoMessageIDsByRunID.values.contains(messageID)
@@ -94,7 +94,7 @@ extension AurotroneChatViewModel {
         self.replyTarget = nil
     }
 
-    func setReplyTarget(_ message: AurotroneChatMessage, assistantName: String?) {
+    func setReplyTarget(_ message: MaxChatMessage, assistantName: String?) {
         self.setReplyTarget(
             messageID: message.id,
             text: ChatMessageVisibleText.visibleText(in: message),
@@ -102,7 +102,7 @@ extension AurotroneChatViewModel {
             sourceMessageID: message.transcriptMessageID)
     }
 
-    func replySenderLabel(for message: AurotroneChatMessage, assistantName: String?) -> String {
+    func replySenderLabel(for message: MaxChatMessage, assistantName: String?) -> String {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let name = assistantName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let sender = message.chatSender
@@ -119,7 +119,7 @@ extension AurotroneChatViewModel {
     func setReplyTarget(messageID: UUID, text: String, senderLabel: String, sourceMessageID: String? = nil) {
         let text = ChatReplyQuote.targetText(text)
         guard !text.isEmpty else { return }
-        self.replyTarget = AurotroneChatReplyTarget(
+        self.replyTarget = MaxChatReplyTarget(
             messageID: messageID,
             text: text,
             senderLabel: senderLabel.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -130,7 +130,7 @@ extension AurotroneChatViewModel {
     /// the quote was delivered with the submitted message, and web behaves the
     /// same (chat-send.ts clears chatReplyTarget on accept by messageId alone).
     /// Selection identity is already stricter: a re-selected target survives.
-    func consumeReplyTarget(_ target: AurotroneChatReplyTarget?, sessionKey: String) {
+    func consumeReplyTarget(_ target: MaxChatReplyTarget?, sessionKey: String) {
         guard let target else { return }
         if self.replyTarget == target {
             self.replyTarget = nil

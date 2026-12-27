@@ -1,18 +1,18 @@
 import Observation
-import AurotroneChatUI
+import MaxChatUI
 
 @MainActor
 @Observable
 final class QuickChatReplyBinding {
-    typealias ViewModelFactory = @MainActor (AurotroneChatSessionTarget) -> AurotroneChatViewModel
+    typealias ViewModelFactory = @MainActor (MaxChatSessionTarget) -> MaxChatViewModel
 
-    private(set) var route: AurotroneChatSessionTarget?
+    private(set) var route: MaxChatSessionTarget?
     private(set) var isExpanded = false
-    private(set) var viewModel: AurotroneChatViewModel?
+    private(set) var viewModel: MaxChatViewModel?
     private(set) var isPastingReply = false
     private(set) var pasteStatusMessage: String?
     private(set) var disclosureRevision: UInt64 = 0
-    @ObservationIgnored private var preparedRoute: AurotroneChatSessionTarget?
+    @ObservationIgnored private var preparedRoute: MaxChatSessionTarget?
 
     @ObservationIgnored private let viewModelFactory: ViewModelFactory
 
@@ -22,20 +22,20 @@ final class QuickChatReplyBinding {
 
     /// Prepare the reply consumer before dispatch while keeping it hidden until show(route:).
     /// Subscription starts asynchronously; full snapshots and history bootstrap recover earlier turns.
-    func prepare(route: AurotroneChatSessionTarget) {
+    func prepare(route: MaxChatSessionTarget) {
         guard self.preparedRoute != route else { return }
         self.preparedRoute = route
         self.viewModel = self.viewModelFactory(route)
     }
 
-    func show(route: AurotroneChatSessionTarget) {
+    func show(route: MaxChatSessionTarget) {
         self.prepare(route: route)
         self.route = route
         self.isExpanded = true
         self.disclosureRevision &+= 1
     }
 
-    func rebindIfActive(route: AurotroneChatSessionTarget?) {
+    func rebindIfActive(route: MaxChatSessionTarget?) {
         guard self.preparedRoute != nil, self.preparedRoute != route else { return }
         if self.isExpanded, let route {
             self.show(route: route)
@@ -71,9 +71,9 @@ final class QuickChatReplyBinding {
         self.pasteStatusMessage = message
     }
 
-    static func makeViewModel(route: AurotroneChatSessionTarget) -> AurotroneChatViewModel {
+    static func makeViewModel(route: MaxChatSessionTarget) -> MaxChatViewModel {
         let transport = MacGatewayChatTransport(defaultGlobalAgentID: route.agentID)
-        return AurotroneChatViewModel(
+        return MaxChatViewModel(
             sessionKey: route.sessionKey,
             transport: transport,
             activeAgentId: route.agentID)

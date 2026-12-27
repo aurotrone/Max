@@ -1,7 +1,7 @@
 import CoreLocation
 import Foundation
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 private final class CachedLocationManager: CLLocationManager, @unchecked Sendable {
     private let cachedLocation: CLLocation?

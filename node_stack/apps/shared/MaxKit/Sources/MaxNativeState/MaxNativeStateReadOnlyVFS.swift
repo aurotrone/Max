@@ -1,8 +1,8 @@
 import Foundation
 import SQLite3
 
-enum AurotroneNativeStateReadOnlyVFS {
-    private static let vfsName = "aurotrone-native-readonly-wal"
+enum MaxNativeStateReadOnlyVFS {
+    private static let vfsName = "max-native-readonly-wal"
     private static let registration: Result<Registration, Error> = Result { try Registration() }
 
     static func name() throws -> String {
@@ -17,16 +17,16 @@ enum AurotroneNativeStateReadOnlyVFS {
 
         init() throws {
             guard let original = sqlite3_vfs_find(nil), original.pointee.xOpen != nil,
-                  let name = strdup(AurotroneNativeStateReadOnlyVFS.vfsName)
+                  let name = strdup(MaxNativeStateReadOnlyVFS.vfsName)
             else {
-                throw AurotroneNativeStateError("Could not initialize the native read-only SQLite VFS")
+                throw MaxNativeStateError("Could not initialize the native read-only SQLite VFS")
             }
             let registered = UnsafeMutablePointer<sqlite3_vfs>.allocate(capacity: 1)
             registered.initialize(to: original.pointee)
             registered.pointee.pNext = nil
             registered.pointee.zName = UnsafePointer(name)
             registered.pointee.xOpen = { _, path, file, flags, outputFlags in
-                guard case let .success(registration) = AurotroneNativeStateReadOnlyVFS.registration,
+                guard case let .success(registration) = MaxNativeStateReadOnlyVFS.registration,
                       let open = registration.original.pointee.xOpen
                 else { return SQLITE_CANTOPEN }
                 var flags = flags
@@ -40,7 +40,7 @@ enum AurotroneNativeStateReadOnlyVFS {
                 registered.deinitialize(count: 1)
                 registered.deallocate()
                 free(name)
-                throw AurotroneNativeStateError("Could not register the native read-only SQLite VFS: \(result)")
+                throw MaxNativeStateError("Could not register the native read-only SQLite VFS: \(result)")
             }
             self.original = original
             self.registered = registered

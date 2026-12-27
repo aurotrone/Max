@@ -1,21 +1,21 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.BuildConfig
-import ai.aurotrone.app.LocationMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayTlsParams
-import ai.aurotrone.app.gateway.isLocalCleartextGatewayHost
-import ai.aurotrone.app.gateway.isLoopbackGatewayHost
-import ai.aurotrone.app.protocol.AurotroneCallLogCommand
-import ai.aurotrone.app.protocol.AurotroneCameraCommand
-import ai.aurotrone.app.protocol.AurotroneCapability
-import ai.aurotrone.app.protocol.AurotroneDeviceCommand
-import ai.aurotrone.app.protocol.AurotroneLocationCommand
-import ai.aurotrone.app.protocol.AurotroneMobileUiCommand
-import ai.aurotrone.app.protocol.AurotroneMotionCommand
-import ai.aurotrone.app.protocol.AurotronePhotosCommand
-import ai.aurotrone.app.protocol.AurotroneSmsCommand
+import ai.max.app.BuildConfig
+import ai.max.app.LocationMode
+import ai.max.app.SecurePrefs
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayTlsParams
+import ai.max.app.gateway.isLocalCleartextGatewayHost
+import ai.max.app.gateway.isLoopbackGatewayHost
+import ai.max.app.protocol.MaxCallLogCommand
+import ai.max.app.protocol.MaxCameraCommand
+import ai.max.app.protocol.MaxCapability
+import ai.max.app.protocol.MaxDeviceCommand
+import ai.max.app.protocol.MaxLocationCommand
+import ai.max.app.protocol.MaxMobileUiCommand
+import ai.max.app.protocol.MaxMotionCommand
+import ai.max.app.protocol.MaxPhotosCommand
+import ai.max.app.protocol.MaxSmsCommand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -62,7 +62,7 @@ class ConnectionManagerTest {
       val (storedFingerprint, tlsEnabled, advertisedFingerprint) = input
       val endpoint =
         GatewayEndpoint(
-          stableId = "_aurotrone-gw._tcp.|local.|Loopback",
+          stableId = "_max-gw._tcp.|local.|Loopback",
           name = "Loopback",
           host = "127.0.0.1",
           port = 18789,
@@ -227,9 +227,9 @@ class ConnectionManagerTest {
         smsSearchPossible = true,
       ).buildNodeConnectOptions()
 
-    assertTrue(options.commands.contains(AurotroneSmsCommand.Search.rawValue))
-    assertFalse(options.commands.contains(AurotroneSmsCommand.Send.rawValue))
-    assertFalse(options.caps.contains(AurotroneCapability.Sms.rawValue))
+    assertTrue(options.commands.contains(MaxSmsCommand.Search.rawValue))
+    assertFalse(options.commands.contains(MaxSmsCommand.Send.rawValue))
+    assertFalse(options.caps.contains(MaxCapability.Sms.rawValue))
   }
 
   @Test
@@ -241,9 +241,9 @@ class ConnectionManagerTest {
         smsSearchPossible = false,
       ).buildNodeConnectOptions()
 
-    assertFalse(options.commands.contains(AurotroneSmsCommand.Search.rawValue))
-    assertFalse(options.commands.contains(AurotroneSmsCommand.Send.rawValue))
-    assertFalse(options.caps.contains(AurotroneCapability.Sms.rawValue))
+    assertFalse(options.commands.contains(MaxSmsCommand.Search.rawValue))
+    assertFalse(options.commands.contains(MaxSmsCommand.Send.rawValue))
+    assertFalse(options.caps.contains(MaxCapability.Sms.rawValue))
   }
 
   @Test
@@ -255,8 +255,8 @@ class ConnectionManagerTest {
         smsSearchPossible = true,
       ).buildNodeConnectOptions()
 
-    assertTrue(options.commands.contains(AurotroneSmsCommand.Search.rawValue))
-    assertTrue(options.caps.contains(AurotroneCapability.Sms.rawValue))
+    assertTrue(options.commands.contains(MaxSmsCommand.Search.rawValue))
+    assertTrue(options.caps.contains(MaxCapability.Sms.rawValue))
   }
 
   @Test
@@ -268,9 +268,9 @@ class ConnectionManagerTest {
         smsSearchPossible = false,
       ).buildNodeConnectOptions()
 
-    assertTrue(options.commands.contains(AurotroneSmsCommand.Send.rawValue))
-    assertFalse(options.commands.contains(AurotroneSmsCommand.Search.rawValue))
-    assertTrue(options.caps.contains(AurotroneCapability.Sms.rawValue))
+    assertTrue(options.commands.contains(MaxSmsCommand.Send.rawValue))
+    assertFalse(options.commands.contains(MaxSmsCommand.Search.rawValue))
+    assertTrue(options.caps.contains(MaxCapability.Sms.rawValue))
   }
 
   @Test
@@ -284,16 +284,16 @@ class ConnectionManagerTest {
         photosAvailable = true,
       ).buildNodeConnectOptions()
 
-    assertTrue(options.commands.contains(AurotroneCameraCommand.List.rawValue))
-    assertTrue(options.commands.contains(AurotroneLocationCommand.Get.rawValue))
-    assertTrue(options.commands.contains(AurotroneMotionCommand.Activity.rawValue))
-    assertTrue(options.commands.contains(AurotroneCallLogCommand.Search.rawValue))
-    assertTrue(options.commands.contains(AurotronePhotosCommand.Latest.rawValue))
-    assertTrue(options.caps.contains(AurotroneCapability.Camera.rawValue))
-    assertTrue(options.caps.contains(AurotroneCapability.Location.rawValue))
-    assertTrue(options.caps.contains(AurotroneCapability.Motion.rawValue))
-    assertTrue(options.caps.contains(AurotroneCapability.CallLog.rawValue))
-    assertTrue(options.caps.contains(AurotroneCapability.Photos.rawValue))
+    assertTrue(options.commands.contains(MaxCameraCommand.List.rawValue))
+    assertTrue(options.commands.contains(MaxLocationCommand.Get.rawValue))
+    assertTrue(options.commands.contains(MaxMotionCommand.Activity.rawValue))
+    assertTrue(options.commands.contains(MaxCallLogCommand.Search.rawValue))
+    assertTrue(options.commands.contains(MaxPhotosCommand.Latest.rawValue))
+    assertTrue(options.caps.contains(MaxCapability.Camera.rawValue))
+    assertTrue(options.caps.contains(MaxCapability.Location.rawValue))
+    assertTrue(options.caps.contains(MaxCapability.Motion.rawValue))
+    assertTrue(options.caps.contains(MaxCapability.CallLog.rawValue))
+    assertTrue(options.caps.contains(MaxCapability.Photos.rawValue))
     assertFalse(options.caps.contains("voiceWake"))
   }
 
@@ -303,9 +303,9 @@ class ConnectionManagerTest {
     val unavailable = newManager(voiceWakeEnabled = true, voiceWakeAvailable = false).buildNodeConnectOptions()
     val enabled = newManager(voiceWakeEnabled = true).buildNodeConnectOptions()
 
-    assertFalse(disabled.caps.contains(AurotroneCapability.VoiceWake.rawValue))
-    assertFalse(unavailable.caps.contains(AurotroneCapability.VoiceWake.rawValue))
-    assertTrue(enabled.caps.contains(AurotroneCapability.VoiceWake.rawValue))
+    assertFalse(disabled.caps.contains(MaxCapability.VoiceWake.rawValue))
+    assertFalse(unavailable.caps.contains(MaxCapability.VoiceWake.rawValue))
+    assertTrue(enabled.caps.contains(MaxCapability.VoiceWake.rawValue))
   }
 
   @Test
@@ -313,12 +313,12 @@ class ConnectionManagerTest {
     val unavailable = newManager(mobileUiAvailable = false).buildNodeConnectOptions()
     val available = newManager(mobileUiAvailable = true).buildNodeConnectOptions()
 
-    assertFalse(unavailable.caps.contains(AurotroneCapability.MobileUI.rawValue))
-    assertFalse(unavailable.commands.contains(AurotroneMobileUiCommand.Observe.rawValue))
-    assertFalse(unavailable.commands.contains(AurotroneMobileUiCommand.Act.rawValue))
-    assertTrue(available.caps.contains(AurotroneCapability.MobileUI.rawValue))
-    assertTrue(available.commands.contains(AurotroneMobileUiCommand.Observe.rawValue))
-    assertTrue(available.commands.contains(AurotroneMobileUiCommand.Act.rawValue))
+    assertFalse(unavailable.caps.contains(MaxCapability.MobileUI.rawValue))
+    assertFalse(unavailable.commands.contains(MaxMobileUiCommand.Observe.rawValue))
+    assertFalse(unavailable.commands.contains(MaxMobileUiCommand.Act.rawValue))
+    assertTrue(available.caps.contains(MaxCapability.MobileUI.rawValue))
+    assertTrue(available.commands.contains(MaxMobileUiCommand.Observe.rawValue))
+    assertTrue(available.commands.contains(MaxMobileUiCommand.Act.rawValue))
   }
 
   @Test
@@ -326,8 +326,8 @@ class ConnectionManagerTest {
     val disabled = newManager(installedAppsSharingEnabled = false).buildNodeConnectOptions()
     val enabled = newManager(installedAppsSharingEnabled = true).buildNodeConnectOptions()
 
-    assertFalse(disabled.commands.contains(AurotroneDeviceCommand.Apps.rawValue))
-    assertTrue(enabled.commands.contains(AurotroneDeviceCommand.Apps.rawValue))
+    assertFalse(disabled.commands.contains(MaxDeviceCommand.Apps.rawValue))
+    assertTrue(enabled.commands.contains(MaxDeviceCommand.Apps.rawValue))
   }
 
   @Test
@@ -340,16 +340,16 @@ class ConnectionManagerTest {
         photosAvailable = false,
       ).buildNodeConnectOptions()
 
-    assertFalse(options.commands.contains(AurotroneCameraCommand.List.rawValue))
-    assertFalse(options.commands.contains(AurotroneCameraCommand.Snap.rawValue))
-    assertFalse(options.commands.contains(AurotroneCameraCommand.Clip.rawValue))
-    assertFalse(options.commands.contains(AurotroneLocationCommand.Get.rawValue))
-    assertFalse(options.commands.contains(AurotroneCallLogCommand.Search.rawValue))
-    assertFalse(options.commands.contains(AurotronePhotosCommand.Latest.rawValue))
-    assertFalse(options.caps.contains(AurotroneCapability.Camera.rawValue))
-    assertFalse(options.caps.contains(AurotroneCapability.Location.rawValue))
-    assertFalse(options.caps.contains(AurotroneCapability.CallLog.rawValue))
-    assertFalse(options.caps.contains(AurotroneCapability.Photos.rawValue))
+    assertFalse(options.commands.contains(MaxCameraCommand.List.rawValue))
+    assertFalse(options.commands.contains(MaxCameraCommand.Snap.rawValue))
+    assertFalse(options.commands.contains(MaxCameraCommand.Clip.rawValue))
+    assertFalse(options.commands.contains(MaxLocationCommand.Get.rawValue))
+    assertFalse(options.commands.contains(MaxCallLogCommand.Search.rawValue))
+    assertFalse(options.commands.contains(MaxPhotosCommand.Latest.rawValue))
+    assertFalse(options.caps.contains(MaxCapability.Camera.rawValue))
+    assertFalse(options.caps.contains(MaxCapability.Location.rawValue))
+    assertFalse(options.caps.contains(MaxCapability.CallLog.rawValue))
+    assertFalse(options.caps.contains(MaxCapability.Photos.rawValue))
   }
 
   @Test
@@ -360,9 +360,9 @@ class ConnectionManagerTest {
         motionPedometerAvailable = true,
       ).buildNodeConnectOptions()
 
-    assertFalse(options.commands.contains(AurotroneMotionCommand.Activity.rawValue))
-    assertTrue(options.commands.contains(AurotroneMotionCommand.Pedometer.rawValue))
-    assertTrue(options.caps.contains(AurotroneCapability.Motion.rawValue))
+    assertFalse(options.commands.contains(MaxMotionCommand.Activity.rawValue))
+    assertTrue(options.commands.contains(MaxMotionCommand.Pedometer.rawValue))
+    assertTrue(options.caps.contains(MaxCapability.Motion.rawValue))
   }
 
   @Test
@@ -373,9 +373,9 @@ class ConnectionManagerTest {
         motionPedometerAvailable = false,
       ).buildNodeConnectOptions()
 
-    assertFalse(options.commands.contains(AurotroneMotionCommand.Activity.rawValue))
-    assertFalse(options.commands.contains(AurotroneMotionCommand.Pedometer.rawValue))
-    assertFalse(options.caps.contains(AurotroneCapability.Motion.rawValue))
+    assertFalse(options.commands.contains(MaxMotionCommand.Activity.rawValue))
+    assertFalse(options.commands.contains(MaxMotionCommand.Pedometer.rawValue))
+    assertFalse(options.caps.contains(MaxCapability.Motion.rawValue))
   }
 
   @Test
@@ -401,7 +401,7 @@ class ConnectionManagerTest {
   ): GatewayTlsParams? =
     ConnectionManager.resolveTlsParamsForEndpoint(
       GatewayEndpoint(
-        stableId = "_aurotrone-gw._tcp.|local.|Test",
+        stableId = "_max-gw._tcp.|local.|Test",
         name = "Test",
         host = host,
         port = 18789,
@@ -458,7 +458,7 @@ class ConnectionManagerTest {
   ): ConnectionManager {
     val context = RuntimeEnvironment.getApplication()
     context
-      .getSharedPreferences("aurotrone.node", android.content.Context.MODE_PRIVATE)
+      .getSharedPreferences("max.node", android.content.Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()

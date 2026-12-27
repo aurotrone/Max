@@ -1,17 +1,17 @@
-import AurotroneKit
+import MaxKit
 import Network
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite struct GatewayEndpointIDTests {
     @Test func stableIDForServiceDecodesAndNormalizesName() {
         let endpoint = NWEndpoint.service(
-            name: "Aurotrone\\032Gateway   \\032  Node\n",
-            type: "_aurotrone-gw._tcp",
+            name: "Max\\032Gateway   \\032  Node\n",
+            type: "_max-gw._tcp",
             domain: "local.",
             interface: nil)
 
-        #expect(GatewayEndpointID.stableID(endpoint) == "_aurotrone-gw._tcp|local.|Aurotrone Gateway Node")
+        #expect(GatewayEndpointID.stableID(endpoint) == "_max-gw._tcp|local.|Max Gateway Node")
     }
 
     @Test func stableIDForNonServiceUsesEndpointDescription() {
@@ -21,8 +21,8 @@ import Testing
 
     @Test func prettyDescriptionDecodesBonjourEscapes() {
         let endpoint = NWEndpoint.service(
-            name: "Aurotrone\\032Gateway",
-            type: "_aurotrone-gw._tcp",
+            name: "Max\\032Gateway",
+            type: "_max-gw._tcp",
             domain: "local.",
             interface: nil)
 

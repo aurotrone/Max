@@ -517,7 +517,7 @@ export const SCHEDULED_COVERAGE_EXCEPTIONS: Array<{
 }> = [
   {
     pattern: ".github/codeql/**/client-*.test.*",
-    owner: "@aurotrone/aurotrone-secops",
+    owner: "@max/max-secops",
     reason: "CodeQL query fixture inputs, not executable test suites.",
   },
   {
@@ -533,13 +533,13 @@ export const SCHEDULED_COVERAGE_EXCEPTIONS: Array<{
       "Standalone node:test skill self-tests have no scheduled runner and are not Vitest suites.",
   },
   {
-    pattern: ".agents/skills/aurotrone-writing/scripts/*.test.mjs",
-    owner: "Aurotrone writing skill tooling",
+    pattern: ".agents/skills/max-writing/scripts/*.test.mjs",
+    owner: "Max writing skill tooling",
     reason:
       "Standalone node:test skill self-tests have no scheduled runner and are not Vitest suites.",
   },
   {
-    pattern: "crates/aurotrone-iroh-node/test/*.test.cjs",
+    pattern: "crates/max-iroh-node/test/*.test.cjs",
     owner: ".github/workflows/iroh-node.yml",
     reason:
       "Native binding node:test suites require the crate build; their owning workflow is path-triggered, not scheduled.",

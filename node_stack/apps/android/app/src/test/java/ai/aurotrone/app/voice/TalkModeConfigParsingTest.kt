@@ -1,4 +1,4 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

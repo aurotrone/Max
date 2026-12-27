@@ -1,8 +1,8 @@
 import Foundation
 import ImageIO
-import AurotroneKit
+import MaxKit
 
-public struct AurotroneChatSourceContext: Hashable, Sendable {
+public struct MaxChatSourceContext: Hashable, Sendable {
     public let gatewayURL: URL
     /// Percent-encoded mount shared by resource routing and dedicated-link matching.
     public let basePath: String
@@ -24,7 +24,7 @@ public struct AurotroneChatSourceContext: Hashable, Sendable {
 
 /// One connected route owns bootstrap discovery and its preference snapshot.
 /// Native adapters supply authenticated, bounded requests tied to that route.
-public actor AurotroneChatSourceResources {
+public actor MaxChatSourceResources {
     public typealias Request = @Sendable (URL, Int) async throws -> (Data, URLResponse)
     public typealias ConfigLoader = @Sendable () async -> Data?
     public typealias IsCurrent = @Sendable () async -> Bool
@@ -36,7 +36,7 @@ public actor AurotroneChatSourceResources {
     private let loadConfig: ConfigLoader
     private let isCurrent: IsCurrent
     private struct ContextSnapshot: Sendable {
-        let context: AurotroneChatSourceContext
+        let context: MaxChatSourceContext
         let resourceBaseURL: URL
     }
 
@@ -69,7 +69,7 @@ public actor AurotroneChatSourceResources {
         self.faviconOrder.removeAll()
     }
 
-    public func loadContext() async -> AurotroneChatSourceContext? {
+    public func loadContext() async -> MaxChatSourceContext? {
         await self.loadContextSnapshot()?.context
     }
 
@@ -182,7 +182,7 @@ public actor AurotroneChatSourceResources {
         guard let resourceBaseURL = components.url else { return nil }
         let mount = components.percentEncodedPath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         return ContextSnapshot(
-            context: AurotroneChatSourceContext(
+            context: MaxChatSourceContext(
                 gatewayURL: gatewayURL,
                 basePath: mount.isEmpty ? "" : "/" + mount,
                 publicOrigin: publicOrigin,
@@ -239,7 +239,7 @@ public actor AurotroneChatSourceResources {
               }),
               !host.hasPrefix("."), !host.hasSuffix("."), !host.contains("..")
         else { return nil }
-        return Self.appendResourcePath("/__aurotrone__/link-favicon/" + host, to: baseURL)
+        return Self.appendResourcePath("/__max__/link-favicon/" + host, to: baseURL)
     }
 
     private static func appendResourcePath(_ path: String, to baseURL: URL) -> URL? {

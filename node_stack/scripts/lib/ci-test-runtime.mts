@@ -129,9 +129,9 @@ const bothHostFiles = new Set([
   "src/infra/sqlite-database-admission.worker.test.ts",
   "src/infra/sqlite-schema-facts.physical-cache.test.ts",
   "src/infra/update-run-recovery-admission.test.ts",
-  "src/state/aurotrone-agent-db-schema-refresh.test.ts",
-  "src/state/aurotrone-agent-db.worker-admission.test.ts",
-  "src/state/aurotrone-agent-db-maintenance.schema-renewal.test.ts",
+  "src/state/max-agent-db-schema-refresh.test.ts",
+  "src/state/max-agent-db.worker-admission.test.ts",
+  "src/state/max-agent-db-maintenance.schema-renewal.test.ts",
 ]);
 const knownConfigs = new Set([
   "ui/vitest.config.ts",
@@ -221,7 +221,7 @@ function selectionVitestArgs(selection: TestSelection): string[] | undefined {
   let args: unknown = selection.vitestArgs;
   if (!args) {
     try {
-      const encoded = selection.env?.AUROTRONE_NODE_TEST_VITEST_ARGS_JSON;
+      const encoded = selection.env?.MAX_NODE_TEST_VITEST_ARGS_JSON;
       args = typeof encoded === "string" && encoded.trim() ? JSON.parse(encoded) : [];
     } catch {
       return undefined;
@@ -275,10 +275,10 @@ function supportsUiRuntime(args: string[]): boolean {
 export function resolveCiTestRuntimePolicy(
   env: NodeJS.ProcessEnv = process.env,
 ): CiTestRuntimePolicy {
-  const policy = env.AUROTRONE_CI_TEST_RUNTIME_POLICY?.trim() || "node";
+  const policy = env.MAX_CI_TEST_RUNTIME_POLICY?.trim() || "node";
   if (policy !== "node" && policy !== "bun-all" && policy !== "dual-all") {
     throw new Error(
-      `Invalid AUROTRONE_CI_TEST_RUNTIME_POLICY: ${policy}; expected node, bun-all, or dual-all`,
+      `Invalid MAX_CI_TEST_RUNTIME_POLICY: ${policy}; expected node, bun-all, or dual-all`,
     );
   }
   return policy;
@@ -314,8 +314,8 @@ function resolveAllRuntimeSelections(
   };
   const includes = selection.includePatterns?.length
     ? selection.includePatterns
-    : patterns("AUROTRONE_VITEST_INCLUDE_FILE");
-  const postIncludes = patterns("AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE");
+    : patterns("MAX_VITEST_INCLUDE_FILE");
+  const postIncludes = patterns("MAX_VITEST_POST_SHARD_INCLUDE_FILE");
   const ownerConfigs =
     !ui && supportsArgs && !includes && !exactTargets
       ? configs.flatMap(
@@ -414,7 +414,7 @@ function resolveAllRuntimeSelections(
     ];
   }
   if (
-    !selection.env?.AUROTRONE_VITEST_INCLUDE_FILE &&
+    !selection.env?.MAX_VITEST_INCLUDE_FILE &&
     !postIncludes &&
     args?.length === 0 &&
     (exactTargets || (configs.length === 1 && configs[0] === unitFastConfig))
@@ -503,12 +503,12 @@ export function filterCiTestRuntimeSelections(
   selections: CiTestRuntimeSelection[],
   env: NodeJS.ProcessEnv,
 ): CiTestRuntimeSelection[] {
-  const runtime = env.AUROTRONE_CI_TEST_RUNTIME?.trim();
+  const runtime = env.MAX_CI_TEST_RUNTIME?.trim();
   if (!runtime) {
     return selections;
   }
   if (runtime !== "node" && runtime !== "bun") {
-    throw new Error(`Invalid AUROTRONE_CI_TEST_RUNTIME: ${runtime}; expected node or bun`);
+    throw new Error(`Invalid MAX_CI_TEST_RUNTIME: ${runtime}; expected node or bun`);
   }
   return selections.filter((selection) => selection.runtime === runtime);
 }
@@ -522,9 +522,9 @@ export function resolveCiTestRuntimeInventory(
   configInventory?: readonly string[],
 ) {
   if (
-    env?.AUROTRONE_VITEST_INCLUDE_FILE ||
-    env?.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE ||
-    (env?.AUROTRONE_NODE_TEST_VITEST_ARGS_JSON && env.AUROTRONE_NODE_TEST_VITEST_ARGS_JSON !== "[]")
+    env?.MAX_VITEST_INCLUDE_FILE ||
+    env?.MAX_VITEST_POST_SHARD_INCLUDE_FILE ||
+    (env?.MAX_NODE_TEST_VITEST_ARGS_JSON && env.MAX_NODE_TEST_VITEST_ARGS_JSON !== "[]")
   ) {
     return undefined;
   }
@@ -588,9 +588,9 @@ export function ciTestShardRuntimes(
           env: {
             ...shard.env,
             ...group.env,
-            AUROTRONE_TEST_PROJECTS_PARALLEL:
-              typeof group.env?.AUROTRONE_TEST_PROJECTS_PARALLEL === "string"
-                ? group.env.AUROTRONE_TEST_PROJECTS_PARALLEL
+            MAX_TEST_PROJECTS_PARALLEL:
+              typeof group.env?.MAX_TEST_PROJECTS_PARALLEL === "string"
+                ? group.env.MAX_TEST_PROJECTS_PARALLEL
                 : "1",
           },
         }))

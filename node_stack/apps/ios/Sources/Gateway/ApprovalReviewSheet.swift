@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import SwiftUI
 import UIKit
 
@@ -14,12 +14,12 @@ struct SystemApprovalReviewButton: View {
                 self.appModel.presentPendingExecApprovalFromInbox(item.id)
                 self.open()
             } label: {
-                Text("Review approval").font(AurotroneType.subheadSemiBold)
+                Text("Review approval").font(MaxType.subheadSemiBold)
             }
             .accessibilityIdentifier("approval-system-review")
         } else {
-            Text("Open Aurotrone on an authorized device to review this approval.")
-                .font(AurotroneType.footnote)
+            Text("Open Max on an authorized device to review this approval.")
+                .font(MaxType.footnote)
         }
     }
 }
@@ -66,7 +66,7 @@ struct ApprovalReviewSheet: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                AurotroneSheetCloseItem { self.dismiss() }
+                MaxSheetCloseItem { self.dismiss() }
                 ToolbarItem(placement: .principal) { self.header }
             }
         }
@@ -81,7 +81,7 @@ struct ApprovalReviewSheet: View {
     private var header: some View {
         VStack(spacing: 1) {
             Text(self.isExec ? "Command approval" : "Approval needed")
-                .font(AurotroneType.headline)
+                .font(MaxType.headline)
                 .accessibilityAddTraits(.isHeader)
             if self.appModel.pendingExecApprovalPromptOutcome == nil || !self.isSelected,
                let expiry = self.prompt.expiresAtMs
@@ -93,7 +93,7 @@ struct ApprovalReviewSheet: View {
                         Text(verbatim: String(
                             format: String(localized: "Expires in %@"),
                             String(format: "%d:%02d", seconds / 60, seconds % 60)))
-                            .font(AurotroneType.footnote)
+                            .font(MaxType.footnote)
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
@@ -104,7 +104,7 @@ struct ApprovalReviewSheet: View {
     }
 
     private func status(_ text: Text) -> some View {
-        text.font(AurotroneType.body).foregroundStyle(.secondary)
+        text.font(MaxType.body).foregroundStyle(.secondary)
             .multilineTextAlignment(.center).padding(24)
             .accessibilityIdentifier("approval-system-status")
     }
@@ -129,12 +129,12 @@ struct ApprovalReviewSheet: View {
                         .accessibilityLabel(Text("Copy command"))
                     }
                 }
-                .font(AurotroneType.subhead)
-                .foregroundStyle(AurotroneBrand.textTertiary)
+                .font(MaxType.subhead)
+                .foregroundStyle(MaxBrand.textTertiary)
                 .textCase(nil)
             } footer: {
                 if let warning = self.prompt.warningText, !warning.isEmpty {
-                    Text(verbatim: warning).font(AurotroneType.footnote)
+                    Text(verbatim: warning).font(MaxType.footnote)
                 }
             }
             let origin = self.origin
@@ -142,11 +142,11 @@ struct ApprovalReviewSheet: View {
                 Section {
                     ForEach(origin, id: \.title) { row in
                         LabeledContent {
-                            Text(verbatim: row.value).foregroundStyle(AurotroneBrand.textTertiary)
+                            Text(verbatim: row.value).foregroundStyle(MaxBrand.textTertiary)
                         } label: {
-                            Text(verbatim: row.title).foregroundStyle(AurotroneBrand.textStrong)
+                            Text(verbatim: row.title).foregroundStyle(MaxBrand.textStrong)
                         }
-                        .font(AurotroneType.body)
+                        .font(MaxType.body)
                     }
                 }
             }
@@ -160,25 +160,25 @@ struct ApprovalReviewSheet: View {
     @ViewBuilder private var request: some View {
         if self.isExec {
             Text(verbatim: self.prompt.commandText)
-                .font(AurotroneType.mono)
-                .foregroundStyle(AurotroneBrand.textStrong)
+                .font(MaxType.mono)
+                .foregroundStyle(MaxBrand.textStrong)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("approval-review-request")
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: self.prompt.commandText)
-                    .font(AurotroneType.body)
-                    .foregroundStyle(AurotroneBrand.textStrong)
+                    .font(MaxType.body)
+                    .foregroundStyle(MaxBrand.textStrong)
                 if let description = self.prompt.descriptionText, !description.isEmpty {
                     Text(verbatim: description)
-                        .font(AurotroneType.subhead)
+                        .font(MaxType.subhead)
                         .foregroundStyle(.secondary)
                 }
                 if let detail = self.prompt.detailText, !detail.isEmpty {
                     Text(verbatim: detail)
-                        .font(AurotroneType.mono)
-                        .foregroundStyle(AurotroneBrand.textStrong)
+                        .font(MaxType.mono)
+                        .foregroundStyle(MaxBrand.textStrong)
                         .accessibilityIdentifier("approval-review-arguments")
                 }
             }
@@ -205,10 +205,10 @@ struct ApprovalReviewSheet: View {
 
     private func result(_ outcome: NodeAppModel.ExecApprovalOutcome) -> some View {
         let (symbol, color): (String, Color) = switch outcome.tone {
-        case .success: ("checkmark.circle.fill", AurotroneBrand.ok)
-        case .danger: ("xmark.circle.fill", AurotroneBrand.danger)
-        case .warning: ("exclamationmark.circle.fill", AurotroneBrand.warn)
-        case .neutral: ("info.circle.fill", AurotroneBrand.textSecondary)
+        case .success: ("checkmark.circle.fill", MaxBrand.ok)
+        case .danger: ("xmark.circle.fill", MaxBrand.danger)
+        case .warning: ("exclamationmark.circle.fill", MaxBrand.warn)
+        case .neutral: ("info.circle.fill", MaxBrand.textSecondary)
         }
         return HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: symbol).foregroundStyle(color).accessibilityHidden(true)
@@ -216,7 +216,7 @@ struct ApprovalReviewSheet: View {
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("approval-system-status")
         }
-        .font(AurotroneType.subheadSemiBold)
+        .font(MaxType.subheadSemiBold)
         .frame(maxWidth: .infinity, minHeight: 44)
     }
 
@@ -225,7 +225,7 @@ struct ApprovalReviewSheet: View {
         let decisions = self.prompt.reviewDecisions
         return VStack(spacing: 8) {
             if self.isSelected, let error = self.appModel.pendingExecApprovalPromptErrorText {
-                Text(verbatim: error).font(AurotroneType.footnote).foregroundStyle(.secondary)
+                Text(verbatim: error).font(MaxType.footnote).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack(spacing: 8) {
@@ -247,15 +247,15 @@ struct ApprovalReviewSheet: View {
     @ViewBuilder
     private func action(_ decision: ApprovalDecision, for item: NodeAppModel.ExecApprovalInboxItem) -> some View {
         let button = Button { self.decide(decision, for: item) } label: {
-            Text(decision.label).font(AurotroneType.body).fontWeight(.medium).lineLimit(1)
+            Text(decision.label).font(MaxType.body).fontWeight(.medium).lineLimit(1)
         }
         .fixedSize()
         .controlSize(.large)
         .buttonBorderShape(.capsule)
         if decision == .allowOnce {
             button.buttonStyle(.glassProminent)
-                .tint(AurotroneBrand.prominentFill)
-                .foregroundStyle(AurotroneBrand.prominentForeground)
+                .tint(MaxBrand.prominentFill)
+                .foregroundStyle(MaxBrand.prominentForeground)
         } else {
             button.buttonStyle(.glass)
         }

@@ -3,7 +3,7 @@ import SwiftUI
 import Testing
 import UIKit
 import WebKit
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 @Suite(.serialized, .timeLimit(.minutes(1)))
@@ -91,7 +91,7 @@ struct ChatWidgetScreenRegistryTests {
         try await screen.unmount(old)
         try #require(old.view != nil)
 
-        let other = AurotroneChatViewModel(sessionKey: screen.model.sessionKey, transport: screen.transport)
+        let other = MaxChatViewModel(sessionKey: screen.model.sessionKey, transport: screen.transport)
         defer { other.detachTransport() }
         await other.pollHealthIfNeeded(force: true)
         screen.host.rootView.model = other
@@ -128,11 +128,11 @@ private final class WidgetSlot {
 /// The chat owns its registry, Gateway environment and visibility lifecycle. Place the widget in
 /// its fixed header so the test, not List's reuse pool or live-edge anchor, chooses when to dismantle it.
 private struct FixtureChat: View {
-    var model: AurotroneChatViewModel
+    var model: MaxChatViewModel
     let slot: WidgetSlot
 
     var body: some View {
-        AurotroneChatView(viewModel: self.model, loadsOnAppear: false, showsComposer: false)
+        MaxChatView(viewModel: self.model, loadsOnAppear: false, showsComposer: false)
             .environment(\.openAuroChatFloatingHeader, AnyView(WidgetHeader(slot: self.slot)))
     }
 }
@@ -141,13 +141,13 @@ private struct WidgetHeader: View {
     @Environment(\.chatWidgetPages) private var registry
     let slot: WidgetSlot
 
-    private static let preview = AurotroneChatCanvasPreview(
+    private static let preview = MaxChatCanvasPreview(
         kind: "canvas",
         surface: "assistant_message",
         render: "url",
         title: "Widget",
         preferredHeight: 160,
-        url: "/__aurotrone__/canvas/documents/fixture/index.html",
+        url: "/__max__/canvas/documents/fixture/index.html",
         viewId: "widget",
         sandbox: "scripts")
 
@@ -167,7 +167,7 @@ private struct WidgetHeader: View {
 @MainActor
 private final class WidgetScreen {
     let transport: WidgetFixtureTransport
-    let model: AurotroneChatViewModel
+    let model: MaxChatViewModel
     let host: UIHostingController<FixtureChat>
     let navigation: UINavigationController
     let responses = AsyncTestGate()
@@ -197,7 +197,7 @@ private final class WidgetScreen {
                 return nil
             })
         self.transport = WidgetFixtureTransport(url: self.server.url("/widget.html"))
-        self.model = AurotroneChatViewModel(sessionKey: "main", transport: self.transport)
+        self.model = MaxChatViewModel(sessionKey: "main", transport: self.transport)
         await self.model.pollHealthIfNeeded(force: true)
         self.host = UIHostingController(rootView: FixtureChat(model: self.model, slot: self.slot))
         self.navigation = UINavigationController(rootViewController: self.host)
@@ -250,7 +250,7 @@ private final class WidgetScreen {
 }
 
 /// All chat behavior is the test target's existing fake; only the canvas resolver gets a loopback document.
-private struct WidgetFixtureTransport: AurotroneChatTransport {
+private struct WidgetFixtureTransport: MaxChatTransport {
     let url: URL
     let base = ToolResultIngestionTransport()
 
@@ -262,11 +262,11 @@ private struct WidgetFixtureTransport: AurotroneChatTransport {
         try await self.base.requestHealth(timeoutMs: timeoutMs)
     }
 
-    func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    func events() -> AsyncStream<MaxChatTransportEvent> {
         self.base.events()
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         try await self.base.requestHistory(sessionKey: sessionKey)
     }
 
@@ -275,7 +275,7 @@ private struct WidgetFixtureTransport: AurotroneChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         try await self.base.sendMessage(
             sessionKey: sessionKey,

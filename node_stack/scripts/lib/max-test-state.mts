@@ -28,9 +28,9 @@ type TestStateOptions = {
 
 function usage() {
   return `Usage:
-  node --import tsx scripts/lib/aurotrone-test-state.mts -- create [--label <name>] [--scenario <name>] [--env-file <path>] [--json]
-  node --import tsx scripts/lib/aurotrone-test-state.mts shell [--label <name>] [--scenario <name>]
-  node --import tsx scripts/lib/aurotrone-test-state.mts shell-function
+  node --import tsx scripts/lib/max-test-state.mts -- create [--label <name>] [--scenario <name>] [--env-file <path>] [--json]
+  node --import tsx scripts/lib/max-test-state.mts shell [--label <name>] [--scenario <name>]
+  node --import tsx scripts/lib/max-test-state.mts shell-function
 
 Scenarios: ${[...SCENARIOS].join(", ")}
 `;
@@ -143,7 +143,7 @@ function upgradeSurvivorConfig(options: TestStateOptions = {}) {
       },
     },
     skills: {
-      allowBundled: ["memory", "aurotrone-testing"],
+      allowBundled: ["memory", "max-testing"],
       limits: {
         maxSkillsInPrompt: 8,
         maxSkillsPromptChars: 30000,
@@ -234,7 +234,7 @@ function scenarioConfig(scenario: string, options: TestStateOptions = {}) {
         port: Number(options.port || 18789),
         auth: {
           mode: "token",
-          token: options.token || "aurotrone-test-token",
+          token: options.token || "max-test-token",
         },
         controlUi: {
           enabled: false,
@@ -248,7 +248,7 @@ function scenarioConfig(scenario: string, options: TestStateOptions = {}) {
 function scenarioEnv(scenario: string): Record<string, string> {
   if (scenario === "external-service") {
     return {
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+      MAX_SERVICE_REPAIR_POLICY: "external",
     };
   }
   return {};
@@ -270,27 +270,27 @@ function renderConfigWrite(configPathExpression: string, config: unknown) {
   }
   const json = JSON.stringify(config, null, 2);
   return [
-    `cat > ${configPathExpression} <<'AUROTRONE_TEST_STATE_JSON'`,
+    `cat > ${configPathExpression} <<'MAX_TEST_STATE_JSON'`,
     json,
-    "AUROTRONE_TEST_STATE_JSON",
+    "MAX_TEST_STATE_JSON",
   ].join("\n");
 }
 
 async function createState(options: TestStateOptions = {}) {
   const label = normalizeLabel(options.label);
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), `aurotrone-${label}-`));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), `max-${label}-`));
   const scenario = requireScenario(options.scenario);
   const home = path.join(root, "home");
-  const stateDir = path.join(home, ".aurotrone");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const stateDir = path.join(home, ".max");
+  const configPath = path.join(stateDir, "max.json");
   const workspaceDir = path.join(home, "workspace");
   const config = scenarioConfig(scenario, options);
   const env = {
     HOME: home,
     USERPROFILE: home,
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_HOME: home,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
     ...scenarioEnv(scenario),
   };
   await fs.mkdir(stateDir, { recursive: true });
@@ -317,26 +317,26 @@ function renderShellSnippet(options: TestStateOptions = {}) {
   const scenario = requireScenario(options.scenario);
   const config = scenarioConfig(scenario, options);
   const env = scenarioEnv(scenario);
-  const homeTemplate = `aurotrone-${label}-${scenario}-home.XXXXXX`;
+  const homeTemplate = `max-${label}-${scenario}-home.XXXXXX`;
   const lines = [
-    'AUROTRONE_TEST_STATE_TMP_ROOT="${AUROTRONE_TEST_STATE_TMPDIR:-${TMPDIR:-/tmp}}"',
-    'AUROTRONE_TEST_STATE_TMP_ROOT="${AUROTRONE_TEST_STATE_TMP_ROOT%/}"',
-    '[ -n "$AUROTRONE_TEST_STATE_TMP_ROOT" ] || AUROTRONE_TEST_STATE_TMP_ROOT="/tmp"',
-    "export AUROTRONE_TEST_STATE_TMP_ROOT",
-    'mkdir -p "$AUROTRONE_TEST_STATE_TMP_ROOT"',
-    `AUROTRONE_TEST_STATE_HOME="$(mktemp -d "$AUROTRONE_TEST_STATE_TMP_ROOT/${homeTemplate}")"`,
-    'export HOME="$AUROTRONE_TEST_STATE_HOME"',
-    'export USERPROFILE="$AUROTRONE_TEST_STATE_HOME"',
-    'export AUROTRONE_HOME="$AUROTRONE_TEST_STATE_HOME"',
-    'export AUROTRONE_STATE_DIR="$AUROTRONE_TEST_STATE_HOME/.aurotrone"',
-    'export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"',
-    'export AUROTRONE_TEST_WORKSPACE_DIR="$AUROTRONE_TEST_STATE_HOME/workspace"',
-    'mkdir -p "$AUROTRONE_STATE_DIR" "$AUROTRONE_TEST_WORKSPACE_DIR"',
+    'MAX_TEST_STATE_TMP_ROOT="${MAX_TEST_STATE_TMPDIR:-${TMPDIR:-/tmp}}"',
+    'MAX_TEST_STATE_TMP_ROOT="${MAX_TEST_STATE_TMP_ROOT%/}"',
+    '[ -n "$MAX_TEST_STATE_TMP_ROOT" ] || MAX_TEST_STATE_TMP_ROOT="/tmp"',
+    "export MAX_TEST_STATE_TMP_ROOT",
+    'mkdir -p "$MAX_TEST_STATE_TMP_ROOT"',
+    `MAX_TEST_STATE_HOME="$(mktemp -d "$MAX_TEST_STATE_TMP_ROOT/${homeTemplate}")"`,
+    'export HOME="$MAX_TEST_STATE_HOME"',
+    'export USERPROFILE="$MAX_TEST_STATE_HOME"',
+    'export MAX_HOME="$MAX_TEST_STATE_HOME"',
+    'export MAX_STATE_DIR="$MAX_TEST_STATE_HOME/.max"',
+    'export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"',
+    'export MAX_TEST_WORKSPACE_DIR="$MAX_TEST_STATE_HOME/workspace"',
+    'mkdir -p "$MAX_STATE_DIR" "$MAX_TEST_WORKSPACE_DIR"',
   ];
   for (const [key, value] of Object.entries(env)) {
     lines.push(`export ${key}=${shellQuote(value)}`);
   }
-  const configWrite = renderConfigWrite('"$AUROTRONE_CONFIG_PATH"', config);
+  const configWrite = renderConfigWrite('"$MAX_CONFIG_PATH"', config);
   if (configWrite) {
     lines.push(configWrite);
   }
@@ -353,57 +353,57 @@ function renderShellFunction() {
       list: Object.entries(entries).map(([id, agent]) => Object.assign({ id }, agent)),
     },
   };
-  return `aurotrone_test_state_create() {
+  return `max_test_state_create() {
   local raw_label="\${1:-state}"
   local label="$raw_label"
   local scenario="\${2:-empty}"
   case "$scenario" in
     empty|minimal|update-stable|upgrade-survivor|gateway-loopback|external-service) ;;
     *)
-      echo "unknown Aurotrone test-state scenario: $scenario" >&2
+      echo "unknown Max test-state scenario: $scenario" >&2
       return 1
       ;;
   esac
   case "$raw_label" in
     /*)
-      AUROTRONE_TEST_STATE_HOME="$raw_label"
-      mkdir -p "$AUROTRONE_TEST_STATE_HOME"
+      MAX_TEST_STATE_HOME="$raw_label"
+      mkdir -p "$MAX_TEST_STATE_HOME"
       ;;
     *)
       label="$(printf "%s" "$label" | tr -cs "A-Za-z0-9_.-" "-" | sed -e "s/^-*//" -e "s/-*$//")"
       [ -n "$label" ] || label="state"
-      local tmp_root="\${AUROTRONE_TEST_STATE_TMPDIR:-\${TMPDIR:-/tmp}}"
+      local tmp_root="\${MAX_TEST_STATE_TMPDIR:-\${TMPDIR:-/tmp}}"
       tmp_root="\${tmp_root%/}"
       [ -n "$tmp_root" ] || tmp_root="/tmp"
       mkdir -p "$tmp_root"
-      AUROTRONE_TEST_STATE_HOME="$(mktemp -d "$tmp_root/aurotrone-$label-$scenario-home.XXXXXX")"
+      MAX_TEST_STATE_HOME="$(mktemp -d "$tmp_root/max-$label-$scenario-home.XXXXXX")"
       ;;
   esac
-  export HOME="$AUROTRONE_TEST_STATE_HOME"
-  export USERPROFILE="$AUROTRONE_TEST_STATE_HOME"
-  export AUROTRONE_HOME="$AUROTRONE_TEST_STATE_HOME"
-  export AUROTRONE_STATE_DIR="$AUROTRONE_TEST_STATE_HOME/.aurotrone"
-  export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
-  export AUROTRONE_TEST_WORKSPACE_DIR="$AUROTRONE_TEST_STATE_HOME/workspace"
-  unset AUROTRONE_AGENT_DIR
-  unset AUROTRONE_SERVICE_REPAIR_POLICY
-  mkdir -p "$AUROTRONE_STATE_DIR" "$AUROTRONE_TEST_WORKSPACE_DIR"
+  export HOME="$MAX_TEST_STATE_HOME"
+  export USERPROFILE="$MAX_TEST_STATE_HOME"
+  export MAX_HOME="$MAX_TEST_STATE_HOME"
+  export MAX_STATE_DIR="$MAX_TEST_STATE_HOME/.max"
+  export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"
+  export MAX_TEST_WORKSPACE_DIR="$MAX_TEST_STATE_HOME/workspace"
+  unset MAX_AGENT_DIR
+  unset MAX_SERVICE_REPAIR_POLICY
+  mkdir -p "$MAX_STATE_DIR" "$MAX_TEST_WORKSPACE_DIR"
   case "$scenario" in
     minimal)
-      ${renderConfigWrite('"$AUROTRONE_CONFIG_PATH"', scenarioConfig("minimal"))}
+      ${renderConfigWrite('"$MAX_CONFIG_PATH"', scenarioConfig("minimal"))}
       ;;
     update-stable)
-      ${renderConfigWrite('"$AUROTRONE_CONFIG_PATH"', scenarioConfig("update-stable"))}
+      ${renderConfigWrite('"$MAX_CONFIG_PATH"', scenarioConfig("update-stable"))}
       ;;
     upgrade-survivor)
-      ${renderConfigWrite('"$AUROTRONE_CONFIG_PATH"', legacySurvivor)}
+      ${renderConfigWrite('"$MAX_CONFIG_PATH"', legacySurvivor)}
       ;;
     gateway-loopback)
-      ${renderConfigWrite('"$AUROTRONE_CONFIG_PATH"', scenarioConfig("gateway-loopback"))}
+      ${renderConfigWrite('"$MAX_CONFIG_PATH"', scenarioConfig("gateway-loopback"))}
       ;;
     external-service)
-      export AUROTRONE_SERVICE_REPAIR_POLICY="external"
-      ${renderConfigWrite('"$AUROTRONE_CONFIG_PATH"', scenarioConfig("external-service"))}
+      export MAX_SERVICE_REPAIR_POLICY="external"
+      ${renderConfigWrite('"$MAX_CONFIG_PATH"', scenarioConfig("external-service"))}
       ;;
   esac
 }

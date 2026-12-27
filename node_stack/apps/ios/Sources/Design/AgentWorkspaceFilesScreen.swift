@@ -1,6 +1,6 @@
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import SwiftUI
 import UIKit
 
@@ -8,24 +8,24 @@ import UIKit
 /// `agents.workspace.list` / `agents.workspace.get` gateway RPCs.
 struct AgentWorkspaceFilesScreen: View {
     let agentId: String
-    let headerSidebarAction: AurotroneSidebarHeaderAction?
+    let headerSidebarAction: MaxSidebarHeaderAction?
 
     var body: some View {
         ZStack {
-            AurotroneProBackground()
+            MaxProBackground()
             VStack(alignment: .leading, spacing: 0) {
-                AurotroneSidebarRevealContent(action: self.headerSidebarAction) { headerSidebarAction in
-                    AurotroneAdaptiveHeaderRow(
+                MaxSidebarRevealContent(action: self.headerSidebarAction) { headerSidebarAction in
+                    MaxAdaptiveHeaderRow(
                         title: "Files",
                         subtitle: .verbatim(self.agentId),
-                        titleFont: AurotroneType.title3SemiBold,
-                        subtitleFont: AurotroneType.subheadMedium)
+                        titleFont: MaxType.title3SemiBold,
+                        subtitleFont: MaxType.subheadMedium)
                     {
-                        AurotroneSidebarControlButton(action: headerSidebarAction)
+                        MaxSidebarControlButton(action: headerSidebarAction)
                     } accessory: {
                         EmptyView()
                     }
-                    .padding(.horizontal, AurotroneProMetric.pagePadding)
+                    .padding(.horizontal, MaxProMetric.pagePadding)
                 }
                 AgentWorkspaceDirectoryList(agentId: self.agentId, path: "")
             }
@@ -94,12 +94,12 @@ struct AgentWorkspaceDirectoryList: View {
     @State private var hasLoaded = false
 
     var body: some View {
-        AurotronePageList {
+        MaxPageList {
             if let errorText, !self.entries.isEmpty {
                 // Rows already on screen stay; only the page that failed says so.
                 Section {
                     Text(verbatim: errorText)
-                        .font(AurotroneType.footnote)
+                        .font(MaxType.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -112,7 +112,7 @@ struct AgentWorkspaceDirectoryList: View {
                 }
             }
         }
-        .font(AurotroneType.body)
+        .font(MaxType.body)
         // Like the system's lists, a page with nothing to list says why in its middle.
         .overlay {
             if self.loading || !self.hasLoaded, self.entries.isEmpty {
@@ -120,7 +120,7 @@ struct AgentWorkspaceDirectoryList: View {
             } else if self.errorText != nil, self.entries.isEmpty {
                 self.unavailable
             } else if self.hasLoaded, self.entries.isEmpty {
-                AurotroneUnavailableView(systemImage: "folder", title: String(localized: "This folder is empty"))
+                MaxUnavailableView(systemImage: "folder", title: String(localized: "This folder is empty"))
             }
         }
         .refreshable {
@@ -133,7 +133,7 @@ struct AgentWorkspaceDirectoryList: View {
 
     @ViewBuilder private var unavailable: some View {
         if GatewayStatusBuilder.buildChat(appModel: self.appModel) == .connected {
-            AurotroneUnavailableView(
+            MaxUnavailableView(
                 systemImage: "folder",
                 title: String(localized: "Couldn’t load this folder"),
                 primary: .init(
@@ -153,7 +153,7 @@ struct AgentWorkspaceDirectoryList: View {
         return NavigationLink {
             if isDirectory {
                 ZStack {
-                    AurotroneProBackground()
+                    MaxProBackground()
                     AgentWorkspaceDirectoryList(agentId: self.agentId, path: entry.path)
                 }
                 .navigationTitle(AgentWorkspaceFilesScreen.displayName(forPath: entry.path))
@@ -168,17 +168,17 @@ struct AgentWorkspaceDirectoryList: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: isDirectory ? "folder" : "doc.text")
-                    .font(AurotroneType.subhead)
-                    .foregroundStyle(isDirectory ? AurotroneBrand.accent : Color.secondary)
+                    .font(MaxType.subhead)
+                    .foregroundStyle(isDirectory ? MaxBrand.accent : Color.secondary)
                     .frame(width: 24)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.name)
-                        .font(AurotroneType.subhead)
+                        .font(MaxType.subhead)
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                     if let detail = self.entryDetail(entry) {
                         Text(detail)
-                            .font(AurotroneType.caption)
+                            .font(MaxType.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -193,7 +193,7 @@ struct AgentWorkspaceDirectoryList: View {
         } label: {
             HStack {
                 Text("Load More")
-                    .font(AurotroneType.subheadMedium)
+                    .font(MaxType.subheadMedium)
                 Spacer()
                 if self.loadingMore {
                     ProgressView()
@@ -202,7 +202,7 @@ struct AgentWorkspaceDirectoryList: View {
                         format: String(localized: "%1$@ of %2$@"),
                         self.entries.count.formatted(),
                         self.totalEntries.formatted()))
-                        .font(AurotroneType.caption)
+                        .font(MaxType.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -349,7 +349,7 @@ struct AgentWorkspaceFilePreview: View {
 
     var body: some View {
         ZStack {
-            AurotroneProBackground()
+            MaxProBackground()
             self.content
         }
         .navigationTitle(AgentWorkspaceFilesScreen.displayName(forPath: self.identity.path))
@@ -366,7 +366,7 @@ struct AgentWorkspaceFilePreview: View {
             }
         }
         .sheet(item: self.$shareItem) { item in
-            AurotroneChatFileShareSheet(fileURL: item.fileURL)
+            MaxChatFileShareSheet(fileURL: item.fileURL)
         }
         .task {
             await self.load()
@@ -382,14 +382,14 @@ struct AgentWorkspaceFilePreview: View {
         } else if let errorText {
             VStack(spacing: 8) {
                 Image(systemName: "doc.questionmark")
-                    .font(AurotroneType.title3SemiBold)
+                    .font(MaxType.title3SemiBold)
                     .foregroundStyle(.secondary)
                 Text(errorText)
-                    .font(AurotroneType.footnote)
+                    .font(MaxType.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
-            .padding(AurotroneProMetric.pagePadding)
+            .padding(MaxProMetric.pagePadding)
         }
     }
 
@@ -402,17 +402,17 @@ struct AgentWorkspaceFilePreview: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity)
-                    .padding(AurotroneProMetric.pagePadding)
+                    .padding(MaxProMetric.pagePadding)
             }
         case let .text(text), let .unreadableImage(text, _):
             ScrollView([.horizontal, .vertical]) {
                 Text(ChatCodeHighlightCache.highlighted(
                     code: text,
                     languageId: self.languageId))
-                    .font(AurotroneType.monoSmall)
+                    .font(MaxType.monoSmall)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(AurotroneProMetric.pagePadding)
+                    .padding(MaxProMetric.pagePadding)
             }
         }
     }
@@ -472,7 +472,7 @@ struct AgentWorkspaceFilePreview: View {
         // Each share gets stable bytes at a unique URL; a later same-basename
         // export must not replace the item already handed to an extension.
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("AurotroneWorkspaceFiles", isDirectory: true)
+            .appendingPathComponent("MaxWorkspaceFiles", isDirectory: true)
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         let fileURL = directory.appendingPathComponent(safeName, isDirectory: false)
         do {

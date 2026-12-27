@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import UIKit
 
 enum BackgroundAliveBeacon {

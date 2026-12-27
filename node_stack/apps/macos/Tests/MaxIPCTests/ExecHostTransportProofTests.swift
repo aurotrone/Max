@@ -1,22 +1,22 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 /// Opt-in, process-isolated proof of real native execution after caller response loss.
 @Suite(.serialized)
 @MainActor
 struct ExecHostTransportProofTests {
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["AUROTRONE_EXEC_HOST_NATIVE_PROOF"] == "1"))
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MAX_EXEC_HOST_NATIVE_PROOF"] == "1"))
     func `native execution completes after caller response loss`() async throws {
         let environment = ProcessInfo.processInfo.environment
-        let statePath = try #require(environment["AUROTRONE_STATE_DIR"])
+        let statePath = try #require(environment["MAX_STATE_DIR"])
         let state = URL(fileURLWithPath: statePath).resolvingSymlinksInPath()
         let root = state.deletingLastPathComponent()
         try #require(root.deletingLastPathComponent().path == URL(fileURLWithPath: "/tmp").resolvingSymlinksInPath()
             .path)
         try #require(root.lastPathComponent.hasPrefix("oc-exec-native-"))
-        for key in ["HOME", "CFFIXED_USER_HOME", "AUROTRONE_HOME"] {
+        for key in ["HOME", "CFFIXED_USER_HOME", "MAX_HOME"] {
             let value = try #require(environment[key])
             try #require(URL(fileURLWithPath: value).resolvingSymlinksInPath().path == root
                 .appendingPathComponent("home").path)

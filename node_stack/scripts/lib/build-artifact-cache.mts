@@ -6,7 +6,7 @@ import {
   acquireFileLock,
   acquireFileLockSync,
   type FileLockHandle,
-} from "@aurotrone/fs-safe/file-lock";
+} from "@max/fs-safe/file-lock";
 
 export const ARTIFACT_CACHE_VERSION = 6;
 export type BuildCachePath = {

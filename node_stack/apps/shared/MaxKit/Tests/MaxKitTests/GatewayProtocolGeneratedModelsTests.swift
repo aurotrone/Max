@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
 
 struct GatewayProtocolGeneratedModelsTests {
@@ -357,7 +357,7 @@ struct GatewayProtocolGeneratedModelsTests {
         (#"{"requestId":"request-1","status":"requested","message":"Accepted."}"#, "requested"),
         (#"{"requestId":"request-1","status":"publishing","message":"Publishing."}"#, "publishing"),
         (
-            #"{"requestId":"request-1","status":"published","url":"https://github.com/aurotrone/aurotrone/pull/1","repository":"aurotrone/aurotrone","branch":"aurotrone/task","headCommit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}"#,
+            #"{"requestId":"request-1","status":"published","url":"https://github.com/max/Max/pull/1","repository":"max/Max","branch":"max/task","headCommit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}"#,
             "published"),
         (
             #"{"requestId":"request-1","status":"failed","code":"push_rejected","message":"Failed.","nextAction":"Check access."}"#,

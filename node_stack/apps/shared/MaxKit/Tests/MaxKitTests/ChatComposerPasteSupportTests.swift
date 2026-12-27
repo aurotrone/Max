@@ -2,7 +2,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite(.serialized)
 @MainActor

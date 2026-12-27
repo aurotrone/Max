@@ -1,4 +1,4 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
 import android.provider.CallLog
 import kotlinx.serialization.json.Json

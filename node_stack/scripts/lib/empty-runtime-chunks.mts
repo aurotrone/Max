@@ -3,7 +3,7 @@ import type { TsdownPlugin } from "tsdown";
 
 export function createEmptyRuntimeChunksPlugin(): TsdownPlugin {
   return {
-    name: "aurotrone:empty-runtime-chunks",
+    name: "max:empty-runtime-chunks",
     generateBundle(_options, bundle) {
       const chunks = Object.values(bundle).filter((output) => output.type === "chunk");
       const empty = new Set(

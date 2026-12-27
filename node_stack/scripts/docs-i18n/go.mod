@@ -1,4 +1,4 @@
-module github.com/aurotrone/aurotrone/scripts/docs-i18n
+module github.com/max/Max/scripts/docs-i18n
 
 go 1.26.0
 

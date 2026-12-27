@@ -239,7 +239,7 @@ pub fn build(
         .item(&crate::gateway_windows::menu(app.handle())?)
         .separator()
         .text(QUICKCHAT_ID, "Quick Chat")
-        .text(OPEN_ID, "Open Aurotrone")
+        .text(OPEN_ID, "Open Max")
         .text(CONNECTION_SETTINGS_ID, "Connection Settings")
         .text(CHROME_EXTENSION_ID, "Set Up Chrome Extension…")
         .text(CHECK_UPDATES_ID, "Check for Updates")
@@ -263,7 +263,7 @@ pub fn build(
     let menu_builder = menu_builder.item(&runtime_action);
     let menu = menu_builder
         .separator()
-        .text(QUIT_ID, "Quit Aurotrone")
+        .text(QUIT_ID, "Quit Max")
         .build()?;
 
     // macOS draws menu bar icons from the alpha channel alone (see
@@ -274,7 +274,7 @@ pub fn build(
     #[cfg(not(target_os = "macos"))]
     let tray_icon = tauri::image::Image::from_bytes(include_bytes!("../icons/32x32.png"))?;
     let menu_quickchat_shortcut = quickchat_shortcut.clone();
-    let tray_builder = TrayIconBuilder::with_id("aurotrone-main")
+    let tray_builder = TrayIconBuilder::with_id("max-main")
         .icon(tray_icon)
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -386,7 +386,7 @@ pub fn open_dashboard(app: &AppHandle) {
                     .submit_connect(),
                 Err(error) => {
                     eprintln!("{error}");
-                    crate::notify::notify(&current_app, "Aurotrone", &error);
+                    crate::notify::notify(&current_app, "Max", &error);
                 }
             }
         }) {

@@ -7,10 +7,10 @@ import qs.Ui
 
 Panel {
   id: root
-  moduleName: "aurotrone.desktop"
-  ipcTarget: "aurotrone.desktop"
+  moduleName: "max.desktop"
+  ipcTarget: "max.desktop"
 
-  readonly property var service: bar && bar.shell ? bar.shell.serviceFor("aurotrone.desktop") : null
+  readonly property var service: bar && bar.shell ? bar.shell.serviceFor("max.desktop") : null
   property var registeredService: null
   property bool mounted: false
   readonly property var agents: service ? service.snapshot.agents || [] : []
@@ -20,7 +20,7 @@ Panel {
   property string agentFilter: ""
   property string stateFilter: "all"
   property string selectedId: ""
-  readonly property string connectionError: service ? service.error : "Connecting to Aurotrone…"
+  readonly property string connectionError: service ? service.error : "Connecting to Max…"
   readonly property bool connected: !!service && service.ready && service.snapshot.ok === true
   property bool hidePreviews: false
   readonly property bool hasMore: !!service && service.snapshot.hasMore === true
@@ -125,7 +125,7 @@ Panel {
         if (result.id !== root.activationId) return
         root.activationId = ""
         if (result.ok) root.close()
-        else root.sendNotice = result.error || "Could not open Aurotrone."
+        else root.sendNotice = result.error || "Could not open Max."
         return
       }
       if (result.id !== root.sendId || result.op !== "send") return
@@ -151,7 +151,7 @@ Panel {
         working: root.connected && root.busyCount > 0
       }
     }
-    tooltipText: "Aurotrone · " + (root.connected
+    tooltipText: "Max · " + (root.connected
       ? root.agents.length + " agents · " + root.busyCount + " active · " + root.attentionCount + " need attention"
       : root.connectionError)
     onPressed: function(code) {
@@ -211,7 +211,7 @@ Panel {
             foreground: Color.foreground
             animated: false
           }
-          Copy { text: "Aurotrone"; font.pixelSize: Style.font.title; font.bold: true }
+          Copy { text: "Max"; font.pixelSize: Style.font.title; font.bold: true }
           Button { text: root.hidePreviews ? "Show previews" : "Hide previews"; focusable: true; onClicked: root.hidePreviews = !root.hidePreviews }
         }
         FullWidthCopy {
@@ -240,7 +240,7 @@ Panel {
         Flow {
           width: parent.width
           spacing: Style.space(6)
-          Button { text: "Open Aurotrone"; enabled: !root.routeChanged; focusable: true; onClicked: root.activate("dashboard") }
+          Button { text: "Open Max"; enabled: !root.routeChanged; focusable: true; onClicked: root.activate("dashboard") }
           Button { text: "Quick Chat"; visible: !!root.service && root.service.desktop; enabled: !root.routeChanged; focusable: true; onClicked: root.activate("quickchat") }
           Button { text: "Updates"; visible: !!root.service && root.service.desktop; enabled: !root.routeChanged; focusable: true; onClicked: root.activate("updates") }
           Button { text: "Quit app"; visible: !!root.service && root.service.desktop; enabled: !root.routeChanged; focusable: true; onClicked: root.activate("quit") }
@@ -336,13 +336,13 @@ Panel {
             width: parent.width - Style.space(16)
             horizontalAlignment: Text.AlignHCenter
             visible: root.visibleSessions.length === 0
-            text: root.connected ? "No matching sessions. Start one below." : "Connect Aurotrone to see your agents and sessions."
+            text: root.connected ? "No matching sessions. Start one below." : "Connect Max to see your agents and sessions."
             opacity: 0.6
           }
         }
         FullWidthCopy {
           visible: root.hasMore
-          text: "Showing recent and active sessions. Open Aurotrone for the full history."
+          text: "Showing recent and active sessions. Open Max for the full history."
           font.pixelSize: Style.font.caption
           opacity: 0.6
         }

@@ -1,13 +1,13 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct ChatViewModelOptimisticSendTests {
-    private static func photo(id: UUID = UUID()) -> AurotronePendingAttachment {
-        AurotronePendingAttachment(
+    private static func photo(id: UUID = UUID()) -> MaxPendingAttachment {
+        MaxPendingAttachment(
             url: nil,
             data: Data([1, 2, 3]),
             fileName: "photo.jpg",
@@ -17,7 +17,7 @@ struct ChatViewModelOptimisticSendTests {
             id: id)
     }
 
-    private static func userRows(_ vm: AurotroneChatViewModel) -> [AurotroneChatMessage] {
+    private static func userRows(_ vm: MaxChatViewModel) -> [MaxChatMessage] {
         vm.messages.filter { $0.role == "user" }
     }
 
@@ -32,7 +32,7 @@ struct ChatViewModelOptimisticSendTests {
 
     private static func loadedViewModel(
         _ transport: OutboxTestTransport,
-        outbox: any AurotroneChatCommandOutbox) async -> AurotroneChatViewModel
+        outbox: any MaxChatCommandOutbox) async -> MaxChatViewModel
     {
         let vm = await makeOutboxViewModel(transport: transport, outbox: outbox)
         vm.load()
@@ -46,7 +46,7 @@ struct ChatViewModelOptimisticSendTests {
         let (store, _, directory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: directory) }
         let transport = TestChatTransport(historyResponses: [], sendMessageStatus: status)
-        let vm = AurotroneChatViewModel(
+        let vm = MaxChatViewModel(
             sessionKey: "agent:main:main",
             transport: transport,
             activeAgentId: "main",
@@ -195,7 +195,7 @@ struct ChatViewModelOptimisticSendTests {
     @Test func `a send the queue refuses goes back above what was typed since`() async throws {
         let (store, _, directory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: directory) }
-        for index in 0..<AurotroneChatSQLiteTranscriptCache.maxQueuedCommands {
+        for index in 0..<MaxChatSQLiteTranscriptCache.maxQueuedCommands {
             #expect(await store.enqueueCommand(outboxTestCommand(
                 id: "prefill-\(index)",
                 text: "m\(index)",
@@ -223,7 +223,7 @@ struct ChatViewModelOptimisticSendTests {
         let transport = OutboxTestTransport(healthy: true, supportsSlashCommands: true)
         let gate = DeleteGate()
         await transport.state.update { $0.commandListGate = gate }
-        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
+        let vm = MaxChatViewModel(sessionKey: "main", transport: transport)
         defer { vm.detachTransport() }
         vm.healthOK = true
         vm.input = "/remote-command"

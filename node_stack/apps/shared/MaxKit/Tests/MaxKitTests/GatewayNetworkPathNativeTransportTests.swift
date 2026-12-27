@@ -1,7 +1,7 @@
 #if os(macOS) || os(iOS)
 import Foundation
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 extension GatewayChannelActor {
     fileprivate func configureNativePathRecovery(

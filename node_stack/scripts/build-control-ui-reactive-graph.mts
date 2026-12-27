@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { build, type Plugin, type PluginOption, type UserConfig } from "vite";
 
-const virtualId = "virtual:aurotrone-reactive-graph";
+const virtualId = "virtual:max-reactive-graph";
 const resolvedId = `\0${virtualId}`;
 
 const { values } = parseArgs({ options: { "out-dir": { type: "string" } } });
@@ -33,7 +33,7 @@ async function retainPlugins(input: PluginOption): Promise<void> {
     resolved &&
     resolved.name !== "solid" &&
     !resolved.name.startsWith("solid:") &&
-    resolved.name !== "aurotrone:solid-test-runtime" &&
+    resolved.name !== "max:solid-test-runtime" &&
     resolved.name !== "control-ui-precompressed-assets"
   ) {
     plugins.push(resolved);
@@ -45,7 +45,7 @@ const browserModule = fileURLToPath(
 );
 const mainModule = path.join(uiRoot, "src/main.ts");
 const probe: Plugin = {
-  name: "aurotrone-reactive-graph-benchmark",
+  name: "max-reactive-graph-benchmark",
   enforce: "pre",
   resolveId(source, importer) {
     if (source === virtualId) {
@@ -63,7 +63,7 @@ const probe: Plugin = {
     return `import { OBSERVE } from "@solidjs/signals";
 import { attribution } from "@solidjs/signals/attribution";
 import { installControlUiReactiveGraph } from ${JSON.stringify(browserModule)};
-globalThis.__aurotroneReactiveGraph = installControlUiReactiveGraph(OBSERVE, attribution);`;
+globalThis.__maxReactiveGraph = installControlUiReactiveGraph(OBSERVE, attribution);`;
   },
   transform(source, id) {
     return id === mainModule ? `import ${JSON.stringify(virtualId)};\n${source}` : null;

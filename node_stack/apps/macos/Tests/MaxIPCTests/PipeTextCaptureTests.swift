@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct PipeTextCaptureTests {
     @Test(arguments: [false, true])

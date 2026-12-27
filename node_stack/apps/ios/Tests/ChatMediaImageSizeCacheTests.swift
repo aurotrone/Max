@@ -1,7 +1,7 @@
 import Foundation
 import UIKit
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 final class ChatMediaImageSizeCacheTests: XCTestCase {

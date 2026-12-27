@@ -1,9 +1,9 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.chat.ChatReactionSummary
-import ai.aurotrone.app.gateway.MessageReactionSummaryIdentitiesItem
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatReactionSummary
+import ai.max.app.gateway.MessageReactionSummaryIdentitiesItem
+import ai.max.app.ui.design.AuroDesignTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed

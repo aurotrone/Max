@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct HealthDecodeTests {
     private let sampleJSON: String = // minimal but complete payload

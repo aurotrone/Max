@@ -1,18 +1,18 @@
 import AppKit
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
 struct WebChatSwiftUISmokeTests {
-    private struct TestTransport: AurotroneChatTransport {
-        func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    private struct TestTransport: MaxChatTransport {
+        func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
             let json = """
             {"sessionKey":"\(sessionKey)","sessionId":null,"messages":[],"thinkingLevel":"off"}
             """
-            return try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(json.utf8))
+            return try JSONDecoder().decode(MaxChatHistoryPayload.self, from: Data(json.utf8))
         }
 
         func sendMessage(
@@ -20,19 +20,19 @@ struct WebChatSwiftUISmokeTests {
             message _: String,
             thinking _: String,
             idempotencyKey _: String,
-            attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+            attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
         {
             let json = """
             {"runId":"\(UUID().uuidString)","status":"ok"}
             """
-            return try JSONDecoder().decode(AurotroneChatSendResponse.self, from: Data(json.utf8))
+            return try JSONDecoder().decode(MaxChatSendResponse.self, from: Data(json.utf8))
         }
 
         func requestHealth(timeoutMs _: Int) async throws -> Bool {
             true
         }
 
-        func events() -> AsyncStream<AurotroneChatTransportEvent> {
+        func events() -> AsyncStream<MaxChatTransportEvent> {
             AsyncStream { continuation in
                 continuation.finish()
             }
@@ -128,7 +128,7 @@ struct WebChatSwiftUISmokeTests {
         let controller = WebChatSwiftUIWindowController(
             sessionKey: "main",
             transport: TestTransport(),
-            windowTitle: "Studio — Aurotrone")
+            windowTitle: "Studio — Max")
         let window = try #require(controller._testWindow)
 
         #expect(window.styleMask.contains(.fullSizeContentView))
@@ -138,9 +138,9 @@ struct WebChatSwiftUISmokeTests {
         #expect(window.titlebarSeparatorStyle == .none)
         #expect(window.isMovableByWindowBackground)
         #expect(window.isRestorable == false)
-        #expect(window.title == "Studio — Aurotrone")
+        #expect(window.title == "Studio — Max")
         window.title = "main"
-        #expect(window.title == "Studio — Aurotrone")
+        #expect(window.title == "Studio — Max")
         #expect(controller._testSceneBridgingOptions?.contains(.toolbars) == true)
         #expect(controller._testSceneBridgingOptions?.contains(.title) == false)
 
@@ -304,7 +304,7 @@ struct WebChatSwiftUISmokeTests {
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
         for level in ["max", "ultra"] {
-            defaults.set(level, forKey: "aurotrone.webchat.thinkingLevel")
+            defaults.set(level, forKey: "max.webchat.thinkingLevel")
             #expect(WebChatSwiftUIWindowController.persistedThinkingLevel(defaults: defaults) == level)
         }
     }
@@ -314,9 +314,9 @@ struct WebChatSwiftUISmokeTests {
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
-        defaults.set("full", forKey: "aurotrone.webchat.verboseLevel")
+        defaults.set("full", forKey: "max.webchat.verboseLevel")
         #expect(WebChatSwiftUIWindowController.persistedVerboseLevel(defaults: defaults) == "full")
-        defaults.set("invalid", forKey: "aurotrone.webchat.verboseLevel")
+        defaults.set("invalid", forKey: "max.webchat.verboseLevel")
         #expect(WebChatSwiftUIWindowController.persistedVerboseLevel(defaults: defaults) == nil)
     }
 
@@ -329,7 +329,7 @@ struct WebChatSwiftUISmokeTests {
         WebChatSwiftUIWindowController.persistVerbosePreference(nil, defaults: defaults)
 
         #expect(WebChatSwiftUIWindowController.persistedVerboseLevel(defaults: defaults) == nil)
-        #expect(defaults.object(forKey: "aurotrone.webchat.verboseLevel") == nil)
+        #expect(defaults.object(forKey: "max.webchat.verboseLevel") == nil)
     }
 }
 

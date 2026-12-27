@@ -26,8 +26,8 @@ def lifetime_fds(environment):
     # Native children and their hooks/helpers share the enclosing PR lifetime.
     if os.name == "nt":
         return ()
-    return ((7,) if environment.get("AUROTRONE_PR_LIFETIME_FILE") else ()) + tuple(
-        item["fd"] for item in json.loads(environment.get("AUROTRONE_PR_LIFETIME_ANCESTORS", "[]")))
+    return ((7,) if environment.get("MAX_PR_LIFETIME_FILE") else ()) + tuple(
+        item["fd"] for item in json.loads(environment.get("MAX_PR_LIFETIME_ANCESTORS", "[]")))
 
 
 def cancel(signum, _frame):
@@ -500,7 +500,7 @@ def checkout_selected_ref():
 def checkout_harness(sha):
     action = ".github/actions/setup-node-env/action.yml"
     node_setup_scripts = ("scripts/lib/pnpm-lockfile-documents.mjs",)
-    security_scripts = (".github/zizmor.yml", "scripts/detect-private-keys.mts", "scripts/ci-production-audit.mjs", "scripts/ci-collect-checks.sh", "scripts/stage-aurotrone-bun.sh", "scripts/lib/aurotrone-bun.json")
+    security_scripts = (".github/zizmor.yml", "scripts/detect-private-keys.mts", "scripts/ci-production-audit.mjs", "scripts/ci-collect-checks.sh", "scripts/stage-max-bun.sh", "scripts/lib/max-bun.json")
     evidence_scripts = ("scripts/ios-screenshot-evidence.mjs", "scripts/lib/ios-test-results.mjs", "scripts/lib/direct-run.mjs", "scripts/ci-static-step.sh", "scripts/ci-collect-checks.sh", "scripts/macos-native-runtime-artifact.mjs", "scripts/lib/process-memory.mts", "packages/normalization-core/src/mountinfo-path.ts")
     platform_scripts = ("scripts/lib/swift-toolchain.sh", "scripts/lib/ci-ios-smoke-plan.mjs", "scripts/ci-xcodebuild.py", "scripts/swift-build-cache-metadata.py")
     upgrade_scripts = ("scripts/lib/release-upgrade-baseline.mjs", "scripts/lib/release-version.mjs", "scripts/lib/canonical-json.mjs", "scripts/lib/upgrade-survivor-policy.mjs", "scripts/lib/upgrade-survivor-scenarios.json")
@@ -536,7 +536,7 @@ def checkout_harness(sha):
     linux_node_scripts = (
         *upgrade_scripts, *npm_lock_scripts, "scripts/ci-additional-checks.sh", "scripts/ci-check-shard.sh",
         "scripts/ci-install-ui-media.sh",
-        "scripts/stage-aurotrone-bun.sh", "scripts/lib/aurotrone-bun.json",
+        "scripts/stage-max-bun.sh", "scripts/lib/max-bun.json",
     )
     if kind == "linux-node" and not os.path.isfile(os.path.join(workspace, action)):
         raise GitFailure(1)

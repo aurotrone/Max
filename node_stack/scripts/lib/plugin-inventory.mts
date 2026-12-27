@@ -11,7 +11,7 @@ import { assertPluginInventoryCoverage } from "./plugin-inventory-doc.mts";
 
 export type PluginManifest = Partial<RuntimePluginManifest>;
 export type PluginPackageJson = Partial<RuntimePackageManifest> & {
-  aurotrone?: RuntimePackageManifest["aurotrone"] & {
+  max?: RuntimePackageManifest["max"] & {
     release?: Partial<Record<"publishToAuroHub" | "publishToNpm", boolean>>;
   };
 };
@@ -31,7 +31,7 @@ type MetadataSource = {
 function collectSourceEntries(source: MetadataSource): PluginSourceEntry[] {
   const entries: PluginSourceEntry[] = [];
   for (const dirName of source.directories.toSorted()) {
-    const manifest = source.readJson(`extensions/${dirName}/aurotrone.plugin.json`);
+    const manifest = source.readJson(`extensions/${dirName}/max.plugin.json`);
     if (manifest === undefined) {
       continue;
     }
@@ -61,10 +61,10 @@ export function resolvePluginStatus(
   { dirName, packageJson }: PluginSourceEntry,
   excludedDirs: Set<string>,
 ): PluginStatus {
-  const release = packageJson.aurotrone?.release;
+  const release = packageJson.max?.release;
   const hasInstallSpec =
-    typeof packageJson.aurotrone?.install?.aurohubSpec === "string" ||
-    typeof packageJson.aurotrone?.install?.npmSpec === "string";
+    typeof packageJson.max?.install?.aurohubSpec === "string" ||
+    typeof packageJson.max?.install?.npmSpec === "string";
   if (!excludedDirs.has(dirName)) {
     return "core";
   }
@@ -116,7 +116,7 @@ function readCommittedMetadata(root: string, requestedCommit?: string) {
     .filter(Boolean);
   const manifestDirs = new Set(
     listed.flatMap((entry) => {
-      const match = /\textensions\/([^/]+)\/aurotrone\.plugin\.json$/u.exec(entry);
+      const match = /\textensions\/([^/]+)\/max\.plugin\.json$/u.exec(entry);
       return match ? [match[1]!] : [];
     }),
   );
@@ -129,7 +129,7 @@ function readCommittedMetadata(root: string, requestedCommit?: string) {
     }
     if (
       file !== "package.json" &&
-      !/^extensions\/[^/]+\/(?:aurotrone\.plugin|package)\.json$/u.test(file)
+      !/^extensions\/[^/]+\/(?:max\.plugin|package)\.json$/u.test(file)
     ) {
       continue;
     }
@@ -168,7 +168,7 @@ function readCommittedMetadata(root: string, requestedCommit?: string) {
 export function exportPluginInventory(root: string, requestedCommit?: string) {
   const { commit, tree, metadata } = readCommittedMetadata(root, requestedCommit);
   const directories = [...metadata.keys()].flatMap((file) => {
-    const match = /^extensions\/([^/]+)\/aurotrone\.plugin\.json$/u.exec(file);
+    const match = /^extensions\/([^/]+)\/max\.plugin\.json$/u.exec(file);
     return match ? [match[1]!] : [];
   });
   const entries = collectSourceEntries({ directories, readJson: (file) => metadata.get(file) });
@@ -196,7 +196,7 @@ export function exportPluginInventory(root: string, requestedCommit?: string) {
       return {
         id,
         path: `extensions/${dirName}`,
-        manifestPath: `extensions/${dirName}/aurotrone.plugin.json`,
+        manifestPath: `extensions/${dirName}/max.plugin.json`,
         package: metadata.has(`extensions/${dirName}/package.json`)
           ? { name: packageJson.name ?? null, version: packageJson.version ?? null }
           : null,

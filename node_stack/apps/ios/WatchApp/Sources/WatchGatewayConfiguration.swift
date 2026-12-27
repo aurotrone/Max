@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 struct WatchVoiceConnection: Sendable, Equatable {
     let gatewayID: String

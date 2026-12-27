@@ -4,7 +4,7 @@ import SwiftUI
 
 struct ChatForwardedSource: Equatable {
     let name: String?
-    let link: AurotroneChatSessionLink?
+    let link: MaxChatSessionLink?
     var isAutomation = false
 
     func needsAccessRefresh(for key: String?) -> Bool {
@@ -13,32 +13,32 @@ struct ChatForwardedSource: Equatable {
     }
 }
 
-public struct AurotroneForwardedSessionAccess {
+public struct MaxForwardedSessionAccess {
     public let generation: UInt64
-    let canRead: @MainActor (AurotroneChatSessionLink) async -> Bool
+    let canRead: @MainActor (MaxChatSessionLink) async -> Bool
 
-    public init(generation: UInt64, canRead: @escaping @MainActor (AurotroneChatSessionLink) async -> Bool) {
+    public init(generation: UInt64, canRead: @escaping @MainActor (MaxChatSessionLink) async -> Bool) {
         self.generation = generation
         self.canRead = canRead
     }
 }
 
 extension EnvironmentValues {
-    @Entry public var openAuroForwardedSessionAccess: AurotroneForwardedSessionAccess?
-    @Entry public var openAuroForwardedSession: ((AurotroneChatSessionLink) -> Void)?
+    @Entry public var openAuroForwardedSessionAccess: MaxForwardedSessionAccess?
+    @Entry public var openAuroForwardedSession: ((MaxChatSessionLink) -> Void)?
 }
 
-extension AurotroneChatViewModel {
-    func refreshForwardedAccessIfNeeded(_ event: AurotroneChatTransportEvent) {
+extension MaxChatViewModel {
+    func refreshForwardedAccessIfNeeded(_ event: MaxChatTransportEvent) {
         guard case let .sessionsChanged(change) = event, change.reason == "sharing" else { return }
         self.forwardedSharingChanges.send(change.sessionKey ?? change.session?.key)
     }
 
-    func forwardedSource(for message: AurotroneChatMessage) -> ChatForwardedSource? {
+    func forwardedSource(for message: MaxChatMessage) -> ChatForwardedSource? {
         guard message.role == "assistant" || message.role == "user" else { return nil }
         let sender = message.senderSession?.dictionaryValue
         let provenance = message.provenance
-        let automation = message.aurotroneAutomation
+        let automation = message.maxAutomation
         let directRun = message.role == "assistant" && automation?.kind == "cron" &&
             ChatPayloadDecoding.trimmedNonEmptyString(automation?.jobId) != nil &&
             ChatPayloadDecoding.trimmedNonEmptyString(automation?.runId) != nil
@@ -51,7 +51,7 @@ extension AurotroneChatViewModel {
             return nil
         }
         let key = ChatPayloadDecoding.trimmedNonEmptyString(sender?["sessionKey"]?.stringValue)
-        let link = key.flatMap(AurotroneChatSessionLink.key)
+        let link = key.flatMap(MaxChatSessionLink.key)
         let name = ChatPayloadDecoding.trimmedNonEmptyString(sender?["label"]?.stringValue)
             ?? key.flatMap(addressedChatName(for:))
             ?? key.map(ChatSessionSidebarModel.displayName(forKey:))
@@ -73,7 +73,7 @@ struct ChatForwardedAttributionLine: View {
     private struct AccessTarget: Equatable {
         let generation: UInt64
         let sharingRevision: UInt64
-        let link: AurotroneChatSessionLink
+        let link: MaxChatSessionLink
     }
 
     var body: some View {
@@ -90,21 +90,21 @@ struct ChatForwardedAttributionLine: View {
                 ?? String(localized: "Forwarded message")
             let label = HStack(spacing: 5) {
                 Image(systemName: self.source.isAutomation ? "clock" : "arrowshape.turn.up.right")
-                    .font(AurotroneChatTypography.footnoteSemiBold)
+                    .font(MaxChatTypography.footnoteSemiBold)
                     .imageScale(.small)
                     .accessibilityHidden(true)
                 self.sourceTitle(title, canOpen: canOpen)
-                    .font(AurotroneChatTypography.footnote)
+                    .font(MaxChatTypography.footnote)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 if canOpen {
                     Image(systemName: "chevron.forward")
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .imageScale(.small)
                         .accessibilityHidden(true)
                 }
             }
-            .foregroundStyle(AurotroneChatTheme.placeholder)
+            .foregroundStyle(MaxChatTheme.placeholder)
             Group {
                 if canOpen, let link = source.link, let open {
                     Button { open(link) } label: {
@@ -141,8 +141,8 @@ struct ChatForwardedAttributionLine: View {
         guard canOpen, let name = self.source.name else { return Text(verbatim: title) }
         var text = AttributedString(title)
         if let range = text.range(of: name, options: .backwards) {
-            text[range].font = AurotroneChatTypography.footnoteSemiBold
-            text[range].foregroundColor = AurotroneChatTheme.muted
+            text[range].font = MaxChatTypography.footnoteSemiBold
+            text[range].foregroundColor = MaxChatTheme.muted
         }
         return Text(text)
     }

@@ -1,5 +1,5 @@
 #if os(iOS)
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 struct ChatProviderAccountFacts: View {
@@ -12,9 +12,9 @@ struct ChatProviderAccountFacts: View {
             Section {
                 if let name {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: name).font(AurotroneChatTypography.settingsBody.weight(.semibold))
+                        Text(verbatim: name).font(MaxChatTypography.settingsBody.weight(.semibold))
                         if let email = profile.email?.trimmedNonEmpty, email != name {
-                            Text(verbatim: email).font(AurotroneChatTypography.settingsFootnote)
+                            Text(verbatim: email).font(MaxChatTypography.settingsFootnote)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -31,7 +31,7 @@ struct ChatProviderAccountFacts: View {
             } header: {
                 let title = self.account.profiles.count == 1 ? String(localized: "Account") :
                     String(format: String(localized: "Account %lld"), Int64(index + 1))
-                Text(verbatim: title).font(AurotroneChatTypography.settingsSectionHeader)
+                Text(verbatim: title).font(MaxChatTypography.settingsSectionHeader)
             }
         }
         if self.account.source != nil || self.account.profiles.isEmpty {
@@ -39,7 +39,7 @@ struct ChatProviderAccountFacts: View {
                 if let source = self.account.source {
                     let access = switch source {
                     case .providerApp: String(localized: "Sign-in on computer")
-                    case .settingsKey: String(localized: "API key in Aurotrone settings")
+                    case .settingsKey: String(localized: "API key in Max settings")
                     case .environmentKey: String(localized: "API key from the environment")
                     }
                     self.detail(Text("Access"), value: access)
@@ -53,19 +53,19 @@ struct ChatProviderAccountFacts: View {
             } header: {
                 Text(verbatim: self.account.profiles
                     .isEmpty ? String(localized: "Account") : String(localized: "Additional access"))
-                    .font(AurotroneChatTypography.settingsSectionHeader)
+                    .font(MaxChatTypography.settingsSectionHeader)
             } footer: {
                 if self.account.source == .providerApp {
                     Text(verbatim: String(
                         format: String(
-                            localized: "Manage this sign-in with %@ on the computer running Aurotrone."),
+                            localized: "Manage this sign-in with %@ on the computer running Max."),
                         self.account.displayTitle))
-                        .font(AurotroneChatTypography.settingsFootnote)
+                        .font(MaxChatTypography.settingsFootnote)
                 }
             }
         } else if self.account.notice == .failed {
             Text(verbatim: ChatModelAccountsCopy.notice(.failed))
-                .font(AurotroneChatTypography.settingsBody).foregroundStyle(AurotroneChatTheme.warning)
+                .font(MaxChatTypography.settingsBody).foregroundStyle(MaxChatTheme.warning)
         }
         // A provider-wide reading doesn't establish which of several accounts consumed the allowance.
         if let usage = account.usage,
@@ -78,7 +78,7 @@ struct ChatProviderAccountFacts: View {
                 }
                 self.windows(usage)
             } header: {
-                Text("Provider usage").font(AurotroneChatTypography.settingsSectionHeader)
+                Text("Provider usage").font(MaxChatTypography.settingsSectionHeader)
             }
         }
     }
@@ -129,7 +129,7 @@ struct ChatProviderAccountFacts: View {
                     value: window.usedPercent >= 100 ?
                         String(localized: "Limit reached") : String(format: String(localized: "%@ used"), amount))
                 ProgressView(value: min(1, max(0, window.usedPercent / 100)))
-                    .tint(window.usedPercent >= 100 ? AurotroneChatTheme.warning : .secondary).accessibilityHidden(true)
+                    .tint(window.usedPercent >= 100 ? MaxChatTheme.warning : .secondary).accessibilityHidden(true)
                 if let reset = window.resetAt {
                     let date = Date(timeIntervalSince1970: reset / 1000)
                     let format = date > Date() ? String(localized: "Resets %@") :
@@ -137,7 +137,7 @@ struct ChatProviderAccountFacts: View {
                     Text(verbatim: String(
                         format: format,
                         date.formatted(date: .abbreviated, time: .shortened)))
-                        .font(AurotroneChatTypography.settingsFootnote).foregroundStyle(.secondary)
+                        .font(MaxChatTypography.settingsFootnote).foregroundStyle(.secondary)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -146,9 +146,9 @@ struct ChatProviderAccountFacts: View {
 
     private func detail(_ label: Text, value: String) -> some View {
         LabeledContent {
-            Text(verbatim: value).font(AurotroneChatTypography.settingsBody).multilineTextAlignment(.trailing)
+            Text(verbatim: value).font(MaxChatTypography.settingsBody).multilineTextAlignment(.trailing)
         } label: {
-            label.font(AurotroneChatTypography.settingsBody)
+            label.font(MaxChatTypography.settingsBody)
         }
     }
 }
@@ -202,7 +202,7 @@ struct ChatRemoveProviderSignIn: View {
             Button("Cancel", role: .cancel) {}
         } message: { item in
             Text(verbatim: String(
-                format: String(localized: "This removes the credential for %@ from Aurotrone, not from the provider."),
+                format: String(localized: "This removes the credential for %@ from Max, not from the provider."),
                 self.identity(item)))
         }
     }
@@ -238,15 +238,15 @@ struct ChatRemoveProviderSignIn: View {
     private var recovery: some View {
         HStack(spacing: 12) {
             Text("Couldn’t confirm removal.")
-                .font(AurotroneChatTypography.settingsFootnote)
-                .foregroundStyle(AurotroneChatTheme.warning)
+                .font(MaxChatTypography.settingsFootnote)
+                .foregroundStyle(MaxChatTheme.warning)
             Button {
                 Task {
                     await self.model.reload()
                     self.failed = self.model.outcome == .loadFailed || self.model.outcome == .statusNotReady
                 }
             } label: {
-                Text("Refresh account").font(AurotroneChatTypography.settingsFootnote.weight(.semibold))
+                Text("Refresh account").font(MaxChatTypography.settingsFootnote.weight(.semibold))
             }
             .disabled(self.model.busy || self.model.sessionID != nil)
             .accessibilityIdentifier("model-auth-refresh-after-removal")
@@ -295,25 +295,25 @@ struct ChatRemoveProviderSignIn: View {
 
 struct ChatProviderCatalogSection: View {
     let accountID: String
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     @State private var expanded = false
 
     var body: some View {
         let models = self.viewModel.modelPickerCatalog().providers.first { $0.id == self.accountID }?.models ?? []
         Section {
             if models.isEmpty {
-                Text("No models listed for this provider.").font(AurotroneChatTypography.settingsBody)
+                Text("No models listed for this provider.").font(MaxChatTypography.settingsBody)
                     .foregroundStyle(.secondary)
             } else {
                 ForEach(models.prefix(self.expanded ? models.count : 3)) { model in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: AurotroneChatViewModel.shortModelLabel(
+                        Text(verbatim: MaxChatViewModel.shortModelLabel(
                             name: model.name,
                             provider: model.provider,
                             modelID: model.modelID))
-                            .font(AurotroneChatTypography.settingsBody).foregroundStyle(.primary)
+                            .font(MaxChatTypography.settingsBody).foregroundStyle(.primary)
                         if let reason = self.viewModel.modelUnavailableDescription(model) {
-                            Text(verbatim: reason).font(AurotroneChatTypography.settingsFootnote)
+                            Text(verbatim: reason).font(MaxChatTypography.settingsFootnote)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -323,12 +323,12 @@ struct ChatProviderCatalogSection: View {
                     Button { self.expanded.toggle() } label: {
                         Text(verbatim: self.expanded ? String(localized: "Show fewer models") :
                             String(format: String(localized: "Show all %lld models"), Int64(models.count)))
-                            .font(AurotroneChatTypography.settingsBody)
+                            .font(MaxChatTypography.settingsBody)
                     }
                 }
             }
         } header: {
-            Text("Models for this chat").font(AurotroneChatTypography.settingsSectionHeader)
+            Text("Models for this chat").font(MaxChatTypography.settingsSectionHeader)
         }
     }
 }
@@ -349,17 +349,17 @@ struct ChatProviderAccountActions: View {
             Section {
                 if offersKey {
                     if self.editingKey {
-                        SecureField(text: self.$key) { Text("API key").font(AurotroneChatTypography.settingsBody) }
-                            .font(AurotroneChatTypography.settingsBody).textInputAutocapitalization(.never)
+                        SecureField(text: self.$key) { Text("API key").font(MaxChatTypography.settingsBody) }
+                            .font(MaxChatTypography.settingsBody).textInputAutocapitalization(.never)
                             .autocorrectionDisabled().privacySensitive().accessibilityIdentifier("provider-new-key")
                         Button { Task { await self.save() } } label: {
-                            Text("Save API key").font(AurotroneChatTypography.settingsBody.weight(.semibold))
+                            Text("Save API key").font(MaxChatTypography.settingsBody.weight(.semibold))
                         }.disabled(self.key.trimmedNonEmpty == nil || self.model.busy)
                         Button {
                             self.key = ""
                             self.editingKey = false
                         } label: {
-                            Text("Cancel").font(AurotroneChatTypography.settingsBody)
+                            Text("Cancel").font(MaxChatTypography.settingsBody)
                         }
                     } else {
                         Button {
@@ -372,7 +372,7 @@ struct ChatProviderAccountActions: View {
                                     self.account.profiles.contains { $0.type == "api_key" }
                                 Text(verbatim: hasKey ? String(localized: "Update API key") :
                                     String(localized: "Set API key"))
-                                    .font(AurotroneChatTypography.settingsBody)
+                                    .font(MaxChatTypography.settingsBody)
                             } icon: {
                                 Image(systemName: "key")
                             }
@@ -382,7 +382,7 @@ struct ChatProviderAccountActions: View {
                 if offersCheck, !self.editingKey {
                     Button { Task { await self.check() } } label: {
                         HStack {
-                            Label { Text("Check connection").font(AurotroneChatTypography.settingsBody) } icon: {
+                            Label { Text("Check connection").font(MaxChatTypography.settingsBody) } icon: {
                                 Image(systemName: "network")
                             }
                             if self.checking {
@@ -394,17 +394,17 @@ struct ChatProviderAccountActions: View {
                 }
             } header: {
                 Text(verbatim: offersCheck ? String(localized: "Connection") : String(localized: "API key"))
-                    .font(AurotroneChatTypography.settingsSectionHeader)
+                    .font(MaxChatTypography.settingsSectionHeader)
             } footer: {
                 if let message = self.message {
-                    Text(verbatim: message).font(AurotroneChatTypography.settingsFootnote)
+                    Text(verbatim: message).font(MaxChatTypography.settingsFootnote)
                 } else if self.editingKey {
                     Text(verbatim: String(
-                        format: String(localized: "Saves the provider key for %@ in Aurotrone."),
-                        self.account.name)).font(AurotroneChatTypography.settingsFootnote)
+                        format: String(localized: "Saves the provider key for %@ in Max."),
+                        self.account.name)).font(MaxChatTypography.settingsFootnote)
                 } else if offersCheck {
                     Text(verbatim: String(format: String(localized: "Sends a test request to %@."), self.account.name))
-                        .font(AurotroneChatTypography.settingsFootnote)
+                        .font(MaxChatTypography.settingsFootnote)
                 }
             }
             .disabled(self.model.busy || self.model.sessionID != nil)

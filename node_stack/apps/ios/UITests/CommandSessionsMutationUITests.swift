@@ -7,18 +7,18 @@ final class CommandSessionsMutationUITests: XCTestCase {
         continueAfterFailure = false
         let environment = ProcessInfo.processInfo.environment
         try XCTSkipUnless(
-            environment["AUROTRONE_IOS_SESSION_MUTATION_FIXTURE_URL"] != nil,
+            environment["MAX_IOS_SESSION_MUTATION_FIXTURE_URL"] != nil,
             "Requires test-ios-shell-gateway.mjs --session-mutations")
-        let fixture = try XCTUnwrap(environment["AUROTRONE_IOS_SESSION_MUTATION_FIXTURE_URL"]
+        let fixture = try XCTUnwrap(environment["MAX_IOS_SESSION_MUTATION_FIXTURE_URL"]
             .flatMap(URL.init(string:)))
-        let setupCode = try XCTUnwrap(environment["AUROTRONE_IOS_LIVE_SETUP_CODE"])
+        let setupCode = try XCTUnwrap(environment["MAX_IOS_LIVE_SETUP_CODE"])
         try await self.setListRejected(true, reset: true, fixture: fixture)
         let app = XCUIApplication()
         defer { app.terminate() }
         app.launchArguments = [
-            "--aurotrone-reset-onboarding", "--aurotrone-initial-destination", "chat",
-            "--aurotrone-ui-test-readiness",
-            "--aurotrone-appearance", "light", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "--max-reset-onboarding", "--max-initial-destination", "chat",
+            "--max-ui-test-readiness",
+            "--max-appearance", "light", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }

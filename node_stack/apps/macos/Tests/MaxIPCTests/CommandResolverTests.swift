@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized) struct CommandResolverTests {
     private func makeDefaults() -> (suiteName: String, defaults: UserDefaults) {
@@ -19,12 +19,12 @@ import Testing
     @Test func `named profiles do not inherit the default development checkout`() throws {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let checkout = home.appendingPathComponent("Projects/aurotrone")
+        let checkout = home.appendingPathComponent("Projects/max")
         try FileManager.default.createDirectory(at: checkout, withIntermediateDirectories: true)
         let (suiteName, defaults) = self.makeDefaults()
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let defaultProfile = AppProfile(environment: [:])
-        let namedProfile = AppProfile(environment: ["AUROTRONE_PROFILE": "isolated"])
+        let namedProfile = AppProfile(environment: ["MAX_PROFILE": "isolated"])
 
         #expect(CommandResolver.projectRoot(
             defaults: defaults,
@@ -33,9 +33,9 @@ import Testing
         #expect(CommandResolver.projectRoot(
             defaults: defaults,
             profile: namedProfile,
-            homeDirectory: home).path == home.appendingPathComponent(".aurotrone-isolated").path)
+            homeDirectory: home).path == home.appendingPathComponent(".max-isolated").path)
 
-        defaults.set(checkout.path, forKey: "aurotrone.gatewayProjectRootPath")
+        defaults.set(checkout.path, forKey: "max.gatewayProjectRootPath")
         #expect(CommandResolver.projectRoot(
             defaults: defaults,
             profile: namedProfile,
@@ -46,24 +46,24 @@ import Testing
         let tmp = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: tmp) }
 
-        let aurotronePath = tmp.appendingPathComponent("node_modules/.bin/aurotrone")
-        try makeExecutableForTests(at: aurotronePath)
+        let maxPath = tmp.appendingPathComponent("node_modules/.bin/max")
+        try makeExecutableForTests(at: maxPath)
 
         let searchPaths = [tmp.appendingPathComponent("node_modules/.bin").path]
         let cmd = await CommandResolver.localOpenauroCommand(
             subcommand: "gateway",
             searchPaths: searchPaths,
             projectRoot: tmp)
-        #expect(cmd.prefix(2).elementsEqual([aurotronePath.path, "gateway"]))
+        #expect(cmd.prefix(2).elementsEqual([maxPath.path, "gateway"]))
     }
 
     @Test func `source checkout worker uses the freshness aware runner`() async throws {
         let tmp = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: tmp) }
         let runner = tmp.appendingPathComponent("scripts/run-node.mjs")
-        let sourceEntrypoint = tmp.appendingPathComponent("aurotrone.mjs")
+        let sourceEntrypoint = tmp.appendingPathComponent("max.mjs")
         let distEntrypoint = tmp.appendingPathComponent("dist/entry.js")
-        let projectExecutable = tmp.appendingPathComponent("node_modules/.bin/aurotrone")
+        let projectExecutable = tmp.appendingPathComponent("node_modules/.bin/max")
         let runtimeBin = tmp.appendingPathComponent("runtime/bin")
         let node = runtimeBin.appendingPathComponent("node")
         try FileManager().createDirectory(
@@ -93,7 +93,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let nodePath = tmp.appendingPathComponent("node_modules/.bin/node")
-        let scriptPath = tmp.appendingPathComponent("bin/aurotrone.js")
+        let scriptPath = tmp.appendingPathComponent("bin/max.js")
         try makeExecutableForTests(at: nodePath)
         try "#!/bin/sh\necho v24.22.1\n".write(to: nodePath, atomically: true, encoding: .utf8)
         try FileManager().setAttributes([.posixPermissions: 0o755], ofItemAtPath: nodePath.path)
@@ -117,9 +117,9 @@ import Testing
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let binDir = tmp.appendingPathComponent("bin")
-        let aurotronePath = binDir.appendingPathComponent("aurotrone")
+        let maxPath = binDir.appendingPathComponent("max")
         let pnpmPath = binDir.appendingPathComponent("pnpm")
-        try makeExecutableForTests(at: aurotronePath)
+        try makeExecutableForTests(at: maxPath)
         try makeExecutableForTests(at: pnpmPath)
 
         let cmd = await CommandResolver.localOpenauroCommand(
@@ -127,7 +127,7 @@ import Testing
             searchPaths: [binDir.path],
             projectRoot: tmp)
 
-        #expect(cmd.prefix(2).elementsEqual([aurotronePath.path, "rpc"]))
+        #expect(cmd.prefix(2).elementsEqual([maxPath.path, "rpc"]))
     }
 
     @Test func `uses open auro binary without node runtime`() async throws {
@@ -135,15 +135,15 @@ import Testing
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let binDir = tmp.appendingPathComponent("bin")
-        let aurotronePath = binDir.appendingPathComponent("aurotrone")
-        try makeExecutableForTests(at: aurotronePath)
+        let maxPath = binDir.appendingPathComponent("max")
+        try makeExecutableForTests(at: maxPath)
 
         let cmd = await CommandResolver.localOpenauroCommand(
             subcommand: "gateway",
             searchPaths: [binDir.path],
             projectRoot: tmp)
 
-        #expect(cmd.prefix(2).elementsEqual([aurotronePath.path, "gateway"]))
+        #expect(cmd.prefix(2).elementsEqual([maxPath.path, "gateway"]))
     }
 
     @Test func `falls back to pnpm`() async throws {
@@ -156,7 +156,7 @@ import Testing
             searchPaths: [tmp.appendingPathComponent("node_modules/.bin").path],
             projectRoot: tmp)
 
-        #expect(cmd.prefix(4).elementsEqual([pnpmPath.path, "--silent", "aurotrone", "rpc"]))
+        #expect(cmd.prefix(4).elementsEqual([pnpmPath.path, "--silent", "max", "rpc"]))
     }
 
     @Test func `pnpm keeps extra args after subcommand`() async throws {
@@ -170,7 +170,7 @@ import Testing
             searchPaths: [tmp.appendingPathComponent("node_modules/.bin").path],
             projectRoot: tmp)
 
-        #expect(cmd.prefix(5).elementsEqual([pnpmPath.path, "--silent", "aurotrone", "health", "--json"]))
+        #expect(cmd.prefix(5).elementsEqual([pnpmPath.path, "--silent", "max", "health", "--json"]))
         #expect(cmd.suffix(2).elementsEqual(["--timeout", "5"]))
     }
 
@@ -189,9 +189,9 @@ import Testing
             projectRoot: tmp)
 
         #expect(cmd.first == "/bin/sh")
-        #expect(cmd.last?.contains("aurotrone CLI not found") == true)
+        #expect(cmd.last?.contains("max CLI not found") == true)
         #expect(cmd.last?.contains("Install the CLI") == true)
-        #expect(cmd.last?.contains("run pnpm build in an Aurotrone source checkout") == true)
+        #expect(cmd.last?.contains("run pnpm build in an Max source checkout") == true)
     }
 
     @Test func `preferred paths start with project node bins`() throws {
@@ -208,9 +208,9 @@ import Testing
     @Test func `managed install only precedes external installs after validation`() throws {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let managedBin = home.appendingPathComponent(".aurotrone/bin")
+        let managedBin = home.appendingPathComponent(".max/bin")
         try FileManager().createDirectory(at: managedBin, withIntermediateDirectories: true)
-        let managedExecutable = managedBin.appendingPathComponent("aurotrone")
+        let managedExecutable = managedBin.appendingPathComponent("max")
 
         let fallbackPaths = CommandResolver.preferredPaths(
             home: home,
@@ -234,10 +234,10 @@ import Testing
     @Test func `managed paths follow the app profile`() throws {
         let home = try makeTempDirForTests()
         defer { try? FileManager().removeItem(at: home) }
-        let hostBase = home.appendingPathComponent(".aurotrone")
-        let profileBase = home.appendingPathComponent(".aurotrone-onboardtest")
+        let hostBase = home.appendingPathComponent(".max")
+        let profileBase = home.appendingPathComponent(".max-onboardtest")
         for base in [hostBase, profileBase] {
-            try makeExecutableForTests(at: base.appendingPathComponent("bin/aurotrone"))
+            try makeExecutableForTests(at: base.appendingPathComponent("bin/max"))
             try FileManager().createDirectory(
                 at: base.appendingPathComponent("tools/node/bin"),
                 withIntermediateDirectories: true)
@@ -245,7 +245,7 @@ import Testing
 
         let cases = [
             (AppProfile(environment: [:]), hostBase, profileBase),
-            (AppProfile(environment: ["AUROTRONE_PROFILE": "onboardtest"]), profileBase, hostBase),
+            (AppProfile(environment: ["MAX_PROFILE": "onboardtest"]), profileBase, hostBase),
         ]
         for (profile, expectedBase, excludedBase) in cases {
             let paths = CommandResolver.preferredPaths(
@@ -259,7 +259,7 @@ import Testing
             #expect(!paths.contains(excludedBase.appendingPathComponent("tools/node/bin").path))
         }
 
-        let namedProfile = AppProfile(environment: ["AUROTRONE_PROFILE": "onboardtest"])
+        let namedProfile = AppProfile(environment: ["MAX_PROFILE": "onboardtest"])
         let staleCases = [
             (namedProfile, hostBase),
             (AppProfile(environment: [:]), profileBase),
@@ -270,14 +270,14 @@ import Testing
                 home: home,
                 current: [staleBase.appendingPathComponent("bin").path, "/usr/bin"],
                 projectRoot: home,
-                validatedExecutable: staleBase.appendingPathComponent("bin/aurotrone").path,
+                validatedExecutable: staleBase.appendingPathComponent("bin/max").path,
                 profile: profile)
             #expect(!paths.contains(staleBase.appendingPathComponent("bin").path))
             #expect(paths.contains("/usr/bin"))
         }
 
-        // ~/.aurotrone2 is a lookalike, not the managed profile namespace; validation must survive.
-        for external in ["custom/bin/aurotrone", ".aurotrone2/bin/aurotrone"] {
+        // ~/.max2 is a lookalike, not the managed profile namespace; validation must survive.
+        for external in ["custom/bin/max", ".max2/bin/max"] {
             let customExecutable = home.appendingPathComponent(external)
             try makeExecutableForTests(at: customExecutable)
             let externalPaths = CommandResolver.preferredPaths(
@@ -344,28 +344,28 @@ import Testing
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let executable = root.appendingPathComponent("aurotrone")
+        let executable = root.appendingPathComponent("max")
         FileManager().createFile(atPath: executable.path, contents: Data())
         try FileManager().setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
         defaults.set(executable.path, forKey: cliValidatedExecutableKey)
         defaults.set("2026.7.3", forKey: cliValidatedVersionKey)
 
-        #expect(CommandResolver.validatedAurotroneExecutable(
+        #expect(CommandResolver.validatedMaxExecutable(
             defaults: defaults,
             fileManager: .default,
             requiredVersion: "2026.7.3") == executable.path)
-        #expect(CommandResolver.validatedAurotroneExecutable(
+        #expect(CommandResolver.validatedMaxExecutable(
             defaults: defaults,
             fileManager: .default,
             requiredVersion: "2026.8.0") == nil)
 
         defaults.set("2026.7.3-beta.1", forKey: cliValidatedVersionKey)
-        #expect(CommandResolver.validatedAurotroneExecutable(
+        #expect(CommandResolver.validatedMaxExecutable(
             defaults: defaults,
             fileManager: .default,
             requiredVersion: "2026.7.3") == nil)
         defaults.set("2026.7.3", forKey: cliValidatedVersionKey)
-        #expect(CommandResolver.validatedAurotroneExecutable(
+        #expect(CommandResolver.validatedMaxExecutable(
             defaults: defaults,
             fileManager: .default,
             requiredVersion: "2026.7.3-beta.1") == nil)
@@ -505,7 +505,7 @@ import Testing
         let (suiteName, defaults) = self.makeDefaults()
         defer { defaults.removePersistentDomain(forName: suiteName) }
         defaults.set(AppState.ConnectionMode.remote.rawValue, forKey: connectionModeKey)
-        defaults.set("aurotrone@example.com:2222", forKey: remoteTargetKey)
+        defaults.set("max@example.com:2222", forKey: remoteTargetKey)
 
         let settings = CommandResolver.connectionSettings(
             defaults: defaults,
@@ -537,7 +537,7 @@ import Testing
 
 struct CommandResolverLocalRoutingTests {
     @Test func `unavailable CLI diagnostics remain literal shell data`() async throws {
-        let message = "first line\n__AUROTRONE_ERR__\nprintf marker-executed >&2\n#"
+        let message = "first line\n__MAX_ERR__\nprintf marker-executed >&2\n#"
         let command = await CommandResolver.localOpenauroCommand(
             subcommand: "gateway",
             profile: AppProfile(environment: [:]),
@@ -556,14 +556,14 @@ struct CommandResolverLocalRoutingTests {
     }
 
     @Test(arguments: [
-        ["/fixture/managed/aurotrone"],
-        ["/fixture/node", "/fixture/project/aurotrone.mjs"],
-        ["/fixture/pnpm", "--silent", "aurotrone"],
+        ["/fixture/managed/max"],
+        ["/fixture/node", "/fixture/project/max.mjs"],
+        ["/fixture/pnpm", "--silent", "max"],
     ])
     func `local service resolution selects the profile at the CLI root`(
         prefix: [String]) async
     {
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "routing-proof"])
+        let profile = AppProfile(environment: ["MAX_PROFILE": "routing-proof"])
         let local = await CommandResolver.localOpenauroCommand(
             subcommand: "gateway", extraArgs: ["install", "--allow-unconfigured"], profile: profile,
             resolveCLI: { _, _ in .executable(prefix) })

@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private actor CoordinatorInvokeLifecycleProbe {
     private var invokeStarted = false
@@ -26,7 +26,7 @@ private actor CoordinatorInvokeLifecycleProbe {
             return BridgeInvokeResponse(
                 id: request.id,
                 ok: false,
-                error: AurotroneNodeError(
+                error: MaxNodeError(
                     code: .unavailable,
                     message: "UNAVAILABLE: canceled by route invalidation"))
         }
@@ -125,7 +125,7 @@ private actor CoordinatorNodeHostWorkerProbe: MacNodeHostWorking {
 
 private actor CoordinatorFailingStartWorkerProbe: MacNodeHostWorking {
     static let failureReason = "worker exited with status exited(1)"
-    static let failureDiagnostic = "[aurotrone] state database uses newer schema version 10"
+    static let failureDiagnostic = "[max] state database uses newer schema version 10"
     private var startCalls = 0
 
     func start(launch _: MacNodeHostWorkerLaunch) async throws -> MacNodeHostManifest {
@@ -290,10 +290,10 @@ struct MacNodeModeCoordinatorTests {
             nodeHostWorkerRetryPolicy: MacNodeHostWorkerRetryPolicy(maximumRetryCount: 0))
 
         try coordinator.prepareNodeHostWorkerRetryForTesting(
-            command: ["/usr/local/bin/aurotrone", "node", "worker"])
+            command: ["/usr/local/bin/max", "node", "worker"])
         await confirmation("terminal worker failure") { confirmed in
             let observer = notificationCenter.addObserver(
-                forName: .aurotroneNodeHostWorkerRetryExhausted,
+                forName: .maxNodeHostWorkerRetryExhausted,
                 object: coordinator,
                 queue: nil)
             { notification in
@@ -321,7 +321,7 @@ struct MacNodeModeCoordinatorTests {
                 maximumRetryCount: 1,
                 initialDelayNanoseconds: 50_000_000,
                 maximumDelayNanoseconds: 50_000_000))
-        let command = ["/usr/local/bin/aurotrone", "node", "worker"]
+        let command = ["/usr/local/bin/max", "node", "worker"]
         defer { sleeper.release() }
 
         try coordinator.prepareNodeHostWorkerRetryForTesting(command: command)
@@ -344,7 +344,7 @@ struct MacNodeModeCoordinatorTests {
             session: session,
             runtime: MacNodeRuntime(nodeHostWorker: worker),
             nodeHostWorker: worker)
-        let command = ["/usr/local/bin/aurotrone", "node", "worker"]
+        let command = ["/usr/local/bin/max", "node", "worker"]
 
         try coordinator.prepareNodeHostWorkerRetryForTesting(command: command)
         await coordinator.handleNodeHostConfigurationChange().value
@@ -373,7 +373,7 @@ struct MacNodeModeCoordinatorTests {
             nodeHostWorkerRetryPolicy: MacNodeHostWorkerRetryPolicy(maximumRetryCount: 0))
 
         try coordinator.prepareNodeHostWorkerRetryForTesting(
-            command: ["/usr/local/bin/aurotrone", "node", "worker"])
+            command: ["/usr/local/bin/max", "node", "worker"])
         let initialFailure = try await coordinator.resolveWorkerManifestForConnection(provider: .peekaboo)
         #expect(initialFailure.unavailable?.reason == CoordinatorFailingStartWorkerProbe.failureReason)
         #expect(initialFailure.unavailable?.diagnostic == CoordinatorFailingStartWorkerProbe.failureDiagnostic)
@@ -404,7 +404,7 @@ struct MacNodeModeCoordinatorTests {
         #expect(degraded?.recoveryAction == nil)
 
         let unavailable = MacNodeChannelState
-            .unavailable(reason: "state database uses newer schema version 10\nTry: aurotrone doctor")
+            .unavailable(reason: "state database uses newer schema version 10\nTry: max doctor")
             .operatorStatusLine
         #expect(unavailable?.label == "Mac node unavailable — state database uses newer schema version 10")
         #expect(unavailable?.diagnostic == nil)
@@ -413,13 +413,13 @@ struct MacNodeModeCoordinatorTests {
     }
 
     @Test func `newer state schema exposes app update recovery from native node status`() throws {
-        let diagnostic = "Aurotrone state database /state/state.db uses newer schema version 18; " +
+        let diagnostic = "Max state database /state/state.db uses newer schema version 18; " +
             "this build supports 17."
         let line = try #require(MacNodeChannelState.connected(
             workerUnavailableReason: "worker exited with status exited(1)",
             diagnostic: diagnostic).operatorStatusLine)
 
-        #expect(line.label == "Mac node degraded — update the Aurotrone app: its worker supports schema 17, " +
+        #expect(line.label == "Mac node degraded — update the Max app: its worker supports schema 17, " +
             "but shared state requires schema 18")
         #expect(line.recoveryAction == .checkForUpdates)
         #expect(line.diagnostic == diagnostic)
@@ -431,7 +431,7 @@ struct MacNodeModeCoordinatorTests {
     }
 
     @Test func `worker stderr never becomes part of the operator status headline`() throws {
-        let diagnostic = "[aurotrone] bootstrap failed: state database uses a newer schema"
+        let diagnostic = "[max] bootstrap failed: state database uses a newer schema"
         let reason = "worker exited with status exited(1)"
         let states: [MacNodeChannelState] = [
             .unavailable(reason: reason, diagnostic: diagnostic),
@@ -449,7 +449,7 @@ struct MacNodeModeCoordinatorTests {
 
     @Test func `operator diagnostics preserve complete lines within their display budget`() throws {
         let inputLines = (0..<10).map { index in
-            "[aurotrone] line \(index): " + String(repeating: "bootstrap failure details ", count: 5)
+            "[max] line \(index): " + String(repeating: "bootstrap failure details ", count: 5)
         }
         let input = inputLines.joined(separator: "\n")
         let line = try #require(MacNodeChannelState.unavailable(
@@ -634,7 +634,7 @@ struct MacNodeModeCoordinatorTests {
             caps: ["computer"],
             commands: ["computer.act"],
             permissions: [:],
-            clientId: "aurotrone-macos",
+            clientId: "max-macos",
             clientMode: "node",
             clientDisplayName: "macOS Test",
             includeDeviceIdentity: false)
@@ -831,28 +831,28 @@ extension MacNodeModeCoordinatorTests {
             connectionMode: .remote)
         let commands = MacNodeModeCoordinator.resolvedCommands(caps: caps)
 
-        #expect(!caps.contains(AurotroneCapability.browser.rawValue))
-        #expect(!commands.contains(AurotroneBrowserCommand.proxy.rawValue))
+        #expect(!caps.contains(MaxCapability.browser.rawValue))
+        #expect(!commands.contains(MaxBrowserCommand.proxy.rawValue))
         #expect(commands.filter { $0.hasPrefix("canvas.") } == [
-            AurotroneCanvasCommand.present.rawValue,
-            AurotroneCanvasCommand.hide.rawValue,
-            AurotroneCanvasCommand.navigate.rawValue,
+            MaxCanvasCommand.present.rawValue,
+            MaxCanvasCommand.hide.rawValue,
+            MaxCanvasCommand.navigate.rawValue,
         ])
-        #expect(commands.contains(AurotroneSystemCommand.notify.rawValue))
-        #expect(!commands.contains(AurotroneFileSystemCommand.listDir.rawValue))
-        #expect(!commands.contains(AurotroneSystemCommand.run.rawValue))
+        #expect(commands.contains(MaxSystemCommand.notify.rawValue))
+        #expect(!commands.contains(MaxFileSystemCommand.listDir.rawValue))
+        #expect(!commands.contains(MaxSystemCommand.run.rawValue))
     }
 
-    @Test func `Aurotrone ID routes omit hosted canvas`() {
+    @Test func `Max ID routes omit hosted canvas`() {
         let caps = MacNodeModeCoordinator.resolvedCaps(
             connectionMode: .remote,
             supportsHostedCanvas: false)
         let commands = MacNodeModeCoordinator.resolvedCommands(caps: caps)
 
-        #expect(!caps.contains(AurotroneCapability.canvas.rawValue))
+        #expect(!caps.contains(MaxCapability.canvas.rawValue))
         #expect(commands.allSatisfy { !$0.hasPrefix("canvas.") })
-        #expect(caps.contains(AurotroneCapability.screen.rawValue))
-        #expect(commands.contains(AurotroneSystemCommand.notify.rawValue))
+        #expect(caps.contains(MaxCapability.screen.rawValue))
+        #expect(commands.contains(MaxSystemCommand.notify.rawValue))
     }
 
     @Test func `node permission metadata omits unknown authorization state`() {
@@ -873,8 +873,8 @@ extension MacNodeModeCoordinatorTests {
             connectionMode: .local)
         let commands = MacNodeModeCoordinator.resolvedCommands(caps: caps)
 
-        #expect(!caps.contains(AurotroneCapability.browser.rawValue))
-        #expect(!commands.contains(AurotroneBrowserCommand.proxy.rawValue))
+        #expect(!caps.contains(MaxCapability.browser.rawValue))
+        #expect(!commands.contains(MaxBrowserCommand.proxy.rawValue))
     }
 
     @Test func `local mode omits native session catalogs`() {
@@ -907,7 +907,7 @@ extension MacNodeModeCoordinatorTests {
             command: MacNodeCodexThreadCatalogContract.turnsCommand,
             catalogAdvertised: false))
         #expect(MacNodeModeCoordinator.routeSnapshotAllowsCodexCatalogInvoke(
-            command: AurotroneSystemCommand.notify.rawValue,
+            command: MaxSystemCommand.notify.rawValue,
             catalogAdvertised: false))
         #expect(MacNodeModeCoordinator.routeSnapshotAllowsClaudeCatalogInvoke(
             command: MacNodeClaudeSessionCatalogContract.listCommand,
@@ -916,7 +916,7 @@ extension MacNodeModeCoordinatorTests {
             command: MacNodeClaudeSessionCatalogContract.readCommand,
             catalogAdvertised: false))
         #expect(MacNodeModeCoordinator.routeSnapshotAllowsClaudeCatalogInvoke(
-            command: AurotroneSystemCommand.notify.rawValue,
+            command: MaxSystemCommand.notify.rawValue,
             catalogAdvertised: false))
     }
 
@@ -942,7 +942,7 @@ extension MacNodeModeCoordinatorTests {
                 ],
             ],
         ]
-        #expect(AurotroneConfigFile.configuredBundledPluginAllowed(
+        #expect(MaxConfigFile.configuredBundledPluginAllowed(
             "codex",
             root: enabledByConfigPath))
         #expect(MacNodeCodexThreadCatalog.shouldAdvertise(root: enabledByConfigPath))
@@ -1038,7 +1038,7 @@ extension MacNodeModeCoordinatorTests {
                 ],
             ],
         ]
-        #expect(!AurotroneConfigFile.configuredBundledPluginAllowed(
+        #expect(!MaxConfigFile.configuredBundledPluginAllowed(
             "codex",
             root: pluginDisabled))
         #expect(!MacNodeCodexThreadCatalog.shouldAdvertise(root: pluginDisabled))
@@ -1067,7 +1067,7 @@ extension MacNodeModeCoordinatorTests {
                 ],
             ],
         ]
-        #expect(!AurotroneConfigFile.configuredBundledPluginAllowed(
+        #expect(!MaxConfigFile.configuredBundledPluginAllowed(
             "codex",
             root: omittedByAllowlist))
         #expect(!MacNodeCodexThreadCatalog.shouldAdvertise(root: omittedByAllowlist))
@@ -1127,7 +1127,7 @@ extension MacNodeModeCoordinatorTests {
                 ],
             ],
         ]
-        #expect(AurotroneConfigFile.pluginEntry("codex", root: ambiguousEntryAliases) == nil)
+        #expect(MaxConfigFile.pluginEntry("codex", root: ambiguousEntryAliases) == nil)
         #expect(!MacNodeCodexThreadCatalog.shouldAdvertise(root: ambiguousEntryAliases))
     }
 
@@ -1135,17 +1135,17 @@ extension MacNodeModeCoordinatorTests {
         let caps = MacNodeModeCoordinator.resolvedCaps(
             connectionMode: .local)
         let commands = MacNodeModeCoordinator.resolvedCommands(caps: caps)
-        #expect(caps.contains(AurotroneCapability.computer.rawValue))
-        #expect(commands.contains(AurotroneComputerCommand.act.rawValue))
+        #expect(caps.contains(MaxCapability.computer.rawValue))
+        #expect(commands.contains(MaxComputerCommand.act.rawValue))
     }
 
     @Test func `camera remains discoverable before consent`() {
         let caps = MacNodeModeCoordinator.resolvedCaps(
             connectionMode: .local)
         let commands = MacNodeModeCoordinator.resolvedCommands(caps: caps)
-        #expect(commands.contains(AurotroneCameraCommand.list.rawValue))
-        #expect(commands.contains(AurotroneCameraCommand.ptzStatus.rawValue))
-        #expect(commands.contains(AurotroneCameraCommand.ptzControl.rawValue))
+        #expect(commands.contains(MaxCameraCommand.list.rawValue))
+        #expect(commands.contains(MaxCameraCommand.ptzStatus.rawValue))
+        #expect(commands.contains(MaxCameraCommand.ptzControl.rawValue))
     }
 
     @Test func `tls pin store key uses default wss port`() throws {

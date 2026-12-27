@@ -23,7 +23,7 @@ export type StartupBuildParams = Partial<{
 }>;
 
 export function resolveCliStartupBuildTimeoutMs(env: NodeJS.ProcessEnv = process.env) {
-  return readPositiveEnvInt("AUROTRONE_CLI_STARTUP_BUILD_TIMEOUT_MS", env, DEFAULT_BUILD_TIMEOUT_MS);
+  return readPositiveEnvInt("MAX_CLI_STARTUP_BUILD_TIMEOUT_MS", env, DEFAULT_BUILD_TIMEOUT_MS);
 }
 
 export function hasCliStartupBuild(params: StartupBuildParams = {}) {

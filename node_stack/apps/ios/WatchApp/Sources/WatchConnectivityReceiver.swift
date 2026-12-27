@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 import WatchConnectivity
 
@@ -155,7 +155,7 @@ final class WatchConnectivityReceiver: NSObject, @unchecked Sendable {
 
     func sendAppCommand(_ message: WatchAppCommandMessage) async -> WatchReplySendResult {
         guard message.command != .sendChat else {
-            return Self.unavailableResult(AurotroneWatchChatDeliveryError(
+            return Self.unavailableResult(MaxWatchChatDeliveryError(
                 code: "upgrade_required", message: "Save Watch chat through its delivery journal before sending."))
         }
         return await self.withActivatedSession { session in
@@ -199,7 +199,7 @@ final class WatchConnectivityReceiver: NSObject, @unchecked Sendable {
                         try await self.sendChatCommand(command, session: session)
                     }
                 } catch {
-                    Logger(subsystem: "ai.aurotrone.watch", category: "chat-delivery")
+                    Logger(subsystem: "ai.max.watch", category: "chat-delivery")
                         .notice("Saved Watch message replay could not complete")
                     return
                 }
@@ -208,10 +208,10 @@ final class WatchConnectivityReceiver: NSObject, @unchecked Sendable {
     }
 
     @MainActor
-    private func sendChatCommand(_ command: AurotroneWatchChatDeliveryCommand, session: WCSession) async throws {
+    private func sendChatCommand(_ command: MaxWatchChatDeliveryCommand, session: WCSession) async throws {
         try Task.checkCancellation()
         guard try await self.store.chatDeliveryJournal.isPending(command, nowMs: Self.nowMs()) else { return }
-        let payload = try AurotroneWatchChatDeliveryCodec.encode(command)
+        let payload = try MaxWatchChatDeliveryCodec.encode(command)
         if session.isReachable {
             do {
                 try await sendReachableWatchMessage(payload, with: session)
@@ -224,14 +224,14 @@ final class WatchConnectivityReceiver: NSObject, @unchecked Sendable {
         guard try await self.store.chatDeliveryJournal.isPending(command, nowMs: Self.nowMs()) else { return }
         try Task.checkCancellation()
         guard !session.outstandingUserInfoTransfers.contains(where: {
-            (try? AurotroneWatchChatDeliveryCodec.decodeCommandStructure($0.userInfo)) == command
+            (try? MaxWatchChatDeliveryCodec.decodeCommandStructure($0.userInfo)) == command
         }) else { return }
         _ = session.transferUserInfo(payload)
     }
 
-    private func cancelChatTransfers(where shouldCancel: (AurotroneWatchChatDeliveryCommand) -> Bool) {
+    private func cancelChatTransfers(where shouldCancel: (MaxWatchChatDeliveryCommand) -> Bool) {
         for transfer in self.session?.outstandingUserInfoTransfers ?? [] {
-            guard let command = try? AurotroneWatchChatDeliveryCodec.decodeCommandStructure(transfer.userInfo),
+            guard let command = try? MaxWatchChatDeliveryCodec.decodeCommandStructure(transfer.userInfo),
                   shouldCancel(command)
             else { continue }
             transfer.cancel()
@@ -376,7 +376,7 @@ final class WatchConnectivityReceiver: NSObject, @unchecked Sendable {
             risk: Self.trimmedString(payload["risk"]),
             actions: Self.parseActions(payload["actions"]),
             chatDeliveryContext: (payload["chatDeliveryContext"] as? [String: Any])
-                .flatMap { try? AurotroneWatchChatDeliveryCodec.decodeContext($0) })
+                .flatMap { try? MaxWatchChatDeliveryCodec.decodeContext($0) })
     }
 
     private static func parseExecApprovalDecision(_ value: Any?) -> WatchExecApprovalDecision? {
@@ -630,9 +630,9 @@ extension WatchConnectivityReceiver: WCSessionDelegate {
         _ payload: [String: Any],
         acknowledgment: WatchMessageAcknowledgment?)
     {
-        let receipt: AurotroneWatchChatDeliveryReceipt
+        let receipt: MaxWatchChatDeliveryReceipt
         do {
-            receipt = try AurotroneWatchChatDeliveryCodec.decodeReceipt(payload)
+            receipt = try MaxWatchChatDeliveryCodec.decodeReceipt(payload)
         } catch {
             acknowledgment?.reject(reason: "invalid_payload")
             return
@@ -641,7 +641,7 @@ extension WatchConnectivityReceiver: WCSessionDelegate {
             do {
                 let receiptAck = try await self.store.recordChatDeliveryReceipt(receipt)
                 if case let .rejected(code, _) = receipt.state,
-                   code == AurotroneWatchChatDeliveryCodec.staleRouteCode
+                   code == MaxWatchChatDeliveryCodec.staleRouteCode
                 {
                     self.cancelChatTransfers {
                         $0.context.gatewayStableID.utf8.elementsEqual(receipt.context.gatewayStableID.utf8) &&
@@ -650,13 +650,13 @@ extension WatchConnectivityReceiver: WCSessionDelegate {
                 }
                 acknowledgment?.accept()
                 if let receiptAck {
-                    let payload = try AurotroneWatchChatDeliveryCodec.encode(receiptAck)
+                    let payload = try MaxWatchChatDeliveryCodec.encode(receiptAck)
                     let session = try await self.activatedSession()
                     _ = await self.sendPayload(payload, session: session)
                 }
             } catch {
                 acknowledgment?
-                    .reject(reason: (error as? AurotroneWatchChatDeliveryError)?.code ?? "storage_unavailable")
+                    .reject(reason: (error as? MaxWatchChatDeliveryError)?.code ?? "storage_unavailable")
             }
         }
     }

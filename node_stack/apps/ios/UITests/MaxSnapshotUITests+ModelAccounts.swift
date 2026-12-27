@@ -1,11 +1,11 @@
 import XCTest
 
 /// Provider accounts in the model sheet, against the app's local sign-in fixture (no real provider).
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func testProviderDetailShowsAccessStatusModelsAndSupportedActions() throws {
         for appearance in ["light", "dark"] {
             launchApp(for: Self.chatScreenshotTarget, appearance: appearance, additionalArguments: [
-                "--aurotrone-model-sign-in-fixture", "provider-detail",
+                "--max-model-sign-in-fixture", "provider-detail",
             ])
             let app = try XCTUnwrap(self.app)
             let chip = inlineModelChip(in: app)
@@ -51,7 +51,7 @@ extension AurotroneSnapshotUITests {
 
     func testProviderDetailKeepsOtherSignInsWhenRemovingOne() throws {
         launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-model-sign-in-fixture", "provider-detail-actions", "--aurotrone-model-sign-in-wait", "0",
+            "--max-model-sign-in-fixture", "provider-detail-actions", "--max-model-sign-in-wait", "0",
         ])
         let app = try XCTUnwrap(self.app)
         let chip = inlineModelChip(in: app)
@@ -101,7 +101,7 @@ extension AurotroneSnapshotUITests {
 
     func testProviderDetailRemovalFailureStaysWithItsAction() throws {
         launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-model-sign-in-fixture", "provider-detail-actions", "--aurotrone-model-sign-in-wait", "0",
+            "--max-model-sign-in-fixture", "provider-detail-actions", "--max-model-sign-in-wait", "0",
         ])
         let app = try XCTUnwrap(self.app)
         let chip = inlineModelChip(in: app)
@@ -200,7 +200,7 @@ extension AurotroneSnapshotUITests {
     func testModelSheetRootFlagsProviderThatNeedsSignIn() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-model-sign-in-fixture", "ordinary"])
+            additionalArguments: ["--max-model-sign-in-fixture", "ordinary"])
         let app = try XCTUnwrap(self.app)
         let chip = self.inlineModelChip(in: app)
         XCTAssertTrue(chip.waitForExistence(timeout: 8))
@@ -258,7 +258,7 @@ extension AurotroneSnapshotUITests {
     func testProviderAccountSuccessfulRetryClearsPostSignInWarning() throws {
         let app = try self.openProviderAccounts(scenario: "post-login-check-failed", expanded: true)
         try self.enterXAIKey("fixture-key", in: app)
-        let warning = app.staticTexts["Sign-in ended, but Aurotrone couldn’t check the account."]
+        let warning = app.staticTexts["Sign-in ended, but Max couldn’t check the account."]
         XCTAssertTrue(warning.waitForExistence(timeout: 10), app.debugDescription)
         app.buttons["model-auth-try-again"].tap()
         XCTAssertTrue(app.staticTexts["Sign-in options"].waitForExistence(timeout: 10), app.debugDescription)
@@ -295,7 +295,7 @@ extension AurotroneSnapshotUITests {
     private func openProviderAccounts(scenario: String = "ordinary", expanded: Bool = false) throws -> XCUIApplication {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-model-sign-in-fixture", scenario])
+            additionalArguments: ["--max-model-sign-in-fixture", scenario])
         let app = try XCTUnwrap(self.app)
         let chip = self.inlineModelChip(in: app)
         XCTAssertTrue(chip.waitForExistence(timeout: 8))

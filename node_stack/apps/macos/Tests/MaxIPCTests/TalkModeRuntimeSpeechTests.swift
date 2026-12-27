@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 private enum RuntimeTestAudioCaptureError: Error {
     case inputUnavailable

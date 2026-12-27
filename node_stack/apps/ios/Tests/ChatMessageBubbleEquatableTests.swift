@@ -2,25 +2,25 @@ import Observation
 import SwiftUI
 import Testing
 import UIKit
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @Suite("iOS completed chat bubble render gate")
 @MainActor
 struct ChatMessageBubbleEquatableTests {
     @Test(.timeLimit(.minutes(1)))
     func `reply keeps its reading block across turns`() async throws {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
         defer { model.detachTransport() }
-        let question = AurotroneChatMessage(
+        let question = MaxChatMessage(
             role: "user", content: [.init(type: "text", text: "How far?")], timestamp: 1, transcriptRunID: "route")
         var reply = Self.message(text: "Ten miles.")
         reply.transcriptRunID = "route"
-        let next = AurotroneChatMessage(
+        let next = MaxChatMessage(
             role: "user", content: [.init(type: "text", text: "And back?")], timestamp: 3, transcriptRunID: "next")
         model.replaceMessages([question, reply])
-        let window = Self.host(AurotroneChatView(viewModel: model, loadsOnAppear: false, showsComposer: false)
+        let window = Self.host(MaxChatView(viewModel: model, loadsOnAppear: false, showsComposer: false)
             .transaction { $0.disablesAnimations = true })
         defer { window.isHidden = true }
         func markers(in view: UIView) -> [ChatReadingPosition.Marker] {
@@ -66,7 +66,7 @@ struct ChatMessageBubbleEquatableTests {
         let message = Self.message(text: "Unchanged answer")
         let baseline = Self.bubble(message: message)
         let source = try Self.source()
-        let tool = AurotroneChatPendingToolCall(
+        let tool = MaxChatPendingToolCall(
             toolCallId: "call-1", name: "web_fetch", args: nil, startedAt: 1, isError: nil)
 
         #expect(baseline != Self.bubble(message: message) { $0.sourcePreviews = [source] })
@@ -77,9 +77,9 @@ struct ChatMessageBubbleEquatableTests {
     }
 
     @Test func `a user message redraws when its send state changes`() {
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "user",
-            content: [AurotroneChatMessageContent(type: "text", text: "Two more from the trip.")],
+            content: [MaxChatMessageContent(type: "text", text: "Two more from the trip.")],
             timestamp: 1)
         func bubble(_ phase: ChatUserSendPresentation.Phase?) -> ChatMessageBubble {
             Self.bubble(message: message) {
@@ -114,9 +114,9 @@ struct ChatMessageBubbleEquatableTests {
     @Test(.timeLimit(.minutes(1))) func `media rows start loading when the Gateway turns healthy`() async {
         let gateway = GatewayStateFixture()
         let artifactId = "artifact_managed_image_11111111-1111-4111-8111-111111111111"
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "assistant",
-            content: [AurotroneChatMessageContent(
+            content: [MaxChatMessageContent(
                 type: "image",
                 text: nil,
                 mimeType: "image/png",
@@ -158,7 +158,7 @@ struct ChatMessageBubbleEquatableTests {
         let gateway = GatewayStateFixture()
         let message = Self.message(text: """
         [First](https://example.com/one) and [second](https://example.com/two), \
-        [GitHub](https://github.com/aurotrone/aurotrone), [session](https://gateway.example.com/chat/main).
+        [GitHub](https://github.com/max/Max), [session](https://gateway.example.com/chat/main).
         """)
         let window = Self.host(Self.bubble(message: message).equatable()
             .environment(\.openAuroChatGateway, gateway.resources))
@@ -174,13 +174,13 @@ struct ChatMessageBubbleEquatableTests {
 
     @Test func `render gate is limited to assistant bubbles without dynamic content`() {
         let assistant = Self.message(text: "Stable answer")
-        let user = AurotroneChatMessage(
+        let user = MaxChatMessage(
             role: "user",
             content: assistant.content,
             timestamp: 1)
-        let audio = AurotroneChatMessage(
+        let audio = MaxChatMessage(
             role: "assistant",
-            content: [AurotroneChatMessageContent(
+            content: [MaxChatMessageContent(
                 type: "audio",
                 text: nil,
                 mimeType: "audio/mpeg",
@@ -193,10 +193,10 @@ struct ChatMessageBubbleEquatableTests {
         #expect(!Self.bubble(message: audio).canUseIOSRenderGate)
     }
 
-    private static func message(text: String) -> AurotroneChatMessage {
-        AurotroneChatMessage(
+    private static func message(text: String) -> MaxChatMessage {
+        MaxChatMessage(
             role: "assistant",
-            content: [AurotroneChatMessageContent(
+            content: [MaxChatMessageContent(
                 type: "text",
                 text: text,
                 mimeType: nil,
@@ -214,8 +214,8 @@ struct ChatMessageBubbleEquatableTests {
             excerptKind: nil)
     }
 
-    private static func faviconContext() throws -> AurotroneChatSourceContext {
-        try AurotroneChatSourceContext(
+    private static func faviconContext() throws -> MaxChatSourceContext {
+        try MaxChatSourceContext(
             gatewayURL: #require(URL(string: "https://gateway.example.com")),
             basePath: "",
             automaticallyFetchFavicons: true)
@@ -230,8 +230,8 @@ struct ChatMessageBubbleEquatableTests {
     }
 
     private static func bubble(
-        message: AurotroneChatMessage,
-        displayOptions: AurotroneChatDisplayOptions = [],
+        message: MaxChatMessage,
+        displayOptions: MaxChatDisplayOptions = [],
         contextWindowTokens: Int? = nil,
         configure: (inout ChatMessageBubble) -> Void = { _ in }) -> ChatMessageBubble
     {
@@ -246,7 +246,7 @@ struct ChatMessageBubbleEquatableTests {
             onToggleUserMessageExpanded: {},
             inlineWidgetScope: ChatInlineWidgetScope(
                 modelID: ObjectIdentifier(Self.self),
-                sessionTarget: AurotroneChatSessionTarget(sessionKey: "main", agentID: nil),
+                sessionTarget: MaxChatSessionTarget(sessionKey: "main", agentID: nil),
                 sessionGeneration: 0),
             mediaPlaybackAllowed: { true })
         configure(&bubble)
@@ -260,7 +260,7 @@ struct ChatMessageBubbleEquatableTests {
 @Observable
 private final class GatewayStateFixture {
     var ready = false
-    var faviconContext: AurotroneChatSourceContext?
+    var faviconContext: MaxChatSourceContext?
     var faviconHosts: [String] = []
     let loads = AsyncStream<String>.makeStream()
 

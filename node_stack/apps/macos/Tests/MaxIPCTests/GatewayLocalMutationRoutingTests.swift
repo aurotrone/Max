@@ -1,8 +1,8 @@
 import ConcurrencyExtras
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct GatewayLocalMutationRoutingTests {
@@ -15,14 +15,14 @@ struct GatewayLocalMutationRoutingTests {
         defer { try? FileManager.default.removeItem(atPath: configPath) }
 
         try await TestIsolation.withIsolatedState(env: [
-            "AUROTRONE_CONFIG_PATH": configPath,
-            "AUROTRONE_GATEWAY_PORT": nil,
-            "AUROTRONE_GATEWAY_TOKEN": nil,
-            "AUROTRONE_GATEWAY_PASSWORD": nil,
+            "MAX_CONFIG_PATH": configPath,
+            "MAX_GATEWAY_PORT": nil,
+            "MAX_GATEWAY_TOKEN": nil,
+            "MAX_GATEWAY_PASSWORD": nil,
         ]) {
             var canPersist = false
             let state = AppState(preview: true, gatewayConfigSaver: { root, _ in
-                canPersist && AurotroneConfigFile.saveDict(root)
+                canPersist && MaxConfigFile.saveDict(root)
             })
             try #require(state.remoteTransport == .direct)
             state._testEnableGatewayConfigSync()

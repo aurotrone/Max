@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -16,7 +16,7 @@ struct DashboardCloseShortcutTests {
         let window = try #require(controller.window)
         try await controller.webView.evaluateJavaScript("""
         window.tabRequests = 0;
-        window.addEventListener('aurotrone:native-new-browser-tab', () => window.tabRequests++);
+        window.addEventListener('max:native-new-browser-tab', () => window.tabRequests++);
         """)
         try controller.nativeBrowser.open(tabId: "first", url: #require(URL(string: "about:blank")), sessionKey: "")
         try controller.nativeBrowser.present(
@@ -46,7 +46,7 @@ struct DashboardCloseShortcutTests {
         let window = try #require(controller.window)
         try await controller.webView.evaluateJavaScript("""
         window.closeScope = null;
-        window.addEventListener('aurotrone:native-close-focused-panel', event => {
+        window.addEventListener('max:native-close-focused-panel', event => {
           window.closeScope = event.detail?.browserScope;
           event.preventDefault();
         });
@@ -83,7 +83,7 @@ struct DashboardCloseShortcutTests {
         let window = try #require(controller.window)
         try await controller.webView.evaluateJavaScript("""
         window.panelOpen = true;
-        window.addEventListener('aurotrone:native-close-focused-panel', event => {
+        window.addEventListener('max:native-close-focused-panel', event => {
           if (!window.panelOpen) return;
           window.panelOpen = false;
           event.preventDefault();
@@ -114,7 +114,7 @@ struct DashboardCloseShortcutTests {
         defer { controller.closeDashboard() }
         try await controller.waitForDocumentLoad()
         try await controller.webView.evaluateJavaScript("""
-        window.addEventListener('aurotrone:native-close-focused-panel', event => event.preventDefault());
+        window.addEventListener('max:native-close-focused-panel', event => event.preventDefault());
         """)
         let window = try #require(controller.window)
         try #require(window.isVisible)

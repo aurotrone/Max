@@ -19,7 +19,7 @@ struct ChatMediaAudioAttachment: View {
     let durationSeconds: Double?
     let resolverReady: Bool
     let playbackAllowed: @MainActor @Sendable () -> Bool
-    let load: @MainActor @Sendable (String) async throws -> AurotroneChatLoadedMedia?
+    let load: @MainActor @Sendable (String) async throws -> MaxChatLoadedMedia?
 
     @State private var state: LoadState = .idle
     @State private var requestedArtifactId: String?
@@ -57,7 +57,7 @@ struct ChatMediaAudioAttachment: View {
             self.row.disabled(blocked)
             if blocked {
                 Text(String(localized: "Available after Talk mode or voice input finishes."))
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
             }
         }
@@ -146,7 +146,7 @@ struct ChatMediaAudioAttachment: View {
                     Text(verbatim: " · ")
                     Text(String(localized: "Try again"))
                         .fontWeight(.semibold)
-                        .foregroundStyle(AurotroneChatTheme.assistantText)
+                        .foregroundStyle(MaxChatTheme.assistantText)
                 }
             }
         }
@@ -158,7 +158,7 @@ struct ChatMediaAudioAttachment: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 14))
-                .foregroundStyle(AurotroneChatTheme.assistantText)
+                .foregroundStyle(MaxChatTheme.assistantText)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -181,12 +181,12 @@ struct ChatMediaAudioAttachment: View {
             .accessibilityLabel(String(localized: "Play"))
 
             Text(verbatim: self.label)
-                .font(AurotroneChatTypography.footnote)
+                .font(MaxChatTypography.footnote)
                 .lineLimit(1)
             Spacer(minLength: 0)
             if let durationSeconds {
                 Text(openAuroVoiceNoteDurationLabel(durationSeconds))
-                    .font(AurotroneChatTypography.mono(size: 12, relativeTo: .footnote))
+                    .font(MaxChatTypography.mono(size: 12, relativeTo: .footnote))
                     .foregroundStyle(.secondary)
             }
         }
@@ -199,12 +199,12 @@ struct ChatMediaAudioAttachment: View {
         HStack(spacing: 8) {
             ProgressView()
             Text(message)
-                .font(AurotroneChatTypography.footnote)
+                .font(MaxChatTypography.footnote)
                 .foregroundStyle(.secondary)
             Spacer()
             if let durationSeconds {
                 Text(openAuroVoiceNoteDurationLabel(durationSeconds))
-                    .font(AurotroneChatTypography.mono(size: 12, relativeTo: .footnote))
+                    .font(MaxChatTypography.mono(size: 12, relativeTo: .footnote))
                     .foregroundStyle(.secondary)
             }
         }
@@ -221,7 +221,7 @@ struct ChatMediaAudioAttachment: View {
                 HStack(spacing: 8) {
                     Image(systemName: "waveform")
                     Text(verbatim: self.label)
-                        .font(AurotroneChatTypography.footnote)
+                        .font(MaxChatTypography.footnote)
                         .lineLimit(1)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -247,14 +247,14 @@ struct ChatMediaAudioAttachment: View {
                         .accessibilityValue(self.playbackPositionLabel(player))
 
                     Text(verbatim: self.playbackPositionLabel(player))
-                        .font(AurotroneChatTypography.mono(size: 11, relativeTo: .caption))
+                        .font(MaxChatTypography.mono(size: 11, relativeTo: .caption))
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                 }
 
                 if player.isPlaybackBlocked {
                     Text(String(localized: "Pause Talk mode before playing this attachment."))
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -379,7 +379,7 @@ final class ChatMediaAudioPlayer: NSObject, ChatMediaPlayer {
     @ObservationIgnored private var ownsAudioSession = false
 
     init(
-        media: AurotroneChatMediaData,
+        media: MaxChatMediaData,
         title: String,
         fallbackDuration: TimeInterval?,
         playbackAllowed: @escaping @MainActor @Sendable () -> Bool) throws

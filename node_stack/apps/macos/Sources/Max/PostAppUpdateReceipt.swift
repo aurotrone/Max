@@ -86,9 +86,9 @@ enum PostAppUpdateReceiptStore {
         case retryScheduled(PostAppUpdateReceipt)
     }
 
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "post-update.receipt")
+    private static let logger = Logger(subsystem: "ai.max", category: "post-update.receipt")
     static let notificationRetryLimit = 2
-    private static let lastLaunchedRuntimeBuildIDKey = "aurotrone.lastLaunchedRuntimeBuildID"
+    private static let lastLaunchedRuntimeBuildIDKey = "max.lastLaunchedRuntimeBuildID"
 
     static func record(
         fromVersion: String,

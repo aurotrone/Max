@@ -1,10 +1,10 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import Synchronization
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.testWaitLimit)
 @MainActor

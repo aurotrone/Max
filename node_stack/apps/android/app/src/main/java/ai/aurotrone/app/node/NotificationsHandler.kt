@@ -1,7 +1,7 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.gateway.InvokeResult
-import ai.aurotrone.app.nonBlankString
+import ai.max.app.gateway.InvokeResult
+import ai.max.app.nonBlankString
 import android.content.Context
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive

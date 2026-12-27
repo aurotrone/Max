@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 /// Dashboard pages share the Settings hub's authority gate, bridge, and native fallback.
@@ -11,7 +11,7 @@ struct DashboardPageScreen: View {
     let path: String
     let title: String
     var queryItems: [URLQueryItem] = []
-    var headerSidebarAction: AurotroneSidebarHeaderAction?
+    var headerSidebarAction: MaxSidebarHeaderAction?
     var onClose: (() -> Void)?
     var onRouteChange: ((SettingsRoute?) -> Void)?
     var onApprovalNotificationsRoute: ((String?) -> Void)?
@@ -24,7 +24,7 @@ struct DashboardPageScreen: View {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button(action: onClose) {
                                 Text("Done")
-                                    .font(AurotroneType.subheadSemiBold)
+                                    .font(MaxType.subheadSemiBold)
                             }
                             .accessibilityIdentifier("DashboardPage.Close")
                         }
@@ -48,7 +48,7 @@ struct DashboardPageScreen: View {
             isOperatorConnected: self.appModel.isOperatorGatewayConnected,
             hasOperatorAdminScope: self.appModel.hasOperatorAdminScope,
             isDemoMode: self.appModel.isAppleReviewDemoModeEnabled,
-            isScreenshotMode: ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-mode")),
+            isScreenshotMode: ProcessInfo.processInfo.arguments.contains("--max-screenshot-mode")),
             let url = AuthenticatedControlUI.pageURL(config: config, path: self.path, queryItems: self.queryItems)
         {
             EmbeddedDashboardContent(
@@ -68,7 +68,7 @@ struct DashboardPageScreen: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     if let headerSidebarAction {
-                        AurotroneSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
+                        MaxSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
                     }
                 }
         } else {

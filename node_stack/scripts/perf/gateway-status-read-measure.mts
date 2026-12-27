@@ -15,15 +15,15 @@ const { values } = parseArgs({
     "missing-owner": { type: "boolean", default: false },
   },
 });
-assert(process.env.AUROTRONE_STATE_DIR);
+assert(process.env.MAX_STATE_DIR);
 assert(process.env.XDG_CACHE_HOME);
-const stagingRoot = path.join(process.env.XDG_CACHE_HOME, "aurotrone");
+const stagingRoot = path.join(process.env.XDG_CACHE_HOME, "max");
 fs.mkdirSync(stagingRoot, { recursive: true });
 const staged = new Set<string>();
 const observeStaging = (root = stagingRoot) => {
   try {
     for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
-      if (entry.isDirectory() && entry.name.startsWith("aurotrone-sqlite-readonly-v2-")) {
+      if (entry.isDirectory() && entry.name.startsWith("max-sqlite-readonly-v2-")) {
         const directory = path.join(root, entry.name);
         staged.add(directory);
         observeStaging(directory);

@@ -1,7 +1,7 @@
 #if os(macOS)
 import AppKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatComposerTextViewTests {

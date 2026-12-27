@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 public struct GatewayReactionAccessFacts: Sendable {
     public let routeID: UUID

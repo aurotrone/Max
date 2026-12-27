@@ -62,8 +62,8 @@ impl Connection {
 
     #[napi]
     pub fn tls_exporter_binding(&self) -> Result<Buffer> {
-        if self.0.alpn() != b"aurotrone/tunnel/2" {
-            return Err(js_err("TLS channel binding requires aurotrone/tunnel/2"));
+        if self.0.alpn() != b"max/tunnel/2" {
+            return Err(js_err("TLS channel binding requires max/tunnel/2"));
         }
         let mut binding = vec![0; 32];
         self.0

@@ -1,13 +1,13 @@
 import Foundation
 
-public enum AurotroneMotionCommand: String, Codable, Sendable {
+public enum MaxMotionCommand: String, Codable, Sendable {
     case activity = "motion.activity"
     case pedometer = "motion.pedometer"
 }
 
-public typealias AurotroneMotionActivityParams = AurotroneDateRangeLimitParams
+public typealias MaxMotionActivityParams = MaxDateRangeLimitParams
 
-public struct AurotroneMotionActivityEntry: Codable, Sendable, Equatable {
+public struct MaxMotionActivityEntry: Codable, Sendable, Equatable {
     public var startISO: String
     public var endISO: String
     public var confidence: String
@@ -41,15 +41,15 @@ public struct AurotroneMotionActivityEntry: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneMotionActivityPayload: Codable, Sendable, Equatable {
-    public var activities: [AurotroneMotionActivityEntry]
+public struct MaxMotionActivityPayload: Codable, Sendable, Equatable {
+    public var activities: [MaxMotionActivityEntry]
 
-    public init(activities: [AurotroneMotionActivityEntry]) {
+    public init(activities: [MaxMotionActivityEntry]) {
         self.activities = activities
     }
 }
 
-public struct AurotronePedometerParams: Codable, Sendable, Equatable {
+public struct MaxPedometerParams: Codable, Sendable, Equatable {
     public var startISO: String?
     public var endISO: String?
 
@@ -59,7 +59,7 @@ public struct AurotronePedometerParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotronePedometerPayload: Codable, Sendable, Equatable {
+public struct MaxPedometerPayload: Codable, Sendable, Equatable {
     public var startISO: String
     public var endISO: String
     public var steps: Int?

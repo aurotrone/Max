@@ -1,4 +1,4 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
 import android.Manifest
 import android.os.Bundle
@@ -36,7 +36,7 @@ class VoiceWakeManagerTest {
       val adapter = AndroidOnDeviceVoiceWakeRecognizer(app, this)
       val commands = mutableListOf<VoiceWakeMatch>()
       val manager =
-        VoiceWakeManager(app, this, adapter, listOf("aurotrone"), {
+        VoiceWakeManager(app, this, adapter, listOf("max"), {
           commands += it
           true
         })
@@ -60,10 +60,10 @@ class VoiceWakeManagerTest {
         assertTrue(manager.isListening.value)
         assertFalse(recognizer.isDestroyed)
         recognizer.triggerOnSegmentResults(
-          Bundle().apply { putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, arrayListOf("aurotrone show status")) },
+          Bundle().apply { putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, arrayListOf("max show status")) },
         )
         runCurrent()
-        assertEquals(listOf(VoiceWakeMatch("aurotrone", "show status")), commands)
+        assertEquals(listOf(VoiceWakeMatch("max", "show status")), commands)
         assertTrue(recognizer.isDestroyed)
       } finally {
         manager.setEnabled(false)
@@ -106,7 +106,7 @@ class VoiceWakeManagerTest {
       shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
       for (disable in listOf(false, true)) {
         val adapter = AndroidOnDeviceVoiceWakeRecognizer(app, this)
-        val manager = VoiceWakeManager(app, this, adapter, listOf("aurotrone"), { true })
+        val manager = VoiceWakeManager(app, this, adapter, listOf("max"), { true })
         manager.setForeground(true)
         manager.setEnabled(true)
         manager.setBackgroundListeningAllowed(true)
@@ -148,7 +148,7 @@ class VoiceWakeManagerTest {
 
     session.emit(VoiceWakeRecognitionEvent.Ready)
     session.retire()
-    session.emit(VoiceWakeRecognitionEvent.Transcript("aurotrone stale command", isFinal = true))
+    session.emit(VoiceWakeRecognitionEvent.Transcript("max stale command", isFinal = true))
 
     assertEquals(listOf(VoiceWakeRecognitionEvent.Ready), events)
   }
@@ -171,14 +171,14 @@ class VoiceWakeManagerTest {
       assertTrue(manager.isListening.value)
       assertEquals("Listening", manager.statusText.value)
 
-      recognizer.emit(VoiceWakeRecognitionEvent.Transcript("Aurotrone, show", isFinal = false))
+      recognizer.emit(VoiceWakeRecognitionEvent.Transcript("Max, show", isFinal = false))
       runCurrent()
       assertEquals(emptyList<VoiceWakeMatch>(), commands)
 
-      recognizer.emit(VoiceWakeRecognitionEvent.Transcript("Aurotrone, show status", isFinal = true))
+      recognizer.emit(VoiceWakeRecognitionEvent.Transcript("Max, show status", isFinal = true))
       runCurrent()
 
-      assertEquals(listOf(VoiceWakeMatch("Aurotrone", "show status")), commands)
+      assertEquals(listOf(VoiceWakeMatch("Max", "show status")), commands)
       assertEquals("show status", manager.lastTriggeredCommand.value)
       assertEquals(1, recognizer.stopCount)
 
@@ -269,7 +269,7 @@ class VoiceWakeManagerTest {
 
       manager.setForeground(true)
       manager.setEnabled(true)
-      recognizer.emit(VoiceWakeRecognitionEvent.Transcript("aurotrone show status", isFinal = true))
+      recognizer.emit(VoiceWakeRecognitionEvent.Transcript("max show status", isFinal = true))
       runCurrent()
       assertTrue(commandStarted)
 
@@ -354,7 +354,7 @@ class VoiceWakeManagerTest {
       context = RuntimeEnvironment.getApplication(),
       scope = this,
       recognizer = recognizer,
-      initialTriggerWords = listOf("aurotrone"),
+      initialTriggerWords = listOf("max"),
       onCommand = onCommand,
       restartDelayMs = 1,
       hasRecordAudioPermission = hasPermission,

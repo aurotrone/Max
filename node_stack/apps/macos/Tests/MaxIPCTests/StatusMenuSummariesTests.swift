@@ -2,10 +2,10 @@ import AppKit
 import ConcurrencyExtras
 import Foundation
 import Observation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -279,9 +279,9 @@ struct StatusMenuSummariesTests {
                 return try #require(menu.items.first { $0.action == NSSelectorFromString("resetSession:") })
             }
             let request = nestedMenu
-                ? AurotroneChatGatewayRequests.patchSessionSettings(
+                ? MaxChatGatewayRequests.patchSessionSettings(
                     sessionKey: row.key, agentID: nil, thinkingLevel: .some("off"), verboseLevel: nil)
-                : AurotroneChatGatewayRequests.resetSession(sessionKey: row.key, agentID: nil)
+                : MaxChatGatewayRequests.resetSession(sessionKey: row.key, agentID: nil)
             if transition == "before-action" {
                 fixture.revision.setValue(2)
                 _ = try await fixture.control.request(method: "health")

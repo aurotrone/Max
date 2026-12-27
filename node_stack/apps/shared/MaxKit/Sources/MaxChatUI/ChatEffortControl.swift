@@ -2,10 +2,10 @@
 import SwiftUI
 
 @MainActor
-public struct AurotroneChatEffortControl: View {
+public struct MaxChatEffortControl: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let thinkingOptions: [AurotroneChatThinkingLevelOption]
+    private let thinkingOptions: [MaxChatThinkingLevelOption]
     private let thinkingLevel: String?
     private let thinkingIsInherited: Bool
     private let keepsSessionDefaultVisible: Bool
@@ -64,7 +64,7 @@ public struct AurotroneChatEffortControl: View {
     }
 
     public init(
-        thinkingOptions: [AurotroneChatThinkingLevelOption],
+        thinkingOptions: [MaxChatThinkingLevelOption],
         thinkingLevel: String?,
         thinkingIsInherited: Bool,
         fastModeEnabled: Bool,
@@ -249,7 +249,7 @@ public struct AurotroneChatEffortControl: View {
             }
             .toggleStyle(.switch)
             #if os(iOS)
-            .tint(AurotroneChatTheme.switchOn)
+            .tint(MaxChatTheme.switchOn)
             #endif
             .controlSize(.small)
             .disabled(!self.supportsFastMode)
@@ -316,7 +316,7 @@ private struct ChatEffortGauge: View {
 }
 
 private struct ChatEffortSlider: View {
-    let options: [AurotroneChatThinkingLevelOption]
+    let options: [MaxChatThinkingLevelOption]
     let index: Int
     let isInherited: Bool
     let isUnanchored: Bool

@@ -34,7 +34,7 @@ private struct ChatInlineFaviconRun: View {
 
     private struct Scope: Equatable {
         let owner: ObjectIdentifier
-        let context: AurotroneChatSourceContext
+        let context: MaxChatSourceContext
     }
 
     private struct Request: Equatable {
@@ -50,7 +50,7 @@ private struct ChatInlineFaviconRun: View {
                   let host = url.host?.lowercased(), url.user == nil, url.password == nil,
                   host.contains("."), !host.contains(":"), !host.hasSuffix(".local"),
                   !host.allSatisfy({ $0.isNumber || $0 == "." }),
-                  AurotroneChatSessionLink.parse(url, context: context) == nil
+                  MaxChatSessionLink.parse(url, context: context) == nil
             else { return nil }
             hosts.insert(host)
             scope = Scope(owner: gateway.owner, context: context)

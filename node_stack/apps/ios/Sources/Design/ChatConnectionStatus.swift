@@ -1,6 +1,6 @@
 import Network
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 /// What the chat's status strip says about the connection. Nothing while connected: the strip never
@@ -91,10 +91,10 @@ enum ChatConnectionStatus: Equatable {
     static let stripID = "connection"
 
     /// The host as a person names it: a name loses an address's port ("studio.local:18789" reads
-    /// "studio.local"), and a bare IP address, which names nothing, reads "Aurotrone".
+    /// "studio.local"), and a bare IP address, which names nothing, reads "Max".
     static func displayHost(_ name: String) -> String {
         let host = self.withoutPort(name.trimmingCharacters(in: .whitespacesAndNewlines))
-        if IPv4Address(host) != nil || IPv6Address(host) != nil { return "Aurotrone" }
+        if IPv4Address(host) != nil || IPv6Address(host) != nil { return "Max" }
         return host
     }
 
@@ -118,18 +118,18 @@ enum ChatConnectionStatus: Equatable {
         waitBeforeShowing: Duration,
         isFirstConnect: Bool = false,
         recovery: GatewayProblemRecovery?,
-        retry: @escaping @MainActor @Sendable () async -> Void) -> AurotroneChatStatus
+        retry: @escaping @MainActor @Sendable () async -> Void) -> MaxChatStatus
     {
         func status(
             _ priority: Int,
             _ text: String,
             compactText: String? = nil,
-            tone: AurotroneChatStatus.Tone,
+            tone: MaxChatStatus.Tone,
             systemImage: String? = nil,
-            action: AurotroneChatStatus.Action? = nil,
-            delay: Duration = .zero) -> AurotroneChatStatus
+            action: MaxChatStatus.Action? = nil,
+            delay: Duration = .zero) -> MaxChatStatus
         {
-            AurotroneChatStatus(
+            MaxChatStatus(
                 id: Self.stripID,
                 priority: priority,
                 text: text,
@@ -140,38 +140,38 @@ enum ChatConnectionStatus: Equatable {
                 scope: .app,
                 appearDelay: delay)
         }
-        let tryAgain = AurotroneChatStatus.Action(title: String(localized: "Try again"), perform: retry)
+        let tryAgain = MaxChatStatus.Action(title: String(localized: "Try again"), perform: retry)
         switch self {
         case .unreachable:
             // An approval answer failed while the app is still reconnecting: nothing to press, the card stays.
             return status(
-                AurotroneChatStatusPriority.unreachable,
-                String(localized: "Can’t reach Aurotrone"),
+                MaxChatStatusPriority.unreachable,
+                String(localized: "Can’t reach Max"),
                 tone: .info)
         case .notConnected:
             // The app stopped trying; this is where the retry belongs.
             return status(
-                AurotroneChatStatusPriority.notConnected,
-                String(localized: "Not connected to Aurotrone"),
+                MaxChatStatusPriority.notConnected,
+                String(localized: "Not connected to Max"),
                 tone: .error,
                 action: tryAgain,
                 delay: waitBeforeShowing)
         case .reconnecting:
             return status(
-                AurotroneChatStatusPriority.reconnecting,
+                MaxChatStatusPriority.reconnecting,
                 isFirstConnect ? String(localized: "Connecting…") : String(localized: "Reconnecting…"),
                 tone: .progress,
                 delay: waitBeforeShowing)
         case let .signIn(problem):
             return status(
-                AurotroneChatStatusPriority.unreachable,
+                MaxChatStatusPriority.unreachable,
                 String(localized: "Sign-in needed"),
                 tone: .error,
                 systemImage: Self.symbol(for: problem),
                 action: recovery?.action(for: problem, retry: tryAgain))
         case let .pairing(problem):
             return status(
-                AurotroneChatStatusPriority.unreachable,
+                MaxChatStatusPriority.unreachable,
                 UIDevice.current.userInterfaceIdiom == .pad
                     ? String(localized: "Approve this iPad")
                     : String(localized: "Approve this iPhone"),
@@ -180,7 +180,7 @@ enum ChatConnectionStatus: Equatable {
                 action: recovery?.action(for: problem, retry: tryAgain))
         case let .certificate(problem):
             return status(
-                AurotroneChatStatusPriority.unreachable,
+                MaxChatStatusPriority.unreachable,
                 problem.kind == .tlsPinMismatch
                     ? String(localized: "Certificate changed")
                     : String(localized: "Certificate not trusted"),
@@ -189,7 +189,7 @@ enum ChatConnectionStatus: Equatable {
                 action: recovery?.action(for: problem, retry: tryAgain))
         case let .problem(problem):
             return status(
-                AurotroneChatStatusPriority.unreachable,
+                MaxChatStatusPriority.unreachable,
                 problem.localizedTitle,
                 compactText: String(localized: "Connection problem"),
                 tone: .error,
@@ -217,10 +217,10 @@ struct GatewayProblemRecovery {
     @MainActor
     func action(
         for problem: GatewayConnectionProblem,
-        retry: AurotroneChatStatus.Action) -> AurotroneChatStatus.Action?
+        retry: MaxChatStatus.Action) -> MaxChatStatus.Action?
     {
         if problem.needsPairingApproval {
-            return AurotroneChatStatus.Action(title: String(localized: "Show steps")) { self.showDetails() }
+            return MaxChatStatus.Action(title: String(localized: "Show steps")) { self.showDetails() }
         }
         let title: String
         switch GatewayProblemPrimaryAction.route(for: problem) {
@@ -229,12 +229,12 @@ struct GatewayProblemRecovery {
         case .trustCertificate: title = String(localized: "Trust")
         case .openSettings: title = String(localized: "Settings")
         }
-        return AurotroneChatStatus.Action(title: title) { self.perform(problem) }
+        return MaxChatStatus.Action(title: title) { self.perform(problem) }
     }
 
     @MainActor
-    var details: AurotroneChatStatus.Action {
-        AurotroneChatStatus.Action(title: String(localized: "Details")) { self.showDetails() }
+    var details: MaxChatStatus.Action {
+        MaxChatStatus.Action(title: String(localized: "Details")) { self.showDetails() }
     }
 }
 
@@ -248,7 +248,7 @@ struct ChatConnectionStrip: ViewModifier {
     @Environment(GatewayConnectionController.self) private var gatewayController
     @Environment(\.gatewayProblemRecovery) private var recovery
     @Environment(\.scenePhase) private var scenePhase
-    let strip: AurotroneChatStatusStrip
+    let strip: MaxChatStatusStrip
     let input: ChatConnectionStatus.Input
     /// Until the chat has connected once, the app is still making its first connection.
     @State private var hasConnected = false
@@ -286,7 +286,7 @@ extension ChatConnectionStatus {
         let address = appModel.gatewayRemoteAddress
         let fallback = [serverName, address].contains { !($0?.trimmingCharacters(in: .whitespaces) ?? "").isEmpty }
             ? RootSidebar.gatewayName(serverName: serverName, remoteAddress: address)
-            : "Aurotrone"
+            : "Max"
         return self.displayHost(presentation.connectionName(fallback: fallback))
     }
 }

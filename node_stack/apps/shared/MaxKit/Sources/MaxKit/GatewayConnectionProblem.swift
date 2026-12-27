@@ -223,7 +223,7 @@ public enum GatewayConnectionProblemMapper {
                 kind: .externalAuthorizationRequired,
                 owner: .iphone,
                 title: "Browser sign-in required",
-                message: "Sign in to this gateway in the browser, then continue with Aurotrone pairing.",
+                message: "Sign in to this gateway in the browser, then continue with Max pairing.",
                 actionLabel: "Sign in",
                 retryable: true,
                 pauseReconnect: true)
@@ -268,7 +268,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Gateway token required",
                 message: "This gateway requires an auth token, but this device did not send one.",
                 actionLabel: "Open Settings",
-                docsURLString: "https://docs.aurotrone.ai/gateway/authentication")
+                docsURLString: "https://docs.max.ai/gateway/authentication")
         case .authTokenMismatch:
             AuthProblemDefaults(
                 kind: .gatewayAuthTokenMismatch,
@@ -276,7 +276,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Gateway token is out of date",
                 message: "The token on this device does not match the gateway token.",
                 actionLabel: authError.canRetryWithDeviceToken ? "Retry once" : "Update gateway token",
-                docsURLString: "https://docs.aurotrone.ai/gateway/authentication",
+                docsURLString: "https://docs.max.ai/gateway/authentication",
                 retryable: authError.canRetryWithDeviceToken,
                 pauseReconnect: !authError.canRetryWithDeviceToken)
         case .authTokenNotConfigured:
@@ -286,8 +286,8 @@ public enum GatewayConnectionProblemMapper {
                 title: "Gateway token is not configured",
                 message: "This gateway is set to token auth, but no gateway token is configured on the gateway.",
                 actionLabel: "Fix on gateway",
-                actionCommand: "aurotrone config set gateway.auth.token <new-token>",
-                docsURLString: "https://docs.aurotrone.ai/gateway/authentication")
+                actionCommand: "max config set gateway.auth.token <new-token>",
+                docsURLString: "https://docs.max.ai/gateway/authentication")
         case .authPasswordMissing:
             AuthProblemDefaults(
                 kind: .gatewayAuthPasswordMissing,
@@ -295,7 +295,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Gateway password required",
                 message: "This gateway requires a password, but this device did not send one.",
                 actionLabel: "Open Settings",
-                docsURLString: "https://docs.aurotrone.ai/gateway/authentication")
+                docsURLString: "https://docs.max.ai/gateway/authentication")
         case .authPasswordMismatch:
             AuthProblemDefaults(
                 kind: .gatewayAuthPasswordMismatch,
@@ -303,7 +303,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Gateway password is out of date",
                 message: "The saved password on this device does not match the gateway password.",
                 actionLabel: "Update password",
-                docsURLString: "https://docs.aurotrone.ai/gateway/authentication")
+                docsURLString: "https://docs.max.ai/gateway/authentication")
         case .authPasswordNotConfigured:
             AuthProblemDefaults(
                 kind: .gatewayAuthPasswordNotConfigured,
@@ -312,8 +312,8 @@ public enum GatewayConnectionProblemMapper {
                 message:
                 "This gateway is set to password auth, but no gateway password is configured on the gateway.",
                 actionLabel: "Fix on gateway",
-                actionCommand: "aurotrone config set gateway.auth.password <new-password>",
-                docsURLString: "https://docs.aurotrone.ai/gateway/authentication")
+                actionCommand: "max config set gateway.auth.password <new-password>",
+                docsURLString: "https://docs.max.ai/gateway/authentication")
         case .authBootstrapTokenInvalid:
             AuthProblemDefaults(
                 kind: .bootstrapTokenInvalid,
@@ -321,7 +321,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Setup code no longer valid",
                 message: "Get a fresh setup code from the Gateway owner, then scan or enter it again.",
                 actionLabel: "Scan QR again",
-                docsURLString: "https://docs.aurotrone.ai/platforms/ios")
+                docsURLString: "https://docs.max.ai/platforms/ios")
         case .authDeviceTokenMismatch:
             AuthProblemDefaults(
                 kind: .deviceTokenMismatch,
@@ -330,7 +330,7 @@ public enum GatewayConnectionProblemMapper {
                 message: "The gateway rejected the stored device token for this role.",
                 actionLabel: "Repair pairing",
                 actionCommand: self.approvalCommand(requestId: authError.requestId),
-                docsURLString: "https://docs.aurotrone.ai/gateway/pairing")
+                docsURLString: "https://docs.max.ai/gateway/pairing")
         case .authDeviceTokenStale, .authDeviceTokenLegacy:
             AuthProblemDefaults(
                 kind: .deviceTokenMismatch,
@@ -338,7 +338,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Pair this device again",
                 message: "Get a new setup code from the Gateway owner, then pair this device again.",
                 actionLabel: "Pair again",
-                docsURLString: "https://docs.aurotrone.ai/gateway/pairing")
+                docsURLString: "https://docs.max.ai/gateway/pairing")
         case .authScopeMismatch:
             AuthProblemDefaults(
                 kind: .deviceTokenScopeMismatch,
@@ -347,7 +347,7 @@ public enum GatewayConnectionProblemMapper {
                 message: "The gateway accepted this device token but rejected the requested operator scopes.",
                 actionLabel: "Review pairing",
                 actionCommand: self.approvalCommand(requestId: authError.requestId),
-                docsURLString: "https://docs.aurotrone.ai/gateway/pairing")
+                docsURLString: "https://docs.max.ai/gateway/pairing")
         case .controlUiDeviceIdentityRequired, .deviceIdentityRequired:
             AuthProblemDefaults(
                 kind: .deviceIdentityRequired,
@@ -356,7 +356,7 @@ public enum GatewayConnectionProblemMapper {
                 message: "This connection must include a signed device identity before the gateway can bind "
                     + "permissions to this device.",
                 actionLabel: "Retry from the app",
-                docsURLString: "https://docs.aurotrone.ai/platforms/ios")
+                docsURLString: "https://docs.max.ai/platforms/ios")
         case .deviceAuthSignatureExpired:
             AuthProblemDefaults(
                 kind: .deviceSignatureExpired,
@@ -364,7 +364,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Secure handshake expired",
                 message: "The device signature is too old to use.",
                 actionLabel: "Check device time",
-                docsURLString: "https://docs.aurotrone.ai/gateway/troubleshooting",
+                docsURLString: "https://docs.max.ai/gateway/troubleshooting",
                 retryable: true)
         case .deviceAuthNonceRequired:
             AuthProblemDefaults(
@@ -373,7 +373,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Secure handshake is incomplete",
                 message: "The gateway expected a one-time challenge response, but the nonce was missing.",
                 actionLabel: "Retry",
-                docsURLString: "https://docs.aurotrone.ai/gateway/troubleshooting",
+                docsURLString: "https://docs.max.ai/gateway/troubleshooting",
                 retryable: true)
         case .deviceAuthNonceMismatch:
             AuthProblemDefaults(
@@ -382,7 +382,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Secure handshake did not match",
                 message: "The challenge response was stale or mismatched.",
                 actionLabel: "Retry",
-                docsURLString: "https://docs.aurotrone.ai/gateway/troubleshooting",
+                docsURLString: "https://docs.max.ai/gateway/troubleshooting",
                 retryable: true)
         case .deviceAuthSignatureInvalid, .deviceAuthInvalid,
              .deviceAuthPublicKeyInvalid, .deviceAuthDeviceIdMismatch:
@@ -401,7 +401,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Too many failed attempts",
                 message: "The gateway is temporarily refusing new auth attempts after repeated failures.",
                 actionLabel: "Wait and retry",
-                docsURLString: "https://docs.aurotrone.ai/gateway/troubleshooting")
+                docsURLString: "https://docs.max.ai/gateway/troubleshooting")
         case .authRequired, .authUnauthorized, .authVerifiedUserRequired, .none:
             AuthProblemDefaults(
                 kind: .unknown,
@@ -513,7 +513,7 @@ extension GatewayConnectionProblemMapper {
                 actionLabel: "Review certificate",
                 messagePresentation: messagePresentation,
                 actionCommand: nil,
-                docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
+                docsURL: URL(string: "https://docs.max.ai/gateway/troubleshooting"),
                 retryable: false,
                 pauseReconnect: true,
                 technicalDetails: tlsError.localizedDescription,
@@ -526,13 +526,13 @@ extension GatewayConnectionProblemMapper {
                 kind: .tlsCertificateUnavailable,
                 owner: .network,
                 title: "Gateway certificate unavailable",
-                message: "Aurotrone could not read the gateway certificate for \(failure.host).",
+                message: "Max could not read the gateway certificate for \(failure.host).",
                 actionLabel: "Retry",
                 messagePresentation: .localizedFormat(
-                    "Aurotrone could not read the gateway certificate for %@.",
+                    "Max could not read the gateway certificate for %@.",
                     [failure.host]),
                 actionCommand: nil,
-                docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
+                docsURL: URL(string: "https://docs.max.ai/gateway/troubleshooting"),
                 retryable: true,
                 pauseReconnect: false,
                 technicalDetails: tlsError.localizedDescription)
@@ -547,7 +547,7 @@ extension GatewayConnectionProblemMapper {
                     "This device does not trust the TLS certificate presented by %@.",
                     [failure.host]),
                 actionCommand: nil,
-                docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
+                docsURL: URL(string: "https://docs.max.ai/gateway/troubleshooting"),
                 retryable: false,
                 pauseReconnect: true,
                 technicalDetails: tlsError.localizedDescription)
@@ -556,15 +556,15 @@ extension GatewayConnectionProblemMapper {
                 kind: .tlsCertificateUnavailable,
                 owner: .unknown,
                 title: "Gateway certificate unavailable",
-                message: "Aurotrone could not securely save the TLS certificate pin for \(failure.host).",
+                message: "Max could not securely save the TLS certificate pin for \(failure.host).",
                 actionLabel: "Retry",
                 titlePresentation: .localized("Gateway certificate unavailable"),
                 messagePresentation: .localizedFormat(
-                    "Aurotrone could not securely save the TLS certificate pin for %@.",
+                    "Max could not securely save the TLS certificate pin for %@.",
                     [failure.host]),
                 actionLabelPresentation: .localized("Retry"),
                 actionCommand: nil,
-                docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
+                docsURL: URL(string: "https://docs.max.ai/gateway/troubleshooting"),
                 retryable: true,
                 pauseReconnect: false,
                 technicalDetails: tlsError.localizedDescription)
@@ -580,7 +580,7 @@ extension GatewayConnectionProblemMapper {
                     "The TLS challenge came from a different host or port than the requested Gateway."),
                 actionLabelPresentation: .localized("Check certificate"),
                 actionCommand: nil,
-                docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
+                docsURL: URL(string: "https://docs.max.ai/gateway/troubleshooting"),
                 retryable: false,
                 pauseReconnect: true,
                 technicalDetails: tlsError.localizedDescription)
@@ -635,7 +635,7 @@ extension GatewayConnectionProblemMapper {
         case .reachabilityFailed:
             (
                 "Gateway is not reachable",
-                "Aurotrone could not reach the gateway over the current network.",
+                "Max could not reach the gateway over the current network.",
                 "Check network")
         case .websocketCancelled:
             ("Connection interrupted", "The connection to the gateway was interrupted before setup completed.", "Retry")
@@ -648,7 +648,7 @@ extension GatewayConnectionProblemMapper {
             title: facts.title,
             message: facts.message,
             actionLabel: facts.actionLabel,
-            docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
+            docsURL: URL(string: "https://docs.max.ai/gateway/troubleshooting"),
             retryable: true,
             pauseReconnect: false,
             technicalDetails: technicalDetails)
@@ -685,7 +685,7 @@ extension GatewayConnectionProblemMapper {
             message: message,
             actionLabel: "Approve on gateway",
             actionCommand: self.approvalCommand(requestId: authError.requestId),
-            docsURLString: "https://docs.aurotrone.ai/gateway/pairing")
+            docsURLString: "https://docs.max.ai/gateway/pairing")
     }
 
     private static func protocolMismatchProblem(for authError: GatewayConnectAuthError) -> AuthProblemDefaults {
@@ -699,7 +699,7 @@ extension GatewayConnectionProblemMapper {
            clientMax < expected
         {
             title = "App update required"
-            message = "This app is older than the gateway. Update Aurotrone on this device, then retry."
+            message = "This app is older than the gateway. Update Max on this device, then retry."
             owner = .iphone
             actionLabel = "Update app"
             actionCommand = nil
@@ -708,15 +708,15 @@ extension GatewayConnectionProblemMapper {
                   clientMin > expected
         {
             title = "Gateway update required"
-            message = "The gateway is older than this app. Update Aurotrone on the gateway host, then retry."
+            message = "The gateway is older than this app. Update Max on the gateway host, then retry."
             owner = .gateway
             actionLabel = "Copy update command"
-            actionCommand = "aurotrone update"
+            actionCommand = "max update"
         } else {
-            title = "Aurotrone update required"
-            message = "The app and gateway use incompatible protocol versions. Update Aurotrone on both, then retry."
+            title = "Max update required"
+            message = "The app and gateway use incompatible protocol versions. Update Max on both, then retry."
             owner = .both
-            actionLabel = "Update Aurotrone"
+            actionLabel = "Update Max"
             actionCommand = nil
         }
         return AuthProblemDefaults(
@@ -726,7 +726,7 @@ extension GatewayConnectionProblemMapper {
             message: message,
             actionLabel: actionLabel,
             actionCommand: actionCommand,
-            docsURLString: "https://docs.aurotrone.ai/gateway/troubleshooting")
+            docsURLString: "https://docs.max.ai/gateway/troubleshooting")
     }
 
     private static func problem(
@@ -762,8 +762,8 @@ extension GatewayConnectionProblemMapper {
     }
 
     private static func approvalCommand(requestId: String?) -> String {
-        requestId?.trimmedNonEmpty.map { "aurotrone devices approve \($0)" }
-            ?? "aurotrone devices list"
+        requestId?.trimmedNonEmpty.map { "max devices approve \($0)" }
+            ?? "max devices list"
     }
 
     private static func technicalDetails(for authError: GatewayConnectAuthError) -> String? {
@@ -820,7 +820,7 @@ extension GatewayConnectionProblemMapper.AuthProblemDefaults {
             title: "This device identity could not be verified",
             message: message,
             actionLabel: "Re-pair this device",
-            docsURLString: "https://docs.aurotrone.ai/gateway/pairing")
+            docsURLString: "https://docs.max.ai/gateway/pairing")
     }
 
     fileprivate init(
@@ -834,6 +834,6 @@ extension GatewayConnectionProblemMapper.AuthProblemDefaults {
             title: "Tailscale identity check failed",
             message: message,
             actionLabel: actionLabel,
-            docsURLString: "https://docs.aurotrone.ai/gateway/tailscale")
+            docsURLString: "https://docs.max.ai/gateway/tailscale")
     }
 }

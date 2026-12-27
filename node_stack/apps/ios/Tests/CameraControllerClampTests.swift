@@ -1,6 +1,6 @@
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct CameraControllerClampTests {
     @Test func `clamp quality defaults and bounds`() {

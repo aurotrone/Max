@@ -18,7 +18,7 @@ import { rm } from "node:fs/promises";
 import os, { tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import {
   decodeNodeTestGroups,
   nodeTestVolumeEnvironment,
@@ -48,17 +48,17 @@ import {
 } from "./lib/vitest-plan-scheduling.mts";
 import type { VitestWorkerRun } from "./lib/vitest-worker-run.mts";
 
-const FS_MODULE_CACHE_ROOT_ENV_KEY = "AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT";
-const FS_MODULE_CACHE_PATH_ENV_KEY = "AUROTRONE_VITEST_FS_MODULE_CACHE_PATH";
-const FS_MODULE_CACHE_WRITER_ENV_KEY = "AUROTRONE_VITEST_FS_MODULE_CACHE_WRITER";
+const FS_MODULE_CACHE_ROOT_ENV_KEY = "MAX_VITEST_FS_MODULE_CACHE_ROOT";
+const FS_MODULE_CACHE_PATH_ENV_KEY = "MAX_VITEST_FS_MODULE_CACHE_PATH";
+const FS_MODULE_CACHE_WRITER_ENV_KEY = "MAX_VITEST_FS_MODULE_CACHE_WRITER";
 const NODE_COMPILE_CACHE_PATH_ENV_KEY = "NODE_COMPILE_CACHE";
-const NODE_COMPILE_CACHE_WRITER_ENV_KEY = "AUROTRONE_NODE_COMPILE_CACHE_WRITER";
-const VITEST_EXTRA_ARGS_ENV_KEY = "AUROTRONE_NODE_TEST_VITEST_ARGS_JSON";
+const NODE_COMPILE_CACHE_WRITER_ENV_KEY = "MAX_NODE_COMPILE_CACHE_WRITER";
+const VITEST_EXTRA_ARGS_ENV_KEY = "MAX_NODE_TEST_VITEST_ARGS_JSON";
 const FS_MODULE_CACHE_MAX_BYTES = 2 * 1024 * 1024 * 1024;
 const NODE_COMPILE_CACHE_MAX_BYTES = 1024 * 1024 * 1024;
 const FS_MODULE_CACHE_PRUNE_TARGET_RATIO = 0.75;
 const FS_MODULE_CACHE_METADATA_FILE = "_metadata.json";
-const FS_MODULE_CACHE_GENERATION_FILE = ".aurotrone-transform-generation";
+const FS_MODULE_CACHE_GENERATION_FILE = ".max-transform-generation";
 
 function reportCiResourceSnapshot(phase: "start" | "end") {
   const pressure = (resource: "cpu" | "memory" | "io") => {
@@ -160,11 +160,11 @@ function parseJsonEnv(
 }
 
 export function resolveShardPlans(env: NodeJS.ProcessEnv = process.env): ShardPlan[] {
-  const targets = parseJsonEnv(env, "AUROTRONE_NODE_TEST_TARGETS_JSON");
+  const targets = parseJsonEnv(env, "MAX_NODE_TEST_TARGETS_JSON");
   if (isStringArray(targets) && targets.length > 0) {
     let volumes: unknown[] = [];
     try {
-      const packed = env.AUROTRONE_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64;
+      const packed = env.MAX_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64;
       if (packed) {
         volumes = decodeNodeTestGroups(packed);
       }
@@ -184,14 +184,14 @@ export function resolveShardPlans(env: NodeJS.ProcessEnv = process.env): ShardPl
     });
   }
 
-  const packedGroups = env.AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64?.trim();
+  const packedGroups = env.MAX_NODE_TEST_GROUPS_GZIP_BASE64?.trim();
   const groups = packedGroups
     ? decodeNodeTestGroups(packedGroups)
-    : parseJsonEnv(env, "AUROTRONE_NODE_TEST_GROUPS_JSON");
+    : parseJsonEnv(env, "MAX_NODE_TEST_GROUPS_JSON");
   const groupPlans = Array.isArray(groups) ? groups.filter(isShardGroupConfig) : [];
-  const configs = parseJsonEnv(env, "AUROTRONE_NODE_TEST_CONFIGS_JSON", []);
-  const groupEnv = parseJsonEnv(env, "AUROTRONE_NODE_TEST_ENV_JSON");
-  const includePatterns = parseJsonEnv(env, "AUROTRONE_NODE_TEST_INCLUDE_PATTERNS_JSON");
+  const configs = parseJsonEnv(env, "MAX_NODE_TEST_CONFIGS_JSON", []);
+  const groupEnv = parseJsonEnv(env, "MAX_NODE_TEST_ENV_JSON");
+  const includePatterns = parseJsonEnv(env, "MAX_NODE_TEST_INCLUDE_PATTERNS_JSON");
   const plans: ShardGroupConfig[] =
     groupPlans.length > 0
       ? groupPlans
@@ -200,7 +200,7 @@ export function resolveShardPlans(env: NodeJS.ProcessEnv = process.env): ShardPl
             configs: isStringArray(configs) ? configs : [],
             env: isRecord(groupEnv) ? groupEnv : null,
             includePatterns: isStringArray(includePatterns) ? includePatterns : null,
-            shard_name: env.AUROTRONE_VITEST_SHARD_NAME,
+            shard_name: env.MAX_VITEST_SHARD_NAME,
           },
         ];
   return plans.map((plan) => {
@@ -216,7 +216,7 @@ function mergePlanEnv(baseEnv: NodeJS.ProcessEnv, overrides: unknown): NodeJS.Pr
       if (typeof value === "string") {
         const inherited = baseEnv[key]?.trim();
         childEnv[key] =
-          key === "AUROTRONE_VITEST_MAX_WORKERS" && inherited
+          key === "MAX_VITEST_MAX_WORKERS" && inherited
             ? String(
                 Math.min(
                   parsePositiveInt(inherited, key),
@@ -234,9 +234,9 @@ function prepareChildEnv(entry: ShardPlan, baseEnv: NodeJS.ProcessEnv): NodeJS.P
   return mergePlanEnv(
     {
       ...baseEnv,
-      AUROTRONE_TEST_PROJECTS_PARALLEL: "1",
+      MAX_TEST_PROJECTS_PARALLEL: "1",
       ...(entry.kind === "group" && entry.plan.shard_name
-        ? { AUROTRONE_VITEST_SHARD_NAME: entry.plan.shard_name }
+        ? { MAX_VITEST_SHARD_NAME: entry.plan.shard_name }
         : {}),
     },
     entry.kind === "group" ? entry.plan.env : undefined,
@@ -267,16 +267,16 @@ export function buildChildEnv(
   }
   const childEnv = prepareChildEnv(entry, cacheEnv);
   if (options.runtime) {
-    childEnv.AUROTRONE_VITEST_RUNTIME = options.runtime;
+    childEnv.MAX_VITEST_RUNTIME = options.runtime;
   }
   if (entry.kind === "group") {
     const plan = entry.plan;
     if (Array.isArray(plan.includePatterns) && plan.includePatterns.length > 0) {
       const includeFile = join(scratchDir, `node-test-include-${index}.json`);
       writeFileSync(includeFile, JSON.stringify(plan.includePatterns), "utf8");
-      childEnv.AUROTRONE_VITEST_INCLUDE_FILE = includeFile;
+      childEnv.MAX_VITEST_INCLUDE_FILE = includeFile;
     } else {
-      delete childEnv.AUROTRONE_VITEST_INCLUDE_FILE;
+      delete childEnv.MAX_VITEST_INCLUDE_FILE;
     }
   }
   return childEnv;
@@ -481,7 +481,7 @@ async function runChild(
 ) {
   const spawnEnv =
     args[0] === "--native-bun" && context
-      ? { ...childEnv, AUROTRONE_NATIVE_BUN_PARENT_IPC: "1" }
+      ? { ...childEnv, MAX_NATIVE_BUN_PARENT_IPC: "1" }
       : childEnv;
   const childCommand = resolveShardChildCommand(
     args,
@@ -578,10 +578,10 @@ async function runChild(
 
 export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions = {}) {
   const inheritedEnv = options.env ?? process.env;
-  const jobEnv = mergePlanEnv({}, parseJsonEnv(inheritedEnv, "AUROTRONE_NODE_TEST_ENV_JSON"));
+  const jobEnv = mergePlanEnv({}, parseJsonEnv(inheritedEnv, "MAX_NODE_TEST_ENV_JSON"));
   const baseEnv = mergePlanEnv(inheritedEnv, jobEnv);
-  delete baseEnv.AUROTRONE_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64;
-  const observationRoot = baseEnv.AUROTRONE_CI_TEST_OBSERVATIONS_DIR;
+  delete baseEnv.MAX_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64;
+  const observationRoot = baseEnv.MAX_CI_TEST_OBSERVATIONS_DIR;
   const observe = Boolean(
     observationRoot &&
     (baseEnv.GITHUB_EVENT_NAME === "schedule" ||
@@ -589,7 +589,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
         (baseEnv.GITHUB_RUN_ID ?? "").endsWith("0"))),
   );
   const observedRuntimes = new Set<string>();
-  const auditCliRoot = baseEnv.AUROTRONE_CI_TEST_AUDIT_CLI_DIR;
+  const auditCliRoot = baseEnv.MAX_CI_TEST_AUDIT_CLI_DIR;
   const observeAuditCli = Boolean(
     auditCliRoot &&
     baseEnv.GITHUB_EVENT_NAME === "schedule" &&
@@ -609,7 +609,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
       const value = parseJsonEnv(env, VITEST_EXTRA_ARGS_ENV_KEY, []);
       return isStringArray(value) ? value : [];
     });
-  const runtimePolicy = baseEnv.AUROTRONE_CI_TEST_RUNTIME_POLICY?.trim() || "node";
+  const runtimePolicy = baseEnv.MAX_CI_TEST_RUNTIME_POLICY?.trim() || "node";
   if (
     plans.some((entry) => {
       const forwarded = extraArgs(entry);
@@ -625,7 +625,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
     );
   }
   const runtimeOwner =
-    runtimePolicy === "node" && !baseEnv.AUROTRONE_CI_TEST_RUNTIME
+    runtimePolicy === "node" && !baseEnv.MAX_CI_TEST_RUNTIME
       ? undefined
       : await import("./lib/ci-test-runtime.mts");
   const policy = runtimeOwner?.resolveCiTestRuntimePolicy(baseEnv) ?? "node";
@@ -635,7 +635,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
   const requestedConcurrency =
     options.concurrency === undefined
       ? readPositiveEnvInt(
-          "AUROTRONE_NODE_TEST_PLAN_CONCURRENCY",
+          "MAX_NODE_TEST_PLAN_CONCURRENCY",
           baseEnv,
           MAX_CI_VITEST_PLAN_CONCURRENCY,
         )
@@ -677,7 +677,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
       }
     }
     Object.assign(baseEnv, preparedBuildEnv);
-    if (baseEnv.AUROTRONE_E2E_USE_PREBUILT_DIST === "1") {
+    if (baseEnv.MAX_E2E_USE_PREBUILT_DIST === "1") {
       const { matchesVitestCliSelection } = await import("../test/vitest/vitest.pattern-file.ts");
       const uiSelections = [];
       for (const entry of plans) {
@@ -688,7 +688,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
         if (code !== 0) {
           return vitestInfrastructureExitCode(code);
         }
-        if (childEnv.AUROTRONE_E2E_SKIP_BUILD !== "1") {
+        if (childEnv.MAX_E2E_SKIP_BUILD !== "1") {
           uiSelections.push({
             ...selection,
             matchesFile: (
@@ -719,7 +719,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
     ? { logicalCpuCount: os.availableParallelism(), totalMemoryBytes: os.totalmem() }
     : null;
   const hostResources = actualHostResources
-    ? resolveCiNodeTestResources(actualHostResources, baseEnv.AUROTRONE_NODE_TEST_CPU_BUDGET)
+    ? resolveCiNodeTestResources(actualHostResources, baseEnv.MAX_NODE_TEST_CPU_BUDGET)
     : null;
   const exclusive = (entry: ShardPlan) =>
     entry.kind === "group" && entry.plan.configs.some(isExclusiveCiTestConfig);
@@ -764,7 +764,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
         (concurrency !== 1 && !exclusive(entry)) ||
         measuredHost.totalMemoryBytes < minTotalMemoryBytes
       ) {
-        env.AUROTRONE_VITEST_MAX_WORKERS = String(fallback);
+        env.MAX_VITEST_MAX_WORKERS = String(fallback);
       }
     }
     return { ...entry, plan: { ...entry.plan, env } };
@@ -774,7 +774,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
     (entry): entry is ShardGroupPlan =>
       entry.kind === "group" &&
       entry.name.startsWith("changed-extensions-config") &&
-      entry.plan.env?.AUROTRONE_TEST_PROJECTS_PARALLEL === "2",
+      entry.plan.env?.MAX_TEST_PROJECTS_PARALLEL === "2",
   );
   if (overlapRequests.length > 0) {
     const constrained = process.constrainedMemory?.() ?? 0;
@@ -812,7 +812,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
         entry.plan.configs.length === 1 &&
         !entry.plan.requiresDist &&
         entry.plan.pretestBuildMode === undefined &&
-        env.AUROTRONE_VITEST_MAX_WORKERS === "2" &&
+        env.MAX_VITEST_MAX_WORKERS === "2" &&
         [inheritedEnv[VITEST_EXTRA_ARGS_ENV_KEY], env[VITEST_EXTRA_ARGS_ENV_KEY]].every(
           (args) => !args?.trim() || args.trim() === "[]",
         ) &&
@@ -835,7 +835,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
         ...entry,
         plan: {
           ...entry.plan,
-          env: { ...entry.plan.env, AUROTRONE_TEST_PROJECTS_PARALLEL: admitted ? "2" : "1" },
+          env: { ...entry.plan.env, MAX_TEST_PROJECTS_PARALLEL: admitted ? "2" : "1" },
         },
       };
       if (admitted) {
@@ -844,7 +844,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
       return prepared;
     });
   }
-  const scratchDir = options.scratchDir ?? mkdtempSync(join(tmpdir(), "aurotrone-node-shard-"));
+  const scratchDir = options.scratchDir ?? mkdtempSync(join(tmpdir(), "max-node-shard-"));
   const persistentCacheRoot =
     baseEnv[FS_MODULE_CACHE_ROOT_ENV_KEY]?.trim() || baseEnv[FS_MODULE_CACHE_PATH_ENV_KEY]?.trim();
   const nodeCompileCacheRoot = baseEnv[NODE_COMPILE_CACHE_PATH_ENV_KEY]?.trim();
@@ -876,7 +876,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
       console.log(
         `[shard:resources] logicalCpuCount=${actualHostResources!.logicalCpuCount} totalMemoryBytes=${hostResources.totalMemoryBytes} requested plans=${requestedConcurrency} admitted plans=${concurrency}`,
       );
-      if (baseEnv.AUROTRONE_NODE_TEST_CPU_BUDGET) {
+      if (baseEnv.MAX_NODE_TEST_CPU_BUDGET) {
         console.log(`[shard:cpu-budget] logicalCpuCount=${hostResources.logicalCpuCount}`);
       }
       reportCiResourceSnapshot("start");
@@ -943,7 +943,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
               ? [...selectedArgs, "--", ...selectedVitestArgs]
               : selectedArgs;
           const childEnv = nativeBun
-            ? prepareChildEnv(entry, { ...baseEnv, AUROTRONE_VITEST_RUNTIME: "bun" })
+            ? prepareChildEnv(entry, { ...baseEnv, MAX_VITEST_RUNTIME: "bun" })
             : buildChildEnv(selectedEntry, baseEnv, scratchDir, index, {
                 serial: concurrency === 1,
                 cacheSlot,
@@ -954,36 +954,36 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
             (policy === "bun-all" || policy === "dual-all") &&
             !selection.includePatterns
           ) {
-            const inheritedInclude = prepareChildEnv(entry, baseEnv).AUROTRONE_VITEST_INCLUDE_FILE;
+            const inheritedInclude = prepareChildEnv(entry, baseEnv).MAX_VITEST_INCLUDE_FILE;
             if (
               inheritedInclude &&
               !(entry.kind === "group" && entry.plan.includePatterns?.length)
             ) {
-              childEnv.AUROTRONE_VITEST_INCLUDE_FILE = inheritedInclude;
+              childEnv.MAX_VITEST_INCLUDE_FILE = inheritedInclude;
             }
           }
           if (nativeBun) {
             delete childEnv[FS_MODULE_CACHE_ROOT_ENV_KEY];
             delete childEnv[FS_MODULE_CACHE_PATH_ENV_KEY];
-            delete childEnv.AUROTRONE_VITEST_INCLUDE_FILE;
+            delete childEnv.MAX_VITEST_INCLUDE_FILE;
           }
           if (selection.includeAfterShard) {
-            childEnv.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE =
-              childEnv.AUROTRONE_VITEST_INCLUDE_FILE;
+            childEnv.MAX_VITEST_POST_SHARD_INCLUDE_FILE =
+              childEnv.MAX_VITEST_INCLUDE_FILE;
             const includePatterns = entry.kind === "group" ? entry.plan.includePatterns : null;
             if (includePatterns?.length) {
               const includeFile = join(scratchDir, `node-test-pre-shard-include-${index}.json`);
               writeFileSync(includeFile, JSON.stringify(includePatterns), "utf8");
-              childEnv.AUROTRONE_VITEST_INCLUDE_FILE = includeFile;
+              childEnv.MAX_VITEST_INCLUDE_FILE = includeFile;
             } else if (policy === "bun-all" || policy === "dual-all") {
-              const inheritedInclude = prepareChildEnv(entry, baseEnv).AUROTRONE_VITEST_INCLUDE_FILE;
+              const inheritedInclude = prepareChildEnv(entry, baseEnv).MAX_VITEST_INCLUDE_FILE;
               if (inheritedInclude) {
-                childEnv.AUROTRONE_VITEST_INCLUDE_FILE = inheritedInclude;
+                childEnv.MAX_VITEST_INCLUDE_FILE = inheritedInclude;
               } else {
-                delete childEnv.AUROTRONE_VITEST_INCLUDE_FILE;
+                delete childEnv.MAX_VITEST_INCLUDE_FILE;
               }
             } else {
-              delete childEnv.AUROTRONE_VITEST_INCLUDE_FILE;
+              delete childEnv.MAX_VITEST_INCLUDE_FILE;
             }
           }
           Object.assign(childEnv, selection.env, preparedBuildEnv);
@@ -1009,8 +1009,8 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
                 Array.isArray(volume.entries) &&
                 volume.entries.length <=
                   4 * (entry.kind === "group" ? entry.plan.configs.length : configs.length) &&
-                !baseEnv.AUROTRONE_VITEST_INCLUDE_FILE &&
-                !baseEnv.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE
+                !baseEnv.MAX_VITEST_INCLUDE_FILE &&
+                !baseEnv.MAX_VITEST_POST_SHARD_INCLUDE_FILE
                   ? volume.entries.filter(
                       (candidate) =>
                         candidate?.config === config &&
@@ -1063,9 +1063,9 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
               );
             }
           }
-          delete childEnv.AUROTRONE_VITEST_OBSERVATION_DIR;
-          delete childEnv.AUROTRONE_VITEST_OBSERVATION_AUDIT_ONLY;
-          delete childEnv.AUROTRONE_VITEST_OBSERVATION_AUDIT_CONFIG;
+          delete childEnv.MAX_VITEST_OBSERVATION_DIR;
+          delete childEnv.MAX_VITEST_OBSERVATION_AUDIT_ONLY;
+          delete childEnv.MAX_VITEST_OBSERVATION_AUDIT_CONFIG;
           const auditConfig = resolveCiTestAuditConfig(selectedArgs);
           const auditCli =
             observeAuditCli &&
@@ -1084,10 +1084,10 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
             try {
               const root = auditCli ? auditCliRoot! : observationRoot!;
               mkdirSync(root, { recursive: true });
-              childEnv.AUROTRONE_VITEST_OBSERVATION_DIR = mkdtempSync(join(root, `${runtime}-`));
+              childEnv.MAX_VITEST_OBSERVATION_DIR = mkdtempSync(join(root, `${runtime}-`));
               if (auditCli) {
-                childEnv.AUROTRONE_VITEST_OBSERVATION_AUDIT_ONLY = "1";
-                childEnv.AUROTRONE_VITEST_OBSERVATION_AUDIT_CONFIG = auditConfig;
+                childEnv.MAX_VITEST_OBSERVATION_AUDIT_ONLY = "1";
+                childEnv.MAX_VITEST_OBSERVATION_AUDIT_CONFIG = auditConfig;
               }
               args = [
                 ...selectedArgs,
@@ -1106,7 +1106,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
               try {
                 const { writeCiTestLaunchInputs } = await import("./lib/ci-test-launch-inputs.mts");
                 writeCiTestLaunchInputs({
-                  directory: childEnv.AUROTRONE_VITEST_OBSERVATION_DIR,
+                  directory: childEnv.MAX_VITEST_OBSERVATION_DIR,
                   repositoryRoot: process.cwd(),
                   runtime,
                   args,

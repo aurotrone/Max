@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import os
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.serialized, .testWaitLimit)
 struct GatewayChannelConnectTests {
@@ -278,7 +278,7 @@ struct GatewayChannelConnectTests {
             commands: ["system.run"],
             pathEnv: "/opt/homebrew/bin:/usr/bin:/bin",
             permissions: [:],
-            clientId: "aurotrone-macos",
+            clientId: "max-macos",
             clientMode: "node",
             clientDisplayName: "macOS Test",
             includeDeviceIdentity: false)
@@ -297,10 +297,10 @@ struct GatewayChannelConnectTests {
     @Test func `node connect forwards the selected computer-use descriptor`() async throws {
         let recorder = ConnectParamsRecorder()
         let session = self.parameterRecordingSession(recorder)
-        let descriptor = AurotroneProtocol.AnyCodable([
-            "contractVersion": AurotroneProtocol.AnyCodable(2),
-            "provider": AurotroneProtocol.AnyCodable([
-                "id": AurotroneProtocol.AnyCodable("cua-computer"),
+        let descriptor = MaxProtocol.AnyCodable([
+            "contractVersion": MaxProtocol.AnyCodable(2),
+            "provider": MaxProtocol.AnyCodable([
+                "id": MaxProtocol.AnyCodable("cua-computer"),
             ]),
         ])
         let options = GatewayConnectOptions(
@@ -310,7 +310,7 @@ struct GatewayChannelConnectTests {
             commands: ["screen.snapshot", "computer.act"],
             computerUse: descriptor,
             permissions: [:],
-            clientId: "aurotrone-macos",
+            clientId: "max-macos",
             clientMode: "node",
             clientDisplayName: "macOS Test",
             includeDeviceIdentity: false)
@@ -499,7 +499,7 @@ struct GatewayChannelConnectTests {
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "aurotrone-apple-test",
+            clientId: "max-apple-test",
             clientMode: "node",
             clientDisplayName: "Apple Test",
             includeDeviceIdentity: false)
@@ -700,9 +700,9 @@ struct GatewayChannelConnectTests {
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "aurotrone-macos",
+                    clientId: "max-macos",
                     clientMode: "ui",
-                    clientDisplayName: "Aurotrone macOS Debug CLI"))
+                    clientDisplayName: "Max macOS Debug CLI"))
 
             try await self.withChannel(channel) { channel in
                 try await channel.connect()

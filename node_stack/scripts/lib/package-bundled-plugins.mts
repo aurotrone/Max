@@ -20,7 +20,7 @@ import {
 } from "./package-dist-inventory-contract.mts";
 import { PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH } from "./package-lifecycle-marker.mjs";
 
-type PackageJson = DistributionPackageManifest & Pick<PackageManifest, "aurotrone">;
+type PackageJson = DistributionPackageManifest & Pick<PackageManifest, "max">;
 
 export function resolvePackageBundledPlugins(sourceDir: string, pluginIds: string[]) {
   const ids = [...new Set(pluginIds)].toSorted();
@@ -68,7 +68,7 @@ export async function preparePackageBundledPlugins(
       await fs.readFile(path.join(pluginRoot, "package.json"), "utf8"),
     ) as PackageJson;
     const manifest = JSON.parse(
-      await fs.readFile(path.join(pluginRoot, "aurotrone.plugin.json"), "utf8"),
+      await fs.readFile(path.join(pluginRoot, "max.plugin.json"), "utf8"),
     ) as { id: string };
     if (
       manifest.id !== id ||
@@ -87,7 +87,7 @@ export async function preparePackageBundledPlugins(
         `Built plugin ${id} does not match source metadata; rebuild before packaging`,
       );
     }
-    const extension = path.extname(builtPackage.aurotrone?.extensions?.[0] ?? "index.js");
+    const extension = path.extname(builtPackage.max?.extensions?.[0] ?? "index.js");
     for (const entry of sourceEntries) {
       await fs.access(path.join(pluginRoot, entry.replace(/\.[^.]+$/u, extension)));
     }
@@ -146,9 +146,9 @@ export async function preparePackageBundledPlugins(
   try {
     await fs.writeFile(packagePath, `${JSON.stringify(packageJson, null, 2)}\n`);
     for (const [relativePath, pluginPackage] of pluginPackages) {
-      pluginPackage.aurotrone = {
-        ...pluginPackage.aurotrone,
-        build: { ...pluginPackage.aurotrone?.build, bundledDist: true },
+      pluginPackage.max = {
+        ...pluginPackage.max,
+        build: { ...pluginPackage.max?.build, bundledDist: true },
       };
       await fs.writeFile(
         path.join(sourceDir, relativePath),

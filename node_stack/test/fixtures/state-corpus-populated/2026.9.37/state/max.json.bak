@@ -14,7 +14,7 @@
       "main": {
         "name": "main",
         "workspace": "/home/fixture/workspace",
-        "agentDir": "/home/fixture/.aurotrone/agents/main/agent",
+        "agentDir": "/home/fixture/.max/agents/main/agent",
         "identity": {
           "name": "main"
         }
@@ -22,7 +22,7 @@
       "ops": {
         "name": "ops",
         "workspace": "/home/fixture/workspace-ops",
-        "agentDir": "/home/fixture/.aurotrone/agents/ops/agent",
+        "agentDir": "/home/fixture/.max/agents/ops/agent",
         "identity": {
           "name": "ops"
         }

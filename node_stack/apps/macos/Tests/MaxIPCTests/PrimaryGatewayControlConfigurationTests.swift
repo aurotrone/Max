@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct PrimaryGatewayControlConfigurationTests {
     private let previous: [String: Any] = [
@@ -164,7 +164,7 @@ struct PrimaryGatewayControlConfigurationTests {
         ]]
         let replacement = try PrimaryGatewayControlConfiguration.separatingLocalGatewayPort(
             root, preferredLocalPort: preferredPort, legacyPort: legacyPort, environment: [:])
-        #expect(AurotroneConfigFile.gatewayPort(root: replacement.root) == expectedLocalPort)
+        #expect(MaxConfigFile.gatewayPort(root: replacement.root) == expectedLocalPort)
         #expect(GatewayRemoteConfig.resolveUrlString(root: replacement.root) == "ws://127.0.0.1:\(legacyPort)")
         #expect(GatewayRemoteConfig.resolveRemotePort(root: replacement.root) == legacyPort)
         let ports = RemotePortTunnel.ports(

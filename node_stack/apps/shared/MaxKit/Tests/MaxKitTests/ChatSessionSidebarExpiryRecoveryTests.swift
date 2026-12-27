@@ -1,7 +1,7 @@
 import Foundation
-import struct AurotroneKit.GatewayResponseError
+import struct MaxKit.GatewayResponseError
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 extension ChatSessionSidebarQueryTests {
     @Test func `expired roster recovers missing membership after a transient list failure`() async throws {

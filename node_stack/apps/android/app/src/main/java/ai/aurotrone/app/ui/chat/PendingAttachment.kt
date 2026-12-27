@@ -1,10 +1,10 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatComposerOwner
-import ai.aurotrone.app.chat.OutgoingAttachment
-import ai.aurotrone.app.chat.SessionEditorAttachment
-import ai.aurotrone.app.chat.VOICE_NOTE_MIME_TYPE
-import ai.aurotrone.app.chat.VoiceNoteRecording
+import ai.max.app.chat.ChatComposerOwner
+import ai.max.app.chat.OutgoingAttachment
+import ai.max.app.chat.SessionEditorAttachment
+import ai.max.app.chat.VOICE_NOTE_MIME_TYPE
+import ai.max.app.chat.VoiceNoteRecording
 import androidx.compose.runtime.mutableStateMapOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

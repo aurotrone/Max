@@ -1,11 +1,11 @@
 import Foundation
 
-public enum AurotroneChatSnoozePatch: Sendable {
+public enum MaxChatSnoozePatch: Sendable {
     case until(Date)
     case wake
 }
 
-public enum AurotroneChatSessionSnooze: Sendable {
+public enum MaxChatSessionSnooze: Sendable {
     /// The roster's timestamp is the same sample the Gateway used for pin eligibility.
     struct RosterClock {
         let offset: TimeInterval
@@ -30,11 +30,11 @@ public enum AurotroneChatSessionSnooze: Sendable {
         }
 
         func localWake(
-            in entries: [AurotroneChatSessionEntry],
+            in entries: [MaxChatSessionEntry],
             at local: Date,
             ignoringExpiry consumed: Double? = nil) -> Date?
         {
-            let rowWake = AurotroneChatSessionSnooze.nextWake(in: entries, now: self.gatewayDate(at: local))?
+            let rowWake = MaxChatSessionSnooze.nextWake(in: entries, now: self.gatewayDate(at: local))?
                 .addingTimeInterval(-self.offset)
             // Keep an overdue hint until the sidebar actually refreshes; never re-arm the consumed one.
             guard let activityWake, activityWake.expiresAt != consumed else { return rowWake }
@@ -108,7 +108,7 @@ public enum AurotroneChatSessionSnooze: Sendable {
         return wakeAt.formatted(style)
     }
 
-    public static func nextWake(in entries: [AurotroneChatSessionEntry], now: Date = .now) -> Date? {
+    public static func nextWake(in entries: [MaxChatSessionEntry], now: Date = .now) -> Date? {
         entries.lazy
             .filter { $0.isSnoozed(at: now) }
             .compactMap(\.snoozedUntil)

@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 
 struct CommandSessionSection: Identifiable {
     enum ID: Hashable {
@@ -11,13 +11,13 @@ struct CommandSessionSection: Identifiable {
 
     let id: ID
     let title: String
-    let entries: [AurotroneChatSessionEntry]
+    let entries: [MaxChatSessionEntry]
     let showsHeader: Bool
 }
 
 enum CommandSessionGrouping {
     static func sections(
-        from entries: [AurotroneChatSessionEntry],
+        from entries: [MaxChatSessionEntry],
         knownGroups: [String] = [],
         preservesGroupOrder: Bool = false) -> [CommandSessionSection]
     {
@@ -26,7 +26,7 @@ enum CommandSessionGrouping {
         // Stored-but-empty groups still render as sections so they remain
         // visible move targets after their last member leaves.
         let categoryNames = preservesGroupOrder
-            ? AurotroneChatSessionGroupCatalog.names(catalog: nil, local: knownGroups, sessions: unpinned)
+            ? MaxChatSessionGroupCatalog.names(catalog: nil, local: knownGroups, sessions: unpinned)
             : self.categories(from: unpinned, knownGroups: knownGroups)
         var sections: [CommandSessionSection] = []
 
@@ -59,7 +59,7 @@ enum CommandSessionGrouping {
         return sections
     }
 
-    static func previewOrder(_ entries: [AurotroneChatSessionEntry]) -> [AurotroneChatSessionEntry] {
+    static func previewOrder(_ entries: [MaxChatSessionEntry]) -> [MaxChatSessionEntry] {
         entries.sorted { lhs, rhs in
             if (lhs.pinned == true) != (rhs.pinned == true) {
                 return lhs.pinned == true
@@ -72,8 +72,8 @@ enum CommandSessionGrouping {
     /// session falls outside the cap it leads the list (pre-existing Command
     /// Center contract), otherwise natural pinned/activity order wins.
     static func previewSelection(
-        _ entries: [AurotroneChatSessionEntry],
-        currentKey: String) -> [AurotroneChatSessionEntry]
+        _ entries: [MaxChatSessionEntry],
+        currentKey: String) -> [MaxChatSessionEntry]
     {
         let ordered = self.previewOrder(entries)
         let capped = Array(ordered.prefix(3))
@@ -85,7 +85,7 @@ enum CommandSessionGrouping {
     }
 
     static func categories(
-        from entries: [AurotroneChatSessionEntry],
+        from entries: [MaxChatSessionEntry],
         knownGroups: [String] = []) -> [String]
     {
         Set(entries.compactMap { $0.category?.trimmedNonEmpty })
@@ -98,7 +98,7 @@ enum CommandSessionGrouping {
     /// renamed group instead of the stale one.
     static func members(
         of group: String,
-        in lists: [[AurotroneChatSessionEntry]]) -> [AurotroneChatSessionEntry]
+        in lists: [[MaxChatSessionEntry]]) -> [MaxChatSessionEntry]
     {
         guard let target = group.trimmedNonEmpty else { return [] }
         var seen = Set<String>()
@@ -108,8 +108,8 @@ enum CommandSessionGrouping {
     }
 
     private static func activityComesBefore(
-        _ lhs: AurotroneChatSessionEntry,
-        _ rhs: AurotroneChatSessionEntry) -> Bool
+        _ lhs: MaxChatSessionEntry,
+        _ rhs: MaxChatSessionEntry) -> Bool
     {
         let left = lhs.lastActivityAt ?? lhs.updatedAt ?? 0
         let right = rhs.lastActivityAt ?? rhs.updatedAt ?? 0

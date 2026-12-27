@@ -1,16 +1,16 @@
 import ConcurrencyExtras
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
 struct NodesStoreTests {
     @Test func `named profile keeps durable node service unavailability informational`() async {
         let store = NodesStore(
-            appProfile: AppProfile(environment: ["AUROTRONE_PROFILE": "work"]),
+            appProfile: AppProfile(environment: ["MAX_PROFILE": "work"]),
             localNodeIdentityProfile: .node,
             localNodeIDLoader: { _ in nil })
 

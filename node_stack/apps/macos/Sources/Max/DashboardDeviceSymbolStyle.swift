@@ -12,7 +12,7 @@ enum DashboardDeviceSymbolStyle {
                 let bitmap = NSBitmapImageRep(data: tiff),
                 let png = bitmap.representation(using: .png, properties: [:])
             else { return nil }
-            let selector = "html.aurotrone-native-macos .new-session-page__device-icon[data-form=\"\(form)\"]"
+            let selector = "html.max-native-macos .new-session-page__device-icon[data-form=\"\(form)\"]"
             return """
             \(selector) {
               background-color: currentColor;

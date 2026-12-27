@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 
 struct ShareDraftComposerTests {
@@ -73,19 +73,19 @@ struct ShareDraftComposerTests {
     }
 
     @Test func `a shared link leaves only distinct text in the editable draft`() throws {
-        let url = try #require(URL(string: "https://github.com/aurotrone/aurotrone"))
-        let payload = SharedContentPayload(title: "aurotrone/aurotrone", url: url, text: "Shared from iOS.\nLook at this")
+        let url = try #require(URL(string: "https://github.com/max/Max"))
+        let payload = SharedContentPayload(title: "max/Max", url: url, text: "Shared from iOS.\nLook at this")
         #expect(ShareDraftComposer.draft(from: payload) == "Look at this")
         #expect(ShareDraftComposer.draft(from: SharedContentPayload(title: "T", url: url, text: nil)).isEmpty)
     }
 
     @Test func `the sent message keeps the page title and address after the typed words`() throws {
-        let url = try #require(URL(string: "https://github.com/aurotrone/aurotrone"))
-        let payload = SharedContentPayload(title: " aurotrone/aurotrone ", url: url, text: nil)
+        let url = try #require(URL(string: "https://github.com/max/Max"))
+        let payload = SharedContentPayload(title: " max/Max ", url: url, text: nil)
         #expect(ShareDraftComposer.message(draft: " Summarize this week ", payload: payload) ==
-            "Summarize this week\n\naurotrone/aurotrone\n\nhttps://github.com/aurotrone/aurotrone")
+            "Summarize this week\n\nmax/Max\n\nhttps://github.com/max/Max")
         #expect(ShareDraftComposer.message(draft: "", payload: payload) ==
-            "aurotrone/aurotrone\n\nhttps://github.com/aurotrone/aurotrone")
+            "max/Max\n\nhttps://github.com/max/Max")
     }
 
     @Test func `without a link the message is the draft`() {

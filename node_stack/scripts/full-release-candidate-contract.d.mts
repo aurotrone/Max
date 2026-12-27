@@ -15,7 +15,7 @@ export interface FullReleaseCandidateRequest {
   releaseProfile: string;
   releaseSoak: boolean;
   repository: string;
-  schema: "aurotrone.full-release-candidate-request/v3";
+  schema: "max.full-release-candidate-request/v3";
   sharedImagePolicy: string;
   targetSha: string;
   toolingSha: string;
@@ -27,10 +27,10 @@ export interface FullReleaseCandidateRequest {
 export type RecordedFullReleaseCandidateRequest =
   | FullReleaseCandidateRequest
   | (Omit<FullReleaseCandidateRequest, "schema" | "upgradeBaseline"> & {
-      schema: "aurotrone.full-release-candidate-request/v2";
+      schema: "max.full-release-candidate-request/v2";
     })
   | (Omit<FullReleaseCandidateRequest, "packagePublished" | "schema" | "upgradeBaseline"> & {
-      schema: "aurotrone.full-release-candidate-request/v1";
+      schema: "max.full-release-candidate-request/v1";
     });
 
 export interface FullReleaseCandidateArtifactIdentity {
@@ -89,14 +89,14 @@ export interface FullReleaseCandidateManifest {
   publisher: FullReleaseCandidatePublisher;
   request: FullReleaseCandidateRequest;
   requestSha256: string;
-  schema: "aurotrone.full-release-candidate/v2";
+  schema: "max.full-release-candidate/v2";
   sharedImage: FullReleaseCandidateSharedImage | null;
 }
 
 export interface FullReleaseCandidateBinding extends Omit<FullReleaseCandidateManifest, "schema"> {
   evidenceArtifact: FullReleaseCandidateArtifactIdentity;
   manifestSha256: string;
-  schema: "aurotrone.full-release-candidate-binding/v2";
+  schema: "max.full-release-candidate-binding/v2";
 }
 
 export interface RecordedFullReleaseCandidateBinding extends Omit<

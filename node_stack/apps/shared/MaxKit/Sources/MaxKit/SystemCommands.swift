@@ -1,6 +1,6 @@
 import Foundation
 
-public enum AurotroneSystemCommand: String, Codable, Sendable {
+public enum MaxSystemCommand: String, Codable, Sendable {
     case run = "system.run"
     case which = "system.which"
     case notify = "system.notify"
@@ -8,35 +8,35 @@ public enum AurotroneSystemCommand: String, Codable, Sendable {
     case execApprovalsSet = "system.execApprovals.set"
 }
 
-public enum AurotroneFileSystemCommand: String, Codable, Sendable {
+public enum MaxFileSystemCommand: String, Codable, Sendable {
     case listDir = "fs.listDir"
 }
 
-public enum AurotroneNotificationPriority: String, Codable, Sendable {
+public enum MaxNotificationPriority: String, Codable, Sendable {
     case passive
     case active
     case timeSensitive
 }
 
-public enum AurotroneNotificationDelivery: String, Codable, Sendable {
+public enum MaxNotificationDelivery: String, Codable, Sendable {
     case system
     case overlay
     case auto
 }
 
-public struct AurotroneSystemNotifyParams: Codable, Sendable, Equatable {
+public struct MaxSystemNotifyParams: Codable, Sendable, Equatable {
     public var title: String
     public var body: String
     public var sound: String?
-    public var priority: AurotroneNotificationPriority?
-    public var delivery: AurotroneNotificationDelivery?
+    public var priority: MaxNotificationPriority?
+    public var delivery: MaxNotificationDelivery?
 
     public init(
         title: String,
         body: String,
         sound: String? = nil,
-        priority: AurotroneNotificationPriority? = nil,
-        delivery: AurotroneNotificationDelivery? = nil)
+        priority: MaxNotificationPriority? = nil,
+        delivery: MaxNotificationDelivery? = nil)
     {
         self.title = title
         self.body = body

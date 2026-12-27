@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { exactIdFilter } from "./rolldown-id-filter.mts";
 
-export const STATE_SCHEMA_INLINE_PLUGIN_NAME = "aurotrone:inline-state-schemas";
+export const STATE_SCHEMA_INLINE_PLUGIN_NAME = "max:inline-state-schemas";
 
 const STATE_SCHEMA_MODULES = [
   {
@@ -21,14 +21,14 @@ const STATE_SCHEMA_MODULES = [
     exportName: "TEAM_REPORTS_POSTGRES_SCHEMA_SQL",
   },
   {
-    modulePath: "src/state/aurotrone-state-schema.ts",
-    schemaPath: "src/state/aurotrone-state-schema.sql",
-    exportName: "AUROTRONE_STATE_SCHEMA_SQL",
+    modulePath: "src/state/max-state-schema.ts",
+    schemaPath: "src/state/max-state-schema.sql",
+    exportName: "MAX_STATE_SCHEMA_SQL",
   },
   {
-    modulePath: "src/state/aurotrone-agent-schema.ts",
-    schemaPath: "src/state/aurotrone-agent-schema.sql",
-    exportName: "AUROTRONE_AGENT_SCHEMA_SQL",
+    modulePath: "src/state/max-agent-schema.ts",
+    schemaPath: "src/state/max-agent-schema.sql",
+    exportName: "MAX_AGENT_SCHEMA_SQL",
   },
 ] as const;
 

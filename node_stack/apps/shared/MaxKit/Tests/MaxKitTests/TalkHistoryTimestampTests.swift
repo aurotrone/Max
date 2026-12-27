@@ -1,5 +1,5 @@
 import XCTest
-@testable import AurotroneKit
+@testable import MaxKit
 
 final class TalkHistoryTimestampTests: XCTestCase {
     func testSecondsTimestampsAreAcceptedWithSmallTolerance() {

@@ -60,8 +60,8 @@ function normalizeTimingLog(text: string): string {
 }
 
 function timingNamespace(key: string): string {
-  const owner = /"AUROTRONE_CI_TEST_RUNTIME","(node|bun)"/u.exec(key)?.[1];
-  const policy = /"AUROTRONE_CI_TEST_RUNTIME_POLICY","([^"]+)"/u.exec(key)?.[1];
+  const owner = /"MAX_CI_TEST_RUNTIME","(node|bun)"/u.exec(key)?.[1];
+  const policy = /"MAX_CI_TEST_RUNTIME_POLICY","([^"]+)"/u.exec(key)?.[1];
   if (owner && policy) {
     return `${policy}:${owner}`;
   }
@@ -69,7 +69,7 @@ function timingNamespace(key: string): string {
     /^(bun-all:(?:node|bun)|dual-all:bun|bun-all|bun-native|node-subset|dual-all|bun):/u.exec(
       key,
     )?.[1] ??
-    /"AUROTRONE_CI_TEST_RUNTIME_POLICY","([^"]+)"/u.exec(key)?.[1] ??
+    /"MAX_CI_TEST_RUNTIME_POLICY","([^"]+)"/u.exec(key)?.[1] ??
     "node"
   );
 }
@@ -77,8 +77,8 @@ function timingNamespace(key: string): string {
 function splitRuntimeTimingLogs(
   text: string,
 ): { text: string; prefix: string; runtime?: string }[] {
-  const policy = readLogEnv(text, "AUROTRONE_CI_TEST_RUNTIME_POLICY");
-  const owner = readLogEnv(text, "AUROTRONE_CI_TEST_RUNTIME");
+  const policy = readLogEnv(text, "MAX_CI_TEST_RUNTIME_POLICY");
+  const owner = readLogEnv(text, "MAX_CI_TEST_RUNTIME");
   if (owner === null || (owner && owner !== "node" && owner !== "bun")) {
     return [];
   }
@@ -153,7 +153,7 @@ function readRuntimeTimingGroups(text: string): RuntimeTimingGroup[] {
   const encoded = new Set(
     [
       ...text.matchAll(
-        /^\d{4}-\d\d-\d\dT[\d:.]+Z\s+AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: (\S+)$/gmu,
+        /^\d{4}-\d\d-\d\dT[\d:.]+Z\s+MAX_NODE_TEST_GROUPS_GZIP_BASE64: (\S+)$/gmu,
       ),
     ].map((match) => match[1]!),
   );
@@ -173,10 +173,10 @@ function readRuntimeTimingGroups(text: string): RuntimeTimingGroup[] {
         ? decodeNodeTestGroups([...encoded][0]!)
         : [
             {
-              shard_name: readLogEnv(text, "AUROTRONE_VITEST_SHARD_NAME"),
-              configs: jsonEnv("AUROTRONE_NODE_TEST_CONFIGS_JSON"),
-              includePatterns: jsonEnv("AUROTRONE_NODE_TEST_INCLUDE_PATTERNS_JSON"),
-              env: jsonEnv("AUROTRONE_NODE_TEST_ENV_JSON") ?? undefined,
+              shard_name: readLogEnv(text, "MAX_VITEST_SHARD_NAME"),
+              configs: jsonEnv("MAX_NODE_TEST_CONFIGS_JSON"),
+              includePatterns: jsonEnv("MAX_NODE_TEST_INCLUDE_PATTERNS_JSON"),
+              env: jsonEnv("MAX_NODE_TEST_ENV_JSON") ?? undefined,
             },
           ];
     const strings = (value: unknown): value is string[] =>
@@ -270,8 +270,8 @@ function readLogEnv(text: string, key: string): string | null | undefined {
 }
 
 function readJobWorkerCeiling(text: string) {
-  const inherited = parseWorkerCeiling(readLogEnv(text, "AUROTRONE_VITEST_MAX_WORKERS"));
-  const encoded = readLogEnv(text, "AUROTRONE_NODE_TEST_ENV_JSON");
+  const inherited = parseWorkerCeiling(readLogEnv(text, "MAX_VITEST_MAX_WORKERS"));
+  const encoded = readLogEnv(text, "MAX_NODE_TEST_ENV_JSON");
   if (encoded === null) {
     return null;
   }
@@ -283,8 +283,8 @@ function readJobWorkerCeiling(text: string) {
         override =
           typeof value === "object" && !Array.isArray(value)
             ? parseWorkerCeiling(
-                "AUROTRONE_VITEST_MAX_WORKERS" in value
-                  ? value.AUROTRONE_VITEST_MAX_WORKERS
+                "MAX_VITEST_MAX_WORKERS" in value
+                  ? value.MAX_VITEST_MAX_WORKERS
                   : undefined,
               )
             : null;
@@ -473,7 +473,7 @@ function readSingletonVitestInvocations(
 }
 
 function hasNativeSoloJobEnvironment(text: string): boolean {
-  const encoded = readLogEnv(text, "AUROTRONE_NODE_TEST_ENV_JSON");
+  const encoded = readLogEnv(text, "MAX_NODE_TEST_ENV_JSON");
   if (encoded === null) {
     return false;
   }
@@ -486,7 +486,7 @@ function hasNativeSoloJobEnvironment(text: string): boolean {
       typeof env !== "object" ||
       Array.isArray(env) ||
       Object.entries(env).some(
-        ([key, value]) => key !== "AUROTRONE_VITEST_MAX_WORKERS" || value !== "8",
+        ([key, value]) => key !== "MAX_VITEST_MAX_WORKERS" || value !== "8",
       )
     ) {
       return false;
@@ -503,15 +503,15 @@ function readPackedReleaseLog(text: string, labels: string[], samples: Samples) 
   const jobWorkers = readJobWorkerCeiling(text);
   if (
     ciTimingRunnerProfile(labels) !== "github" ||
-    readLogEnv(text, "AUROTRONE_CI_TEST_RUNTIME") ||
-    readLogEnv(text, "AUROTRONE_CI_TEST_RUNTIME_POLICY") !== "dual-all" ||
+    readLogEnv(text, "MAX_CI_TEST_RUNTIME") ||
+    readLogEnv(text, "MAX_CI_TEST_RUNTIME_POLICY") !== "dual-all" ||
     resources?.requestedPlans !== 1 ||
     resources.admittedPlans !== 1 ||
     descriptors.length < 2 ||
     descriptors.some((group) => {
       const workers = intersectWorkerCeilings(
         jobWorkers,
-        parseWorkerCeiling(group.env?.AUROTRONE_VITEST_MAX_WORKERS),
+        parseWorkerCeiling(group.env?.MAX_VITEST_MAX_WORKERS),
       );
       return !group.timing_key?.startsWith("release-full-") || workers !== 2;
     })
@@ -620,12 +620,12 @@ function readCompactLog(
   const resources = readWorkerResources(text);
   const runnerEnvironment = readLogEnv(text, "RUNNER_ENVIRONMENT");
   const frozenTarget = readLogEnv(text, "FROZEN_TARGET");
-  const jobExtraArgs = readLogEnv(text, "AUROTRONE_NODE_TEST_VITEST_ARGS_JSON");
+  const jobExtraArgs = readLogEnv(text, "MAX_NODE_TEST_VITEST_ARGS_JSON");
   const nativeSoloHost =
     labels.length === 1 &&
     labels[0] === NATIVE_SOLO_TIMING_PROFILE.runner &&
     descriptors.length === 1 &&
-    Boolean(readLogEnv(text, "AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64")) &&
+    Boolean(readLogEnv(text, "MAX_NODE_TEST_GROUPS_GZIP_BASE64")) &&
     resources?.logicalCpuCount === NATIVE_SOLO_TIMING_PROFILE.logicalCpuCount &&
     resources.totalMemoryBytes >= NATIVE_SOLO_TIMING_PROFILE.minTotalMemoryBytes &&
     resources.totalMemoryBytes <= NATIVE_SOLO_TIMING_PROFILE.maxTotalMemoryBytes &&
@@ -725,7 +725,7 @@ function readCompactLog(
       const workerGroup = workerMatches.length === 1 ? workerMatches[0] : undefined;
       let workerCeiling = intersectWorkerCeilings(
         jobWorkerCeiling,
-        parseWorkerCeiling(workerGroup?.env?.AUROTRONE_VITEST_MAX_WORKERS),
+        parseWorkerCeiling(workerGroup?.env?.MAX_VITEST_MAX_WORKERS),
       );
       const fallback = workerGroup?.fallbackMaxWorkers;
       if (
@@ -766,7 +766,7 @@ function readCompactLog(
       const hasExactSelection =
         isRuntimePlacementIncludePatterns(selectedFiles) &&
         (jobExtraArgs === undefined || jobExtraArgs === "[]") &&
-        group?.env?.AUROTRONE_NODE_TEST_VITEST_ARGS_JSON === undefined;
+        group?.env?.MAX_NODE_TEST_VITEST_ARGS_JSON === undefined;
       let matchesSplitSelection = false;
       if (group && splitTiming && hasExactSelection) {
         const selectedKey = createCompactSplitTimingGeneration({
@@ -784,7 +784,7 @@ function readCompactLog(
         const receipt = /\[shard:[^\]]+\] \[test\] inner parallelism ([1-9]\d*)$/u.exec(outputLine);
         return receipt ? [Number(receipt[1])] : [];
       });
-      const requestedParallel = group?.env?.AUROTRONE_TEST_PROJECTS_PARALLEL;
+      const requestedParallel = group?.env?.MAX_TEST_PROJECTS_PARALLEL;
       const innerParallelism =
         extensionGroup && (requestedParallel === "2" || parallelReceipts.length > 0)
           ? parallelReceipts.length === 1 &&
@@ -801,13 +801,13 @@ function readCompactLog(
       const sampledEnv: Record<string, string> = {
         ...group?.env,
         ...(typeof workerCeiling === "number"
-          ? { AUROTRONE_VITEST_MAX_WORKERS: String(workerCeiling) }
+          ? { MAX_VITEST_MAX_WORKERS: String(workerCeiling) }
           : {}),
       };
       if (extensionGroup) {
-        delete sampledEnv.AUROTRONE_TEST_PROJECTS_PARALLEL;
+        delete sampledEnv.MAX_TEST_PROJECTS_PARALLEL;
         if (innerParallelism === 2) {
-          sampledEnv.AUROTRONE_TEST_PROJECTS_PARALLEL = "2";
+          sampledEnv.MAX_TEST_PROJECTS_PARALLEL = "2";
         }
       }
       let exactKey: string | undefined;
@@ -932,9 +932,9 @@ function readCompactLog(
 function readDirectTargetInputs(text: string): Map<string, string> | undefined {
   try {
     const targets: unknown = JSON.parse(
-      readLogEnv(text, "AUROTRONE_NODE_TEST_TARGETS_JSON") ?? "null",
+      readLogEnv(text, "MAX_NODE_TEST_TARGETS_JSON") ?? "null",
     );
-    const encoded = readLogEnv(text, "AUROTRONE_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64");
+    const encoded = readLogEnv(text, "MAX_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64");
     if (
       !isRuntimePlacementIncludePatterns(targets) ||
       !targets.every(isObservationPath) ||
@@ -1151,7 +1151,7 @@ function readToolingLog(text: string, samples: Samples, workerCeilings?: WorkerC
           completedProcesses: [],
           workers: intersectWorkerCeilings(
             jobWorkers,
-            parseWorkerCeiling(descriptor.env?.AUROTRONE_VITEST_MAX_WORKERS),
+            parseWorkerCeiling(descriptor.env?.MAX_VITEST_MAX_WORKERS),
           ),
         });
       } else {
@@ -1495,9 +1495,9 @@ export function createTestTimingRefit(
             for (const [identity, values] of runtime[profile]) {
               const observation = descriptors.get(identity)!;
               if (runtimeLog.prefix) {
-                observation.env.AUROTRONE_CI_TEST_RUNTIME_POLICY = runtimeLog.prefix.split(":")[0]!;
+                observation.env.MAX_CI_TEST_RUNTIME_POLICY = runtimeLog.prefix.split(":")[0]!;
                 if (runtimeLog.runtime) {
-                  observation.env.AUROTRONE_CI_TEST_RUNTIME = runtimeLog.runtime;
+                  observation.env.MAX_CI_TEST_RUNTIME = runtimeLog.runtime;
                 }
               }
               const key = runtimePlacementTimingIdentity(observation);

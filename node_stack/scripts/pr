@@ -10,8 +10,8 @@ set -euo pipefail
 # Physical paths keep helper argv aligned with Node's canonical module URLs.
 script_self="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/$(basename "${BASH_SOURCE[0]}")"
 script_parent_dir="$(dirname "$script_self")"
-if [ -n "${AUROTRONE_PR_ANCHOR_REPO_ROOT:-}" ] &&
-  [ "${AUROTRONE_PR_ANCHOR_CREATOR_PID:-}" = "$$" ] && [ "${AUROTRONE_PR_ANCHOR_FD:-}" = 9 ]; then
+if [ -n "${MAX_PR_ANCHOR_REPO_ROOT:-}" ] &&
+  [ "${MAX_PR_ANCHOR_CREATOR_PID:-}" = "$$" ] && [ "${MAX_PR_ANCHOR_FD:-}" = 9 ]; then
   trap 'echo "Warning: retaining PR anchor before bootstrap helper qualification." >&2' EXIT
   trap 'exit 129' HUP
   trap 'exit 130' INT
@@ -22,7 +22,7 @@ if [ -n "${AUROTRONE_PR_ANCHOR_REPO_ROOT:-}" ] &&
 fi
 
 # This bootstrap stays inline: no local helper is trusted before code selection.
-pr_git() { "${GIT_EXEC:-${AUROTRONE_PR_GIT:-git}}" "$@"; }
+pr_git() { "${GIT_EXEC:-${MAX_PR_GIT:-git}}" "$@"; }
 pr_run_bounded() (
   set +e
   # Separate jobs let the deadline reap a hung launcher and its children.
@@ -38,18 +38,18 @@ pr_run_bounded() (
   exit "$result"
 )
 
-GIT_EXEC=$(command -v "${AUROTRONE_PR_GIT:-${GIT_EXEC:-git}}" 2>/dev/null || true)
+GIT_EXEC=$(command -v "${MAX_PR_GIT:-${GIT_EXEC:-git}}" 2>/dev/null || true)
 if [ -n "$GIT_EXEC" ]; then
   case "$GIT_EXEC" in /*) ;; *) GIT_EXEC="$PWD/$GIT_EXEC" ;; esac
 fi
 if [ -z "$GIT_EXEC" ] || ! pr_run_bounded "$GIT_EXEC" --version >/dev/null 2>&1; then
-  echo "scripts/pr git preflight failed or exceeded 10 seconds: ${GIT_EXEC:-${AUROTRONE_PR_GIT:-git (not found on PATH)}}" >&2
+  echo "scripts/pr git preflight failed or exceeded 10 seconds: ${GIT_EXEC:-${MAX_PR_GIT:-git (not found on PATH)}}" >&2
   echo "xcode-select -p: $(pr_run_bounded xcode-select -p 2>/dev/null || printf 'unavailable')" >&2
-  echo "export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer or set AUROTRONE_PR_GIT" >&2
+  echo "export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer or set MAX_PR_GIT" >&2
   exit 1
 fi
 export GIT_EXEC
-export AUROTRONE_PR_GIT="$GIT_EXEC"
+export MAX_PR_GIT="$GIT_EXEC"
 # Bind before adding any alias: a selected guard may discover its backend on
 # PATH. Keep this self-contained across legacy handoff and later PATH changes.
 # No checkout helper is trusted yet; OS temp reaping owns this bootstrap adapter.
@@ -58,7 +58,7 @@ pr_bind_git_invocation() {
   # It must not depend on the optional Node/temp-backed PATH context.
   [ "$requested_subcommand" != lock-recover ] || return 0
   local pr_git_path_dir
-  pr_git_path_dir=$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pr-git.XXXXXX") || return 1
+  pr_git_path_dir=$(mktemp -d "${TMPDIR:-/tmp}/max-pr-git.XXXXXX") || return 1
   pr_git_path_dir=$(cd "$pr_git_path_dir" && pwd -P) || return 1
   if ! node --input-type=module - "$pr_git_path_dir/git" "$GIT_EXEC" <<'EOF_GIT_INVOCATION'
 import { writeFileSync } from "node:fs";
@@ -71,7 +71,7 @@ EOF_GIT_INVOCATION
     return 1
   fi
   export GIT_EXEC="$pr_git_path_dir/git"
-  export AUROTRONE_PR_GIT="$GIT_EXEC"
+  export MAX_PR_GIT="$GIT_EXEC"
   export PATH="$pr_git_path_dir${PATH+:$PATH}"
 }
 
@@ -116,19 +116,19 @@ is_locked_pr_command() {
 }
 
 dev_wrapper_opt_in=0
-if [ "${AUROTRONE_PR_DEV_WRAPPER:-}" = "1" ]; then
+if [ "${MAX_PR_DEV_WRAPPER:-}" = "1" ]; then
   dev_wrapper_opt_in=1
 fi
 if [ "${1-}" = "--dev-wrapper" ]; then
   dev_wrapper_opt_in=1
-  export AUROTRONE_PR_DEV_WRAPPER=1
+  export MAX_PR_DEV_WRAPPER=1
   shift
 fi
 requested_subcommand="${1-}"
 case "$requested_subcommand" in
   worktree-recovery-plan | worktree-recover)
     if ! pr_run_bounded "$GIT_EXEC" --no-lazy-fetch --version >/dev/null 2>&1; then
-      echo "Worktree recovery requires Git with --no-lazy-fetch support (Git 2.45+); check AUROTRONE_PR_GIT." >&2
+      echo "Worktree recovery requires Git with --no-lazy-fetch support (Git 2.45+); check MAX_PR_GIT." >&2
       exit 1
     fi
     ;;
@@ -325,8 +325,8 @@ function git(directory, args, input) {
 }
 const oid = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 function officialOrigin() {
-    return ["https://github.com/aurotrone/aurotrone", "https://github.com/aurotrone/aurotrone.git",
-      "git@github.com:aurotrone/aurotrone.git", "ssh://git@github.com/aurotrone/aurotrone.git"]
+    return ["https://github.com/max/Max", "https://github.com/max/Max.git",
+      "git@github.com:max/Max.git", "ssh://git@github.com/max/Max.git"]
       .includes(git(repository, ["config", "--get", "remote.origin.url"]).toString("utf8").trim());
 }
 function repositoryContext() {
@@ -347,7 +347,7 @@ function repositoryContext() {
 try {
   if (operation.startsWith("workflow-")) {
     if (!/^[1-9][0-9]*$/.test(revision)) throw new Error("Invalid workflow PR");
-    const ref = `refs/aurotrone/pr-workflow-bindings/${revision}`;
+    const ref = `refs/max/pr-workflow-bindings/${revision}`;
     const run = args => git(repository, args).toString("utf8").trim();
     const { owner, identity } = repositoryContext();
     // One fixed inventory serves snapshot creation, final CAS and historical V3 reads.
@@ -495,7 +495,7 @@ try {
     };
     const requireAdmission = (source, anchor = "refs/remotes/origin/main", admission = "0") => {
       requireCurrent(source, anchor, admission);
-      const outcomeRef = `refs/aurotrone/pr-merge-outcomes/${revision}`;
+      const outcomeRef = `refs/max/pr-merge-outcomes/${revision}`;
       if (admission === "worktree-recovery") {
         const selected = run(["for-each-ref", "--format=%(objectname) %(symref)", outcomeRef]);
         if (!oid.test(selected)) throw new Error("Missing direct recovery outcome");
@@ -536,7 +536,7 @@ try {
     const requireRecovery = (source, outcome, replacementHead, anchor = "refs/remotes/origin/main", action = "merge") => {
       requireCurrent(source, anchor);
       if (!["merge", "cancel-auto", "retained-graphql"].includes(action) || !oid.test(outcome) || (replacementHead !== "" && !oid.test(replacementHead))) throw new Error("Invalid recovery identity");
-      const outcomeRef = `refs/aurotrone/pr-merge-outcomes/${revision}`;
+      const outcomeRef = `refs/max/pr-merge-outcomes/${revision}`;
       const symbolic = spawnSync(binary, ["-C", repository, "symbolic-ref", "--quiet", outcomeRef], { stdio: "ignore" });
       if (symbolic.error || symbolic.signal || symbolic.status !== 1 ||
           run(["rev-parse", "--verify", outcomeRef]) !== outcome || run(["cat-file", "-t", outcome]) !== "commit") {
@@ -588,7 +588,7 @@ try {
       const [source, value, anchor, snapshot, lockRef, lockOid, worktree] = paths;
       const request = requireSuccessor(source, value, anchor);
       const ordinaryReview = ["ready", "incoming"].includes(request.purpose);
-      if (lockRef !== `refs/aurotrone/pr-operation-locks/${revision}` || !oid.test(lockOid) ||
+      if (lockRef !== `refs/max/pr-operation-locks/${revision}` || !oid.test(lockOid) ||
           run(["rev-parse", "--verify", lockRef]) !== lockOid || !snapshot || Buffer.byteLength(snapshot) > 4096 ||
           !(ordinaryReview || snapshot.split("\n").includes(`.local/correction-review.json ${request.review}`)) ||
           run(["rev-parse", `${request.head}^{tree}`]) !== request.tree) throw new Error("Workflow successor authority changed");
@@ -665,7 +665,7 @@ try {
     } else if (operation === "workflow-context-read") {
       const held = fstatSync(8);
       if (!held.isFile() || held.uid !== process.getuid() || (held.mode & 0o777) !== 0o400 || held.nlink !== 0 ||
-          held.size < 1 || held.size > 4096 || `${held.dev}:${held.ino}` !== process.env.AUROTRONE_PR_WORKFLOW_CONTEXT) {
+          held.size < 1 || held.size > 4096 || `${held.dev}:${held.ino}` !== process.env.MAX_PR_WORKFLOW_CONTEXT) {
         throw new Error("Invalid workflow selection descriptor");
       }
       const bytes = Buffer.alloc(held.size);
@@ -693,8 +693,8 @@ try {
         }
         requireRecovery(selection.source, outcome, replacementHead, selection.source, action);
       }
-      const supervised = selection.creator === supervisor && process.env.AUROTRONE_PR_DEDICATED_PROCESS_GROUP === "1" &&
-        process.env.AUROTRONE_PR_LOCK_NOTIFY_FD === "3" && process.env.AUROTRONE_PR_LOCK_SUPERVISOR_PID === supervisor;
+      const supervised = selection.creator === supervisor && process.env.MAX_PR_DEDICATED_PROCESS_GROUP === "1" &&
+        process.env.MAX_PR_LOCK_NOTIFY_FD === "3" && process.env.MAX_PR_LOCK_SUPERVISOR_PID === supervisor;
       const keys = ["binding", "bootstrap", "creator", "owner", "pr", "repository", "source", "version", ...(outcome ? ["recovery"] : []), ...(isCurrentAdmission(admission) ? ["admission"] : []), ...(successor ? ["successor"] : [])].sort();
       if (JSON.stringify(Object.keys(selection).sort()) !== JSON.stringify(keys) ||
           selection.version !== 1 || selection.owner !== owner || selection.repository !== identity || selection.pr !== revision ||
@@ -754,7 +754,7 @@ try {
     } else throw new Error("Unknown workflow operation");
   } else if (operation === "bootstrap-source" || operation === "bootstrap-cache-recovery-source") {
     if (operation === "bootstrap-cache-recovery-source" && !officialOrigin()) {
-      throw new Error("Cache recovery requires the official Aurotrone repository origin");
+      throw new Error("Cache recovery requires the official Max repository origin");
     }
     const run = args => git(repository, args).toString("utf8").trim();
     const { owner, identity } = repositoryContext();
@@ -794,7 +794,7 @@ try {
     const current = lstatSync(revision, { bigint: true });
     const held = fstatSync(9, { bigint: true });
     if (!current.isDirectory() || realpathSync(revision) !== resolve(revision) ||
-        !revision.split("/").at(-1).startsWith(`aurotrone-pr-anchor-v3.${paths[0]}.`) ||
+        !revision.split("/").at(-1).startsWith(`max-pr-anchor-v3.${paths[0]}.`) ||
         current.uid !== BigInt(process.getuid()) || (current.mode & 0o7777n) !== 0o700n ||
         ["dev", "ino", "uid", "mode"].some(key => current[key] !== held[key])) {
       throw new Error("Bootstrap creation descriptor differs");
@@ -900,7 +900,7 @@ pr_read_workflow_binding() {
   case "$requested_subcommand" in gc | lock-recover | dependency-cache-recover | dependency-hold-release) return 0 ;; esac
   [[ "${2-}" =~ ^[1-9][0-9]*$ ]] || return 0
   PR_WORKFLOW_PR="$2"
-  if [ -n "${AUROTRONE_PR_WORKFLOW_CONTEXT:-}" ]; then
+  if [ -n "${MAX_PR_WORKFLOW_CONTEXT:-}" ]; then
     binding=$(pr_batch_wrapper_git workflow-context-read "$canonical_repo_root" "$PR_WORKFLOW_PR" "$$" "$PPID" \
       "$PR_WORKFLOW_RECOVERY_OUTCOME" "$PR_WORKFLOW_RECOVERY_HEAD" "${PR_WORKFLOW_ADMISSION:-0}" "${PR_WORKFLOW_SUCCESSOR:-}" "${PR_WORKFLOW_RECOVERY_ACTION:-merge}") || return 1
     IFS=$'\t' read -r PR_WORKFLOW_BINDING_OID PR_WORKFLOW_SOURCE_REVISION PR_WORKFLOW_BOOTSTRAP <<< "$binding"
@@ -940,7 +940,7 @@ pr_read_workflow_binding() {
   if [ "$PR_WORKFLOW_BOOTSTRAP" = 1 ]; then
     [ "$script_self" = "$canonical_repo_root/scripts/pr" ] || return 1
   fi
-  if [ -n "${AUROTRONE_PR_WORKFLOW_CONTEXT:-}" ] || [ "$PR_WORKFLOW_BOOTSTRAP" = 1 ]; then
+  if [ -n "${MAX_PR_WORKFLOW_CONTEXT:-}" ] || [ "$PR_WORKFLOW_BOOTSTRAP" = 1 ]; then
     verify_pr_workflow_source "$PR_WORKFLOW_SOURCE_REVISION" "$script_parent_dir/.." || return 1
   fi
 }
@@ -954,10 +954,10 @@ verify_pr_workflow_source() {
 }
 
 hold_pr_workflow_selection() {
-  [ -n "$PR_WORKFLOW_PR" ] && [ -z "${AUROTRONE_PR_WORKFLOW_CONTEXT:-}" ] || return 0
+  [ -n "$PR_WORKFLOW_PR" ] && [ -z "${MAX_PR_WORKFLOW_CONTEXT:-}" ] || return 0
   verify_pr_workflow_source "$1" "$2" || return 1
   local context
-  context=$(mktemp "${TMPDIR:-/tmp}/aurotrone-pr-selection.XXXXXX") || return 1
+  context=$(mktemp "${TMPDIR:-/tmp}/max-pr-selection.XXXXXX") || return 1
   if ! pr_batch_wrapper_git workflow-context-write "$canonical_repo_root" "$PR_WORKFLOW_PR" \
     "$1" "$PR_WORKFLOW_BINDING_OID" "$$" "$PR_WORKFLOW_BOOTSTRAP" \
     "$PR_WORKFLOW_RECOVERY_OUTCOME" "$PR_WORKFLOW_RECOVERY_HEAD" "${PR_WORKFLOW_ADMISSION:-0}" "${PR_WORKFLOW_SUCCESSOR:-}" "${PR_WORKFLOW_RECOVERY_ACTION:-merge}" > "$context" || ! chmod 400 "$context"; then
@@ -968,8 +968,8 @@ hold_pr_workflow_selection() {
   # Positional reads keep exec/child reentry independent of shared FD offsets.
   exec 8< "$context"
   rm -f -- "$context"
-  AUROTRONE_PR_WORKFLOW_CONTEXT=$(node -e 'const s=require("node:fs").fstatSync(8); process.stdout.write(`${s.dev}:${s.ino}`)') || return 1
-  export AUROTRONE_PR_WORKFLOW_CONTEXT
+  MAX_PR_WORKFLOW_CONTEXT=$(node -e 'const s=require("node:fs").fstatSync(8); process.stdout.write(`${s.dev}:${s.ino}`)') || return 1
+  export MAX_PR_WORKFLOW_CONTEXT
 }
 
 admit_pr_workflow_binding() {
@@ -977,7 +977,7 @@ admit_pr_workflow_binding() {
   [ "$PR_WORKFLOW_PR" = "$1" ] && [ -n "$PR_WORKFLOW_SOURCE_REVISION" ] || return 1
   local qualification_ref="" main=""
   if [ "$PR_WORKFLOW_BOOTSTRAP" = 1 ] || [ -n "$PR_WORKFLOW_RECOVERY_OUTCOME" ] || [ "${PR_WORKFLOW_ADMISSION:-0}" != 0 ] || [ -n "${PR_WORKFLOW_SUCCESSOR:-}" ]; then
-    qualification_ref="refs/aurotrone/pr-workflow-qualification/$1/$PR_OPERATION_LOCK_OWNER_OID"
+    qualification_ref="refs/max/pr-workflow-qualification/$1/$PR_OPERATION_LOCK_OWNER_OID"
     local ref_status=0 symbolic_status=0 selected
     pr_git -C "$canonical_repo_root" symbolic-ref -q "$qualification_ref" >/dev/null 2>&1 || symbolic_status=$?
     [ "$symbolic_status" -eq 1 ] || { echo "Refusing symbolic or unreadable qualification ref: $qualification_ref." >&2; return 1; }
@@ -1034,7 +1034,7 @@ admit_pr_workflow_binding() {
     pr_git -C "$canonical_repo_root" update-ref --no-deref -d "$qualification_ref" "$main" || return 1
   fi
   exec 8<&-
-  unset AUROTRONE_PR_WORKFLOW_CONTEXT
+  unset MAX_PR_WORKFLOW_CONTEXT
 }
 
 # Parent helpers are a separate trust decision from the retained workflow.
@@ -1131,10 +1131,10 @@ pr_retire_created_anchor() {
 # older anchor still supplies its own package/version policy to this bootstrap.
 pr_start_dependency_lifetime() {
   case "$requested_subcommand" in workspace | dependency-cache-recover | dependency-hold-release) return 0 ;; esac
-  if [ -n "${AUROTRONE_PR_LIFETIME_FILE:-}" ]; then return; fi
-  AUROTRONE_PR_LIFETIME_FILE=$(node "$pr_bootstrap_root/scripts/pr-lib/cache-lifetime.mjs" create-lifetime "$pr_bootstrap_anchor" "$$") || return 1
-  export AUROTRONE_PR_LIFETIME_FILE
-  exec 7<> "$AUROTRONE_PR_LIFETIME_FILE"
+  if [ -n "${MAX_PR_LIFETIME_FILE:-}" ]; then return; fi
+  MAX_PR_LIFETIME_FILE=$(node "$pr_bootstrap_root/scripts/pr-lib/cache-lifetime.mjs" create-lifetime "$pr_bootstrap_anchor" "$$") || return 1
+  export MAX_PR_LIFETIME_FILE
+  exec 7<> "$MAX_PR_LIFETIME_FILE"
   python3 -I -B "$pr_bootstrap_root/scripts/pr-lib/cache-lifetime-process.py" shared 7 || return 1
   node "$pr_bootstrap_root/scripts/pr-lib/cache-lifetime.mjs" register-lifetime "$pr_bootstrap_anchor" "$$" || return 1
   local preload
@@ -1143,22 +1143,22 @@ pr_start_dependency_lifetime() {
 }
 
 pr_collect_dependencies() {
-  if [ "${AUROTRONE_PR_DEFER_CACHE_COLLECTION+x}" = x ]; then
-    case "$AUROTRONE_PR_DEFER_CACHE_COLLECTION" in
+  if [ "${MAX_PR_DEFER_CACHE_COLLECTION+x}" = x ]; then
+    case "$MAX_PR_DEFER_CACHE_COLLECTION" in
       1) return 0 ;;
       *)
-        echo "AUROTRONE_PR_DEFER_CACHE_COLLECTION must be 1 or unset." >&2
+        echo "MAX_PR_DEFER_CACHE_COLLECTION must be 1 or unset." >&2
         return 2
         ;;
     esac
   fi
-  [ "${AUROTRONE_PR_CACHE_COLLECTION_PID:-}" != "$$" ] || return 0
+  [ "${MAX_PR_CACHE_COLLECTION_PID:-}" != "$$" ] || return 0
   # Recovery must retain its target and lock-recover needs no Node toolchain.
   case "$requested_subcommand" in
     workspace | *-recover | worktree-recovery-plan | dependency-hold-release) ;;
     *) node "$1" collect ;;
   esac
-  export AUROTRONE_PR_CACHE_COLLECTION_PID="$$"
+  export MAX_PR_CACHE_COLLECTION_PID="$$"
 }
 
 pr_materialize_dependencies() {
@@ -1205,13 +1205,13 @@ function dependencyKey(rows, tree, audit) {
 }
 
 function materializeDependencies(owner, canonicalPath, destination, revision) {
-  if (process.env.AUROTRONE_PR_CACHE_COLLECTION_PID !== String(process.ppid)) {
+  if (process.env.MAX_PR_CACHE_COLLECTION_PID !== String(process.ppid)) {
     try { sweepDependencyCaches(); }
     catch (error) { console.error(`Warning: retaining PR dependency cache entries: ${error.message}`); }
   }
   const canonical = realpathSync(canonicalPath);
   destination = resolve(destination);
-  const gitBinary = process.env.AUROTRONE_PR_GIT;
+  const gitBinary = process.env.MAX_PR_GIT;
   const git = (root, args) => execFileSync(gitBinary, ["-C", root, ...args], {
     encoding: "utf8", timeout: 300_000, maxBuffer: 32 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
@@ -1224,7 +1224,7 @@ function materializeDependencies(owner, canonicalPath, destination, revision) {
     if (result.status !== 0) throw new Error(`Cannot read Git setting ${key} in ${root}.`);
     return result.stdout.trim();
   };
-  const requested = process.env.AUROTRONE_PR_TOOLING_ROOT || config(canonical, "aurotrone.pr.toolingRoot");
+  const requested = process.env.MAX_PR_TOOLING_ROOT || config(canonical, "max.pr.toolingRoot");
   const root = realpathSync(resolve(canonical, requested || "."));
   if (requested) {
     if (git(root, ["rev-parse", "--is-inside-work-tree"]) !== "true" ||
@@ -1364,23 +1364,23 @@ pr_wrapper_components=(scripts/pr scripts/pr-lib)
 # verify-then-exec contract as the canonical-checkout substitution. Skip
 # re-selection: the running bytes ARE the anchor, and the temp copy has no git
 # context of its own to select against.
-if [ -n "${AUROTRONE_PR_ANCHOR_REPO_ROOT:-}" ]; then
+if [ -n "${MAX_PR_ANCHOR_REPO_ROOT:-}" ]; then
   case "$(basename "$(dirname "$script_parent_dir")")" in
-    aurotrone-pr-anchor-v3.*) ;;
+    max-pr-anchor-v3.*) ;;
     *) echo "Legacy PR anchor cannot acquire versioned lifetime holds; use the current qualified wrapper." >&2; exit 1 ;;
   esac
-  if ! pr_git -C "$AUROTRONE_PR_ANCHOR_REPO_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    echo "AUROTRONE_PR_ANCHOR_REPO_ROOT is not a git work tree: $AUROTRONE_PR_ANCHOR_REPO_ROOT" >&2
+  if ! pr_git -C "$MAX_PR_ANCHOR_REPO_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "MAX_PR_ANCHOR_REPO_ROOT is not a git work tree: $MAX_PR_ANCHOR_REPO_ROOT" >&2
     exit 1
   fi
-  canonical_repo_root="$AUROTRONE_PR_ANCHOR_REPO_ROOT"
+  canonical_repo_root="$MAX_PR_ANCHOR_REPO_ROOT"
   # Establish recovery authority before bootstrap or cleanup can import helpers.
   if is_dependency_recovery_command; then
     pr_batch_wrapper_git bootstrap-cache-recovery-source "$canonical_repo_root" "" >/dev/null || exit 1
   fi
   pr_read_workflow_binding "$@"
   pr_prepare_bootstrap "$script_parent_dir/.." || exit 1
-  if [ "${AUROTRONE_PR_ANCHOR_CREATOR_PID:-}" = "$$" ] && [ "${AUROTRONE_PR_ANCHOR_FD:-}" = 9 ]; then
+  if [ "${MAX_PR_ANCHOR_CREATOR_PID:-}" = "$$" ] && [ "${MAX_PR_ANCHOR_FD:-}" = 9 ]; then
     trap 'pr_retire_created_anchor "$pr_bootstrap_anchor" || true' EXIT
     pr_start_dependency_lifetime || exit 1
   fi
@@ -1462,12 +1462,12 @@ elif common_git_dir=$(pr_git -C "$script_parent_dir" rev-parse --path-format=abs
       fi
       requested_classification=$(pr_subcommand_classification "$requested_subcommand" 2>/dev/null || true)
       if [ "$linked_matches_anchor" != "1" ] && [ "$dev_wrapper_opt_in" = "1" ] && [ "$requested_classification" = "advisory" ]; then
-        if [ "${AUROTRONE_PR_DEV_WRAPPER_BANNER_SHOWN:-}" != "1" ]; then
+        if [ "${MAX_PR_DEV_WRAPPER_BANNER_SHOWN:-}" != "1" ]; then
           local_head_revision=$(pr_git -C "$script_parent_dir" rev-parse HEAD 2>/dev/null || printf 'unknown')
           echo "WARNING: running local scripts/pr revision $local_head_revision via dev-wrapper opt-in." >&2
           echo "subcommand '$requested_subcommand' is classified advisory." >&2
           echo "The local wrapper differs from the canonical checkout and origin/main; landing subcommands remain refused." >&2
-          export AUROTRONE_PR_DEV_WRAPPER_BANNER_SHOWN=1
+          export MAX_PR_DEV_WRAPPER_BANNER_SHOWN=1
         fi
       else
         if [ "$linked_matches_anchor" != "1" ] && [ "$dev_wrapper_opt_in" = "1" ] && [ -n "$requested_classification" ]; then
@@ -1494,7 +1494,7 @@ elif common_git_dir=$(pr_git -C "$script_parent_dir" rev-parse --path-format=abs
         # Resolve exports and verification from the worktree toplevel.
         anchor_git_root=$(pr_git -C "$script_parent_dir" rev-parse --show-toplevel 2>/dev/null || true)
         if [ -n "$anchor_wrapper_revision" ] && [ -n "$anchor_git_root" ] &&
-          anchor_exec_dir=$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pr-anchor-v3.$$.XXXXXX" 2>/dev/null); then
+          anchor_exec_dir=$(mktemp -d "${TMPDIR:-/tmp}/max-pr-anchor-v3.$$.XXXXXX" 2>/dev/null); then
           # TMPDIR may contain symlinked ancestors. Bind every later hold and
           # retirement to the physical directory before opening its descriptor.
           anchor_exec_physical=$(cd -P -- "$anchor_exec_dir" && pwd -P) || {
@@ -1532,7 +1532,7 @@ elif common_git_dir=$(pr_git -C "$script_parent_dir" rev-parse --path-format=abs
           # parent closure, including on a partial/failed extraction.
           pr_verify_bootstrap || { echo "Bootstrap changed during selected extraction; retaining $anchor_exec_dir." >&2; exit 1; }
           if [ "$anchor_extraction_valid" = "1" ] &&
-            grep -q "AUROTRONE_PR_ANCHOR_REPO_ROOT" "$anchor_exec_dir/scripts/pr" 2>/dev/null; then
+            grep -q "MAX_PR_ANCHOR_REPO_ROOT" "$anchor_exec_dir/scripts/pr" 2>/dev/null; then
             # Only third-party tooling comes from the selected installed tree.
             # Pin package directories: a later install may replace top-level aliases.
             # A whole node_modules link could load unanchored workspace source.
@@ -1556,8 +1556,8 @@ elif common_git_dir=$(pr_git -C "$script_parent_dir" rev-parse --path-format=abs
             # until we reinstall cleanup on the failure-only continuation.
             shopt -s execfail
             set +e
-            AUROTRONE_PR_ANCHOR_REPO_ROOT="$canonical_repo_root" \
-              AUROTRONE_PR_ANCHOR_CREATOR_PID="$$" AUROTRONE_PR_ANCHOR_FD=9 \
+            MAX_PR_ANCHOR_REPO_ROOT="$canonical_repo_root" \
+              MAX_PR_ANCHOR_CREATOR_PID="$$" MAX_PR_ANCHOR_FD=9 \
               exec "$anchor_exec_dir/scripts/pr" "$@"
             trap 'pr_retire_created_anchor "$anchor_exec_dir" || true' EXIT
             echo "Unable to execute the materialized scripts/pr wrapper." >&2
@@ -1652,9 +1652,9 @@ is_main_only_pr_command() {
 }
 
 is_supervised_pr_process() {
-  [ "${AUROTRONE_PR_DEDICATED_PROCESS_GROUP:-}" = "1" ] &&
-    [ "${AUROTRONE_PR_LOCK_NOTIFY_FD:-}" = "3" ] &&
-    [ "${AUROTRONE_PR_LOCK_SUPERVISOR_PID:-}" = "$PPID" ]
+  [ "${MAX_PR_DEDICATED_PROCESS_GROUP:-}" = "1" ] &&
+    [ "${MAX_PR_LOCK_NOTIFY_FD:-}" = "3" ] &&
+    [ "${MAX_PR_LOCK_SUPERVISOR_PID:-}" = "$PPID" ]
 }
 
 # The supervisor changes cwd to the canonical repo. Resolve explicit body and
@@ -1686,14 +1686,14 @@ if [ "${1-}" = "gc" ] || is_locked_pr_command "${1-}"; then
     # leader-only completion trap, before PR command tools can inherit it.
     :
   else
-    unset AUROTRONE_PR_DEDICATED_PROCESS_GROUP
-    unset AUROTRONE_PR_LOCK_NOTIFY_FD
-    unset AUROTRONE_PR_LOCK_SUPERVISOR_PID
+    unset MAX_PR_DEDICATED_PROCESS_GROUP
+    unset MAX_PR_LOCK_NOTIFY_FD
+    unset MAX_PR_LOCK_SUPERVISOR_PID
     command -v node >/dev/null 2>&1 || { echo "Missing required command: node" >&2; exit 1; }
     shopt -s execfail
     set +e
     exec node "$script_parent_dir/pr-lib/process-group-runner.mjs" "$canonical_repo_root" "$script_self" "$@"
-    if [ "${AUROTRONE_PR_ANCHOR_CREATOR_PID:-}" = "$$" ] && [ "${AUROTRONE_PR_ANCHOR_FD:-}" = 9 ]; then
+    if [ "${MAX_PR_ANCHOR_CREATOR_PID:-}" = "$$" ] && [ "${MAX_PR_ANCHOR_FD:-}" = 9 ]; then
       trap 'pr_retire_created_anchor "$pr_bootstrap_anchor" || true' EXIT
     fi
     echo "Unable to execute the scripts/pr supervisor." >&2
@@ -1767,7 +1767,7 @@ Usage:
   scripts/pr ci-dispatch <PR> [--backend crabbox]
   scripts/pr merge-verify <PR>
   scripts/pr merge-run <PR> [--retain-resources] [--auto-merge | --reviewed-head <SHA>] [--body-file <path>] [--admin-evidence <path> --confirmed-operator-admin [--current-workflow]]
-    AUROTRONE_PR_MERGE_METHOD=merge|rebase preserves the PR commit series.
+    MAX_PR_MERGE_METHOD=merge|rebase preserves the PR commit series.
     For a fork PR, default routes verify the exact fork branch/SHA and require the fork to disable
     auto-delete or enforce deletion protection. Only eligible local resources are cleaned up.
     --retain-resources keeps the remote branch, native checkout, local PR refs, and workflow binding.
@@ -1775,7 +1775,7 @@ Usage:
     fork merge writer when the setting is omitted, and only with synchronous GraphQL dispatch.
     --auto-merge selects pinned immediate squash for CLEAN, auto for BEHIND/BLOCKED (MERGEABLE only).
     --reviewed-head <SHA> requires passing GitHub gates and immediate CLEAN squash at that SHA; never queues or arms auto-merge.
-    AUROTRONE_PR_AUTO_MERGE=1 is equivalent to --auto-merge and conflicts with --reviewed-head.
+    MAX_PR_AUTO_MERGE=1 is equivalent to --auto-merge and conflicts with --reviewed-head.
     --body-file snapshots a regular UTF-8 file relative to the caller, replacing squash prose.
     Empty files are valid. Explicit/source co-authors and preview credit backed by tree-changing PR commits or PR authorship are retained; known machine credit is excluded. Queue merges reject it.
     --admin-evidence admits reviewed prior-green conflict repairs or attributed pre-existing CI failures, with active organization-admin authority.
@@ -1817,7 +1817,7 @@ Usage:
     Posts a first completion comment only from merged; uncertain comment attempts are lookup-only.
 
   --dev-wrapper permits a mismatched local wrapper only for subcommands
-  classified advisory. AUROTRONE_PR_DEV_WRAPPER=1 is equivalent.
+  classified advisory. MAX_PR_DEV_WRAPPER=1 is equivalent.
 
 Required commands: git, gh, jq, rg (ripgrep), pnpm, node.
 workspace, dependency-cache-recover, and dependency-hold-release do not require gh, jq, rg, pnpm, or installed Node packages.
@@ -2075,17 +2075,17 @@ main() {
           *) usage; exit 2 ;;
         esac
       done
-      if [ "$cmd" = merge-run ] && [ "${AUROTRONE_PR_AUTO_MERGE:-}" = 1 ]; then
+      if [ "$cmd" = merge-run ] && [ "${MAX_PR_AUTO_MERGE:-}" = 1 ]; then
         auto_merge=true
       fi
       if [ -n "$reviewed_head" ]; then
         [ "$auto_merge" = false ] && [ -z "$admin_evidence" ] && [ "$confirmed_admin" = false ] &&
-          [ "${AUROTRONE_PR_MERGE_METHOD:-squash}" = squash ] || { usage; exit 2; }
+          [ "${MAX_PR_MERGE_METHOD:-squash}" = squash ] || { usage; exit 2; }
       fi
       if [ -n "$admin_evidence" ] || [ "$confirmed_admin" = true ]; then
         [ -n "$admin_evidence" ] && [ "$confirmed_admin" = true ] && [ "$auto_merge" = false ] &&
           [ -z "$legacy_directory$refusal_directory" ] && [ "$cancel_auto" = false ] &&
-          [ "${AUROTRONE_PR_MERGE_METHOD:-squash}" = squash ] || { usage; exit 2; }
+          [ "${MAX_PR_MERGE_METHOD:-squash}" = squash ] || { usage; exit 2; }
       fi
       if [ "$cmd" = merge-recover ] && [ "$auto_merge" = true ]; then
         [ -n "$replacement_head" ] && [ -z "$body_path$legacy_directory$refusal_directory$admin_evidence" ] &&

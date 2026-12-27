@@ -1,9 +1,9 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import Synchronization
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 private actor UnreadTestTransportState {
     var historyCalls = 0 {
@@ -22,7 +22,7 @@ private actor UnreadTestTransportState {
         didSet { self.wake() }
     }
 
-    var sessionOverride: [AurotroneChatSessionEntry]?
+    var sessionOverride: [MaxChatSessionEntry]?
     var historyFailuresRemaining: Int
     var patchFailuresRemaining: Int
     private var waiters: [(
@@ -88,14 +88,14 @@ private actor UnreadPatchGate {
 
 private final class UnreadTestTransport: @unchecked Sendable, ChatTransportStub {
     private let state: UnreadTestTransportState
-    private let sessions: [AurotroneChatSessionEntry]
+    private let sessions: [MaxChatSessionEntry]
     private let respectsListLimit: Bool
     private let patchDelay: Duration?
     private let patchGate: UnreadPatchGate?
     private let subscriptionGate: UnreadPatchGate?
 
     init(
-        sessions: [AurotroneChatSessionEntry],
+        sessions: [MaxChatSessionEntry],
         historyFailures: Int = 0,
         patchFailures: Int = 0,
         respectsListLimit: Bool = false,
@@ -117,12 +117,12 @@ private final class UnreadTestTransport: @unchecked Sendable, ChatTransportStub 
         await self.subscriptionGate?.wait()
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         await self.state.recordHistoryCall()
         if await self.state.consumeHistoryFailure() {
             throw NSError(domain: "UnreadTestTransport", code: 1)
         }
-        return AurotroneChatHistoryPayload(
+        return MaxChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: "session-\(sessionKey)",
             messages: [],
@@ -134,7 +134,7 @@ private final class UnreadTestTransport: @unchecked Sendable, ChatTransportStub 
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         throw NSError(domain: "UnreadTestTransport", code: 3)
     }
@@ -142,7 +142,7 @@ private final class UnreadTestTransport: @unchecked Sendable, ChatTransportStub 
     func listSessions(
         limit: Int?,
         search _: String?,
-        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
+        archived _: Bool) async throws -> MaxChatSessionsListResponse
     {
         let sessions = await self.state.recordListCall() ?? self.sessions
         let listed = if self.respectsListLimit, let limit {
@@ -150,7 +150,7 @@ private final class UnreadTestTransport: @unchecked Sendable, ChatTransportStub 
         } else {
             sessions
         }
-        return AurotroneChatSessionsListResponse(
+        return MaxChatSessionsListResponse(
             ts: nil,
             path: nil,
             count: listed.count,
@@ -181,7 +181,7 @@ private final class UnreadTestTransport: @unchecked Sendable, ChatTransportStub 
         }
     }
 
-    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [MaxChatModelChoice] {
         []
     }
 
@@ -205,7 +205,7 @@ private final class UnreadTestTransport: @unchecked Sendable, ChatTransportStub 
         await self.state.listCalls
     }
 
-    func setSessions(_ sessions: [AurotroneChatSessionEntry]) async {
+    func setSessions(_ sessions: [MaxChatSessionEntry]) async {
         await self.state.setSessions(sessions)
     }
 }
@@ -217,7 +217,7 @@ extension UnreadTestTransportState {
 
     /// Records the arrival and captures its rows in one step, so a waiter that sees the call
     /// can no longer change what that request returns.
-    fileprivate func recordListCall() -> [AurotroneChatSessionEntry]? {
+    fileprivate func recordListCall() -> [MaxChatSessionEntry]? {
         self.listCalls += 1
         return self.sessionOverride
     }
@@ -242,12 +242,12 @@ extension UnreadTestTransportState {
         return true
     }
 
-    fileprivate func setSessions(_ sessions: [AurotroneChatSessionEntry]) {
+    fileprivate func setSessions(_ sessions: [MaxChatSessionEntry]) {
         self.sessionOverride = sessions
     }
 }
 
-private actor SidebarUnreadReceiptTransport: AurotroneChatTransport {
+private actor SidebarUnreadReceiptTransport: MaxChatTransport {
     var roster: Data
     let acknowledgement: Data?
     let patchGate: UnreadPatchGate?
@@ -285,13 +285,13 @@ private actor SidebarUnreadReceiptTransport: AurotroneChatTransport {
         await self.patchGate?.wait()
     }
 
-    func acquireSessionMutationRouteLease() async -> AurotroneChatSessionMutationRouteLease? {
+    func acquireSessionMutationRouteLease() async -> MaxChatSessionMutationRouteLease? {
         guard let acknowledgement else {
-            return AurotroneChatSessionMutationRouteLease(patchSession: { _, _, _, _, _, _, _, _, _ in
+            return MaxChatSessionMutationRouteLease(patchSession: { _, _, _, _, _, _, _, _, _ in
                 await self.patch()
             })
         }
-        return AurotroneChatSessionMutationRouteLease(
+        return MaxChatSessionMutationRouteLease(
             sessionTarget: { .init(sessionKey: $0, agentID: "main") },
             unreadAckContract: true,
             receivesPatchReceipts: true,
@@ -301,26 +301,26 @@ private actor SidebarUnreadReceiptTransport: AurotroneChatTransport {
             })
     }
 
-    func acquireSessionSettingsRouteLease() async -> AurotroneChatSessionSettingsRouteLease? {
+    func acquireSessionSettingsRouteLease() async -> MaxChatSessionSettingsRouteLease? {
         let acknowledgement = self.acknowledgement
-        return AurotroneChatSessionSettingsRouteLease { _, _, _ in
+        return MaxChatSessionSettingsRouteLease { _, _, _ in
             await self.patch()
-            return try acknowledgement.map { try JSONDecoder().decode(AurotroneChatModelPatchResult.self, from: $0) }
+            return try acknowledgement.map { try JSONDecoder().decode(MaxChatModelPatchResult.self, from: $0) }
         }
     }
 
     func listSessions(limit _: Int?, search _: String?, archived _: Bool) async throws
-        -> AurotroneChatSessionsListResponse
+        -> MaxChatSessionsListResponse
     {
         self.listCalls += 1
         self.listWaiter?.resume()
         self.listWaiter = nil
         let snapshot = self.roster
         await self.listGate?.wait()
-        return try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: snapshot)
+        return try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: snapshot)
     }
 
-    func requestHistory(sessionKey _: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey _: String) async throws -> MaxChatHistoryPayload {
         throw CancellationError()
     }
 
@@ -328,13 +328,13 @@ private actor SidebarUnreadReceiptTransport: AurotroneChatTransport {
         true
     }
 
-    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 
     func sendMessage(
         sessionKey _: String, message _: String, thinking _: String, idempotencyKey _: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         throw CancellationError()
     }
@@ -356,7 +356,7 @@ struct ChatViewModelUnreadTests {
             Issue.record("Could not create the test-owned defaults suite")
             return
         }
-        let viewModel = AurotroneChatViewModel(
+        let viewModel = MaxChatViewModel(
             sessionKey: "a",
             transport: transport,
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
@@ -410,11 +410,11 @@ struct ChatViewModelUnreadTests {
         let suite = "ChatViewModelUnreadTests.Reconnect.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let vm = AurotroneChatViewModel(
-            sessionKey: "agent:main:thread", transport: transport, webConversation: AurotroneWebConversation(),
+        let vm = MaxChatViewModel(
+            sessionKey: "agent:main:thread", transport: transport, webConversation: MaxWebConversation(),
             activeAgentId: "main", modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { vm.detachTransport() }
-        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: self.sidebarRoster).sessions
+        let rows = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: self.sidebarRoster).sessions
         vm.sessions = rows
         vm.enableSidebarData()
         let owner = try #require(vm.sidebarData)
@@ -450,16 +450,16 @@ struct ChatViewModelUnreadTests {
         let suite = "ChatViewModelUnreadTests.SidebarOptimistic.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let viewModel = AurotroneChatViewModel(
+        let viewModel = MaxChatViewModel(
             sessionKey: "agent:main:main", transport: transport, activeAgentId: "main",
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { viewModel.detachTransport() }
         if conversationRosterContainsRow {
-            viewModel.sessions = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: roster).sessions
+            viewModel.sessions = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: roster).sessions
         }
         viewModel.enableSidebarData()
         let owner = try #require(viewModel.sidebarData)
-        let decoded = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: roster).sessions
+        let decoded = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: roster).sessions
         let refs = owner.receive(decoded, read: owner.beginRead())
         let row = try #require(owner.project(refs).first)
 
@@ -491,7 +491,7 @@ struct ChatViewModelUnreadTests {
         let suite = "ChatViewModelUnreadTests.Consumers.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let vm = AurotroneChatViewModel(
+        let vm = MaxChatViewModel(
             sessionKey: "agent:main:thread",
             transport: transport,
             activeAgentId: "main",
@@ -500,14 +500,14 @@ struct ChatViewModelUnreadTests {
         vm.enableSidebarData()
         await vm.fetchSessions(limit: 200)
         let owner = try #require(vm.sidebarData)
-        let wireRows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: roster).sessions
+        let wireRows = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: roster).sessions
         let manager = owner.receive(wireRows, read: owner.beginRead())
         vm.swarmSessions = wireRows
         var palette = ChatCommandPaletteSearch()
         let request = ChatCommandPaletteSearch.Request(query: "Before", target: vm.currentSessionTarget)
         palette.begin(request, owner: owner)
         palette.complete(wireRows)
-        let readers: [() -> [AurotroneChatSessionEntry]] = [
+        let readers: [() -> [MaxChatSessionEntry]] = [
             { vm.sessions },
             { ChatSessionSidebarModel.sections(
                 sessions: vm.sessions,
@@ -520,7 +520,7 @@ struct ChatViewModelUnreadTests {
             { vm.currentSessionEntry().map { [$0] } ?? [] },
             { owner.row(key: vm.sessionKey, agentID: "main").map { [$0] } ?? [] },
         ]
-        var projectionCounts: [AurotroneChatSessionSidebarData.Projection: Int] = [:]
+        var projectionCounts: [MaxChatSessionSidebarData.Projection: Int] = [:]
         owner.onProjectionComputed = { projectionCounts[$0, default: 0] += 1 }
         vm.swarmRowIDs = manager
         for _ in 0..<20 {
@@ -530,7 +530,7 @@ struct ChatViewModelUnreadTests {
         }
         #expect(projectionCounts[.swarm] == 1)
         #expect(projectionCounts.values.allSatisfy { $0 == 1 })
-        let observed = vm.swarmActivityState.observe(AurotroneChatSessionsChangedEvent(
+        let observed = vm.swarmActivityState.observe(MaxChatSessionsChangedEvent(
             sessionKey: vm.sessionKey, reason: "swarm-note", swarmGroupId: "group", kind: "log", text: "Working"))
         #expect(observed)
         for _ in 0..<20 {
@@ -571,13 +571,13 @@ struct ChatViewModelUnreadTests {
         let suite = "ChatViewModelUnreadTests.OwnerNavigation.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let vm = AurotroneChatViewModel(
+        let vm = MaxChatViewModel(
             sessionKey: "global",
             transport: transport,
             activeAgentId: "main",
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { vm.detachTransport() }
-        vm.sessions = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: roster).sessions
+        vm.sessions = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: roster).sessions
         vm.enableSidebarData()
         vm.syncActiveAgentId("other")
         #expect(vm.sessions.isEmpty)
@@ -592,7 +592,7 @@ struct ChatViewModelUnreadTests {
         let suite = "ChatViewModelUnreadTests.RetiredMetadata.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let vm = AurotroneChatViewModel(
+        let vm = MaxChatViewModel(
             sessionKey: "agent:main:thread",
             transport: transport,
             activeAgentId: "main",
@@ -623,13 +623,13 @@ struct ChatViewModelUnreadTests {
         let suite = "ChatViewModelUnreadTests.MembershipRefresh.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let vm = AurotroneChatViewModel(
+        let vm = MaxChatViewModel(
             sessionKey: "agent:main:thread",
             transport: transport,
             activeAgentId: "main",
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { vm.detachTransport() }
-        vm.sessions = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
+        vm.sessions = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[{"key":"agent:main:thread","agentId":"main","sessionId":"thread","model":"before","updatedAt":10},
                      {"key":"agent:main:removed","agentId":"main","sessionId":"removed"},
                      {"key":"agent:main:other","agentId":"main","sessionId":"other","label":"Old fact","updatedAt":10}]}
@@ -663,13 +663,13 @@ struct ChatViewModelUnreadTests {
         let suite = "ChatViewModelUnreadTests.SettingsAcknowledgement.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let vm = AurotroneChatViewModel(
+        let vm = MaxChatViewModel(
             sessionKey: "agent:main:thread",
             transport: transport,
             activeAgentId: "main",
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { vm.detachTransport() }
-        let original = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: rows).sessions
+        let original = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: rows).sessions
         vm.sessions = original
         vm.enableSidebarData()
         let owner = try #require(vm.sidebarData)
@@ -699,11 +699,11 @@ struct ChatViewModelUnreadTests {
         let suite = "ChatViewModelUnreadTests.Receipt.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let viewModel = AurotroneChatViewModel(
+        let viewModel = MaxChatViewModel(
             sessionKey: "agent:main:thread", transport: transport, activeAgentId: "main",
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { viewModel.detachTransport() }
-        let roster = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: self.sidebarRoster)
+        let roster = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: self.sidebarRoster)
         viewModel.sessions = roster.sessions
         viewModel.hasAppliedLiveHistory = true
         if sidebarEnabled {
@@ -738,11 +738,11 @@ struct ChatViewModelUnreadTests {
         let suite = "ChatViewModelUnreadTests.NewerReceipt.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let viewModel = AurotroneChatViewModel(
+        let viewModel = MaxChatViewModel(
             sessionKey: "agent:main:thread", transport: transport, activeAgentId: "main",
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { viewModel.detachTransport() }
-        let roster = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: self.sidebarRoster)
+        let roster = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: self.sidebarRoster)
         viewModel.sessions = roster.sessions
         viewModel.hasAppliedLiveHistory = true
         viewModel.enableSidebarData()
@@ -757,7 +757,7 @@ struct ChatViewModelUnreadTests {
         {"sessions":[{"key":"agent:main:thread","agentId":"main","sessionId":"original",
           "createdAt":1,"updatedAt":30,"lastReadAt":20,"unread":true,"markedUnreadAt":30}]}
         """#.utf8)
-        viewModel.sessions = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: newer).sessions
+        viewModel.sessions = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: newer).sessions
         await transport.setRoster(newer)
         await gate.release()
         await read.value
@@ -1012,33 +1012,33 @@ struct ChatViewModelUnreadTests {
     @Test func `failed route lease preserves mutation queue ordering`() async throws {
         let recorder = UnreadMutationRecorder()
         let queue = ChatSessionUnreadMutationQueue()
-        let firstLease = AurotroneChatSessionMutationRouteLease { _, _, _, _, _, _, _, _, _ in
+        let firstLease = MaxChatSessionMutationRouteLease { _, _, _, _, _, _, _, _, _ in
             await recorder.append("first-start")
             try await Task.sleep(for: .milliseconds(100))
             await recorder.append("first-end")
         }
-        let thirdLease = AurotroneChatSessionMutationRouteLease { _, _, _, _, _, _, _, _, _ in
+        let thirdLease = MaxChatSessionMutationRouteLease { _, _, _, _, _, _, _, _, _ in
             await recorder.append("third")
         }
 
         let first = queue.reserve(
-            routeLease: Task<AurotroneChatSessionMutationRouteLease?, Never> { firstLease },
+            routeLease: Task<MaxChatSessionMutationRouteLease?, Never> { firstLease },
             queueKey: "a",
             routeKey: "a",
             unread: false)
         let second = queue.reserve(
-            routeLease: Task<AurotroneChatSessionMutationRouteLease?, Never> { nil },
+            routeLease: Task<MaxChatSessionMutationRouteLease?, Never> { nil },
             queueKey: "a",
             routeKey: "a",
             unread: true)
         let third = queue.reserve(
-            routeLease: Task<AurotroneChatSessionMutationRouteLease?, Never> { thirdLease },
+            routeLease: Task<MaxChatSessionMutationRouteLease?, Never> { thirdLease },
             queueKey: "a",
             routeKey: "a",
             unread: false)
 
         _ = try await first.value
-        await #expect(throws: AurotroneChatTransportSendError.self) {
+        await #expect(throws: MaxChatTransportSendError.self) {
             try await second.value
         }
         _ = try await third.value
@@ -1177,10 +1177,10 @@ struct ChatViewModelUnreadTests {
     private func viewModel(
         sessionKey: String,
         activeAgentID: String? = nil,
-        transport: UnreadTestTransport) -> AurotroneChatViewModel
+        transport: UnreadTestTransport) -> MaxChatViewModel
     {
         let defaults = UserDefaults(suiteName: "ChatViewModelUnreadTests.\(UUID().uuidString)") ?? .standard
-        return AurotroneChatViewModel(
+        return MaxChatViewModel(
             sessionKey: sessionKey,
             transport: transport,
             activeAgentId: activeAgentID,
@@ -1194,9 +1194,9 @@ struct ChatViewModelUnreadTests {
         markedUnreadAt: Double? = nil,
         lastInteractionAt: Double? = nil,
         lastActivityAt: Double? = nil,
-        pinned: Bool? = nil) -> AurotroneChatSessionEntry
+        pinned: Bool? = nil) -> MaxChatSessionEntry
     {
-        AurotroneChatSessionEntry(
+        MaxChatSessionEntry(
             key: key,
             updatedAt: updatedAt,
             pinned: pinned,

@@ -91,9 +91,9 @@ await import(${JSON.stringify(pathToFileURL(path.resolve(entry)).href)});
         env: {
           PATH: process.env.PATH,
           HOME: home,
-          AUROTRONE_HOME: home,
-          AUROTRONE_STATE_DIR: state,
-          AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
+          MAX_HOME: home,
+          MAX_STATE_DIR: state,
+          MAX_CONFIG_PATH: path.join(state, "max.json"),
           NODE_COMPILE_CACHE: path.join(
             output,
             cold ? `compile-cache-${entries.indexOf(entry)}-${sample}` : "compile-cache",

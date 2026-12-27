@@ -1,9 +1,9 @@
 import AppKit
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 final class VoiceOwnerLog: @unchecked Sendable {
     private let lock = NSLock()
@@ -341,7 +341,7 @@ func withVoiceOwnerFixture(
     _ body: (VoiceOwnerFixture, AppState, StatusMenuController) async throws -> Void) async throws
 {
     try await TestIsolation.withIsolatedState(
-        env: ["AUROTRONE_CONFIG_PATH": TestIsolation.tempConfigPath()],
+        env: ["MAX_CONFIG_PATH": TestIsolation.tempConfigPath()],
         defaults: [swabbleEnabledKey: false, talkEnabledKey: false, voicePushToTalkEnabledKey: false])
     {
         let fixture = VoiceOwnerFixture()

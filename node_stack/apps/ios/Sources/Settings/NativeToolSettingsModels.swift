@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 
 enum NativeToolSettingsKind {
     case skills
@@ -218,7 +218,7 @@ struct NativeInstalledPlugin: Decodable, Identifiable {
 
     let mcpAuth: [MCPAuth]?
 
-    /// Bundled plugins ship with Aurotrone itself.
+    /// Bundled plugins ship with Max itself.
     var sourceLabel: String {
         self.origin == "bundled" ? String(localized: "Built-in") : String(localized: "Installed")
     }

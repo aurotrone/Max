@@ -1,10 +1,10 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.NotificationBurstLimiter
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.allowsPackage
-import ai.aurotrone.app.isWithinQuietHours
-import ai.aurotrone.app.takeUtf16Safe
+import ai.max.app.NotificationBurstLimiter
+import ai.max.app.SecurePrefs
+import ai.max.app.allowsPackage
+import ai.max.app.isWithinQuietHours
+import ai.max.app.takeUtf16Safe
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.RemoteInput
@@ -315,7 +315,7 @@ class DeviceNotificationListenerService : NotificationListenerService() {
       nodeEventSink = sink
     }
 
-    private fun recentPackagesPrefs(context: Context) = context.applicationContext.getSharedPreferences("aurotrone.secure", Context.MODE_PRIVATE)
+    private fun recentPackagesPrefs(context: Context) = context.applicationContext.getSharedPreferences("max.secure", Context.MODE_PRIVATE)
 
     /** Returns recent third-party packages seen by the listener for settings suggestions. */
     fun recentPackages(context: Context): List<String> {

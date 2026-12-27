@@ -1,16 +1,16 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayRegistryEntry
-import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
-import ai.aurotrone.app.gateway.GatewayTlsProbeFailure
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayRegistryEntry
+import ai.max.app.gateway.GatewayRegistryEntryKind
+import ai.max.app.gateway.GatewayTlsProbeFailure
+import ai.max.app.ui.design.AuroDesignTheme
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentResolver
@@ -459,7 +459,7 @@ class FoldAwareDialogTest {
       composeRule.onNodeWithText("Choose from gallery").performClick()
 
       fun returnUnreadableImage() {
-        val uri = Uri.parse("content://ai.aurotrone.fixture/missing-image")
+        val uri = Uri.parse("content://ai.max.fixture/missing-image")
         val request = checkNotNull(shadowOf(activity).nextStartedActivityForResult)
         assertEquals(Intent.ACTION_GET_CONTENT, request.intent.action)
         composeRule.runOnIdle {
@@ -509,7 +509,7 @@ class FoldAwareDialogTest {
         resolver: ContentResolver,
         uri: Uri,
       ): Bitmap {
-        check(uri.authority == "ai.aurotrone.fixture")
+        check(uri.authority == "ai.max.fixture")
         throw FileNotFoundException("Synthetic unreadable image")
       }
     }
@@ -591,7 +591,7 @@ class FoldAwareDialogTest {
   private fun inDialog(text: String): SemanticsNodeInteraction = composeRule.onNode(hasText(text) and hasAnyAncestor(isDialog()))
 
   private fun capture(name: String) {
-    val directory = System.getenv("AUROTRONE_FOLD_PROOF_DIR") ?: return
+    val directory = System.getenv("MAX_FOLD_PROOF_DIR") ?: return
     val image = composeRule.onNode(isDialog()).captureToImage().asAndroidBitmap()
     File(directory, "$name.png").outputStream().use { assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
   }

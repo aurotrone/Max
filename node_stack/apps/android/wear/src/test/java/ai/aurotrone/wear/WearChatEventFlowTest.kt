@@ -1,12 +1,12 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearDecodeResult
-import ai.aurotrone.wear.shared.WearEventType
-import ai.aurotrone.wear.shared.WearMessage
-import ai.aurotrone.wear.shared.WearProtocol
-import ai.aurotrone.wear.shared.WearProtocolCodec
-import ai.aurotrone.wear.shared.WearRpcError
-import ai.aurotrone.wear.shared.WearRpcMethod
+import ai.max.wear.shared.WearDecodeResult
+import ai.max.wear.shared.WearEventType
+import ai.max.wear.shared.WearMessage
+import ai.max.wear.shared.WearProtocol
+import ai.max.wear.shared.WearProtocolCodec
+import ai.max.wear.shared.WearRpcError
+import ai.max.wear.shared.WearRpcMethod
 import android.Manifest
 import android.app.Activity
 import android.app.Notification
@@ -115,7 +115,7 @@ class WearChatEventFlowTest {
       flow.scrollAppTo(4)
       flow.captureApp("diagnosis-after-refresh")
       assertEquals(WearConversationFailure.INCOMPATIBLE, flow.state.failure)
-      assertTrue(flow.hasAppText("Update Aurotrone on both phone and watch."))
+      assertTrue(flow.hasAppText("Update Max on both phone and watch."))
       flow.gatewayConnected = true
       flow.connectionFailure = null
       flow.connection(true)
@@ -127,7 +127,7 @@ class WearChatEventFlowTest {
   @Test
   fun refreshUsesCurrentDiagnosisInsteadOfRetainingThePreviousFailure() {
     for ((failure, status, expected) in listOf(
-      Triple(null, "Update Aurotrone", WearConversationFailure.INCOMPATIBLE),
+      Triple(null, "Update Max", WearConversationFailure.INCOMPATIBLE),
       Triple("incompatible", "Versions differ", WearConversationFailure.INCOMPATIBLE),
       Triple("gateway_offline", "Offline", WearConversationFailure.GATEWAY_OFFLINE),
     )) {
@@ -4322,7 +4322,7 @@ class WearChatEventFlowTest {
       val settings = WearSettingsStore(app)
       settings.writeAutoSpeak(autoSpeak)
       controller.get().setContent {
-        AurotroneWearApp(vm, settings, speaker, initialPage = initialPage)
+        MaxWearApp(vm, settings, speaker, initialPage = initialPage)
       }
       idle()
     }

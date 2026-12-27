@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-  namespace = "ai.aurotrone.app.benchmark"
+  namespace = "ai.max.app.benchmark"
   // Match the target app while targetSdk remains an independent behavior opt-in.
   compileSdk = 37
 

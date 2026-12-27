@@ -1,25 +1,25 @@
 import Combine
 import Observation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import Synchronization
 import XCTest
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 final class ChatHistoryProjectionTests: XCTestCase {
     func testProjectedPluginViewsStayOutsideHiddenToolActivity() throws {
         let model = self.model()
         defer { model.detachTransport() }
-        let messages = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
+        let messages = try JSONDecoder().decode([MaxChatMessage].self, from: Data(#"""
         [
-          {"role":"assistant","content":[{"type":"toolCall","id":"one","name":"weather"}],"__aurotrone":{"runId":"r"}},
+          {"role":"assistant","content":[{"type":"toolCall","id":"one","name":"weather"}],"__max":{"runId":"r"}},
           {"role":"toolResult","toolCallId":"one","toolName":"weather","content":"Trail forecast","details":{
             "pluginView":{"type":"plugin_view","pluginId":"trail","viewId":"forecast","version":1,
             "toolCallId":"one","toolName":"weather","summary":"Trail forecast","payload":{"title":"Not a label"}}},
-            "__aurotrone":{"runId":"r"}},
-          {"role":"assistant","content":"Hike Saturday.","__aurotrone":{"runId":"r"}}
+            "__max":{"runId":"r"}},
+          {"role":"assistant","content":"Hike Saturday.","__max":{"runId":"r"}}
         ]
         """#.utf8))
         model.replaceMessages(messages)
@@ -50,19 +50,19 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testMCPConnectActionsFollowTheReplyWithToolActivityHidden() throws {
         let model = self.model()
         defer { model.detachTransport() }
-        let messages = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
-        [{"role":"user","content":"Look up tasks.","__aurotrone":{"runId":"one"}},
-         {"role":"assistant","stopReason":"toolUse","__aurotrone":{"runId":"one"},"content":[
+        let messages = try JSONDecoder().decode([MaxChatMessage].self, from: Data(#"""
+        [{"role":"user","content":"Look up tasks.","__max":{"runId":"one"}},
+         {"role":"assistant","stopReason":"toolUse","__max":{"runId":"one"},"content":[
            {"type":"toolCall","name":"connect","id":"task"}]},
-         {"role":"toolResult","toolCallId":"task","__aurotrone":{"runId":"one"},"content":"Connect",
+         {"role":"toolResult","toolCallId":"task","__max":{"runId":"one"},"content":"Connect",
           "details":{"mcpConnect":{"serverName":"Tasks","authorizationUrl":"https://old.example.test"}}},
-         {"role":"assistant","stopReason":"toolUse","__aurotrone":{"runId":"one"},"content":[
+         {"role":"assistant","stopReason":"toolUse","__max":{"runId":"one"},"content":[
            {"type":"tool_result","details":{"mcpConnect":{"serverName":"Tasks",
             "authorizationUrl":"https://login.example.test:8443/auth?state=sample"}}},
            {"type":"tool_result","details":{"mcpConnect":{"serverName":"Docs",
             "authorizationUrl":"https://docs.example.test/auth"}}}]},
-         {"role":"assistant","content":"Another reply.","__aurotrone":{"runId":"two"}},
-         {"role":"assistant","content":"Please sign in.","stopReason":"stop","__aurotrone":{"runId":"one"}}]
+         {"role":"assistant","content":"Another reply.","__max":{"runId":"two"}},
+         {"role":"assistant","content":"Please sign in.","stopReason":"stop","__max":{"runId":"one"}}]
         """#.utf8))
         model.messages = Array(messages.dropLast())
         let before = self.checked(self.inputs(model, options: []))
@@ -81,13 +81,13 @@ final class ChatHistoryProjectionTests: XCTestCase {
     }
 
     func testMCPConnectRejectsUnrelatedMessagesAndInvalidDestinations() throws {
-        let messages = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
+        let messages = try JSONDecoder().decode([MaxChatMessage].self, from: Data(#"""
         [{"role":"toolResult","content":"Connect","details":{"mcpConnect":{
            "serverName":"Old","authorizationUrl":"https://old.example.test"}}},
          {"role":"user","content":"New turn"},
          {"role":"assistant","content":[{"type":"text","text":"Hello","details":{"mcpConnect":{
            "serverName":"Unrelated","authorizationUrl":"https://text.example.test"}}},
-           {"type":"tool_result","details":{"mcpConnect":{"serverName":"A","authorizationUrl":"aurotrone://chat"}}},
+           {"type":"tool_result","details":{"mcpConnect":{"serverName":"A","authorizationUrl":"max://chat"}}},
            {"type":"tool_result","details":{"mcpConnect":{"serverName":"B","authorizationUrl":"https://user@host.test"}}},
            {"type":"tool_result","details":{"mcpConnect":{"serverName":" ","authorizationUrl":"https://host.test"}}}]}]
         """#.utf8))
@@ -108,22 +108,22 @@ final class ChatHistoryProjectionTests: XCTestCase {
     }
 
     func testWorkReplyClassificationPreservesVisibleText() {
-        let cases: [([AurotroneChatMessageContent], Bool)] = [
+        let cases: [([MaxChatMessageContent], Bool)] = [
             ([.init(type: "text", text: " Answer ")], true),
             ([.init(type: "text", text: " \t\u{00A0}"), .init(type: "thinking", thinking: "Private")], false),
             ([.init(type: "text", text: "<think>Private</think>")], false),
             ([.init(type: "text", text: "<think>Private</think><final>Answer</final>")], true),
             ([.init(type: "text", text: "<think>Private"), .init(type: "text", text: "Still hidden</think>")], false),
             ([.init(type: "text", text: "<think>Private</think>"), .init(type: "text", text: "Answer")], true),
-            ([.init(type: "text", text: "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nPrivate")], false),
+            ([.init(type: "text", text: "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nPrivate")], false),
         ]
         for (content, expected) in cases {
-            let message = AurotroneChatMessage(role: "assistant", content: content, timestamp: nil)
+            let message = MaxChatMessage(role: "assistant", content: content, timestamp: nil)
             XCTAssertEqual(message.hasWorkReplyContent, expected)
             XCTAssertEqual(message.hasWorkReplyContent, ChatMessageVisibleText.hasVisibleText(in: message))
         }
 
-        let failed = AurotroneChatMessage(
+        let failed = MaxChatMessage(
             role: "assistant",
             content: [],
             timestamp: nil,
@@ -136,8 +136,8 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testForwardedSourceUsesProjectedSessionNotMessageText() throws {
         let model = self.model()
         defer { model.detachTransport() }
-        func message(_ metadata: String) throws -> AurotroneChatMessage {
-            try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
+        func message(_ metadata: String) throws -> MaxChatMessage {
+            try JSONDecoder().decode(MaxChatMessage.self, from: Data("""
             {"role":"assistant","content":"From Field notes","senderLabel":"Forwarded from main",\
             \(metadata)}
             """.utf8))
@@ -157,13 +157,13 @@ final class ChatHistoryProjectionTests: XCTestCase {
         let model = self.model()
         defer { model.detachTransport() }
         let key = "agent:main:café"
-        let forwarded = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
+        let forwarded = try JSONDecoder().decode(MaxChatMessage.self, from: Data("""
         {"role":"assistant","content":"Update","provenance":{"kind":"inter_session","sourceTool":"sessions_send"},\
         "senderSession":{"sessionKey":"\(key)","agentId":"main"}}
         """.utf8))
         let link = try XCTUnwrap(model.forwardedSource(for: forwarded)?.link)
         XCTAssertEqual(link.reference, .key(key))
-        model.sessions = [AurotroneChatSessionEntry(key: key, displayName: "Field notes")]
+        model.sessions = [MaxChatSessionEntry(key: key, displayName: "Field notes")]
         XCTAssertEqual(model.forwardedSource(for: forwarded), ChatForwardedSource(name: "Field notes", link: link))
     }
 
@@ -171,8 +171,8 @@ final class ChatHistoryProjectionTests: XCTestCase {
         let model = self.model()
         defer { model.detachTransport() }
         let key = "agent:main:cron:daily:run:today"
-        func row(_ metadata: String, role: String = "assistant") throws -> AurotroneChatMessage {
-            try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
+        func row(_ metadata: String, role: String = "assistant") throws -> MaxChatMessage {
+            try JSONDecoder().decode(MaxChatMessage.self, from: Data("""
             {"role":"\(role)","content":"Two reviews are ready.",\(metadata)}
             """.utf8))
         }
@@ -196,19 +196,19 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testDirectScheduledResultKeepsItsClockWithoutInventingALink() throws {
         let model = self.model()
         defer { model.detachTransport() }
-        func message(_ metadata: String) throws -> AurotroneChatMessage {
-            try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
-            {"role":"assistant","content":"Done","aurotroneAutomation":\(metadata)}
+        func message(_ metadata: String) throws -> MaxChatMessage {
+            try JSONDecoder().decode(MaxChatMessage.self, from: Data("""
+            {"role":"assistant","content":"Done","maxAutomation":\(metadata)}
             """.utf8))
         }
         let direct = try message(#"{"kind":"cron","jobId":"daily","runId":"run"}"#)
-        let cached = try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONEncoder().encode(direct))
+        let cached = try JSONDecoder().decode(MaxChatMessage.self, from: JSONEncoder().encode(direct))
         let expected = ChatForwardedSource(name: nil, link: nil, isAutomation: true)
         XCTAssertEqual(model.forwardedSource(for: direct), expected)
         XCTAssertEqual(model.forwardedSource(for: cached), expected)
         XCTAssertNil(try model.forwardedSource(for: message(#"{"kind":"cron","jobId":"daily"}"#)))
         XCTAssertNil(try model.forwardedSource(for: message(#"{"kind":"cron","jobId":" ","runId":"run"}"#)))
-        let old = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
+        let old = try JSONDecoder().decode(MaxChatMessage.self, from: Data("""
         {"role":"assistant","content":"Done","provenance":{"kind":"inter_session","sourceTool":"sessions_send"}}
         """.utf8))
         XCTAssertEqual(model.forwardedSource(for: old), ChatForwardedSource(name: nil, link: nil))
@@ -218,7 +218,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
         let model = self.model()
         defer { model.detachTransport() }
         let key = "agent:other:source"
-        let link = try XCTUnwrap(AurotroneChatSessionLink.key(key))
+        let link = try XCTUnwrap(MaxChatSessionLink.key(key))
         let source = ChatForwardedSource(name: nil, link: link)
         var count = 0
         let observation = model.forwardedSharingChanges.sink { changedKey in
@@ -247,12 +247,12 @@ final class ChatHistoryProjectionTests: XCTestCase {
             phase: "commentary",
             streamFallback: .init(source: "segment", itemId: "saved", runId: runID))]
 
-        func item(_ id: String, _ seq: Int, _ text: String) -> AurotroneAgentEventPayload {
+        func item(_ id: String, _ seq: Int, _ text: String) -> MaxAgentEventPayload {
             .init(runId: runID, seq: seq, stream: "item", ts: seq, data: [
                 "kind": .init("preamble"), "itemId": .init(id), "phase": .init("end"), "progressText": .init(text),
             ])
         }
-        func replay(_ events: [AurotroneAgentEventPayload]) -> UInt64 {
+        func replay(_ events: [MaxAgentEventPayload]) -> UInt64 {
             let before = model.timelineRevision
             model.applyInFlightRunSnapshot(.init(
                 sessionKey: "main",
@@ -283,13 +283,13 @@ final class ChatHistoryProjectionTests: XCTestCase {
     private typealias Projection = ChatTranscriptPresentation
     private lazy var history = Projection.History()
 
-    private func model() -> AurotroneChatViewModel {
-        AurotroneChatViewModel(sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
+    private func model() -> MaxChatViewModel {
+        MaxChatViewModel(sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
     }
 
     private func inputs(
-        _ model: AurotroneChatViewModel,
-        options: AurotroneChatDisplayOptions = .assistantTrace,
+        _ model: MaxChatViewModel,
+        options: MaxChatDisplayOptions = .assistantTrace,
         search: Bool = false,
         collapse: Bool = true) -> Projection.Inputs
     {
@@ -324,9 +324,9 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testHistoricalTextRowRebuildsForEditedTextAndNewSession() {
         let model = self.model()
         defer { model.detachTransport() }
-        let original = AurotroneChatMessage(
+        let original = MaxChatMessage(
             role: "assistant", content: [.init(type: "text", text: "Before")], timestamp: 1)
-        func inputs(_ message: AurotroneChatMessage, generation: UInt64 = 0) -> ChatHistoricalTextRowInputs {
+        func inputs(_ message: MaxChatMessage, generation: UInt64 = 0) -> ChatHistoricalTextRowInputs {
             ChatHistoricalTextRowInputs(
                 scope: .init(
                     modelID: ObjectIdentifier(model),
@@ -364,7 +364,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testStreamingWordsStayInTailUntilToolSealsNarration() throws {
         let model = self.model()
         defer { model.detachTransport() }
-        let user = AurotroneChatMessage(
+        let user = MaxChatMessage(
             role: "user", content: [.init(type: "text", text: "Check the map")], timestamp: 1, transcriptRunID: "route")
         model.replaceMessages([user])
         model.handleTransportEvent(.chat(.init(
@@ -421,13 +421,13 @@ final class ChatHistoryProjectionTests: XCTestCase {
         let model = self.model()
         defer { model.detachTransport() }
         let wire = try CommandStretchFixture.openAI.history(finished: true)
-        let history = await AurotroneChatViewModel.decodeMessages(wire)
-        let request = AurotroneChatMessage(
+        let history = await MaxChatViewModel.decodeMessages(wire)
+        let request = MaxChatMessage(
             role: "user", content: [.init(type: "text", text: "Move and check")], timestamp: 1,
             idempotencyKey: "move:user")
-        let move = AurotroneChatMessage(
+        let move = MaxChatMessage(
             role: "custom", content: [], timestamp: 2, details: .init(["projectName": "Juniper"]),
-            customType: "aurotrone.project-move")
+            customType: "max.project-move")
         model.replaceMessages([request, move] + history.dropFirst())
 
         let transcript = self.checked(self.inputs(model))
@@ -444,7 +444,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
         let wire = try JSONDecoder().decode([AnyCodable].self, from: Data(contentsOf: url))
         let model = self.model()
         defer { model.detachTransport() }
-        await model.replaceMessages(AurotroneChatViewModel.decodeMessages(wire))
+        await model.replaceMessages(MaxChatViewModel.decodeMessages(wire))
         model.adoptRun(runId: "sample-run", bufferedText: "Writing the summary.")
         XCTAssertEqual(model.streamingAssistantRunID, "sample-run")
         XCTAssertFalse(model.toolActivities.contains { !$0.isComplete })
@@ -485,7 +485,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
         let final = try JSONDecoder().decode(AnyCodable.self, from: Data(#"""
         {"role":"assistant","phase":"final_answer","provider":"openai","model":"gpt-4o",
          "content":"The sample checks are complete.","timestamp":1700000042001,
-         "__aurotrone":{"id":"answer","runId":"sample-run","recordTimestampMs":1700000042001}}
+         "__max":{"id":"answer","runId":"sample-run","recordTimestampMs":1700000042001}}
         """#.utf8))
         model.handleTransportEvent(.chat(.init(
             runId: "sample-run", sessionKey: "main", state: "final", message: final, errorMessage: nil)))
@@ -496,7 +496,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
         let settled = self.checked(self.inputs(model))
         let reopened = self.model()
         defer { reopened.detachTransport() }
-        await reopened.replaceMessages(AurotroneChatViewModel.decodeMessages(wire + [final]))
+        await reopened.replaceMessages(MaxChatViewModel.decodeMessages(wire + [final]))
         for projection in [settled, self.checked(self.inputs(reopened))] {
             XCTAssertEqual(projection.rows.count, 3)
             XCTAssertEqual(projection.rows.last?.workMessage?.rawText, "The sample checks are complete.")
@@ -518,9 +518,9 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testLiveRunTransitionsReusePreparedHistoryUntilMessagesChange() {
         let model = self.model()
         defer { model.detachTransport() }
-        let input = AurotroneChatMessage(
+        let input = MaxChatMessage(
             role: "user", content: [.init(type: "text", text: "Route?")], timestamp: 1)
-        var answer = AurotroneChatMessage(
+        var answer = MaxChatMessage(
             role: "assistant", content: [.init(type: "text", text: "Take the river trail.")], timestamp: 2)
         model.replaceMessages([input, answer])
         let idle = self.checked(self.inputs(model))
@@ -559,23 +559,23 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testCorrectedAnswerReleasesThePreviousTailWhileReusingThePrefix() throws {
         let model = self.model()
         defer { model.detachTransport() }
-        func prompt(_ name: String, at time: Int) throws -> AurotroneChatMessage {
-            try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
-            {"role":"user","content":"Question","timestamp":\(time),"__aurotrone":{\
+        func prompt(_ name: String, at time: Int) throws -> MaxChatMessage {
+            try JSONDecoder().decode(MaxChatMessage.self, from: Data("""
+            {"role":"user","content":"Question","timestamp":\(time),"__max":{\
             "senderIdentity":{"type":"profile","id":"\(name)"},"senderName":"\(name)"}}
             """.utf8))
         }
         let prefix = try [
             prompt("Alex", at: 1),
-            AurotroneChatMessage(role: "assistant", content: [.init(type: "text", text: "Done")], timestamp: 2),
-            AurotroneChatMessage(
+            MaxChatMessage(role: "assistant", content: [.init(type: "text", text: "Done")], timestamp: 2),
+            MaxChatMessage(
                 role: "user",
                 content: [.init(type: "text", text: "Context")],
                 timestamp: 3,
                 provenance: .init(kind: "internal_system", sourceTool: "cli_harness_context")),
             prompt("Blair", at: 4),
         ]
-        let reply = AurotroneChatMessage(
+        let reply = MaxChatMessage(
             role: "assistant", content: [.init(type: "text", text: "Corrected")], timestamp: 5)
         weak var previous: NSString?
         autoreleasepool {
@@ -597,7 +597,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
         let expanded = self.checked(self.inputs(model, collapse: false))
         XCTAssertTrue(expanded.replyLines.isTriviallyIdentical(to: projected.replyLines))
 
-        let next = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Another")], timestamp: 6)
+        let next = MaxChatMessage(role: "user", content: [.init(type: "text", text: "Another")], timestamp: 6)
         model.replaceMessages(prefix + [reply, next])
         let appended = self.checked(self.inputs(model, collapse: false))
         XCTAssertEqual(appended.inspectionRows.firstIndex { $0.id == next.id }, 4)
@@ -612,7 +612,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testTerminalPrefixMatchesFreshProjectionWithLateRunsAndSameIDEdits() {
         let model = self.model()
         defer { model.detachTransport() }
-        func message(_ role: String, _ text: String, _ run: String?, _ time: Double) -> AurotroneChatMessage {
+        func message(_ role: String, _ text: String, _ run: String?, _ time: Double) -> MaxChatMessage {
             .init(role: role, content: [.init(type: "text", text: text)], timestamp: time, transcriptRunID: run)
         }
         let input = message("user", "Earlier", "old", 1)
@@ -643,16 +643,16 @@ final class ChatHistoryProjectionTests: XCTestCase {
         defer { model.detachTransport() }
         let history = """
         [
-          {"role":"user","content":"First","__aurotrone":{"runId":"trip:user"}},
-          {"role":"assistant","content":"Done","__aurotrone":{"runId":"trip:user"}},
+          {"role":"user","content":"First","__max":{"runId":"trip:user"}},
+          {"role":"assistant","content":"Done","__max":{"runId":"trip:user"}},
           {"role":"user","content":"Continue"},
-          {"role":"custom","customType":"aurotrone.nested-tool.v1","__aurotrone":{"runId":"trip:user:user"},
+          {"role":"custom","customType":"max.nested-tool.v1","__max":{"runId":"trip:user:user"},
            "content":[{"type":"toolCall","id":"inner","parentToolCallId":"outer","name":"read"}]},
           {"role":"assistant","content":"Late answer","provider":"openai","model":"sample","phase":"final_answer",
-           "__aurotrone":{"runId":"trip:user:user"}}
+           "__max":{"runId":"trip:user:user"}}
         ]
         """
-        let rows = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(history.utf8))
+        let rows = try JSONDecoder().decode([MaxChatMessage].self, from: Data(history.utf8))
         model.replaceMessages(Array(rows.prefix(2)))
         _ = self.history.project(self.inputs(model))
         model.replaceMessages(Array(rows.prefix(3)))
@@ -718,7 +718,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
         let newRow = ChatTranscriptRow.message(.init(
             role: "user", content: [.init(type: "text", text: "New")], timestamp: 2))
         func check(
-            _ change: () -> Void = {}, owner: AurotroneChatViewModel? = nil,
+            _ change: () -> Void = {}, owner: MaxChatViewModel? = nil,
             rows: [ChatTranscriptRow]? = nil, live: Bool = false, run: String? = nil, search: Bool = false,
             file: StaticString = #filePath, line: UInt = #line)
         {
@@ -817,7 +817,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testToolDiffUpdatesTheStepWithoutInvalidatingHistory() {
         let model = self.model()
         defer { model.detachTransport() }
-        let call = AurotroneChatPendingToolCall(
+        let call = MaxChatPendingToolCall(
             toolCallId: "edit", name: "apply_patch", args: nil, startedAt: 1, isError: nil, runID: "run")
         model.turnToolCallsById[call.id] = call
         let changed = Mutex(false)
@@ -838,7 +838,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
             model.turnToolCallsById[id] = .init(
                 toolCallId: id, name: "apply_patch", args: nil, startedAt: 1, isError: nil, runID: run)
         }
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "assistant",
             content: [.init(type: "toolCall", id: "other"), .init(type: "toolCall", id: "edit")],
             timestamp: 1,
@@ -854,17 +854,17 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testToolUpdatesReuseClosedReceiptsUntilHistoryChangesOutsideTheTurn() throws {
         let model = self.model()
         defer { model.detachTransport() }
-        var messages = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
+        var messages = try JSONDecoder().decode([MaxChatMessage].self, from: Data(#"""
         [
           {"role":"user","content":"Earlier task","timestamp":1},
           {"role":"assistant","content":[{"type":"toolCall","id":"old-call","name":"read"}],"timestamp":2},
           {"role":"toolResult","toolCallId":"old-call","content":"First receipt","timestamp":3},
           {"role":"assistant","content":"Earlier answer","timestamp":4},
-          {"role":"user","content":"Current task","timestamp":5,"__aurotrone":{"runId":"current"}}
+          {"role":"user","content":"Current task","timestamp":5,"__max":{"runId":"current"}}
         ]
         """#.utf8))
         let oldCall = messages[1].id
-        func receipt(_ projection: Projection) throws -> [AurotroneChatMessageContent] {
+        func receipt(_ projection: Projection) throws -> [MaxChatMessageContent] {
             try XCTUnwrap(projection.inspectionRows.first { $0.id == oldCall }?.workMessage).content
         }
         model.replaceMessages(messages)
@@ -886,15 +886,15 @@ final class ChatHistoryProjectionTests: XCTestCase {
         messages.remove(at: 2)
         model.replaceMessages(messages)
         XCTAssertEqual(try receipt(self.checked(self.inputs(model))).count, 1)
-        let page = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Earlier page")], timestamp: 0)
+        let page = MaxChatMessage(role: "user", content: [.init(type: "text", text: "Earlier page")], timestamp: 0)
         messages.insert(page, at: 0)
         model.replaceMessages(messages)
         XCTAssertEqual(self.checked(self.inputs(model)).inspectionRows.first?.id, page.id)
-        let blocks: [AurotroneChatMessageContent] = [
+        let blocks: [MaxChatMessageContent] = [
             .init(type: "text", text: "Starting"), .init(type: "toolCall", id: "active-call", name: "read"),
             .init(type: "text", text: "Read it"),
         ]
-        let split = AurotroneChatMessage(role: "assistant", content: blocks, timestamp: 7, transcriptRunID: "current")
+        let split = MaxChatMessage(role: "assistant", content: blocks, timestamp: 7, transcriptRunID: "current")
         messages.append(split)
         model.replaceMessages(messages)
         let parts = try XCTUnwrap(self.checked(self.inputs(model)).inspectionRows.last?.workMessage)
@@ -912,7 +912,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testMacPermissionFailureStaysVisibleAfterTheAnswer() throws {
         let model = self.model()
         defer { model.detachTransport() }
-        let messages = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
+        let messages = try JSONDecoder().decode([MaxChatMessage].self, from: Data(#"""
         [
           {"role":"user","content":"Take a screenshot.","timestamp":1},
           {"role":"assistant","provider":"openai","model":"test-model","timestamp":2,
@@ -962,27 +962,27 @@ final class ChatHistoryProjectionTests: XCTestCase {
         XCTAssertEqual(try recovery("denied", #"["screenRecording"]"#), .permissions)
         XCTAssertEqual(try recovery("stale-grant", #"["accessibility"]"#), .permissions)
         XCTAssertEqual(try recovery("not-determined", #"["camera"]"#), .permissions)
-        XCTAssertEqual(try recovery("disabled-in-aurotrone", #"["cameraEnabled"]"#), .capabilities)
-        XCTAssertEqual(try recovery("disabled-in-aurotrone", #"["location"]"#), .permissions)
+        XCTAssertEqual(try recovery("disabled-in-max", #"["cameraEnabled"]"#), .capabilities)
+        XCTAssertEqual(try recovery("disabled-in-max", #"["location"]"#), .permissions)
         XCTAssertEqual(try recovery("restart-required", #"["screenRecording"]"#), .relaunch)
     }
 
     func testLiveMacPermissionRefusalStandsAloneWhileHistoryHoldsOnlyTheCall() throws {
         let model = self.model()
         defer { model.detachTransport() }
-        let messages = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
+        let messages = try JSONDecoder().decode([MaxChatMessage].self, from: Data(#"""
         [
           {"role":"user","content":"Read the notes, then take a screenshot.","timestamp":1},
-          {"role":"assistant","timestamp":2,"__aurotrone":{"id":"read-call","runId":"run"},
+          {"role":"assistant","timestamp":2,"__max":{"id":"read-call","runId":"run"},
            "content":[{"type":"toolCall","id":"read","name":"read","arguments":{"path":"notes.md"}}]},
           {"role":"toolResult","toolCallId":"read","toolName":"read","timestamp":3,
-           "__aurotrone":{"id":"read-result","runId":"run"},"content":"Notes"},
-          {"role":"assistant","timestamp":4,"__aurotrone":{"id":"capture-call","runId":"run"},
+           "__max":{"id":"read-result","runId":"run"},"content":"Notes"},
+          {"role":"assistant","timestamp":4,"__max":{"id":"capture-call","runId":"run"},
            "content":[{"type":"toolCall","id":"capture","name":"computer"}]}
         ]
         """#.utf8))
         model.replaceMessages(messages)
-        var call = AurotroneChatPendingToolCall(
+        var call = MaxChatPendingToolCall(
             toolCallId: "capture", name: "computer", args: nil, startedAt: 4, isError: true, runID: "run")
         call.isComplete = true
         call.result = AnyCodable(["details": AnyCodable(["permissionMissing": AnyCodable([
@@ -1003,15 +1003,15 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testDisplayFiltersSearchAndCollapsePreserveReceiptOrder() throws {
         let model = self.model()
         defer { model.detachTransport() }
-        var messages = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
+        var messages = try JSONDecoder().decode([MaxChatMessage].self, from: Data(#"""
         [
-          {"role":"user","content":"Find a route","timestamp":1,"__aurotrone":{"runId":"route"}},
-          {"role":"assistant","provider":"openai","model":"map-model","timestamp":2,"__aurotrone":{"runId":"route"},
+          {"role":"user","content":"Find a route","timestamp":1,"__max":{"runId":"route"}},
+          {"role":"assistant","provider":"openai","model":"map-model","timestamp":2,"__max":{"runId":"route"},
            "content":[{"type":"thinking","thinking":"Compare trails"}]},
-          {"role":"assistant","provider":"openai","model":"map-model","timestamp":3,"__aurotrone":{"runId":"route"},
+          {"role":"assistant","provider":"openai","model":"map-model","timestamp":3,"__max":{"runId":"route"},
            "content":[{"type":"toolCall","id":"map","name":"read"}]},
           {"role":"toolResult","toolCallId":"map","toolName":"read","content":"River trail","timestamp":4},
-          {"role":"assistant","provider":"openai","model":"map-model","timestamp":5,"__aurotrone":{"runId":"route"},
+          {"role":"assistant","provider":"openai","model":"map-model","timestamp":5,"__max":{"runId":"route"},
            "phase":"final_answer","content":"Take the river trail."}
         ]
         """#.utf8))
@@ -1029,7 +1029,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
             folded.rows, liveRunID: nil, hasLiveContent: false, searchActive: false)
         XCTAssertEqual(groups.map(\.id), [.row(ids[0]), .run("route", ids[0], 0)])
         XCTAssertEqual(groups.last?.answerID, ids[4])
-        let filters: [(AurotroneChatDisplayOptions, [UUID])] = [
+        let filters: [(MaxChatDisplayOptions, [UUID])] = [
             ([], [ids[0], ids[4]]), (.reasoning, [ids[0], ids[1], ids[4]]),
             (.toolActivity, [ids[0], ids[2], ids[4]]), (.assistantTrace, [ids[0], ids[1], ids[2], ids[4]]),
         ]
@@ -1051,10 +1051,10 @@ final class ChatHistoryProjectionTests: XCTestCase {
     func testSameIDHistoryEditsAndCancellationReplaceMiddleRowAndFooter() throws {
         let model = self.model()
         defer { model.detachTransport() }
-        let input = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Route?")], timestamp: 1)
-        var answer = AurotroneChatMessage(
+        let input = MaxChatMessage(role: "user", content: [.init(type: "text", text: "Route?")], timestamp: 1)
+        var answer = MaxChatMessage(
             role: "assistant", content: [.init(type: "text", text: "Use trail A.")], timestamp: 2, model: "map-a")
-        let queued = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Next?")], timestamp: 3)
+        let queued = MaxChatMessage(role: "user", content: [.init(type: "text", text: "Next?")], timestamp: 3)
         model.replaceMessages([input, answer, queued])
         let before = self.checked(self.inputs(model))
         XCTAssertEqual(before.rows.map(\.id), [input.id, answer.id, queued.id])
@@ -1078,7 +1078,7 @@ final class ChatHistoryProjectionTests: XCTestCase {
             a.detachTransport()
             b.detachTransport()
         }
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "user", content: [.init(type: "text", text: "Saved route")], timestamp: 1)
         a.replaceMessages([message])
         b.replaceMessages([message])

@@ -13,12 +13,12 @@ export async function createControlUiBuildInputs(
   const limited = hasBundledPluginBuildSelection(env);
   const { sources, directories } = controlUiPluginBuildInputs(
     repoRoot,
-    limited ? env : { ...env, AUROTRONE_BUILD_PRIVATE_QA: "1" },
+    limited ? env : { ...env, MAX_BUILD_PRIVATE_QA: "1" },
   );
   const sourcePluginInventory = sources?.map(({ id, isolated, packageJson }) => {
-    const aurotrone =
-      isRecord(packageJson) && isRecord(packageJson.aurotrone) ? packageJson.aurotrone : undefined;
-    return [id, isolated, aurotrone?.controlUi];
+    const max =
+      isRecord(packageJson) && isRecord(packageJson.max) ? packageJson.max : undefined;
+    return [id, isolated, max?.controlUi];
   });
   const paths: BuildCacheEntry[] = [
     { path: "ui", excludeDirectories: ["node_modules"] },
@@ -46,7 +46,7 @@ export async function createControlUiBuildInputs(
     "src/gateway/assets/session-card/InstrumentSerif-Regular.ttf",
     ...directories.flatMap((id) => {
       const relative = `dist/extensions/${id}`;
-      const manifestPath = path.join(repoRoot, relative, "aurotrone.plugin.json");
+      const manifestPath = path.join(repoRoot, relative, "max.plugin.json");
       if (!fs.existsSync(manifestPath)) {
         return [];
       }
@@ -59,7 +59,7 @@ export async function createControlUiBuildInputs(
       }
       return [
         `${relative}/package.json`,
-        `${relative}/aurotrone.plugin.json`,
+        `${relative}/max.plugin.json`,
         `${relative}/dist/control-ui`,
       ];
     }),
@@ -82,9 +82,9 @@ export async function createControlUiBuildInputs(
       fs,
       [
         "NODE_ENV",
-        "AUROTRONE_CONTROL_UI_BASE_PATH",
-        "AUROTRONE_CONTROL_UI_RELEASE_BUILD",
-        "AUROTRONE_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS",
+        "MAX_CONTROL_UI_BASE_PATH",
+        "MAX_CONTROL_UI_RELEASE_BUILD",
+        "MAX_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS",
       ],
       env,
       JSON.stringify({

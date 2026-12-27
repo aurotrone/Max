@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 enum ControlUIHubPage {
@@ -91,7 +91,7 @@ struct ControlUIHubScreen: View {
     @Environment(\.gatewayPageRecovery) private var recovery
     @State private var failedAccessBoundaryIdentity: Int?
     let page: ControlUIHubPage
-    var headerSidebarAction: AurotroneSidebarHeaderAction?
+    var headerSidebarAction: MaxSidebarHeaderAction?
     var usesNativeNavigationChrome = false
 
     var body: some View {
@@ -119,7 +119,7 @@ struct ControlUIHubScreen: View {
             authScriptProvider = nil
         }
         return ZStack {
-            AurotroneProBackground()
+            MaxProBackground()
             if let url,
                accessCookieAdmission.isAvailable,
                self.failedAccessBoundaryIdentity != webContentIdentity
@@ -147,22 +147,22 @@ struct ControlUIHubScreen: View {
         }
         .navigationTitle(self.page.title)
         .navigationBarTitleDisplayMode(.inline)
-        .modifier(AurotroneSidebarRevealToolbarVisibility(action: self.headerSidebarAction) { isRevealShown in
+        .modifier(MaxSidebarRevealToolbarVisibility(action: self.headerSidebarAction) { isRevealShown in
             self.usesNativeNavigationChrome || isRevealShown ? .visible : .hidden
         })
         .toolbar {
             if let headerSidebarAction {
-                AurotroneSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
+                MaxSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
             }
         }
     }
 
     @ViewBuilder private var unavailableCard: some View {
         if GatewayStatusBuilder.buildChat(appModel: self.appModel) == .connected {
-            AurotroneUnavailableView(
+            MaxUnavailableView(
                 systemImage: self.page.symbol,
                 title: self.page.failedTitle,
-                message: String(localized: "Aurotrone on your computer didn’t allow this."),
+                message: String(localized: "Max on your computer didn’t allow this."),
                 primary: .init(
                     title: String(localized: "Try Again"),
                     accessibilityIdentifier: "ControlUIHub.TryAgain",

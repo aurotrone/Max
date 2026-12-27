@@ -1,7 +1,7 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
-import ai.aurotrone.app.GatewayCredentials
-import ai.aurotrone.app.SecurePrefs
+import ai.max.app.GatewayCredentials
+import ai.max.app.SecurePrefs
 import android.content.Context
 import android.content.SharedPreferences
 import org.junit.Assert.assertEquals
@@ -197,7 +197,7 @@ class DeviceAuthStoreTest {
     val app = RuntimeEnvironment.getApplication()
     val securePrefs =
       CommitControlledSharedPreferences(
-        app.getSharedPreferences("aurotrone.node.secure.test.${UUID.randomUUID()}", Context.MODE_PRIVATE),
+        app.getSharedPreferences("max.node.secure.test.${UUID.randomUUID()}", Context.MODE_PRIVATE),
       )
     return SecurePrefs(app, securePrefsOverride = securePrefs) to securePrefs
   }

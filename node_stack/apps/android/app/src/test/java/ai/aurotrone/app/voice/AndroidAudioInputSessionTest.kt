@@ -1,4 +1,4 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
 import android.Manifest
 import android.content.Context

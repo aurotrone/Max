@@ -34,7 +34,7 @@ export function parseOptionalPositiveInt(value: string | undefined, label: strin
 }
 
 function isSystemThrottleDisabled(env: Record<string, string | undefined>) {
-  const normalized = env.AUROTRONE_VITEST_DISABLE_SYSTEM_THROTTLE?.trim().toLowerCase();
+  const normalized = env.MAX_VITEST_DISABLE_SYSTEM_THROTTLE?.trim().toLowerCase();
   return normalized === "1" || normalized === "true";
 }
 
@@ -50,21 +50,21 @@ export function isCiLikeEnv(env: Record<string, string | undefined> = process.en
 export function shouldContinueVitestFailures(
   env: Record<string, string | undefined> = process.env,
 ) {
-  return isCiLikeEnv(env) || env.AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE === "1";
+  return isCiLikeEnv(env) || env.MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE === "1";
 }
 
 /** @internal Shared repository-script contract. */
 export function resolveLocalVitestEnv(
   env: Record<string, string | undefined> = process.env,
 ): Record<string, string | undefined> {
-  const normalizedLocalCheck = env.AUROTRONE_LOCAL_CHECK?.trim().toLowerCase();
+  const normalizedLocalCheck = env.MAX_LOCAL_CHECK?.trim().toLowerCase();
   if (isCiLikeEnv(env) || (normalizedLocalCheck !== "0" && normalizedLocalCheck !== "false")) {
     return env;
   }
 
   return {
     ...env,
-    AUROTRONE_LOCAL_CHECK: "1",
+    MAX_LOCAL_CHECK: "1",
   };
 }
 
@@ -81,7 +81,7 @@ export function detectVitestHostInfo() {
   };
 }
 
-const SCHEDULING_HOST_INFO = Symbol.for("aurotrone.vitestSchedulingHostInfo");
+const SCHEDULING_HOST_INFO = Symbol.for("max.vitestSchedulingHostInfo");
 
 function schedulingHostInfo(): ReturnType<typeof detectVitestHostInfo> {
   const store = globalThis as Record<PropertyKey, unknown>;
@@ -126,10 +126,10 @@ export function resolveLocalVitestScheduling(
   pool: "forks" | "threads" = "threads",
 ): LocalVitestScheduling {
   const override = parseOptionalPositiveInt(
-    env.AUROTRONE_VITEST_MAX_WORKERS ?? env.AUROTRONE_TEST_WORKERS,
-    env.AUROTRONE_VITEST_MAX_WORKERS === undefined
-      ? "AUROTRONE_TEST_WORKERS"
-      : "AUROTRONE_VITEST_MAX_WORKERS",
+    env.MAX_VITEST_MAX_WORKERS ?? env.MAX_TEST_WORKERS,
+    env.MAX_VITEST_MAX_WORKERS === undefined
+      ? "MAX_TEST_WORKERS"
+      : "MAX_VITEST_MAX_WORKERS",
   );
   if (override !== null) {
     const maxWorkers = clamp(override, 1, 16);

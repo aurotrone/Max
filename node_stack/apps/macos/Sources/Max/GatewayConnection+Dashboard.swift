@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 extension GatewayConnection {
     /// The authenticated hello owns browser sign-in discovery; no admin-only

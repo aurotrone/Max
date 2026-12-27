@@ -180,7 +180,7 @@ def exercise(app, Atspi, GLib, *, remote_only, inline_fixture, binary, gateway_s
             inline_fixture.exercise(app, binary, wait, Atspi)
         return
 
-    wait("Welcome to Aurotrone", "heading")
+    wait("Welcome to Max", "heading")
     click("Get started")
     wait("Where should your assistant live?", "heading")
     click("On another computer", "toggle button", prefix=True)
@@ -198,11 +198,11 @@ def exercise(app, Atspi, GLib, *, remote_only, inline_fixture, binary, gateway_s
         print("PASS: native first-run remote choices", flush=True)
         return
     click("Back")
-    wait("Welcome to Aurotrone", "heading")
+    wait("Welcome to Max", "heading")
     click("Get started")
     click("On this computer", "toggle button", prefix=True)
     # Stop before installation; the dedicated onboarding fixture owns that proof.
-    wait("Install bundled Aurotrone", "push button")
+    wait("Install bundled Max", "push button")
     # The choice owns the visible version; standalone discovery text is hidden here.
     wait("On this computer", "toggle button", prefix=True,
          predicate=lambda node: "Bundled with app v" in node.get_name())
@@ -386,8 +386,8 @@ def main():
     binary = args.binary.resolve(strict=True)
     if not os.access(binary, os.X_OK):
         parser.error("The native app binary must be executable")
-    if shutil.which("aurotrone", path="/usr/bin:/bin"):
-        parser.error("The minimal system PATH must not contain an Aurotrone CLI")
+    if shutil.which("max", path="/usr/bin:/bin"):
+        parser.error("The minimal system PATH must not contain an Max CLI")
     if args.inline_browser and not os.access("/usr/bin/xdotool", os.X_OK):
         parser.error("Inline browser pointer proof requires xdotool")
     if args.window_chrome or args.gateway_switch or args.gateway_onboarding or args.local_start_failure or args.quick_chat or args.desktop_sharing:
@@ -419,7 +419,7 @@ def main():
 
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, interrupted)
-    with tempfile.TemporaryDirectory(prefix="aurotrone-first-run-") as directory:
+    with tempfile.TemporaryDirectory(prefix="max-first-run-") as directory:
         root = Path(directory)
         # Allowlisting drops CLI/config overrides, credentials and existing desktop state.
         env = {
@@ -452,7 +452,7 @@ def main():
         if not any((args.local_start_failure, args.inline_browser, args.gateway_switch, args.gateway_onboarding,
                       args.quick_chat, args.desktop_sharing)):
             # A saved config preserves manual setup, including the window-chrome scenario.
-            config = root / ".aurotrone/aurotrone.json"
+            config = root / ".max/Max.json"
             config.parent.mkdir(mode=0o700, parents=True)
             config.write_text("{}\n")
         # Native AT-SPI calls can block Python signal handlers. Keep the deadline

@@ -150,7 +150,7 @@ export function resolveBenchRssResult({
 function runBenchCommand(params: BenchCommandParams) {
   const env = { ...process.env };
   if (typeof params.maxWorkers === "number") {
-    env.AUROTRONE_VITEST_MAX_WORKERS = String(params.maxWorkers);
+    env.MAX_VITEST_MAX_WORKERS = String(params.maxWorkers);
   }
   const startedAt = process.hrtime.bigint();
   const commandArgs = params.rss ? ["-l", ...params.command] : params.command;

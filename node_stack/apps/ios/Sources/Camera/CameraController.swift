@@ -1,6 +1,6 @@
 import AVFoundation
 import Foundation
-import AurotroneKit
+import MaxKit
 import os
 
 actor CameraController: CameraServicing {
@@ -27,8 +27,8 @@ actor CameraController: CameraServicing {
     }
 
     func snap(
-        params: AurotroneCameraSnapParams,
-        defaultFacing: AurotroneCameraFacing = .front) async throws -> AurotroneCameraSnapResult
+        params: MaxCameraSnapParams,
+        defaultFacing: MaxCameraFacing = .front) async throws -> MaxCameraSnapResult
     {
         let facing = Self.resolveFacing(params.facing, defaultFacing: defaultFacing)
         let format = params.format ?? .jpg
@@ -89,8 +89,8 @@ actor CameraController: CameraServicing {
     }
 
     func clip(
-        params: AurotroneCameraClipParams,
-        defaultFacing: AurotroneCameraFacing = .front) async throws -> AurotroneCameraClipResult
+        params: MaxCameraClipParams,
+        defaultFacing: MaxCameraFacing = .front) async throws -> MaxCameraClipResult
     {
         let facing = Self.resolveFacing(params.facing, defaultFacing: defaultFacing)
         let durationMs = CaptureRateLimits.clampDurationMs(params.durationMs, defaultMs: 3000)
@@ -106,9 +106,9 @@ actor CameraController: CameraServicing {
         }
 
         let movURL = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-camera-\(UUID().uuidString).mov")
+            .appendingPathComponent("max-camera-\(UUID().uuidString).mov")
         let mp4URL = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-camera-\(UUID().uuidString).mp4")
+            .appendingPathComponent("max-camera-\(UUID().uuidString).mp4")
         defer {
             try? FileManager().removeItem(at: movURL)
             try? FileManager().removeItem(at: mp4URL)
@@ -144,9 +144,9 @@ actor CameraController: CameraServicing {
             hasAudio: includeAudio)
     }
 
-    func listDevices() -> [AurotroneCameraDeviceInfo] {
+    func listDevices() -> [MaxCameraDeviceInfo] {
         Self.discoverVideoDevices().map { device in
-            AurotroneCameraDeviceInfo(
+            MaxCameraDeviceInfo(
                 id: device.uniqueID,
                 name: device.localizedName,
                 position: CameraCapturePipelineSupport.positionLabel(device.position),
@@ -174,7 +174,7 @@ actor CameraController: CameraServicing {
     }
 
     private nonisolated static func pickCamera(
-        facing: AurotroneCameraFacing,
+        facing: MaxCameraFacing,
         deviceId: String?) throws -> AVCaptureDevice
     {
         try CameraCapturePipelineSupport.selectCamera(
@@ -226,8 +226,8 @@ actor CameraController: CameraServicing {
     }
 
     nonisolated static func resolveFacing(
-        _ explicitFacing: AurotroneCameraFacing?,
-        defaultFacing: AurotroneCameraFacing) -> AurotroneCameraFacing
+        _ explicitFacing: MaxCameraFacing?,
+        defaultFacing: MaxCameraFacing) -> MaxCameraFacing
     {
         explicitFacing ?? defaultFacing
     }

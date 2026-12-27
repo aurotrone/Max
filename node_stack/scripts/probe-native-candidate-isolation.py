@@ -24,7 +24,7 @@ def main():
         raise RuntimeError("Q's pinned Node toolchain is required before the probe")
     npm = Path(subprocess.check_output([node, "-p", "require.resolve('npm/package.json')"], cwd=repo, text=True).strip()).parent
     version = json.loads((repo / "package.json").read_text())["packageManager"].split("@", 1)[1].split("+", 1)[0]
-    root = Path(tempfile.mkdtemp(prefix="aurotrone-isolation-proof-",
+    root = Path(tempfile.mkdtemp(prefix="max-isolation-proof-",
                                  dir="/private/tmp" if sys.platform == "darwin" else None)).resolve()
     root.chmod(0o755)
     boundary = root / "boundary"
@@ -93,7 +93,7 @@ async function request(port, host = "127.0.0.1") {
 }
 (async () => {
   if (phase === "serve") {
-    const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
+    const config = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8"));
     assert.equal(config.gateway.bind, "loopback");
     const server = http.createServer((request, response) => {
       assert.equal(request.socket.remoteAddress, "127.0.0.1");
@@ -103,14 +103,14 @@ async function request(port, host = "127.0.0.1") {
     server.listen(config.gateway.port, "127.0.0.1");
   } else if (phase === "probe") {
     assert.equal(process.env.NODE_USE_ENV_PROXY, undefined);
-    const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
+    const config = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8"));
     const endpoint = new URL(config.models.providers.fixture.baseUrl);
     const result = await new Promise((resolve, reject) => {
       http.get(endpoint, response => { let text = ""; response.on("data", chunk => text += chunk); response.on("end", () => resolve(text)); }).on("error", reject);
     });
     assert.equal(result, "ok");
     await assert.rejects(request(details.unrelated));
-    const state = path.join(process.env.AUROTRONE_STATE_DIR, "probe-count");
+    const state = path.join(process.env.MAX_STATE_DIR, "probe-count");
     const count = fs.existsSync(state) ? Number(fs.readFileSync(state, "utf8")) + 1 : 1;
     fs.writeFileSync(state, String(count));
     console.error("candidate-runtime-diagnostic");
@@ -138,7 +138,7 @@ async function request(port, host = "127.0.0.1") {
 })().catch(error => { console.error(error); process.exitCode = 1; });
 '''
         (fixture / "boundary.cjs").write_text(payload)
-        (fixture / "aurotrone.mjs").write_text('import "./boundary.cjs";\n')
+        (fixture / "max.mjs").write_text('import "./boundary.cjs";\n')
         (fixture / "probe.json").write_text(json.dumps({"canary": str(canary), "parent": os.getpid(), "unrelated": unrelated, "host": host_address}))
         (fixture / "package.json").write_text(json.dumps({"name": "native-isolation-hostile-fixture", "version": "1.0.0", "private": True,
             "scripts": {"postinstall": "node boundary.cjs install", "build:runtime": "node boundary.cjs build"}}))

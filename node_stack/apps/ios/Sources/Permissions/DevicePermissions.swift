@@ -1,6 +1,6 @@
 import Contacts
 import EventKit
-import AurotroneKit
+import MaxKit
 import Photos
 
 /// Native authorization states map directly to the shared snapshot vocabulary.

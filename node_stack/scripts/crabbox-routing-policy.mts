@@ -1,4 +1,4 @@
-export const AUROTRONE_BUILD_MIN_MEMORY_MIB = 16 * 1024;
+export const MAX_BUILD_MIN_MEMORY_MIB = 16 * 1024;
 
 const workloadAliasEntries = [
   ["check", "ci-fast"],

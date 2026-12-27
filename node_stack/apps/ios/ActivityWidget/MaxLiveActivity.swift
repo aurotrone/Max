@@ -5,48 +5,48 @@ import WidgetKit
 
 /// The agent's avatar, one status mark and one line, in the Dynamic Island, on the Lock Screen and
 /// in StandBy.
-struct AurotroneLiveActivity: Widget {
+struct MaxLiveActivity: Widget {
     var body: some WidgetConfiguration {
-        ActivityConfiguration(for: AurotroneActivityAttributes.self) { context in
+        ActivityConfiguration(for: MaxActivityAttributes.self) { context in
             let model = Model(context: context)
-            AurotroneActivityLockScreenView(
+            MaxActivityLockScreenView(
                 presentation: model.presentation,
                 avatar: model.avatar,
                 badge: model.badge,
                 samples: model.samples,
                 controls: model.controls)
-                .activityBackgroundTint(AurotroneActivityPalette.lockBackground)
-                .activitySystemActionForegroundColor(AurotroneActivityPalette.ink)
+                .activityBackgroundTint(MaxActivityPalette.lockBackground)
+                .activitySystemActionForegroundColor(MaxActivityPalette.ink)
                 .widgetURL(model.link)
         } dynamicIsland: { context in
             let model = Model(context: context)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    AurotroneActivityAvatar(
+                    MaxActivityAvatar(
                         image: model.avatar,
                         badge: model.badge,
-                        size: AurotroneActivityMetrics.expandedAvatar,
+                        size: MaxActivityMetrics.expandedAvatar,
                         dims: model.presentation.dimsAvatar)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    AurotroneActivityExpandedBodyView(
+                    MaxActivityExpandedBodyView(
                         presentation: model.presentation,
                         samples: model.samples,
                         controls: model.controls)
                 }
             } compactLeading: {
-                AurotroneActivityAvatar(
+                MaxActivityAvatar(
                     image: model.avatar,
                     badge: model.badge,
-                    size: AurotroneActivityMetrics.compactAvatar,
+                    size: MaxActivityMetrics.compactAvatar,
                     dims: model.presentation.dimsAvatar)
             } compactTrailing: {
-                AurotroneActivityMarkView(mark: model.presentation.compactMark, samples: model.samples)
+                MaxActivityMarkView(mark: model.presentation.compactMark, samples: model.samples)
             } minimal: {
-                AurotroneActivityAvatar(
+                MaxActivityAvatar(
                     image: model.avatar,
                     badge: model.badge,
-                    size: AurotroneActivityMetrics.compactAvatar,
+                    size: MaxActivityMetrics.compactAvatar,
                     dims: model.presentation.dimsAvatar,
                     tone: model.presentation.minimalTone)
             }
@@ -56,29 +56,29 @@ struct AurotroneLiveActivity: Widget {
             .contentMargins(.top, 12, for: .expanded)
             .contentMargins(.bottom, 18, for: .expanded)
             .widgetURL(model.link)
-            .keylineTint(model.presentation.minimalTone.map(AurotroneActivityPalette.tone))
+            .keylineTint(model.presentation.minimalTone.map(MaxActivityPalette.tone))
         }
     }
 }
 
 /// Everything one render needs, read once from the context.
 private struct Model {
-    let presentation: AurotroneActivityPresentation
+    let presentation: MaxActivityPresentation
     let avatar: UIImage?
     let badge: String
     let samples: [Double]
     let sessionKey: String
     let link: URL?
-    let state: AurotroneActivityAttributes.ContentState
+    let state: MaxActivityAttributes.ContentState
 
-    init(context: ActivityViewContext<AurotroneActivityAttributes>) {
+    init(context: ActivityViewContext<MaxActivityAttributes>) {
         self.sessionKey = context.attributes.sessionKey
         self.state = context.state
-        self.presentation = AurotroneActivityPresentation(state: context.state, isStale: context.isStale)
-        self.avatar = AurotroneActivityAvatarStore.image(named: context.state.avatarFile)
+        self.presentation = MaxActivityPresentation(state: context.state, isStale: context.isStale)
+        self.avatar = MaxActivityAvatarStore.image(named: context.state.avatarFile)
         self.badge = context.state.badge ?? Self.initials(context.attributes.agentName)
         self.samples = (context.state.voiceSamples ?? []).map { Double($0) / 255 }
-        self.link = AurotroneActivityLink.url(sessionKey: context.attributes.sessionKey)
+        self.link = MaxActivityLink.url(sessionKey: context.attributes.sessionKey)
     }
 
     private static func initials(_ name: String) -> String {
@@ -87,53 +87,53 @@ private struct Model {
         return value.isEmpty ? "OC" : value.uppercased()
     }
 
-    var controls: AurotroneActivityControls<AnyView, AnyView, AnyView, AnyView> {
+    var controls: MaxActivityControls<AnyView, AnyView, AnyView, AnyView> {
         let state = self.state
         let link = self.link
-        return AurotroneActivityControls(
+        return MaxActivityControls(
             action: { action in
                 switch action {
                 case .deny, .allowOnce:
-                    let decision: AurotroneActivityDecision = action == .deny ? .deny : .allowOnce
-                    return AnyView(Button(intent: AurotroneActivityApprovalIntent(
+                    let decision: MaxActivityDecision = action == .deny ? .deny : .allowOnce
+                    return AnyView(Button(intent: MaxActivityApprovalIntent(
                         approvalID: state.approvalID ?? "",
                         decision: decision))
                     {
-                        AurotroneActivityButtonLabel(title: action.title, primary: action.isPrimary)
+                        MaxActivityButtonLabel(title: action.title, primary: action.isPrimary)
                     }
                     .buttonStyle(.plain))
                 case let .option(number, _):
-                    return AnyView(Button(intent: AurotroneActivityAnswerIntent(
+                    return AnyView(Button(intent: MaxActivityAnswerIntent(
                         questionID: state.questionID ?? "",
                         optionNumber: number))
                     {
-                        AurotroneActivityButtonLabel(title: action.title, primary: action.isPrimary)
+                        MaxActivityButtonLabel(title: action.title, primary: action.isPrimary)
                     }
                     .buttonStyle(.plain))
                 case .review, .answer:
                     // Review and Answer open the session, where the request waits.
-                    let label = AurotroneActivityButtonLabel(title: action.title, primary: true)
+                    let label = MaxActivityButtonLabel(title: action.title, primary: true)
                     guard let link else { return AnyView(label) }
                     return AnyView(Link(destination: link) { label })
                 }
             },
             mute: { isMuted, size in
-                AnyView(Button(intent: AurotroneActivityMuteIntent()) {
-                    AurotroneActivityRoundButtonLabel(kind: .mute(on: isMuted), size: size)
+                AnyView(Button(intent: MaxActivityMuteIntent()) {
+                    MaxActivityRoundButtonLabel(kind: .mute(on: isMuted), size: size)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(isMuted ? Text("Unmute") : Text("Mute")))
             },
             endCall: { size in
-                AnyView(Button(intent: AurotroneActivityEndCallIntent()) {
-                    AurotroneActivityRoundButtonLabel(kind: .endCall, size: size)
+                AnyView(Button(intent: MaxActivityEndCallIntent()) {
+                    MaxActivityRoundButtonLabel(kind: .endCall, size: size)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("End call")))
             },
             stop: {
-                AnyView(Button(intent: AurotroneActivityStopWorkIntent(sessionKey: self.sessionKey)) {
-                    AurotroneActivityStopLabel()
+                AnyView(Button(intent: MaxActivityStopWorkIntent(sessionKey: self.sessionKey)) {
+                    MaxActivityStopLabel()
                 }
                 .buttonStyle(.plain))
             })

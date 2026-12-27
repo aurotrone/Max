@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 /** Normalizes blank gateway session keys to the legacy main session alias. */
 internal fun normalizeMainKey(raw: String?): String = raw?.trim()?.takeIf(String::isNotEmpty) ?: "main"
@@ -30,5 +30,5 @@ internal fun buildAndroidAppSessionLabel(
 ): String {
   val deviceSuffix = deviceId.take(12)
   val displaySuffix = displayName?.trim()?.takeUtf16Safe(96)?.takeIf { it.isNotEmpty() }
-  return listOfNotNull("Aurotrone App", displaySuffix, deviceSuffix).joinToString(" · ")
+  return listOfNotNull("Max App", displaySuffix, deviceSuffix).joinToString(" · ")
 }

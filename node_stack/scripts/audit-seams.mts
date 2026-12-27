@@ -41,7 +41,7 @@ type PackageJson = {
   devDependencies?: Record<string, string>;
   name?: string;
   private?: boolean;
-  aurotrone?: { install?: { npmSpec?: string } };
+  max?: { install?: { npmSpec?: string } };
 };
 
 const repoRoot = resolveRepoRoot(import.meta.url);
@@ -381,7 +381,7 @@ async function buildMissingPackages(staticLeakClusters: ReadonlySet<string>) {
       continue;
     }
     const missing = Object.keys(pkg.dependencies ?? {})
-      .filter((dep) => dep !== "aurotrone" && !rootDeps.has(dep))
+      .filter((dep) => dep !== "max" && !rootDeps.has(dep))
       .toSorted(compareStrings);
     if (missing.length === 0) {
       continue;
@@ -400,9 +400,9 @@ async function buildMissingPackages(staticLeakClusters: ReadonlySet<string>) {
       decision: classification.decision,
       decisionReason: classification.reason,
       packageName:
-        pkg.name ?? (relativePackagePath === "ui/package.json" ? "aurotrone-control-ui" : null),
+        pkg.name ?? (relativePackagePath === "ui/package.json" ? "max-control-ui" : null),
       packagePath: relativePackagePath,
-      npmSpec: redactNpmSpec(pkg.aurotrone?.install?.npmSpec),
+      npmSpec: redactNpmSpec(pkg.max?.install?.npmSpec),
       private: pkg.private === true,
       pluginSdkReachability:
         pluginSdkEntries.length > 0 ? { staticEntryPoints: pluginSdkEntries } : undefined,

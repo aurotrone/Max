@@ -1,10 +1,10 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayConnectionDisplay
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.gateway.GatewayRegistryEntry
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.GatewayConnectionDisplay
+import ai.max.app.MainViewModel
+import ai.max.app.gateway.GatewayRegistryEntry
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.design.AuroTheme
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

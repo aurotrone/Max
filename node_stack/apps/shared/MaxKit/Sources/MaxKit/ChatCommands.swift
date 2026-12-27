@@ -1,10 +1,10 @@
 import Foundation
 
-public enum AurotroneChatCommand: String, Codable, Sendable {
+public enum MaxChatCommand: String, Codable, Sendable {
     case push = "chat.push"
 }
 
-public struct AurotroneChatPushParams: Codable, Sendable, Equatable {
+public struct MaxChatPushParams: Codable, Sendable, Equatable {
     public var text: String
     public var speak: Bool?
 
@@ -14,7 +14,7 @@ public struct AurotroneChatPushParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneChatPushPayload: Codable, Sendable, Equatable {
+public struct MaxChatPushPayload: Codable, Sendable, Equatable {
     public var messageId: String?
 
     public init(messageId: String? = nil) {

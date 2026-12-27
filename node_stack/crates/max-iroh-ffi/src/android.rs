@@ -9,7 +9,7 @@ use std::sync::Mutex;
 static INSTALLED: Mutex<bool> = Mutex::new(false);
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_ai_aurotrone_iroh_AurotroneIrohAndroid_installNative<'local>(
+pub extern "system" fn Java_ai_max_iroh_MaxIrohAndroid_installNative<'local>(
     mut env: EnvUnowned<'local>,
     _class: JClass<'local>,
     context: JObject<'local>,
@@ -43,7 +43,7 @@ pub(crate) fn require_context() -> Result<(), crate::IrohError> {
     match INSTALLED.lock() {
         Ok(installed) if *installed => Ok(()),
         _ => Err(crate::invalid(
-            "call AurotroneIrohAndroid.install before bind",
+            "call MaxIrohAndroid.install before bind",
         )),
     }
 }

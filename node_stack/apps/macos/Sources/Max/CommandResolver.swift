@@ -1,19 +1,19 @@
 import Foundation
 
 enum CommandResolver {
-    private static let projectRootDefaultsKey = "aurotrone.gatewayProjectRootPath"
-    private static let helperName = "aurotrone"
+    private static let projectRootDefaultsKey = "max.gatewayProjectRootPath"
+    private static let helperName = "max"
     /// Version probes may queue under machine load; keep command resolution tolerant but bounded.
     static let versionProbeTimeout: TimeInterval = 10
 
     static func gatewayEntrypoint(in root: URL) -> String? {
-        ["dist/index.js", "aurotrone.mjs", "bin/aurotrone.js"]
+        ["dist/index.js", "max.mjs", "bin/max.js"]
             .lazy.map { root.appendingPathComponent($0).path }
             .first { FileManager().isReadableFile(atPath: $0) }
     }
 
     static func errorCommand(with message: String) -> [String] {
-        ["/bin/sh", "-c", "printf '%s\\n' \"$1\" >&2; exit 1", "aurotrone-error", message]
+        ["/bin/sh", "-c", "printf '%s\\n' \"$1\" >&2; exit 1", "max-error", message]
     }
 
     static func projectRoot(
@@ -28,7 +28,7 @@ enum CommandResolver {
         if profile.isActive {
             return profile.stateDirectoryURL(homeDirectory: homeDirectory)
         }
-        let fallback = homeDirectory.appendingPathComponent("Projects/aurotrone")
+        let fallback = homeDirectory.appendingPathComponent("Projects/max")
         if FileManager().fileExists(atPath: fallback.path) {
             return fallback
         }
@@ -48,7 +48,7 @@ enum CommandResolver {
             .split(separator: ":").map(String.init) ?? []
         let home = FileManager().homeDirectoryForCurrentUser
         let projectRoot = self.projectRoot()
-        let validatedExecutable = self.validatedAurotroneExecutable(
+        let validatedExecutable = self.validatedMaxExecutable(
             defaults: AppDefaults.standard,
             fileManager: .default,
             requiredVersion: GatewayEnvironment.expectedGatewayVersionString())
@@ -74,9 +74,9 @@ enum CommandResolver {
         profile: AppProfile = .current) -> [String]
     {
         var preferredPaths: [String] = []
-        let managedPaths = self.aurotroneManagedPaths(home: home, profile: profile)
+        let managedPaths = self.maxManagedPaths(home: home, profile: profile)
         // Other profiles' managed trees must not leak in via stale validation or the
-        // inherited shell PATH (the CLI installer adds ~/.aurotrone/bin to shell profiles).
+        // inherited shell PATH (the CLI installer adds ~/.max/bin to shell profiles).
         let activeManagedBase = profile.stateDirectoryURL(homeDirectory: home).path
         func isForeignManaged(_ path: String) -> Bool {
             guard path.hasPrefix(home.path + "/") else { return false }
@@ -112,7 +112,7 @@ enum CommandResolver {
             .filter { !isForeignManaged($0) && seen.insert($0).inserted }
     }
 
-    static func validatedAurotroneExecutable(
+    static func validatedMaxExecutable(
         defaults: UserDefaults,
         fileManager: FileManager,
         requiredVersion: String?) -> String?
@@ -129,12 +129,12 @@ enum CommandResolver {
             expected: requiredVersion) ? executable : nil
     }
 
-    /// Exactly the AppProfile.stateDirectoryURL namespace; ~/.aurotrone2 is not managed.
+    /// Exactly the AppProfile.stateDirectoryURL namespace; ~/.max2 is not managed.
     private static func isManagedDirectoryName(_ name: String) -> Bool {
-        name == ".aurotrone" || name.hasPrefix(".aurotrone-")
+        name == ".max" || name.hasPrefix(".max-")
     }
 
-    private static func aurotroneManagedPaths(home: URL, profile: AppProfile) -> [String] {
+    private static func maxManagedPaths(home: URL, profile: AppProfile) -> [String] {
         let base = profile.stateDirectoryURL(homeDirectory: home)
         return ["bin", "tools/node/bin"]
             .map { base.appendingPathComponent($0).path }
@@ -189,11 +189,11 @@ enum CommandResolver {
         return nil
     }
 
-    static func aurotroneExecutable(searchPaths: [String]? = nil) -> String? {
+    static func maxExecutable(searchPaths: [String]? = nil) -> String? {
         self.findExecutable(named: self.helperName, searchPaths: searchPaths)
     }
 
-    static func projectAurotroneExecutable(projectRoot: URL? = nil) -> String? {
+    static func projectMaxExecutable(projectRoot: URL? = nil) -> String? {
         #if DEBUG
         let root = projectRoot ?? self.projectRoot()
         let candidate = root.appendingPathComponent("node_modules/.bin").appendingPathComponent(self.helperName).path
@@ -203,7 +203,7 @@ enum CommandResolver {
         // pnpm does not create a self-referential node_modules/.bin link for
         // this package. Source builds still need the checkout CLI, not a stale
         // globally installed binary with a different private command surface.
-        let sourceEntrypoint = root.appendingPathComponent("aurotrone.mjs").path
+        let sourceEntrypoint = root.appendingPathComponent("max.mjs").path
         return FileManager().isExecutableFile(atPath: sourceEntrypoint) ? sourceEntrypoint : nil
         #else
         return nil
@@ -234,7 +234,7 @@ enum CommandResolver {
                 desktopSharingEnabled: desktopSharingEnabled),
             currentDirectoryURL: root)
         #else
-        throw MacNodeHostWorker.WorkerError.unavailable(reason: "The node worker requires a packaged Aurotrone.app")
+        throw MacNodeHostWorker.WorkerError.unavailable(reason: "The node worker requires a packaged Max.app")
         #endif
     }
 
@@ -283,29 +283,29 @@ enum CommandResolver {
                 return .unavailable(error.localizedDescription)
             }
             // Existing external and managed Node installs remain inspectable before adoption.
-            if let aurotronePath = aurotroneExecutable(searchPaths: searchPaths) {
-                return .executable([aurotronePath])
+            if let maxPath = maxExecutable(searchPaths: searchPaths) {
+                return .executable([maxPath])
             }
-            return .unavailable("Aurotrone's bundled runtime is not prepared. Retry setup in Aurotrone.app.")
+            return .unavailable("Max's bundled runtime is not prepared. Retry setup in Max.app.")
         }
         let root = projectRoot ?? self.projectRoot()
-        if let aurotronePath = projectAurotroneExecutable(projectRoot: root) {
-            return .executable([aurotronePath])
+        if let maxPath = projectMaxExecutable(projectRoot: root) {
+            return .executable([maxPath])
         }
-        if let aurotronePath = aurotroneExecutable(searchPaths: searchPaths) {
-            return .executable([aurotronePath])
+        if let maxPath = maxExecutable(searchPaths: searchPaths) {
+            return .executable([maxPath])
         }
         let runtimeResult = await RuntimeLocator.resolve(searchPaths: searchPaths ?? self.preferredPaths())
         if case let .success(runtime) = runtimeResult, let entry = gatewayEntrypoint(in: root) {
             return .executable([runtime.path, entry])
         }
         if let pnpm = findExecutable(named: "pnpm", searchPaths: searchPaths) {
-            return .executable([pnpm, "--silent", "aurotrone"])
+            return .executable([pnpm, "--silent", "max"])
         }
         switch runtimeResult {
         case .success:
             return .unavailable(
-                "aurotrone CLI not found. Install the CLI, or run pnpm build in an Aurotrone source checkout.")
+                "max CLI not found. Install the CLI, or run pnpm build in an Max source checkout.")
         case let .failure(error):
             return .unavailable(RuntimeLocator.describeFailure(error))
         }
@@ -362,7 +362,7 @@ enum CommandResolver {
         defaults: UserDefaults = AppDefaults.standard,
         configRoot: [String: Any]? = nil) -> RemoteSettings
     {
-        let root = configRoot ?? AurotroneConfigFile.loadDict()
+        let root = configRoot ?? MaxConfigFile.loadDict()
         let mode = ConnectionModeResolver.resolve(root: root, defaults: defaults).mode
         let transport = GatewayRemoteConfig.resolveTransport(root: root)
         let remote = (root["gateway"] as? [String: Any])?["remote"] as? [String: Any]

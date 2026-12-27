@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct NodeHostStatsReporterTests {
     @Test func `snapshot matches the wire payload contract`() throws {

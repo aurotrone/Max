@@ -116,7 +116,7 @@ final class VoicePushToTalk {
         self.permissions = permissions
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "voicewake.ptt")
+    private let logger = Logger(subsystem: "ai.max", category: "voicewake.ptt")
 
     private let capture = SpeechCaptureResources(mode: .pushToTalk)
     private var holdID: UUID?

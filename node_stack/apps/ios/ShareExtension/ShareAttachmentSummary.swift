@@ -47,7 +47,7 @@ struct ShareAttachmentSummary: Equatable {
         if !unsupported.isEmpty {
             details.append(String(
                 format: NSLocalizedString(
-                    "Aurotrone Share cannot send %@ yet.",
+                    "Max Share cannot send %@ yet.",
                     comment: "Share extension unsupported attachment warning"),
                 unsupported.joined(separator: ", ")))
         }

@@ -1,9 +1,9 @@
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import SwiftUI
 import UIKit
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 final class RootSidebarAgentMenuTests: XCTestCase {
@@ -109,7 +109,7 @@ final class RootSidebarAgentMenuTests: XCTestCase {
         // UIKit can copy the menu actions, so the address of a returned UIImage is not a rendering receipt.
         cacheMainPortrait(replacement)
         XCTAssertEqual(row("Main")?.image?.pngData(), initial)
-        let session = AurotroneChatSessionEntry(
+        let session = MaxChatSessionEntry(
             key: "agent:main:draft", kind: "direct", sessionId: "draft", label: "Draft")
         await withCheckedContinuation { continuation in
             withAnimation(nil, completionCriteria: .removed) {

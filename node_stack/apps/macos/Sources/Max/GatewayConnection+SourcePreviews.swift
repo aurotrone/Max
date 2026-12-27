@@ -1,10 +1,10 @@
 import CoreGraphics
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 
 extension GatewayConnection {
-    func loadSourceContext() async -> AurotroneChatSourceContext? {
+    func loadSourceContext() async -> MaxChatSourceContext? {
         await self.sourceResourceLoader()?.loadContext()
     }
 
@@ -12,13 +12,13 @@ extension GatewayConnection {
         await self.sourceResourceLoader()?.loadFavicon(host: host)
     }
 
-    private func sourceResourceLoader() async -> AurotroneChatSourceResources? {
+    private func sourceResourceLoader() async -> MaxChatSourceResources? {
         guard let lease = await captureServerLease() else { return nil }
         let revision = sourceResourceRevision
         if let cached = sourceResources, cached.lease == lease, cached.revision == revision {
             return cached.loader
         }
-        let loader = AurotroneChatSourceResources(
+        let loader = MaxChatSourceResources(
             gatewayURL: lease.route.url,
             nativeControlPageURL: try? GatewayEndpointStore.dashboardURL(
                 for: (url: lease.route.url, token: nil, password: nil), mode: .remote),
@@ -61,7 +61,7 @@ extension GatewayConnection {
         let session = GatewayTLSPinningSession(
             params: tls, allowsRedirects: false, allowsStoredCredentials: false)
         defer { session.finishTasksAndInvalidate() }
-        return try await AurotroneChatSourceResources.performAuthenticatedRequest(request, bearer: bearer) { request in
+        return try await MaxChatSourceResources.performAuthenticatedRequest(request, bearer: bearer) { request in
             guard await self.sourceResourceIsCurrent(lease: lease, revision: revision) else {
                 throw CancellationError()
             }

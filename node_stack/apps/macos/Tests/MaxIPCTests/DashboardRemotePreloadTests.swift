@@ -2,8 +2,8 @@ import AppKit
 import ConcurrencyExtras
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 /// Hands each primary lookup its own gate, so a test can resume them in order.
 private actor DashboardRemotePreloadLookups {
@@ -198,7 +198,7 @@ struct DashboardRemotePreloadTests {
             let pending = Task {
                 try await preloaded.webView.callAsyncJavaScript("""
                 try {
-                  return JSON.stringify(await window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage({
+                  return JSON.stringify(await window.webkit.messageHandlers.MaxNativeGatewayAuth.postMessage({
                     id: 'request', nonce: 'challenge', signedAt: 123
                   }));
                 } catch (error) { return JSON.stringify({rejected: String(error)}); }

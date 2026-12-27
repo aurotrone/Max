@@ -1,9 +1,9 @@
-import AurotroneKit
+import MaxKit
 
 /// In-flight run adoption shared by history replay and live transport events.
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     func applyInFlightRunSnapshot(
-        _ payload: AurotroneChatHistoryPayload,
+        _ payload: MaxChatHistoryPayload,
         for request: HistoryRequest)
     {
         guard request.runOwnershipGeneration == self.runOwnershipGeneration,

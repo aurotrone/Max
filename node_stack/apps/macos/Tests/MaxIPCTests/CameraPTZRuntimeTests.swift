@@ -1,12 +1,12 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct CameraPTZRuntimeTests {
     private actor FakePTZService: CameraPTZServicing {
         var statusDeviceId: String?
-        var controlParams: AurotroneCameraPTZControlParams?
+        var controlParams: MaxCameraPTZControlParams?
         let controlError: CameraPTZError?
 
         init(controlError: CameraPTZError? = nil) {
@@ -32,7 +32,7 @@ struct CameraPTZRuntimeTests {
                 canHome: true)
         }
 
-        func control(_ params: AurotroneCameraPTZControlParams) throws -> CameraPTZControlResponse {
+        func control(_ params: MaxCameraPTZControlParams) throws -> CameraPTZControlResponse {
             self.controlParams = params
             if let controlError { throw controlError }
             return CameraPTZControlResponse(
@@ -45,7 +45,7 @@ struct CameraPTZRuntimeTests {
 
     private func invoke(
         _ runtime: MacNodeRuntime,
-        command: AurotroneCameraCommand,
+        command: MaxCameraCommand,
         params: some Encodable) async throws -> BridgeInvokeResponse
     {
         let paramsJSON = try #require(String(bytes: JSONEncoder().encode(params), encoding: .utf8))
@@ -65,10 +65,10 @@ struct CameraPTZRuntimeTests {
             let response = try await self.invoke(
                 runtime,
                 command: .ptzStatus,
-                params: AurotroneCameraPTZStatusParams(deviceId: "camera-id"))
+                params: MaxCameraPTZStatusParams(deviceId: "camera-id"))
 
             #expect(!response.ok)
-            #expect(response.error?.details == .init(capabilities: ["cameraEnabled"], state: .disabledInAurotrone))
+            #expect(response.error?.details == .init(capabilities: ["cameraEnabled"], state: .disabledInMax))
             #expect(await service.statusDeviceId == nil)
         }
     }
@@ -82,7 +82,7 @@ struct CameraPTZRuntimeTests {
             let response = try await self.invoke(
                 runtime,
                 command: .ptzStatus,
-                params: AurotroneCameraPTZStatusParams(deviceId: "camera-id"))
+                params: MaxCameraPTZStatusParams(deviceId: "camera-id"))
 
             #expect(response.ok)
             #expect(await service.statusDeviceId == "camera-id")
@@ -98,10 +98,10 @@ struct CameraPTZRuntimeTests {
             let runtime = MacNodeRuntime(
                 cameraPTZ: service,
                 makeMainActorServices: { await MainActor.run { MacNodeRuntimeTests.MainActorServicesProbe() } })
-            let params = AurotroneCameraPTZControlParams(
+            let params = MaxCameraPTZControlParams(
                 deviceId: "camera-id",
                 operation: .move,
-                delta: AurotroneCameraPTZAxisValues(panDegrees: 5))
+                delta: MaxCameraPTZAxisValues(panDegrees: 5))
             let response = try await self.invoke(runtime, command: .ptzControl, params: params)
 
             #expect(response.ok)
@@ -117,7 +117,7 @@ struct CameraPTZRuntimeTests {
                 makeMainActorServices: { await MainActor.run { MacNodeRuntimeTests.MainActorServicesProbe() } })
             let response = await runtime.handleInvoke(BridgeInvokeRequest(
                 id: "ptz-invalid",
-                command: AurotroneCameraCommand.ptzControl.rawValue,
+                command: MaxCameraCommand.ptzControl.rawValue,
                 paramsJSON: #"{"deviceId":"camera-id","operation":"spin"}"#,
                 nodeId: nil))
 
@@ -139,10 +139,10 @@ struct CameraPTZRuntimeTests {
             let response = try await self.invoke(
                 runtime,
                 command: .ptzControl,
-                params: AurotroneCameraPTZControlParams(
+                params: MaxCameraPTZControlParams(
                     deviceId: "camera-id",
                     operation: .set,
-                    target: AurotroneCameraPTZAxisValues(panDegrees: 5, zoomPercent: 75)))
+                    target: MaxCameraPTZAxisValues(panDegrees: 5, zoomPercent: 75)))
 
             #expect(!response.ok)
             #expect(response.error?.code == .unavailable)

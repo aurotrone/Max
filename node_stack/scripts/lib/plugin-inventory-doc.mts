@@ -92,7 +92,7 @@ export function resolvePluginSurface(manifest: PluginSurfaceManifest): string[] 
     ),
   ].toSorted((left, right) => left.localeCompare(right));
   if (cliCommands.length > 0) {
-    parts.push(`CLI commands: ${formatIdentifiers(cliCommands.map((name) => `aurotrone ${name}`))}`);
+    parts.push(`CLI commands: ${formatIdentifiers(cliCommands.map((name) => `max ${name}`))}`);
   }
   const slashCommands = [
     ...new Set(

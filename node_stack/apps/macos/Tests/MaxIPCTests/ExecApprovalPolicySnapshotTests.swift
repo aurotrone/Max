@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ExecApprovalPolicySnapshotTests {
     @Test
@@ -20,15 +20,15 @@ struct ExecApprovalPolicySnapshotTests {
                     argPattern: "^ok$"),
             ])
 
-        let portable = AurotroneSystemRunApprovalPolicySnapshot(
+        let portable = MaxSystemRunApprovalPolicySnapshot(
             security: .allowlist,
             ask: .onMiss,
             askFallback: .deny,
             autoAllowSkills: true,
             allowAlways: false,
             allowlistRules: [
-                AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/usr/bin/tool"),
-                AurotroneSystemRunApprovalPolicySnapshot.Rule(
+                MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/usr/bin/tool"),
+                MaxSystemRunApprovalPolicySnapshot.Rule(
                     pattern: "/usr/bin/tool",
                     argPattern: "^ok$",
                     source: .allowAlways),
@@ -59,18 +59,18 @@ struct ExecApprovalPolicySnapshotTests {
         """#.utf8)
 
         let portable = try JSONDecoder().decode(
-            AurotroneSystemRunApprovalPolicySnapshot.self,
+            MaxSystemRunApprovalPolicySnapshot.self,
             from: data)
 
         #expect(portable.allowlistRules == [
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/"),
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/", argPattern: "A"),
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/", argPattern: "é"),
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/A"),
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/A", source: .allowAlways),
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/e\u{0301}"),
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/ä"),
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/é"),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/"),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/", argPattern: "A"),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/", argPattern: "é"),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/A"),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/A", source: .allowAlways),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/e\u{0301}"),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/ä"),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/é"),
         ])
         #expect(ExecApprovalPolicySnapshot(portable: portable) == ExecApprovalPolicySnapshot(
             security: .allowlist,

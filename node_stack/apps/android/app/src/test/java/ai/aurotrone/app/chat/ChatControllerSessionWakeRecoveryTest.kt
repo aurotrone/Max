@@ -1,13 +1,13 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.PersonalSessionPinAccess
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayErrorDetails
-import ai.aurotrone.app.gateway.GatewayRequestNotEnqueued
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.ui.awaitSessionStatusExpiry
-import ai.aurotrone.app.ui.nextSessionPin
+import ai.max.app.PersonalSessionPinAccess
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayErrorDetails
+import ai.max.app.gateway.GatewayRequestNotEnqueued
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.ui.awaitSessionStatusExpiry
+import ai.max.app.ui.nextSessionPin
 import android.os.SystemClock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -1,4 +1,4 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
 internal data class SmsSendPlan(
   val parts: List<String>,

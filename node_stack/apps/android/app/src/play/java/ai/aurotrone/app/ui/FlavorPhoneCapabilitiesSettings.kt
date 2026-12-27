@@ -1,6 +1,6 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.MainViewModel
+import ai.max.app.MainViewModel
 import androidx.compose.runtime.Composable
 
 @Composable

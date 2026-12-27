@@ -1,7 +1,7 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.ui.chat.stageVoiceNoteAttachment
-import ai.aurotrone.app.ui.chat.toOutgoingAttachment
+import ai.max.app.ui.chat.stageVoiceNoteAttachment
+import ai.max.app.ui.chat.toOutgoingAttachment
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest

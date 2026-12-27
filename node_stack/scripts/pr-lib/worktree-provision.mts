@@ -142,10 +142,10 @@ async function preparePrStateSchema(
   assertCurrent: () => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  const { preflightAurotroneDatabaseSchemas } =
-    await import("../../src/state/aurotrone-database-preflight.js");
+  const { preflightMaxDatabaseSchemas } =
+    await import("../../src/state/max-database-preflight.js");
   assertCurrent();
-  const preflight = await preflightAurotroneDatabaseSchemas({
+  const preflight = await preflightMaxDatabaseSchemas({
     env,
     signal,
     scope: "state",
@@ -162,19 +162,19 @@ async function preparePrStateSchema(
     return;
   }
   const { acquireGatewayStateOwner } = await import("../../src/infra/gateway-state-owner.js");
-  const { createAurotroneDatabaseMaintenanceScope } =
-    await import("../../src/state/aurotrone-state-db-async-lifecycle.js");
+  const { createMaxDatabaseMaintenanceScope } =
+    await import("../../src/state/max-state-db-async-lifecycle.js");
   const { runWithDoctorMigrationBackup } =
     await import("../../src/infra/update-doctor-migration-attribution.js");
   const { captureFreshDoctorMigrationTables } =
     await import("../../src/commands/doctor-migration-backup.js");
   const { completeDoctorMigrationBackups } =
     await import("../../src/commands/doctor-migration-backup-artifacts.js");
-  const { prepareAurotroneStateDatabaseSchema } =
-    await import("../../src/state/aurotrone-state-db.js");
+  const { prepareMaxStateDatabaseSchema } =
+    await import("../../src/state/max-state-db.js");
   assertCurrent();
   const owner = acquireGatewayStateOwner({ databasePath: migration.path });
-  const resources = createAurotroneDatabaseMaintenanceScope({
+  const resources = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {
       owner.assertCurrent();
@@ -185,7 +185,7 @@ async function preparePrStateSchema(
   try {
     await resources.run(() =>
       runWithDoctorMigrationBackup(captureFreshDoctorMigrationTables, async () => {
-        const result = await prepareAurotroneStateDatabaseSchema({ env }, "doctor-preparation");
+        const result = await prepareMaxStateDatabaseSchema({ env }, "doctor-preparation");
         assertCurrent();
         if (result.warnings.length) {
           throw new Error(result.warnings.join("\n"));
@@ -208,7 +208,7 @@ async function provisionPrWorktree(params: ProvisionParams): Promise<void> {
     !/^[1-9][0-9]*$/.test(params.pr) ||
     !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(params.seed) ||
     !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(params.ownerOid) ||
-    params.lockRef !== `refs/aurotrone/pr-operation-locks/${params.pr}`
+    params.lockRef !== `refs/max/pr-operation-locks/${params.pr}`
   ) {
     throw new Error("Invalid native PR provisioning identity.");
   }
@@ -217,7 +217,7 @@ async function provisionPrWorktree(params: ProvisionParams): Promise<void> {
   const root = await fs.realpath(params.root);
   const stateDir = path.join(root, ".local", "pr-state");
   // Wrapper leases and template records must never open the operator's Gateway database.
-  const storageEnv = { ...env, AUROTRONE_STATE_DIR: stateDir };
+  const storageEnv = { ...env, MAX_STATE_DIR: stateDir };
   const lockOwner = fileURLToPath(new URL("./operation-lock.sh", import.meta.url));
   const assertPrAuthority = () => {
     // Consume the shell owner's current-ref predicate; do not invent a second lock.
@@ -343,7 +343,7 @@ async function provisionPrWorktree(params: ProvisionParams): Promise<void> {
         // before the process owner escalates. Keep the same measured size input.
         killGraceMs: Math.min(30 * 60_000, 30_000 + Math.ceil(gitBytes / 1024 ** 2) * 1000),
       };
-      if (env.AUROTRONE_PR_LOCK_NOTIFY_FD === "3") {
+      if (env.MAX_PR_LOCK_NOTIFY_FD === "3") {
         // The supervisor must keep this process alive while it joins Git and
         // removes an owned partial checkout after an external interrupt.
         writeSync(

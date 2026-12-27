@@ -1,8 +1,8 @@
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import Testing
 import UIKit
-@testable import Aurotrone
+@testable import Max
 
 struct ChatInfoMediaTests {
     @Test @MainActor func `WebP thumbnails preserve transparency in the cache`() async throws {

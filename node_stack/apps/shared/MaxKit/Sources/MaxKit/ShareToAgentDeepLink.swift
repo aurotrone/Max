@@ -18,7 +18,7 @@ public enum ShareToAgentDeepLink {
         guard !message.isEmpty else { return nil }
 
         var components = URLComponents()
-        components.scheme = "aurotrone"
+        components.scheme = "max"
         components.host = "agent"
         components.queryItems = [
             URLQueryItem(name: "message", value: message),

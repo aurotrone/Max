@@ -2,8 +2,8 @@ mod support;
 
 use ed25519_dalek::{Signer, SigningKey};
 
-use aurotrone_gateway_client::protocol::PROTOCOL_VERSION;
-use aurotrone_node_host::{
+use max_gateway_client::protocol::PROTOCOL_VERSION;
+use max_node_host::{
     AuthenticatedSidecarChannel, CancellationToken, CommandRuntime, ConnectAuth, HandlerError,
     NodeClient, NodeClientConfig, NodeConnectOptions, NodeIdentity, NodeProtocolVersion,
     NodeSession, SidecarAdapterError, SidecarAdapterFuture, SidecarAdmissionDecision,
@@ -80,7 +80,7 @@ async fn public_runtime_completes_allowed_work_and_suppresses_wire_cancelled_eff
                     .auth(ConnectAuth::token("test-token"));
                 let request = options.external_signing_request(public_key, &challenge)?;
                 let signature = signing_key.sign(request.payload().as_bytes());
-                Ok::<_, aurotrone_node_host::IdentityError>(
+                Ok::<_, max_node_host::IdentityError>(
                     options.device(request.finish(signature.to_bytes())?),
                 )
             }
@@ -574,7 +574,7 @@ async fn node_protocol_fallback_uses_fresh_legacy_connect_material_and_recovers_
                             .device_family("Mac")
                             .command("example.status")
                             .activate()
-                            .identity(aurotrone_node_host::NodeIdentity::from_secret_bytes(
+                            .identity(max_node_host::NodeIdentity::from_secret_bytes(
                                 [7; 32],
                             )),
                     )
@@ -785,7 +785,7 @@ async fn connect_with_runtime(
                 );
                 let request = options.external_signing_request(public_key, &challenge)?;
                 let signature = signing_key.sign(request.payload().as_bytes());
-                Ok::<_, aurotrone_node_host::IdentityError>(
+                Ok::<_, max_node_host::IdentityError>(
                     options.device(request.finish(signature.to_bytes())?),
                 )
             }
@@ -834,7 +834,7 @@ async fn connect_with_command(
             let request = options
                 .external_signing_request(signing_key.verifying_key().to_bytes(), &challenge)?;
             let signature = signing_key.sign(request.payload().as_bytes());
-            Ok::<_, aurotrone_node_host::IdentityError>(
+            Ok::<_, max_node_host::IdentityError>(
                 options.device(request.finish(signature.to_bytes())?),
             )
         },
@@ -931,7 +931,7 @@ fn lifecycle_fixture() -> Value {
 
 fn native_signed_connect_params() -> Value {
     json!({"minProtocol":4,"maxProtocol":4,"role":"node","scopes":[],
-        "client":{"id":"aurotrone-macos","mode":"node","platform":"macOS","version":"test"},
+        "client":{"id":"max-macos","mode":"node","platform":"macOS","version":"test"},
         "commands":["system.notify","computer.act"],"computerUse":{"test":"native-authority"},
         "device":{"id":"native-device","signature":"unchanged-signature","nonce":"native-nonce"},
         "auth":{"token":"fixture-token"}})
@@ -941,7 +941,7 @@ async fn connect_native_signed(
     params: Value,
     server_protocol: u32,
     rejected: bool,
-) -> Result<NodeSession, Box<aurotrone_node_host::ClientError>> {
+) -> Result<NodeSession, Box<max_node_host::ClientError>> {
     let expected = params.clone();
     let (listener, address) = loopback_listener().await;
     let server = tokio::spawn(async move {
@@ -959,7 +959,7 @@ async fn connect_native_signed(
         }
     });
     let connected = NodeClient::connect_signed(
-        aurotrone_gateway_client::GatewayClientConfig::new(format!("ws://{address}")).unwrap(),
+        max_gateway_client::GatewayClientConfig::new(format!("ws://{address}")).unwrap(),
         move |challenge| async move {
             assert_eq!(challenge.nonce, "native-nonce");
             Ok::<_, io::Error>(params)

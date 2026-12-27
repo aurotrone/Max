@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 #endif
 
-extension AurotroneChatComposer {
+extension MaxChatComposer {
     @ViewBuilder
     private var cleanAttachmentMenu: some View {
         #if os(macOS)
@@ -86,7 +86,7 @@ extension AurotroneChatComposer {
     }
 
     /// The level, stop (keep the words) and send. Send stops first and goes once the final words arrive.
-    private func dictationTrailingControls(_ control: AurotroneChatDictationControl) -> some View {
+    private func dictationTrailingControls(_ control: MaxChatDictationControl) -> some View {
         HStack(spacing: 0) {
             ChatDictationWaveform(control: control)
                 .frame(maxWidth: .infinity)
@@ -173,7 +173,7 @@ extension AurotroneChatComposer {
     @ViewBuilder
     var cleanContextUsageMenu: some View {
         if let usage = self.viewModel.contextUsage {
-            AurotroneChatContextUsageControl(
+            MaxChatContextUsageControl(
                 usage: usage,
                 canCompact: self.viewModel.canRequestSessionCompact,
                 controlSize: self.cleanControlHeight,
@@ -273,7 +273,7 @@ extension AurotroneChatComposer {
                 let sections = self.viewModel.modelPickerSections
                 if let target = self.viewModel.modelSelectionTargetDescription {
                     Text(target)
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .accessibilityIdentifier("chat-composer-model-selection-target")
                     Divider()
                 }
@@ -281,7 +281,7 @@ extension AurotroneChatComposer {
                     if self.viewModel.canSelectDefaultModel {
                         self.modelMenuOption(
                             self.viewModel.defaultModelLabel,
-                            selectionID: AurotroneChatViewModel.defaultModelSelectionID)
+                            selectionID: MaxChatViewModel.defaultModelSelectionID)
                     }
                     if !sections.pinned.isEmpty {
                         Section("Pinned") {
@@ -301,7 +301,7 @@ extension AurotroneChatComposer {
                 }
                 .disabled(self.viewModel.composerModelChoicesLocked)
                 #if os(macOS)
-                if self.viewModel.modelSelectionID != AurotroneChatViewModel.defaultModelSelectionID {
+                if self.viewModel.modelSelectionID != MaxChatViewModel.defaultModelSelectionID {
                     Divider()
                     Button {
                         self.viewModel.toggleSelectedModelPinned()
@@ -321,7 +321,7 @@ extension AurotroneChatComposer {
             self.cleanInlineModelLabel(compact: compact)
         }
         .menuIndicator(.hidden)
-        .tint(AurotroneChatTheme.muted)
+        .tint(MaxChatTheme.muted)
         #if os(macOS)
         // Mac session settings remain editable during a response; pinning is
         // local and stays available while a Gateway settings save is pending.
@@ -354,7 +354,7 @@ extension AurotroneChatComposer {
                 .font(.system(size: 9, weight: .semibold))
                 .accessibilityHidden(true)
         }
-        .font(AurotroneChatTypography.caption)
+        .font(MaxChatTypography.caption)
         .foregroundStyle(.secondary)
         .padding(.horizontal, 6)
         .frame(width: compact ? 104 : 160, height: self.cleanControlHeight)
@@ -370,7 +370,7 @@ extension AurotroneChatComposer {
         #else
         if compact || self.dynamicTypeSize.isAccessibilitySize {
             Image(systemName: "cpu")
-                .font(.system(size: AurotroneChatTypography.scaled(16), weight: .semibold))
+                .font(.system(size: MaxChatTypography.scaled(16), weight: .semibold))
                 .foregroundStyle(.secondary)
                 .frame(
                     width: CleanChatComposerMetrics.compactModelWidth,
@@ -378,7 +378,7 @@ extension AurotroneChatComposer {
                 .contentShape(Rectangle())
         } else {
             Text(self.viewModel.composerInlineModelLabel)
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -396,7 +396,7 @@ extension AurotroneChatComposer {
     #if os(iOS)
     private var cleanPhoneMenuChevron: some View {
         Image(systemName: "chevron.down")
-            .font(AurotroneChatTypography.composerChevronGlyph)
+            .font(MaxChatTypography.composerChevronGlyph)
             .opacity(0.8)
             .accessibilityHidden(true)
     }
@@ -404,12 +404,12 @@ extension AurotroneChatComposer {
 
     private var cleanInlineEffortMenu: some View {
         #if os(macOS)
-        AurotroneChatEffortControl(
+        MaxChatEffortControl(
             thinkingOptions: self.viewModel.showsThinkingPicker ? self.viewModel.thinkingLevelOptions : [],
             thinkingLevel: self.viewModel.thinkingLevel,
             thinkingIsInherited: self.viewModel.thinkingOverrideIsInherited,
             fastModeEnabled: self.viewModel.fastModeIsEnabled,
-            fastModeIsInherited: self.viewModel.fastModeSelectionID == AurotroneChatViewModel
+            fastModeIsInherited: self.viewModel.fastModeSelectionID == MaxChatViewModel
                 .inheritedThinkingSelectionID,
             showsFastMode: self.viewModel.showsFastModeControls,
             supportsFastMode: self.viewModel.selectedModelSupportsFastMode,
@@ -417,11 +417,11 @@ extension AurotroneChatComposer {
             controlHeight: self.cleanControlHeight,
             showsLabel: false,
             onSelectThinkingLevel: {
-                self.viewModel.selectThinkingLevel($0 ?? AurotroneChatViewModel.inheritedThinkingSelectionID)
+                self.viewModel.selectThinkingLevel($0 ?? MaxChatViewModel.inheritedThinkingSelectionID)
             },
             onSelectFastMode: {
                 self.viewModel.selectFastMode($0.map { $0 ? "on" : "off" }
-                    ?? AurotroneChatViewModel.inheritedThinkingSelectionID)
+                    ?? MaxChatViewModel.inheritedThinkingSelectionID)
             })
             .help(self.cleanInlineEffortDisabledHint ?? self.viewModel.composerInlineEffortLabel)
             .accessibilityHint(self.cleanInlineEffortDisabledHint ?? "")
@@ -479,7 +479,7 @@ extension AurotroneChatComposer {
                 .contentShape(Rectangle())
         }
         .menuIndicator(.hidden)
-        .tint(AurotroneChatTheme.muted)
+        .tint(MaxChatTheme.muted)
         .disabled(
             !self.viewModel.composerEffortMutationAvailable ||
                 self.viewModel.isUpdatingSessionSettings)
@@ -501,7 +501,7 @@ extension AurotroneChatComposer {
             Text(self.viewModel.selectedModelUnavailableReason == .authFailed
                 ? String(localized: "Sign in again")
                 : String(localized: "Sign in"))
-                .font(AurotroneChatTypography.caption)
+                .font(MaxChatTypography.caption)
         }
         .accessibilityIdentifier("chat-model-sign-in")
         #else
@@ -512,7 +512,7 @@ extension AurotroneChatComposer {
                 if self.modelSignInAction == .open {
                     ProgressView().controlSize(.small)
                 }
-                Text("Model sign-in").font(AurotroneChatTypography.caption)
+                Text("Model sign-in").font(MaxChatTypography.caption)
             }
         }
         .disabled(self.modelSignInAction != nil)
@@ -580,7 +580,7 @@ extension AurotroneChatComposer {
             self.talkControl?.toggleMicrophone != nil
         // Live Talk owns its microphone control in the activity strip, not the dictation slot.
         if !showsTalkMicrophone, self.dictationControl != nil || self.voiceNoteControl != nil {
-            AurotroneChatMicButton(
+            MaxChatMicButton(
                 dictationControl: self.dictationControl,
                 voiceNoteControl: self.voiceNoteControl,
                 isDictationPending: self.dictationTask != nil,
@@ -664,7 +664,7 @@ private struct CleanComposerModelChipLabel<Chevron: View>: View {
                 }
                 // One point under the other composer labels, so the name sits back next to the draft.
                 Text(self.name)
-                    .font(AurotroneChatTypography.body(size: 15, weight: .medium, relativeTo: .callout))
+                    .font(MaxChatTypography.body(size: 15, weight: .medium, relativeTo: .callout))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }

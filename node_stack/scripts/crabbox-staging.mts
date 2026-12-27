@@ -1865,7 +1865,7 @@ function inspectStaging(
 }
 
 function capsuleTransport(manifest: Manifest) {
-  const bundlePath = ".aurotrone-crabbox-changed-gate.bundle";
+  const bundlePath = ".max-crabbox-changed-gate.bundle";
   const bundle = manifest.entries.find((entry) => entry.path === "source/" + bundlePath);
   if (bundle?.kind !== "file" || bundle.mode !== "100644" || !bundle.blob) {
     return undefined;

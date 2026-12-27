@@ -1,5 +1,5 @@
 import AppKit
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 struct AboutSettings: View {
@@ -14,7 +14,7 @@ struct AboutSettings: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 5) {
-                Text("Aurotrone")
+                Text("Max")
                     .font(.system(size: 24, weight: .bold))
                 Text(String(format: String(localized: "Version %@"), self.build.versionDisplay))
                     .foregroundStyle(.secondary)
@@ -24,19 +24,19 @@ struct AboutSettings: View {
             }
 
             HStack(spacing: 20) {
-                Link(destination: URL(string: "https://community.aurotrone.ai/")!) {
+                Link(destination: URL(string: "https://community.max.ai/")!) {
                     Label("Support", systemImage: "questionmark.circle")
                 }
-                Link(destination: URL(string: "https://aurotrone.ai")!) {
+                Link(destination: URL(string: "https://max.ai")!) {
                     Label("Website", systemImage: "globe")
                 }
-                Link(destination: URL(string: "https://docs.aurotrone.ai")!) {
+                Link(destination: URL(string: "https://docs.max.ai")!) {
                     Label("Docs", systemImage: "book")
                 }
-                Link(destination: URL(string: "https://github.com/aurotrone/aurotrone")!) {
+                Link(destination: URL(string: "https://github.com/max/Max")!) {
                     Label("GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
                 }
-                Link(destination: URL(string: "https://aurotrone.ai/discord?from=aurotrone-app-macos-about")!) {
+                Link(destination: URL(string: "https://max.ai/discord?from=max-app-macos-about")!) {
                     Label("Discord", systemImage: "bubble.left.and.bubble.right")
                 }
             }
@@ -70,7 +70,7 @@ struct AboutSettings: View {
             }
             .controlSize(.small)
 
-            Text("© 2026 Aurotrone Foundation — MIT License.")
+            Text("© 2026 Max Foundation — MIT License.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

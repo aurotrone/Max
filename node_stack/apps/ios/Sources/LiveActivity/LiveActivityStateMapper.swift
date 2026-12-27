@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 
 /// Who the activity shows.
 struct LiveActivityIdentity: Equatable {
@@ -21,7 +21,7 @@ struct LiveActivityApprovalInput: Equatable {
 
 /// The open session as the app sees it.
 struct LiveActivityTurnInput: Equatable {
-    var turn: AurotroneChatLiveTurn
+    var turn: MaxChatLiveTurn
     var approval: LiveActivityApprovalInput?
     var isConnected: Bool
 
@@ -134,7 +134,7 @@ struct LiveActivityTurnTracker: Equatable {
 
 /// Turns the app's live state into the activity's content. Pure, so every state is testable.
 enum LiveActivityStateMapper {
-    static func caption(turn: AurotroneChatLiveTurn, identity: LiveActivityIdentity) -> String {
+    static func caption(turn: MaxChatLiveTurn, identity: LiveActivityIdentity) -> String {
         turn.sessionTitle?.trimmedNonEmpty ?? identity.agentName
     }
 
@@ -144,9 +144,9 @@ enum LiveActivityStateMapper {
         voice: LiveActivityVoiceInput?,
         identity: LiveActivityIdentity,
         lastUpdate: Date?,
-        now: Date = .now) -> AurotroneActivityAttributes.ContentState?
+        now: Date = .now) -> MaxActivityAttributes.ContentState?
     {
-        var state: AurotroneActivityAttributes.ContentState
+        var state: MaxActivityAttributes.ContentState
         if let input, input.isBusy {
             state = self.busyState(input, identity: identity, lastUpdate: lastUpdate ?? now)
             if let voice, input.isConnected, input.approval == nil, input.turn.question == nil {
@@ -174,16 +174,16 @@ enum LiveActivityStateMapper {
 
     static func voiceState(
         _ voice: LiveActivityVoiceInput,
-        identity: LiveActivityIdentity) -> AurotroneActivityAttributes.ContentState
+        identity: LiveActivityIdentity) -> MaxActivityAttributes.ContentState
     {
-        let phase: AurotroneActivityAttributes.ContentState.Phase = if voice.isMuted {
+        let phase: MaxActivityAttributes.ContentState.Phase = if voice.isMuted {
             .muted
         } else if voice.isSpeaking {
             .speaking
         } else {
             .listening
         }
-        return AurotroneActivityAttributes.ContentState(
+        return MaxActivityAttributes.ContentState(
             phase: phase,
             caption: identity.agentName,
             inCall: true,
@@ -191,16 +191,16 @@ enum LiveActivityStateMapper {
             voiceSamples: phase == .muted ? nil : voice.samples)
     }
 
-    static func terminalState(_ terminal: LiveActivityTerminal) -> AurotroneActivityAttributes.ContentState {
+    static func terminalState(_ terminal: LiveActivityTerminal) -> MaxActivityAttributes.ContentState {
         switch terminal.outcome {
         case let .finished(reply):
-            AurotroneActivityAttributes.ContentState(
+            MaxActivityAttributes.ContentState(
                 phase: .finished,
                 caption: terminal.caption,
                 reply: reply,
                 updatedAt: terminal.endedAt)
         case let .failed(reason):
-            AurotroneActivityAttributes.ContentState(
+            MaxActivityAttributes.ContentState(
                 phase: .failed,
                 caption: terminal.caption,
                 line: self.firstSentence(reason),
@@ -211,16 +211,16 @@ enum LiveActivityStateMapper {
     static func busyState(
         _ input: LiveActivityTurnInput,
         identity: LiveActivityIdentity,
-        lastUpdate: Date) -> AurotroneActivityAttributes.ContentState
+        lastUpdate: Date) -> MaxActivityAttributes.ContentState
     {
         let turn = input.turn
         let caption = self.caption(turn: turn, identity: identity)
         guard input.isConnected else {
             // Offline does not look active: the working mark goes away until the Gateway is back.
-            return AurotroneActivityAttributes.ContentState(phase: .offline, caption: caption, updatedAt: lastUpdate)
+            return MaxActivityAttributes.ContentState(phase: .offline, caption: caption, updatedAt: lastUpdate)
         }
         if let approval = input.approval {
-            return AurotroneActivityAttributes.ContentState(
+            return MaxActivityAttributes.ContentState(
                 phase: .approval,
                 caption: caption,
                 line: approval.command == nil ? approval.summary : nil,
@@ -231,7 +231,7 @@ enum LiveActivityStateMapper {
                 updatedAt: lastUpdate)
         }
         if let question = turn.question {
-            return AurotroneActivityAttributes.ContentState(
+            return MaxActivityAttributes.ContentState(
                 phase: .question,
                 caption: caption,
                 line: question,
@@ -245,13 +245,13 @@ enum LiveActivityStateMapper {
     /// With a plan, the line is the plan step. Without one, it is the current action; the Lock
     /// Screen names the kind of action, never the command or the file.
     static func workingState(
-        _ turn: AurotroneChatLiveTurn,
+        _ turn: MaxChatLiveTurn,
         caption: String,
-        lastUpdate: Date) -> AurotroneActivityAttributes.ContentState
+        lastUpdate: Date) -> MaxActivityAttributes.ContentState
     {
         if let index = self.currentPlanIndex(turn.plan) {
             let plan = turn.plan
-            return AurotroneActivityAttributes.ContentState(
+            return MaxActivityAttributes.ContentState(
                 phase: .working,
                 caption: caption,
                 line: plan[index].text,
@@ -263,7 +263,7 @@ enum LiveActivityStateMapper {
         if let currentIndex {
             let current = turn.steps[currentIndex]
             let previous = currentIndex > 0 ? turn.steps[currentIndex - 1] : nil
-            return AurotroneActivityAttributes.ContentState(
+            return MaxActivityAttributes.ContentState(
                 phase: .working,
                 caption: caption,
                 line: current.title,
@@ -275,7 +275,7 @@ enum LiveActivityStateMapper {
         let previous = turn.steps.last
         if turn.workingSubagents > 0 {
             let line = self.subagentsLine(turn.workingSubagents)
-            return AurotroneActivityAttributes.ContentState(
+            return MaxActivityAttributes.ContentState(
                 phase: .working,
                 caption: caption,
                 line: line,
@@ -284,7 +284,7 @@ enum LiveActivityStateMapper {
                 updatedAt: lastUpdate)
         }
         let line = turn.phaseLabel ?? String(localized: "Thinking")
-        return AurotroneActivityAttributes.ContentState(
+        return MaxActivityAttributes.ContentState(
             phase: turn.steps.isEmpty ? .thinking : .working,
             caption: caption,
             line: line,
@@ -295,7 +295,7 @@ enum LiveActivityStateMapper {
 
     /// The step in front of the person: the first in progress, else the first pending. A plan with
     /// every step done has no current step, so the line falls back to the action.
-    static func currentPlanIndex(_ plan: [AurotroneChatLiveTurn.PlanStep]) -> Int? {
+    static func currentPlanIndex(_ plan: [MaxChatLiveTurn.PlanStep]) -> Int? {
         plan.firstIndex { $0.status == .inProgress } ?? plan.firstIndex { $0.status == .pending }
     }
 

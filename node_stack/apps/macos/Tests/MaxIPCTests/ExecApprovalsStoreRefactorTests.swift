@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
-import AurotroneNativeState
+import MaxKit
+import MaxNativeState
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ExecApprovalsStoreRefactorTests {
     @Test func `policy resolution applies agent then wildcard then defaults`() {
@@ -49,7 +49,7 @@ struct ExecApprovalsStoreRefactorTests {
     @Test func `local socket credentials expand tilde without changing stored material`() async throws {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let owner = try AurotroneClientCredentialStore(rootURL: root)
+        let owner = try MaxClientCredentialStore(rootURL: root)
         _ = try owner.createSocketCredentials(.init(
             path: "~/custom/exec-approvals.sock", token: "test-token", updatedAtMs: 1))
         owner.close()

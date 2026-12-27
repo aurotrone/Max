@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isDirectRunUrl } from "./lib/direct-run.mjs";
 
 const ENVIRONMENTS = ["npm-release", "mac-release"] as const;
@@ -66,7 +66,7 @@ export async function runReleaseApproval(argv: string[] = process.argv.slice(2))
       release: { type: "string" },
       workflow: { type: "string" },
       ref: { type: "string" },
-      repo: { type: "string", default: "aurotrone/aurotrone" },
+      repo: { type: "string", default: "max/Max" },
       "dry-run": { type: "boolean", default: false },
     },
   });
@@ -80,7 +80,7 @@ export async function runReleaseApproval(argv: string[] = process.argv.slice(2))
     throw new Error("--sha must be a full lowercase commit SHA");
   }
   if (!values.release || !/^\d{4}\.\d{1,2}\.\d+(?:-[a-z0-9.-]+)?$/u.test(values.release)) {
-    throw new Error("--release must be an exact Aurotrone release version");
+    throw new Error("--release must be an exact Max release version");
   }
   if (!values.workflow || !/^[A-Za-z0-9_.-]+\.ya?ml$/u.test(values.workflow)) {
     throw new Error("--workflow must be an exact workflow filename");

@@ -45,8 +45,8 @@ import { getVitestWorkerDescriptor } from "./lib/vitest-worker-descriptor.mts";
 import { createVitestWorkerRun } from "./lib/vitest-worker-run.mts";
 
 const DATABASE_WORKER_CONFIG = "test/vitest/vitest.extension-database-workers.config.ts";
-const FS_MODULE_CACHE_PATH_ENV_KEY = "AUROTRONE_VITEST_FS_MODULE_CACHE_PATH";
-const PARALLEL_ENV_KEY = "AUROTRONE_EXTENSION_BATCH_PARALLEL";
+const FS_MODULE_CACHE_PATH_ENV_KEY = "MAX_VITEST_FS_MODULE_CACHE_PATH";
+const PARALLEL_ENV_KEY = "MAX_EXTENSION_BATCH_PARALLEL";
 const ALLOW_NO_TESTS_FLAG = "--allow-no-tests";
 const ALLOW_EMPTY_AFTER_EXCLUDE_FLAG = "--allow-empty-after-exclude";
 
@@ -278,7 +278,7 @@ async function runPlanGroup(
       break;
     }
     console.log(
-      `[test-extension-batch] ${invocation.config}${invocation.env.AUROTRONE_VITEST_RUNTIME === "bun" ? " [bun]" : ""}: ${group.extensionIds.join(", ")} (${invocation.targets.length} targets${invocations.length > 1 ? `, chunk ${index + 1}/${invocations.length}` : ""})`,
+      `[test-extension-batch] ${invocation.config}${invocation.env.MAX_VITEST_RUNTIME === "bun" ? " [bun]" : ""}: ${group.extensionIds.join(", ")} (${invocation.targets.length} targets${invocations.length > 1 ? `, chunk ${index + 1}/${invocations.length}` : ""})`,
     );
     const exitCode = await runGroup(invocation);
     finalExitCode = mergeVitestExitCodes(finalExitCode, exitCode);
@@ -302,10 +302,10 @@ export async function runExtensionBatchPlan(
   const suppliedEnv = params.env ?? process.env;
   const runtimePolicy = resolveCiTestRuntimePolicy(suppliedEnv);
   const allRuntimes = runtimePolicy === "bun-all" || runtimePolicy === "dual-all";
-  const selectedRuntime = suppliedEnv.AUROTRONE_CI_TEST_RUNTIME?.trim();
+  const selectedRuntime = suppliedEnv.MAX_CI_TEST_RUNTIME?.trim();
   filterCiTestRuntimeSelections([], suppliedEnv);
   const env = allRuntimes
-    ? { ...suppliedEnv, AUROTRONE_VITEST_RUNTIME: selectedRuntime || "node" }
+    ? { ...suppliedEnv, MAX_VITEST_RUNTIME: selectedRuntime || "node" }
     : suppliedEnv;
   const vitestArgs = params.vitestArgs ?? [];
   const exactExcludePaths =
@@ -364,7 +364,7 @@ export async function runExtensionBatchPlan(
             env: {
               ...invocation.env,
               ...selection.env,
-              AUROTRONE_VITEST_RUNTIME: selection.runtime,
+              MAX_VITEST_RUNTIME: selection.runtime,
               ...(selection.runtime === "bun" && cache
                 ? { [FS_MODULE_CACHE_PATH_ENV_KEY]: `${path.resolve(cache)}-bun` }
                 : {}),
@@ -373,10 +373,10 @@ export async function runExtensionBatchPlan(
         }),
       );
       leaf.bunInvocations = selections.filter(
-        (invocation) => invocation.env.AUROTRONE_VITEST_RUNTIME === "bun",
+        (invocation) => invocation.env.MAX_VITEST_RUNTIME === "bun",
       );
       leaf.invocations = selections.filter(
-        (invocation) => invocation.env.AUROTRONE_VITEST_RUNTIME === "node",
+        (invocation) => invocation.env.MAX_VITEST_RUNTIME === "node",
       );
     }
   }

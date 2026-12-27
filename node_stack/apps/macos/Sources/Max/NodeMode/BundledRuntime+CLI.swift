@@ -3,9 +3,9 @@ import Foundation
 import OSLog
 
 extension BundledRuntime {
-    private static let shimSignature = "# Aurotrone.app managed CLI (bundled runtime)"
-    private static let macCLITargetAttribute = "ai.aurotrone.mac-cli-target"
-    private static let cliLogger = Logger(subsystem: "ai.aurotrone", category: "bundled-runtime.cli")
+    private static let shimSignature = "# Max.app managed CLI (bundled runtime)"
+    private static let macCLITargetAttribute = "ai.max.mac-cli-target"
+    private static let cliLogger = Logger(subsystem: "ai.max", category: "bundled-runtime.cli")
 
     func installCLI(
         bundle: Bundle,
@@ -17,7 +17,7 @@ extension BundledRuntime {
         let fileManager = FileManager.default
         let state = profile.stateDirectoryURL(homeDirectory: homeDirectory)
         let bin = state.appendingPathComponent("bin")
-        let command = bin.appendingPathComponent("aurotrone")
+        let command = bin.appendingPathComponent("max")
         do {
             guard command.resolvingSymlinksInPath().path.hasPrefix(
                 homeDirectory.resolvingSymlinksInPath().path + "/")
@@ -28,7 +28,7 @@ extension BundledRuntime {
                 && existing.map { Self.isManagedShim($0.text, stateDirectory: state) } == true)
             {
                 try fileManager.createDirectory(at: bin, withIntermediateDirectories: true)
-                let terminal = homeDirectory.appendingPathComponent(".aurotrone/bin/aurotrone")
+                let terminal = homeDirectory.appendingPathComponent(".max/bin/max")
                 let mayClaim: Bool = if command.path != terminal.path || existing != nil {
                     true
                 } else {
@@ -97,11 +97,11 @@ extension BundledRuntime {
         // The Bun shim uses portable seeded state; this link depends on a persistent app location.
         guard allowsPersistentIntegration else { return }
         let fileManager = FileManager.default
-        let source = bundle.bundleURL.appendingPathComponent("Contents/MacOS/aurotrone-mac")
+        let source = bundle.bundleURL.appendingPathComponent("Contents/MacOS/max-mac")
         guard fileManager.isExecutableFile(atPath: source.path) else {
             throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: source.path])
         }
-        let command = profile.stateDirectoryURL(homeDirectory: homeDirectory).appendingPathComponent("bin/aurotrone-mac")
+        let command = profile.stateDirectoryURL(homeDirectory: homeDirectory).appendingPathComponent("bin/max-mac")
         let existing = try? fileManager.destinationOfSymbolicLink(atPath: command.path)
         if let existing {
             // Matching an unmarked link is not ownership; leave it unadopted.
@@ -113,7 +113,7 @@ extension BundledRuntime {
         } else {
             guard createIfMissing, !fileManager.fileExists(atPath: command.path) else { return }
         }
-        let temporary = command.deletingLastPathComponent().appendingPathComponent(".aurotrone-mac-\(UUID().uuidString)")
+        let temporary = command.deletingLastPathComponent().appendingPathComponent(".max-mac-\(UUID().uuidString)")
         defer { try? fileManager.removeItem(at: temporary) }
         try fileManager.createSymbolicLink(at: temporary, withDestinationURL: source)
         let target = Data(source.path.utf8)
@@ -145,30 +145,30 @@ extension BundledRuntime {
     private static func cliShim(profile: AppProfile, homeDirectory: URL) -> String {
         let current = Self(root: profile.stateDirectoryURL(homeDirectory: homeDirectory)
             .appendingPathComponent("runtime/current"))
-        let profileLine = "export AUROTRONE_PROFILE=\"${AUROTRONE_PROFILE:-\(profile.name ?? "default")}\"\n"
-        let cli = current.packageRoot.appendingPathComponent("aurotrone.mjs")
+        let profileLine = "export MAX_PROFILE=\"${MAX_PROFILE:-\(profile.name ?? "default")}\"\n"
+        let cli = current.packageRoot.appendingPathComponent("max.mjs")
         let launcher = profile.stateDirectoryURL(homeDirectory: homeDirectory)
-            .appendingPathComponent("git-install/aurotrone-launcher.mjs")
-        let selected = launcher.deletingLastPathComponent().appendingPathComponent("aurotrone/aurotrone.mjs")
+            .appendingPathComponent("git-install/max-launcher.mjs")
+        let selected = launcher.deletingLastPathComponent().appendingPathComponent("max/Max.mjs")
         let legacy = launcher.deletingLastPathComponent()
-            .appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs")
+            .appendingPathComponent("lib/node_modules/max/Max.mjs")
         return """
         #!/bin/sh
         \(Self.shimSignature)
-        \(profileLine)if [ "${AUROTRONE_SERVICE_MARKER:-}" = aurotrone ] && \
-        [ "${AUROTRONE_SERVICE_KIND:-gateway}" = gateway ] && \
-        [ "${AUROTRONE_LAUNCHER_IPC:-}" = 1 ] && \
+        \(profileLine)if [ "${MAX_SERVICE_MARKER:-}" = max ] && \
+        [ "${MAX_SERVICE_KIND:-gateway}" = gateway ] && \
+        [ "${MAX_LAUNCHER_IPC:-}" = 1 ] && \
         [ -x \(Self.shellQuote(current.serviceBun.path)) ] && [ -f \(Self.shellQuote(launcher.path)) ]; then
-          if [ -z "${AUROTRONE_SQLITE_LIBRARY:-}" ]; then
-            export AUROTRONE_SQLITE_LIBRARY=\(Self.shellQuote(current.sqliteLibrary.path))
+          if [ -z "${MAX_SQLITE_LIBRARY:-}" ]; then
+            export MAX_SQLITE_LIBRARY=\(Self.shellQuote(current.sqliteLibrary.path))
           fi
           for entry in \(Self.shellQuote(selected.path)) \(Self.shellQuote(legacy.path)); do
             if [ -f "$entry" ]; then
-              AUROTRONE_RELEASE_LAUNCHER_FORWARDED=1 exec \(Self.shellQuote(current.serviceBun.path)) "$entry" "$@"
+              MAX_RELEASE_LAUNCHER_FORWARDED=1 exec \(Self.shellQuote(current.serviceBun.path)) "$entry" "$@"
             fi
           done
         fi
-        export AUROTRONE_SQLITE_LIBRARY=\(Self.shellQuote(current.sqliteLibrary.path))
+        export MAX_SQLITE_LIBRARY=\(Self.shellQuote(current.sqliteLibrary.path))
         exec \(Self.shellQuote(current.bun.path)) \(Self.shellQuote(cli.path)) "$@"
 
         """
@@ -179,10 +179,10 @@ extension BundledRuntime {
         command: URL, homeDirectory: URL, environment: [String: String]) throws -> URL?
     {
         let fileManager = FileManager.default
-        let bin = homeDirectory.appendingPathComponent(".aurotrone/bin")
-        let terminal = bin.appendingPathComponent("aurotrone")
+        let bin = homeDirectory.appendingPathComponent(".max/bin")
+        let terminal = bin.appendingPathComponent("max")
         let paths = (environment["PATH"] ?? "").components(separatedBy: ":").filter { !$0.isEmpty }
-        if let selected = CommandResolver.findExecutable(named: "aurotrone", searchPaths: paths),
+        if let selected = CommandResolver.findExecutable(named: "max", searchPaths: paths),
            URL(fileURLWithPath: selected).resolvingSymlinksInPath() != command.resolvingSymlinksInPath()
         {
             Self.cliLogger.notice("Keeping selected terminal command; this Gateway: \(command.path, privacy: .public)")
@@ -201,11 +201,11 @@ extension BundledRuntime {
             return nil
         }
         for name in try fileManager.contentsOfDirectory(atPath: homeDirectory.path)
-            where name == ".aurotrone" || name.hasPrefix(".aurotrone-")
+            where name == ".max" || name.hasPrefix(".max-")
         {
             let other = homeDirectory.appendingPathComponent(name)
             if other.path != state.path,
-               (try? fileManager.attributesOfItem(atPath: other.appendingPathComponent("aurotrone.json").path)) != nil
+               (try? fileManager.attributesOfItem(atPath: other.appendingPathComponent("max.json").path)) != nil
             {
                 Self.cliLogger
                     .notice("Configured profile owns terminal default; this Gateway: \(command.path, privacy: .public)")
@@ -232,7 +232,7 @@ extension BundledRuntime {
               lines[3].isEmpty
         else { return nil }
         let prefix = "exec \"\(stateDirectory.path)/tools/node/bin/node\" \""
-        let suffix = "/lib/node_modules/aurotrone/dist/entry.js\" \"$@\""
+        let suffix = "/lib/node_modules/max/dist/entry.js\" \"$@\""
         guard lines[2].hasPrefix(prefix), lines[2].hasSuffix(suffix) else { return nil }
         let packagePrefix = String(lines[2].dropFirst(prefix.count).dropLast(suffix.count))
         // install-cli.sh owns node and versioned node-* trees; a custom script stays operator-owned.
@@ -244,7 +244,7 @@ extension BundledRuntime {
         }
         return [
             stateDirectory.appendingPathComponent("tools/node/bin/node").path,
-            packagePrefix + "/lib/node_modules/aurotrone/dist/entry.js",
+            packagePrefix + "/lib/node_modules/max/dist/entry.js",
         ]
     }
 
@@ -288,7 +288,7 @@ extension BundledRuntime {
         guard physical.path.hasPrefix(root.resolvingSymlinksInPath().path + "/") else {
             throw CocoaError(.fileWriteNoPermission)
         }
-        let temporary = file.deletingLastPathComponent().appendingPathComponent(".aurotrone-cli-\(UUID().uuidString)")
+        let temporary = file.deletingLastPathComponent().appendingPathComponent(".max-cli-\(UUID().uuidString)")
         let descriptor = open(temporary.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode)
         guard descriptor >= 0 else { throw POSIXError(.EACCES) }
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
@@ -351,8 +351,8 @@ extension BundledRuntime {
                 let previous = try Self.cliFile(file)
                 let current = previous?.text ?? ""
                 let line = targetShell == "fish"
-                    ? "if not type -q aurotrone; fish_add_path --path --append -- \"\(escaped)\"; end"
-                    : "if ! command -v aurotrone >/dev/null 2>&1; then export PATH=\"$PATH:\(escaped)\"; fi"
+                    ? "if not type -q max; fish_add_path --path --append -- \"\(escaped)\"; end"
+                    : "if ! command -v max >/dev/null 2>&1; then export PATH=\"$PATH:\(escaped)\"; fi"
                 if current.components(separatedBy: "\n").contains(line) { continue }
                 try fileManager.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
                 let separator = current.isEmpty || current.hasSuffix("\n") ? "" : "\n"

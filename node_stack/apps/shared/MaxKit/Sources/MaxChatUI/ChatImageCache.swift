@@ -1,19 +1,19 @@
 import CoreGraphics
 import Foundation
 import GRDB
-import AurotroneKit
+import MaxKit
 
-public enum AurotroneChatImageVariant: Int, Sendable {
+public enum MaxChatImageVariant: Int, Sendable {
     case thumbnail, intermediate, original
 }
 
-public enum AurotroneChatImageUpdate: Sendable {
+public enum MaxChatImageUpdate: Sendable {
     case image(CGImage, replacing: Bool = false), removed, unavailable
 
     @concurrent
     public static func decoded(
-        _ media: AurotroneChatMediaData,
-        for variant: AurotroneChatImageVariant,
+        _ media: MaxChatMediaData,
+        for variant: MaxChatImageVariant,
         replacing: Bool = false) async -> Self
     {
         let maxPixelSize = switch variant {
@@ -29,10 +29,10 @@ public enum AurotroneChatImageUpdate: Sendable {
 }
 
 @MainActor
-public final class AurotroneChatImageVisit {
-    @TaskLocal public static var current: AurotroneChatImageVisit?
+public final class MaxChatImageVisit {
+    @TaskLocal public static var current: MaxChatImageVisit?
     private var work: Task<Void, Never>?
-    private var validation: (gateway: ObjectIdentifier, route: GatewayNodeSessionRoute, key: AurotroneChatMediaCacheKey)?
+    private var validation: (gateway: ObjectIdentifier, route: GatewayNodeSessionRoute, key: MaxChatMediaCacheKey)?
 
     func display(_ load: @MainActor () async -> Void) async {
         await Self.$current.withValue(self) { await load() }
@@ -41,7 +41,7 @@ public final class AurotroneChatImageVisit {
     public func revalidate(
         on gateway: GatewayNodeSession,
         route: GatewayNodeSessionRoute,
-        key: AurotroneChatMediaCacheKey,
+        key: MaxChatMediaCacheKey,
         load: @escaping @Sendable () async -> Bool) async
     {
         while let work {
@@ -63,15 +63,15 @@ public final class AurotroneChatImageVisit {
     }
 }
 
-public protocol AurotroneChatImageTransport: Sendable {
+public protocol MaxChatImageTransport: Sendable {
     func displayImage(
         sessionKey: String,
         artifactID: String,
-        variant: AurotroneChatImageVariant,
-        receive: @escaping @MainActor @Sendable (AurotroneChatImageUpdate) async -> Void) async
+        variant: MaxChatImageVariant,
+        receive: @escaping @MainActor @Sendable (MaxChatImageUpdate) async -> Void) async
 }
 
-public struct AurotroneChatMediaCacheKey: Sendable, Equatable {
+public struct MaxChatMediaCacheKey: Sendable, Equatable {
     public let gatewayID: String
     let scope: String
     let artifactID: String
@@ -83,7 +83,7 @@ public struct AurotroneChatMediaCacheKey: Sendable, Equatable {
         sessionKey: String,
         agentID: String?,
         artifactID: String,
-        variant: AurotroneChatImageVariant)
+        variant: MaxChatImageVariant)
     {
         self.gatewayID = gatewayID
         self.scope = Self.scope(binding: credentialBinding, session: sessionKey, agent: agentID)
@@ -97,8 +97,8 @@ public struct AurotroneChatMediaCacheKey: Sendable, Equatable {
         sessionKey: String,
         agentID: String?,
         artifactID: String,
-        kind: AurotroneChatMediaKind,
-        playback: AurotroneChatPlaybackMode?)
+        kind: MaxChatMediaKind,
+        playback: MaxChatPlaybackMode?)
     {
         self.gatewayID = gatewayID
         self.scope = Self.scope(binding: credentialBinding, session: sessionKey, agent: agentID)
@@ -106,7 +106,7 @@ public struct AurotroneChatMediaCacheKey: Sendable, Equatable {
         self.representation = switch (kind, playback) {
         case (.audio, .transcode): 3
         case (.video, .transcode): 4
-        default: AurotroneChatImageVariant.original.rawValue
+        default: MaxChatImageVariant.original.rawValue
         }
     }
 
@@ -120,14 +120,14 @@ public struct AurotroneChatMediaCacheKey: Sendable, Equatable {
 }
 
 final class ChatImageMemoryEntry {
-    let image: AurotroneChatMediaData
+    let image: MaxChatMediaData
 
-    init(_ image: AurotroneChatMediaData) {
+    init(_ image: MaxChatMediaData) {
         self.image = image
     }
 }
 
-public final class AurotroneChatMediaCache: @unchecked Sendable {
+public final class MaxChatMediaCache: @unchecked Sendable {
     private let directoryURL: URL
     private let lock = NSLock()
     private var queue: DatabaseQueue?
@@ -196,7 +196,7 @@ public final class AurotroneChatMediaCache: @unchecked Sendable {
     static let imageByteLimit = 128 * 1024 * 1024
     private static let imageKeyPredicate = "gateway_id = ? AND scope = ? AND artifact_id = ? AND variant = ?"
 
-    public func cachedMedia(_ key: AurotroneChatMediaCacheKey) async throws -> AurotroneChatMediaData? {
+    public func cachedMedia(_ key: MaxChatMediaCacheKey) async throws -> MaxChatMediaData? {
         try await self.database().write { db in
             let predicate = Self.imageKeyPredicate
             guard let id = try Int64.fetchOne(
@@ -214,7 +214,7 @@ public final class AurotroneChatMediaCache: @unchecked Sendable {
                 db,
                 sql: "SELECT bytes, mime, etag FROM cached_media WHERE id = ?",
                 arguments: [id]) else { return nil }
-            let image = AurotroneChatMediaData(data: row["bytes"], mimeType: row["mime"], etag: row["etag"])
+            let image = MaxChatMediaData(data: row["bytes"], mimeType: row["mime"], etag: row["etag"])
             self.imageMemory.setObject(
                 ChatImageMemoryEntry(image),
                 forKey: NSNumber(value: id),
@@ -224,16 +224,16 @@ public final class AurotroneChatMediaCache: @unchecked Sendable {
     }
 
     public func storeMedia(
-        _ image: AurotroneChatMediaData,
-        for key: AurotroneChatMediaCacheKey,
+        _ image: MaxChatMediaData,
+        for key: MaxChatMediaCacheKey,
         replacing: Bool = false) async throws
     {
         try await self.storeMedia(image, for: key, byteLimit: Self.imageByteLimit, replacing: replacing)
     }
 
     func storeMedia(
-        _ image: AurotroneChatMediaData,
-        for key: AurotroneChatMediaCacheKey,
+        _ image: MaxChatMediaData,
+        for key: MaxChatMediaCacheKey,
         byteLimit: Int,
         replacing: Bool = false) async throws
     {
@@ -265,11 +265,11 @@ public final class AurotroneChatMediaCache: @unchecked Sendable {
         }
     }
 
-    public func removeImages(for key: AurotroneChatMediaCacheKey) async throws {
+    public func removeImages(for key: MaxChatMediaCacheKey) async throws {
         try await self.database().write { db in try self.deleteImageVariants(key, in: db) }
     }
 
-    private func deleteImageVariants(_ key: AurotroneChatMediaCacheKey, in db: Database) throws {
+    private func deleteImageVariants(_ key: MaxChatMediaCacheKey, in db: Database) throws {
         try db.execute(
             sql: "DELETE FROM cached_media WHERE gateway_id = ? AND scope = ? AND artifact_id = ?",
             arguments: [key.gatewayID, key.scope, key.artifactID])

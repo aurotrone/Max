@@ -1,14 +1,14 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.GatewayModelSummary
-import ai.aurotrone.app.GatewayModelUnavailableReason
-import ai.aurotrone.app.parseGatewayModels
-import ai.aurotrone.app.providerQualifiedRef
-import ai.aurotrone.app.selectedChatModelSendBlockingReason
-import ai.aurotrone.app.selectedChatModelUnavailableReason
-import ai.aurotrone.app.ui.design.providerBrandTintArgb
-import ai.aurotrone.app.ui.design.providerFallbackLabel
-import ai.aurotrone.app.ui.design.providerIconSlug
+import ai.max.app.GatewayModelSummary
+import ai.max.app.GatewayModelUnavailableReason
+import ai.max.app.parseGatewayModels
+import ai.max.app.providerQualifiedRef
+import ai.max.app.selectedChatModelSendBlockingReason
+import ai.max.app.selectedChatModelUnavailableReason
+import ai.max.app.ui.design.providerBrandTintArgb
+import ai.max.app.ui.design.providerFallbackLabel
+import ai.max.app.ui.design.providerIconSlug
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import org.junit.Assert.assertEquals
@@ -74,7 +74,7 @@ class ChatModelPickerTest {
         Json
           .parseToJsonElement(
             """[
-      {"id":"standard","name":"Standard","provider":"openai","manualSelectionAllowed":false,"supportsFastMode":false,"input":["audio","document"],"supportsTools":false,"agentRuntime":{"id":"aurotrone","source":"model"}},
+      {"id":"standard","name":"Standard","provider":"openai","manualSelectionAllowed":false,"supportsFastMode":false,"input":["audio","document"],"supportsTools":false,"agentRuntime":{"id":"max","source":"model"}},
       {"id":"priority","name":"Priority","provider":"openai","manualSelectionAllowed":false,"supportsFastMode":true},
       {"id":"quick","name":"Quick","provider":"fixture","manualSelectionAllowed":true,"supportsFastMode":true},
       {"id":"legacy","name":"Legacy","provider":"fixture"}
@@ -90,7 +90,7 @@ class ChatModelPickerTest {
     assertTrue(catalog.first().supportsDocuments)
     assertFalse(catalog.first().supportsVision)
     assertEquals(false, catalog.first().supportsTools)
-    assertEquals("Aurotrone", catalog.first().runtimeName)
+    assertEquals("Max", catalog.first().runtimeName)
     assertEquals(ChatModelPickerAction.Disabled, chatModelPickerAction(catalog[0]))
     assertEquals(ChatModelPickerAction.Disabled, chatModelPickerAction(catalog[1]))
     assertEquals(ChatModelPickerAction.Select, chatModelPickerAction(catalog[2]))

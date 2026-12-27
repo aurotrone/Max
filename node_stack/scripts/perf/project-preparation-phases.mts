@@ -42,10 +42,10 @@ git("init", "--quiet");
 git("config", "user.name", "Preparation Benchmark");
 git("config", "user.email", "benchmark@example.invalid");
 git("config", "commit.gpgsign", "false");
-fs.mkdirSync(path.join(repository, ".aurotrone"));
+fs.mkdirSync(path.join(repository, ".max"));
 fs.writeFileSync(path.join(repository, ".gitignore"), "node_modules/\n");
 fs.writeFileSync(
-  path.join(repository, ".aurotrone/worktree-setup.sh"),
+  path.join(repository, ".max/worktree-setup.sh"),
   "#!/bin/sh\nmkdir -p node_modules/cache\nprintf cached > node_modules/cache/input\n",
   { mode: 0o755 },
 );
@@ -239,7 +239,7 @@ assert(
     fullPacks.reduce((sum, pack) => sum + pack.bytes, 0) / 100,
   JSON.stringify(publicTransport),
 );
-const seedPath = (home: string) => path.join(home, ".aurotrone-worker/git-seeds/benchmark");
+const seedPath = (home: string) => path.join(home, ".max-worker/git-seeds/benchmark");
 const seed = (home: string) =>
   fs
     .readdirSync(seedPath(home))

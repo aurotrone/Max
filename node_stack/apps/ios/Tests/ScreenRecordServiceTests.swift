@@ -1,8 +1,8 @@
 import AVFoundation
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private final class ScreenRecordServiceProbe: @unchecked Sendable {
     private let lock = NSLock()

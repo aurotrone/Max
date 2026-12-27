@@ -1,13 +1,13 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeGatewayTestFixture
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeGatewayTestFixture
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.ui.design.AuroDesignTheme
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
@@ -79,7 +79,7 @@ class SkillsGatewayScopeTest {
           }
         """
         {"skills":[{"skillKey":"shared-skill","name":"$name",
-        "source":"aurotrone-managed","disabled":false,"eligible":true}]}
+        "source":"max-managed","disabled":false,"eligible":true}]}
         """.trimIndent()
       }
       runBlocking { gateway.connect(methods = setOf("agents.list", "skills.status")) }

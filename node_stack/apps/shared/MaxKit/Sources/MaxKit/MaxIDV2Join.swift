@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-public struct AurotroneIDV2Invitation: Sendable {
+public struct MaxIDV2Invitation: Sendable {
     public enum Kind: String, Sendable { case member, node }
 
     public let kind: Kind
@@ -13,26 +13,26 @@ public struct AurotroneIDV2Invitation: Sendable {
     fileprivate let secret: SymmetricKey
 
     public init(_ text: String, kind: Kind) throws {
-        let scheme = kind == .node ? "aurotrone-node" : "https"
+        let scheme = kind == .node ? "max-node" : "https"
         guard text.utf8.count <= 4096, let url = URLComponents(string: text), let host = url.host,
-              AurotroneIDNodeEnrollmentLink.validHostname(host), !host.contains(":"),
+              MaxIDNodeEnrollmentLink.validHostname(host), !host.contains(":"),
               text.hasPrefix("\(scheme)://\(host)/join#"), let fragment = url.percentEncodedFragment,
               let items = URLComponents(string: "?" + fragment)?.queryItems, items.count == 6
-        else { throw AurotroneIDNodeEnrollmentError.invalidLink }
+        else { throw MaxIDNodeEnrollmentError.invalidLink }
         var fields: [String: String] = [:]
         for item in items {
             guard let value = item.value,
-                  fields[item.name] == nil else { throw AurotroneIDNodeEnrollmentError.invalidLink }
+                  fields[item.name] == nil else { throw MaxIDNodeEnrollmentError.invalidLink }
             fields[item.name] = value
         }
         guard fields["v"] == "2", let auroID = fields["auroId"], let generation = fields["generation"],
-              AurotroneIDNodeEnrollmentLink.matches(auroID, "^[a-zA-Z0-9_-]{1,256}$"),
-              AurotroneIDClientRecoveryContext.validField(generation),
+              MaxIDNodeEnrollmentLink.matches(auroID, "^[a-zA-Z0-9_-]{1,256}$"),
+              MaxIDClientRecoveryContext.validField(generation),
               let inviteID = fields["inviteId"], UUID(uuidString: inviteID) != nil,
               let digest = fields["bindingDigest"], let secret = fields["secret"]
-        else { throw AurotroneIDNodeEnrollmentError.invalidLink }
-        _ = try AurotroneIDNodeIdentity.decodeBase64URL(digest, count: 32)
-        self.secret = try SymmetricKey(data: AurotroneIDNodeIdentity.decodeBase64URL(secret, count: 32))
+        else { throw MaxIDNodeEnrollmentError.invalidLink }
+        _ = try MaxIDNodeIdentity.decodeBase64URL(digest, count: 32)
+        self.secret = try SymmetricKey(data: MaxIDNodeIdentity.decodeBase64URL(secret, count: 32))
         self.kind = kind
         self.hostname = host
         self.auroID = auroID
@@ -43,12 +43,12 @@ public struct AurotroneIDV2Invitation: Sendable {
 }
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-public struct AurotroneIDV2Join: Sendable {
-    typealias JSON = AurotroneIDCanonicalJSON
-    typealias Identity = AurotroneIDNodeIdentity
-    typealias Failure = AurotroneIDNodeEnrollmentError
-    private static let service = "ai.aurotrone.aurotrone-id-v2.pending-join"
-    private let keys: AurotroneIDV2Keys
+public struct MaxIDV2Join: Sendable {
+    typealias JSON = MaxIDCanonicalJSON
+    typealias Identity = MaxIDNodeIdentity
+    typealias Failure = MaxIDNodeEnrollmentError
+    private static let service = "ai.max.max-id-v2.pending-join"
+    private let keys: MaxIDV2Keys
     let proof: JSON
     private let target: [String: JSON]
     private let generation: String
@@ -67,7 +67,7 @@ public struct AurotroneIDV2Join: Sendable {
         self.requestID != nil
     }
 
-    public func nodeDescription() throws -> AurotroneIDNodeEnrollmentDescription {
+    public func nodeDescription() throws -> MaxIDNodeEnrollmentDescription {
         guard self.target["role"] == .string("node"), self.accountID == nil,
               let fields = try self.target["description"]?.fields(["display_name", "platform", "commands", "caps"])
         else { throw Failure.invalidIdentity }
@@ -78,31 +78,31 @@ public struct AurotroneIDV2Join: Sendable {
             caps: fields["caps"]!.list().map { try $0.text() })
     }
 
-    public init(invitation: AurotroneIDV2Invitation, accountID: String, label: String) throws {
-        guard invitation.kind == .member, AurotroneIDClientRecoveryContext.validField(accountID),
-              AurotroneIDClientRecoveryContext.validField(label) else { throw Failure.invalidLink }
+    public init(invitation: MaxIDV2Invitation, accountID: String, label: String) throws {
+        guard invitation.kind == .member, MaxIDClientRecoveryContext.validField(accountID),
+              MaxIDClientRecoveryContext.validField(label) else { throw Failure.invalidLink }
         try self.init(invitation: invitation, target: [
             "role": .string("member"), "accountId": .string(accountID), "label": .string(label),
         ])
     }
 
-    public init(invitation: AurotroneIDV2Invitation, node: AurotroneIDNodeEnrollmentDescription) throws {
+    public init(invitation: MaxIDV2Invitation, node: MaxIDNodeEnrollmentDescription) throws {
         guard invitation.kind == .node else { throw Failure.invalidLink }
         try self.init(invitation: invitation, target: ["role": .string("node"), "description": node.json])
     }
 
-    private init(invitation: AurotroneIDV2Invitation, target: [String: JSON]) throws {
-        try self.init(invitation: invitation, target: target, keys: AurotroneIDV2Keys())
+    private init(invitation: MaxIDV2Invitation, target: [String: JSON]) throws {
+        try self.init(invitation: invitation, target: target, keys: MaxIDV2Keys())
     }
 
-    init(invitation: AurotroneIDV2Invitation, target: [String: JSON], keys: AurotroneIDV2Keys) throws {
+    init(invitation: MaxIDV2Invitation, target: [String: JSON], keys: MaxIDV2Keys) throws {
         guard target["role"] == .string(invitation.kind.rawValue) else { throw Failure.invalidLink }
         let request = JSON.object([
             "auroId": .string(invitation.auroID), "generation": .string(invitation.generation),
             "bindingDigest": .string(invitation.bindingDigest), "inviteId": .string(invitation.inviteID),
             "keys": keys.device.keys, "peerKey": .string(keys.peer.peerKey), "target": .object(target),
         ])
-        let payload = Data("aurotrone/join/v2\0".utf8) + request.encoded
+        let payload = Data("max/join/v2\0".utf8) + request.encoded
         let mac = HMAC<SHA256>.authenticationCode(for: payload, using: invitation.secret)
         let device = try keys.device.joinProof(
             role: invitation.kind == .node ? .node : .member,
@@ -118,15 +118,15 @@ public struct AurotroneIDV2Join: Sendable {
             requestID: nil)
     }
 
-    private init(hostname: String, keys: AurotroneIDV2Keys, proof: JSON, requestID: String?) throws {
+    private init(hostname: String, keys: MaxIDV2Keys, proof: JSON, requestID: String?) throws {
         let fields = try proof.fields(["request", "proof", "device"])
         let request = try fields["request"]!.fields([
             "auroId", "generation", "bindingDigest", "inviteId", "keys", "peerKey", "target",
         ])
         guard request["keys"] == keys.device.keys, request["peerKey"] == .string(keys.peer.peerKey),
               case let .object(target) = request["target"] else { throw Failure.invalidIdentity }
-        let payload = Data("aurotrone/join/v2\0".utf8) + fields["request"]!.encoded
-        self.code = try AurotroneIDV2Enrollment.comparisonCode(Data(SHA256.hash(data: payload)))
+        let payload = Data("max/join/v2\0".utf8) + fields["request"]!.encoded
+        self.code = try MaxIDV2Enrollment.comparisonCode(Data(SHA256.hash(data: payload)))
         self.hostname = hostname
         self.keys = keys
         self.proof = proof
@@ -171,38 +171,38 @@ public struct AurotroneIDV2Join: Sendable {
         defer { bytes.resetBytes(in: 0..<bytes.count) }
         return try Self(
             hostname: fields["hostname"]!.text(),
-            keys: AurotroneIDV2Keys(secret: SymmetricKey(data: bytes)),
+            keys: MaxIDV2Keys(secret: SymmetricKey(data: bytes)),
             proof: fields["join"]!,
             requestID: fields["requestId"] == .null ? nil : fields["requestId"]!.text())
     }
 
     private var path: String {
-        get throws { try "/v2/auros/\(AurotroneIDV2Relay.segment(self.auroID))/join-requests" }
+        get throws { try "/v2/auros/\(MaxIDV2Relay.segment(self.auroID))/join-requests" }
     }
 
-    public func submit(discovery: AurotroneIDDiscoveryAccount, idToken: String?) async throws -> Self {
+    public func submit(discovery: MaxIDDiscoveryAccount, idToken: String?) async throws -> Self {
         guard !self.submitted, (self.accountID == nil) == (idToken == nil),
               idToken?.isEmpty != true, idToken?.hasPrefix("ds_") != true else { throw Failure.notAdmitted }
         let data = try await discovery.call(
             "POST", self.path, body: self.proof.encoded, bearer: idToken, expectedStatus: 201)
         let response = try JSON.parse(data).fields(["requestId"])
         var submitted = self
-        submitted.requestID = try AurotroneIDV2Relay.segment(response["requestId"]!.text())
+        submitted.requestID = try MaxIDV2Relay.segment(response["requestId"]!.text())
         return submitted
     }
 
-    func approval(discovery: AurotroneIDDiscoveryAccount, session: AurotroneIDDiscoverySession?, relayURL: URL)
-        async throws -> (evidence: Data, auro: AurotroneIDV2Auro)?
+    func approval(discovery: MaxIDDiscoveryAccount, session: MaxIDDiscoverySession?, relayURL: URL)
+        async throws -> (evidence: Data, auro: MaxIDV2Auro)?
     {
         guard let requestID, self.accountID.map({ Data($0.utf8) }) == session.map({ Data($0.accountID.utf8) }) else {
             throw Failure.notAdmitted
         }
-        let path = try self.path + "/" + AurotroneIDV2Relay.segment(requestID)
+        let path = try self.path + "/" + MaxIDV2Relay.segment(requestID)
         let data = try await discovery.call("GET", path, bearer: session?.token, expectedStatus: 200)
         let response = try JSON.parse(data).fields([], optional: ["result", "auro"])
         guard let result = response["result"] else { return nil }
         let fields = try result.fields(["ok"], optional: ["grantId", "scopeDigest"])
-        guard fields["ok"] == .bool(true) else { throw AurotroneIDOwnerEnrollmentError.denied }
+        guard fields["ok"] == .bool(true) else { throw MaxIDOwnerEnrollmentError.denied }
         guard let id = fields["grantId"], let scope = fields["scopeDigest"], let row = response["auro"],
               case var .object(listing) = row else { throw Failure.malformed }
         if let session, listing["memberRole"] == nil {
@@ -211,7 +211,7 @@ public struct AurotroneIDV2Join: Sendable {
                   let role = member.memberRole else { throw Failure.notAdmitted }
             listing["memberRole"] = .string(role)
         }
-        let auro = try AurotroneIDV2Auro(.object(listing), accountID: self.accountID)
+        let auro = try MaxIDV2Auro(.object(listing), accountID: self.accountID)
         let context = auro.context
         guard auro.route.bindingDigest == self.bindingDigest, auro.hostname == self.hostname,
               auro.auroID.utf8.elementsEqual(self.auroID.utf8),
@@ -220,7 +220,7 @@ public struct AurotroneIDV2Join: Sendable {
         let digest: String
         if let description = self.target["description"] {
             digest = Identity
-                .base64URL(Data(SHA256.hash(data: Data("aurotrone/node-scope/v2\0".utf8) + description.encoded)))
+                .base64URL(Data(SHA256.hash(data: Data("max/node-scope/v2\0".utf8) + description.encoded)))
         } else if let memberScope = auro.memberScope {
             digest = memberScope
         } else {
@@ -244,21 +244,21 @@ public struct AurotroneIDV2Join: Sendable {
 
     public func finish(
         id: UUID,
-        discovery: AurotroneIDDiscoveryAccount,
-        session: AurotroneIDDiscoverySession?,
+        discovery: MaxIDDiscoveryAccount,
+        session: MaxIDDiscoverySession?,
         relayURL: URL,
-        databaseURL: URL) async throws -> AurotroneIDV2Auro?
+        databaseURL: URL) async throws -> MaxIDV2Auro?
     {
         guard let approved = try await self.approval(discovery: discovery, session: session, relayURL: relayURL) else {
             return nil
         }
-        let credential = try AurotroneIDV2Credential.restore(
+        let credential = try MaxIDV2Credential.restore(
             evidence: approved.evidence, secret: self.keys.secret, hostname: self.hostname, auroID: self.auroID)
         #if os(macOS) || os(iOS)
         if let session { try await credential.confirmAdmission(accountID: session.accountID) }
         #endif
         try Task.checkCancellation()
-        let store = AurotroneIDNodeNativeTrustStore(databaseURL: databaseURL, enrollmentID: id, assertCurrent: {})
+        let store = MaxIDNodeNativeTrustStore(databaseURL: databaseURL, enrollmentID: id, assertCurrent: {})
         try await store.saveV2Evidence(.init(
             enrollmentID: id,
             discoveryOrigin: discovery.origin,
@@ -268,12 +268,12 @@ public struct AurotroneIDV2Join: Sendable {
             evidence: approved.evidence), hostname: self.hostname)
         await store.close()
         try Task.checkCancellation()
-        try AurotroneIDV2Credential.retain(secret: self.keys.secret, evidence: approved.evidence, enrollmentID: id)
+        try MaxIDV2Credential.retain(secret: self.keys.secret, evidence: approved.evidence, enrollmentID: id)
         if credential.isNode, let requestID {
             do {
-                try AurotroneIDV2NodeRoute.retain(requestID, enrollmentID: id)
+                try MaxIDV2NodeRoute.retain(requestID, enrollmentID: id)
             } catch {
-                AurotroneIDV2Credential.forget(enrollmentID: id)
+                MaxIDV2Credential.forget(enrollmentID: id)
                 throw error
             }
         }

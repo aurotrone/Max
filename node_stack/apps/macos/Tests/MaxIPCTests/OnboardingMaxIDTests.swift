@@ -1,11 +1,11 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
-struct OnboardingAurotroneIDTests {
+struct OnboardingMaxIDTests {
     @Test func `unavailable enrollment cannot start or advance`() {
-        let model = OnboardingAurotroneIDModel(service: UnavailableOnboardingAurotroneIDService())
+        let model = OnboardingMaxIDModel(service: UnavailableOnboardingMaxIDService())
         #expect(model.unavailableReason != nil)
         #expect(model.begin(.makeReachable) == nil)
         #expect(model.perform(.confirmRecoveryKit) == nil)
@@ -16,7 +16,7 @@ struct OnboardingAurotroneIDTests {
     @Test func `node approval stays separate from chat and a failed chat step preserves node approval`() async {
         let service = FixtureService()
         service.next = .chatAccess(auro: "fixture-auro", approvalURL: nil)
-        let model = OnboardingAurotroneIDModel(service: service)
+        let model = OnboardingMaxIDModel(service: service)
         await model.begin(.connect)?.value
         #expect(model.step == .chatAccess(auro: "fixture-auro", approvalURL: nil))
         service.fail = true
@@ -32,7 +32,7 @@ struct OnboardingAurotroneIDTests {
         let service = FixtureService()
         service.next = hasCode ? .compareV2(auro: "team", code: "ABCD-2345", approver: .auroOwner) :
             .requestV2(auro: "team", member: true)
-        let model = OnboardingAurotroneIDModel(service: service)
+        let model = OnboardingMaxIDModel(service: service)
         await model.begin(.connect)?.value
         service.suspend = true
         let confirmation = model.perform(hasCode ? .confirmCode(matches: true) : .askOwner)
@@ -51,7 +51,7 @@ struct OnboardingAurotroneIDTests {
     @Test func `cancelled enrollment cannot publish late success`() async {
         let service = FixtureService()
         service.suspend = true
-        let model = OnboardingAurotroneIDModel(service: service)
+        let model = OnboardingMaxIDModel(service: service)
         let task = model.begin(.connect)
         await service.waitUntilStarted()
         model.cancel()
@@ -64,13 +64,13 @@ struct OnboardingAurotroneIDTests {
 }
 
 @MainActor
-private final class FixtureService: OnboardingAurotroneIDService {
+private final class FixtureService: OnboardingMaxIDService {
     let unavailableReason: String? = nil
-    var next: OnboardingAurotroneIDStep = .signIn
+    var next: OnboardingMaxIDStep = .signIn
     var fail = false
     var suspend = false
     var withdrawals = 0
-    var pending: CheckedContinuation<OnboardingAurotroneIDStep, Never>?
+    var pending: CheckedContinuation<OnboardingMaxIDStep, Never>?
     private var started: CheckedContinuation<Void, Never>?
 
     func waitUntilStarted() async {
@@ -78,7 +78,7 @@ private final class FixtureService: OnboardingAurotroneIDService {
         await withCheckedContinuation { self.started = $0 }
     }
 
-    func start(_: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
+    func start(_: OnboardingMaxIDIntent) async throws -> OnboardingMaxIDStep {
         if self.suspend {
             return await withCheckedContinuation {
                 self.pending = $0
@@ -88,7 +88,7 @@ private final class FixtureService: OnboardingAurotroneIDService {
         return self.next
     }
 
-    func perform(_: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
+    func perform(_: OnboardingMaxIDAction) async throws -> OnboardingMaxIDStep {
         if self.fail { throw NSError(domain: "fixture-private-response", code: 1) }
         return try await self.start(.connect)
     }
@@ -100,16 +100,16 @@ private final class FixtureService: OnboardingAurotroneIDService {
     func cancel() {}
 }
 
-struct UnavailableOnboardingAurotroneIDService: OnboardingAurotroneIDService {
+struct UnavailableOnboardingMaxIDService: OnboardingMaxIDService {
     var unavailableReason: String? {
-        "Native Aurotrone ID setup is not available in this build. You can continue without it."
+        "Native Max ID setup is not available in this build. You can continue without it."
     }
 
-    func start(_: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
+    func start(_: OnboardingMaxIDIntent) async throws -> OnboardingMaxIDStep {
         throw CocoaError(.featureUnsupported)
     }
 
-    func perform(_: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
+    func perform(_: OnboardingMaxIDAction) async throws -> OnboardingMaxIDStep {
         throw CocoaError(.featureUnsupported)
     }
 

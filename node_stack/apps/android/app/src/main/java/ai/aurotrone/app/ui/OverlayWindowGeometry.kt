@@ -1,4 +1,4 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
 import android.app.Activity
 import android.view.View

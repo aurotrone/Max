@@ -5,13 +5,13 @@ import Foundation
 enum NativeUsagePreview {
     static var isEnabled: Bool {
         let arguments = ProcessInfo.processInfo.arguments
-        return arguments.contains("--aurotrone-screenshot-mode") && arguments.contains("--aurotrone-usage-fixture")
+        return arguments.contains("--max-screenshot-mode") && arguments.contains("--max-usage-fixture")
     }
 
-    /// `--aurotrone-usage-plans one`, `many` and `notes` exercise the Plan limits tab across its range.
+    /// `--max-usage-plans one`, `many` and `notes` exercise the Plan limits tab across its range.
     static var plans: String {
         let arguments = ProcessInfo.processInfo.arguments
-        let variant = arguments.drop(while: { $0 != "--aurotrone-usage-plans" }).dropFirst().first
+        let variant = arguments.drop(while: { $0 != "--max-usage-plans" }).dropFirst().first
         let now = Date.now.timeIntervalSince1970 * 1000
         func window(_ label: String, used: Double, resetsInHours hours: Double? = nil) -> [String: Any] {
             var window: [String: Any] = ["label": label, "usedPercent": used]

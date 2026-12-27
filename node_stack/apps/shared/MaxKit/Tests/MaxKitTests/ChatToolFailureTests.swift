@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("Chat tool failures")
 struct ChatToolFailureTests {
@@ -15,33 +15,33 @@ struct ChatToolFailureTests {
         run: String = "run-1") -> String
     {
         """
-        {"role":"assistant","stopReason":"toolUse","__aurotrone":{"id":"\(id)-call","runId":"\(run)"},"content":[
+        {"role":"assistant","stopReason":"toolUse","__max":{"id":"\(id)-call","runId":"\(run)"},"content":[
           {"type":"toolCall","id":"\(id)","name":"dispatch_action","arguments":{"id":"\(tool)","args":\(args)}}]},
-        {"role":"custom","customType":"aurotrone.nested-tool.v1","display":true,
-         "__aurotrone":{"id":"\(id)-nested","runId":"\(run)"},"content":[
+        {"role":"custom","customType":"max.nested-tool.v1","display":true,
+         "__max":{"id":"\(id)-nested","runId":"\(run)"},"content":[
           {"type":"toolCall","id":"tool_call:\(id):\(tool):1","name":"\(tool)","arguments":\(args),
            "parentToolCallId":"\(id)"},
           {"type":"toolResult","toolCallId":"tool_call:\(id):\(tool):1","toolName":"\(tool)",
            "parentToolCallId":"\(id)","isError":true,"content":[{"type":"text","text":"\(error)"}]}]},
-        {"role":"toolResult","__aurotrone":{"id":"\(id)-result","runId":"\(run)"},"toolCallId":"\(id)",
+        {"role":"toolResult","__max":{"id":"\(id)-result","runId":"\(run)"},"toolCallId":"\(id)",
          "toolName":"dispatch_action","isError":true,
          "content":[{"type":"text","text":"{\\"status\\":\\"error\\",\\"tool\\":\\"dispatch_action\\"}"}]}
         """
     }
 
-    static func decode(_ rows: [String]) throws -> [AurotroneChatMessage] {
+    static func decode(_ rows: [String]) throws -> [MaxChatMessage] {
         let decoded = try JSONDecoder().decode(
-            [AurotroneChatMessage].self, from: Data("[\(rows.joined(separator: ","))]".utf8))
+            [MaxChatMessage].self, from: Data("[\(rows.joined(separator: ","))]".utf8))
         return decoded.flatMap(\.ingestedMessages)
     }
 
-    static func presented(_ messages: [AurotroneChatMessage]) -> [AurotroneChatMessage] {
+    static func presented(_ messages: [MaxChatMessage]) -> [MaxChatMessage] {
         ChatTranscriptRow.retiringDispatchEnvelopes(in: ChatTranscriptRow.mergeToolResults(in: messages))
     }
 
     @Test func `a dispatched failure is one row, drawn from its nested call`() throws {
         let messages = try Self.decode([
-            #"{"role":"user","content":[{"type":"text","text":"Hand off the fixes."}],"__aurotrone":{"id":"u"}}"#,
+            #"{"role":"user","content":[{"type":"text","text":"Hand off the fixes."}],"__max":{"id":"u"}}"#,
             Self.dispatchedFailure(
                 "toolu_a",
                 tool: "sessions_spawn",
@@ -72,10 +72,10 @@ struct ChatToolFailureTests {
                 + #"{"type":"toolCall","id":"toolu_b""#)
         // A code-mode exec that recorded a child keeps its own row: its outcome is its own.
         rows.append("""
-        {"role":"assistant","__aurotrone":{"id":"exec-call","runId":"run-1"},"content":[
+        {"role":"assistant","__max":{"id":"exec-call","runId":"run-1"},"content":[
           {"type":"toolCall","id":"exec-parent","name":"exec","arguments":{"code":"await read()"}}]},
-        {"role":"custom","customType":"aurotrone.nested-tool.v1","display":true,
-         "__aurotrone":{"id":"exec-nested","runId":"run-1"},"content":[
+        {"role":"custom","customType":"max.nested-tool.v1","display":true,
+         "__max":{"id":"exec-nested","runId":"run-1"},"content":[
           {"type":"toolCall","id":"tool_call:exec-parent:read:2","name":"read","arguments":{"path":"a"},
            "parentToolCallId":"exec-parent"}]}
         """)
@@ -89,14 +89,14 @@ struct ChatToolFailureTests {
 
     @Test func `a live envelope stays retired once its nested call is recorded`() throws {
         let messages = try Self.presented(Self.decode([
-            #"{"role":"user","content":[{"type":"text","text":"Go."}],"__aurotrone":{"id":"u"}}"#,
+            #"{"role":"user","content":[{"type":"text","text":"Go."}],"__max":{"id":"u"}}"#,
             Self.dispatchedFailure(
                 "toolu_c",
                 tool: "sessions_send",
                 args: #"{"sessionKey":"agent:main:subagent:x"}"#,
                 error: "Nope."),
         ]))
-        var live = AurotroneChatPendingToolCall(
+        var live = MaxChatPendingToolCall(
             toolCallId: "toolu_c", name: "dispatch_action", args: nil, startedAt: 5, isError: nil, diffStat: nil)
         live.runID = "run-1"
         live.isComplete = true
@@ -186,14 +186,14 @@ struct ChatToolFailureTests {
     @Test func `the agent's text between calls ends a span in the transcript`() throws {
         func failedSend(_ id: String) -> String {
             """
-            {"role":"assistant","stopReason":"toolUse","__aurotrone":{"id":"\(id)-m","runId":"r"},"content":[
+            {"role":"assistant","stopReason":"toolUse","__max":{"id":"\(id)-m","runId":"r"},"content":[
               {"type":"toolCall","id":"\(id)","name":"sessions_send",
                "arguments":{"sessionKey":"agent:main:subagent:a"}},
               {"type":"toolResult","id":"\(id)","toolName":"sessions_send","isError":true,
                "content":[{"type":"text","text":"Nope."}]}]}
             """
         }
-        let narration = #"{"role":"assistant","__aurotrone":{"id":"n","runId":"r"},"#
+        let narration = #"{"role":"assistant","__max":{"id":"n","runId":"r"},"#
             + #""content":[{"type":"text","text":"Trying the other chat."}]}"#
         let joined = try ChatToolRepeats.project(Self.presented(Self.decode([failedSend("x1"), failedSend("x2")])))
         #expect(joined.attempts["x1"]?.count == 2)
@@ -205,9 +205,9 @@ struct ChatToolFailureTests {
     // MARK: Naming
 
     @Test func `a chat is named by the session list, never by its key`() {
-        var named = AurotroneChatSessionEntry(key: "agent:main:subagent:fbb338be-1179-4c73-8ba2-f6d51f128067")
+        var named = MaxChatSessionEntry(key: "agent:main:subagent:fbb338be-1179-4c73-8ba2-f6d51f128067")
         named.label = "Toasts board"
-        let unnamed = AurotroneChatSessionEntry(key: "agent:main:subagent:4f1e2c90-0000-4000-8000-3d67980d6702")
+        let unnamed = MaxChatSessionEntry(key: "agent:main:subagent:4f1e2c90-0000-4000-8000-3d67980d6702")
         let rows = [named, unnamed]
         #expect(ChatSessionSidebarModel.addressedChatName(for: named.key.uppercased(), in: rows) == "Toasts board")
         #expect(ChatSessionSidebarModel.addressedChatName(for: unnamed.key, in: rows) == nil)

@@ -87,12 +87,12 @@ class WindowChromeFixture:
             self.command("xdotool", "mouseup", "1")
 
     def exercise(self, app, _binary, wait, Atspi):
-        wait("Welcome to Aurotrone", "heading")
+        wait("Welcome to Max", "heading")
 
         def find_window():
             for line in self.command("wmctrl", "-lp").splitlines():
                 parts = line.split(None, 4)
-                if len(parts) == 5 and parts[2] == str(app.pid) and "Aurotrone" in parts[4]:
+                if len(parts) == 5 and parts[2] == str(app.pid) and "Max" in parts[4]:
                     return parts[0]
             return None
 

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct NetworkStatusServiceTests {
     @Test func `reads an initial network path`() async throws {

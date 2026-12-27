@@ -14,13 +14,13 @@ import {
 } from "./lib/ts-guard-utils.mts";
 
 const removedAsyncTransactionNames = new Set([
-  "runAurotroneAgentWriteTransactionAsync",
+  "runMaxAgentWriteTransactionAsync",
   "runSqliteImmediateTransactionAsync",
 ]);
 const transactionBoundaries = new Map<string, { callback?: number; options?: number }>([
-  ["runAurotroneAgentWriteTransaction", { callback: 0 }],
-  ["runAurotroneAgentWriteWithYieldingAdmission", { callback: 0 }],
-  ["runAurotroneStateWriteTransaction", { callback: 0 }],
+  ["runMaxAgentWriteTransaction", { callback: 0 }],
+  ["runMaxAgentWriteWithYieldingAdmission", { callback: 0 }],
+  ["runMaxStateWriteTransaction", { callback: 0 }],
   ["runPostgresTransactionSync", { callback: 1, options: 2 }],
   ["runSqliteReservedTransactionSync", { callback: 1, options: 2 }],
   ["runSqliteDeferredTransactionSync", { callback: 1, options: 2 }],

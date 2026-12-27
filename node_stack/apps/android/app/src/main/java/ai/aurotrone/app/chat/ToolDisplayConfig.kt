@@ -1,4 +1,4 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

@@ -44,7 +44,7 @@ extension CLIInstaller {
         checkCurrent: @escaping @MainActor @Sendable () async throws -> Void,
         statusHandler: @escaping @MainActor @Sendable (String) async -> Void) async throws -> String
     {
-        await statusHandler(String(localized: "Repairing the Aurotrone Gateway update…"))
+        await statusHandler(String(localized: "Repairing the Max Gateway update…"))
         try await checkCurrent()
         // The app has drained its producer. Doctor owns core and plugin repairs,
         // while native custody continues to own service publication and activation.
@@ -52,14 +52,14 @@ extension CLIInstaller {
             command: runtime.cliCommand + ["doctor", "--fix", "--non-interactive"],
             cwd: runtime.packageRoot.path,
             env: environment.merging([
-                "AUROTRONE_SERVICE_REPAIR_POLICY": "external",
-                "AUROTRONE_UPDATE_IN_PROGRESS": "1",
-                "AUROTRONE_UPDATE_POST_CORE_CONVERGENCE": "1",
-                "AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE": "1",
-                "AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART": "1",
-                "AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR": "0",
-                "AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION": "0",
-                "AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH": "-",
+                "MAX_SERVICE_REPAIR_POLICY": "external",
+                "MAX_UPDATE_IN_PROGRESS": "1",
+                "MAX_UPDATE_POST_CORE_CONVERGENCE": "1",
+                "MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE": "1",
+                "MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART": "1",
+                "MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR": "0",
+                "MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION": "0",
+                "MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH": "-",
             ]) { _, policy in policy },
             timeout: self.managedUpdateTimeout,
             beforeSpawn: { expectedServiceAuthority.currentError() })
@@ -85,11 +85,11 @@ extension CLIInstaller {
             " Keep the Gateway stopped; Doctor cleanup is unverified."
         guard !response.timedOut, response.exitCode != nil,
               let finalLine = response.stdout.split(separator: "\n").last(where: {
-                  $0.hasPrefix("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH=")
+                  $0.hasPrefix("MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH=")
               }),
               let result = try? JSONDecoder().decode(
                   BundledDoctorResult.self,
-                  from: Data(finalLine.dropFirst("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH=".count).utf8))
+                  from: Data(finalLine.dropFirst("MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH=".count).utf8))
         else {
             throw DoctorProcessesUnsettled(message: unverified)
         }
@@ -130,14 +130,14 @@ extension CLIInstaller {
         }
         let state = AppProfile.current.stateDirectoryURL()
         guard let cli else {
-            await statusHandler("Preparing Aurotrone…")
+            await statusHandler("Preparing Max…")
             if try await GatewayLaunchAgentManager.runtimePinRecord(
                 stateDirectory: state, profile: .current)?.status == .migrationPending
             { return try await manager.currentBundledRuntime().packageRoot.path }
             return try await BundledRuntime.seed().packageRoot.path
         }
         if cli.usesBundledPackage(stateDirectory: state) {
-            await statusHandler("Preparing Aurotrone…")
+            await statusHandler("Preparing Max…")
             guard Self.managedSetupPolicyAllowsUpdate(cli: cli) else {
                 throw GatewayHostingError(
                     message: "The Gateway update policy is operator-managed. " +
@@ -193,7 +193,7 @@ extension CLIInstaller {
                       status: status,
                       launchAgentUsesManagedCLI: CLIInstallPrompter.launchAgentUsesManagedCLI(
                           programArguments: cli.prefix + ["gateway"]),
-                      gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+                      gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
                       installPolicy: CLIInstallPolicy.storedPolicy(),
                       launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled())
             else {
@@ -220,7 +220,7 @@ extension CLIInstaller {
                 dispatchedReceipt = PostAppUpdateReceiptStore.recordSetupRecovery(
                     fromVersion: found,
                     toVersion: required,
-                    runtimeBuildID: Bundle.main.infoDictionary?["AurotroneRuntimeBuildID"] as? String)
+                    runtimeBuildID: Bundle.main.infoDictionary?["MaxRuntimeBuildID"] as? String)
             },
             statusHandler: statusHandler)
         if case let .failure(message, details) = outcome {
@@ -243,7 +243,7 @@ extension CLIInstaller {
         CLIInstallPrompter.managedRepairGatesOpen(
             launchAgentUsesManagedCLI: CLIInstallPrompter.launchAgentUsesManagedCLI(
                 programArguments: cli.prefix + ["gateway"]),
-            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+            gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
             installPolicy: CLIInstallPolicy.storedPolicy(),
             launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled())
     }

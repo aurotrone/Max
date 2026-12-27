@@ -1,7 +1,7 @@
 import ImageIO
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import QuickLook
 import SwiftUI
 import UniformTypeIdentifiers
@@ -25,7 +25,7 @@ extension ChatInfoVisit {
     static let stripLimit = 10
     static let tileRadius: CGFloat = 14
 
-    static func mediaQuery(for target: AurotroneChatSessionTarget) -> ArtifactsListParams {
+    static func mediaQuery(for target: MaxChatSessionTarget) -> ArtifactsListParams {
         // Same catalog as Control UI Outputs; do not also scan for image previews or include uploads.
         ArtifactsListParams(sessionkey: target.sessionKey, agentid: target.agentID, messagerole: "assistant")
     }
@@ -124,9 +124,9 @@ struct ChatInfoMedia: View {
             if !self.items.isEmpty {
                 Button { self.showsGallery = true } label: {
                     HStack(spacing: 1) {
-                        Text("See all").font(AurotroneType.footnoteMedium).foregroundStyle(AurotroneBrand.textStrong)
-                        Image(systemName: "chevron.right").font(AurotroneType.caption2SemiBold)
-                            .foregroundStyle(AurotroneBrand.textTertiary)
+                        Text("See all").font(MaxType.footnoteMedium).foregroundStyle(MaxBrand.textStrong)
+                        Image(systemName: "chevron.right").font(MaxType.caption2SemiBold)
+                            .foregroundStyle(MaxBrand.textTertiary)
                     }.contentShape(.rect)
                 }
                 .buttonStyle(.plain).accessibilityLabel(Text("See all media and files"))
@@ -159,7 +159,7 @@ struct ChatInfoMedia: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
                     ForEach(0..<6, id: \.self) { _ in
-                        AurotroneBrand.surfaceMuted.frame(width: 72, height: 72)
+                        MaxBrand.surfaceMuted.frame(width: 72, height: 72)
                             .clipShape(.rect(cornerRadius: ChatInfoVisit.tileRadius))
                     }
                 }.padding(12)
@@ -182,13 +182,13 @@ struct ChatInfoMedia: View {
                     if items.count > ChatInfoVisit.stripLimit {
                         Button { self.showsGallery = true } label: {
                             VStack(spacing: 5) {
-                                Image(systemName: "square.grid.2x2").font(AurotroneType.title3)
+                                Image(systemName: "square.grid.2x2").font(MaxType.title3)
                                     .accessibilityHidden(true)
-                                Text("See all").font(AurotroneType.footnoteMedium)
+                                Text("See all").font(MaxType.footnoteMedium)
                             }
-                            .foregroundStyle(AurotroneBrand.textStrong)
+                            .foregroundStyle(MaxBrand.textStrong)
                             .frame(width: 72, height: 72)
-                            .background(AurotroneBrand.selection, in: .rect(cornerRadius: ChatInfoVisit.tileRadius))
+                            .background(MaxBrand.selection, in: .rect(cornerRadius: ChatInfoVisit.tileRadius))
                         }
                         .buttonStyle(.plain).accessibilityLabel(Text("See all media and files"))
                         .accessibilityIdentifier("chat-info-media-see-all-tile")
@@ -292,7 +292,7 @@ struct ChatInfoArtifactViewer: ViewModifier {
             }
             .quickLookPreview(self.$previewURL)
             .onChange(of: self.previewURL) { _, url in if url == nil { self.imageFile = nil } }
-            .sheet(item: self.$sharedFile) { file in AurotroneChatFileShareSheet(
+            .sheet(item: self.$sharedFile) { file in MaxChatFileShareSheet(
                 fileURL: file.url,
                 onCompletion: { _ = file }) }
     }
@@ -346,18 +346,18 @@ private struct ChatInfoMediaTile: View {
     var body: some View {
         let shown = self.image ?? self.cached
         let canLoad = self.isImage && self.stripVisible && self.visible && shown == nil
-        AurotroneBrand.surfaceMuted
+        MaxBrand.surfaceMuted
             .overlay {
                 if let image = shown {
                     Image(uiImage: image).resizable().scaledToFill().accessibilityHidden(true)
                 } else if let name = self.name {
                     VStack(spacing: 5) {
                         Image(systemName: self.symbol).font(.title3)
-                        Text(verbatim: name).font(AurotroneType.caption2).lineLimit(1).truncationMode(.middle)
+                        Text(verbatim: name).font(MaxType.caption2).lineLimit(1).truncationMode(.middle)
                     }
-                    .foregroundStyle(AurotroneBrand.textSecondary).padding(.horizontal, 7).accessibilityHidden(true)
+                    .foregroundStyle(MaxBrand.textSecondary).padding(.horizontal, 7).accessibilityHidden(true)
                 } else {
-                    Image(systemName: self.symbol).font(.title3).foregroundStyle(AurotroneBrand.textSecondary)
+                    Image(systemName: self.symbol).font(.title3).foregroundStyle(MaxBrand.textSecondary)
                 }
             }
             .clipped()

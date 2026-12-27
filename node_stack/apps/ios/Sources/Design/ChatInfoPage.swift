@@ -1,8 +1,8 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
-extension AurotroneChatSessionEntry {
+extension MaxChatSessionEntry {
     var offersDashboardShortcut: Bool {
         self.hasBoard ?? (self.boardFace == "dashboard")
     }
@@ -11,7 +11,7 @@ extension AurotroneChatSessionEntry {
 struct ChatInfoPage: View {
     let visit: ChatInfoVisit
     let writesDisabled: Bool
-    let openDashboard: (AurotroneChatSessionTarget) -> Void
+    let openDashboard: (MaxChatSessionTarget) -> Void
     @Environment(ChatInfoCatalog.self) private var catalog
     @Environment(NodeAppModel.self) private var appModel
     @Environment(\.colorScheme) private var colorScheme
@@ -38,7 +38,7 @@ struct ChatInfoPage: View {
         self.writesDisabled || !self.isCurrent
     }
 
-    private var session: AurotroneChatSessionEntry? {
+    private var session: MaxChatSessionEntry? {
         self.isCurrent ? self.visit.model.activeSessionEntry() ?? self.visit.session : self.visit.session
     }
 
@@ -62,7 +62,7 @@ struct ChatInfoPage: View {
                    let error { self.appModel.toasts.post(.failure(error)) }
             }
             .sheet(item: self.$transcriptShareItem) { item in
-                AurotroneChatFileShareSheet(fileURL: item.fileURL) {
+                MaxChatFileShareSheet(fileURL: item.fileURL) {
                     Task { await Self.removeTranscript(at: item.fileURL) }
                 }
             }
@@ -71,11 +71,11 @@ struct ChatInfoPage: View {
                 if !current { self.transcriptExportTask?.cancel() }
             }
             .alert(Text("Rename chat"), isPresented: self.$renaming) {
-                TextField(String(localized: "Chat name"), text: self.$newName).font(AurotroneType.body)
+                TextField(String(localized: "Chat name"), text: self.$newName).font(MaxType.body)
                 Button { if !self.disabled, let session {
                     self.visit.model.renameSession(key: session.key, label: self.newName, agentID: session.agentId)
-                } } label: { Text("Save").font(AurotroneType.body) }
-                Button(role: .cancel) {} label: { Text("Cancel").font(AurotroneType.body) }
+                } } label: { Text("Save").font(MaxType.body) }
+                Button(role: .cancel) {} label: { Text("Cancel").font(MaxType.body) }
             }
     }
 
@@ -94,7 +94,7 @@ struct ChatInfoPage: View {
                     $0.contentOffset.y + $0.contentInsets.top > (self.visit.isProfile ? 102 : 72)
                 } action: { _, collapsed in self.scrolled = collapsed }
                 .scrollEdgeEffectStyle(.soft, for: .top)
-                .background((self.colorScheme == .dark ? AurotroneBrand.canvas : AurotroneBrand.surfaceMuted)
+                .background((self.colorScheme == .dark ? MaxBrand.canvas : MaxBrand.surfaceMuted)
                     .ignoresSafeArea())
                 .navigationTitle(self.scrolled ? self.title : "")
                 .navigationBarTitleDisplayMode(.inline)
@@ -103,7 +103,7 @@ struct ChatInfoPage: View {
                 .toolbar {
                     if !self.visit.isProfile, self.scrolled {
                         ToolbarItem(placement: .principal) {
-                            Text(verbatim: self.title).font(AurotroneType.headline)
+                            Text(verbatim: self.title).font(MaxType.headline)
                                 .lineLimit(1).truncationMode(.tail)
                                 .accessibilityIdentifier("chat-info-bar-title")
                         }
@@ -113,13 +113,13 @@ struct ChatInfoPage: View {
                             Button {
                                 self.newName = self.session?.label ?? self.session?.displayName ?? ""
                                 self.renaming = true
-                            } label: { Text("Edit").font(AurotroneType.body) }
+                            } label: { Text("Edit").font(MaxType.body) }
                                 .accessibilityLabel(Text("Rename chat"))
                                 .disabled(self.disabled)
                         }
                     }
                 }
-                .foregroundStyle(AurotroneBrand.textStrong).tint(.primary)
+                .foregroundStyle(MaxBrand.textStrong).tint(.primary)
     }
 
     private var sections: some View {
@@ -133,17 +133,17 @@ struct ChatInfoPage: View {
                     self.openDashboard(.init(
                         sessionKey: session.key, agentID: session.agentId ?? self.visit.catalogTarget.agentID))
                 } label: {
-                    ChatInfoIconRow(symbol: "rectangle.grid.2x2", tint: AurotroneBrand.textSecondary) {
+                    ChatInfoIconRow(symbol: "rectangle.grid.2x2", tint: MaxBrand.textSecondary) {
                         HStack {
-                            Text("Dashboard").font(AurotroneType.body)
+                            Text("Dashboard").font(MaxType.body)
                             Spacer()
-                            Image(systemName: "chevron.forward").font(AurotroneType.caption2SemiBold)
-                                .foregroundStyle(AurotroneBrand.textSecondary).accessibilityHidden(true)
+                            Image(systemName: "chevron.forward").font(MaxType.caption2SemiBold)
+                                .foregroundStyle(MaxBrand.textSecondary).accessibilityHidden(true)
                         }
                     }.contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .chatSectionSurface(AurotroneBrand.surfaceRaised)
+                .chatSectionSurface(MaxBrand.surfaceRaised)
                 .accessibilityIdentifier("chat-info-dashboard")
             }
             let machine = self.visit.isProfile ? nil : ChatInfoMachine(
@@ -225,21 +225,21 @@ struct ChatInfoPage: View {
         if self.visit.isProfile {
             VStack(spacing: 14) {
                 ChatInfoAvatar(image: self.visit.avatar, badge: self.visit.badge, size: 104)
-                Text(verbatim: self.title).font(AurotroneType.title2)
+                Text(verbatim: self.title).font(MaxType.title2)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader).accessibilityIdentifier("chat-info-agent-title")
             }.frame(maxWidth: .infinity)
         } else {
             VStack(spacing: 6) {
                 ChatInfoAgentRow(visit: self.visit).padding(.bottom, 4)
-                Text(verbatim: self.title).font(AurotroneType.title2)
+                Text(verbatim: self.title).font(MaxType.title2)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader).accessibilityIdentifier("chat-info-session-title")
                 if let created = self.visit.session?.createdAt {
                     let date = Date(timeIntervalSince1970: created / 1000)
                         .formatted(.dateTime.month(.abbreviated).day())
-                    Text(verbatim: String(format: String(localized: "Created %@"), date)).font(AurotroneType.footnote)
-                        .foregroundStyle(AurotroneBrand.textSecondary)
+                    Text(verbatim: String(format: String(localized: "Created %@"), date)).font(MaxType.footnote)
+                        .foregroundStyle(MaxBrand.textSecondary)
                 }
             }.padding(.horizontal, 16).frame(maxWidth: .infinity)
         }
@@ -278,14 +278,14 @@ struct ChatInfoPage: View {
                         Button(role: .destructive) {
                             guard !self.disabled else { return }
                             self.visit.model.requestSessionReset()
-                        } label: { Text("Reset chat").font(AurotroneType.body) }
-                        Button(role: .cancel) {} label: { Text("Cancel").font(AurotroneType.body) }
-                    } message: { Text(verbatim: self.resetNote).font(AurotroneType.body) }
+                        } label: { Text("Reset chat").font(MaxType.body) }
+                        Button(role: .cancel) {} label: { Text("Cancel").font(MaxType.body) }
+                    } message: { Text(verbatim: self.resetNote).font(MaxType.body) }
             }
             // The agent profile keeps its note: Reset there must not read as removing the agent.
             if self.visit.isProfile {
                 Text(verbatim: self.resetNote)
-                    .font(AurotroneType.footnote).foregroundStyle(AurotroneBrand.textSecondary).padding(.horizontal, 16)
+                    .font(MaxType.footnote).foregroundStyle(MaxBrand.textSecondary).padding(.horizontal, 16)
             }
         }
     }
@@ -294,11 +294,11 @@ struct ChatInfoPage: View {
         Button(action: perform) {
             VStack(spacing: 5) {
                 // One icon box, so labels share a baseline whatever the glyph height.
-                Image(systemName: symbol).font(AurotroneType.title3).frame(height: 26).accessibilityHidden(true)
-                Text(label).font(AurotroneType.footnoteMedium)
+                Image(systemName: symbol).font(MaxType.title3).frame(height: 26).accessibilityHidden(true)
+                Text(label).font(MaxType.footnoteMedium)
             }
             .frame(maxWidth: .infinity, minHeight: 66)
-            .background(AurotroneBrand.surfaceRaised, in: .rect(cornerRadius: 18)).contentShape(.rect)
+            .background(MaxBrand.surfaceRaised, in: .rect(cornerRadius: 18)).contentShape(.rect)
         }.buttonStyle(.plain)
     }
 
@@ -310,11 +310,11 @@ struct ChatInfoPage: View {
     private func exportTranscript() {
         guard self.canExport else { return }
         var directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("AurotroneTranscripts", isDirectory: true)
+            .appendingPathComponent("MaxTranscripts", isDirectory: true)
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-export-failure-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--max-export-failure-fixture") {
             // UI tests: a folder that can't be created, so the write fails as a full disk would.
-            directory = URL(fileURLWithPath: "/dev/null/AurotroneTranscripts", isDirectory: true)
+            directory = URL(fileURLWithPath: "/dev/null/MaxTranscripts", isDirectory: true)
         }
         #endif
         self.transcriptExportTask = Task {
@@ -336,7 +336,7 @@ struct ChatInfoPage: View {
         }
     }
 
-    static func writeTranscript(for viewModel: AurotroneChatViewModel, in directory: URL) async throws -> URL {
+    static func writeTranscript(for viewModel: MaxChatViewModel, in directory: URL) async throws -> URL {
         let title = viewModel.activeSessionEntry()?.displayName
         let key = viewModel.sessionKey
         let messages = viewModel.messages

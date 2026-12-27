@@ -1,6 +1,6 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.i18n.NativeText
+import ai.max.app.i18n.NativeText
 
 data class GatewaySummaryState<T>(
   val summary: T? = null,

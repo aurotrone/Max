@@ -91,7 +91,7 @@ type BranchFsSafePropertyAssignment = {
 type BranchWrapperAssignment = { index: number; name: string; value: WrapperValue };
 
 const databaseFirstLegacyStoreSourceRoots = ["src", "extensions", "packages"];
-const databaseFirstNativeSourceRoots = ["apps/macos/Sources/Aurotrone"];
+const databaseFirstNativeSourceRoots = ["apps/macos/Sources/Max"];
 const legacyStoreAnalysisInputs = new Set([
   "scripts/check-database-first-legacy-stores.mts",
   "scripts/lib/direct-run.mjs",
@@ -112,7 +112,7 @@ const legacyStoreAnalysisInputs = new Set([
   "tsconfig.json",
 ]);
 const nativeLegacyPortGuardianMigrationPath =
-  "apps/macos/Sources/Aurotrone/PortGuardianRecordStore.swift";
+  "apps/macos/Sources/Max/PortGuardianRecordStore.swift";
 const nativeLegacyPortGuardianFilenamePattern = /\bport-guard\.(?:json|lock)\b/u;
 const unknownComputedPropertyName = "\0";
 
@@ -181,7 +181,7 @@ const fsSafeJsonStoreWriteMethods = new Set(["update", "updateOr", "write"]);
 const helperWriteModulePattern =
   /(?:^|\/)(?:file-lock|fs-safe|json-files|json-store|private-file-store|replace-file)(?:\.[cm]?[jt]s)?$/u;
 const fsSafePackageModulePattern =
-  /^@aurotrone\/fs-safe(?:\/(?:advanced|atomic|json|root|store))?$/u;
+  /^@max\/fs-safe(?:\/(?:advanced|atomic|json|root|store))?$/u;
 
 const bridgeMarkerPattern = /\btranscriptLocator\b|sqlite-transcript:\/\//u;
 
@@ -217,7 +217,7 @@ const legacyStorePattern = new RegExp(
     /\bacp\/event-ledger\.json\b/u,
     /\bcache\/[^"'`]*\.json\b/u,
     /\bagents\/[^"'`]+\/agent\/(?:auth|models)\.json\b/u,
-    /\b(?:credentials\/oauth|github-copilot\.token|openrouter-models|auth-profiles|auth-state|exec-approvals|(?:aurotrone-)?workspace-state)\.json\b/u,
+    /\b(?:credentials\/oauth|github-copilot\.token|openrouter-models|auth-profiles|auth-state|exec-approvals|(?:max-)?workspace-state)\.json\b/u,
     /(?:^|[/\\])[^/\\"'`]+\.attested\b/u,
     /\btui\/last-session\.json\b/u,
     /\bcommitments\/commitments\.json\b/u,
@@ -228,16 +228,16 @@ const legacyStorePattern = new RegExp(
     /\bidentity\/device\.json\b/u,
     /\bsubagents\/runs\.json\b/u,
     /\btmp\/skill-uploads\b/u,
-    /\b(?:crestodian|aurotrone)\/rescue-pending\/[^"'`]*\.json\b/u,
+    /\b(?:crestodian|max)\/rescue-pending\/[^"'`]*\.json\b/u,
     /\bcron\/(?:runs\/[^"'`]+\.jsonl|jobs\.json|jobs-state\.json)\b/u,
     /\b(?:process-leases|session-toggles|known-users|msteams-conversations|msteams-polls|msteams-sso-tokens|bot-storage|sync-store|thread-bindings|inbound-dedupe|startup-verification|storage-meta|crypto-idb-snapshot|command-deploy-cache|plugin-binding-approvals|plugins\/installs|config-health|port-guard|restart-sentinel|gateway-restart-intent|gateway-supervisor-restart-handoff)\.json\b/u,
-    /\b(?:calls|ref-index|config-audit|audit\/(?:file-transfer|aurotrone|system-agent|crestodian))\.jsonl\b/u,
+    /\b(?:calls|ref-index|config-audit|audit\/(?:file-transfer|max|system-agent|crestodian))\.jsonl\b/u,
     /\b(?:reply-cache|sent-echoes|claims)\.jsonl\b/u,
     /(?:^|[/\\])events\.jsonl$/u,
     /\bplugin-state\/state\.sqlite\b/u,
     /\btasks\/(?:runs\.sqlite|flows\/registry\.sqlite)\b/u,
-    /\baurotrone-state\.sqlite\b/u,
-    /\baurotrone-native-hook-relays\b/u,
+    /\bmax-state\.sqlite\b/u,
+    /\bmax-native-hook-relays\b/u,
     /(?:^|\/)(?:meta|file-meta)\.json$/u,
     /(?:^|\/)viewer\.html$/u,
     /(?:^|\/)qmd\/embed\.lock(?:\.lock)?$/u,
@@ -612,8 +612,8 @@ function collectLegacyStoreSyntaxFacts(sourceFile: ts.SourceFile, relativePath: 
 
 function isHelperWriteModuleSource(source: string) {
   return (
-    source === "aurotrone/plugin-sdk/file-access-runtime" ||
-    source === "aurotrone/plugin-sdk/security-runtime" ||
+    source === "max/plugin-sdk/file-access-runtime" ||
+    source === "max/plugin-sdk/security-runtime" ||
     fsSafePackageModulePattern.test(source) ||
     helperWriteModulePattern.test(source)
   );

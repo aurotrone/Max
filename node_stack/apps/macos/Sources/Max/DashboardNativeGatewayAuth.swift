@@ -1,7 +1,7 @@
 import CoreFoundation
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
 /// A challenge response belongs to one live native socket, never to a browser identity.
 struct DashboardNativeGatewayAuth: Sendable {
@@ -18,7 +18,7 @@ struct DashboardNativeGatewayAuth: Sendable {
         case token(String)
         case password(String)
         case deviceToken(String)
-        /// Aurotrone ID ingress admits the tunnel key with a signed device proof and no credential.
+        /// Max ID ingress admits the tunnel key with a signed device proof and no credential.
         case ingress
 
         var signatureToken: String? {
@@ -51,7 +51,7 @@ struct DashboardNativeGatewayAuth: Sendable {
     {
         let fields = GatewayDeviceAuthPayload.Fields(
             deviceId: identity.deviceId,
-            client: .init(id: "aurotrone-macos", mode: "ui"),
+            client: .init(id: "max-macos", mode: "ui"),
             role: "operator",
             scopes: scopes,
             signedAtMs: signedAt,
@@ -62,7 +62,7 @@ struct DashboardNativeGatewayAuth: Sendable {
         guard let device = GatewayDeviceAuthPayload.signedDeviceDictionary(
             payload: payload, identity: identity, signedAtMs: signedAt, nonce: nonce)
         else { throw CancellationError() }
-        let result: [String: AurotroneProtocol.AnyCodable] = [
+        let result: [String: MaxProtocol.AnyCodable] = [
             "client": .init(client),
             "scopes": .init(scopes),
             "auth": .init(credential.auth),

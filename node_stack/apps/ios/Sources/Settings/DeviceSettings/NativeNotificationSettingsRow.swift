@@ -21,7 +21,7 @@ struct NativeNotificationSettingsRow: View {
 
     private var enrollmentEnabled: Bool {
         self.servingEnabled &&
-            (!PushBuildConfig.current.usesAurotroneHostedRelay || PushEnrollmentConsent.disclosureAccepted)
+            (!PushBuildConfig.current.usesMaxHostedRelay || PushEnrollmentConsent.disclosureAccepted)
     }
 
     /// The switch shows what this iPhone will do: on once iOS allows alerts and the app is set up
@@ -32,7 +32,7 @@ struct NativeNotificationSettingsRow: View {
         return NotificationDeliveryChoice.isOn(
             authorization: authorization,
             servingEnabled: self.servingEnabled,
-            usesHostedRelay: PushBuildConfig.current.usesAurotroneHostedRelay,
+            usesHostedRelay: PushBuildConfig.current.usesMaxHostedRelay,
             disclosureAccepted: PushEnrollmentConsent.disclosureAccepted)
     }
 
@@ -48,7 +48,7 @@ struct NativeNotificationSettingsRow: View {
         if let errorText { return errorText }
         switch self.delivery {
         case .off, .ready: return nil
-        case .waitingForGateway: return String(localized: "Waiting for Aurotrone")
+        case .waitingForGateway: return String(localized: "Waiting for Max")
         case .waitingForApple: return String(localized: "Waiting for Apple")
         case .notReady: return String(localized: "Not ready")
         }
@@ -111,7 +111,7 @@ struct NativeNotificationSettingsRow: View {
                 Toggle(isOn: self.$agentFinished) {
                     self.completionLabel(unsupported: false)
                 }
-                .tint(AurotroneBrand.switchOn)
+                .tint(MaxBrand.switchOn)
                 .disabled(self.actionTask != nil || !self.servingEnabled || (!self.agentFinished && !self.isOn))
                 .accessibilityIdentifier("NativeSettings.AgentFinished")
                 .onChange(of: self.agentFinished) { _, _ in self.retryCompletion() }
@@ -129,7 +129,7 @@ struct NativeNotificationSettingsRow: View {
                                 Text("Saving…")
                             } else {
                                 Text(self.appModel
-                                    .gatewayConnected ? "Not confirmed by Gateway" : "Waiting for Aurotrone")
+                                    .gatewayConnected ? "Not confirmed by Gateway" : "Waiting for Max")
                             }
                         }
                         .font(SettingsType.description)
@@ -178,7 +178,7 @@ struct NativeNotificationSettingsRow: View {
                     }
                 }
             }
-            .tint(AurotroneBrand.switchOn)
+            .tint(MaxBrand.switchOn)
                 .disabled(self.actionTask != nil)
                 .accessibilityIdentifier("NativeSettings.Notifications")
     }

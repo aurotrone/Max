@@ -1,6 +1,6 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatMessageContent
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

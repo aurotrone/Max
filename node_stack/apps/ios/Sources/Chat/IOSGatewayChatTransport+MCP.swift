@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 
 extension IOSGatewayChatTransport {
     func loadMCPPluginIcons(serverNames: [String]) async -> [String: Data] {
@@ -8,7 +8,7 @@ extension IOSGatewayChatTransport {
               let route = await currentSessionMutationRoute(),
               await self.gateway.supportsServerMethod("plugins.list", ifCurrentRoute: route) == true,
               let data = try? await gateway.request(
-                  AurotroneChatGatewayRequest(method: "plugins.list", timeoutMs: 10000),
+                  MaxChatGatewayRequest(method: "plugins.list", timeoutMs: 10000),
                   ifCurrentRoute: route),
               let inventory = try? JSONDecoder().decode(NativeInstalledPluginsReport.self, from: data)
         else { return [:] }

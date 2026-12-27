@@ -7,7 +7,7 @@
 -keep class com.sun.jna.* { *; }
 -keep class * extends com.sun.jna.* { *; }
 -keepclassmembers class * extends com.sun.jna.* { public *; }
--keep interface ai.aurotrone.app.gateway.CloudflareSodiumLibrary { *; }
+-keep interface ai.max.app.gateway.CloudflareSodiumLibrary { *; }
 -dontwarn javax.naming.**
 -dontwarn lombok.Generated
 -dontwarn org.slf4j.impl.StaticLoggerBinder

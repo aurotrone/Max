@@ -1,9 +1,9 @@
 import CryptoKit
 import Foundation
 import GRDB
-import AurotroneKit
+import MaxKit
 
-extension AurotroneClientDatabases {
+extension MaxClientDatabases {
     static func registerWatchMessageJournalMigration(_ migrator: inout DatabaseMigrator) {
         migrator.registerMigration("client-state-watch-message-journal-v9") { db in
             try db.execute(sql: """
@@ -54,17 +54,17 @@ extension AurotroneClientDatabases {
     }
 }
 
-extension AurotroneWatchMessageJournal {
+extension MaxWatchMessageJournal {
     static let legacyImportIdentifier = "client-state-watch-message-defaults-import-v1"
 
     /// Reconcile every captured snapshot: an older app may write again after import.
     /// Hash-only receipts survive Forget and never grant permission to send.
     @discardableResult
     public func importLegacy(
-        _ prepared: AurotroneWatchMessageLegacyImport, nowMs: Int64) throws -> [AurotroneWatchMessageEntry]
+        _ prepared: MaxWatchMessageLegacyImport, nowMs: Int64) throws -> [MaxWatchMessageEntry]
     {
-        guard nowMs >= 0, nowMs <= Int64.max - AurotroneWatchChatDeliveryCodec.lifetimeMs else {
-            throw AurotroneWatchChatDeliveryError(code: "clock_error", message: "Check the date and time on iPhone.")
+        guard nowMs >= 0, nowMs <= Int64.max - MaxWatchChatDeliveryCodec.lifetimeMs else {
+            throw MaxWatchChatDeliveryError(code: "clock_error", message: "Check the date and time on iPhone.")
         }
         var recent: [String] = []
         for id in prepared.recentMessageIDs {
@@ -107,7 +107,7 @@ extension AurotroneWatchMessageJournal {
                         arguments: [message.id])
                     var originalHash: String? = contentHash
                     if let saved, let text: String = saved["review_text"] {
-                        let original = AurotroneWatchMessageLegacyImport.Message(
+                        let original = MaxWatchMessageLegacyImport.Message(
                             id: message.id,
                             gatewayStableID: saved["gateway_id"],
                             text: text,
@@ -127,7 +127,7 @@ extension AurotroneWatchMessageJournal {
                     } else {
                         if let gatewayID = message.gatewayStableID {
                             hold = try Table("forgotten_gateways")
-                                .exists(db, key: AurotroneClientDatabases.gatewayIdentityHash(gatewayID))
+                                .exists(db, key: MaxClientDatabases.gatewayIdentityHash(gatewayID))
                         }
                         if !hold { try Self.saveLegacyText(db, message, heldReceipt: nil, nowMs: nowMs) }
                     }
@@ -161,7 +161,7 @@ extension AurotroneWatchMessageJournal {
                         command_id, admitted_at_ms, expires_at_ms, phase, receipt_destination
                     ) VALUES (?, ?, ?, 'tombstone', 'phone')
                     """,
-                    arguments: [id, nowMs, nowMs + AurotroneWatchChatDeliveryCodec.lifetimeMs])
+                    arguments: [id, nowMs, nowMs + MaxWatchChatDeliveryCodec.lifetimeMs])
             }
             try db.execute(
                 sql: "INSERT OR IGNORE INTO grdb_migrations(identifier) VALUES (?)",
@@ -179,7 +179,7 @@ extension AurotroneWatchMessageJournal {
     }
 
     private static func saveLegacyText(
-        _ db: Database, _ message: AurotroneWatchMessageLegacyImport.Message, heldReceipt: String?, nowMs: Int64) throws
+        _ db: Database, _ message: MaxWatchMessageLegacyImport.Message, heldReceipt: String?, nowMs: Int64) throws
     {
         var localID = message.id
         var kind: String?
@@ -206,7 +206,7 @@ extension AurotroneWatchMessageJournal {
                     arguments: [message.id, "legacyReservation:\(originalID)", originalID])
             }
             localID = UUID().uuidString
-            kind = AurotroneWatchMessageEntry.legacyRecoveryKind(message.gatewayStableID)
+            kind = MaxWatchMessageEntry.legacyRecoveryKind(message.gatewayStableID)
         }
         try db.execute(
             sql: """
@@ -228,7 +228,7 @@ extension AurotroneWatchMessageJournal {
         SHA256.hash(data: Data(id.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    private static func legacyContentHash(_ message: AurotroneWatchMessageLegacyImport.Message) -> String {
+    private static func legacyContentHash(_ message: MaxWatchMessageLegacyImport.Message) -> String {
         var bytes = Data()
         // Presence and byte lengths distinguish nil, empty, zero and embedded separators.
         for field in [message.id, message.gatewayStableID, message.text, message.submittedAtMs.map(String.init)] {

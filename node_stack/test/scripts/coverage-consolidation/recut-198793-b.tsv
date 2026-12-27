@@ -37,7 +37,7 @@ rank	removed_lines	file	keeper_files	reason
 511	0	src/gateway/session-lifecycle-run-failure.test.ts	src/gateway/session-lifecycle-run-failure.test.ts	Retained: current database-worker config fixture asserts discovery of this exact target.
 519	0	test/scripts/parallels-npm-update-smoke.test.ts	test/scripts/parallels-npm-update-smoke.test.ts	Retained: existing Parallels changed-source planner explicitly schedules this target; no routing rewrite in this part.
 649	0	src/config/sessions/session-accessor.pending-inputs.test.ts	src/config/sessions/session-accessor.pending-inputs.test.ts	Retained: two existing fixture suites require its protected-worker policy and Bun runtime classification.
-611	0	test/scripts/aurotrone-e2e-instance.test.ts	test/scripts/aurotrone-e2e-instance.test.ts	Retained: test-projects fixture requires this exact isolated tooling owner.
+611	0	test/scripts/max-e2e-instance.test.ts	test/scripts/max-e2e-instance.test.ts	Retained: test-projects fixture requires this exact isolated tooling owner.
 646	0	ui/src/pages/chat/chat-pane.test.ts	ui/src/pages/chat/chat-pane.test.ts	Retained: test-projects fixture asserts this exact UI-isolated discovery target.
 # metadata	Windows script removes only two deleted target arguments; Workshop notice comment retains its existing runtime-session-notice proof citation.
 # historical_fixture	test/scripts/fixtures/ci-measured-compact-jobs.json	verify-stable-main-closeout.test.ts is a recorded executor input for packing history; no test-file lookup or execution.

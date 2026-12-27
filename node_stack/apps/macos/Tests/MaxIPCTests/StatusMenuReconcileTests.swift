@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct StatusMenuReconcileTests {
@@ -127,7 +127,7 @@ struct StatusMenuReconcileTests {
 
     @Test func `debug tunnel action follows the selected SSH transport`() async throws {
         let configPath = TestIsolation.tempConfigPath()
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             let state = AppState(preview: true)
             let menu = NSMenu()
             let renderer = StatusMenuRenderer(menu: menu, state: state)

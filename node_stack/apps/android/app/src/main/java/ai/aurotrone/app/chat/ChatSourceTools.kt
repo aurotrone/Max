@@ -1,6 +1,6 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.takeUtf16Safe
+import ai.max.app.takeUtf16Safe
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -47,7 +47,7 @@ internal fun parseChatSourceTools(
     val isResult = block === message || normalizeChatToolContentType(block.sourceString("type")) == "toolResult"
     val name = (block.sourceString("name") ?: block.sourceString("toolName") ?: block.sourceString("tool_name"))?.trim()
     val isError = isChatToolError(block) || isChatToolError(message)
-    val completed = isResult && (message["__aurotroneToolStreamLive"] != JsonPrimitive(true) || message["__aurotroneToolStreamResultReceived"] == JsonPrimitive(true))
+    val completed = isResult && (message["__maxToolStreamLive"] != JsonPrimitive(true) || message["__maxToolStreamResultReceived"] == JsonPrimitive(true))
     ChatSourceTool(
       callId =
         listOf("toolCallId", "tool_call_id", "toolUseId", "tool_use_id", "callId", "id").firstNotNullOfOrNull(block::sourceString)

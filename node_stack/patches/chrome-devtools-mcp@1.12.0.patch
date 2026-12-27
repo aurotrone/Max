@@ -3,7 +3,7 @@ index 326ce51019807f60a9c5a7c6c348c2b9d994a0f5..4ada9990f6135e48fa0abd541b279040
 --- a/build/src/McpPage.js
 +++ b/build/src/McpPage.js
 @@ -1,3 +1,4 @@
-+// Modified by Aurotrone: temporary snapshot-identity backport; see AUROTRONE_PATCH_NOTICE.md.
++// Modified by Max: temporary snapshot-identity backport; see MAX_PATCH_NOTICE.md.
  /**
   * @license
   * Copyright 2025 Google LLC
@@ -122,15 +122,15 @@ index 326ce51019807f60a9c5a7c6c348c2b9d994a0f5..4ada9990f6135e48fa0abd541b279040
      }
      async getDevToolsData() {
          try {
-diff --git a/build/src/AUROTRONE_PATCH_NOTICE.md b/build/src/AUROTRONE_PATCH_NOTICE.md
+diff --git a/build/src/MAX_PATCH_NOTICE.md b/build/src/MAX_PATCH_NOTICE.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..380094ff30c2b6311e68d209f8fad889fde3babb
 --- /dev/null
-+++ b/build/src/AUROTRONE_PATCH_NOTICE.md
++++ b/build/src/MAX_PATCH_NOTICE.md
 @@ -0,0 +1,40 @@
-+# Temporary Aurotrone snapshot identity and byte upload patches
++# Temporary Max snapshot identity and byte upload patches
 +
-+This package remains `chrome-devtools-mcp@1.12.0`. Aurotrone modifies the
++This package remains `chrome-devtools-mcp@1.12.0`. Max modifies the
 +snapshot runtime files to backport the snapshot identity repair proposed in
 +https://github.com/ChromeDevTools/chrome-devtools-mcp/pull/2788.
 +
@@ -173,7 +173,7 @@ index 26e64388bf5eb44d6a6699ace98c9bbe7aa25c67..2d505bbff196141bf042679087d16a18
 --- a/build/src/TextSnapshot.js
 +++ b/build/src/TextSnapshot.js
 @@ -1,3 +1,4 @@
-+// Modified by Aurotrone: temporary snapshot-identity backport; see AUROTRONE_PATCH_NOTICE.md.
++// Modified by Max: temporary snapshot-identity backport; see MAX_PATCH_NOTICE.md.
  /**
   * @license
   * Copyright 2025 Google LLC

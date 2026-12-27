@@ -1,8 +1,8 @@
 import Darwin
 import Foundation
-import AurotroneIPC
+import MaxIPC
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -17,7 +17,7 @@ struct CuaDriverHostCoordinatorTests {
             notificationCenter: NotificationCenter(),
             artifactURL: { executable },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 launcher.launch(launch, onTermination: onTermination)
             },
@@ -55,14 +55,14 @@ struct CuaDriverHostCoordinatorTests {
             notificationCenter: NotificationCenter(),
             artifactURL: { root.appendingPathComponent("cua-driver") },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 launcher.launch(launch, onTermination: onTermination)
             },
             readinessProbe: { _ in true },
             permissionSnapshot: { [:] },
             enablementAllowed: {
-                AppLaunchRuntimePlan(arguments: ["Aurotrone", "--elevation-host"]).allowsCuaComputerControl
+                AppLaunchRuntimePlan(arguments: ["Max", "--elevation-host"]).allowsCuaComputerControl
             })
 
         await coordinator.setEnabled(true)
@@ -74,14 +74,14 @@ struct CuaDriverHostCoordinatorTests {
             notificationCenter: NotificationCenter(),
             artifactURL: { root.appendingPathComponent("cua-driver") },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 launcher.launch(launch, onTermination: onTermination)
             },
             readinessProbe: { _ in true },
             permissionSnapshot: { [:] },
             enablementAllowed: {
-                AppLaunchRuntimePlan(arguments: ["Aurotrone"]).allowsCuaComputerControl
+                AppLaunchRuntimePlan(arguments: ["Max"]).allowsCuaComputerControl
             })
         await normalCoordinator.setEnabled(true)
         try await TestWait.state("ready initial CUA launch") {
@@ -151,7 +151,7 @@ struct CuaDriverHostCoordinatorTests {
             notificationCenter: NotificationCenter(),
             artifactURL: { root.appendingPathComponent("cua-driver") },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 launcher.launch(launch, onTermination: onTermination)
             },
@@ -179,7 +179,7 @@ struct CuaDriverHostCoordinatorTests {
             notificationCenter: NotificationCenter(),
             artifactURL: { root.appendingPathComponent("cua-driver") },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 launcher.launch(launch, onTermination: onTermination)
             },
@@ -207,7 +207,7 @@ struct CuaDriverHostCoordinatorTests {
             notificationCenter: NotificationCenter(),
             artifactURL: { executable },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 launcher.launch(launch, onTermination: onTermination)
             },
@@ -233,7 +233,7 @@ struct CuaDriverHostCoordinatorTests {
             notificationCenter: NotificationCenter(),
             artifactURL: { executable },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 launcher.launch(launch, onTermination: onTermination)
             },
@@ -243,7 +243,7 @@ struct CuaDriverHostCoordinatorTests {
         await coordinator.setEnabled(true)
 
         let directories = try FileManager.default.contentsOfDirectory(
-            at: root.appendingPathComponent("Aurotrone", isDirectory: true)
+            at: root.appendingPathComponent("Max", isDirectory: true)
                 .appendingPathComponent("cua", isDirectory: true),
             includingPropertiesForKeys: nil)
         let pidFile = try #require(directories.first?.appendingPathComponent("cua.pid"))
@@ -262,7 +262,7 @@ struct CuaDriverHostCoordinatorTests {
             notificationCenter: NotificationCenter(),
             artifactURL: { executable },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 let socketIndex = try #require(launch.arguments.firstIndex(of: "--socket"))
                 let socketPath = try #require(launch.arguments.indices.contains(socketIndex + 1)
@@ -283,7 +283,7 @@ struct CuaDriverHostCoordinatorTests {
         #expect(launcher.processes.count == 1)
         #expect(launcher.processes.allSatisfy { !$0.isRunning })
         await coordinator.setEnabled(false)
-        let cuaRoot = root.appendingPathComponent("Aurotrone/cua", isDirectory: true)
+        let cuaRoot = root.appendingPathComponent("Max/cua", isDirectory: true)
         #expect(try FileManager.default.contentsOfDirectory(atPath: cuaRoot.path).isEmpty)
     }
 
@@ -303,7 +303,7 @@ struct CuaDriverHostCoordinatorTests {
             notificationCenter: NotificationCenter(),
             artifactURL: { expectedExecutable },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 launcher.launch(launch, onTermination: onTermination)
             },
@@ -316,7 +316,7 @@ struct CuaDriverHostCoordinatorTests {
         #expect(FileManager.default.fileExists(atPath: stale.url.path))
         let launch = try #require(launcher.launches.first)
         // `serve` ignores --pid-file (it always writes the machine-global default),
-        // so Aurotrone must never pass it and records the pid itself instead.
+        // so Max must never pass it and records the pid itself instead.
         #expect(!launch.arguments.contains("--pid-file"))
         await coordinator.setEnabled(false)
         #expect(unrelated.isRunning)
@@ -338,21 +338,21 @@ struct CuaDriverHostCoordinatorTests {
             notificationCenter: NotificationCenter(),
             artifactURL: { executable },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             permissionSnapshot: { [:] })
 
         await coordinator.shutdown()
 
         try await TestWait.state("retired orphan daemon") { !orphan.isRunning }
         #expect(!orphan.isRunning)
-        let cuaRoot = root.appendingPathComponent("Aurotrone/cua", isDirectory: true)
+        let cuaRoot = root.appendingPathComponent("Max/cua", isDirectory: true)
         #expect(try FileManager.default.contentsOfDirectory(atPath: cuaRoot.path).isEmpty)
     }
 
     @Test func `socket directory rejects a symlinked CUA root`() throws {
         let root = try ExecApprovalsSocketTestSupport.makeRoot()
         defer { try? FileManager.default.removeItem(at: root) }
-        let openAuro = root.appendingPathComponent("Aurotrone", isDirectory: true)
+        let openAuro = root.appendingPathComponent("Max", isDirectory: true)
         let redirected = root.appendingPathComponent("redirected", isDirectory: true)
         try FileManager.default.createDirectory(at: openAuro, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: redirected, withIntermediateDirectories: true)
@@ -366,14 +366,14 @@ struct CuaDriverHostCoordinatorTests {
         #expect(try (FileManager.default.contentsOfDirectory(atPath: redirected.path)).isEmpty)
     }
 
-    @Test func `socket directory rejects a symlinked Aurotrone support root`() throws {
+    @Test func `socket directory rejects a symlinked Max support root`() throws {
         let root = try ExecApprovalsSocketTestSupport.makeRoot()
         defer { try? FileManager.default.removeItem(at: root) }
         let redirected = root.appendingPathComponent("redirected", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: redirected, withIntermediateDirectories: true)
         try FileManager.default.createSymbolicLink(
-            at: root.appendingPathComponent("Aurotrone", isDirectory: true),
+            at: root.appendingPathComponent("Max", isDirectory: true),
             withDestinationURL: redirected)
 
         #expect(throws: CuaDriverHostError.self) {
@@ -384,9 +384,9 @@ struct CuaDriverHostCoordinatorTests {
 
     @Test func `embedded launch carries unrestricted acknowledgement and disables network reporting`() {
         let launch = CuaDriverHostCoordinator.makeProcessLaunch(
-            executableURL: URL(fileURLWithPath: "/Applications/Aurotrone.app/Contents/Resources/cua-driver"),
-            socketPath: "/tmp/aurotrone-cua-test.sock",
-            hostBundleID: "ai.aurotrone.mac",
+            executableURL: URL(fileURLWithPath: "/Applications/Max.app/Contents/Resources/cua-driver"),
+            socketPath: "/tmp/max-cua-test.sock",
+            hostBundleID: "ai.max.mac",
             inheritedEnvironment: [
                 "PATH": "/usr/bin:/bin",
                 "CUA_DRIVER_SOCKET": "/tmp/ambient.sock",
@@ -422,7 +422,7 @@ struct CuaDriverHostCoordinatorTests {
             notificationCenter: NotificationCenter(),
             artifactURL: { root.appendingPathComponent("cua-driver") },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 launcher.launch(launch, onTermination: onTermination)
             },
@@ -464,7 +464,7 @@ struct CuaDriverHostCoordinatorTests {
             observeNotifications: true,
             artifactURL: { root.appendingPathComponent("cua-driver") },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 launcher.launch(launch, onTermination: onTermination)
             },
@@ -473,7 +473,7 @@ struct CuaDriverHostCoordinatorTests {
             permissionSnapshot: { await probe.permissions() })
         var availability: [CuaDriverWorkerEndpoint?] = []
         let observer = notifications.addObserver(
-            forName: .aurotroneCuaDriverAvailabilityChanged,
+            forName: .maxCuaDriverAvailabilityChanged,
             object: nil,
             queue: nil)
         { _ in
@@ -497,7 +497,7 @@ struct CuaDriverHostCoordinatorTests {
             // Record a newer permission baseline while the old startup result is suspended.
             probe.snapshot = [.accessibility: .granted, .screenRecording: .granted]
             let expectedReads = probe.permissionReads + 1
-            notifications.post(name: .aurotronePermissionsChanged, object: nil)
+            notifications.post(name: .maxPermissionsChanged, object: nil)
             try await probe.changed.wait("updated CUA permissions") { probe.permissionReads == expectedReads }
             try #require(probe.permissionReads == expectedReads)
             if disable {
@@ -533,7 +533,7 @@ struct CuaDriverHostCoordinatorTests {
             try await probe.changed.wait("held CUA replacement") { probe.replacementEntered }
             try #require(probe.replacementEntered)
             let replacementReads = probe.permissionReads + 1
-            notifications.post(name: .aurotronePermissionsChanged, object: nil)
+            notifications.post(name: .maxPermissionsChanged, object: nil)
             try await probe.changed.wait("replacement CUA permissions") { probe.permissionReads == replacementReads }
             try #require(probe.permissionReads == replacementReads)
             probe.releaseReplacement.open()
@@ -568,7 +568,7 @@ struct CuaDriverHostCoordinatorTests {
             observeNotifications: true,
             artifactURL: { root.appendingPathComponent("cua-driver") },
             applicationSupportURL: { root },
-            bundleIdentifier: { "ai.aurotrone.test" },
+            bundleIdentifier: { "ai.max.test" },
             processLauncher: { launch, onTermination in
                 launcher.launch(launch, onTermination: onTermination)
             },
@@ -579,7 +579,7 @@ struct CuaDriverHostCoordinatorTests {
         let originalEndpoint = try #require(coordinator.workerEndpoint)
         let originalEnvironmentValue = try originalEndpoint.environmentValue()
         permissions.value[.accessibility] = .granted
-        notifications.post(name: .aurotronePermissionsChanged, object: nil)
+        notifications.post(name: .maxPermissionsChanged, object: nil)
         try await TestWait.state("ready replacement CUA launch") {
             launcher.launches.count >= 2 && coordinator.workerEndpoint != nil
         }

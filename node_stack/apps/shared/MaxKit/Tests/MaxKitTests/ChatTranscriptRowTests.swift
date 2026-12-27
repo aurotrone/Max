@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("ChatTranscriptRow")
 struct ChatTranscriptRowTests {
@@ -92,24 +92,24 @@ struct ChatTranscriptRowTests {
     private func `classifies control UI system row contracts`(testCase: Case) {
         let message = switch testCase.input {
         case let .notice(sourceTool, text):
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "user",
-                content: [AurotroneChatMessageContent(
+                content: [MaxChatMessageContent(
                     type: "text",
                     text: text,
                     mimeType: nil,
                     fileName: nil,
                     content: nil)],
                 timestamp: 1,
-                provenance: AurotroneChatInputProvenance(
+                provenance: MaxChatInputProvenance(
                     kind: "internal_system",
                     sourceTool: sourceTool))
         case let .marker(kind, tokensBefore, tokensAfter):
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "system",
                 content: [],
                 timestamp: 1,
-                historyMarker: AurotroneChatHistoryMarker(
+                historyMarker: MaxChatHistoryMarker(
                     kind: kind,
                     id: "marker-1",
                     tokensBefore: tokensBefore,
@@ -141,11 +141,11 @@ struct ChatTranscriptRowTests {
         (Double.infinity, 1000),
     ])
     func `compaction omits invalid token metrics`(tokensBefore: Double?, tokensAfter: Double?) throws {
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "system",
             content: [],
             timestamp: 1,
-            historyMarker: AurotroneChatHistoryMarker(
+            historyMarker: MaxChatHistoryMarker(
                 kind: "compaction",
                 tokensBefore: tokensBefore,
                 tokensAfter: tokensAfter))
@@ -160,11 +160,11 @@ struct ChatTranscriptRowTests {
     @Test
     func `project move note draws as a divider after a cache round trip`() throws {
         let wire = Data("""
-        {"role":"custom","customType":"aurotrone.project-move","display":true,
+        {"role":"custom","customType":"max.project-move","display":true,
          "content":"Moved to the Billing project","details":{"projectName":"Billing"},"timestamp":1}
         """.utf8)
-        let decoded = try JSONDecoder().decode(AurotroneChatMessage.self, from: wire)
-        let cached = try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONEncoder().encode(decoded))
+        let decoded = try JSONDecoder().decode(MaxChatMessage.self, from: wire)
+        let cached = try JSONDecoder().decode(MaxChatMessage.self, from: JSONEncoder().encode(decoded))
         guard case let .historyDivider(divider) = try #require(ChatTranscriptRow(cached)) else {
             Issue.record("Expected the project move to draw as a divider")
             return

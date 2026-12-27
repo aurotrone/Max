@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Speech
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 /// Opt-in native startup proof in a disposable Mac with Speech services but no usable audio input.
 /// Recognition startup selects its real recognizer and timing before rejecting missing hardware.
@@ -11,7 +11,7 @@ import Testing
 @MainActor
 struct TalkModeRuntimeNativeLocaleProofTests {
     @Test(
-        .enabled(if: ProcessInfo.processInfo.environment["AUROTRONE_TALK_NATIVE_SETUP_PROOF"] == "1"),
+        .enabled(if: ProcessInfo.processInfo.environment["MAX_TALK_NATIVE_SETUP_PROOF"] == "1"),
         arguments: [("ja-JP", "en-US", 2.0), ("en-US", "ko-KR", 0.7)])
     func `native startup applies the actual recognizer language pause`(
         speechLocale: String,

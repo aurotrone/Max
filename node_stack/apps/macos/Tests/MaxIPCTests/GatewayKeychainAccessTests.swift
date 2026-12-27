@@ -1,6 +1,6 @@
 import Security
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct GatewayKeychainAccessTests {
     @Test(arguments: [errSecUserCanceled, errSecAuthFailed])

@@ -24,7 +24,7 @@ export function resolveBuildIdentityEnvironment({
   now = () => new Date(),
   readGitCommit,
 }: BuildIdentityOptions): NodeJS.ProcessEnv {
-  const explicitTimestamp = env.AUROTRONE_BUILD_TIMESTAMP?.trim();
+  const explicitTimestamp = env.MAX_BUILD_TIMESTAMP?.trim();
   const explicitCommit = env.GIT_COMMIT?.trim() || env.GIT_SHA?.trim();
   const checkedOutCommit = explicitCommit ? null : readGitCommit()?.trim();
   const commit = explicitCommit || checkedOutCommit || env.GITHUB_SHA?.trim();
@@ -33,7 +33,7 @@ export function resolveBuildIdentityEnvironment({
   }
   return {
     ...env,
-    AUROTRONE_BUILD_TIMESTAMP: explicitTimestamp || now().toISOString(),
+    MAX_BUILD_TIMESTAMP: explicitTimestamp || now().toISOString(),
     ...(commit ? { GIT_COMMIT: commit.toLowerCase() } : {}),
   };
 }

@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { TsdownPlugin } from "tsdown";
 
-const SDK = "aurotrone/plugin-sdk/channel-entry-contract";
+const SDK = "max/plugin-sdk/channel-entry-contract";
 const HELPER = "defineBundledChannelSetupEntry";
 const REFERENCE_SLOTS = [
   "plugin",
@@ -14,7 +14,7 @@ const REFERENCE_SLOTS = [
 export function createPluginInventoryModuleRefsPlugin(pluginRoot: string): TsdownPlugin {
   const root = path.resolve(pluginRoot);
   return {
-    name: "aurotrone:inventory-module-refs",
+    name: "max:inventory-module-refs",
     transform: {
       filter: { code: SDK },
       async handler(code, id) {
@@ -98,7 +98,7 @@ export function createPluginInventoryModuleRefsPlugin(pluginRoot: string): Tsdow
           }
         };
         visit(program);
-        let fileURLToPathBinding = "__aurotroneFileURLToPath";
+        let fileURLToPathBinding = "__maxFileURLToPath";
         while (identifiers.has(fileURLToPathBinding)) {
           fileURLToPathBinding += "_";
         }

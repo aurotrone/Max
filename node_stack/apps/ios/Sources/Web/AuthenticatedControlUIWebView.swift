@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import WebKit
 
@@ -108,12 +108,12 @@ enum AuthenticatedControlUI {
           try {
             if (location.origin !== \(allowedOrigin)) return;
             if (\(usesNativeNavigationChrome)) {
-              Object.defineProperty(window, "__AUROTRONE_NATIVE_WEB_CHROME__", {
+              Object.defineProperty(window, "__MAX_NATIVE_WEB_CHROME__", {
                 value: true,
                 configurable: true,
               });
             }
-            Object.defineProperty(window, "__AUROTRONE_NATIVE_CONTROL_AUTH__", {
+            Object.defineProperty(window, "__MAX_NATIVE_CONTROL_AUTH__", {
               value: \(json),
               configurable: true,
             });
@@ -152,12 +152,12 @@ enum AuthenticatedControlUI {
           try {
             if (location.origin !== \(allowedOrigin)) return;
             if (\(usesNativeNavigationChrome)) {
-              Object.defineProperty(window, "__AUROTRONE_NATIVE_WEB_CHROME__", {
+              Object.defineProperty(window, "__MAX_NATIVE_WEB_CHROME__", {
                 value: true,
                 configurable: true,
               });
             }
-            Object.defineProperty(window, "__AUROTRONE_NATIVE_CONTROL_AUTH__", {
+            Object.defineProperty(window, "__MAX_NATIVE_CONTROL_AUTH__", {
               value: \(json),
               configurable: true,
             });
@@ -449,7 +449,7 @@ final class DashboardEmbedCompatibility {
         self.markerTask = Task { [weak self, weak webView] in
             guard let webView else { return }
             let marker = try? await webView.evaluateJavaScript(
-                "document.querySelector('.aurotrone-native-embed') !== null")
+                "document.querySelector('.max-native-embed') !== null")
             guard !Task.isCancelled, let self else { return }
             self.hasEmbedMarker = marker as? Bool == true
         }
@@ -602,9 +602,9 @@ final class AuthenticatedControlUIWebViewCoordinator: NSObject, WKNavigationDele
         let formFactor = isPad ? "pad" : "phone"
         return IOSDeviceSettingsBridge.originGatedScript(
             """
-            window.__AUROTRONE_NATIVE_EMBED__ = { platform: 'ios', formFactor: '\(formFactor)' };
-            window.addEventListener('aurotrone:native-gateway-auth-ready', () => {
-              window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage('ready').catch(() => {});
+            window.__MAX_NATIVE_EMBED__ = { platform: 'ios', formFactor: '\(formFactor)' };
+            window.addEventListener('max:native-gateway-auth-ready', () => {
+              window.webkit.messageHandlers.MaxNativeGatewayAuth.postMessage('ready').catch(() => {});
             }, { once: true });
             """, url: url)
     }
@@ -1011,7 +1011,7 @@ struct AuthenticatedControlUIWebView: UIViewRepresentable {
                 }
                 do {
                     guard let rule = try await WKContentRuleListStore.default().compileContentRuleList(
-                        forIdentifier: "aurotrone.gateway-basic-mount", encodedContentRuleList: rules)
+                        forIdentifier: "max.gateway-basic-mount", encodedContentRuleList: rules)
                     else {
                         coordinator.failAccessCookieBoundary(in: webView)
                         return
@@ -1033,7 +1033,7 @@ struct AuthenticatedControlUIWebView: UIViewRepresentable {
             }
             do {
                 guard let rule = try await WKContentRuleListStore.default().compileContentRuleList(
-                    forIdentifier: "aurotrone.gateway-cookie-origin",
+                    forIdentifier: "max.gateway-cookie-origin",
                     encodedContentRuleList: rules)
                 else {
                     coordinator.failAccessCookieBoundary(in: webView)

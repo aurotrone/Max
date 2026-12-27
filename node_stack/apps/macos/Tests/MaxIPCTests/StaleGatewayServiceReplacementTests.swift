@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct StaleGatewayServiceReplacementTests {
@@ -59,7 +59,7 @@ struct StaleGatewayServiceReplacementTests {
         #expect(await needsHandoff() == false)
         let releases = state.appendingPathComponent("git-install/releases")
         try FileManager.default.createDirectory(at: releases, withIntermediateDirectories: true)
-        let pending = #"{"phase":"pending","target":"releases/current-build/aurotrone"}"#
+        let pending = #"{"phase":"pending","target":"releases/current-build/max"}"#
         try Data(pending.utf8).write(to: releases.appendingPathComponent(".trial"))
         #expect(await needsHandoff())
     }
@@ -82,11 +82,11 @@ struct StaleGatewayServiceReplacementTests {
             """
             return GatewayLaunchAgentManager.runsDirectGateway(job, authority: authority, stateDirectory: root)
         }
-        let direct = root.appendingPathComponent("git-install/releases/build/aurotrone/dist/index.js").path
+        let direct = root.appendingPathComponent("git-install/releases/build/max/dist/index.js").path
         #expect(needsRetry(direct, executable: bun))
-        #expect(!needsRetry(root.appendingPathComponent("git-install/aurotrone-launcher.mjs").path, executable: bun))
+        #expect(!needsRetry(root.appendingPathComponent("git-install/max-launcher.mjs").path, executable: bun))
         #expect(!needsRetry(direct, executable: "/opt/bin/bun"))
-        #expect(!needsRetry("/opt/aurotrone/dist/index.js", executable: bun))
+        #expect(!needsRetry("/opt/max/dist/index.js", executable: bun))
     }
 
     @Test func `a restart error is left to the trial settlement`() async throws {
@@ -158,7 +158,7 @@ struct StaleGatewayServiceReplacementTests {
         }
         let error = await #expect(throws: StaleGatewayServiceReplacement.Failure.self) { try await settle() }
         if phase == "rolled-back" {
-            #expect(error?.message.contains("Quit and reopen Aurotrone") == true)
+            #expect(error?.message.contains("Quit and reopen Max") == true)
             #expect(error?.message.contains("synthetic exit 78") == false)
         } else {
             #expect(error?.message.contains("in time") == true)

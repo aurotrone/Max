@@ -1,5 +1,5 @@
 import AppKit
-import AurotroneProtocol
+import MaxProtocol
 import SwiftUI
 
 /// Provider sign-in, model preparation, and activation steps, shown in the picked provider's card.

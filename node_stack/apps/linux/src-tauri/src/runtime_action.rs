@@ -1,5 +1,5 @@
 //! Bundled runtime selection is an explicit action; status and launcher markers grant no authority.
-use crate::cli::{output_tail, AurotroneCli};
+use crate::cli::{output_tail, MaxCli};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs::{self, OpenOptions};
@@ -12,12 +12,12 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 #[cfg(not(target_os = "windows"))]
-const MARKER: &str = "# Aurotrone-Tauri runtime v1 ";
+const MARKER: &str = "# Max-Tauri runtime v1 ";
 #[cfg(target_os = "windows")]
-const MARKER: &str = "@rem # Aurotrone-Tauri runtime v1 ";
+const MARKER: &str = "@rem # Max-Tauri runtime v1 ";
 const CHANGED: &str = "The Gateway runtime or service definition changed. Its current selection was preserved; inspect it before retrying.";
 const PAUSED: &str = "The Gateway is paused. Start it before choosing Use bundled runtime.";
-const UPGRADE: &str = "Update the installed Aurotrone CLI before selecting the bundled runtime; this CLI cannot verify the current runtime pin and service definition.";
+const UPGRADE: &str = "Update the installed Max CLI before selecting the bundled runtime; this CLI cannot verify the current runtime pin and service definition.";
 const UNHEALTHY: &str = "The Gateway did not become healthy on the bundled runtime.";
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -65,11 +65,11 @@ impl BundledRuntime {
         let mut command = Command::new(&self.executable);
         command.args(self.arguments(entry));
         command
-            .env_remove("AUROTRONE_SQLITE_LIBRARY")
+            .env_remove("MAX_SQLITE_LIBRARY")
             .env_remove("LD_LIBRARY_PATH")
             .env_remove("BUN_BE_BUN");
         if let Some(sqlite) = &self.sqlite {
-            command.env("AUROTRONE_SQLITE_LIBRARY", sqlite);
+            command.env("MAX_SQLITE_LIBRARY", sqlite);
         }
         command
     }
@@ -293,7 +293,7 @@ impl Observation {
                     "node"
                 }
             });
-        let mut command = format!("aurotrone gateway install --force --runtime {kind}");
+        let mut command = format!("max gateway install --force --runtime {kind}");
         if let Some(path) = path {
             if let Ok(path) = quote(path) {
                 command.push_str(&format!(" --runtime-path {path}"));
@@ -306,9 +306,9 @@ impl Observation {
 /// Service inspection and installation use the selected artifact even when the old
 /// managed CLI predates this runtime flavor. Its launcher changes only after health.
 pub(crate) fn select_cli(
-    cli: &AurotroneCli,
+    cli: &MaxCli,
     runtime: &BundledRuntime,
-) -> Result<AurotroneCli, String> {
+) -> Result<MaxCli, String> {
     let entry = runtime
         .entry
         .clone()
@@ -319,7 +319,7 @@ pub(crate) fn select_cli(
                 .selection
                 .is_some_and(|selection| selection.runtime.flavor == RuntimeFlavor::Aot)
         }) {
-            return Err("This JIT build needs its matching Aurotrone package. Install the CLI from this app before switching from AOT.".into());
+            return Err("This JIT build needs its matching Max package. Install the CLI from this app before switching from AOT.".into());
         }
         return Ok(cli.clone());
     };
@@ -327,13 +327,13 @@ pub(crate) fn select_cli(
 }
 
 /// Read-only: safe to use while displaying or refreshing the runtime action.
-pub(crate) fn inspect(cli: &AurotroneCli) -> Result<Observation, String> {
+pub(crate) fn inspect(cli: &MaxCli) -> Result<Observation, String> {
     capture(cli, false)
 }
 
 /// Explicit first-run setup records an existing managed launcher only after successful health checks.
 pub(crate) fn fresh(
-    cli: &AurotroneCli,
+    cli: &MaxCli,
     runtime: &BundledRuntime,
     is_current: &dyn Fn() -> bool,
 ) -> Result<(), String> {
@@ -405,7 +405,7 @@ pub(crate) fn fresh(
 
 /// An explicit confirmation is the only admission path for an existing service.
 pub(crate) fn activate(
-    cli: &AurotroneCli,
+    cli: &MaxCli,
     runtime: &BundledRuntime,
     confirmed: &Observation,
     is_current: &dyn Fn() -> bool,
@@ -430,7 +430,7 @@ pub(crate) fn activate(
 }
 
 fn perform(
-    cli: &AurotroneCli,
+    cli: &MaxCli,
     runtime: &BundledRuntime,
     confirmed: &Observation,
     fresh: bool,
@@ -470,7 +470,7 @@ fn perform(
 }
 
 fn collect_after_healthy(
-    cli: &AurotroneCli,
+    cli: &MaxCli,
     runtime: &BundledRuntime,
     confirmed: &Observation,
     healthy: &Observation,
@@ -540,7 +540,7 @@ fn collect_after_healthy(
 }
 
 fn install(
-    cli: &AurotroneCli,
+    cli: &MaxCli,
     runtime: &BundledRuntime,
     confirmed: &Observation,
 ) -> Result<(), String> {
@@ -563,10 +563,10 @@ fn install(
     command
         .arg("--expected-runtime-pin")
         .arg(serde_json::to_string(&confirmed.expected_pin()?).map_err(|error| error.to_string())?)
-        .env_remove("AUROTRONE_SQLITE_LIBRARY")
+        .env_remove("MAX_SQLITE_LIBRARY")
         .env_remove("LD_LIBRARY_PATH");
     if let Some(sqlite) = &runtime.sqlite {
-        command.env("AUROTRONE_SQLITE_LIBRARY", sqlite);
+        command.env("MAX_SQLITE_LIBRARY", sqlite);
     }
     if let Some(port) = confirmed.0.pointer("/gateway/port").and_then(Value::as_u64) {
         command.args(["--port", &port.to_string()]);
@@ -586,7 +586,7 @@ fn install(
     Ok(())
 }
 
-fn capture(cli: &AurotroneCli, probe: bool) -> Result<Observation, String> {
+fn capture(cli: &MaxCli, probe: bool) -> Result<Observation, String> {
     let mut command = cli
         .command(["gateway", "status", "--deep", "--json"])
         .map_err(|error| error.to_string())?;
@@ -620,7 +620,7 @@ fn checked_output(mut command: Command, label: &str) -> Result<Output, String> {
 
 /// This marker describes a launcher only. It never grants permission to mutate a service.
 pub(crate) fn bind_runtime(
-    cli: &AurotroneCli,
+    cli: &MaxCli,
     runtime: &BundledRuntime,
     purpose: Purpose,
 ) -> Result<(), String> {
@@ -630,7 +630,7 @@ pub(crate) fn bind_runtime(
     publish_launcher(&launcher, runtime, purpose)
 }
 
-fn read_launcher(cli: &AurotroneCli) -> Result<Option<LauncherFile>, String> {
+fn read_launcher(cli: &MaxCli) -> Result<Option<LauncherFile>, String> {
     let Some(path) = cli.managed_wrapper() else {
         return Ok(None);
     };
@@ -697,12 +697,12 @@ fn read_launcher_path(path: PathBuf) -> Result<Option<LauncherFile>, String> {
 
 /// The desktop invokes Bun directly so Windows shell parsing never sees user arguments.
 #[cfg(target_os = "windows")]
-pub(crate) fn managed_command(cli: &AurotroneCli) -> Result<Option<Command>, String> {
+pub(crate) fn managed_command(cli: &MaxCli) -> Result<Option<Command>, String> {
     if cli.managed_wrapper().is_none() {
         return Ok(None);
     }
     let launcher = read_launcher(cli)?.ok_or(
-        "The managed Aurotrone launcher is invalid. Reinstall the local CLI from the desktop app.",
+        "The managed Max launcher is invalid. Reinstall the local CLI from the desktop app.",
     )?;
     let selection = launcher.selection.as_ref().ok_or(CHANGED)?;
     validate_runtime(&selection.runtime)?;
@@ -771,7 +771,7 @@ fn write_launcher(original: &LauncherFile, launcher: &Launcher) -> Result<(), St
         };
     }
     let temporary =
-        path.with_file_name(format!(".aurotrone-tauri-launcher-{}", uuid::Uuid::new_v4()));
+        path.with_file_name(format!(".max-tauri-launcher-{}", uuid::Uuid::new_v4()));
     let result = (|| {
         let mut options = OpenOptions::new();
         options.write(true).create_new(true);
@@ -827,7 +827,7 @@ fn render(launcher: &Launcher) -> Result<Vec<u8>, String> {
         .runtime
         .sqlite
         .as_ref()
-        .map(|path| quote(path).map(|value| format!("export AUROTRONE_SQLITE_LIBRARY={value}\n")))
+        .map(|path| quote(path).map(|value| format!("export MAX_SQLITE_LIBRARY={value}\n")))
         .transpose()?
         .unwrap_or_default();
     let arguments = launcher
@@ -854,7 +854,7 @@ fn render(launcher: &Launcher) -> Result<Vec<u8>, String> {
     } else {
         ""
     };
-    Ok(format!("#!/bin/sh\n{MARKER}{}\nunset AUROTRONE_SQLITE_LIBRARY LD_LIBRARY_PATH{bun_mode}\n{sqlite}exec {}{arguments} \"$@\"\n",
+    Ok(format!("#!/bin/sh\n{MARKER}{}\nunset MAX_SQLITE_LIBRARY LD_LIBRARY_PATH{bun_mode}\n{sqlite}exec {}{arguments} \"$@\"\n",
         serde_json::to_string(launcher).map_err(|error| error.to_string())?,
         quote(&launcher.runtime.executable)?).into_bytes())
 }
@@ -897,14 +897,14 @@ fn render(launcher: &Launcher) -> Result<Vec<u8>, String> {
         .map(|path| {
             cmd_quote(path).map(|value| {
                 format!(
-                    "@set \"AUROTRONE_SQLITE_LIBRARY={}\"\r\n",
+                    "@set \"MAX_SQLITE_LIBRARY={}\"\r\n",
                     &value[1..value.len() - 1]
                 )
             })
         })
         .transpose()?
         .unwrap_or_default();
-    Ok(format!("@setlocal DisableDelayedExpansion\r\n{MARKER}{}\r\n@chcp 65001 >nul\r\n@set AUROTRONE_SQLITE_LIBRARY=\r\n@set LD_LIBRARY_PATH=\r\n{sqlite}@{} --no-install {} %*\r\n@exit /b %errorlevel%\r\n",
+    Ok(format!("@setlocal DisableDelayedExpansion\r\n{MARKER}{}\r\n@chcp 65001 >nul\r\n@set MAX_SQLITE_LIBRARY=\r\n@set LD_LIBRARY_PATH=\r\n{sqlite}@{} --no-install {} %*\r\n@exit /b %errorlevel%\r\n",
         serde_json::to_string(launcher).map_err(|error| error.to_string())?,
         cmd_quote(&launcher.runtime.executable)?, cmd_quote(&launcher.entry)?).into_bytes())
 }
@@ -948,7 +948,7 @@ fn detached_runtime_action_delivers_the_complete_error_to_its_presenter() {
         flavor: RuntimeFlavor::Jit,
         entry: None,
     };
-    let error = "The Gateway is paused. Start it before choosing Use bundled runtime.\nTo select the previous runtime manually, run:\naurotrone gateway install --force --runtime node";
+    let error = "The Gateway is paused. Start it before choosing Use bundled runtime.\nTo select the previous runtime manually, run:\nmax gateway install --force --runtime node";
     let (sender, receiver) = std::sync::mpsc::channel();
     let queue = GatewayOperationQueue::new(
         move |operation, _| {
@@ -960,7 +960,7 @@ fn detached_runtime_action_delivers_the_complete_error_to_its_presenter() {
         },
     );
     queue.submit_runtime(crate::RuntimeAction {
-        cli: AurotroneCli::from_bundled(&runtime, "fixture-entry.js".into(), "fixture-home".into()),
+        cli: MaxCli::from_bundled(&runtime, "fixture-entry.js".into(), "fixture-home".into()),
         observation: Observation(Value::Null),
     });
     match receiver.recv_timeout(Duration::from_secs(1)).unwrap() {

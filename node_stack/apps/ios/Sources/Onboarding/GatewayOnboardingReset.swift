@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 enum GatewayOnboardingReset {
     @MainActor

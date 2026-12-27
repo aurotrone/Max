@@ -2,7 +2,7 @@
 import SwiftUI
 
 struct ChatFirstRunWelcome: View {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     let sessionKey: String
     @State private var presented = false
 
@@ -15,10 +15,10 @@ struct ChatFirstRunWelcome: View {
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     var emptyFirstRunWelcomeKey: String? {
         guard self.sessionKey.hasSuffix(":dashboard:welcome"),
-              let agent = AurotroneChatSessionKey.agentID(from: self.sessionKey),
+              let agent = MaxChatSessionKey.agentID(from: self.sessionKey),
               self.sessionKey == "agent:\(agent):dashboard:welcome",
               self.hasLoadedLiveHistory, self.sessionId != nil, self.messages.isEmpty,
               !self.isTransportDetached, !self.usesWebConversation else { return nil }
@@ -28,12 +28,12 @@ extension AurotroneChatViewModel {
     func startPresentedFirstRunWelcome(sessionKey: String) async {
         struct Result: Decodable { let started: Bool }
         guard !Task.isCancelled, self.emptyFirstRunWelcomeKey == sessionKey,
-              let transport = self.transport as? any AurotroneChatGatewayTransport else { return }
+              let transport = self.transport as? any MaxChatGatewayTransport else { return }
         let session = self.currentSessionSnapshot()
         let sessionId = self.sessionId
         do {
             let data = try await transport.requestChatSessionAction(.init(
-                method: "aurotrone.setup.welcome.start", params: ["sessionKey": .init(sessionKey)], timeoutMs: 0))
+                method: "max.setup.welcome.start", params: ["sessionKey": .init(sessionKey)], timeoutMs: 0))
             guard try JSONDecoder().decode(Result.self, from: data).started,
                   !Task.isCancelled, self.isCurrentSession(session), self.sessionId == sessionId else { return }
             self.invalidateHistorySnapshots()

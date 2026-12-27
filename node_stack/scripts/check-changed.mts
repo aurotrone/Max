@@ -133,9 +133,9 @@ const PROMPT_SNAPSHOT_OWNER_TEST_PATH_RE =
 const RUNTIME_SIDECAR_BASELINE_PATH_RE =
   /^(?:scripts\/generate-runtime-sidecar-paths-baseline\.ts|scripts\/lib\/bundled-runtime-sidecar-paths\.json|src\/plugins\/runtime-sidecar-paths(?:-baseline)?\.ts)$/u;
 const DOCTOR_CONTRACT_OWNER_TEST_PATH_RE =
-  /^extensions\/[^/]+\/(?:aurotrone\.plugin\.json$|(?!.*\.test\.).*\.(?:c|m)?[jt]s$)/u;
+  /^extensions\/[^/]+\/(?:max\.plugin\.json$|(?!.*\.test\.).*\.(?:c|m)?[jt]s$)/u;
 const SQLITE_SESSION_SCHEMA_BASELINE_PATH_RE =
-  /^(?:src\/state\/aurotrone-agent-schema\.sql|scripts\/(?:generate-sqlite-session-schema-baseline\.ts|lib\/sqlite-session-schema-baseline\.ts)|test\/scripts\/sqlite-session-schema-baseline\.test\.ts|docs\/\.generated\/sqlite-session-transcript-schema-baseline\.sha256)$/u;
+  /^(?:src\/state\/max-agent-schema\.sql|scripts\/(?:generate-sqlite-session-schema-baseline\.ts|lib\/sqlite-session-schema-baseline\.ts)|test\/scripts\/sqlite-session-schema-baseline\.test\.ts|docs\/\.generated\/sqlite-session-transcript-schema-baseline\.sha256)$/u;
 const PLUGIN_SDK_SURFACE_PATH_RE =
   /^(?:package\.json$|src\/plugin-sdk\/|packages\/plugin-sdk\/|extensions\/(?:tsconfig\.package-boundary\.paths\.json|xai\/tsconfig\.json)$|scripts\/(?:plugin-sdk-surface-report\.mts|sync-plugin-sdk-exports\.mts|lib\/plugin-sdk-(?:declaration-budget\.mts|deprecated-barrel-subpaths\.json|deprecated-public-subpaths\.json|entries\.mts|entrypoints\.json|private-local-only-subpaths\.json)))/u;
 const DEPRECATION_HYGIENE_PATH_RE =
@@ -149,7 +149,7 @@ const CONTROL_UI_I18N_VERIFY_PATH_RE =
 const CONTROL_UI_CONTROLLERS_PATH_RE =
   /^(?:package\.json$|ui\/src\/|extensions\/(?:(?:workboard|memory-core|nostr|whatsapp)\/browser\/|(?:aurorouter|x)\/src\/control-ui\.tsx$)|config\/(?:control|plugin)-ui-\w+-baseline\.txt$|scripts\/(?:check-control-ui-controllers|control-ui-solid-inventory)\.mts$|scripts\/lib\/shrink-ratchet\.mts$|test\/scripts\/check-control-ui-controllers\.test\.ts$)/u;
 const CONTROL_UI_SETTING_IDS_PATH_RE =
-  /^(?:package\.json$|ui\/src\/|src\/shared\/control-ui-settings\/|src\/plugins\/manifest-control-ui\.ts$|extensions\/[^/]+\/(?:browser\/|aurotrone\.plugin\.json$)|config\/control-ui-setting-ids[^/]*\.txt$|scripts\/check-control-ui-setting-ids\.mts$)/u;
+  /^(?:package\.json$|ui\/src\/|src\/shared\/control-ui-settings\/|src\/plugins\/manifest-control-ui\.ts$|extensions\/[^/]+\/(?:browser\/|max\.plugin\.json$)|config\/control-ui-setting-ids[^/]*\.txt$|scripts\/check-control-ui-setting-ids\.mts$)/u;
 const CONTROL_UI_TEST_SELECTORS_PATH_RE =
   /^(?:ui\/src\/|scripts\/(?:check-control-ui-test-selectors|control-ui-solid-inventory)\.mts$)/u;
 const SHRINK_RATCHET_OWNER_PATH = "scripts/lib/shrink-ratchet.mts";
@@ -229,7 +229,7 @@ export function shouldDelegateChangedCheckToCrabbox(
   env: NodeJS.ProcessEnv = process.env,
   options: ChangedCheckDelegateOptions = {},
 ) {
-  if (isOpenEndedTruthyValue(env.AUROTRONE_CHECK_CHANGED_REMOTE_CHILD)) {
+  if (isOpenEndedTruthyValue(env.MAX_CHECK_CHANGED_REMOTE_CHILD)) {
     return false;
   }
   if (isOpenEndedTruthyValue(env.CI) || isOpenEndedTruthyValue(env.GITHUB_ACTIONS)) {
@@ -245,7 +245,7 @@ export function shouldDelegateChangedCheckToCrabbox(
   if (result.paths.length === 0) {
     return false;
   }
-  if (isOpenEndedTruthyValue(env.AUROTRONE_TESTBOX)) {
+  if (isOpenEndedTruthyValue(env.MAX_TESTBOX)) {
     return true;
   }
   if (result.lanes.releaseMetadata && options.diffRefsReady === false) {
@@ -291,8 +291,8 @@ export function buildChangedCheckCrabboxArgs(argv: string[] = [], options: { cwd
     "--timing-json",
     "--",
     "env",
-    "AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1",
-    "AUROTRONE_CHANGED_LANES_RAW_SYNC=1",
+    "MAX_CHECK_CHANGED_REMOTE_CHILD=1",
+    "MAX_CHANGED_LANES_RAW_SYNC=1",
     "CI=1",
     "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false",
     "corepack",
@@ -954,11 +954,11 @@ export function createChangedCheckPlan(
   add("package patch guard", ["deps:patches:check"]);
   if (
     hasDeadcodeScannedSource(result.paths) &&
-    !isOpenEndedTruthyValue(baseEnv.AUROTRONE_CHECK_CHANGED_SKIP_DEADCODE)
+    !isOpenEndedTruthyValue(baseEnv.MAX_CHECK_CHANGED_SKIP_DEADCODE)
   ) {
     broadAudits.add(
       addCommand(
-        "dead export scan (skip with AUROTRONE_CHECK_CHANGED_SKIP_DEADCODE=1)",
+        "dead export scan (skip with MAX_CHECK_CHANGED_SKIP_DEADCODE=1)",
         "node",
         ["--import", "tsx", "scripts/check-deadcode-exports.mts"],
         baseEnv,
@@ -1202,8 +1202,8 @@ export function createChangedCheckPlan(
     addCommand("live Docker shell syntax", "bash", ["-n", ...LIVE_DOCKER_AUTH_SHELL_TARGETS]);
     addCommand("live Docker scheduler dry run", "node", ["scripts/test-docker-all.mjs"], {
       ...baseEnv,
-      AUROTRONE_DOCKER_ALL_DRY_RUN: "1",
-      AUROTRONE_DOCKER_ALL_LIVE_MODE: "only",
+      MAX_DOCKER_ALL_DRY_RUN: "1",
+      MAX_DOCKER_ALL_LIVE_MODE: "only",
     });
   }
 
@@ -1887,7 +1887,7 @@ function ensureCorepackPnpmShimDir() {
   if (corepackPnpmShimDir) {
     return corepackPnpmShimDir;
   }
-  const dir = mkdtempSync(path.join(tmpdir(), "aurotrone-corepack-pnpm-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "max-corepack-pnpm-"));
   const pnpmPath = path.join(dir, "pnpm");
   writeFileSync(pnpmPath, '#!/bin/sh\nexec corepack pnpm "$@"\n', "utf8");
   chmodSync(pnpmPath, 0o755);

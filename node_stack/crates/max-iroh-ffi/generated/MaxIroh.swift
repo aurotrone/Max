@@ -7,8 +7,8 @@ import Foundation
 // Depending on the consumer's build setup, the low-level FFI code
 // might be in a separate module, or it might be compiled inline into
 // this module. This is a bit of light hackery to work with both.
-#if canImport(AurotroneIrohFFI)
-import AurotroneIrohFFI
+#if canImport(MaxIrohFFI)
+import MaxIrohFFI
 #endif
 
 fileprivate extension RustBuffer {
@@ -25,13 +25,13 @@ fileprivate extension RustBuffer {
     }
 
     static func from(_ ptr: UnsafeBufferPointer<UInt8>) -> RustBuffer {
-        try! rustCall { ffi_aurotrone_iroh_ffi_rustbuffer_from_bytes(ForeignBytes(bufferPointer: ptr), $0) }
+        try! rustCall { ffi_max_iroh_ffi_rustbuffer_from_bytes(ForeignBytes(bufferPointer: ptr), $0) }
     }
 
     // Frees the buffer in place.
     // The buffer must not be used after this is called.
     func deallocate() {
-        try! rustCall { ffi_aurotrone_iroh_ffi_rustbuffer_free(self, $0) }
+        try! rustCall { ffi_max_iroh_ffi_rustbuffer_free(self, $0) }
     }
 }
 
@@ -595,12 +595,12 @@ open class CancelToken: CancelTokenProtocol, @unchecked Sendable {
     @_documentation(visibility: private)
 #endif
     public func uniffiCloneHandle() -> UInt64 {
-        return try! rustCall { uniffi_aurotrone_iroh_ffi_fn_clone_canceltoken(self.handle, $0) }
+        return try! rustCall { uniffi_max_iroh_ffi_fn_clone_canceltoken(self.handle, $0) }
     }
 public convenience init() {
     let handle =
         try! rustCall() {
-    uniffi_aurotrone_iroh_ffi_fn_constructor_canceltoken_new($0
+    uniffi_max_iroh_ffi_fn_constructor_canceltoken_new($0
     )
 }
     self.init(unsafeFromHandle: handle)
@@ -612,14 +612,14 @@ public convenience init() {
             return
         }
 
-        try! rustCall { uniffi_aurotrone_iroh_ffi_fn_free_canceltoken(handle, $0) }
+        try! rustCall { uniffi_max_iroh_ffi_fn_free_canceltoken(handle, $0) }
     }
 
 
 
 
 open func cancel()  {try! rustCall() {
-    uniffi_aurotrone_iroh_ffi_fn_method_canceltoken_cancel(
+    uniffi_max_iroh_ffi_fn_method_canceltoken_cancel(
             self.uniffiCloneHandle(),$0
     )
 }
@@ -735,7 +735,7 @@ open class Connection: ConnectionProtocol, @unchecked Sendable {
     @_documentation(visibility: private)
 #endif
     public func uniffiCloneHandle() -> UInt64 {
-        return try! rustCall { uniffi_aurotrone_iroh_ffi_fn_clone_connection(self.handle, $0) }
+        return try! rustCall { uniffi_max_iroh_ffi_fn_clone_connection(self.handle, $0) }
     }
     // No primary constructor declared for this class.
 
@@ -745,7 +745,7 @@ open class Connection: ConnectionProtocol, @unchecked Sendable {
             return
         }
 
-        try! rustCall { uniffi_aurotrone_iroh_ffi_fn_free_connection(handle, $0) }
+        try! rustCall { uniffi_max_iroh_ffi_fn_free_connection(handle, $0) }
     }
 
 
@@ -758,21 +758,21 @@ open func acceptBi(cancel: CancelToken? = nil)async throws  -> BiStream  {
     return
         try  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_connection_accept_bi(
+                uniffi_max_iroh_ffi_fn_method_connection_accept_bi(
                     self.uniffiCloneHandle(),
                     FfiConverterOptionTypeCancelToken.lower(cancel)
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_rust_buffer,
             liftFunc: FfiConverterTypeBiStream_lift,
             errorHandler: FfiConverterTypeIrohError_lift
         )
 }
 
 open func close(code: Int64, reason: Data)throws   {try rustCallWithError(FfiConverterTypeIrohError_lift) {
-    uniffi_aurotrone_iroh_ffi_fn_method_connection_close(
+    uniffi_max_iroh_ffi_fn_method_connection_close(
             self.uniffiCloneHandle(),
         FfiConverterInt64.lower(code),
         FfiConverterData.lower(reason),$0
@@ -784,14 +784,14 @@ open func closed()async  -> CloseInfo  {
     return
         try!  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_connection_closed(
+                uniffi_max_iroh_ffi_fn_method_connection_closed(
                     self.uniffiCloneHandle()
 
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_rust_buffer,
             liftFunc: FfiConverterTypeCloseInfo_lift,
             errorHandler: nil
 
@@ -805,14 +805,14 @@ open func openBi(cancel: CancelToken? = nil)async throws  -> BiStream  {
     return
         try  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_connection_open_bi(
+                uniffi_max_iroh_ffi_fn_method_connection_open_bi(
                     self.uniffiCloneHandle(),
                     FfiConverterOptionTypeCancelToken.lower(cancel)
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_rust_buffer,
             liftFunc: FfiConverterTypeBiStream_lift,
             errorHandler: FfiConverterTypeIrohError_lift
         )
@@ -820,14 +820,14 @@ open func openBi(cancel: CancelToken? = nil)async throws  -> BiStream  {
 
 open func remoteId() -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
-    uniffi_aurotrone_iroh_ffi_fn_method_connection_remote_id(
+    uniffi_max_iroh_ffi_fn_method_connection_remote_id(
             self.uniffiCloneHandle(),$0
     )
 })
 }
 
 open func setMaxConcurrentBiStreams(count: UInt32)  {try! rustCall() {
-    uniffi_aurotrone_iroh_ffi_fn_method_connection_set_max_concurrent_bi_streams(
+    uniffi_max_iroh_ffi_fn_method_connection_set_max_concurrent_bi_streams(
             self.uniffiCloneHandle(),
         FfiConverterUInt32.lower(count),$0
     )
@@ -836,7 +836,7 @@ open func setMaxConcurrentBiStreams(count: UInt32)  {try! rustCall() {
 
 open func tlsExporterBinding()throws  -> Data  {
     return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeIrohError_lift) {
-    uniffi_aurotrone_iroh_ffi_fn_method_connection_tls_exporter_binding(
+    uniffi_max_iroh_ffi_fn_method_connection_tls_exporter_binding(
             self.uniffiCloneHandle(),$0
     )
 })
@@ -947,7 +947,7 @@ open class Endpoint: EndpointProtocol, @unchecked Sendable {
     @_documentation(visibility: private)
 #endif
     public func uniffiCloneHandle() -> UInt64 {
-        return try! rustCall { uniffi_aurotrone_iroh_ffi_fn_clone_endpoint(self.handle, $0) }
+        return try! rustCall { uniffi_max_iroh_ffi_fn_clone_endpoint(self.handle, $0) }
     }
     // No primary constructor declared for this class.
 
@@ -957,7 +957,7 @@ open class Endpoint: EndpointProtocol, @unchecked Sendable {
             return
         }
 
-        try! rustCall { uniffi_aurotrone_iroh_ffi_fn_free_endpoint(handle, $0) }
+        try! rustCall { uniffi_max_iroh_ffi_fn_free_endpoint(handle, $0) }
     }
 
 
@@ -967,14 +967,14 @@ open func accept()async throws  -> Connection?  {
     return
         try  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_endpoint_accept(
+                uniffi_max_iroh_ffi_fn_method_endpoint_accept(
                     self.uniffiCloneHandle()
 
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_rust_buffer,
             liftFunc: FfiConverterOptionTypeConnection.lift,
             errorHandler: FfiConverterTypeIrohError_lift
         )
@@ -982,7 +982,7 @@ open func accept()async throws  -> Connection?  {
 
 open func boundSockets() -> [String]  {
     return try!  FfiConverterSequenceString.lift(try! rustCall() {
-    uniffi_aurotrone_iroh_ffi_fn_method_endpoint_bound_sockets(
+    uniffi_max_iroh_ffi_fn_method_endpoint_bound_sockets(
             self.uniffiCloneHandle(),$0
     )
 })
@@ -995,14 +995,14 @@ open func connect(endpointId: String, alpn: Data, relayUrl: String?, directAddrs
     return
         try  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_endpoint_connect(
+                uniffi_max_iroh_ffi_fn_method_endpoint_connect(
                     self.uniffiCloneHandle(),
                     FfiConverterString.lower(endpointId),FfiConverterData.lower(alpn),FfiConverterOptionString.lower(relayUrl),FfiConverterSequenceString.lower(directAddrs),FfiConverterOptionTypeCancelToken.lower(cancel)
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_u64,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_u64,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_u64,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_u64,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_u64,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_u64,
             liftFunc: FfiConverterTypeConnection_lift,
             errorHandler: FfiConverterTypeIrohError_lift
         )
@@ -1010,7 +1010,7 @@ open func connect(endpointId: String, alpn: Data, relayUrl: String?, directAddrs
 
 open func id() -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
-    uniffi_aurotrone_iroh_ffi_fn_method_endpoint_id(
+    uniffi_max_iroh_ffi_fn_method_endpoint_id(
             self.uniffiCloneHandle(),$0
     )
 })
@@ -1020,14 +1020,14 @@ open func shutdown()async   {
     return
         try!  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_endpoint_shutdown(
+                uniffi_max_iroh_ffi_fn_method_endpoint_shutdown(
                     self.uniffiCloneHandle()
 
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_void,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_void,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_void,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_void,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_void,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_void,
             liftFunc: { $0 },
             errorHandler: nil
 
@@ -1038,14 +1038,14 @@ open func watchHomeRelay()async  -> HomeRelayWatcher  {
     return
         try!  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_endpoint_watch_home_relay(
+                uniffi_max_iroh_ffi_fn_method_endpoint_watch_home_relay(
                     self.uniffiCloneHandle()
 
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_u64,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_u64,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_u64,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_u64,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_u64,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_u64,
             liftFunc: FfiConverterTypeHomeRelayWatcher_lift,
             errorHandler: nil
 
@@ -1144,7 +1144,7 @@ open class HomeRelayWatcher: HomeRelayWatcherProtocol, @unchecked Sendable {
     @_documentation(visibility: private)
 #endif
     public func uniffiCloneHandle() -> UInt64 {
-        return try! rustCall { uniffi_aurotrone_iroh_ffi_fn_clone_homerelaywatcher(self.handle, $0) }
+        return try! rustCall { uniffi_max_iroh_ffi_fn_clone_homerelaywatcher(self.handle, $0) }
     }
     // No primary constructor declared for this class.
 
@@ -1154,7 +1154,7 @@ open class HomeRelayWatcher: HomeRelayWatcherProtocol, @unchecked Sendable {
             return
         }
 
-        try! rustCall { uniffi_aurotrone_iroh_ffi_fn_free_homerelaywatcher(handle, $0) }
+        try! rustCall { uniffi_max_iroh_ffi_fn_free_homerelaywatcher(handle, $0) }
     }
 
 
@@ -1164,14 +1164,14 @@ open func next()async  -> [HomeRelayStatus]?  {
     return
         try!  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_homerelaywatcher_next(
+                uniffi_max_iroh_ffi_fn_method_homerelaywatcher_next(
                     self.uniffiCloneHandle()
 
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_rust_buffer,
             liftFunc: FfiConverterOptionSequenceTypeHomeRelayStatus.lift,
             errorHandler: nil
 
@@ -1272,7 +1272,7 @@ open class RecvStream: RecvStreamProtocol, @unchecked Sendable {
     @_documentation(visibility: private)
 #endif
     public func uniffiCloneHandle() -> UInt64 {
-        return try! rustCall { uniffi_aurotrone_iroh_ffi_fn_clone_recvstream(self.handle, $0) }
+        return try! rustCall { uniffi_max_iroh_ffi_fn_clone_recvstream(self.handle, $0) }
     }
     // No primary constructor declared for this class.
 
@@ -1282,7 +1282,7 @@ open class RecvStream: RecvStreamProtocol, @unchecked Sendable {
             return
         }
 
-        try! rustCall { uniffi_aurotrone_iroh_ffi_fn_free_recvstream(handle, $0) }
+        try! rustCall { uniffi_max_iroh_ffi_fn_free_recvstream(handle, $0) }
     }
 
 
@@ -1292,14 +1292,14 @@ open func read(max: UInt32)async throws  -> Data?  {
     return
         try  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_recvstream_read(
+                uniffi_max_iroh_ffi_fn_method_recvstream_read(
                     self.uniffiCloneHandle(),
                     FfiConverterUInt32.lower(max)
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_rust_buffer,
             liftFunc: FfiConverterOptionData.lift,
             errorHandler: FfiConverterTypeIrohError_lift
         )
@@ -1309,14 +1309,14 @@ open func stop(code: Int64)async throws   {
     return
         try  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_recvstream_stop(
+                uniffi_max_iroh_ffi_fn_method_recvstream_stop(
                     self.uniffiCloneHandle(),
                     FfiConverterInt64.lower(code)
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_void,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_void,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_void,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_void,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_void,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_void,
             liftFunc: { $0 },
             errorHandler: FfiConverterTypeIrohError_lift
         )
@@ -1418,7 +1418,7 @@ open class SendStream: SendStreamProtocol, @unchecked Sendable {
     @_documentation(visibility: private)
 #endif
     public func uniffiCloneHandle() -> UInt64 {
-        return try! rustCall { uniffi_aurotrone_iroh_ffi_fn_clone_sendstream(self.handle, $0) }
+        return try! rustCall { uniffi_max_iroh_ffi_fn_clone_sendstream(self.handle, $0) }
     }
     // No primary constructor declared for this class.
 
@@ -1428,7 +1428,7 @@ open class SendStream: SendStreamProtocol, @unchecked Sendable {
             return
         }
 
-        try! rustCall { uniffi_aurotrone_iroh_ffi_fn_free_sendstream(handle, $0) }
+        try! rustCall { uniffi_max_iroh_ffi_fn_free_sendstream(handle, $0) }
     }
 
 
@@ -1438,14 +1438,14 @@ open func finish()async throws   {
     return
         try  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_sendstream_finish(
+                uniffi_max_iroh_ffi_fn_method_sendstream_finish(
                     self.uniffiCloneHandle()
 
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_void,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_void,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_void,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_void,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_void,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_void,
             liftFunc: { $0 },
             errorHandler: FfiConverterTypeIrohError_lift
         )
@@ -1455,14 +1455,14 @@ open func reset(code: Int64)async throws   {
     return
         try  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_sendstream_reset(
+                uniffi_max_iroh_ffi_fn_method_sendstream_reset(
                     self.uniffiCloneHandle(),
                     FfiConverterInt64.lower(code)
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_void,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_void,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_void,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_void,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_void,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_void,
             liftFunc: { $0 },
             errorHandler: FfiConverterTypeIrohError_lift
         )
@@ -1472,14 +1472,14 @@ open func write(data: Data)async throws   {
     return
         try  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_method_sendstream_write(
+                uniffi_max_iroh_ffi_fn_method_sendstream_write(
                     self.uniffiCloneHandle(),
                     FfiConverterData.lower(data)
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_void,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_void,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_void,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_void,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_void,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_void,
             liftFunc: { $0 },
             errorHandler: FfiConverterTypeIrohError_lift
         )
@@ -2180,12 +2180,12 @@ public func bind(secretKey: Data, relayUrl: String?, alpns: [Data], ipTransports
     return
         try  await uniffiRustCallAsync(
             rustFutureFunc: {
-                uniffi_aurotrone_iroh_ffi_fn_func_bind(FfiConverterData.lower(secretKey),FfiConverterOptionString.lower(relayUrl),FfiConverterSequenceData.lower(alpns),FfiConverterBool.lower(ipTransports),FfiConverterUInt32.lower(keepAliveMs)
+                uniffi_max_iroh_ffi_fn_func_bind(FfiConverterData.lower(secretKey),FfiConverterOptionString.lower(relayUrl),FfiConverterSequenceData.lower(alpns),FfiConverterBool.lower(ipTransports),FfiConverterUInt32.lower(keepAliveMs)
                 )
             },
-            pollFunc: ffi_aurotrone_iroh_ffi_rust_future_poll_u64,
-            completeFunc: ffi_aurotrone_iroh_ffi_rust_future_complete_u64,
-            freeFunc: ffi_aurotrone_iroh_ffi_rust_future_free_u64,
+            pollFunc: ffi_max_iroh_ffi_rust_future_poll_u64,
+            completeFunc: ffi_max_iroh_ffi_rust_future_complete_u64,
+            freeFunc: ffi_max_iroh_ffi_rust_future_free_u64,
             liftFunc: FfiConverterTypeEndpoint_lift,
             errorHandler: FfiConverterTypeIrohError_lift
         )
@@ -2202,74 +2202,74 @@ private let initializationResult: InitializationResult = {
     // Get the bindings contract version from our ComponentInterface
     let bindings_contract_version = 30
     // Get the scaffolding contract version by calling the into the dylib
-    let scaffolding_contract_version = ffi_aurotrone_iroh_ffi_uniffi_contract_version()
+    let scaffolding_contract_version = ffi_max_iroh_ffi_uniffi_contract_version()
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_func_bind() != 42850) {
+    if (uniffi_max_iroh_ffi_checksum_func_bind() != 42850) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_canceltoken_cancel() != 43830) {
+    if (uniffi_max_iroh_ffi_checksum_method_canceltoken_cancel() != 43830) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_connection_accept_bi() != 34083) {
+    if (uniffi_max_iroh_ffi_checksum_method_connection_accept_bi() != 34083) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_connection_close() != 50949) {
+    if (uniffi_max_iroh_ffi_checksum_method_connection_close() != 50949) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_connection_closed() != 25800) {
+    if (uniffi_max_iroh_ffi_checksum_method_connection_closed() != 25800) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_connection_open_bi() != 13239) {
+    if (uniffi_max_iroh_ffi_checksum_method_connection_open_bi() != 13239) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_connection_remote_id() != 34609) {
+    if (uniffi_max_iroh_ffi_checksum_method_connection_remote_id() != 34609) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_connection_set_max_concurrent_bi_streams() != 56518) {
+    if (uniffi_max_iroh_ffi_checksum_method_connection_set_max_concurrent_bi_streams() != 56518) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_connection_tls_exporter_binding() != 30068) {
+    if (uniffi_max_iroh_ffi_checksum_method_connection_tls_exporter_binding() != 30068) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_accept() != 57964) {
+    if (uniffi_max_iroh_ffi_checksum_method_endpoint_accept() != 57964) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_bound_sockets() != 41913) {
+    if (uniffi_max_iroh_ffi_checksum_method_endpoint_bound_sockets() != 41913) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_connect() != 30078) {
+    if (uniffi_max_iroh_ffi_checksum_method_endpoint_connect() != 30078) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_id() != 27641) {
+    if (uniffi_max_iroh_ffi_checksum_method_endpoint_id() != 27641) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_shutdown() != 47063) {
+    if (uniffi_max_iroh_ffi_checksum_method_endpoint_shutdown() != 47063) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_watch_home_relay() != 47564) {
+    if (uniffi_max_iroh_ffi_checksum_method_endpoint_watch_home_relay() != 47564) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_homerelaywatcher_next() != 32869) {
+    if (uniffi_max_iroh_ffi_checksum_method_homerelaywatcher_next() != 32869) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_recvstream_read() != 45479) {
+    if (uniffi_max_iroh_ffi_checksum_method_recvstream_read() != 45479) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_recvstream_stop() != 28272) {
+    if (uniffi_max_iroh_ffi_checksum_method_recvstream_stop() != 28272) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_sendstream_finish() != 60452) {
+    if (uniffi_max_iroh_ffi_checksum_method_sendstream_finish() != 60452) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_sendstream_reset() != 60998) {
+    if (uniffi_max_iroh_ffi_checksum_method_sendstream_reset() != 60998) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_method_sendstream_write() != 38839) {
+    if (uniffi_max_iroh_ffi_checksum_method_sendstream_write() != 38839) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_aurotrone_iroh_ffi_checksum_constructor_canceltoken_new() != 38268) {
+    if (uniffi_max_iroh_ffi_checksum_constructor_canceltoken_new() != 38268) {
         return InitializationResult.apiChecksumMismatch
     }
 

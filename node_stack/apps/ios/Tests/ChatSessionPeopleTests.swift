@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 final class ChatSessionPeopleTests: XCTestCase {
@@ -19,8 +19,8 @@ final class ChatSessionPeopleTests: XCTestCase {
      "permissions":[{"identityId":"josh","level":"suggest","options":["read","suggest"]}]}
     """#
 
-    private func model(multiplePeople: Bool = true) async throws -> AurotroneChatViewModel {
-        let model = AurotroneChatViewModel(
+    private func model(multiplePeople: Bool = true) async throws -> MaxChatViewModel {
+        let model = MaxChatViewModel(
             sessionKey: "agent:main:a",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         let presence = model.sessionPresence

@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit) struct GatewayStatusBuilderTests {
     @Test @MainActor func `connected node does not report disconnected operator chat as connected`() {

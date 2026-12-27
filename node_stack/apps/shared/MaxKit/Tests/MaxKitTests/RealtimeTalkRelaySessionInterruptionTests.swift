@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 @MainActor
 struct RealtimeTalkRelaySessionInterruptionTests {

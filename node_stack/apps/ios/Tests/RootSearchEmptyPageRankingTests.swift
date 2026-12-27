@@ -1,5 +1,5 @@
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 final class RootSearchEmptyPageRankingTests: XCTestCase {
     func testSkipsBothPageSourcesUntilThereIsAQuery() {

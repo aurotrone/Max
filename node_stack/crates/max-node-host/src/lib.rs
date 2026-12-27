@@ -1,4 +1,4 @@
-//! Reusable `Aurotrone` node profile, bounded command runtime, and headless host.
+//! Reusable `Max` node profile, bounded command runtime, and headless host.
 //!
 //! Register capabilities and exact command handlers with [`CommandRuntimeBuilder`].
 //! Embeddings can compose their canonical local approval state through

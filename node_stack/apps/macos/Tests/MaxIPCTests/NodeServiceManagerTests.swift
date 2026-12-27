@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized) struct NodeServiceManagerTests {
     @Test func `absent node service performs no CLI lifecycle work`() async throws {
@@ -8,12 +8,12 @@ import Testing
         defer { try? FileManager.default.removeItem(at: root) }
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: root,
-            defaults: ["aurotrone.gatewayProjectRootPath": nil])
+            defaults: ["max.gatewayProjectRootPath": nil])
         {
             try #require(LaunchAgentPlist.homeDirectoryURL.standardizedFileURL == root
                 .standardizedFileURL)
             CommandResolver.setProjectRoot(root.path)
-            let executable = root.appendingPathComponent("node_modules/.bin/aurotrone")
+            let executable = root.appendingPathComponent("node_modules/.bin/max")
             try makeExecutableForTests(at: executable)
             try "#!/bin/sh\nprintf '{\"ok\":false,\"error\":\"Node service not installed.\"}'\n"
                 .write(to: executable, atomically: false, encoding: .utf8)
@@ -29,7 +29,7 @@ import Testing
     }
 
     @Test func `active profile performs no persistent node service work`() async {
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "work"])
+        let profile = AppProfile(environment: ["MAX_PROFILE": "work"])
         NodeServiceManager._testResetPersistentServiceCalls()
 
         #expect(await NodeServiceManager.start(profile: profile) == nil)
@@ -66,21 +66,21 @@ import Testing
     }
 
     @Test func `builds node service commands with current CLI shape`() async throws {
-        try await TestIsolation.withUserDefaultsValues(["aurotrone.gatewayProjectRootPath": nil]) {
+        try await TestIsolation.withUserDefaultsValues(["max.gatewayProjectRootPath": nil]) {
             let tmp = try makeTempDirForTests()
             CommandResolver.setProjectRoot(tmp.path)
 
-            let aurotronePath = tmp.appendingPathComponent("node_modules/.bin/aurotrone")
-            try makeExecutableForTests(at: aurotronePath)
+            let maxPath = tmp.appendingPathComponent("node_modules/.bin/max")
+            try makeExecutableForTests(at: maxPath)
 
             let start = await NodeServiceManager.serviceCommand("start")
-            #expect(start == [aurotronePath.path, "node", "start", "--json"])
+            #expect(start == [maxPath.path, "node", "start", "--json"])
 
             let stop = await NodeServiceManager.serviceCommand("stop")
-            #expect(stop == [aurotronePath.path, "node", "stop", "--json"])
+            #expect(stop == [maxPath.path, "node", "stop", "--json"])
 
             let restart = await NodeServiceManager.serviceCommand("restart")
-            #expect(restart == [aurotronePath.path, "node", "restart", "--json"])
+            #expect(restart == [maxPath.path, "node", "restart", "--json"])
         }
     }
 
@@ -95,28 +95,28 @@ import Testing
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: root,
             env: [
-                "AUROTRONE_NODE_SERVICE_TEST_ROOT": root.path,
-                "AUROTRONE_NODE_SERVICE_DELAYED_ACTION": previousAction,
+                "MAX_NODE_SERVICE_TEST_ROOT": root.path,
+                "MAX_NODE_SERVICE_DELAYED_ACTION": previousAction,
             ],
-            defaults: ["aurotrone.gatewayProjectRootPath": nil])
+            defaults: ["max.gatewayProjectRootPath": nil])
         {
             CommandResolver.setProjectRoot(root.path)
-            let executable = root.appendingPathComponent("node_modules/.bin/aurotrone")
+            let executable = root.appendingPathComponent("node_modules/.bin/max")
             try makeExecutableForTests(at: executable)
             try self.installServiceFixture(home: root, executable: executable)
             let script = """
             #!/bin/sh
             action="$2"
-            : > "$AUROTRONE_NODE_SERVICE_TEST_ROOT/$action.entered"
-            if [ "$action" = "$AUROTRONE_NODE_SERVICE_DELAYED_ACTION" ]; then
-              while [ ! -f "$AUROTRONE_NODE_SERVICE_TEST_ROOT/release" ]; do
+            : > "$MAX_NODE_SERVICE_TEST_ROOT/$action.entered"
+            if [ "$action" = "$MAX_NODE_SERVICE_DELAYED_ACTION" ]; then
+              while [ ! -f "$MAX_NODE_SERVICE_TEST_ROOT/release" ]; do
                 sleep 0.01
               done
             fi
             if [ "$action" = "stop" ]; then
-              printf stopped > "$AUROTRONE_NODE_SERVICE_TEST_ROOT/state"
+              printf stopped > "$MAX_NODE_SERVICE_TEST_ROOT/state"
             else
-              printf running > "$AUROTRONE_NODE_SERVICE_TEST_ROOT/state"
+              printf running > "$MAX_NODE_SERVICE_TEST_ROOT/state"
             fi
             printf '{"ok":true}'
             """
@@ -158,29 +158,29 @@ import Testing
 
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: root,
-            env: ["AUROTRONE_NODE_SERVICE_TEST_CASE": scenario],
-            defaults: ["aurotrone.gatewayProjectRootPath": nil])
+            env: ["MAX_NODE_SERVICE_TEST_CASE": scenario],
+            defaults: ["max.gatewayProjectRootPath": nil])
         {
             CommandResolver.setProjectRoot(root.path)
-            let executable = root.appendingPathComponent("node_modules/.bin/aurotrone")
+            let executable = root.appendingPathComponent("node_modules/.bin/max")
             try makeExecutableForTests(at: executable)
             try self.installServiceFixture(home: root, executable: executable)
             let script = """
             #!/bin/sh
-            case "$AUROTRONE_NODE_SERVICE_TEST_CASE" in
+            case "$MAX_NODE_SERVICE_TEST_CASE" in
               failed-*) printf '{"ok":true}'; printf 'cleanup failed' >&2; exit 23 ;;
               json-failure) printf '{"ok":false,"error":"reported failure"}' ;;
               json-failure-with-hints*)
                 printf '{"ok":false,"error":"Node service not installed.",'
-                printf '"hints":["aurotrone node install","aurotrone node start","third hint"]}'
-                if [ "$AUROTRONE_NODE_SERVICE_TEST_CASE" = "json-failure-with-hints-and-exit" ]; then exit 1; fi
+                printf '"hints":["max node install","max node start","third hint"]}'
+                if [ "$MAX_NODE_SERVICE_TEST_CASE" = "json-failure-with-hints-and-exit" ]; then exit 1; fi
                 ;;
               json-failure-hints-only)
-                printf '{"ok":false,"hints":["aurotrone node install","aurotrone node start"]}'
+                printf '{"ok":false,"hints":["max node install","max node start"]}'
                 ;;
               not-loaded-*)
                 printf '{"ok":true,"result":"not-loaded","message":"Node service not loaded.",'
-                printf '"hints":["aurotrone node install","aurotrone node start"]}'
+                printf '"hints":["max node install","max node start"]}'
                 ;;
               plain-success) printf 'service started' ;;
               *) printf '{"ok":true}' ;;
@@ -197,10 +197,10 @@ import Testing
             case "failed-start", "failed-stop", "failed-restart": "cleanup failed"
             case "json-failure": "reported failure"
             case "json-failure-with-hints", "json-failure-with-hints-and-exit":
-                "Node service not installed. (aurotrone node install · aurotrone node start)"
-            case "json-failure-hints-only": "aurotrone node install · aurotrone node start"
+                "Node service not installed. (max node install · max node start)"
+            case "json-failure-hints-only": "max node install · max node start"
             case "not-loaded-start":
-                "Node service not loaded. (aurotrone node install · aurotrone node start)"
+                "Node service not loaded. (max node install · max node start)"
             default: nil
             }
 
@@ -210,11 +210,11 @@ import Testing
 
     @Test func `reads node service ownership command directly from launchd`() throws {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-node-\(UUID().uuidString).plist")
+            .appendingPathComponent("max-node-\(UUID().uuidString).plist")
         defer { try? FileManager.default.removeItem(at: url) }
         let arguments = [
-            "/Users/Test/.aurotrone/tools/node/bin/node",
-            "/Users/Test/.aurotrone/lib/node_modules/aurotrone/dist/index.js",
+            "/Users/Test/.max/tools/node/bin/node",
+            "/Users/Test/.max/lib/node_modules/max/dist/index.js",
             "node",
             "run",
         ]
@@ -237,14 +237,14 @@ import Testing
         let state = root.appendingPathComponent("state")
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: root,
-            env: ["AUROTRONE_STATE_DIR": state.path])
+            env: ["MAX_STATE_DIR": state.path])
         {
             let profile = AppProfile(environment: [:])
             let environment = state.appendingPathComponent("service-env/\(nodeLaunchdLabel).env")
             let wrapper = state.appendingPathComponent("service-env/\(nodeLaunchdLabel)-env-wrapper.sh")
             let prefix = [
                 state.appendingPathComponent("tools/node/bin/node").path,
-                state.appendingPathComponent("lib/node_modules/aurotrone/dist/index.js").path,
+                state.appendingPathComponent("lib/node_modules/max/dist/index.js").path,
             ]
             let plist = root.appendingPathComponent("Library/LaunchAgents/\(nodeLaunchdLabel).plist")
             try FileManager.default.createDirectory(
@@ -254,7 +254,7 @@ import Testing
                 at: plist.deletingLastPathComponent(),
                 withIntermediateDirectories: true)
             try "#!/bin/sh\n".write(to: wrapper, atomically: false, encoding: .utf8)
-            try "export AUROTRONE_SQLITE_LIBRARY='/fixture/node-sqlite.dylib'\nexport FIXTURE_SERVICE='retained'\n"
+            try "export MAX_SQLITE_LIBRARY='/fixture/node-sqlite.dylib'\nexport FIXTURE_SERVICE='retained'\n"
                 .write(to: environment, atomically: false, encoding: .utf8)
             let command = ["/bin/sh", wrapper.path, environment.path] + prefix + ["node", "run"]
             try PropertyListSerialization.data(
@@ -265,7 +265,7 @@ import Testing
             #expect(captured.environment["FIXTURE_SERVICE"] == "retained")
             #expect(captured.usesGeneratedEnvironment)
             #expect(NodeServiceManager.installedServiceCLI(
-                profile: AppProfile(environment: ["AUROTRONE_PROFILE": "named-proof"])) == nil)
+                profile: AppProfile(environment: ["MAX_PROFILE": "named-proof"])) == nil)
             try FileManager.default.removeItem(at: environment)
             #expect(NodeServiceManager.installedServiceCLI(profile: profile) == nil)
         }

@@ -14,8 +14,8 @@ extension EnvironmentValues {
 @MainActor @Observable
 final class ChatInlineVideos {
     final class Sent {
-        let attachment: AurotronePendingAttachment
-        init(_ attachment: AurotronePendingAttachment) {
+        let attachment: MaxPendingAttachment
+        init(_ attachment: MaxPendingAttachment) {
             self.attachment = attachment
         }
     }
@@ -46,7 +46,7 @@ final class ChatInlineVideos {
         self.posters.totalCostLimit = 16 * 1024 * 1024
     }
 
-    func remember(_ attachments: [AurotronePendingAttachment], messageKey: String) {
+    func remember(_ attachments: [MaxPendingAttachment], messageKey: String) {
         for (index, attachment) in attachments.filter({ $0.mimeType.hasPrefix("video/") }).enumerated() {
             guard let poster = attachment.preview else { continue }
             let cost = attachment.data.count + Int(poster.size.width * poster.size.height * 4)
@@ -54,7 +54,7 @@ final class ChatInlineVideos {
         }
     }
 
-    func attachment(messageKey: String?, index: Int) -> AurotronePendingAttachment? {
+    func attachment(messageKey: String?, index: Int) -> MaxPendingAttachment? {
         guard let messageKey else { return nil }
         return self.sent.object(forKey: "\(messageKey):\(index)" as NSString)?.attachment
     }
@@ -77,13 +77,13 @@ final class ChatInlineVideos {
 struct ChatInlineVideoSource {
     let size: CGSize
     let duration: Double?
-    let local: AurotronePendingAttachment?
+    let local: MaxPendingAttachment?
     let artifactID: String?
 
-    init?(_ content: AurotroneChatMessageContent, local: AurotronePendingAttachment?) {
+    init?(_ content: MaxChatMessageContent, local: MaxPendingAttachment?) {
         guard content.mediaKind == .video else { return nil }
         let id = content.artifactId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        self.artifactID = AurotroneChatMediaKind.video.acceptsManagedArtifactID(id) ? id : nil
+        self.artifactID = MaxChatMediaKind.video.acceptsManagedArtifactID(id) ? id : nil
         // Inbound references are not managed artifacts. iOS only has an inbound image loader.
         guard local != nil || self.artifactID != nil else { return nil }
         if let w = content.width, let h = content.height, w > 0, h > 0 {
@@ -128,7 +128,7 @@ struct ChatInlineVideo<Fallback: View>: View {
                 VStack(alignment: .leading, spacing: 6) {
                     ChatImageBox(pixelSize: self.source.size, maxWidth: self.maxWidth) {
                         ZStack {
-                            AurotroneChatTheme.assistantText.opacity(0.07)
+                            MaxChatTheme.assistantText.opacity(0.07)
                             if let active, allowed {
                                 ChatInlineSystemPlayer(player: active.player)
                             } else if let image {
@@ -140,7 +140,7 @@ struct ChatInlineVideo<Fallback: View>: View {
                     }
                     if !allowed {
                         Text(String(localized: "Available after Talk mode or voice input finishes."))
-                            .font(AurotroneChatTypography.caption)
+                            .font(MaxChatTypography.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -184,7 +184,7 @@ struct ChatInlineVideo<Fallback: View>: View {
                 still.overlay {
                     Image(systemName: "play.fill")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(AurotroneChatTheme.assistantText)
+                        .foregroundStyle(MaxChatTheme.assistantText)
                         .frame(width: 44, height: 44)
                         .modifier(ChatImageViewerGlass())
                         .accessibilityHidden(true)
@@ -204,7 +204,7 @@ struct ChatInlineVideo<Fallback: View>: View {
     @ViewBuilder private var durationBadge: some View {
         if let clock {
             Text(verbatim: clock)
-                .font(AurotroneChatTypography.footnote.weight(.medium))
+                .font(MaxChatTypography.footnote.weight(.medium))
                 .monospacedDigit()
                 .foregroundStyle(.white)
                 .padding(.horizontal, 9)
@@ -290,9 +290,9 @@ struct ChatInlineVideo<Fallback: View>: View {
         if let file {
             return file.url
         }
-        let media: AurotroneChatMediaData
+        let media: MaxChatMediaData
         if let local = source.local {
-            media = AurotroneChatMediaData(data: local.data, mimeType: local.mimeType)
+            media = MaxChatMediaData(data: local.data, mimeType: local.mimeType)
         } else {
             switch try await ChatMediaPlaybackLoader.load(request: self.load, onPreparing: {}) {
             case let .stream(stream): return stream.url

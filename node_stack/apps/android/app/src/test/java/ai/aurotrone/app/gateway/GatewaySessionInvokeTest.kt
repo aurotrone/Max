@@ -1,8 +1,8 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.chat.ChatWidgetUrlResolver
-import ai.aurotrone.app.node.NodeHostStatsReporter
+import ai.max.app.SecurePrefs
+import ai.max.app.chat.ChatWidgetUrlResolver
+import ai.max.app.node.NodeHostStatsReporter
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.CancellationException
@@ -340,7 +340,7 @@ class GatewaySessionInvokeTest {
         GatewayTlsParams(case.pin).takeIf { case.matches },
         gatewayTlsParamsForCanvasSurface(
           params = GatewayTlsParams(case.pin).takeIf { case.tls },
-          surfaceUrl = "${case.surfaceOrigin}/__aurotrone__/cap/token",
+          surfaceUrl = "${case.surfaceOrigin}/__max__/cap/token",
           endpoint = GatewayEndpoint.manual(host = case.host, port = case.port),
         ),
       )
@@ -350,7 +350,7 @@ class GatewaySessionInvokeTest {
   @Test
   fun refreshCanvasHostUrl_usesNodeRefreshMethod() =
     runBlocking {
-      for (contextPath in listOf("", "/tenant%20gateway/gw", "/tenant%2Fgateway", "//tenant/gw", "/__aurotrone__")) {
+      for (contextPath in listOf("", "/tenant%20gateway/gw", "/tenant%2Fgateway", "//tenant/gw", "/__max__")) {
         assertCanvasHostRefreshMethod(role = "node", expectedMethod = "node.pluginSurface.refresh", contextPath = contextPath)
       }
     }
@@ -358,7 +358,7 @@ class GatewaySessionInvokeTest {
   @Test
   fun refreshCanvasHostUrl_usesOperatorRefreshMethod() =
     runBlocking {
-      for (contextPath in listOf("", "/tenant%20gateway/gw", "/tenant%2Fgateway", "//tenant/gw", "/__aurotrone__")) {
+      for (contextPath in listOf("", "/tenant%20gateway/gw", "/tenant%2Fgateway", "//tenant/gw", "/__max__")) {
         assertCanvasHostRefreshMethod(role = "operator", expectedMethod = "plugin.surface.refresh", contextPath = contextPath)
       }
     }
@@ -372,10 +372,10 @@ class GatewaySessionInvokeTest {
     val connected = CompletableDeferred<Unit>()
     val lastDisconnect = AtomicReference("")
     val refreshRequests = AtomicInteger()
-    val documentPath = "/__aurotrone__/canvas/documents/widget-1/index.html"
+    val documentPath = "/__max__/canvas/documents/widget-1/index.html"
     val documentBody = "<html><body>Gateway widget</body></html>"
     val documentPaths =
-      listOf("old-token", "new-token").map { "$contextPath/__aurotrone__/cap/$it$documentPath" }
+      listOf("old-token", "new-token").map { "$contextPath/__max__/cap/$it$documentPath" }
     val activeDocumentPath = AtomicReference(documentPaths.first())
     val requestedPaths = CopyOnWriteArrayList<String>()
     val httpClient = OkHttpClient()
@@ -407,7 +407,7 @@ class GatewaySessionInvokeTest {
               connectResponseFrame(
                 id,
                 pluginSurfaceUrls =
-                  mapOf("canvas" to "http://127.0.0.1:18789/__aurotrone__/cap/old-token"),
+                  mapOf("canvas" to "http://127.0.0.1:18789/__max__/cap/old-token"),
               ),
             )
           }
@@ -432,7 +432,7 @@ class GatewaySessionInvokeTest {
                 ?.endsWith("/old-token") == true,
             )
             webSocket.send(
-              """{"type":"res","id":"$id","ok":true,"payload":{"surface":"canvas","pluginSurfaceUrls":{"canvas":"http://127.0.0.1:18789/__aurotrone__/cap/new-token"}}}""",
+              """{"type":"res","id":"$id","ok":true,"payload":{"surface":"canvas","pluginSurfaceUrls":{"canvas":"http://127.0.0.1:18789/__max__/cap/new-token"}}}""",
             )
           }
         }
@@ -481,7 +481,7 @@ class GatewaySessionInvokeTest {
       val connected = CompletableDeferred<Unit>()
       val lastDisconnect = AtomicReference("")
       val contextPath = "/tenant%20gateway/gw"
-      val capabilityPath = "/__aurotrone__/cap/token"
+      val capabilityPath = "/__max__/cap/token"
       val advertised = AtomicReference("https://canvas.example:9443$capabilityPath")
       val server =
         startGatewayServer(json) { webSocket, id, method, _ ->
@@ -507,8 +507,8 @@ class GatewaySessionInvokeTest {
             "$origin/custom$capabilityPath",
             "$origin$capabilityPath?variant=raw%2Fvalue",
             "$origin$capabilityPath#fragment",
-            "$origin/__aurotrone__/cap/",
-            "$origin/__aurotrone__/canvas/documents/widget/index.html",
+            "$origin/__max__/cap/",
+            "$origin/__max__/canvas/documents/widget/index.html",
           )
         for (route in explicitRoutes) {
           advertised.set(route)
@@ -2044,7 +2044,7 @@ class GatewaySessionInvokeTest {
           createNodeHarness(connected, lastDisconnect) { InvokeResult.ok("{}") }
 
         fun failureLogs(): Int =
-          ShadowLog.getLogsForTag("AurotroneGateway").count {
+          ShadowLog.getLogsForTag("MaxGateway").count {
             it.type == Log.WARN && it.msg.startsWith("node.event failed:")
           }
         var sendJob: Job? = null
@@ -2301,7 +2301,7 @@ class GatewaySessionInvokeTest {
           permissions = emptyMap(),
           client =
             GatewayClientInfo(
-              id = "aurotrone-android-test",
+              id = "max-android-test",
               displayName = "Android Test",
               version = "1.0.0-test",
               platform = "android",

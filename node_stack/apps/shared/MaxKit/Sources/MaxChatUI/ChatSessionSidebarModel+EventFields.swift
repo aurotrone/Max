@@ -4,12 +4,12 @@ extension ChatSessionSidebarModel {
     /// Event rows omit catalog and lifecycle selection facts. Only present fields
     /// may change a retained incarnation; explicit nulls still clear their fields.
     static func mergingSessionFields(
-        _ row: AurotroneChatSessionEntry,
+        _ row: MaxChatSessionEntry,
         fields: Set<String>,
-        into previous: AurotroneChatSessionEntry) -> AurotroneChatSessionEntry
+        into previous: MaxChatSessionEntry) -> MaxChatSessionEntry
     {
         var merged = previous
-        func merge(_ field: String, _ path: WritableKeyPath<AurotroneChatSessionEntry, (some Any)?>) {
+        func merge(_ field: String, _ path: WritableKeyPath<MaxChatSessionEntry, (some Any)?>) {
             if fields.contains(field) { merged[keyPath: path] = row[keyPath: path] }
         }
         merge("kind", \.kind)

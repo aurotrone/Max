@@ -1,5 +1,5 @@
-use crate::cli::aurotrone_home;
-use crate::cli::{AurotroneCli, SpawnCommand};
+use crate::cli::max_home;
+use crate::cli::{MaxCli, SpawnCommand};
 use serde::Deserialize;
 use serde::Serialize;
 use std::collections::VecDeque;
@@ -21,7 +21,7 @@ const ERROR_TAIL_LINES: usize = 24;
 
 #[cfg(any(target_os = "windows", test))]
 fn prepare_package_root(prefix: &std::path::Path) -> Result<std::path::PathBuf, String> {
-    let root = prefix.join("tools/aurotrone");
+    let root = prefix.join("tools/max");
     std::fs::create_dir_all(&root).map_err(|error| error.to_string())?;
     // Without its own manifest, Bun can install into an ancestor's unrelated project.
     match std::fs::OpenOptions::new()
@@ -30,7 +30,7 @@ fn prepare_package_root(prefix: &std::path::Path) -> Result<std::path::PathBuf, 
         .open(root.join("package.json"))
     {
         Ok(mut file) => file
-            .write_all(b"{\"name\":\"aurotrone-desktop-runtime\",\"private\":true}\n")
+            .write_all(b"{\"name\":\"max-desktop-runtime\",\"private\":true}\n")
             .map_err(|error| error.to_string())?,
         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
         Err(error) => {
@@ -77,7 +77,7 @@ impl InstallChannel {
         runtime: Option<crate::runtime_action::RuntimeFlavor>,
     ) -> Result<(), String> {
         if runtime.is_some() && !matches!(self, Self::Stable) {
-            return Err("This app installs its bundled Aurotrone runtime. Beta and Development channels are unavailable; update the desktop app to change versions.".into());
+            return Err("This app installs its bundled Max runtime. Beta and Development channels are unavailable; update the desktop app to change versions.".into());
         }
         Ok(())
     }
@@ -110,7 +110,7 @@ fn configure_installer_environment(command: &mut Command) -> Result<(), String> 
 }
 
 pub fn install(app: &AppHandle, channel: InstallChannel, fresh: bool) -> Result<(), String> {
-    let prefix = aurotrone_home().map_err(|error| error.to_string())?;
+    let prefix = max_home().map_err(|error| error.to_string())?;
     let app_version = app.package_info().version.to_string();
     let version = if fresh
         && matches!(channel, InstallChannel::Stable)
@@ -129,16 +129,16 @@ pub(crate) fn browser_runtime(
     allow_install: bool,
     is_current: &dyn Fn() -> bool,
     spawn: &SpawnCommand<'_>,
-) -> Result<AurotroneCli, String> {
+) -> Result<MaxCli, String> {
     let version = app.package_info().version.to_string();
     let release_build = crate::is_release_version(&version);
-    if let Ok(cli) = AurotroneCli::discover() {
+    if let Ok(cli) = MaxCli::discover() {
         if !release_build || cli.matches_version(&version) {
             return Ok(cli);
         }
     }
     if !release_build {
-        return Err("Development builds need a local Aurotrone CLI for Chrome setup.".into());
+        return Err("Development builds need a local Max CLI for Chrome setup.".into());
     }
     // A missing CLI wrapper does not prove a Gateway has stopped using its package.
     // Keep browser-only downloads outside that install and pin them to this app release.
@@ -158,7 +158,7 @@ pub(crate) fn browser_runtime(
             _ => return Err("Browser runtime directory is unavailable or redirected.".into()),
         }
     }
-    if let Ok(cli) = AurotroneCli::browser_runtime(prefix.clone()) {
+    if let Ok(cli) = MaxCli::browser_runtime(prefix.clone()) {
         if cli.matches_version(&version) {
             return Ok(cli);
         }
@@ -179,7 +179,7 @@ pub(crate) fn browser_runtime(
         true,
         Some(spawn),
     )?;
-    let cli = AurotroneCli::browser_runtime(prefix).map_err(|error| error.to_string())?;
+    let cli = MaxCli::browser_runtime(prefix).map_err(|error| error.to_string())?;
     if !cli.matches_version(&version) {
         return Err("The browser runtime does not match this app version.".into());
     }
@@ -231,14 +231,14 @@ fn install_at(
         if matches!(channel, InstallChannel::Dev) {
             command
                 .args(["--install-method", "git", "--git-dir"])
-                .arg(prefix.join("dev/aurotrone"));
+                .arg(prefix.join("dev/max"));
         }
         command
     };
     #[cfg(target_os = "windows")]
     let (mut command, runtime, entry) = {
         if matches!(channel, InstallChannel::Dev) {
-            return Err("For Windows development builds, build the CLI from source and select it with AUROTRONE_DESKTOP_CLI. Use Stable or Beta for app-managed installation.".into());
+            return Err("For Windows development builds, build the CLI from source and select it with MAX_DESKTOP_CLI. Use Stable or Beta for app-managed installation.".into());
         }
         let runtime = crate::bundled_runtime::seed(app)?;
         let package_root = prepare_package_root(&prefix)?;
@@ -247,12 +247,12 @@ fn install_at(
         // This private root has no dev dependencies; Bun rejects --production with --trust.
         command
             .args(["add", "--exact", "--trust"])
-            .arg(format!("aurotrone@{version}"))
+            .arg(format!("max@{version}"))
             .current_dir(&package_root)
-            .env("AUROTRONE_PACKAGE_BUN_LAUNCHER", &runtime.executable);
+            .env("MAX_PACKAGE_BUN_LAUNCHER", &runtime.executable);
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000);
-        let entry = package_root.join("node_modules/aurotrone/aurotrone.mjs");
+        let entry = package_root.join("node_modules/max/Max.mjs");
         (command, runtime, entry)
     };
     command
@@ -391,7 +391,7 @@ mod tests {
 
     #[test]
     fn private_package_root_prevents_ancestor_selection_and_preserves_retry_metadata() {
-        let root = std::env::temp_dir().join(format!("aurotrone-package-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("max-package-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let ancestor = b"{\"name\":\"unrelated-project\",\"private\":true}\n";
         std::fs::write(root.join("package.json"), ancestor).unwrap();
@@ -401,7 +401,7 @@ mod tests {
         let created: serde_json::Value =
             serde_json::from_slice(&std::fs::read(&manifest).unwrap()).unwrap();
         assert_eq!(created["private"], true);
-        let installed = b"{\"private\":true,\"dependencies\":{\"aurotrone\":\"2026.9.9\"}}\n";
+        let installed = b"{\"private\":true,\"dependencies\":{\"max\":\"2026.9.9\"}}\n";
         std::fs::write(&manifest, installed).unwrap();
         assert_eq!(prepare_package_root(&prefix).unwrap(), package);
         assert_eq!(std::fs::read(&manifest).unwrap(), installed);
@@ -413,10 +413,10 @@ mod tests {
     #[test]
     fn existing_state_is_not_a_cli_install_but_a_dangling_launcher_is() {
         let prefix =
-            std::env::temp_dir().join(format!("aurotrone-install-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("max-install-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(prefix.join("bin")).unwrap();
         std::fs::write(
-            prefix.join("aurotrone.json"),
+            prefix.join("max.json"),
             "{\"gateway\":{\"mode\":\"local\"}}\n",
         )
         .unwrap();
@@ -427,7 +427,7 @@ mod tests {
         )
         .unwrap();
         assert!(!managed_launcher_absent(&prefix).unwrap());
-        assert!(prefix.join("aurotrone.json").is_file());
+        assert!(prefix.join("max.json").is_file());
         std::fs::remove_dir_all(prefix).unwrap();
     }
 }

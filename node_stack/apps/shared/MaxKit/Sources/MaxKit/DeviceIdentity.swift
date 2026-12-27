@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import AurotroneNativeState
+import MaxNativeState
 import Synchronization
 #if canImport(Security)
 import Security
@@ -66,7 +66,7 @@ enum DeviceIdentityPaths {
     private static let configuredState = Mutex(DeviceIdentityStateRootState())
 
     private static let appGroupStateDirAvailable =
-        DeviceIdentityPaths.hasAppGroupEntitlement(AurotroneAppGroup.identifier)
+        DeviceIdentityPaths.hasAppGroupEntitlement(MaxAppGroup.identifier)
 
     static func stateDirURL() -> URL {
         self.stateDirURL(
@@ -97,7 +97,7 @@ enum DeviceIdentityPaths {
         if let legacyStateDirURL {
             return legacyStateDirURL
         }
-        return temporaryDirectory.appendingPathComponent("aurotrone", isDirectory: true)
+        return temporaryDirectory.appendingPathComponent("max", isDirectory: true)
     }
 
     private static func stateDirOverrideURL() -> URL? {
@@ -107,7 +107,7 @@ enum DeviceIdentityPaths {
         if let configured = configuredState.withLock({ $0.resolve() }) {
             return configured
         }
-        if let raw = getenv("AUROTRONE_STATE_DIR") {
+        if let raw = getenv("MAX_STATE_DIR") {
             let value = String(cString: raw).trimmingCharacters(in: .whitespacesAndNewlines)
             if !value.isEmpty {
                 return URL(fileURLWithPath: value, isDirectory: true)
@@ -118,7 +118,7 @@ enum DeviceIdentityPaths {
 
     static func legacyStateDirURL() -> URL? {
         if let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
-            return appSupport.appendingPathComponent("Aurotrone", isDirectory: true)
+            return appSupport.appendingPathComponent("Max", isDirectory: true)
         }
         return nil
     }
@@ -146,11 +146,11 @@ enum DeviceIdentityPaths {
     static func appGroupStateDirURL() -> URL? {
         guard
             let containerURL = FileManager.default
-                .containerURL(forSecurityApplicationGroupIdentifier: AurotroneAppGroup.identifier)
+                .containerURL(forSecurityApplicationGroupIdentifier: MaxAppGroup.identifier)
         else {
             return nil
         }
-        return containerURL.appendingPathComponent("Aurotrone", isDirectory: true)
+        return containerURL.appendingPathComponent("Max", isDirectory: true)
     }
 
     struct LegacyIdentitySource: Equatable {
@@ -201,7 +201,7 @@ public enum DeviceIdentityStore {
 
     static func storageError(_ message: String) -> NSError {
         NSError(
-            domain: "ai.aurotrone.device-identity-store",
+            domain: "ai.max.device-identity-store",
             code: 1,
             userInfo: [NSLocalizedDescriptionKey: message])
     }
@@ -241,7 +241,7 @@ public enum DeviceIdentityStore {
         do {
             return try self.loadOrCreatePersistedOrThrow(profile: profile)
         } catch {
-            preconditionFailure("Could not persist the Aurotrone device identity: \(error.localizedDescription)")
+            preconditionFailure("Could not persist the Max device identity: \(error.localizedDescription)")
         }
     }
 
@@ -279,13 +279,13 @@ public enum DeviceIdentityStore {
                 destinationStateDirURL: stateDirURL,
                 profile: profile,
                 legacySources: DeviceIdentityPaths.legacyIdentitySources(profile: profile))
-        } catch let error as AurotroneNativeStateError {
-            throw AurotroneNativeStateError(
+        } catch let error as MaxNativeStateError {
+            throw MaxNativeStateError(
                 "Could not access the persisted device identity: \(error.localizedDescription)",
                 code: error.code)
         } catch {
             throw NSError(
-                domain: "ai.aurotrone.device-identity-store",
+                domain: "ai.max.device-identity-store",
                 code: 2,
                 userInfo: [
                     NSLocalizedDescriptionKey:

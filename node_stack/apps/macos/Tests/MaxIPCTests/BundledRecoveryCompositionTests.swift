@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 /// This process-hosted composition runs only in the disposable, staged .app lane.
 /// The ordinary SwiftPM suite retains its cheaper owner-level controls.
@@ -10,7 +10,7 @@ import Testing
 @MainActor
 struct BundledRecoveryCompositionTests {
     private nonisolated static var isAppHost: Bool {
-        Bundle.main.bundleIdentifier == "ai.aurotrone.mac.recovery-fixture" &&
+        Bundle.main.bundleIdentifier == "ai.max.mac.recovery-fixture" &&
             BundledRuntime.isBundledApp && AppProfile.current.isActive
     }
 
@@ -20,7 +20,7 @@ struct BundledRecoveryCompositionTests {
     func `ordinary retry`() async throws {
         try await AppKitTestSupport.startApplication()
         let state = AppProfile.current.stateDirectoryURL()
-        try #require(state.resolvingSymlinksInPath() == AurotronePaths.stateDirURL.resolvingSymlinksInPath())
+        try #require(state.resolvingSymlinksInPath() == MaxPaths.stateDirURL.resolvingSymlinksInPath())
         let runtime = try await BundledRuntime.seed()
         // ShellExecutor replaces the child environment; retain the app owner's profile and state.
         let environment = try GatewayProcessManager.shared.bundledGatewayEnvironment(runtime: runtime, hosting: .app)
@@ -33,7 +33,7 @@ struct BundledRecoveryCompositionTests {
             ],
             "plugins": ["allow": [self.pluginID], "slots": ["memory": "none"]],
         ]
-        try JSONSerialization.data(withJSONObject: config).write(to: AurotronePaths.configURL)
+        try JSONSerialization.data(withJSONObject: config).write(to: MaxPaths.configURL)
         // The schema probe needs the creation owner's registration and deletion history.
         let created = await ShellExecutor.runDetailed(
             command: runtime.cliCommand + [
@@ -80,10 +80,10 @@ struct BundledRecoveryCompositionTests {
             let wrongRoot = state.appendingPathComponent("other-install")
             try FileManager.default.createDirectory(at: wrongRoot, withIntermediateDirectories: true)
             try JSONSerialization.data(withJSONObject: [
-                "name": "aurotrone", "version": version, "type": "module",
+                "name": "max", "version": version, "type": "module",
                 "exports": ["./plugin-sdk/plugin-entry": "./missing-sdk.js"],
             ]).write(to: wrongRoot.appendingPathComponent("package.json"))
-            let peer = state.appendingPathComponent("extensions/\(self.pluginID)/node_modules/aurotrone")
+            let peer = state.appendingPathComponent("extensions/\(self.pluginID)/node_modules/max")
             try FileManager.default.createDirectory(
                 at: peer.deletingLastPathComponent(), withIntermediateDirectories: true)
             do {
@@ -106,7 +106,7 @@ struct BundledRecoveryCompositionTests {
             let stoppedService = try #require(
                 try await GatewayLaunchAgentManager.loadedGatewayState(port: GatewayEnvironment.gatewayPort()))
             try #require(stoppedService.runningPID == nil)
-            let agent = state.appendingPathComponent("agents/recovery/agent/aurotrone-agent.sqlite")
+            let agent = state.appendingPathComponent("agents/recovery/agent/max-agent.sqlite")
             try #require(FileManager.default.fileExists(atPath: agent.path))
             let artifacts = [
                 agent,
@@ -138,7 +138,7 @@ struct BundledRecoveryCompositionTests {
                 toVersion: version,
                 recordedAt: Date(),
                 notificationInFlight: true,
-                runtimeBuildID: Bundle.main.infoDictionary?["AurotroneRuntimeBuildID"] as? String)
+                runtimeBuildID: Bundle.main.infoDictionary?["MaxRuntimeBuildID"] as? String)
             let checkpoint = PostAppUpdateReceiptStore.recordCoreUpdateDispatch(receipt: receipt, owner: .gateway)
             #expect(!checkpoint.setupRecovery && checkpoint.coreUpdatePending)
             #expect(PostUpdateController.shared.startIfNeeded())
@@ -148,7 +148,7 @@ struct BundledRecoveryCompositionTests {
                     elements.first {
                         let value: Any? = $0.accessibilityValue?()
                         return $0.accessibilityRole?() == .staticText &&
-                            (value as? String)?.contains("Resume Aurotrone") == true
+                            (value as? String)?.contains("Resume Max") == true
                     }
                 })
             #expect(PostAppUpdateReceiptStore.pending(currentVersion: version)?.coreUpdatePending == true)
@@ -276,7 +276,7 @@ struct BundledRecoveryCompositionTests {
     private func updateWindow() async throws -> NSWindow {
         var window: NSWindow?
         try await TestWait.state("ordinary recovery window") {
-            window = NSApp.windows.first { $0.title == "Aurotrone updated" }
+            window = NSApp.windows.first { $0.title == "Max updated" }
             return window != nil
         }
         return try #require(window)
@@ -289,16 +289,16 @@ struct BundledRecoveryCompositionTests {
         try FileManager.default.createDirectory(at: package, withIntermediateDirectories: true)
         try JSONSerialization.data(withJSONObject: [
             "name": self.pluginID, "version": "1.0.0", "type": "module",
-            "peerDependencies": ["aurotrone": "*"], "aurotrone": ["extensions": ["./index.js"]],
+            "peerDependencies": ["max": "*"], "max": ["extensions": ["./index.js"]],
         ]).write(to: package.appendingPathComponent("package.json"))
         try JSONSerialization.data(withJSONObject: [
             "id": self.pluginID, "contracts": ["tools": ["composition_probe"]],
             "configSchema": ["type": "object", "properties": [String: Any](), "additionalProperties": false],
-        ]).write(to: package.appendingPathComponent("aurotrone.plugin.json"))
+        ]).write(to: package.appendingPathComponent("max.plugin.json"))
         try """
         import { createRequire } from 'node:module';
         const require = createRequire(import.meta.url);
-        require('aurotrone/plugin-sdk/plugin-entry');
+        require('max/plugin-sdk/plugin-entry');
         export default { id: '\(self.pluginID)', register(api) {
           api.registerTool({name:'composition_probe',label:'Composition proof',description:'Synthetic recovery proof',
             parameters:{type:'object',properties:{}},execute:async()=>({content:[{type:'text',text:'ready'}]})});
@@ -307,8 +307,8 @@ struct BundledRecoveryCompositionTests {
         try """
         import { createRequire } from 'node:module';
         const require = createRequire(import.meta.url);
-        require('aurotrone/plugin-sdk/plugin-entry');
-        console.log(require.resolve('aurotrone/plugin-sdk/plugin-entry'));
+        require('max/plugin-sdk/plugin-entry');
+        console.log(require.resolve('max/plugin-sdk/plugin-entry'));
         """.write(to: package.appendingPathComponent("peer-health.mjs"), atomically: true, encoding: .utf8)
         let archive = state.appendingPathComponent("fixture-plugin.tgz")
         let packed = await ShellExecutor.runDetailed(

@@ -36,7 +36,7 @@ enum ChatReplyAttribution {
             }
         }
         var lines: [UUID: ChatReplyLine] = [:]
-        var prompt: AurotroneChatMessage?
+        var prompt: MaxChatMessage?
         var answered = true
         for case let .message(message) in rows {
             if let id = message.sourceMetadata?.replyToId,
@@ -64,8 +64,8 @@ enum ChatReplyAttribution {
     }
 
     private static func explicitLine(
-        for message: AurotroneChatMessage,
-        original: AurotroneChatMessage?) -> ChatReplyLine?
+        for message: MaxChatMessage,
+        original: MaxChatMessage?) -> ChatReplyLine?
     {
         let recorded = ChatPayloadDecoding.trimmedNonEmptyString(message.sourceMetadata?.replyToPreview?.senderLabel)
         guard let name = recorded ?? original?.chatSender?.name else { return nil }
@@ -104,14 +104,14 @@ struct ChatReplyAttributionLine: View {
         HStack(spacing: 5) {
             Image(systemName: "arrow.turn.up.left")
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(AurotroneChatTheme.muted)
+                .foregroundStyle(MaxChatTheme.muted)
             Text(verbatim: String(line.name.prefix(1)).uppercased())
-                .font(AurotroneChatTypography.avatar(size: 9))
+                .font(MaxChatTypography.avatar(size: 9))
                 .foregroundStyle(.white)
                 .frame(width: 16, height: 16)
-                .background(Circle().fill(AurotroneChatTheme.muted))
+                .background(Circle().fill(MaxChatTheme.muted))
             Text(verbatim: line.name)
-                .font(AurotroneChatTypography.footnoteSemiBold)
+                .font(MaxChatTypography.footnoteSemiBold)
                 .foregroundStyle(.primary)
                 .lineLimit(1)
                 .truncationMode(.tail)

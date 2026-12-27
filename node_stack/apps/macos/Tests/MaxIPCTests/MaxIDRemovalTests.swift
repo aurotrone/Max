@@ -1,23 +1,23 @@
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @MainActor
-struct AurotroneIDRemovalTests {
+struct MaxIDRemovalTests {
     static let now = Date(timeIntervalSince1970: 1_800_000_000)
 
-    @Test(arguments: [MacAurotroneIDRemoval.Origin.here, .elsewhere], [MacAurotroneIDDevice.Approval.device, .recoveryV2])
+    @Test(arguments: [MacMaxIDRemoval.Origin.here, .elsewhere], [MacMaxIDDevice.Approval.device, .recoveryV2])
     func `removal retires local state and new enrollment clears recovery`(
-        origin: MacAurotroneIDRemoval.Origin,
-        approval: MacAurotroneIDDevice.Approval) async throws
+        origin: MacMaxIDRemoval.Origin,
+        approval: MacMaxIDDevice.Approval) async throws
     {
         let suite = "ocid-removal-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let store = MacAurotroneIDDeviceStore(
+        let store = MacMaxIDDeviceStore(
             defaults: defaults, databaseURL: URL(fileURLWithPath: "/unused.sqlite"))
-        let device = try MacAurotroneIDDevice(
+        let device = try MacMaxIDDevice(
             hostname: "studio.example.test",
             auroID: "fixture",
             discoveryOrigin: #require(URL(string: "https://id.example.test")),
@@ -39,7 +39,7 @@ struct AurotroneIDRemovalTests {
             clearPrimary: { effects.append("primary") })
         #expect(effects == ["route", "node", "primary", "keys"])
         #expect(store.load() == nil)
-        let restarted = MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: store.databaseURL)
+        let restarted = MacMaxIDDeviceStore(defaults: defaults, databaseURL: store.databaseURL)
         #expect(restarted.lastRemoval() == .init(hostname: device.hostname, date: Self.now, origin: origin))
         #expect(restarted.lastRemoval()?.shortName == "studio")
         restarted.save(device)
@@ -57,8 +57,8 @@ struct AurotroneIDRemovalTests {
         defaults.set([
             "hostname": "studio.example.test", "auroID": "fixture", "discoveryOrigin": "https://id.example.test",
             "deviceEnrollmentID": device.uuidString, "nodeEnrollmentID": node.uuidString, "approvedWith": "device",
-        ], forKey: "aurotrone.mac.openAuroID.device")
-        let store = MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: URL(fileURLWithPath: "/unused.sqlite"))
+        ], forKey: "max.mac.openAuroID.device")
+        let store = MacMaxIDDeviceStore(defaults: defaults, databaseURL: URL(fileURLWithPath: "/unused.sqlite"))
         let loaded = try #require(store.load())
         #expect(loaded.deviceEnrollmentID == device && loaded.nodeEnrollmentID == node)
         #expect(loaded.approvedWith == .device && loaded.memberRole == nil && loaded.memberAccountID == nil)
@@ -67,7 +67,7 @@ struct AurotroneIDRemovalTests {
         defaults.set([
             "hostname": "studio.example.test", "shortName": "studio", "timestamp": Self.now.timeIntervalSince1970,
             "origin": "elsewhere",
-        ], forKey: "aurotrone.mac.openAuroID.lastRemoval")
+        ], forKey: "max.mac.openAuroID.lastRemoval")
         let removal = try #require(store.lastRemoval())
         #expect(!removal.member)
         #expect(removal.dashboardMessage(now: Self.now).contains("recovery kit"))
@@ -77,8 +77,8 @@ struct AurotroneIDRemovalTests {
         let suite = "ocid-member-removal-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let store = MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: URL(fileURLWithPath: "/unused.sqlite"))
-        let member = try MacAurotroneIDDevice(
+        let store = MacMaxIDDeviceStore(defaults: defaults, databaseURL: URL(fileURLWithPath: "/unused.sqlite"))
+        let member = try MacMaxIDDevice(
             hostname: "team.example.test", auroID: "fixture",
             discoveryOrigin: #require(URL(string: "https://id.example.test")), deviceEnrollmentID: UUID(),
             nodeEnrollmentID: nil, approvedWith: .invite, memberRole: "operator")
@@ -89,7 +89,7 @@ struct AurotroneIDRemovalTests {
             member, origin: .elsewhere, now: Self.now, stopRoute: {}, deselectNode: {}, forgetKeys: { _ in },
             clearPrimary: {})
         let removal = try #require(
-            MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: store.databaseURL).lastRemoval())
+            MacMaxIDDeviceStore(defaults: defaults, databaseURL: store.databaseURL).lastRemoval())
         #expect(removal.member)
         #expect(removal.dashboardMessage(now: Self.now).contains("another of your devices"))
         #expect(removal.dashboardMessage(now: Self.now).contains("new invite"))
@@ -106,21 +106,21 @@ struct AurotroneIDRemovalTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let http = AccessibleAuros(status: status)
-        let store = MacAurotroneIDDeviceStore(
+        let store = MacMaxIDDeviceStore(
             defaults: defaults,
             databaseURL: URL(fileURLWithPath: "/unused.sqlite"),
-            sessionStorage: MacAurotroneIDV2SessionTests.Storage(),
+            sessionStorage: MacMaxIDV2SessionTests.Storage(),
             http: http)
         let origin = try #require(URL(string: "https://discovery.example.test"))
-        let member = MacAurotroneIDDevice(
+        let member = MacMaxIDDevice(
             hostname: "auro.example.test", auroID: "test-auro", discoveryOrigin: origin,
             deviceEnrollmentID: UUID(), nodeEnrollmentID: nil, approvedWith: .recoveryV2,
             memberRole: "operator", memberAccountID: "member-account")
         store.save(member)
-        let channel = try MacNodeAurotroneIDTransportTests.v2Channel(
-            keys: AurotroneIDV2Keys(), serverByte: "ab", role: .member, accountID: "member-account")
+        let channel = try MacNodeMaxIDTransportTests.v2Channel(
+            keys: MaxIDV2Keys(), serverByte: "ab", role: .member, accountID: "member-account")
         store.saveSession(.init(token: "ds_member", accountID: sessionAccount, email: nil, expiresAt: .max))
-        let route = MacAurotroneIDV2Route(
+        let route = MacMaxIDV2Route(
             store: store,
             device: member,
             channel: channel,
@@ -130,7 +130,7 @@ struct AurotroneIDRemovalTests {
                     forgetKeys: { _ in }, clearPrimary: {})
             })
         if status == 200, sessionAccount == "member-account" {
-            await #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) { try await route.resolve() }
+            await #expect(throws: MaxIDNodeEnrollmentError.notAdmitted) { try await route.resolve() }
             #expect(store.load() == nil)
             #expect(store.lastRemoval() == .init(
                 hostname: member.hostname, date: Self.now, origin: .elsewhere, member: true))
@@ -147,18 +147,18 @@ struct AurotroneIDRemovalTests {
         let suite = "ocid-stale-node-removal-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let store = MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: URL(fileURLWithPath: "/unused.sqlite"))
-        let captured = try MacAurotroneIDDevice(
+        let store = MacMaxIDDeviceStore(defaults: defaults, databaseURL: URL(fileURLWithPath: "/unused.sqlite"))
+        let captured = try MacMaxIDDevice(
             hostname: "studio.example.test", auroID: "fixture",
             discoveryOrigin: #require(URL(string: "https://id.example.test")), deviceEnrollmentID: UUID(),
             nodeEnrollmentID: UUID(), approvedWith: .device)
         var current = captured
         current.nodeEnrollmentID = UUID()
         store.save(current)
-        let reenrolled = MacAurotroneIDDevice(
+        let reenrolled = MacMaxIDDevice(
             hostname: captured.hostname, auroID: captured.auroID, discoveryOrigin: captured.discoveryOrigin,
             deviceEnrollmentID: UUID(), nodeEnrollmentID: UUID(), approvedWith: .recoveryKit)
-        var deleted: MacAurotroneIDDevice?
+        var deleted: MacMaxIDDevice?
         await store.remove(
             captured, origin: .elsewhere, stopRoute: {}, deselectNode: {},
             forgetKeys: { retired in
@@ -180,8 +180,8 @@ struct AurotroneIDRemovalTests {
         let suite = "ocid-local-removal-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let store = MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: URL(fileURLWithPath: "/unused.sqlite"))
-        let device = try MacAurotroneIDDevice(
+        let store = MacMaxIDDeviceStore(defaults: defaults, databaseURL: URL(fileURLWithPath: "/unused.sqlite"))
+        let device = try MacMaxIDDevice(
             hostname: "studio.example.test",
             auroID: "fixture",
             discoveryOrigin: #require(URL(string: "https://id.example.test")),
@@ -199,14 +199,14 @@ struct AurotroneIDRemovalTests {
     }
 
     @Test func `missing local trust is not reported as verified removal`() async throws {
-        let peer = try await AurotroneIDNodeIdentity.loadOrCreate(store: RemovalFixtureIdentity())
-        await #expect(throws: AurotroneIDDeviceRouteError.trustUnavailable) {
+        let peer = try await MaxIDNodeIdentity.loadOrCreate(store: RemovalFixtureIdentity())
+        await #expect(throws: MaxIDDeviceRouteError.trustUnavailable) {
             try await Self.refreshWithoutTrust(peer: peer)
         }
     }
 
-    private nonisolated static func refreshWithoutTrust(peer: AurotroneIDNodeIdentity) async throws {
-        _ = try await AurotroneIDDeviceRoute.refresh(
+    private nonisolated static func refreshWithoutTrust(peer: MaxIDNodeIdentity) async throws {
+        _ = try await MaxIDDeviceRoute.refresh(
             hostname: "studio.example.test",
             discoveryOrigin: #require(URL(string: "https://id.example.test")),
             peer: peer,
@@ -217,28 +217,28 @@ struct AurotroneIDRemovalTests {
     }
 
     @Test func `settings offers enrollment without a remote primary and preserves migration`() {
-        let removal = MacAurotroneIDRemoval(hostname: "studio.example.test", date: Self.now, origin: .here)
+        let removal = MacMaxIDRemoval(hostname: "studio.example.test", date: Self.now, origin: .here)
         for mode in [AppState.ConnectionMode.unconfigured, .local] {
             for note in [nil, removal] {
-                #expect(AurotroneIDSettingsModel.unenrolledPresentation(
+                #expect(MaxIDSettingsModel.unenrolledPresentation(
                     available: true, mode: mode, transport: .direct, target: "", url: "", removal: note) ==
                     .signIn(removal: note))
             }
         }
-        #expect(AurotroneIDSettingsModel.unenrolledPresentation(
+        #expect(MaxIDSettingsModel.unenrolledPresentation(
             available: false, mode: .unconfigured, transport: .direct, target: "", url: "", removal: removal) == nil)
-        #expect(AurotroneIDSettingsModel.unenrolledPresentation(
+        #expect(MaxIDSettingsModel.unenrolledPresentation(
             available: true, mode: .remote, transport: .direct, target: "", url: "wss://studio.ts.net", removal: nil) ==
             .migrate(auro: "studio.ts.net", route: "Tailscale", address: "studio.ts.net"))
     }
 
-    @Test(arguments: [MacAurotroneIDRemoval.Origin.here, .elsewhere])
-    func `dashboard recovery escapes names and offers enrollment not reload`(origin: MacAurotroneIDRemoval.Origin) {
-        let removal = MacAurotroneIDRemoval(hostname: "studio<&>.example.test", date: Self.now, origin: origin)
+    @Test(arguments: [MacMaxIDRemoval.Origin.here, .elsewhere])
+    func `dashboard recovery escapes names and offers enrollment not reload`(origin: MacMaxIDRemoval.Origin) {
+        let removal = MacMaxIDRemoval(hostname: "studio<&>.example.test", date: Self.now, origin: origin)
         let html = DashboardFailurePage.html(removal: removal, now: Self.now.addingTimeInterval(120))
         #expect(html.contains("studio&lt;&amp;&gt;"))
         #expect(!html.contains("studio<&>"))
-        #expect(html.contains("aurotrone-id-sign-in"))
+        #expect(html.contains("max-id-sign-in"))
         #expect(html.contains("Set up a different connection"))
         #expect(html.contains("close-recovery"))
         #expect(!html.contains("type:'reload'"))
@@ -263,31 +263,31 @@ struct AurotroneIDRemovalTests {
     }
 }
 
-private struct RemovalFixtureIdentity: AurotroneIDNodeIdentityStore {
+private struct RemovalFixtureIdentity: MaxIDNodeIdentityStore {
     func loadOrCreateSeed() -> Data {
         Data(repeating: 7, count: 32)
     }
 }
 
-private struct MissingRemovalTrust: AurotroneIDNodeTrustStore {
-    func load(hostname _: String) -> AurotroneIDNodeTrustState? {
+private struct MissingRemovalTrust: MaxIDNodeTrustStore {
+    func load(hostname _: String) -> MaxIDNodeTrustState? {
         nil
     }
 
-    func observe(hostname _: String, state _: AurotroneIDNodeTrustState) {
+    func observe(hostname _: String, state _: MaxIDNodeTrustState) {
         Issue.record("Unexpected observation")
     }
 
-    func prepareEnrollment(_: AurotroneIDEnrollmentTrustRequest) {
+    func prepareEnrollment(_: MaxIDEnrollmentTrustRequest) {
         Issue.record("Unexpected enrollment")
     }
 
-    func commit(_: AurotroneIDNodeTrustTarget) {
+    func commit(_: MaxIDNodeTrustTarget) {
         Issue.record("Unexpected commit")
     }
 }
 
-private actor AccessibleAuros: AurotroneIDNodeEnrollmentHTTP {
+private actor AccessibleAuros: MaxIDNodeEnrollmentHTTP {
     private let status: Int
     private(set) var requests = 0
 
@@ -295,7 +295,7 @@ private actor AccessibleAuros: AurotroneIDNodeEnrollmentHTTP {
         self.status = status
     }
 
-    func send(_ request: URLRequest) -> AurotroneIDNodeEnrollmentHTTPResponse {
+    func send(_ request: URLRequest) -> MaxIDNodeEnrollmentHTTPResponse {
         #expect(request.url?.path == "/v2/account/auros")
         self.requests += 1
         return .init(status: self.status, body: Data("[]".utf8))

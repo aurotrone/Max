@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -44,8 +44,8 @@ struct DashboardGatewayHealthTests {
             <!doctype html><html><head><script>
             // No wake here: didFinish must read an already connected document.
             if (!sessionStorage.getItem('fixture-signed-out')) {
-              window.__AUROTRONE_NATIVE_GATEWAY_HEALTH__ = {
-                gatewayUrl: window.__AUROTRONE_NATIVE_CONTROL_AUTH__.gatewayUrl, health: 'ok'
+              window.__MAX_NATIVE_GATEWAY_HEALTH__ = {
+                gatewayUrl: window.__MAX_NATIVE_CONTROL_AUTH__.gatewayUrl, health: 'ok'
               };
             }
             </script></head><body>Gateway fixture</body></html>
@@ -93,10 +93,10 @@ struct DashboardGatewayHealthTests {
 
     func report(_ health: DashboardGatewayHealth, from controller: DashboardWindowController) async throws {
         try await controller.webView.evaluateJavaScript("""
-        window.__AUROTRONE_NATIVE_GATEWAY_HEALTH__ = {
-          gatewayUrl: window.__AUROTRONE_NATIVE_CONTROL_AUTH__.gatewayUrl, health: '\(health.rawValue)'
+        window.__MAX_NATIVE_GATEWAY_HEALTH__ = {
+          gatewayUrl: window.__MAX_NATIVE_CONTROL_AUTH__.gatewayUrl, health: '\(health.rawValue)'
         };
-        window.dispatchEvent(new Event('aurotrone:native-gateway-health-changed'));
+        window.dispatchEvent(new Event('max:native-gateway-health-changed'));
         """)
     }
 
@@ -106,7 +106,7 @@ struct DashboardGatewayHealthTests {
 
     func snapshot(in controller: DashboardWindowController) async throws -> DashboardGatewaySnapshot? {
         guard let json = try await controller.webView.evaluateJavaScript(
-            "JSON.stringify(window.__AUROTRONE_NATIVE_GATEWAYS__)") as? String else { return nil }
+            "JSON.stringify(window.__MAX_NATIVE_GATEWAYS__)") as? String else { return nil }
         return try JSONDecoder().decode(DashboardGatewaySnapshot.self, from: Data(json.utf8))
     }
 }

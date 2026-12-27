@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 
 private struct RemoteGatewayProbeTimeout: LocalizedError, Sendable {
     let timeoutMs: Double
@@ -60,27 +60,27 @@ enum RemoteGatewayAuthIssue: Equatable {
     var body: String {
         switch self {
         case .tokenRequired:
-            "On the gateway host, run `aurotrone gateway auth-token --show` in an interactive terminal. "
+            "On the gateway host, run `max gateway auth-token --show` in an interactive terminal. "
                 + "Click Change connection and paste its output into Gateway token. "
                 + "Save the connection, then try again."
         case .tokenMismatch:
-            "On the gateway host, run `aurotrone gateway auth-token --show` in an interactive terminal. "
+            "On the gateway host, run `max gateway auth-token --show` in an interactive terminal. "
                 + "Click Change connection and replace Gateway token with its output. "
                 + "Save the connection, then try again."
         case .gatewayTokenNotConfigured:
             "This gateway is set to token auth, but no `gateway.auth.token` is configured on the gateway host. "
                 + "If the gateway uses an environment variable instead, "
-                + "set `AUROTRONE_GATEWAY_TOKEN` before starting the gateway."
+                + "set `MAX_GATEWAY_TOKEN` before starting the gateway."
         case .setupCodeExpired:
             "Get a fresh setup code from the Gateway owner. Click Change connection and paste it into "
                 + "Address or setup code. Save the connection, then try again."
         case .passwordRequired:
             "Click Change connection and enter the gateway host's configured password in the Gateway password field. "
                 + "Save the connection, then try again. If no password is configured, "
-                + "set `gateway.auth.password` or `AUROTRONE_GATEWAY_PASSWORD` on the gateway host."
+                + "set `gateway.auth.password` or `MAX_GATEWAY_PASSWORD` on the gateway host."
         case .pairingRequired:
-            "Approve this device from an already-paired Aurotrone client. "
-                + "In your Aurotrone chat, run `/pair approve`, then click **Check connection** again."
+            "Approve this device from an already-paired Max client. "
+                + "In your Max chat, run `/pair approve`, then click **Check connection** again."
         }
     }
 
@@ -88,12 +88,12 @@ enum RemoteGatewayAuthIssue: Equatable {
         switch self {
         case .tokenRequired, .gatewayTokenNotConfigured:
             "No token yet? Generate one on the gateway host with "
-                + "`aurotrone doctor --generate-gateway-token`, then set it as `gateway.auth.token`."
+                + "`max doctor --generate-gateway-token`, then set it as `gateway.auth.token`."
         case .setupCodeExpired:
             nil
         case .pairingRequired:
-            "If you do not have another paired Aurotrone client yet, "
-                + "approve the pending request on the gateway host with `aurotrone devices approve`."
+            "If you do not have another paired Max client yet, "
+                + "approve the pending request on the gateway host with `max devices approve`."
         case .tokenMismatch, .passwordRequired:
             nil
         }
@@ -102,18 +102,18 @@ enum RemoteGatewayAuthIssue: Equatable {
     var statusMessage: String {
         switch self {
         case .tokenRequired:
-            "This gateway requires an auth token. Run aurotrone gateway auth-token --show on the gateway host."
+            "This gateway requires an auth token. Run max gateway auth-token --show on the gateway host."
         case .tokenMismatch:
-            "Gateway token mismatch. Run aurotrone gateway auth-token --show on the gateway host."
+            "Gateway token mismatch. Run max gateway auth-token --show on the gateway host."
         case .gatewayTokenNotConfigured:
             "This gateway has token auth enabled, but no gateway.auth.token is configured on the host."
         case .setupCodeExpired:
             "Setup code no longer valid. Get a fresh code from the Gateway owner and use Change connection."
         case .passwordRequired:
             "Click Change connection and enter the gateway password in the Gateway password field. "
-                + "If needed, configure gateway.auth.password or AUROTRONE_GATEWAY_PASSWORD on the gateway host."
+                + "If needed, configure gateway.auth.password or MAX_GATEWAY_PASSWORD on the gateway host."
         case .pairingRequired:
-            "Pairing required. In an already-paired Aurotrone client, "
+            "Pairing required. In an already-paired Max client, "
                 + "run /pair approve, then check the connection again."
         }
     }

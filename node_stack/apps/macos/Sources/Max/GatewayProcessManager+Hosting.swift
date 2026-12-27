@@ -68,7 +68,7 @@ extension GatewayProcessManager {
             guard let candidate = try await ManagedNodeGatewayMigration.candidate(
                 onboardingSeen: AppStateStore.shared.onboardingSeen,
                 installPolicy: CLIInstallPolicy.storedPolicy(),
-                gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+                gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
                 retainedCLI: self.nodeMigrationRetainedCLI())
             else { return }
             guard self.isCurrentGatewayStart(generation) else { return }
@@ -211,7 +211,7 @@ extension GatewayProcessManager {
             let candidate = try await ManagedNodeGatewayMigration.candidate(
                 onboardingSeen: AppStateStore.shared.onboardingSeen,
                 installPolicy: CLIInstallPolicy.storedPolicy(),
-                gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+                gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
                 retainedCLI: retained,
                 allowNamedServiceRetry: AppProfile.current.isActive,
                 coreRepairVerifiedCLI: coreRepairVerifiedCLI)
@@ -274,7 +274,7 @@ extension GatewayProcessManager {
         capturedServiceEnvironment: [String: String] = [:]) throws -> [String: String]
     {
         let profile = AppProfile.current
-        let retained = hosting == .service || AurotronePaths.current.usesServicePaths(for: profile)
+        let retained = hosting == .service || MaxPaths.current.usesServicePaths(for: profile)
             ? try GatewayLaunchAgentManager.retainedServiceEnvironment(
                 stateDirectory: profile.stateDirectoryURL(), profile: profile) : [:]
         return Self.bundledGatewayEnvironment(
@@ -296,8 +296,8 @@ extension GatewayProcessManager {
         searchPaths: [String],
         capturedServiceEnvironment: [String: String] = [:]) -> [String: String]
     {
-        let standard = AurotronePaths(profile: profile, environment: [:])
-        let selected = hosting == .app ? AurotronePaths(profile: profile, environment: processEnvironment) : standard
+        let standard = MaxPaths(profile: profile, environment: [:])
+        let selected = hosting == .app ? MaxPaths(profile: profile, environment: processEnvironment) : standard
         let usesServicePaths = hosting == .service || selected.usesServicePaths(for: profile)
         let paths = usesServicePaths ? standard : selected
         var environment = processEnvironment
@@ -311,14 +311,14 @@ extension GatewayProcessManager {
         var seen = Set<String>()
         environment["PATH"] = ([runtime.bun.deletingLastPathComponent().path] + servicePaths + searchPaths)
             .filter { seen.insert($0).inserted }.joined(separator: ":")
-        environment["AUROTRONE_PROFILE"] = profile.name ?? "default"
-        environment["AUROTRONE_STATE_DIR"] = paths.childStateDirectory(for: profile).path
-        environment["AUROTRONE_CONFIG_PATH"] = paths.config.path
+        environment["MAX_PROFILE"] = profile.name ?? "default"
+        environment["MAX_STATE_DIR"] = paths.childStateDirectory(for: profile).path
+        environment["MAX_CONFIG_PATH"] = paths.config.path
         return environment
     }
 
     func currentBundledRuntime() async throws -> BundledRuntime {
-        self.appendLog("[gateway] Pin migration pending; runtime preserved. Run aurotrone doctor.\n")
+        self.appendLog("[gateway] Pin migration pending; runtime preserved. Run max doctor.\n")
         if self.gatewayHosting == .service,
            let cli = GatewayLaunchAgentManager.installedServiceCLI() ?? self.retainedServiceCLI,
            let runtime = cli.prefix.last.flatMap(BundledRuntime.init(serviceEntrypoint:))
@@ -356,7 +356,7 @@ extension GatewayProcessManager {
             }
             guard self.isCurrentGatewayStart(startGeneration) else { return }
             let environment = try self.bundledGatewayEnvironment(runtime: runtime, hosting: .app)
-            try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+            try MaxConfigFile.ensureAppHostedGatewayAuth(environment: environment)
             let pid = try await self.childSupervisor.start(configuration: .init(
                 bun: runtime.bun,
                 packageRoot: runtime.packageRoot,
@@ -583,7 +583,7 @@ extension GatewayProcessManager {
         try self.loadRetainedServiceForResume()
         guard self.usesSeededGateway else {
             throw GatewayHostingError(
-                message: "This Gateway is no longer hosted by Aurotrone.app. Update it with its installation owner.")
+                message: "This Gateway is no longer hosted by Max.app. Update it with its installation owner.")
         }
         let hosting = self.gatewayHosting
         let port = GatewayEnvironment.gatewayPort()

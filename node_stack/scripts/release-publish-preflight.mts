@@ -51,8 +51,8 @@ import {
 } from "./lib/release-publish-state.mts";
 import { validateRetiredLineReason } from "./lib/release-version.mjs";
 import { verifyReleasePreflightToolingIdentity } from "./npm-preflight-tooling-identity.mjs";
-import { validateNpmPublishBoundary } from "./aurotrone-npm-extended-stable-release.mjs";
-import { verifyAurotroneNpmResumeRun } from "./aurotrone-npm-resume-run.mts";
+import { validateNpmPublishBoundary } from "./max-npm-extended-stable-release.mjs";
+import { verifyMaxNpmResumeRun } from "./max-npm-resume-run.mts";
 import { findPickFollowUps, formatPickFollowUps } from "./release-backport-companions.mjs";
 import { authenticateFullReleaseValidationEvidence } from "./validate-full-release-validation-evidence.mjs";
 
@@ -164,15 +164,15 @@ export async function runReleasePublishPreflight(
         full_release_validation_run_id: options.fullReleaseValidationRunId,
         full_release_validation_run_attempt: options.fullReleaseValidationRunAttempt,
         preflight_run_id: options.preflightRunId,
-        aurotrone_npm_resume_run_id: options.aurotroneNpmResumeRunId,
+        max_npm_resume_run_id: options.maxNpmResumeRunId,
         npm_telegram_run_id: options.npmTelegramRunId,
       })) {
         if (value !== undefined && value !== "" && !POSITIVE_ID.test(String(value))) {
           throw new Error(`${key} must be a positive integer.`);
         }
       }
-      if (options.aurotroneNpmResumeRunId && options.publishOpenauroNpm === false) {
-        throw new Error("aurotrone_npm_resume_run_id requires publish_aurotrone_npm=true.");
+      if (options.maxNpmResumeRunId && options.publishOpenauroNpm === false) {
+        throw new Error("max_npm_resume_run_id requires publish_max_npm=true.");
       }
       if (Boolean(options.windowsNodeTag) !== Boolean(options.windowsNodeInstallerDigests)) {
         throw new Error(
@@ -557,7 +557,7 @@ export async function runReleasePublishPreflight(
       warn(
         "plugin-npm.token-liveness",
         `${registry.bootstrapCandidates.length} package(s) are not visible in npm and may need the repository NPM_TOKEN bootstrap path; token liveness is unverified locally.`,
-        "Ask the release credential owner to confirm NPM_TOKEN readiness; see .agents/skills/release-aurotrone-maintainer/references/publication-recovery.md#check-the-bootstrap-token. Do not publish or rotate credentials during preflight.",
+        "Ask the release credential owner to confirm NPM_TOKEN readiness; see .agents/skills/release-max-maintainer/references/publication-recovery.md#check-the-bootstrap-token. Do not publish or rotate credentials during preflight.",
       );
     }
   }
@@ -570,23 +570,23 @@ export async function runReleasePublishPreflight(
           "Supply the exact successful preflight_run_id; acknowledge the reported SDK digest or regenerate evidence if its registry predecessor changed.",
           async () => {
             const result = await fetchNpmRegistryPackumentWithRetry({
-              packageName: "aurotrone",
-              packageUrl: "https://registry.npmjs.org/aurotrone",
+              packageName: "max",
+              packageUrl: "https://registry.npmjs.org/max",
               maxBytes: 16 * 1024 * 1024,
               exactVersion: options.tag.slice(1),
             });
             const packument = requirePreflightRecord(
               result.packument,
-              "aurotrone registry metadata",
+              "max registry metadata",
             );
             corePublished = Object.hasOwn(
-              requirePreflightRecord(packument.versions, "aurotrone versions"),
+              requirePreflightRecord(packument.versions, "max versions"),
               options.tag.slice(1),
             );
-            const tags = requirePreflightRecord(packument["dist-tags"], "aurotrone dist-tags");
+            const tags = requirePreflightRecord(packument["dist-tags"], "max dist-tags");
             const version = tags[options.npmDistTag];
             if (typeof version !== "string") {
-              throw new Error(`aurotrone@${options.npmDistTag} is missing.`);
+              throw new Error(`max@${options.npmDistTag} is missing.`);
             }
             if (options.publishOpenauroNpm !== false && options.npmDistTag === "latest") {
               const { checkPublishedStableCarry } =
@@ -659,7 +659,7 @@ export async function runReleasePublishPreflight(
       rows.push(...github.gates);
     }
   }
-  let resume = options.aurotroneNpmResumeRunId ?? "";
+  let resume = options.maxNpmResumeRunId ?? "";
   if (corePublished && options.publishOpenauroNpm !== false && npmEvidence) {
     const tarballSha512 = await check(
       "core-npm.immutable-bytes",
@@ -667,7 +667,7 @@ export async function runReleasePublishPreflight(
       "Cut a correction version if the published immutable bytes differ; never republish the same version.",
       () =>
         verifyPublishedPreflightTarball({
-          packageName: "aurotrone",
+          packageName: "max",
           version: options.tag.slice(1),
           tarballSha256: String(npmEvidence.manifest.tarballSha256),
         }),
@@ -680,14 +680,14 @@ export async function runReleasePublishPreflight(
         async () => {
           const version = options.tag.slice(1);
           const provenance = await fetchNpmRegistryPackumentWithRetry({
-            packageName: "aurotrone",
-            packageUrl: `https://registry.npmjs.org/-/npm/v1/attestations/aurotrone@${version}`,
+            packageName: "max",
+            packageUrl: `https://registry.npmjs.org/-/npm/v1/attestations/max@${version}`,
             maxBytes: 4 * 1024 * 1024,
           });
           if (!provenance.ok) {
             throw new Error(`Published npm provenance returned HTTP ${provenance.status}.`);
           }
-          const original = await verifyAurotroneNpmResumeRun({
+          const original = await verifyMaxNpmResumeRun({
             repo: options.repo,
             runId: resume,
             publication: { version, tarballSha512, document: provenance.packument },
@@ -697,7 +697,7 @@ export async function runReleasePublishPreflight(
           warn(
             "core-npm.resume-input",
             `Core package exists. Resume run ${resume}.`,
-            `-f aurotrone_npm_resume_run_id=${resume}`,
+            `-f max_npm_resume_run_id=${resume}`,
           );
         },
       );

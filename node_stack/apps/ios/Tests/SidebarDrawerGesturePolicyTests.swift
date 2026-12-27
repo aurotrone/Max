@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import UIKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct SidebarDrawerGesturePolicyTests {
@@ -122,8 +122,8 @@ struct SidebarDrawerGesturePolicyTests {
     }
 
     @Test func `drawer toggles leave the chat tab equal`() {
-        func header(_ identifier: String) -> AurotroneSidebarHeaderAction {
-            AurotroneSidebarHeaderAction(
+        func header(_ identifier: String) -> MaxSidebarHeaderAction {
+            MaxSidebarHeaderAction(
                 systemName: "line.3.horizontal",
                 accessibilityLabel: .localized("Show Sidebar"),
                 accessibilityIdentifier: identifier,

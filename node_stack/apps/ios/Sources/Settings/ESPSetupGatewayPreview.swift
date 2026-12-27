@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 /// A short-lived grant from the current operator connection, never a phone connection target.
 @MainActor

@@ -7,7 +7,7 @@ import JSON5 from "json5";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import { tryResolveAmbientOwnerAgentId } from "../../src/agents/agent-scope-config.js";
 import { isRuntimeToolAllowed } from "../../src/agents/tool-policy-match.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import {
   CRON_AGENT_SELECTION_REQUIRED_MESSAGE,
   tryResolveCronJobEffectiveAgentId,
@@ -39,7 +39,7 @@ import { decodeGatewayOperatorRecoverySource } from "../../src/gateway/operator-
 type Args = { stateDir: string; configPath?: string; json: boolean; emitFixtures?: string };
 
 function parseArgs(argv: string[]): Args {
-  const args: Args = { stateDir: path.join(homedir(), ".aurotrone"), json: false };
+  const args: Args = { stateDir: path.join(homedir(), ".max"), json: false };
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
     const value = () => {
@@ -102,7 +102,7 @@ function runSessionKeyFor(job: CronStoredJob, agentId: string) {
 type ParentRow = NonNullable<ScheduledAdmissionFacts["parentRow"]>;
 
 type RecoveryPrincipal = NonNullable<
-  ReturnType<typeof decodeGatewayOperatorRecoverySource>["snapshot"]["aurotroneIdPrincipal"]
+  ReturnType<typeof decodeGatewayOperatorRecoverySource>["snapshot"]["maxIdPrincipal"]
 >;
 
 function anonymizePrincipal(principal: RecoveryPrincipal): RecoveryPrincipal {
@@ -137,10 +137,10 @@ function anonymizeOperatorSource(
     return { source: { version: 1 }, executionRevision: "execution-1" } as never;
   }
   const { snapshot } = source;
-  const principal = snapshot.aurotroneIdPrincipal;
+  const principal = snapshot.maxIdPrincipal;
   const fixtureBase = {
     profileId: "profile-1",
-    ...(principal ? { aurotroneIdPrincipal: anonymizePrincipal(principal) } : {}),
+    ...(principal ? { maxIdPrincipal: anonymizePrincipal(principal) } : {}),
     scopes: [...snapshot.scopes],
     assignedRole: snapshot.assignedRole === null ? null : "role",
     githubLogin: null,
@@ -358,10 +358,10 @@ export function anonymize(job: CronStoredJob, agentId: string, index: number): C
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const stateDb = path.join(args.stateDir, "state", "aurotrone.sqlite");
-  const configPath = args.configPath ?? path.join(args.stateDir, "aurotrone.json");
-  const cfg: AurotroneConfig = (await exists(configPath))
-    ? (JSON5.parse(await readFile(configPath, "utf8")) as AurotroneConfig)
+  const stateDb = path.join(args.stateDir, "state", "max.sqlite");
+  const configPath = args.configPath ?? path.join(args.stateDir, "max.json");
+  const cfg: MaxConfig = (await exists(configPath))
+    ? (JSON5.parse(await readFile(configPath, "utf8")) as MaxConfig)
     : {};
   const workDir = await mkdtemp(path.join(tmpdir(), "cron-context-replay-"));
   await chmod(workDir, 0o700);
@@ -372,7 +372,7 @@ async function main() {
     const agentsDir = path.join(args.stateDir, "agents");
     const agentDbs = new Map<string, DatabaseSync>();
     for (const agentId of await readdir(agentsDir).catch(() => [])) {
-      const source = path.join(agentsDir, agentId, "agent", "aurotrone-agent.sqlite");
+      const source = path.join(agentsDir, agentId, "agent", "max-agent.sqlite");
       if (await exists(source)) {
         const db = await copyDatabase(source, path.join(workDir, `agent-${agentId}.sqlite`));
         opened.push(db);

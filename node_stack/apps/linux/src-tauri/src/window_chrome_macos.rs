@@ -12,7 +12,7 @@ use objc2_foundation::{
 use objc2_web_kit::{WKScriptMessage, WKScriptMessageHandler, WKUserContentController, WKWebView};
 use tauri::{AppHandle, Manager, Url, Webview, Window};
 
-const DRAG_HANDLER: &str = "aurotroneWindowDrag";
+const DRAG_HANDLER: &str = "maxWindowDrag";
 
 fn handle_gesture(event: &NSEvent, window: &NSWindow, mtm: MainThreadMarker) {
     if !matches!(
@@ -33,7 +33,7 @@ fn handle_gesture(event: &NSEvent, window: &NSWindow, mtm: MainThreadMarker) {
 
 define_class!(
     #[unsafe(super = NSView)]
-    #[name = "AurotroneTauriWindowDragRegion"]
+    #[name = "MaxTauriWindowDragRegion"]
     #[thread_kind = MainThreadOnly]
     struct WindowDragRegion;
 
@@ -69,7 +69,7 @@ struct DragHandlerState {
 
 define_class!(
     #[unsafe(super = NSObject)]
-    #[name = "AurotroneTauriWindowDragHandler"]
+    #[name = "MaxTauriWindowDragHandler"]
     #[thread_kind = MainThreadOnly]
     #[ivars = DragHandlerState]
     struct WindowDragHandler;

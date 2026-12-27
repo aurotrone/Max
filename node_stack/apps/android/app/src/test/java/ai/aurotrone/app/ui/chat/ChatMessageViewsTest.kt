@@ -1,14 +1,14 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatMessage
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.chat.ChatOutboxAttachment
-import ai.aurotrone.app.chat.ChatOutboxItem
-import ai.aurotrone.app.chat.ChatOutboxStatus
-import ai.aurotrone.app.chat.parseChatMessageContent
-import ai.aurotrone.app.gateway.GatewayLoadedImage
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.chat.ChatMessage
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatOutboxAttachment
+import ai.max.app.chat.ChatOutboxItem
+import ai.max.app.chat.ChatOutboxStatus
+import ai.max.app.chat.parseChatMessageContent
+import ai.max.app.gateway.GatewayLoadedImage
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
 import android.content.Intent
 import android.graphics.Rect
 import android.provider.Settings
@@ -230,7 +230,7 @@ class ChatMessageViewsTest {
             messageId = "unrepresented-first",
             role = "assistant",
             excludedUrls = represented,
-            content = listOf(ChatMessageContent(text = "[issue](https://github.com/aurotrone/aurotrone/issues/123) [source](https://example.com/guide)")),
+            content = listOf(ChatMessageContent(text = "[issue](https://github.com/max/Max/issues/123) [source](https://example.com/guide)")),
           )
           ChatMessageLinkPreview(
             messageId = "user-link",
@@ -258,7 +258,7 @@ class ChatMessageViewsTest {
         ChatMessageLinkPreview(
           messageId = "expandable-link",
           role = "assistant",
-          content = listOf(ChatMessageContent(text = "[issue](https://github.com/aurotrone/aurotrone/issues/123)")),
+          content = listOf(ChatMessageContent(text = "[issue](https://github.com/max/Max/issues/123)")),
         )
       }
     }
@@ -287,7 +287,7 @@ class ChatMessageViewsTest {
     val launchedIntent = shadowApp.nextStartedActivity
     org.junit.Assert.assertNotNull("Card body click must launch browser activity", launchedIntent)
     assertEquals(android.content.Intent.ACTION_VIEW, launchedIntent.action)
-    assertEquals("https://github.com/aurotrone/aurotrone/issues/123", launchedIntent.dataString)
+    assertEquals("https://github.com/max/Max/issues/123", launchedIntent.dataString)
   }
 
   @Test
@@ -336,19 +336,19 @@ class ChatMessageViewsTest {
     val userBubble = composeRule.onNode(hasContentDescription("You") and hasText("user body")).assertExists()
     composeRule.onNode(hasContentDescription("Alex (Slack)") and hasText("peer body")).assertExists()
     composeRule.onNodeWithText("Alex (Slack)", useUnmergedTree = true).assertIsDisplayed()
-    val assistantBubble = composeRule.onNode(hasContentDescription("Aurotrone") and hasText("assistant body")).assertExists()
+    val assistantBubble = composeRule.onNode(hasContentDescription("Max") and hasText("assistant body")).assertExists()
     composeRule.onNode(hasContentDescription("System") and hasText("system body")).assertExists()
-    composeRule.onNode(hasContentDescription("Aurotrone") and hasText("live body")).assertExists()
+    composeRule.onNode(hasContentDescription("Max") and hasText("live body")).assertExists()
     listOf(userBubble, assistantBubble).forEach { bubble ->
       val semantics = bubble.fetchSemanticsNode().config
       assertTrue(semantics.isMergingSemanticsOfDescendants)
       assertTrue(SemanticsActions.OnLongClick in semantics)
     }
     composeRule.onAllNodesWithText("You", useUnmergedTree = true).assertCountEquals(0)
-    composeRule.onAllNodesWithText("Aurotrone", useUnmergedTree = true).assertCountEquals(0)
+    composeRule.onAllNodesWithText("Max", useUnmergedTree = true).assertCountEquals(0)
     composeRule.onAllNodesWithText("Spoofed sender", useUnmergedTree = true).assertCountEquals(0)
     composeRule.onAllNodesWithText("System", useUnmergedTree = true).assertCountEquals(1)
-    composeRule.onAllNodesWithText("Aurotrone · Live", useUnmergedTree = true).assertCountEquals(1)
+    composeRule.onAllNodesWithText("Max · Live", useUnmergedTree = true).assertCountEquals(1)
 
     userBubble.performSemanticsAction(SemanticsActions.OnLongClick) { action -> action() }
     listOf("Select text", "Reply", "Rewind to here", "Fork from here").forEach { label ->
@@ -415,7 +415,7 @@ class ChatMessageViewsTest {
     }
 
     listOf("assistant.pdf", "unpersisted.pdf", "disabled.pdf").forEach { fileName ->
-      val speaker = if (fileName == "assistant.pdf") "Aurotrone" else "You"
+      val speaker = if (fileName == "assistant.pdf") "Max" else "You"
       val semantics =
         composeRule
           .onNode(hasContentDescription(speaker) and hasText(fileName))
@@ -646,7 +646,7 @@ class ChatMessageViewsTest {
       for (nextPhase in 0..2) {
         composeRule.runOnIdle { phase.value = nextPhase }
         val row = composeRule.onNodeWithTag("assistant-row").fetchSemanticsNode().boundsInRoot
-        val bubble = composeRule.onNode(hasContentDescription("Aurotrone"))
+        val bubble = composeRule.onNode(hasContentDescription("Max"))
         val bounds = bubble.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         assertTrue("Phase $nextPhase: content fits the transcript", bounds.width <= row.width)
         assertEquals("Phase $nextPhase: leading edge", row.left, bounds.left, 1f)
@@ -752,7 +752,7 @@ class ChatMessageViewsTest {
       ).assertExists()
     composeRule
       .onNode(
-        hasContentDescription("Aurotrone") and
+        hasContentDescription("Max") and
           hasAnyDescendant(hasContentDescription("Play audio") and hasClickAction()),
       ).assertExists()
   }
@@ -801,7 +801,7 @@ class ChatMessageViewsTest {
     }
 
     composeRule
-      .onNode(hasContentDescription("Aurotrone") and hasText("quarterly-report.pdf"))
+      .onNode(hasContentDescription("Max") and hasText("quarterly-report.pdf"))
       .assertIsDisplayed()
     assertEquals(0, artifactRequests)
   }
@@ -856,7 +856,7 @@ class ChatMessageViewsTest {
       }
     }
 
-    composeRule.onNode(hasContentDescription("Aurotrone") and hasText("Attachment")).assertIsDisplayed()
+    composeRule.onNode(hasContentDescription("Max") and hasText("Attachment")).assertIsDisplayed()
     (1..4).forEach { index -> composeRule.onNodeWithText("redacted-$index.png").assertIsDisplayed() }
     composeRule.onAllNodesWithText("redacted-5.png").assertCountEquals(0)
     composeRule.onNodeWithText("Next images").assertIsDisplayed().performClick()

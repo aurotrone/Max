@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct OnboardingRenderTests {
@@ -39,7 +39,7 @@ struct OnboardingRenderTests {
         #expect(try frame() == first)
     }
 
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["AUROTRONE_ONBOARDING_RENDER_DIR"] != nil))
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MAX_ONBOARDING_RENDER_DIR"] != nil))
     func `native onboarding pages render`() throws {
         let output = try Self.outputDirectory()
         let state = AppState(preview: true)
@@ -82,8 +82,8 @@ struct OnboardingRenderTests {
 
     static func outputDirectory() throws -> URL {
         let environment = ProcessInfo.processInfo.environment
-        let output = try URL(fileURLWithPath: #require(environment["AUROTRONE_ONBOARDING_RENDER_DIR"]))
-        let canary = try #require(environment["AUROTRONE_ONBOARDING_DENIED_FILE"])
+        let output = try URL(fileURLWithPath: #require(environment["MAX_ONBOARDING_RENDER_DIR"]))
+        let canary = try #require(environment["MAX_ONBOARDING_DENIED_FILE"])
         try #require((try? Data(contentsOf: URL(fileURLWithPath: canary))) == nil)
         let home = try #require(environment["CFFIXED_USER_HOME"])
         try #require(NSHomeDirectory() == home)
@@ -95,7 +95,7 @@ struct OnboardingRenderTests {
         // Leave navigation's space empty rather than fabricate an active route or verified AI state.
         try self.capture(
             VStack(spacing: 0) {
-                GlowingAurotroneIcon(size: 130).offset(y: 10).frame(height: 145)
+                GlowingMaxIcon(size: 130).offset(y: 10).frame(height: 145)
                 content.frame(
                     width: OnboardingView.windowWidth,
                     height: OnboardingView.contentHeight(for: OnboardingView.windowHeight))

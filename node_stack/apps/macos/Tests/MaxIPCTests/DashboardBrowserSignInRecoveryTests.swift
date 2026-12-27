@@ -1,10 +1,10 @@
 import AppKit
 import CryptoKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 private final class DashboardSignInNavigationObserver: NSObject, WKNavigationDelegate {
@@ -81,7 +81,7 @@ struct DashboardBrowserSignInRecoveryTests {
             }
             let target = request.components(separatedBy: " ").dropFirst().first ?? ""
             let entry = URLComponents(string: target)
-            let recovered = entry?.path == "/control/__aurotrone__/session-entry" &&
+            let recovered = entry?.path == "/control/__max__/session-entry" &&
                 entry?.queryItems == [.init(name: "path", value: "/control/chat/fixture?dashboard=expanded")] &&
                 cookie.contains("sign-in-fixture=retained")
             if recovered { receivedIdentityCookie = true }
@@ -173,7 +173,7 @@ struct DashboardBrowserSignInRecoveryTests {
         textarea { width:100%; resize:none; padding:18px; color:#e6edf3; background:#14202a;
         border:1px solid #52616e; border-radius:10px; font:18px -apple-system }
         footer { margin-top:26px; font-size:14px; color:#aab9c6 }
-        </style><header>Aurotrone · Synthetic native WebKit sign-in fixture</header><main>
+        </style><header>Max · Synthetic native WebKit sign-in fixture</header><main>
         <h1>\(title)</h1><p>Current conversation: /control/chat/fixture?dashboard=expanded</p>
         <article><p>Please keep this conversation and its draft open while restoring the attachment.</p>
         \(attachment)<label for="draft">Unsent draft</label><textarea id="draft" rows="2"></textarea></article>
@@ -188,7 +188,7 @@ struct DashboardBrowserSignInRecoveryTests {
     }
 
     private static func capture(_ webView: WKWebView, name: String) async throws {
-        guard let directory = ProcessInfo.processInfo.environment["AUROTRONE_TEST_MENU_CAPTURE_DIR"] else { return }
+        guard let directory = ProcessInfo.processInfo.environment["MAX_TEST_MENU_CAPTURE_DIR"] else { return }
         let image = try await webView.takeSnapshot(configuration: nil)
         let tiff = try #require(image.tiffRepresentation)
         let bitmap = try #require(NSBitmapImageRep(data: tiff))

@@ -1,11 +1,11 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayErrorDetails
-import ai.aurotrone.app.gateway.GatewayRequestOutcomeUnknown
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.gateway.RpcResult
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayErrorDetails
+import ai.max.app.gateway.GatewayRequestOutcomeUnknown
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.RpcResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -38,7 +38,7 @@ class AuroHubSkillRuntimeTest {
   fun clearPlainPrefs() {
     RuntimeEnvironment
       .getApplication()
-      .getSharedPreferences("aurotrone.node", android.content.Context.MODE_PRIVATE)
+      .getSharedPreferences("max.node", android.content.Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -285,14 +285,14 @@ class AuroHubSkillRuntimeTest {
     if (!installed) {
       """{"managedSkillsDir":"/tmp/skills","skills":[]}"""
     } else {
-      """{"managedSkillsDir":"/tmp/skills","skills":[{"skillKey":"custom-frontmatter-key","name":"Installed skill","source":"aurotrone-managed","disabled":false,"eligible":true,"blockedByAllowlist":false,"blockedByAgentFilter":false,"bundled":false,"aurohub":{"status":"linked","valid":true,"slug":"registry-slug","installedVersion":"1.2.3"}}]}"""
+      """{"managedSkillsDir":"/tmp/skills","skills":[{"skillKey":"custom-frontmatter-key","name":"Installed skill","source":"max-managed","disabled":false,"eligible":true,"blockedByAllowlist":false,"blockedByAgentFilter":false,"bundled":false,"aurohub":{"status":"linked","valid":true,"slug":"registry-slug","installedVersion":"1.2.3"}}]}"""
     }
 
   private suspend fun createGateway(): NodeRuntimeGatewayTestFixture {
     val app = RuntimeEnvironment.getApplication()
     val securePrefs =
       app.getSharedPreferences(
-        "aurotrone.node.secure.test.${UUID.randomUUID()}",
+        "max.node.secure.test.${UUID.randomUUID()}",
         android.content.Context.MODE_PRIVATE,
       )
     val runtime = NodeRuntime(app, SecurePrefs(app, securePrefsOverride = securePrefs))

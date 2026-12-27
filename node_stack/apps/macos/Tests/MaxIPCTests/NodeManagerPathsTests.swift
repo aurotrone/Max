@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct NodeManagerPathsTests {
     @Test func `fnm node bins prefer the newest supported installed version`() throws {

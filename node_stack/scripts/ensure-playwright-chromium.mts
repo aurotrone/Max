@@ -76,7 +76,7 @@ export function shouldInstallPlaywrightSystemDependencies(
   return (
     parsePermissiveBooleanToken(env.CI) === true ||
     parsePermissiveBooleanToken(env.GITHUB_ACTIONS) === true ||
-    parsePermissiveBooleanToken(env.AUROTRONE_TESTBOX) === true
+    parsePermissiveBooleanToken(env.MAX_TESTBOX) === true
   );
 }
 
@@ -276,9 +276,9 @@ export function ensurePlaywrightChromium(options: ChromiumInstallOptions = {}) {
     }
   }
 
-  if (env.AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM === "1") {
+  if (env.MAX_UI_E2E_ALLOW_MISSING_CHROMIUM === "1") {
     log(
-      `[ui-e2e] Playwright Chromium is missing at ${executablePath}; AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 leaves the lane skipped.`,
+      `[ui-e2e] Playwright Chromium is missing at ${executablePath}; MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 leaves the lane skipped.`,
     );
     return 0;
   }

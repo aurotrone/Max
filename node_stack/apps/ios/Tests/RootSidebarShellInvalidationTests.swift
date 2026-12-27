@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import UIKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct RootSidebarShellInvalidationTests {
@@ -93,8 +93,8 @@ struct RootSidebarShellInvalidationTests {
             NavigationStack {
                 Text(verbatim: "destination")
                     .toolbar {
-                        AurotroneSidebarToolbarItem(
-                            action: AurotroneSidebarHeaderAction(
+                        MaxSidebarToolbarItem(
+                            action: MaxSidebarHeaderAction(
                                 systemName: "line.3.horizontal",
                                 accessibilityLabel: .localized("Show Sidebar"),
                                 drawerPresentation: self.presentation,

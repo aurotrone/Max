@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 /// The chat header's "more" menu. Its chat items make the same writes as the row menus in the sidebar and on
@@ -45,7 +45,7 @@ struct ChatActionsMenu: View {
     }
 
     @Environment(NodeAppModel.self) private var appModel
-    let viewModel: AurotroneChatViewModel?
+    let viewModel: MaxChatViewModel?
     let isMainChat: Bool
     let hasInfoPage: Bool
     let isDisabled: Bool
@@ -58,7 +58,7 @@ struct ChatActionsMenu: View {
     @State private var draftText = ""
     @State private var errorText: String?
 
-    private var session: AurotroneChatSessionEntry? {
+    private var session: MaxChatSessionEntry? {
         guard let viewModel, !viewModel.isNewChatDraft else { return nil }
         guard let row = viewModel.activeSessionEntry() else { return nil }
         return self.appModel.displayedSidebarPins?.project(row) ?? row
@@ -92,7 +92,7 @@ struct ChatActionsMenu: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.primary)
                 .openAuroToolbarGlyphScale()
-                .frame(width: AurotroneProMetric.compactControlSize, height: AurotroneProMetric.compactControlSize)
+                .frame(width: MaxProMetric.compactControlSize, height: MaxProMetric.compactControlSize)
                 .openAuroToolbarHitTarget()
                 .contentShape(Rectangle())
         }
@@ -165,7 +165,7 @@ struct ChatActionsMenu: View {
         case .contextUsage:
             if let viewModel, let usage = viewModel.contextUsage {
                 Menu {
-                    AurotroneChatContextUsageMenuItems(
+                    MaxChatContextUsageMenuItems(
                         usage: usage,
                         canCompact: viewModel.canRequestSessionCompact,
                         onCompact: viewModel.requestSessionCompact)
@@ -230,7 +230,7 @@ struct ChatActionsMenu: View {
     }
 
     private func perform(
-        _ operation: @escaping (any AurotroneChatTransport) async throws -> Void)
+        _ operation: @escaping (any MaxChatTransport) async throws -> Void)
     {
         Task {
             do {

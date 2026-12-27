@@ -1,19 +1,19 @@
 #if os(iOS)
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct ChatUserSendPresentationTests {
     @Test(arguments: [
-        (AurotroneChatQueueMode?.some(.followup), "steer", true),
+        (MaxChatQueueMode?.some(.followup), "steer", true),
         (.steer, "followup", false),
         (nil, "followup", true),
         (nil, "steer", false),
     ])
     func `busy message keeps its send phase until history confirms`(
-        mode: AurotroneChatQueueMode?, sessionMode: String, waitsForReply: Bool) async throws
+        mode: MaxChatQueueMode?, sessionMode: String, waitsForReply: Bool) async throws
     {
         let (store, databases, directory) = try makeOutboxStore()
         defer {

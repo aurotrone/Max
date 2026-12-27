@@ -1,14 +1,14 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.BuildConfig
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.chat.PERSONAL_SESSION_PINS_CAPABILITY
-import ai.aurotrone.app.gateway.GatewayClientInfo
-import ai.aurotrone.app.gateway.GatewayConnectOptions
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayTlsParams
-import ai.aurotrone.app.gateway.isLocalCleartextGatewayHost
-import ai.aurotrone.app.gateway.isLoopbackGatewayHost
+import ai.max.app.BuildConfig
+import ai.max.app.SecurePrefs
+import ai.max.app.chat.PERSONAL_SESSION_PINS_CAPABILITY
+import ai.max.app.gateway.GatewayClientInfo
+import ai.max.app.gateway.GatewayConnectOptions
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayTlsParams
+import ai.max.app.gateway.isLocalCleartextGatewayHost
+import ai.max.app.gateway.isLoopbackGatewayHost
 import android.os.Build
 
 /**
@@ -110,13 +110,13 @@ class ConnectionManager internal constructor(
         ?.trim()
         .orEmpty()
     val releaseLabel = if (release.isEmpty()) "unknown" else release
-    return "AurotroneAndroid/$version (Android $releaseLabel; SDK ${Build.VERSION.SDK_INT})"
+    return "MaxAndroid/$version (Android $releaseLabel; SDK ${Build.VERSION.SDK_INT})"
   }
 
   /** Client identity block shared by node and operator gateway sessions. */
   fun buildClientInfo(clientMode: String): GatewayClientInfo =
     GatewayClientInfo(
-      id = "aurotrone-android",
+      id = "max-android",
       displayName = prefs.displayName.value,
       version = resolvedVersionName(),
       platform = "android",

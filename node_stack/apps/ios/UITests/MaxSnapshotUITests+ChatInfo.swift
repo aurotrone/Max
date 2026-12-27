@@ -1,16 +1,16 @@
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func testSavedChatHeaderTrailingAreaOpensContext() throws {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "chat-info-hit-region"),
             appearance: "light",
             additionalArguments: [
-                "--aurotrone-chat-info-fixture", "--aurotrone-chat-switch-fixture",
-                "--aurotrone-chat-session", "agent:main:launch-plan",
+                "--max-chat-info-fixture", "--max-chat-switch-fixture",
+                "--max-chat-session", "agent:main:launch-plan",
             ])
         let app = try XCTUnwrap(self.app)
-        XCTAssertTrue(app.staticTexts["AUROTRONE_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["MAX_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
         let identity = app.buttons["chat-agent-identity"]
         XCTAssertTrue(identity.wait(for: \.isHittable, toEqual: true, timeout: 5))
         identity.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
@@ -27,11 +27,11 @@ extension AurotroneSnapshotUITests {
                 for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "chat-actions"),
                 appearance: appearance,
                 additionalArguments: [
-                    "--aurotrone-chat-info-fixture", "--aurotrone-chat-switch-fixture",
-                    "--aurotrone-chat-session", "agent:main:launch-plan",
+                    "--max-chat-info-fixture", "--max-chat-switch-fixture",
+                    "--max-chat-session", "agent:main:launch-plan",
                 ])
             let app = try XCTUnwrap(self.app)
-            XCTAssertTrue(app.staticTexts["AUROTRONE_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
+            XCTAssertTrue(app.staticTexts["MAX_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
             app.buttons["Chat actions"].tap()
             XCTAssertTrue(app.buttons["Move to Group"].waitForExistence(timeout: 5))
             self.attachScreenshot(named: "chat-actions-" + appearance)
@@ -42,8 +42,8 @@ extension AurotroneSnapshotUITests {
 
     func testReopeningAgentProfileWhileCatalogRepliesAreHeld() async throws {
         let environment = ProcessInfo.processInfo.environment
-        try XCTSkipUnless(environment["AUROTRONE_IOS_CHAT_INFO_URL"] != nil, "Requires --chat-info loopback Gateway")
-        let url = try XCTUnwrap(environment["AUROTRONE_IOS_CHAT_INFO_URL"].flatMap(URL.init(string:)))
+        try XCTSkipUnless(environment["MAX_IOS_CHAT_INFO_URL"] != nil, "Requires --chat-info loopback Gateway")
+        let url = try XCTUnwrap(environment["MAX_IOS_CHAT_INFO_URL"].flatMap(URL.init(string:)))
         func catalogs(_ phase: String) async throws -> [String: Int] {
             var request = URLRequest(url: url.appendingPathComponent("chat-info/" + phase))
             request.httpMethod = "POST"
@@ -90,13 +90,13 @@ extension AurotroneSnapshotUITests {
         var automationsY: CGFloat?
         for mode in ["empty", "populated", "failed", "loading"] {
             self.launchApp(for: target, appearance: "light", additionalArguments: [
-                "--aurotrone-chat-info-fixture", "--aurotrone-chat-switch-fixture", "--aurotrone-info-" + mode,
+                "--max-chat-info-fixture", "--max-chat-switch-fixture", "--max-info-" + mode,
             ])
             let app = try XCTUnwrap(self.app)
             app.buttons["RootTabs.Sidebar.Show"].tap()
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Launch plan")).firstMatch.tap()
             let identity = app.buttons["chat-agent-identity"]
-            XCTAssertTrue(app.staticTexts["AUROTRONE_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
+            XCTAssertTrue(app.staticTexts["MAX_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
             identity.tap()
             XCTAssertTrue(app.staticTexts["Media and files"].waitForExistence(timeout: 8))
             let empty = app.staticTexts["Ask for an image or a file and it shows up here"]
@@ -129,13 +129,13 @@ extension AurotroneSnapshotUITests {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "info-in-place")
         for mode in ["slow", "failed-once"] {
             self.launchApp(for: target, appearance: "light", additionalArguments: [
-                "--aurotrone-chat-info-fixture", "--aurotrone-chat-switch-fixture", "--aurotrone-info-populated",
-                "--aurotrone-info-" + mode,
+                "--max-chat-info-fixture", "--max-chat-switch-fixture", "--max-info-populated",
+                "--max-info-" + mode,
             ])
             let app = try XCTUnwrap(self.app)
             app.buttons["RootTabs.Sidebar.Show"].tap()
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Launch plan")).firstMatch.tap()
-            XCTAssertTrue(app.staticTexts["AUROTRONE_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
+            XCTAssertTrue(app.staticTexts["MAX_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
             app.buttons["chat-agent-identity"].tap()
             let palette = app.buttons["chat-info-media-palette"]
             let job = app.buttons["chat-info-automation-sweep"]
@@ -176,7 +176,7 @@ extension AurotroneSnapshotUITests {
             let app = try self.openSavedInfo(
                 target,
                 style: style,
-                arguments: ["--aurotrone-info-media-count=\(count)"])
+                arguments: ["--max-info-media-count=\(count)"])
             let link = app.buttons["chat-info-media-see-all"]
             let tile = app.buttons["chat-info-media-see-all-tile"]
             XCTAssertTrue(link.waitForExistence(timeout: 5))
@@ -213,7 +213,7 @@ extension AurotroneSnapshotUITests {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "info-v9")
         // A failed re-read on return from the gallery keeps the strip and the automations already shown.
         let app = try self.openSavedInfo(target, style: "light", arguments: [
-            "--aurotrone-info-media-count=14", "--aurotrone-info-failed-second",
+            "--max-info-media-count=14", "--max-info-failed-second",
         ])
         XCTAssertTrue(app.buttons["chat-info-media-palette-14"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["chat-info-automation-sweep"].exists)
@@ -231,7 +231,7 @@ extension AurotroneSnapshotUITests {
         let app = try self.openSavedInfo(
             ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "info-v9"),
             style: "light",
-            arguments: ["--aurotrone-info-media-count=14", "--aurotrone-info-thumbnail-once"])
+            arguments: ["--max-info-media-count=14", "--max-info-thumbnail-once"])
         XCTAssertTrue(self.showsPicture(app.buttons["chat-info-media-palette-14"]))
         app.buttons["chat-info-media-see-all"].tap()
         XCTAssertTrue(app.navigationBars.staticTexts["Media and files"].waitForExistence(timeout: 5))
@@ -249,7 +249,7 @@ extension AurotroneSnapshotUITests {
         let app = try self.openSavedInfo(
             ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "info-v9"),
             style: "light",
-            arguments: ["--aurotrone-info-media-count=14", "--aurotrone-info-thumbnail-fails-first"])
+            arguments: ["--max-info-media-count=14", "--max-info-thumbnail-fails-first"])
         XCTAssertTrue(self.showsPicture(app.buttons["chat-info-media-palette-14"]))
         app.buttons["chat-info-media-see-all"].tap()
         XCTAssertTrue(app.navigationBars.staticTexts["Media and files"].waitForExistence(timeout: 5))
@@ -276,14 +276,14 @@ extension AurotroneSnapshotUITests {
             appearance: style,
             initialSidebarVisible: true,
             additionalArguments: [
-                "--aurotrone-chat-info-fixture", "--aurotrone-chat-switch-fixture", "--aurotrone-activity-fixture",
-                "--aurotrone-activity-fixture-pr-only", "--aurotrone-info-populated",
+                "--max-chat-info-fixture", "--max-chat-switch-fixture", "--max-activity-fixture",
+                "--max-activity-fixture-pr-only", "--max-info-populated",
             ] + arguments)
         let app = try XCTUnwrap(self.app)
         let row = app.buttons["Launch plan"]
         XCTAssertTrue(row.wait(for: \.isHittable, toEqual: true, timeout: 5))
         row.tap()
-        XCTAssertTrue(app.staticTexts["AUROTRONE_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["MAX_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "#148")).firstMatch
             .waitForExistence(timeout: 8))
         app.buttons["chat-agent-identity"].tap()
@@ -295,10 +295,10 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "checkout-counts"),
             additionalArguments: [
-                "--aurotrone-chat-info-fixture",
-                "--aurotrone-chat-switch-fixture",
-                "--aurotrone-activity-fixture",
-                "--aurotrone-activity-fixture-pr-only",
+                "--max-chat-info-fixture",
+                "--max-chat-switch-fixture",
+                "--max-activity-fixture",
+                "--max-activity-fixture-pr-only",
             ])
         let app = try XCTUnwrap(self.app)
         app.buttons["RootTabs.Sidebar.Show"].tap()
@@ -320,14 +320,14 @@ extension AurotroneSnapshotUITests {
         for appearance in ["light", "dark", "long", "ax1"] {
             let longTitle = appearance == "long" || appearance == "ax1"
             var arguments = [
-                "--aurotrone-chat-info-fixture",
-                "--aurotrone-chat-switch-fixture",
-                "--aurotrone-activity-fixture",
-                "--aurotrone-activity-fixture-pr-only",
+                "--max-chat-info-fixture",
+                "--max-chat-switch-fixture",
+                "--max-activity-fixture",
+                "--max-activity-fixture-pr-only",
             ]
             // The layout includes a PR pill regardless of what another test hid on this device.
-            arguments += ["-aurotrone.chat.hiddenPullRequests", "{}"]
-            if longTitle { arguments.append("--aurotrone-chat-info-long-title-fixture") }
+            arguments += ["-max.chat.hiddenPullRequests", "{}"]
+            if longTitle { arguments.append("--max-chat-info-long-title-fixture") }
             if appearance == "ax1" {
                 arguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
             }
@@ -361,7 +361,7 @@ extension AurotroneSnapshotUITests {
             let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Launch plan")).firstMatch
             self.waitForHittable(true, of: row)
             row.tap()
-            let latest = app.staticTexts["AUROTRONE_SWITCH_B_LATEST"]
+            let latest = app.staticTexts["MAX_SWITCH_B_LATEST"]
             XCTAssertTrue(latest.waitForExistence(timeout: 8))
             XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "#148")).firstMatch
                 .waitForExistence(timeout: 8))
@@ -454,7 +454,7 @@ extension AurotroneSnapshotUITests {
         transcript.swipeDown(velocity: .slow)
         let visible = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 155)
         let turns = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Next step "))
-        let latest = app.staticTexts["AUROTRONE_SWITCH_B_LATEST"]
+        let latest = app.staticTexts["MAX_SWITCH_B_LATEST"]
         XCTAssertFalse(latest.exists && latest.isHittable)
         guard let row = turns.allElementsBoundByIndex.first(where: { $0.isHittable && visible.contains($0.frame) })
         else { return XCTFail("Expected an older turn inside the chat viewport") }

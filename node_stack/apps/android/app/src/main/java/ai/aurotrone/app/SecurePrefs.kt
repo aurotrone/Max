@@ -1,23 +1,23 @@
 @file:Suppress("DEPRECATION")
 
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.GatewayBasicProxyAuthorization
-import ai.aurotrone.app.gateway.GatewayBootstrapHandoff
-import ai.aurotrone.app.gateway.GatewayCustomHeaders
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayIngressAuthorization
-import ai.aurotrone.app.gateway.GatewayProxyCredentials
-import ai.aurotrone.app.gateway.GatewayProxyPrincipal
-import ai.aurotrone.app.gateway.GatewayProxySaveResult
-import ai.aurotrone.app.gateway.GatewayRegistryStore
-import ai.aurotrone.app.gateway.GatewayStoreMigration
-import ai.aurotrone.app.gateway.StoredGatewayProxyCredentials
-import ai.aurotrone.app.gateway.gatewayProxyDestination
-import ai.aurotrone.app.gateway.hasGatewayDeviceTokens
-import ai.aurotrone.app.node.parseHexColorArgb
-import ai.aurotrone.app.voice.TalkChime
-import ai.aurotrone.app.voice.VoiceWakePreferences
+import ai.max.app.gateway.GatewayBasicProxyAuthorization
+import ai.max.app.gateway.GatewayBootstrapHandoff
+import ai.max.app.gateway.GatewayCustomHeaders
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayIngressAuthorization
+import ai.max.app.gateway.GatewayProxyCredentials
+import ai.max.app.gateway.GatewayProxyPrincipal
+import ai.max.app.gateway.GatewayProxySaveResult
+import ai.max.app.gateway.GatewayRegistryStore
+import ai.max.app.gateway.GatewayStoreMigration
+import ai.max.app.gateway.StoredGatewayProxyCredentials
+import ai.max.app.gateway.gatewayProxyDestination
+import ai.max.app.gateway.hasGatewayDeviceTokens
+import ai.max.app.node.parseHexColorArgb
+import ai.max.app.voice.TalkChime
+import ai.max.app.voice.VoiceWakePreferences
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
@@ -96,8 +96,8 @@ class SecurePrefs(
   companion object {
     private const val displayNameKey = "node.displayName"
     private const val locationModeKey = "location.enabledMode"
-    private const val plainPrefsName = "aurotrone.node"
-    private const val securePrefsName = "aurotrone.node.secure"
+    private const val plainPrefsName = "max.node"
+    private const val securePrefsName = "max.node.secure"
     private const val notificationsForwardingEnabledKey = "notifications.forwarding.enabled"
     private const val defaultNotificationForwardingEnabled = false
     private const val notificationsForwardingModeKey = "notifications.forwarding.mode"
@@ -382,7 +382,7 @@ class SecurePrefs(
 
     val configuredPackages = loadNotificationForwardingPackages()
     val normalizedAppPackage = appPackageName.trim()
-    // Always block Aurotrone's own notifications in blocklist mode to prevent forwarding loops.
+    // Always block Max's own notifications in blocklist mode to prevent forwarding loops.
     val defaultBlockedPackages =
       if (normalizedAppPackage.isNotEmpty()) setOf(normalizedAppPackage) else emptySet()
 

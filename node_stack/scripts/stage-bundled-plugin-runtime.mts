@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  ensureAurotroneExtensionAlias,
+  ensureMaxExtensionAlias,
   writeRuntimeModuleWrapper,
 } from "./lib/bundled-plugin-sdk-alias.mjs";
 import { assertRealOutputRoot } from "./lib/output-root-guard.mjs";
@@ -111,7 +111,7 @@ function shouldCopyRuntimeFile(relativePath: string) {
     isBundledSkillRuntimePath(relativePath) ||
     isPathOrNestedPath(relativePath, "README.md") ||
     isPathOrNestedPath(relativePath, "package.json") ||
-    isPathOrNestedPath(relativePath, "aurotrone.plugin.json") ||
+    isPathOrNestedPath(relativePath, "max.plugin.json") ||
     isPathOrNestedPath(relativePath, ".codex-plugin/plugin.json") ||
     isPathOrNestedPath(relativePath, ".claude-plugin/plugin.json") ||
     isPathOrNestedPath(relativePath, ".cursor-plugin/plugin.json") ||
@@ -180,7 +180,7 @@ function generateBundledPluginRuntime(repoRoot: string, runtimeRoot: string, ali
     return;
   }
   fs.mkdirSync(runtimeExtensionsRoot, { recursive: true });
-  ensureAurotroneExtensionAlias({ repoRoot, distExtensionsRoot, aliasDir });
+  ensureMaxExtensionAlias({ repoRoot, distExtensionsRoot, aliasDir });
 
   for (const dirent of fs.readdirSync(distExtensionsRoot, { withFileTypes: true })) {
     if (!dirent.isDirectory() || dirent.name === "node_modules") {
@@ -268,14 +268,14 @@ export const prepareBundledPluginRuntime: PrepareBundledPluginRuntime = (params)
   const repoRoot = fs.realpathSync(params.repoRoot);
   const distRoot = path.join(repoRoot, "dist");
   const runtimeRoot = path.join(repoRoot, "dist-runtime");
-  const aliasRoot = path.join(distRoot, "extensions", "node_modules", "aurotrone");
+  const aliasRoot = path.join(distRoot, "extensions", "node_modules", "max");
   for (const root of [distRoot, runtimeRoot, aliasRoot]) {
     assertRealOutputRoot(root);
   }
   const roots: PreparedRuntimeRoot[] = [];
   let phase: "prepared" | "publishing" | "published" | "failed" | "cleaned" = "prepared";
   const stageRoot = (destination: string, parent: string) => {
-    const temporary = fs.mkdtempSync(path.join(fs.realpathSync(parent), ".aurotrone-runtime-"));
+    const temporary = fs.mkdtempSync(path.join(fs.realpathSync(parent), ".max-runtime-"));
     const entry: PreparedRuntimeRoot = {
       destination,
       temporary,

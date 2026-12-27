@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 import Network
-import AurotroneKit
+import MaxKit
 import OSLog
 import Subprocess
 
@@ -9,7 +9,7 @@ import Subprocess
 ///
 /// Uses `ssh -N -L` to forward the remote gateway and widget sandbox ports to localhost.
 final class RemotePortTunnel: @unchecked Sendable {
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "remote.tunnel")
+    private static let logger = Logger(subsystem: "ai.max", category: "remote.tunnel")
 
     struct Configuration: Equatable, Sendable {
         let target: CommandResolver.SSHParsedTarget
@@ -72,7 +72,7 @@ final class RemotePortTunnel: @unchecked Sendable {
         else {
             return GatewayEnvironment.resolvedGatewayPort(
                 environment: environment,
-                configPort: AurotroneConfigFile.gatewayPort(root: root),
+                configPort: MaxConfigFile.gatewayPort(root: root),
                 storedPort: legacyPort ?? GatewayEnvironment.gatewayPort(root: root),
                 profile: .current)
         }
@@ -94,7 +94,7 @@ final class RemotePortTunnel: @unchecked Sendable {
     }
 
     static func configuration() throws -> Configuration {
-        let root = AurotroneConfigFile.loadDict()
+        let root = MaxConfigFile.loadDict()
         let settings = CommandResolver.connectionSettings(configRoot: root)
         guard settings.mode == .remote,
               GatewayRemoteConfig.resolveTransportResolution(root: root).transport == .ssh,
@@ -317,8 +317,8 @@ final class RemotePortTunnel: @unchecked Sendable {
         if LoopbackHost.isLoopbackHost(host) {
             return port == defaultRemotePort ? nil : port
         }
-        guard let sshKey = AurotroneConfigFile.canonicalHostForComparison(sshHost),
-              let urlKey = AurotroneConfigFile.canonicalHostForComparison(host)
+        guard let sshKey = MaxConfigFile.canonicalHostForComparison(sshHost),
+              let urlKey = MaxConfigFile.canonicalHostForComparison(host)
         else {
             return nil
         }
@@ -400,7 +400,7 @@ final class RemotePortTunnel: @unchecked Sendable {
         if self.portIsFree(preferred) { return preferred }
 
         return try await withCheckedThrowingContinuation { cont in
-            let queue = DispatchQueue(label: "ai.aurotrone.remote.tunnel.port", qos: .utility)
+            let queue = DispatchQueue(label: "ai.max.remote.tunnel.port", qos: .utility)
             do {
                 let listener = try NWListener(using: .tcp, on: .any)
                 listener.newConnectionHandler = { connection in connection.cancel() }

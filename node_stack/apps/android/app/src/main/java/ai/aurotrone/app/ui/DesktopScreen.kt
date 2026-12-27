@@ -1,7 +1,7 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.i18n.nativeString
+import ai.max.app.MainViewModel
+import ai.max.app.i18n.nativeString
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable

@@ -25,7 +25,7 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "AurotroneNodeAndroid"
+rootProject.name = "MaxNodeAndroid"
 include(":app")
 include(":benchmark")
 include(":wear")

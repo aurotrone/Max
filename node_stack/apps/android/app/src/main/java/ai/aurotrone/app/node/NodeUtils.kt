@@ -1,11 +1,11 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.AppearanceThemeFamily
-import ai.aurotrone.app.AppearanceThemeMode
-import ai.aurotrone.app.asObjectOrNull
-import ai.aurotrone.app.asStringOrNull
-import ai.aurotrone.app.gateway.InvokeResult
-import ai.aurotrone.app.gateway.parseInvokeErrorFromThrowable
+import ai.max.app.AppearanceThemeFamily
+import ai.max.app.AppearanceThemeMode
+import ai.max.app.asObjectOrNull
+import ai.max.app.asStringOrNull
+import ai.max.app.gateway.InvokeResult
+import ai.max.app.gateway.parseInvokeErrorFromThrowable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject

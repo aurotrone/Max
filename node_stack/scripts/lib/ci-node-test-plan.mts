@@ -250,7 +250,7 @@ export function prepareNodeTestVolumes(context: NodeTestVolumeContext) {
           const merged = {
             ...group,
             env: {
-              AUROTRONE_E2E_USE_PREBUILT_DIST: job.pretestBuildMode === "private-qa" ? "1" : "",
+              MAX_E2E_USE_PREBUILT_DIST: job.pretestBuildMode === "private-qa" ? "1" : "",
               ...job.env,
               ...group.env,
             },
@@ -360,7 +360,7 @@ export function hasCompleteStartupCorpusCoverage(
         (group) =>
           group.configs.length === 1 &&
           group.configs[0] === "test/vitest/vitest.runtime-config.config.ts" &&
-          Object.keys(group.env ?? {}).every((key) => key === "AUROTRONE_VITEST_MAX_WORKERS") &&
+          Object.keys(group.env ?? {}).every((key) => key === "MAX_VITEST_MAX_WORKERS") &&
           group.includePatterns?.includes(file),
       ),
     )
@@ -395,7 +395,7 @@ export const SOURCE_CHANNEL_TEST_POLICY = {
   config: "test/vitest/vitest.channels.config.ts",
   env: {
     NODE_OPTIONS: "--max-old-space-size=8192",
-    AUROTRONE_VITEST_MAX_WORKERS: "1",
+    MAX_VITEST_MAX_WORKERS: "1",
   },
 } as const;
 
@@ -405,10 +405,10 @@ const EXCLUDED_PROJECT_CONFIGS = new Set([
 ]);
 const GATEWAY_STARTUP_CORE_RUNNER = DEFAULT_NODE_TEST_RUNNER;
 const GATEWAY_STARTUP_HEALTH_RUNTIME_ENV = {
-  AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "60000",
+  MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "60000",
 };
 const AGENTS_EMBEDDED_AGENT_ENV = {
-  AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "660000",
+  MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "660000",
 };
 const COMPACT_EMBEDDED_GROUP_NAMES = [
   COMPACT_EMBEDDED_BASE_GROUP_NAME,
@@ -668,7 +668,7 @@ const STORAGE_MODULE_WORK_SECONDS = new Map<string, number>([
   ["src/flows/doctor-health.fleet-preflight.test.ts", 8.648],
   ["src/agents/embedded-agent-runner/compact.delegate.test.ts", 16.151],
   ["src/cli/plugins-cli.update.test.ts", 9.511],
-  ["src/state/aurotrone-agent-participants-migration.test.ts", 9.279],
+  ["src/state/max-agent-participants-migration.test.ts", 9.279],
   ["src/agents/tools/transcripts-tool.selection.test.ts", 14.535],
   ["test/runtime-agent.codex-initialization.integration.test.ts", 45.303],
   ["src/agents/agent-harness-native-custody.test.ts", 27.986],
@@ -725,7 +725,7 @@ function isParallelCompactGroup(group: NodeTestShardGroup): boolean {
 
 const PINNED_WORKER_COMPACT_GROUP_RE =
   /^core-tooling(?:-\d+(?:-hosted-\d+)?|-isolated)$|^core-runtime-tui-pty$|^core-runtime-infra-process$|^core-runtime-config$|^core-runtime-media-ui-(?:\d+|support)$|^agentic-cli(?:-process)?$|^agentic-gateway-(?:core-\d+|methods)$/u;
-const PINNED_COMPACT_GROUP_ENV = { AUROTRONE_VITEST_MAX_WORKERS: "2" };
+const PINNED_COMPACT_GROUP_ENV = { MAX_VITEST_MAX_WORKERS: "2" };
 const MEASURED_GATEWAY_ISOLATED_GROUP_RE = /^agentic-gateway-server-isolated(?:-hosted-\d+)?$/u;
 const MEASURED_GATEWAY_METHODS_GROUP_RE = /^agentic-gateway-methods(?:-hosted-\d+)?$/u;
 const MEASURED_CLI_GROUP_RE = /^agentic-cli(?:-hosted-\d+)?$/u;
@@ -762,7 +762,7 @@ function readSerialAutoReplySplitSeconds(
   if (!isAutoReplyReplyGroup(group) || !group.includePatterns?.length) {
     return undefined;
   }
-  const { AUROTRONE_VITEST_MAX_WORKERS: _workers, ...env } = group.env ?? {};
+  const { MAX_VITEST_MAX_WORKERS: _workers, ...env } = group.env ?? {};
   const legacy = createCompactSplitTimingGeneration({
     configs: group.configs,
     env,
@@ -812,7 +812,7 @@ function readSerialAgentsCoreSeconds(
   if (!isParallelAgentsCoreGroup(group)) {
     return undefined;
   }
-  const { AUROTRONE_VITEST_MAX_WORKERS: _workers, ...env } = group.env ?? {};
+  const { MAX_VITEST_MAX_WORKERS: _workers, ...env } = group.env ?? {};
   const complete = group.includePatterns?.length
     ? readCompleteSplitGenerationSeconds(
         readCompactGroupTimings(profile),
@@ -881,7 +881,7 @@ function estimateLegacyGatewayServerSeconds(
   profile: "blacksmith" | "github",
   hint: number | undefined,
 ): number | undefined {
-  const { AUROTRONE_VITEST_MAX_WORKERS: _workers, ...env } = group.env ?? {};
+  const { MAX_VITEST_MAX_WORKERS: _workers, ...env } = group.env ?? {};
   const generation = createCompactSplitTimingGeneration({
     configs: group.configs,
     env,
@@ -945,7 +945,7 @@ function applyCompactGroupWorkerPins(
     return {
       ...timedGroup,
       timing_key: `${compactGroupTimingKey(timedGroup)}#workers-4`,
-      env: { ...timedGroup.env, AUROTRONE_VITEST_MAX_WORKERS: "4" },
+      env: { ...timedGroup.env, MAX_VITEST_MAX_WORKERS: "4" },
       minTotalMemoryBytes: 28 * 1024 ** 3,
       fallbackMaxWorkers: 2,
     };
@@ -955,7 +955,7 @@ function applyCompactGroupWorkerPins(
       ...timedGroup,
       ...(MEASURED_GATEWAY_ISOLATED_GROUP_RE.test(timedGroup.shard_name)
         ? {
-            env: { ...timedGroup.env, AUROTRONE_VITEST_MAX_WORKERS: "2" },
+            env: { ...timedGroup.env, MAX_VITEST_MAX_WORKERS: "2" },
             minTotalMemoryBytes: 28 * 1024 ** 3,
           }
         : {}),
@@ -1035,8 +1035,8 @@ export function estimateParallelToolingSeconds(
   const workers = Math.min(
     files.length,
     Number(
-      group.env?.AUROTRONE_VITEST_MAX_WORKERS ??
-        PINNED_COMPACT_GROUP_ENV.AUROTRONE_VITEST_MAX_WORKERS,
+      group.env?.MAX_VITEST_MAX_WORKERS ??
+        PINNED_COMPACT_GROUP_ENV.MAX_VITEST_MAX_WORKERS,
     ),
   );
   const fallbackTimings =
@@ -1588,7 +1588,7 @@ function createAutoReplyReplySplitShards(): NodeTestSplitShard[] {
 const AGENT_CORE_SHARD_RULES = [
   ["auth", /auth|credential|api-key|token/u],
   ["models", /^model|provider|openai|anthropic|gemini|moonshot|minimax|xai|zai|chutes|catalog/u],
-  ["tools", /^(?:agent-tools|aurotrone-tools|bash-tools|tool|apply-patch|exec|sandbox)/u],
+  ["tools", /^(?:agent-tools|max-tools|bash-tools|tool|apply-patch|exec|sandbox)/u],
   ["subagents", /^(?:subagent|spawn|embedded-agent-subscribe)/u],
   ["runner-embedded", /^embedded-agent-runner/u],
   ["runner-commands", /^(?:agent-command|command)|compaction/u],
@@ -1766,7 +1766,7 @@ const INFRA_SHARD_PREFIXES = [
       "json",
       "path",
       "shell",
-      "tmp-aurotrone-dir",
+      "tmp-max-dir",
     ],
   ],
   ["provider-push", ["provider-usage", "push-"]],
@@ -1785,7 +1785,7 @@ const INFRA_SHARD_PREFIXES = [
       "google-api",
       "home-dir",
       "host-env",
-      "aurotrone-exec-env",
+      "max-exec-env",
       "secret",
       "secure-random",
     ],
@@ -1798,7 +1798,7 @@ const INFRA_SHARD_PREFIXES = [
       "aurohub",
       "detect-package-manager",
       "git-",
-      "aurotrone-root",
+      "max-root",
       "tsdown",
       "vitest",
     ],
@@ -2069,8 +2069,8 @@ const TUI_PTY_NODE_TEST_SHARD: NodeTestSplitShard = {
   shardName: "core-runtime-tui-pty",
   configs: ["test/vitest/vitest.tui-pty.config.ts"],
   env: {
-    AUROTRONE_TUI_PTY_INCLUDE_LOCAL: "1",
-    AUROTRONE_TUI_PTY_USE_BUILT_CLI: "1",
+    MAX_TUI_PTY_INCLUDE_LOCAL: "1",
+    MAX_TUI_PTY_USE_BUILT_CLI: "1",
   },
   requiresDist: true,
   runner: "blacksmith-4vcpu-ubuntu-2404",
@@ -2695,7 +2695,7 @@ export function createVitestCacheWarmGroups(
 ): Pick<NodeTestShardGroup, "configs" | "env" | "includePatterns" | "shard_name">[] {
   const uiGroup = {
     configs: ["ui/vitest.config.ts"],
-    env: { AUROTRONE_VITEST_MAX_WORKERS: "1" },
+    env: { MAX_VITEST_MAX_WORKERS: "1" },
     includePatterns: [
       "ui/src/components/app-sidebar.catalog.test.ts",
       "ui/src/components/app-sidebar.interactions.test.ts",
@@ -2940,7 +2940,7 @@ function applyNativeSoloTimings(
       job.pretestBuildMode !== undefined ||
       Object.entries(job.env ?? {}).some(
         ([key, value]) =>
-          key !== "AUROTRONE_VITEST_MAX_WORKERS" ||
+          key !== "MAX_VITEST_MAX_WORKERS" ||
           value !== String(NATIVE_SOLO_TIMING_PROFILE.maxWorkers),
       )
     ) {
@@ -3308,8 +3308,8 @@ function packHostedReleaseShards(candidates: NodeTestShard[]): NodeTestShard[] {
           includePatterns: shard.includePatterns,
           env: {
             ...shard.env,
-            AUROTRONE_VITEST_MAX_WORKERS: String(
-              Math.min(2, Number(shard.env?.AUROTRONE_VITEST_MAX_WORKERS ?? 2)),
+            MAX_VITEST_MAX_WORKERS: String(
+              Math.min(2, Number(shard.env?.MAX_VITEST_MAX_WORKERS ?? 2)),
             ),
           },
           pretestBuildMode: shard.pretestBuildMode,
@@ -3892,7 +3892,7 @@ function splitOversizedCompactGroup(
       ? { ...group.env, ...PINNED_COMPACT_GROUP_ENV }
       : undefined;
   if (previousWorkerEnv && MEASURED_GATEWAY_ISOLATED_GROUP_RE.test(group.shard_name)) {
-    delete previousWorkerEnv.AUROTRONE_VITEST_MAX_WORKERS;
+    delete previousWorkerEnv.MAX_VITEST_MAX_WORKERS;
   }
   const previousWorkerGeneration = previousWorkerEnv
     ? createCompactSplitTimingGeneration({
@@ -3906,7 +3906,7 @@ function splitOversizedCompactGroup(
     previousWorkerEnv && MEASURED_GATEWAY_ISOLATED_GROUP_RE.test(group.shard_name)
       ? createCompactSplitTimingGeneration({
           configs: group.configs,
-          env: { ...group.env, AUROTRONE_VITEST_MAX_WORKERS: "8" },
+          env: { ...group.env, MAX_VITEST_MAX_WORKERS: "8" },
           parentShardName: splitTimingParent,
           stripes,
         })
@@ -4028,7 +4028,7 @@ function splitOversizedCompactGroup(
   const serialChildSeconds = new Map<string, number>();
   const nativeProfile = runnerBackend === "github" ? "github" : "blacksmith";
   if (isParallelAgentsCoreGroup(group)) {
-    const { AUROTRONE_VITEST_MAX_WORKERS: _workers, ...env } = group.env ?? {};
+    const { MAX_VITEST_MAX_WORKERS: _workers, ...env } = group.env ?? {};
     const legacy = createCompactSplitTimingGeneration({
       configs: group.configs,
       env,
@@ -4125,8 +4125,8 @@ function splitOversizedCompactGroup(
         !child.pretestBuildMode &&
         patterns.length > 1 &&
         isRuntimePlacementIncludePatterns(patterns) &&
-        (child.env?.AUROTRONE_VITEST_MAX_WORKERS === "2" ||
-          (child.env?.AUROTRONE_VITEST_MAX_WORKERS === undefined &&
+        (child.env?.MAX_VITEST_MAX_WORKERS === "2" ||
+          (child.env?.MAX_VITEST_MAX_WORKERS === undefined &&
             patterns.every((file) => STORAGE_MODULE_WORK_SECONDS.has(file)) &&
             fileWorkFloor >= childFloor))
       ) {
@@ -4352,7 +4352,7 @@ export function createSelectedNodeTestShardBundles(
     const matches = canonicalGroups.filter(
       (group) =>
         group.configs.includes(configs.get(target)!) &&
-        group.env?.AUROTRONE_NODE_TEST_VITEST_ARGS_JSON === undefined &&
+        group.env?.MAX_NODE_TEST_VITEST_ARGS_JSON === undefined &&
         (!group.includePatterns || group.includePatterns.includes(target)),
     );
     if (matches.length !== 1) {
@@ -4384,15 +4384,15 @@ export function createSelectedNodeTestShardBundles(
         canonicalFamilies.set(group, compactStripeFamily(group));
         return [group];
       }
-      const inheritedWorkers = shard.env?.AUROTRONE_VITEST_MAX_WORKERS;
+      const inheritedWorkers = shard.env?.MAX_VITEST_MAX_WORKERS;
       const groupEnv =
         inheritedWorkers !== undefined
           ? {
               ...group.env,
-              AUROTRONE_VITEST_MAX_WORKERS: String(
+              MAX_VITEST_MAX_WORKERS: String(
                 Math.min(
                   Number(inheritedWorkers),
-                  Number(group.env?.AUROTRONE_VITEST_MAX_WORKERS ?? inheritedWorkers),
+                  Number(group.env?.MAX_VITEST_MAX_WORKERS ?? inheritedWorkers),
                 ),
               ),
             }
@@ -4450,14 +4450,14 @@ export function createSelectedNodeTestShardBundles(
     if (
       groups.every(
         (group) =>
-          group.env?.AUROTRONE_VITEST_MAX_WORKERS !== undefined &&
-          Number(group.env.AUROTRONE_VITEST_MAX_WORKERS) <=
-            Number(env.AUROTRONE_VITEST_MAX_WORKERS ?? Infinity) &&
+          group.env?.MAX_VITEST_MAX_WORKERS !== undefined &&
+          Number(group.env.MAX_VITEST_MAX_WORKERS) <=
+            Number(env.MAX_VITEST_MAX_WORKERS ?? Infinity) &&
           (group.fallbackMaxWorkers === undefined ||
-            group.fallbackMaxWorkers <= Number(env.AUROTRONE_VITEST_MAX_WORKERS ?? Infinity)),
+            group.fallbackMaxWorkers <= Number(env.MAX_VITEST_MAX_WORKERS ?? Infinity)),
       )
     ) {
-      delete env.AUROTRONE_VITEST_MAX_WORKERS;
+      delete env.MAX_VITEST_MAX_WORKERS;
     }
     const pretestBuildMode = mergeVitestPretestBuildModes(
       groups.map((group) => group.pretestBuildMode),
@@ -4533,11 +4533,11 @@ export function normalizeSingletonNodeTestJob<
 >(job: T): T {
   if (job.planConcurrency === 2 && job.groups?.length === 1) {
     job.planConcurrency = 1;
-    if (job.groups[0]?.env?.AUROTRONE_VITEST_MAX_WORKERS === undefined) {
+    if (job.groups[0]?.env?.MAX_VITEST_MAX_WORKERS === undefined) {
       job.env = {
         ...job.env,
-        AUROTRONE_VITEST_MAX_WORKERS: String(
-          Math.min(2, Number(job.env?.AUROTRONE_VITEST_MAX_WORKERS ?? 2)),
+        MAX_VITEST_MAX_WORKERS: String(
+          Math.min(2, Number(job.env?.MAX_VITEST_MAX_WORKERS ?? 2)),
         ),
       };
     }
@@ -4681,15 +4681,15 @@ export function packCompactNodeTestJobsToCapacity(
   const boundedWorkers = (job: CompactNodeTestShard) =>
     !job.requiresDist &&
     !job.pretestBuildMode &&
-    Object.keys(job.env ?? {}).every((key) => key === "AUROTRONE_VITEST_MAX_WORKERS") &&
-    Number(job.env?.AUROTRONE_VITEST_MAX_WORKERS ?? 2) <= 2 &&
+    Object.keys(job.env ?? {}).every((key) => key === "MAX_VITEST_MAX_WORKERS") &&
+    Number(job.env?.MAX_VITEST_MAX_WORKERS ?? 2) <= 2 &&
     job.groups.every(
       (group) =>
         !group.requiresDist &&
         !group.pretestBuildMode &&
         Number(
-          group.env?.AUROTRONE_VITEST_MAX_WORKERS ??
-            job.env?.AUROTRONE_VITEST_MAX_WORKERS ??
+          group.env?.MAX_VITEST_MAX_WORKERS ??
+            job.env?.MAX_VITEST_MAX_WORKERS ??
             (job.runner === EXTRA_LARGE_NODE_TEST_RUNNER && job.planConcurrency === 1 ? 8 : 2),
         ) <= 2 &&
         (isParallelCompactGroup(group) || isParallelToolingGroup(group)),
@@ -4778,9 +4778,9 @@ function routeRunsOnJobs(
     if (
       job.requiresDist ||
       job.pretestBuildMode ||
-      (job.env?.AUROTRONE_VITEST_MAX_WORKERS !== undefined &&
-        job.env.AUROTRONE_VITEST_MAX_WORKERS !== "2") ||
-      Object.keys(job.env ?? {}).some((key) => key !== "AUROTRONE_VITEST_MAX_WORKERS")
+      (job.env?.MAX_VITEST_MAX_WORKERS !== undefined &&
+        job.env.MAX_VITEST_MAX_WORKERS !== "2") ||
+      Object.keys(job.env ?? {}).some((key) => key !== "MAX_VITEST_MAX_WORKERS")
     ) {
       return [job];
     }
@@ -4795,10 +4795,10 @@ function routeRunsOnJobs(
         group.configs[0] !== "test/vitest/vitest.cron.config.ts" ||
         !group.includePatterns?.length ||
         group.includePatterns.some((file) => !file.startsWith("src/cron/")) ||
-        (group.env?.AUROTRONE_VITEST_MAX_WORKERS !== undefined &&
-          group.env.AUROTRONE_VITEST_MAX_WORKERS !== "2") ||
-        (group.env?.AUROTRONE_VITEST_MAX_WORKERS === undefined &&
-          job.env?.AUROTRONE_VITEST_MAX_WORKERS === undefined &&
+        (group.env?.MAX_VITEST_MAX_WORKERS !== undefined &&
+          group.env.MAX_VITEST_MAX_WORKERS !== "2") ||
+        (group.env?.MAX_VITEST_MAX_WORKERS === undefined &&
+          job.env?.MAX_VITEST_MAX_WORKERS === undefined &&
           job.planConcurrency !== 2)
       ) {
         return true;
@@ -5153,7 +5153,7 @@ function createCompactNodeTestShardBundles(
                 seconds,
                 Math.min(
                   options.runnerBackend === "github" ? 2 : 8,
-                  readPositiveEnvInt("AUROTRONE_VITEST_MAX_WORKERS", group.env ?? {}, 8),
+                  readPositiveEnvInt("MAX_VITEST_MAX_WORKERS", group.env ?? {}, 8),
                 ),
                 options.runnerBackend,
               ).seconds,
@@ -5596,7 +5596,7 @@ function createCompactNodeTestShardBundles(
         if (
           job.groups.some(
             (group) =>
-              group.env?.AUROTRONE_VITEST_MAX_WORKERS === undefined &&
+              group.env?.MAX_VITEST_MAX_WORKERS === undefined &&
               !isParallelCommandsGroup(group) &&
               !isRuntimePlacementIncludePatterns(group.includePatterns),
           )
@@ -5604,7 +5604,7 @@ function createCompactNodeTestShardBundles(
           return undefined;
         }
         return job.groups.map((group) =>
-          group.env?.AUROTRONE_VITEST_MAX_WORKERS !== undefined || isParallelCommandsGroup(group)
+          group.env?.MAX_VITEST_MAX_WORKERS !== undefined || isParallelCommandsGroup(group)
             ? group
             : Object.assign({}, group, { env: { ...group.env, ...PINNED_COMPACT_GROUP_ENV } }),
         );
@@ -5615,12 +5615,12 @@ function createCompactNodeTestShardBundles(
 
   for (const job of compactJobs) {
     if (
-      job.env?.AUROTRONE_VITEST_MAX_WORKERS !== "2" ||
+      job.env?.MAX_VITEST_MAX_WORKERS !== "2" ||
       !job.groups.some((group) => usesMeasuredCompactWorkers(group, options.runnerBackend))
     ) {
       continue;
     }
-    const { AUROTRONE_VITEST_MAX_WORKERS: _workers, ...env } = job.env;
+    const { MAX_VITEST_MAX_WORKERS: _workers, ...env } = job.env;
     job.env = Object.keys(env).length > 0 ? env : undefined;
     job.groups = job.groups.map((group) =>
       usesMeasuredCompactWorkers(group, options.runnerBackend)
@@ -5628,8 +5628,8 @@ function createCompactNodeTestShardBundles(
         : Object.assign({}, group, {
             env: {
               ...group.env,
-              AUROTRONE_VITEST_MAX_WORKERS: String(
-                Math.min(2, Number(group.env?.AUROTRONE_VITEST_MAX_WORKERS ?? 2)),
+              MAX_VITEST_MAX_WORKERS: String(
+                Math.min(2, Number(group.env?.MAX_VITEST_MAX_WORKERS ?? 2)),
               ),
             },
           }),
@@ -5703,7 +5703,7 @@ function createCompactNodeTestShardBundles(
     const workers =
       job.runner === EXTRA_LARGE_NODE_TEST_RUNNER &&
       job.planConcurrency === 1 &&
-      job.env?.AUROTRONE_VITEST_MAX_WORKERS === undefined &&
+      job.env?.MAX_VITEST_MAX_WORKERS === undefined &&
       options.runnerBackend !== "github"
         ? 8
         : 2;
@@ -5718,7 +5718,7 @@ function createCompactNodeTestShardBundles(
         previousSeconds,
         Math.min(
           workers,
-          readPositiveEnvInt("AUROTRONE_VITEST_MAX_WORKERS", group.env ?? {}, workers),
+          readPositiveEnvInt("MAX_VITEST_MAX_WORKERS", group.env ?? {}, workers),
         ),
         options.runnerBackend,
       );

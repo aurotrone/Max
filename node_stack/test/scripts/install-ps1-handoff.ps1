@@ -18,17 +18,17 @@ foreach ($definition in $ast.EndBlock.Statements) {
 
 $shimDirectory = Join-Path $FixtureRoot 'handoff & ! %PATH% fixture'
 $null = New-Item -ItemType Directory -Force -Path $shimDirectory
-$script:shimPath = Join-Path $shimDirectory "aurotrone.cmd"
-$env:AUROTRONE_HANDOFF_MARKER = Join-Path $FixtureRoot "marker.txt"
-$env:AUROTRONE_INSTALLER_SETUP_SHIM = "previous-value"
-function Get-AurotroneCommandPath { return $script:shimPath }
+$script:shimPath = Join-Path $shimDirectory "max.cmd"
+$env:MAX_HANDOFF_MARKER = Join-Path $FixtureRoot "marker.txt"
+$env:MAX_INSTALLER_SETUP_SHIM = "previous-value"
+function Get-MaxCommandPath { return $script:shimPath }
 
 if ($Scenario -eq "failure") {
     Set-Content -LiteralPath $script:shimPath -Value "@echo off" -Encoding ASCII
     function Get-TrustedWindowsCmdExe { return (Join-Path $FixtureRoot "missing-cmd.exe") }
     $script:launchError = $null
     $records = @(& {
-        try { Invoke-InteractiveAurotroneCommand onboard } catch { $script:launchError = $_.Exception.Message }
+        try { Invoke-InteractiveMaxCommand onboard } catch { $script:launchError = $_.Exception.Message }
     } 6>&1)
     # Avoid formatter line wrapping of long recovery commands on Windows PowerShell.
     $output = ($records | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine
@@ -39,24 +39,24 @@ if ($Scenario -eq "failure") {
     }
 } else {
     foreach ($exitCode in @(0, 23)) {
-        $batch = "@echo off`r`n> `"%AUROTRONE_HANDOFF_MARKER%`" echo %~1`r`nexit /b $exitCode`r`n"
+        $batch = "@echo off`r`n> `"%MAX_HANDOFF_MARKER%`" echo %~1`r`nexit /b $exitCode`r`n"
         [System.IO.File]::WriteAllText($script:shimPath, $batch, [System.Text.Encoding]::ASCII)
         $launchError = $null
-        try { Invoke-InteractiveAurotroneCommand onboard } catch { $launchError = $_.Exception.Message }
-        if ((Get-Content -LiteralPath $env:AUROTRONE_HANDOFF_MARKER -Raw).Trim() -ne "onboard") {
+        try { Invoke-InteractiveMaxCommand onboard } catch { $launchError = $_.Exception.Message }
+        if ((Get-Content -LiteralPath $env:MAX_HANDOFF_MARKER -Raw).Trim() -ne "onboard") {
             throw "The batch shim did not receive the onboarding command."
         }
-        Remove-Item -LiteralPath $env:AUROTRONE_HANDOFF_MARKER
+        Remove-Item -LiteralPath $env:MAX_HANDOFF_MARKER
         if ($exitCode -eq 0 -and $launchError) { throw $launchError }
-        if ($exitCode -ne 0 -and $launchError -ne "aurotrone onboard failed with exit code 23.") {
+        if ($exitCode -ne 0 -and $launchError -ne "max onboard failed with exit code 23.") {
             throw "Child exit status was not preserved: $launchError"
         }
-        if ($env:AUROTRONE_INSTALLER_SETUP_SHIM -ne "previous-value") {
+        if ($env:MAX_INSTALLER_SETUP_SHIM -ne "previous-value") {
             throw "The launch did not restore its temporary environment value."
         }
     }
 }
-if ($env:AUROTRONE_INSTALLER_SETUP_SHIM -ne "previous-value") {
+if ($env:MAX_INSTALLER_SETUP_SHIM -ne "previous-value") {
     throw "The failed launch did not restore its temporary environment value."
 }
 Write-Output "handoff $Scenario passed"

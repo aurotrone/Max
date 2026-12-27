@@ -11,7 +11,7 @@ export function isNodeVersionAtLeast(
   version: NodeReleaseVersion | null,
   minimum: NodeReleaseVersion,
 ): boolean;
-export function isSupportedAurotroneNodeVersion(value: unknown): boolean;
+export function isSupportedMaxNodeVersion(value: unknown): boolean;
 export const PROCESS_NODE_VERSION_CHECK: string;
 
 export const SUPPORTED_NODE_VERSIONS: string;
@@ -27,4 +27,4 @@ export function emitNodeSecurityWarning(value: unknown, write?: (message: string
 export function classifyUnsupportedNodeCommand(
   argv: readonly string[],
 ): "diagnostic" | "update" | null;
-export function canRunAurotroneNodeDiagnostics(value: unknown, hasNodeSqlite: boolean): boolean;
+export function canRunMaxNodeDiagnostics(value: unknown, hasNodeSqlite: boolean): boolean;

@@ -22,7 +22,7 @@ import {
 import { escapeRegExp } from "./regexp.mjs";
 import { exactIdFilter } from "./rolldown-id-filter.mts";
 
-const WORKER_DEPLOY_BUILD_PLUGIN_NAME = "aurotrone:worker-deploy";
+const WORKER_DEPLOY_BUILD_PLUGIN_NAME = "max:worker-deploy";
 export const WORKER_DEPLOY_OPTIONAL_NATIVE_MODULE_ID = `${path.resolve("src/worker/worker-deploy-runtime.ts")}?optional-native`;
 
 const PLAYWRIGHT_PACKAGE_INIT = `    packageRoot = import_path8.default.join(__dirname, "..");
@@ -114,7 +114,7 @@ export function resolveWorkerDeployGeneratorInputs(rootDir = process.cwd()) {
     ),
     resolveFsSafePackageManifest(rootDir),
     path.join(rootDir, "pnpm-lock.yaml"),
-    path.join(rootDir, "extensions/code-mode-quickjs/aurotrone.plugin.json"),
+    path.join(rootDir, "extensions/code-mode-quickjs/max.plugin.json"),
     resolveQuickJsWasiAsset(rootDir, "quickjs-wasi/quickjs.wasm"),
     resolveQuickJsWasiAsset(rootDir, "quickjs-wasi/encoding.so"),
   ] as const;
@@ -122,7 +122,7 @@ export function resolveWorkerDeployGeneratorInputs(rootDir = process.cwd()) {
 
 export function shouldBuildWorkerDeployBundle(env: NodeJS.ProcessEnv = process.env) {
   return (
-    env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD !== "1" || env.AUROTRONE_BUILD_WORKER_DEPLOY_BUNDLE !== "0"
+    env.MAX_RUN_NODE_SKIP_DTS_BUILD !== "1" || env.MAX_BUILD_WORKER_DEPLOY_BUNDLE !== "0"
   );
 }
 
@@ -176,12 +176,12 @@ export function createWorkerDeployBuildPlugin(rootDir = process.cwd()) {
   );
   const fsSafeWindowsSecurityPath = fs.realpathSync(
     path.join(
-      path.dirname(require.resolve("@aurotrone/fs-safe/package.json")),
+      path.dirname(require.resolve("@max/fs-safe/package.json")),
       "dist/windows-security-command.js",
     ),
   );
   const fsSafeWatchIoPath = fs.realpathSync(
-    path.join(path.dirname(require.resolve("@aurotrone/fs-safe/package.json")), "dist/watch-io.js"),
+    path.join(path.dirname(require.resolve("@max/fs-safe/package.json")), "dist/watch-io.js"),
   );
   const fsSafeWatchWorkerPath = fs.realpathSync(
     path.join(path.dirname(fsSafeWatchIoPath), "watch-io-worker.js"),
@@ -228,8 +228,8 @@ export function createWorkerDeployBuildPlugin(rootDir = process.cwd()) {
       const manifest = resolveFsSafePackageManifest(rootDir);
       this.addWatchFile(path.join(rootDir, "pnpm-lock.yaml"));
       this.addWatchFile(quickJsManifestPath);
-      const meta = this.meta as typeof this.meta & { aurotroneStandaloneSource?: boolean };
-      if (meta.aurotroneStandaloneSource !== true) {
+      const meta = this.meta as typeof this.meta & { maxStandaloneSource?: boolean };
+      if (meta.maxStandaloneSource !== true) {
         for (const [fileName, source] of Object.entries(wasmAssets)) {
           this.emitFile({
             type: "asset",
@@ -298,13 +298,13 @@ export function createWorkerDeployBuildPlugin(rootDir = process.cwd()) {
           meta?: {
             rollupVersion?: string;
             watchMode?: boolean;
-            aurotroneStandaloneSource?: boolean;
+            maxStandaloneSource?: boolean;
           };
         },
         code: string,
         id: string,
       ) {
-        const embedWasm = this.meta?.aurotroneStandaloneSource === true;
+        const embedWasm = this.meta?.maxStandaloneSource === true;
         const fsSafeTransform = fsSafeAssets.transform.handler.call(this, code, id);
         if (fsSafeTransform !== null) {
           return transformWorkerDarwinNativeLoader(fsSafeTransform, nativeAssets);
@@ -329,7 +329,7 @@ export function createWorkerDeployBuildPlugin(rootDir = process.cwd()) {
           );
         }
         if (resolvedId === browserRuntimeBridgePath) {
-          if (this.meta?.aurotroneStandaloneSource === true) {
+          if (this.meta?.maxStandaloneSource === true) {
             const placeholder = `  async createAttachedBrowserToolRuntime() {
     throw new Error("worker deploy Browser runtime was not composed by the build");
   }`;
@@ -348,11 +348,11 @@ export function createWorkerDeployBuildPlugin(rootDir = process.cwd()) {
         }
         if (resolvedId === codeModeExecutorPath) {
           return `import type { CodeModeExecutor } from "../agents/code-mode-executor-types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isManifestPluginOwnerAllowedByControlPlanePolicy } from "./manifest-control-plane-policy.js";
 const plugin = { ...${fs.readFileSync(quickJsManifestPath, "utf8")}, origin: "bundled" as const };
 export function resolvePluginCodeModeExecutor(
-  executorId: CodeModeExecutor["id"], config?: AurotroneConfig,
+  executorId: CodeModeExecutor["id"], config?: MaxConfig,
   _options?: { portableWorker?: boolean },
 ): CodeModeExecutor {
   if (!plugin.contracts.codeModeExecutors.includes(executorId) ||
@@ -433,7 +433,7 @@ export function resolvePluginCodeModeExecutor(
           );
         }
         if (resolvedId === playwrightRuntimePath) {
-          if (this.meta?.aurotroneStandaloneSource !== true) {
+          if (this.meta?.maxStandaloneSource !== true) {
             return WORKER_PLAYWRIGHT_RUNTIME;
           }
           const replacements: readonly (readonly [string, string])[] = [
@@ -494,7 +494,7 @@ export function resolvePluginCodeModeExecutor(
             this.error("ws bootstrap changed; update the worker deploy transform");
           }
           const wsPackageRoot = resolveWsPackageRoot();
-          if (this.meta?.aurotroneStandaloneSource !== true) {
+          if (this.meta?.maxStandaloneSource !== true) {
             const installedWsWrapperUrl = pathToFileURL(
               fs.realpathSync(path.join(wsPackageRoot, "wrapper.mjs")),
             ).href;

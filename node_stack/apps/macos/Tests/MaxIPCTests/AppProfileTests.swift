@@ -1,8 +1,8 @@
 import Darwin
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.serialized)
 struct AppProfileTests {
@@ -11,16 +11,16 @@ struct AppProfileTests {
             #expect(AppDefaults.standard === UserDefaults.standard)
         }
         for raw in [nil, "", " default ", "Default"] {
-            let profile = AppProfile(environment: raw.map { ["AUROTRONE_PROFILE": $0] } ?? [:])
+            let profile = AppProfile(environment: raw.map { ["MAX_PROFILE": $0] } ?? [:])
             #expect(profile.name == nil)
             #expect(profile.validationError == nil)
-            #expect(profile.gatewayLaunchAgentLabel == "ai.aurotrone.gateway")
+            #expect(profile.gatewayLaunchAgentLabel == "ai.max.gateway")
             #expect(profile.defaultsSuiteName == nil)
-            #expect(profile.keychainService(base: "ai.aurotrone.test") == "ai.aurotrone.test")
+            #expect(profile.keychainService(base: "ai.max.test") == "ai.max.test")
             #expect(GatewayTLSStore.resolvedKeychainService(suffix: profile.keychainServiceSuffix) ==
-                "ai.aurotrone.tls-pinning")
+                "ai.max.tls-pinning")
             #expect(profile.stateDirectoryURL(homeDirectory: URL(fileURLWithPath: "/Users/test")).path ==
-                "/Users/test/.aurotrone")
+                "/Users/test/.max")
             #expect(profile.cliRootArguments.isEmpty)
         }
     }
@@ -28,38 +28,38 @@ struct AppProfileTests {
     @Test func `current profile scopes credential service identities`() {
         let suffix = AppProfile.current.name.map { ".profile.\($0)" } ?? ""
         #if DEBUG
-        #expect(MacGatewayProfileStore.service == "ai.aurotrone.gateway-profiles.debug\(suffix)")
-        #expect(GatewayActivationBindingKeyStore.service == "ai.aurotrone.onboarding-route-binding.debug\(suffix)")
+        #expect(MacGatewayProfileStore.service == "ai.max.gateway-profiles.debug\(suffix)")
+        #expect(GatewayActivationBindingKeyStore.service == "ai.max.onboarding-route-binding.debug\(suffix)")
         #else
-        #expect(MacGatewayProfileStore.service == "ai.aurotrone.gateway-profiles\(suffix)")
-        #expect(GatewayActivationBindingKeyStore.service == "ai.aurotrone.onboarding-route-binding\(suffix)")
+        #expect(MacGatewayProfileStore.service == "ai.max.gateway-profiles\(suffix)")
+        #expect(GatewayActivationBindingKeyStore.service == "ai.max.onboarding-route-binding\(suffix)")
         #endif
     }
 
     @Test func `named profile owns every persistent namespace`() {
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "work_2"])
+        let profile = AppProfile(environment: ["MAX_PROFILE": "work_2"])
         #expect(profile.name == "work_2")
         #expect(profile.validationError == nil)
-        #expect(profile.gatewayLaunchAgentLabel == "ai.aurotrone.work_2")
-        #expect(profile.defaultsSuiteName == "ai.aurotrone.mac.profile.work_2")
-        #expect(profile.keychainService(base: "ai.aurotrone.test") == "ai.aurotrone.test.profile.work_2")
+        #expect(profile.gatewayLaunchAgentLabel == "ai.max.work_2")
+        #expect(profile.defaultsSuiteName == "ai.max.mac.profile.work_2")
+        #expect(profile.keychainService(base: "ai.max.test") == "ai.max.test.profile.work_2")
         #expect(profile.stateDirectoryURL(homeDirectory: URL(fileURLWithPath: "/Users/test")).path ==
-            "/Users/test/.aurotrone-work_2")
+            "/Users/test/.max-work_2")
         #expect(profile.stateDirectoryURL(homeDirectory: URL(fileURLWithPath: "/Users/test")) !=
-            AppProfile(environment: ["AUROTRONE_PROFILE": "personal"])
+            AppProfile(environment: ["MAX_PROFILE": "personal"])
             .stateDirectoryURL(homeDirectory: URL(fileURLWithPath: "/Users/test")))
         #expect(profile.cliRootArguments == ["--profile", "work_2"])
         #expect(GatewayTLSStore.resolvedKeychainService(suffix: profile.keychainServiceSuffix) ==
-            "ai.aurotrone.tls-pinning.profile.work_2")
+            "ai.max.tls-pinning.profile.work_2")
         #expect(CommandResolver.nodeHostWorkerCommand(
             prefix: ["/usr/bin/node", "/repo/scripts/run-node.mjs"],
             profile: profile) == [
             "/usr/bin/node", "/repo/scripts/run-node.mjs", "--profile", "work_2", "node", "worker",
         ])
         #expect(CommandResolver.nodeHostWorkerCommand(
-            prefix: ["/opt/aurotrone"],
+            prefix: ["/opt/max"],
             profile: profile) == [
-            "/opt/aurotrone", "--profile", "work_2", "node", "worker",
+            "/opt/max", "--profile", "work_2", "node", "worker",
         ])
     }
 
@@ -68,9 +68,9 @@ struct AppProfileTests {
             (nil, []), (true, ["--desktop-sharing"]), (false, ["--no-desktop-sharing"]),
         ]
         for profileName in [nil, "work_2"] as [String?] {
-            let profile = AppProfile(environment: profileName.map { ["AUROTRONE_PROFILE": $0] } ?? [:])
+            let profile = AppProfile(environment: profileName.map { ["MAX_PROFILE": $0] } ?? [:])
             let profileArguments = profileName.map { ["--profile", $0] } ?? []
-            for prefix in [["/usr/bin/node", "/repo/scripts/run-node.mjs"], ["/opt/aurotrone"]] {
+            for prefix in [["/usr/bin/node", "/repo/scripts/run-node.mjs"], ["/opt/max"]] {
                 for (enabled, expectedFlags) in choices {
                     #expect(CommandResolver.nodeHostWorkerCommand(
                         prefix: prefix,
@@ -88,11 +88,11 @@ struct AppProfileTests {
             "Work", "gateway", "mac", "node",
         ]
         for raw in invalid {
-            let profile = AppProfile(environment: ["AUROTRONE_PROFILE": raw])
+            let profile = AppProfile(environment: ["MAX_PROFILE": raw])
             #expect(profile.name == nil)
             #expect(profile.validationError != nil)
         }
-        #expect(AppProfile(environment: ["AUROTRONE_PROFILE": String(repeating: "a", count: 64)]).name != nil)
+        #expect(AppProfile(environment: ["MAX_PROFILE": String(repeating: "a", count: 64)]).name != nil)
     }
 
     @Test func `colliding profile apps cannot reserve the same exact port`() throws {
@@ -101,12 +101,12 @@ struct AppProfileTests {
         let home = root.appendingPathComponent("home", isDirectory: true)
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
         let first = ProfileGatewayPortReservation.acquire(
-            profile: AppProfile(environment: ["AUROTRONE_PROFILE": "p1402"]),
+            profile: AppProfile(environment: ["MAX_PROFILE": "p1402"]),
             port: 55636,
             homeDirectory: home,
             temporaryDirectory: root)
         let second = ProfileGatewayPortReservation.acquire(
-            profile: AppProfile(environment: ["AUROTRONE_PROFILE": "p2380"]),
+            profile: AppProfile(environment: ["MAX_PROFILE": "p2380"]),
             port: 55636,
             homeDirectory: home,
             temporaryDirectory: root)
@@ -122,29 +122,29 @@ struct AppProfileTests {
         let home = root.appendingPathComponent("home", isDirectory: true)
         let agents = home.appendingPathComponent("Library/LaunchAgents", isDirectory: true)
         try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
-        let serviceEnv = home.appendingPathComponent(".aurotrone-p1402/service-env", isDirectory: true)
+        let serviceEnv = home.appendingPathComponent(".max-p1402/service-env", isDirectory: true)
         try FileManager.default.createDirectory(at: serviceEnv, withIntermediateDirectories: true)
-        let wrapper = serviceEnv.appendingPathComponent("ai.aurotrone.p1402-env-wrapper.sh")
-        let environment = serviceEnv.appendingPathComponent("ai.aurotrone.p1402.env")
+        let wrapper = serviceEnv.appendingPathComponent("ai.max.p1402-env-wrapper.sh")
+        let environment = serviceEnv.appendingPathComponent("ai.max.p1402.env")
         try Data("#!/bin/sh\n".utf8).write(to: wrapper)
         try Data("""
-        export AUROTRONE_SERVICE_MARKER='aurotrone'
-        export AUROTRONE_SERVICE_KIND='gateway'
+        export MAX_SERVICE_MARKER='max'
+        export MAX_SERVICE_KIND='gateway'
 
         """.utf8).write(to: environment)
         let data = try PropertyListSerialization.data(
             fromPropertyList: [
                 "ProgramArguments": [
                     "/bin/sh", wrapper.path, environment.path,
-                    "node", "aurotrone.mjs", "gateway", "--port", "55636",
+                    "node", "max.mjs", "gateway", "--port", "55636",
                 ],
             ],
             format: .xml,
             options: 0)
-        try data.write(to: agents.appendingPathComponent("ai.aurotrone.p1402.plist"))
+        try data.write(to: agents.appendingPathComponent("ai.max.p1402.plist"))
 
         let reservation = ProfileGatewayPortReservation.acquire(
-            profile: AppProfile(environment: ["AUROTRONE_PROFILE": "p2380"]),
+            profile: AppProfile(environment: ["MAX_PROFILE": "p2380"]),
             port: 55636,
             homeDirectory: home,
             temporaryDirectory: root)
@@ -169,14 +169,14 @@ struct AppProfileTests {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path)
         let defaultProfile = AppProfile(environment: [:])
-        let workProfile = AppProfile(environment: ["AUROTRONE_PROFILE": "work"])
+        let workProfile = AppProfile(environment: ["MAX_PROFILE": "work"])
         let defaultURL = defaultProfile.instanceLockURL(systemTemporaryDirectory: root)
         let namedURL = workProfile.instanceLockURL(systemTemporaryDirectory: root)
         #expect(defaultURL != namedURL)
         #expect(workProfile.instanceLockURL(systemTemporaryDirectory: root) ==
             AppProfile(environment: [
-                "AUROTRONE_PROFILE": "work",
-                "AUROTRONE_STATE_DIR": "/different/state",
+                "MAX_PROFILE": "work",
+                "MAX_STATE_DIR": "/different/state",
             ]).instanceLockURL(systemTemporaryDirectory: root))
         var defaultLock: AppInstanceLock?
         switch AppInstanceLock.acquire(url: defaultURL) {
@@ -227,7 +227,7 @@ struct AppProfileTests {
             Issue.record("Expected symlink lock rejection")
         }
 
-        let unsafeURL = AppProfile(environment: ["AUROTRONE_PROFILE": "unsafe"])
+        let unsafeURL = AppProfile(environment: ["MAX_PROFILE": "unsafe"])
             .instanceLockURL(systemTemporaryDirectory: root)
         let unsafe = unsafeURL.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: unsafe, withIntermediateDirectories: true)
@@ -242,7 +242,7 @@ struct AppProfileTests {
         let first = ExecApprovalsStore.socketPath(stateDirectoryURL: longState, profileActive: true)
         let second = ExecApprovalsStore.socketPath(stateDirectoryURL: longState, profileActive: true)
         #expect(first == second)
-        #expect(first.hasPrefix("/tmp/aurotrone-\(geteuid())/exec-approvals-"))
+        #expect(first.hasPrefix("/tmp/max-\(geteuid())/exec-approvals-"))
         #expect(first.utf8.count < MemoryLayout.size(ofValue: sockaddr_un().sun_path))
         #expect(ExecApprovalsStore.socketPath(stateDirectoryURL: longState, profileActive: false)
             .hasPrefix(longState.path))

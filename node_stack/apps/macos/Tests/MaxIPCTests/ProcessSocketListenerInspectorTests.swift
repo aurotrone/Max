@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 #if canImport(Darwin)
 import Darwin

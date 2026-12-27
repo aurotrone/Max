@@ -1,21 +1,21 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
-struct OnboardingAurotroneIDRenderTests {
-    @Test(.enabled(if: !AurotroneIDNodeNativeEndpoint.isPackaged &&
-            ProcessInfo.processInfo.environment["AUROTRONE_ONBOARDING_RENDER_DIR"] != nil))
+struct OnboardingMaxIDRenderTests {
+    @Test(.enabled(if: !MaxIDNodeNativeEndpoint.isPackaged &&
+            ProcessInfo.processInfo.environment["MAX_ONBOARDING_RENDER_DIR"] != nil))
     func `unpackaged production invitation entry renders unavailable`() throws {
         let output = try OnboardingRenderTests.outputDirectory()
         for dark in [false, true] {
-            let model = OnboardingAurotroneIDModel(service: OnboardingNodeInvitationService())
+            let model = OnboardingMaxIDModel(service: OnboardingNodeInvitationService())
             #expect(model.begin(.joinNode) == nil)
             try #require(model.unavailableReason != nil)
             try #require(model.step == .nodeInvitation)
             try OnboardingRenderTests.capture(
-                OnboardingAurotroneIDView(model: model),
+                OnboardingMaxIDView(model: model),
                 name: "id-node-unavailable",
                 label: "Production availability gate · native transport not packaged · no enrollment",
                 output: output,
@@ -25,11 +25,11 @@ struct OnboardingAurotroneIDRenderTests {
         }
     }
 
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["AUROTRONE_ONBOARDING_RENDER_DIR"] != nil))
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MAX_ONBOARDING_RENDER_DIR"] != nil))
     func `native ID screens render with explicit fixture data`() async throws {
         let output = try OnboardingRenderTests.outputDirectory()
         let approval = URL(string: "https://fixture.example.test/access")
-        let cases: [(String, OnboardingAurotroneIDStep)] = [
+        let cases: [(String, OnboardingMaxIDStep)] = [
             ("id-node-invitation", .nodeInvitation),
             ("id-node-connecting", .nodeConnection(auro: "studio-fixture", connected: false)),
             ("id-node-connected", .nodeConnection(auro: "studio-fixture", connected: true)),
@@ -71,11 +71,11 @@ struct OnboardingAurotroneIDRenderTests {
         for (name, step) in cases {
             let dependency = try #require(dependencies[name])
             for dark in [false, true] {
-                let model = OnboardingAurotroneIDModel(service: RenderService(step: step))
+                let model = OnboardingMaxIDModel(service: RenderService(step: step))
                 await model.begin(.connect)?.value
                 try #require(model.step == step)
                 try OnboardingRenderTests.capture(
-                    OnboardingAurotroneIDView(model: model),
+                    OnboardingMaxIDView(model: model),
                     name: name,
                     label: "Native sheet · FIXTURE data\nMissing: \(dependency)",
                     output: output,
@@ -88,15 +88,15 @@ struct OnboardingAurotroneIDRenderTests {
 }
 
 @MainActor
-private struct RenderService: OnboardingAurotroneIDService {
+private struct RenderService: OnboardingMaxIDService {
     let unavailableReason: String? = nil
-    let step: OnboardingAurotroneIDStep
+    let step: OnboardingMaxIDStep
 
-    func start(_: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
+    func start(_: OnboardingMaxIDIntent) async throws -> OnboardingMaxIDStep {
         self.step
     }
 
-    func perform(_: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
+    func perform(_: OnboardingMaxIDAction) async throws -> OnboardingMaxIDStep {
         self.step
     }
 

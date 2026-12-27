@@ -2,31 +2,31 @@ import AppKit
 import Darwin
 import Dispatch
 import Foundation
-import AurotroneKit
-import AurotroneNativeState
+import MaxKit
+import MaxNativeState
 import OSLog
 import SwiftUI
 
 /// Routes private maintenance commands before SwiftUI constructs or activates the application.
 @main
-enum AurotroneProcessMain {
+enum MaxProcessMain {
     static func main() {
-        if let status = AurotroneProcessEntrypoint.run(arguments: CommandLine.arguments, launchApplication: {
+        if let status = MaxProcessEntrypoint.run(arguments: CommandLine.arguments, launchApplication: {
             guard GatewayKeychainAccess.configure(launchPlan: .current) == 0 else {
                 fputs(
-                    "Aurotrone could not disable Keychain interaction for --no-activate. Relaunch without the flag.\n",
+                    "Max could not disable Keychain interaction for --no-activate. Relaunch without the flag.\n",
                     stderr)
                 Darwin.exit(2)
             }
             AppActivation.shared.configureLaunch()
-            AurotroneApp.main()
+            MaxApp.main()
         }) {
             Darwin.exit(status)
         }
     }
 }
 
-enum AurotroneProcessEntrypoint {
+enum MaxProcessEntrypoint {
     static func run(arguments: [String], bundle: Bundle = .main, launchApplication: () -> Void) -> Int32? {
         if let status = CloudWorkerHost.runIfRequested(arguments: arguments, bundle: bundle) {
             return status
@@ -42,40 +42,40 @@ enum AurotroneProcessEntrypoint {
     }
 }
 
-struct AurotroneApp: App {
+struct MaxApp: App {
     // periphery:ignore - SwiftUI installs the application delegate through this property wrapper.
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @Environment(\.openSettings) private var openSettings
     @State private var state: AppState
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "app")
+    private static let logger = Logger(subsystem: "ai.max", category: "app")
 
     init() {
         let launchPlan = AppLaunchRuntimePlan.current
         if let error = AppProfile.current.validationError {
             if launchPlan.isElevationHost {
-                fputs("Aurotrone elevation host profile is invalid: \(error.localizedDescription)\n", stderr)
+                fputs("Max elevation host profile is invalid: \(error.localizedDescription)\n", stderr)
                 Darwin.exit(2)
             }
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "Aurotrone profile is invalid"
+            alert.messageText = "Max profile is invalid"
             alert.informativeText = error.localizedDescription
             if launchPlan.allowsActivation {
                 AppActivation.shared.presentAlert(alert)
             } else {
-                Self.logger.error("Aurotrone profile is invalid: \(error.localizedDescription, privacy: .public)")
+                Self.logger.error("Max profile is invalid: \(error.localizedDescription, privacy: .public)")
             }
             Darwin.exit(2)
         }
         if AppProfile.current.isActive,
-           !DeviceIdentityStore.configureStateDirectory(AurotronePaths.stateDirURL)
+           !DeviceIdentityStore.configureStateDirectory(MaxPaths.stateDirURL)
         {
             fatalError("Device identity state root was already used before app profile configuration")
         }
         guard GatewayTLSStore.configureKeychainServiceSuffix(AppProfile.current.keychainServiceSuffix) else {
             fatalError("Gateway TLS Keychain namespace was already used by another app profile")
         }
-        AurotroneLogging.bootstrapIfNeeded()
+        MaxLogging.bootstrapIfNeeded()
 
         Self.applyAttachOnlyOverrideIfNeeded(plan: launchPlan)
         _state = State(initialValue: AppStateStore.shared)
@@ -121,7 +121,7 @@ struct AurotroneApp: App {
                 }
             }
             CommandGroup(replacing: .appInfo) {
-                Button("About Aurotrone") {
+                Button("About Max") {
                     AppNavigationActions.openAbout()
                 }
             }
@@ -194,7 +194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var pendingDashboardOpen = false
     private var terminationCleanupFinished = false
     private var profileInstanceLock: AppInstanceLock?
-    private let credentialLogger = Logger(subsystem: "ai.aurotrone", category: "credentials")
+    private let credentialLogger = Logger(subsystem: "ai.max", category: "credentials")
     private static func cleanUpProcesses() async {
         let execHostCleanup = ExecApprovalsPromptServer.shared.stop()
         let macControlCleanup = MacControlServer.shared.stop()
@@ -224,14 +224,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let isReplacementHandoff = hasReplacementMetadata &&
             ApplicationRelocator.acceptReplacementHandoff(environment: environment)
         if hasReplacementMetadata, !isReplacementHandoff {
-            fputs("Aurotrone replacement handoff authentication failed.\n", stderr)
+            fputs("Max replacement handoff authentication failed.\n", stderr)
             Darwin.exit(2)
         }
         let ownership = AppInstanceLock.acquire(
             url: AppProfile.current.instanceLockURL(),
             waitMilliseconds: isReplacementHandoff ? 5000 : 0)
         if let exitCode = Self.processExitCode(for: ownership) {
-            fputs("Aurotrone profile is already running.\n", stderr)
+            fputs("Max profile is already running.\n", stderr)
             Darwin.exit(exitCode)
         }
         let (profileInstanceLock, instanceOwnershipFailure): (AppInstanceLock?, String?) = switch ownership {
@@ -250,18 +250,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let instanceOwnershipFailure {
             if AppLaunchRuntimePlan.current.isElevationHost {
                 fputs(
-                    "Aurotrone elevation host could not claim its instance lock: \(instanceOwnershipFailure)\n",
+                    "Max elevation host could not claim its instance lock: \(instanceOwnershipFailure)\n",
                     stderr)
                 Darwin.exit(2)
             }
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "Aurotrone could not claim its instance lock"
+            alert.messageText = "Max could not claim its instance lock"
             alert.informativeText = instanceOwnershipFailure
             if AppLaunchRuntimePlan.current.allowsActivation {
                 AppActivation.shared.presentAlert(alert)
             } else {
-                fputs("Aurotrone could not claim its instance lock: \(instanceOwnershipFailure)\n", stderr)
+                fputs("Max could not claim its instance lock: \(instanceOwnershipFailure)\n", stderr)
             }
             Darwin.exit(2)
         }
@@ -350,12 +350,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             var installedService: GatewayLaunchAgentManager.InstalledServiceCLI?
             do {
                 let root = DeviceIdentityStore.stateDirectoryURL
-                let executionRoot = AurotronePaths.stateDirURL
+                let executionRoot = MaxPaths.stateDirURL
                 if BundledRuntime.isBundledApp {
                     let prepare = {
                         try await ClientCredentialStartup.prepare(
                             root: executionRoot,
-                            configURL: AurotronePaths.configURL)
+                            configURL: MaxPaths.configURL)
                     }
                     installedService = GatewayLaunchAgentManager.installedServiceCLI()
                     if let replacement = await StaleGatewayServiceReplacement.detect(previous: installedService) {
@@ -373,7 +373,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         try await ClientCredentialStartup.admitAppRoots(
                             identityRoot: root, executionRoot: executionRoot)
                         break
-                    } catch let busy as AurotroneNativeStateError where busy.isStateOwnerBusy {
+                    } catch let busy as MaxNativeStateError where busy.isStateOwnerBusy {
                         guard Self.shouldPresentCredentialAlert(for: busy, launchPlan: launchPlan) else { throw busy }
                         try Task.checkCancellation()
                         let (title, message) = Self.credentialMaintenanceRetryPrompt
@@ -403,7 +403,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 try Task.checkCancellation()
                 if startUpdater {
-                    if AurotroneConfigFile.gatewayUpdateChannel() == nil {
+                    if MaxConfigFile.gatewayUpdateChannel() == nil {
                         self.updaterController.startAfterResolvingGatewayUpdateChannel()
                     } else {
                         self.updaterController.start()
@@ -433,14 +433,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static func shouldPresentCredentialAlert(for error: Error, launchPlan: AppLaunchRuntimePlan) -> Bool {
         // The CLI can pass --background-only without --no-activate. Waiting for a
         // choice there would leave the control socket unavailable indefinitely.
-        let busy = (error as? AurotroneNativeStateError)?.code == .busy
+        let busy = (error as? MaxNativeStateError)?.code == .busy
         return launchPlan.allowsActivation && (!busy || launchPlan.allowsAutomaticPresentation)
     }
 
     /// Interactive launches offer Retry/Quit once the bounded maintenance wait expires.
     static var credentialMaintenanceRetryPrompt: (title: String, message: String) {
         (
-            String(localized: "Aurotrone is waiting for state maintenance"),
+            String(localized: "Max is waiting for state maintenance"),
             String(localized: "Choose Retry when maintenance finishes."))
     }
 
@@ -452,37 +452,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if update.helpURL != nil {
                 return (String(localized: "Update incomplete"), update.message)
             }
-            return (String(localized: "Aurotrone could not update its Gateway"), update.message)
+            return (String(localized: "Max could not update its Gateway"), update.message)
         }
         if let mismatch = error as? NewerStateSchemaError {
-            return (String(localized: "Aurotrone app update required"), mismatch.localizedDescription)
+            return (String(localized: "Max app update required"), mismatch.localizedDescription)
         }
         if let invalidConfig = error as? InvalidStartupConfigError {
             return (
-                String(localized: "Aurotrone configuration could not be read"),
+                String(localized: "Max configuration could not be read"),
                 invalidConfig.localizedDescription)
         }
-        if let state = error as? AurotroneNativeStateError, state.code == .busy {
+        if let state = error as? MaxNativeStateError, state.code == .busy {
             if !state.isStateOwnerBusy {
                 return (
-                    String(localized: "Aurotrone client credentials are in use"),
-                    String(localized: "Reopen Aurotrone when the other operation finishes."))
+                    String(localized: "Max client credentials are in use"),
+                    String(localized: "Reopen Max when the other operation finishes."))
             }
             // Background launches cannot offer Retry, so name the next step instead of implying a wait.
             return (
-                String(localized: "Aurotrone state maintenance is still running"),
-                String(localized: "Reopen Aurotrone after maintenance finishes."))
+                String(localized: "Max state maintenance is still running"),
+                String(localized: "Reopen Max after maintenance finishes."))
         }
         if error is ClientCredentialStartup.GatewayServiceSchemaRefusal, let installedService,
            !installedService.usesAppManagedCLI
         {
             return (
                 String(localized: "The macOS app and Gateway are on different versions"),
-                String(localized: "Run aurotrone update."))
+                String(localized: "Run max update."))
         }
         return (
-            String(localized: "Aurotrone client credentials need recovery"),
-            "Quit Aurotrone, run aurotrone doctor --fix with the matching CLI, then reopen Aurotrone. " +
+            String(localized: "Max client credentials need recovery"),
+            "Quit Max, run max doctor --fix with the matching CLI, then reopen Max. " +
                 "If you restored a backup, restore its matching client credentials too.")
     }
 
@@ -497,7 +497,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             alert.alertStyle = .critical
             alert.messageText = title
             alert.informativeText = message
-            let releases = URL(string: "https://github.com/aurotrone/aurotrone/releases")
+            let releases = URL(string: "https://github.com/max/Max/releases")
             let opensReleases = error is NewerStateSchemaError || error is InvalidStartupConfigError
             if let url = helpURL ?? (opensReleases ? releases : nil) {
                 // This path cannot depend on Sparkle or Gateway credentials having started.
@@ -588,7 +588,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if DEBUG
         // Screenshot/demo helper: show the pairing panel with sample requests.
         if launchPlan.allowsAutomaticPresentation,
-           ProcessInfo.processInfo.environment["AUROTRONE_DEBUG_PAIRING_DEMO"] == "1"
+           ProcessInfo.processInfo.environment["MAX_DEBUG_PAIRING_DEMO"] == "1"
         {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                 DebugActions.showPairingPanelDemo()
@@ -691,10 +691,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             connectionMode: AppStateStore.shared.connectionMode,
             onboardingSeen: AppStateStore.shared.onboardingSeen,
             onboardingVersion: AppDefaults.standard.integer(forKey: onboardingVersionKey),
-            joinedAuro: MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
+            joinedAuro: MacMaxIDJoinCompletion.primaryIsJoinedAuro(
                 mode: AppStateStore.shared.connectionMode,
                 remoteUrl: AppStateStore.shared.remoteUrl),
-            removedAuro: MacAurotroneIDFeature.isEnabled && MacAurotroneIDDeviceStore.shared.lastRemoval() != nil,
+            removedAuro: MacMaxIDFeature.isEnabled && MacMaxIDDeviceStore.shared.lastRemoval() != nil,
             markComplete: { OnboardingController.markComplete() },
             show: {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
@@ -703,6 +703,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             },
             openDashboard: { AppNavigationActions.openDashboard() },
-            showRemoval: { DashboardManager.shared.showFailure(AurotroneIDNodeTransportError.removed) })
+            showRemoval: { DashboardManager.shared.showFailure(MaxIDNodeTransportError.removed) })
     }
 }

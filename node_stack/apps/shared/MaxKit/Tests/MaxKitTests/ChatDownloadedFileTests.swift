@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatDownloadedFileTests {
     @Test(arguments: ["../../report.csv", "..\\report.csv", "report.csv"])

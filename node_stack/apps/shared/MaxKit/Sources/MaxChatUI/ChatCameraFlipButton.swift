@@ -3,11 +3,11 @@ import SwiftUI
 
 @MainActor
 struct ChatCameraFlipButton: View {
-    let control: AurotroneChatTalkControl
+    let control: MaxChatTalkControl
     let controlHeight: CGFloat
     let visualSize: CGFloat
 
-    static func isAvailable(for control: AurotroneChatTalkControl) -> Bool {
+    static func isAvailable(for control: MaxChatTalkControl) -> Bool {
         control.isEnabled && control.cameraFacing != nil && control.flipCamera != nil
     }
 
@@ -18,10 +18,10 @@ struct ChatCameraFlipButton: View {
             // A plain glyph like the composer's other secondary controls: no disc, no tint.
             Image(systemName: "arrow.triangle.2.circlepath.camera")
                 #if os(iOS)
-                    .font(AurotroneChatTypography.composerGlyph)
+                    .font(MaxChatTypography.composerGlyph)
                     .foregroundStyle(CleanChatComposerMetrics.footerInk)
                 #else
-                    .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .subheadline))
+                    .font(MaxChatTypography.body(size: 14, weight: .semibold, relativeTo: .subheadline))
                     .foregroundStyle(.secondary)
                 #endif
                 .frame(width: self.visualSize, height: self.visualSize)
@@ -53,7 +53,7 @@ struct ChatTalkButton: View {
         case compact(controlHeight: CGFloat, iconControlSize: CGFloat)
     }
 
-    let control: AurotroneChatTalkControl
+    let control: MaxChatTalkControl
     let sessionKey: String
     let helpText: String
     let style: Style
@@ -105,9 +105,9 @@ struct ChatTalkButton: View {
     private var fullLabel: some View {
         HStack(spacing: 6) {
             ChatTalkButtonGlyph(control: self.control)
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
             Text(self.control.isEnabled ? "Stop" : "Talk")
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
                 .lineLimit(1)
         }
         .foregroundStyle(self.control.isEnabled ? .white : .primary)
@@ -126,10 +126,10 @@ struct ChatTalkButton: View {
     private func compactLabel(controlHeight: CGFloat, iconControlSize: CGFloat) -> some View {
         ChatTalkButtonGlyph(control: self.control)
             #if os(iOS)
-                .font(AurotroneChatTypography.composerPrimaryGlyph)
+                .font(MaxChatTypography.composerPrimaryGlyph)
                 .scaleEffect(0.88)
             #else
-                .font(.system(size: AurotroneChatTypography.scaled(14), weight: .semibold))
+                .font(.system(size: MaxChatTypography.scaled(14), weight: .semibold))
             #endif
             .foregroundStyle(.white)
             .frame(width: iconControlSize, height: iconControlSize)
@@ -137,7 +137,7 @@ struct ChatTalkButton: View {
             // mirroring the send button it swaps with once a draft exists.
             .background {
                 Circle()
-                    .fill(self.control.isEnabled ? self.fill : AnyShapeStyle(AurotroneChatTheme.accent))
+                    .fill(self.control.isEnabled ? self.fill : AnyShapeStyle(MaxChatTheme.accent))
                     .opacity(self.control.isGatewayConnected || self.control.isEnabled ? 1 : 0.4)
             }
             .frame(width: controlHeight, height: controlHeight)
@@ -146,23 +146,23 @@ struct ChatTalkButton: View {
 
     private var fill: AnyShapeStyle {
         if self.control.isEnabled {
-            return AnyShapeStyle(AurotroneChatTheme.userBubble)
+            return AnyShapeStyle(MaxChatTheme.userBubble)
         }
         if !self.control.isGatewayConnected {
             return AnyShapeStyle(Color.secondary.opacity(0.12))
         }
-        return AurotroneChatTheme.subtleCard
+        return MaxChatTheme.subtleCard
     }
 
     private var stroke: Color {
         if self.control.isEnabled {
             return Color.white.opacity(0.18)
         }
-        return AurotroneChatTheme.composerBorder
+        return MaxChatTheme.composerBorder
     }
 }
 
-extension AurotroneChatTalkControl {
+extension MaxChatTalkControl {
     /// Read after the Talk control's label: its status and the voice provider.
     var accessibilityStatus: String {
         let status = self.statusText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -173,7 +173,7 @@ extension AurotroneChatTalkControl {
 
 /// The microphone choices behind a touch and hold on the Talk control.
 struct ChatTalkInputDeviceMenu: View {
-    let control: AurotroneChatTalkControl
+    let control: MaxChatTalkControl
 
     var body: some View {
         if let selectInputDevice = self.control.selectInputDevice {
@@ -203,15 +203,15 @@ struct ChatTalkInputDeviceMenu: View {
     private func menuLabel(_ text: String, selected: Bool) -> some View {
         if selected {
             Label(text, systemImage: "checkmark")
-                .font(AurotroneChatTypography.body)
+                .font(MaxChatTypography.body)
         } else {
             Text(text)
-                .font(AurotroneChatTypography.body)
+                .font(MaxChatTypography.body)
         }
     }
 }
 
-extension AurotroneChatComposer {
+extension MaxChatComposer {
     /// Local capture and realtime Talk share one microphone, so the Talk affordance
     /// must yield until dictation or voice-note capture releases audio ownership.
     nonisolated static func showsCompactTalkControl(
@@ -247,9 +247,9 @@ extension AurotroneChatComposer {
 @MainActor
 enum ChatDictationActions {
     static func start(
-        _ control: AurotroneChatDictationControl,
+        _ control: MaxChatDictationControl,
         task: Binding<Task<Void, Never>?>,
-        viewModel: AurotroneChatViewModel)
+        viewModel: MaxChatViewModel)
     {
         guard task.wrappedValue == nil else { return }
         let session = viewModel.currentSessionSnapshot()
@@ -270,7 +270,7 @@ enum ChatDictationActions {
 
     static func cancel(
         task: Binding<Task<Void, Never>?>,
-        control: AurotroneChatDictationControl?)
+        control: MaxChatDictationControl?)
     {
         guard task.wrappedValue != nil else { return }
         task.wrappedValue?.cancel()
@@ -287,14 +287,14 @@ struct ChatConnectionPill: View {
                 .fill(self.isConnected ? .green : .orange)
                 .frame(width: 7, height: 7)
             Text(self.isConnected ? "Gateway connected" : "Connecting...")
-                .font(AurotroneChatTypography.caption2)
+                .font(MaxChatTypography.caption2)
                 .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background {
             Capsule()
-                .fill(AurotroneChatTheme.subtleCard)
+                .fill(MaxChatTheme.subtleCard)
         }
     }
 }

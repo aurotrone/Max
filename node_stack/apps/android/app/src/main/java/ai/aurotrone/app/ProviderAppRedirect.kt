@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 import android.content.Context
 import android.content.Intent
@@ -37,7 +37,7 @@ internal fun Intent.canReportBrowserClose(context: Context): Boolean {
     activity.documentLaunchMode != ActivityInfo.DOCUMENT_LAUNCH_INTO_EXISTING
 }
 
-internal const val AUTH_TAB_DONE_SCHEME = "ai.aurotrone.signin"
+internal const val AUTH_TAB_DONE_SCHEME = "ai.max.signin"
 
 internal data class ProviderLoopbackRedirect(
   val stepId: String,
@@ -89,7 +89,7 @@ internal suspend fun bindLoopbackRedirect(
 }
 
 private const val LOOPBACK_RETURN_PAGE =
-  "<!doctype html><meta name=viewport content=\"width=device-width\"><p>Return to Aurotrone to check your sign-in.</p>"
+  "<!doctype html><meta name=viewport content=\"width=device-width\"><p>Return to Max to check your sign-in.</p>"
 
 private fun Socket.receiveRedirect(
   expected: ProviderLoopbackRedirect,

@@ -20,7 +20,7 @@ public struct ChatSessionsSheet: View {
         }
     }
 
-    @Bindable var viewModel: AurotroneChatViewModel
+    @Bindable var viewModel: MaxChatViewModel
     private let agentID: String?
     @Environment(\.dismiss) private var dismiss
     #if os(macOS)
@@ -29,14 +29,14 @@ public struct ChatSessionsSheet: View {
         self.windowCommands?.sessionMenuActions.canEditPins == true
     }
 
-    private func canTogglePin(_ session: AurotroneChatSessionEntry) -> Bool {
+    private func canTogglePin(_ session: MaxChatSessionEntry) -> Bool {
         self.windowCommands?.sessionMenuActions.canTogglePin(
             session,
             at: self.viewModel.sidebarRosterClock.gatewayDate()) == true
     }
     #else
     private let canEditPins = true
-    private func canTogglePin(_: AurotroneChatSessionEntry) -> Bool {
+    private func canTogglePin(_: MaxChatSessionEntry) -> Bool {
         true
     }
     #endif
@@ -44,20 +44,20 @@ public struct ChatSessionsSheet: View {
     @State private var scope: SessionScope = .active
     @State private var scopedIDs: [String] = []
     @State private var scopedOwnerRevision: Int?
-    @State private var scopedSessions: [AurotroneChatSessionEntry] = []
+    @State private var scopedSessions: [MaxChatSessionEntry] = []
     @State private var isLoadingScoped = false
-    @State private var renameTarget: AurotroneChatSessionEntry?
+    @State private var renameTarget: MaxChatSessionEntry?
     @State private var renameText = ""
     @State private var isSelecting = false
     @State private var selectedSessionKeys: Set<String> = []
     @State private var batchErrors: [String: String] = [:]
     @State private var isRunningBatch = false
     @State private var pendingBatchAction: ChatSessionBatchAction?
-    @State private var inspectedSession: AurotroneChatSessionEntry?
+    @State private var inspectedSession: MaxChatSessionEntry?
     @State private var isPresentingGroups = false
 
     // periphery:ignore - ChatWindowShell constructs this sheet; Xcode 27 indexing misses the reference.
-    public init(viewModel: AurotroneChatViewModel, agentID: String? = nil) {
+    public init(viewModel: MaxChatViewModel, agentID: String? = nil) {
         self.viewModel = viewModel
         self.agentID = agentID
     }
@@ -73,7 +73,7 @@ public struct ChatSessionsSheet: View {
         self.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var displayedSessions: [AurotroneChatSessionEntry] {
+    private var displayedSessions: [MaxChatSessionEntry] {
         guard self.usesScopedFetch else { return self.viewModel.sessions }
         if let owner = self.viewModel.sidebarData {
             guard owner.scopeRevision == self.scopedOwnerRevision else { return [] }
@@ -108,12 +108,12 @@ public struct ChatSessionsSheet: View {
                     Picker(selection: self.$scope) {
                         ForEach(SessionScope.allCases) { scope in
                             Text(scope.title)
-                                .font(AurotroneChatTypography.caption)
+                                .font(MaxChatTypography.caption)
                                 .tag(scope)
                         }
                     } label: {
                         Text("Scope")
-                            .font(AurotroneChatTypography.caption)
+                            .font(MaxChatTypography.caption)
                     }
                     .pickerStyle(.segmented)
                     .textCase(nil)
@@ -170,7 +170,7 @@ public struct ChatSessionsSheet: View {
             .onAppear {
                 if self
                     .agentID ==
-                    nil { self.viewModel.refreshSessions(limit: AurotroneChatViewModel.sessionListFetchLimit) }
+                    nil { self.viewModel.refreshSessions(limit: MaxChatViewModel.sessionListFetchLimit) }
             }
             .onChange(of: self.scope) {
                 self.isSelecting = false
@@ -195,7 +195,7 @@ public struct ChatSessionsSheet: View {
                         if !$0 { self.renameTarget = nil }
                     })) {
                 TextField("Thread name", text: self.$renameText)
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
                 Button {
                     if let target = self.renameTarget {
                         self.viewModel.renameSession(key: target.key, label: self.renameText, agentID: target.agentId)
@@ -204,13 +204,13 @@ public struct ChatSessionsSheet: View {
                     self.renameTarget = nil
                 } label: {
                     Text("Rename")
-                        .font(AurotroneChatTypography.body)
+                        .font(MaxChatTypography.body)
                 }
                 Button(role: .cancel) {
                     self.renameTarget = nil
                 } label: {
                     Text("Cancel")
-                        .font(AurotroneChatTypography.body)
+                        .font(MaxChatTypography.body)
                 }
             }
             .sheet(isPresented: self.$isPresentingGroups) {
@@ -230,7 +230,7 @@ public struct ChatSessionsSheet: View {
                 }
             } message: {
                 Text("Each selected chat will be removed from the gateway.")
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
             }
         }
         .modifier(ChatSessionSelectionModeModifier(isSelecting: self.isSelecting && self.scope == .active))
@@ -239,7 +239,7 @@ public struct ChatSessionsSheet: View {
     private var refreshButton: some View {
         Button {
             if self
-                .agentID == nil { self.viewModel.refreshSessions(limit: AurotroneChatViewModel.sessionListFetchLimit) }
+                .agentID == nil { self.viewModel.refreshSessions(limit: MaxChatViewModel.sessionListFetchLimit) }
             self.refreshScopedSessionsSoon()
         } label: {
             Image(systemName: "arrow.clockwise")
@@ -270,7 +270,7 @@ public struct ChatSessionsSheet: View {
                 self.batchErrors = [:]
             }
         }
-        .font(AurotroneChatTypography.body)
+        .font(MaxChatTypography.body)
     }
 
     private var emptyState: some View {
@@ -279,14 +279,14 @@ public struct ChatSessionsSheet: View {
                 ProgressView()
             } else {
                 Text(self.scope == .archived ? "No archived threads" : "No threads found")
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
                     .foregroundStyle(.secondary)
             }
         }
     }
 
     @ViewBuilder
-    private func sessionRow(_ session: AurotroneChatSessionEntry) -> some View {
+    private func sessionRow(_ session: MaxChatSessionEntry) -> some View {
         if self.isSelecting, self.scope == .active {
             self.sessionRowContent(session)
                 .tag(session.key)
@@ -295,7 +295,7 @@ public struct ChatSessionsSheet: View {
         }
     }
 
-    private func interactiveSessionRow(_ session: AurotroneChatSessionEntry) -> some View {
+    private func interactiveSessionRow(_ session: MaxChatSessionEntry) -> some View {
         let archiveActionTitle = LocalizedStringKey(session.isArchived
             ? String(localized: "Restore")
             : String(localized: "Archive"))
@@ -317,7 +317,7 @@ public struct ChatSessionsSheet: View {
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                 if !session.isArchived, self.canTogglePin(session) {
                     self.pinButton(session)
-                        .tint(AurotroneChatTheme.accent)
+                        .tint(MaxChatTheme.accent)
                 }
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -326,11 +326,11 @@ public struct ChatSessionsSheet: View {
                     mainSessionKey: self.viewModel.mainSessionKey(for: session))
                 {
                     self.archiveButton(session, title: archiveActionTitle)
-                        .tint(session.isArchived ? AurotroneChatTheme.accent : AurotroneChatTheme.danger)
+                        .tint(session.isArchived ? MaxChatTheme.accent : MaxChatTheme.danger)
                 }
             }
             .chatActionContextMenu {
-                AurotroneSessionColorMenu(color: session.color) { color in
+                MaxSessionColorMenu(color: session.color) { color in
                     Task {
                         await self.viewModel.setSessionColor(key: session.key, color: color, agentID: session.agentId)
                         await self.refreshScopedSessionsIfNeeded(debounce: false)
@@ -389,7 +389,7 @@ public struct ChatSessionsSheet: View {
             }
     }
 
-    private func pinButton(_ session: AurotroneChatSessionEntry) -> some View {
+    private func pinButton(_ session: MaxChatSessionEntry) -> some View {
         #if os(macOS)
         let saved = self.windowCommands?.sessionMenuActions.isPinnedForAction(
             session,
@@ -410,7 +410,7 @@ public struct ChatSessionsSheet: View {
         }
     }
 
-    private func archiveButton(_ session: AurotroneChatSessionEntry, title: LocalizedStringKey) -> some View {
+    private func archiveButton(_ session: MaxChatSessionEntry, title: LocalizedStringKey) -> some View {
         Button {
             self.viewModel.setSessionArchived(session, archived: !session.isArchived)
             self.refreshScopedSessionsSoon()
@@ -419,23 +419,23 @@ public struct ChatSessionsSheet: View {
         }
     }
 
-    private func sessionRowContent(_ session: AurotroneChatSessionEntry) -> some View {
+    private func sessionRowContent(_ session: MaxChatSessionEntry) -> some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(session.displayName ?? session.key)
-                    .font(AurotroneChatTypography.mono(size: 17, relativeTo: .body))
+                    .font(MaxChatTypography.mono(size: 17, relativeTo: .body))
                     .lineLimit(1)
                 if let updatedAt = session.updatedAt, updatedAt > 0 {
                     Text(Date(timeIntervalSince1970: updatedAt / 1000).formatted(
                         date: .abbreviated,
                         time: .shortened))
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .foregroundStyle(.secondary)
                 }
                 if let error = self.batchErrors[session.key] {
                     Text(error)
-                        .font(AurotroneChatTypography.caption)
-                        .foregroundStyle(AurotroneChatTheme.danger)
+                        .font(MaxChatTypography.caption)
+                        .foregroundStyle(MaxChatTheme.danger)
                         .lineLimit(2)
                 }
             }
@@ -448,7 +448,7 @@ public struct ChatSessionsSheet: View {
             }
         }
         .overlay(alignment: .leading) {
-            AurotroneSessionColorStripe(color: session.color)
+            MaxSessionColorStripe(color: session.color)
                 .offset(x: -6)
         }
     }
@@ -473,7 +473,7 @@ public struct ChatSessionsSheet: View {
                 self.pendingBatchAction = .delete
             }
         }
-        .font(AurotroneChatTypography.body)
+        .font(MaxChatTypography.body)
         .buttonStyle(.borderless)
         .disabled(self.selectedSessionKeys.isEmpty || self.isRunningBatch)
         .padding(.horizontal, 16)

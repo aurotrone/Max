@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import SwiftUI
 
 @MainActor
@@ -58,7 +58,7 @@ struct StatusSessionCard: View {
         .padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .leading) {
-            AurotroneSessionColorStripe(color: self.row.color)
+            MaxSessionColorStripe(color: self.row.color)
                 .padding(.leading, 4)
         }
         .accessibilityElement(children: .combine)

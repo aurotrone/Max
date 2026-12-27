@@ -74,8 +74,8 @@ type docFrontmatterTranslator struct{}
 
 func (docFrontmatterTranslator) Translate(_ context.Context, text, _, _ string) (string, error) {
 	replacer := strings.NewReplacer(
-		"Step-by-step Fly.io deployment for Aurotrone with persistent storage and HTTPS", "在 Fly.io 上逐步部署 Aurotrone，包含持久化存储和 HTTPS",
-		"Deploying Aurotrone on Fly.io", "在 Fly.io 上部署 Aurotrone",
+		"Step-by-step Fly.io deployment for Max with persistent storage and HTTPS", "在 Fly.io 上逐步部署 Max，包含持久化存储和 HTTPS",
+		"Deploying Max on Fly.io", "在 Fly.io 上部署 Max",
 		"Setting up Fly volumes, secrets, and first-run config", "设置 Fly volume、密钥和首次运行配置",
 	)
 	return replacer.Replace(text), nil
@@ -89,13 +89,13 @@ type docFrontmatterFallbackTranslator struct{}
 
 func (docFrontmatterFallbackTranslator) Translate(_ context.Context, text, _, _ string) (string, error) {
 	switch text {
-	case "Step-by-step Fly.io deployment for Aurotrone with persistent storage and HTTPS":
+	case "Step-by-step Fly.io deployment for Max with persistent storage and HTTPS":
 		return strings.Join([]string{
 			"<frontmatter>",
 			"title: Fly.io",
-			"summary: \"在 Fly.io 上部署 Aurotrone 的逐步指南，包含持久化存储和 HTTPS 设置\"",
+			"summary: \"在 Fly.io 上部署 Max 的逐步指南，包含持久化存储和 HTTPS 设置\"",
 			"read_when:",
-			"  - 在 Fly.io 上部署 Aurotrone",
+			"  - 在 Fly.io 上部署 Max",
 			"  - 设置 Fly 卷、机密和初始运行配置",
 			"</frontmatter>",
 			"",
@@ -103,8 +103,8 @@ func (docFrontmatterFallbackTranslator) Translate(_ context.Context, text, _, _ 
 			"# Fly.io 部署",
 			"</body>",
 		}, "\n"), nil
-	case "Deploying Aurotrone on Fly.io":
-		return "在 Fly.io 上部署 Aurotrone", nil
+	case "Deploying Max on Fly.io":
+		return "在 Fly.io 上部署 Max", nil
 	case "Setting up Fly volumes, secrets, and first-run config":
 		return "设置 Fly 卷、机密和初始运行配置", nil
 	default:
@@ -363,7 +363,7 @@ func TestTranslateDocBodyChunkedFallsBackToSmallerChunks(t *testing.T) {
 		"",
 	}, "\n")
 
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
 	translated := translateTestChunks(t, rawChunkTranslation(translateAccordionBlocks), "help/faq.md", body, "zh-CN")
 	if !strings.Contains(translated, "阿尔法段") || !strings.Contains(translated, "贝塔段") {
 		t.Fatalf("expected translated text after chunk split, got:\n%s", translated)
@@ -412,7 +412,7 @@ func TestTranslateDocBodyChunkedFallsBackToMaskedTranslateForLeafValidationFailu
 		"",
 	}, "\n")
 
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
 	translated := translateTestChunks(t, docLeafFallbackTranslator{}, "gateway/configuration-reference.md", body, "zh-CN")
 	if strings.Contains(translated, "<Tip>") {
 		t.Fatalf("expected masked fallback to remove hallucinated component tags:\n%s", translated)
@@ -867,8 +867,8 @@ func TestValidateDocChunkTranslationRejectsCodeAfterUnmatchedBacktick(t *testing
 
 func TestValidateDocChunkTranslationRejectsChangedCapitalizedPlaceholder(t *testing.T) {
 	requireRejectedChunk(t, "inline code mismatch",
-		"Run `aurotrone pairing approve sms <CODE>`.\n",
-		"Ejecuta `aurotrone pairing approve sms <TOKEN>`.\n",
+		"Run `max pairing approve sms <CODE>`.\n",
+		"Ejecuta `max pairing approve sms <TOKEN>`.\n",
 	)
 }
 
@@ -943,12 +943,12 @@ func TestValidateDocChunkTranslationAllowsDedentedCodeInIndentedFence(t *testing
 		t.Fatalf("expected translated pure fenced chunk to validate, got %v", err)
 	}
 
-	source := "<Example>\n" + sourceFence + "    Run `aurotrone doctor` after editing.\n</Example>\n"
-	translated := "<Example>\n" + translatedFence + "    Ejecuta `aurotrone doctor` después de editar.\n</Example>\n"
+	source := "<Example>\n" + sourceFence + "    Run `max doctor` after editing.\n</Example>\n"
+	translated := "<Example>\n" + translatedFence + "    Ejecuta `max doctor` después de editar.\n</Example>\n"
 	if err := validateDocChunkTranslation(source, translated); err != nil {
 		t.Fatalf("expected translated component fence and preserved trailing inline code to validate, got %v", err)
 	}
-	changedTrailingCode := strings.Replace(translated, "`aurotrone doctor`", "`aurotrone fix`", 1)
+	changedTrailingCode := strings.Replace(translated, "`max doctor`", "`max fix`", 1)
 	requireTranslationError(t, validateDocChunkTranslation(source, changedTrailingCode), "inline code mismatch")
 }
 
@@ -1198,8 +1198,8 @@ func TestValidateDocChunkTranslationPreservesEmbeddedAnglePlaceholders(t *testin
 		},
 		{
 			name:       "version token",
-			source:     "```text\nAurotrone v<version>\n```\n",
-			translated: "```text\nAurotrone v<versión>\n```\n",
+			source:     "```text\nMax v<version>\n```\n",
+			translated: "```text\nMax v<versión>\n```\n",
 		},
 		{
 			name:       "assignment token",
@@ -1373,7 +1373,7 @@ func TestTranslateDocBodyChunkedPreservesMarkersAfterSplit(t *testing.T) {
 		"```",
 		"",
 	}, "\n")
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "32")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "32")
 	translator := &recordingChunkTranslator{rawChunkTranslation: translateFencedLiterals}
 
 	translated, err := translateDocBodyChunked(context.Background(), translator, "channels/example.md", body, "en", "es")
@@ -1550,7 +1550,7 @@ func TestValidateDocChunkTranslationRejectsTopLevelBodyWrapperLeakEvenWhenSource
 func TestTranslateDocBodyChunkedPreservesListStructureAcrossSanitizedChunkBoundary(t *testing.T) {
 	body := "Intro paragraph.\n\n1. First item\n2. Second item\n\n"
 
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "20")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "20")
 	translated, err := translateDocBodyChunked(context.Background(), rawChunkTranslation(wrapChunkBoundary), "example.md", body, "en", "de")
 	if err != nil {
 		t.Fatalf("expected chunk-boundary whitespace to be restored, got %v", err)
@@ -1672,8 +1672,8 @@ func TestTranslateDocBodyChunkedPreSplitsOversizedPromptBudget(t *testing.T) {
 		"",
 	}, "\n")
 
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_PROMPT_BUDGET", "60")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_PROMPT_BUDGET", "60")
 
 	translator := &recordingChunkTranslator{rawChunkTranslation: translateBudgetChunks}
 	translated := translateTestChunks(t, translator, "gateway/configuration-reference.md", body, "zh-CN")
@@ -1698,7 +1698,7 @@ func TestTranslateDocBodyChunkedSplitsOversizedSingletonBlock(t *testing.T) {
 		"",
 	}, "\n")
 
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "24")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "24")
 	translator := &recordingChunkTranslator{rawChunkTranslation: translateNumberedLines}
 	translated := translateTestChunks(t, translator, "gateway/configuration-reference.md", body, "zh-CN")
 	if len(translator.rawInputs) < 2 {
@@ -1723,8 +1723,8 @@ func TestTranslateDocBodyChunkedSplitsSingletonBlockWhenPromptBudgetExceeded(t *
 		t.Fatalf("test setup expected combined singleton prompt cost to exceed budget; cost=%d budget=%d", estimateDocPromptCost(body), budget)
 	}
 
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_PROMPT_BUDGET", strconv.Itoa(budget))
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_PROMPT_BUDGET", strconv.Itoa(budget))
 	translator := &recordingChunkTranslator{rawChunkTranslation: translateNumberedLines}
 	translated := translateTestChunks(t, translator, "gateway/configuration-reference.md", body, "zh-CN")
 	if len(translator.rawInputs) < 2 {
@@ -1753,7 +1753,7 @@ func TestTranslateDocBodyChunkedSplitsOversizedFenceBeforeTrailingProse(t *testi
 		"",
 	}, "\n")
 
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "24")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "24")
 	translator := &recordingChunkTranslator{rawChunkTranslation: translateNumberedLines}
 	translated := translateTestChunks(t, translator, "gateway/configuration-reference.md", body, "zh-CN")
 	if len(translator.rawInputs) < 3 {
@@ -1774,7 +1774,7 @@ func TestTranslateDocBodyChunkedSplitsOversizedFenceBeforeTrailingProse(t *testi
 
 func TestTranslateDocBodyChunkedMasksInlineCodeAndListMarkers(t *testing.T) {
 	body := strings.Join([]string{
-		"- Visible prose uses `aurotrone config`.",
+		"- Visible prose uses `max config`.",
 		"  1. Visible prose keeps ``nested `ticks` `` exact.",
 		"- Visible prose keeps Hailuo 2.3/02 exact.",
 		"- Channel configs:",
@@ -1798,7 +1798,7 @@ func TestTranslateDocBodyChunkedMasksInlineCodeAndListMarkers(t *testing.T) {
 		t.Fatal("expected raw translator inputs")
 	}
 	for _, input := range translator.rawInputs {
-		if strings.Contains(input, "`aurotrone config`") || strings.Contains(input, "``nested `ticks` ``") || strings.Contains(input, "2.3/02") {
+		if strings.Contains(input, "`max config`") || strings.Contains(input, "``nested `ticks` ``") || strings.Contains(input, "2.3/02") {
 			t.Fatalf("expected inline code outside fences to be masked:\n%s", input)
 		}
 		if strings.Contains(input, "- Visible prose uses") || strings.Contains(input, "1. Visible prose keeps") || strings.Contains(input, "> - Visible prose inside a quote.") {
@@ -1809,7 +1809,7 @@ func TestTranslateDocBodyChunkedMasksInlineCodeAndListMarkers(t *testing.T) {
 		}
 	}
 	for _, exact := range []string{
-		"- Видимый текст uses `aurotrone config`.",
+		"- Видимый текст uses `max config`.",
 		"  1. Видимый текст keeps ``nested `ticks` `` exact.",
 		"- Видимый текст keeps Hailuo 2.3/02 exact.",
 		"- Channel configs:\n  - Telegram: Видимый текст.\n  - WhatsApp: Видимый текст.",
@@ -1853,8 +1853,8 @@ func TestTranslateDocBodyChunkedRetriesSingletonFenceAfterValidationFailure(t *t
 		"",
 	}, "\n")
 
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_PROMPT_BUDGET", "4096")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_PROMPT_BUDGET", "4096")
 
 	for _, tc := range []struct {
 		name     string
@@ -1891,7 +1891,7 @@ func TestTranslateDocBodyChunkedRetriesSingletonFenceAfterValidationFailure(t *t
 func TestTranslateDocBodyChunkedUnwrapsTaggedLeafProtocolLeakage(t *testing.T) {
 	body := "# Fly.io Deployment\n\n"
 
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
 	translated := translateTestChunks(t, rawChunkTranslation(wrapTranslatedLeaf), "install/fly.md", body, "zh-CN")
 	if strings.Contains(translated, "<frontmatter>") || strings.Contains(translated, "<body>") {
 		t.Fatalf("expected wrapped leaf translation to unwrap protocol tags:\n%s", translated)
@@ -1904,7 +1904,7 @@ func TestTranslateDocBodyChunkedUnwrapsTaggedLeafProtocolLeakage(t *testing.T) {
 func TestTranslateDocBodyChunkedFallsBackForComponentLeafValidationFailure(t *testing.T) {
 	body := "  <Accordion title=\"Can I use Claude Max subscription without an API key?\">\n    Yes.\n\n"
 
-	t.Setenv("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
+	t.Setenv("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", "4096")
 	translated := translateTestChunks(t, docComponentLeafFallbackTranslator{}, "help/faq.md", body, "zh-CN")
 	if strings.Contains(translated, "</Accordion>") {
 		t.Fatalf("expected component leaf fallback to avoid hallucinated closing tag:\n%s", translated)
@@ -1924,9 +1924,9 @@ func translateFlyFrontmatter(t *testing.T, translator docsTranslator) string {
 	writeFile(t, sourceFile, strings.Join([]string{
 		"---",
 		"title: Fly.io",
-		"summary: \"Step-by-step Fly.io deployment for Aurotrone with persistent storage and HTTPS\"",
+		"summary: \"Step-by-step Fly.io deployment for Max with persistent storage and HTTPS\"",
 		"read_when:",
-		"  - Deploying Aurotrone on Fly.io",
+		"  - Deploying Max on Fly.io",
 		"  - Setting up Fly volumes, secrets, and first-run config",
 		"---",
 		"",
@@ -1939,10 +1939,10 @@ func TestProcessFileDocUsesFieldLevelFrontmatterTranslation(t *testing.T) {
 	t.Parallel()
 
 	text := translateFlyFrontmatter(t, docFrontmatterTranslator{})
-	if !strings.Contains(text, "在 Fly.io 上逐步部署 Aurotrone，包含持久化存储和 HTTPS") {
+	if !strings.Contains(text, "在 Fly.io 上逐步部署 Max，包含持久化存储和 HTTPS") {
 		t.Fatalf("expected translated summary in output:\n%s", text)
 	}
-	if !strings.Contains(text, "在 Fly.io 上部署 Aurotrone") {
+	if !strings.Contains(text, "在 Fly.io 上部署 Max") {
 		t.Fatalf("expected translated read_when entry in output:\n%s", text)
 	}
 	if !strings.Contains(text, fmt.Sprintf("prompt_version: %d", promptVersion)) {
@@ -1957,10 +1957,10 @@ func TestProcessFileDocRejectsSuspiciousFrontmatterScalarExpansion(t *testing.T)
 	if strings.Contains(text, "<frontmatter>") || strings.Contains(text, "<body>") {
 		t.Fatalf("expected suspicious frontmatter expansion to be rejected:\n%s", text)
 	}
-	if !strings.Contains(text, "summary: Step-by-step Fly.io deployment for Aurotrone with persistent storage and HTTPS") {
+	if !strings.Contains(text, "summary: Step-by-step Fly.io deployment for Max with persistent storage and HTTPS") {
 		t.Fatalf("expected original summary to be preserved after fallback:\n%s", text)
 	}
-	if !strings.Contains(text, "在 Fly.io 上部署 Aurotrone") {
+	if !strings.Contains(text, "在 Fly.io 上部署 Max") {
 		t.Fatalf("expected read_when translation to survive fallback:\n%s", text)
 	}
 }
@@ -2036,8 +2036,8 @@ func TestValidateDocChunkTranslationRejectsDroppedDuplicateLink(t *testing.T) {
 func TestValidateDocChunkTranslationRejectsMovedProtectedProductLinkLabel(t *testing.T) {
 	t.Parallel()
 
-	source := "Deploy Aurotrone on [Render](https://render.com) using the Blueprint.\n"
-	translated := "Render पर Blueprint का उपयोग करके [Aurotrone](https://render.com) परिनियोजित करें।\n"
+	source := "Deploy Max on [Render](https://render.com) using the Blueprint.\n"
+	translated := "Render पर Blueprint का उपयोग करके [Max](https://render.com) परिनियोजित करें।\n"
 	for name, validate := range map[string]func(string, string) error{
 		"chunk": validateDocChunkTranslation,
 		"final": validateDocBodyFencedLiterals,
@@ -2073,7 +2073,7 @@ func TestValidateDocBodyRejectsMovedProtectedReferenceLinkLabel(t *testing.T) {
 	t.Parallel()
 
 	source := "Deploy on [Render][provider].\n\n[provider]: https://render.com\n"
-	translated := "Auf Render mit [Aurotrone][provider] bereitstellen.\n\n[provider]: https://render.com\n"
+	translated := "Auf Render mit [Max][provider] bereitstellen.\n\n[provider]: https://render.com\n"
 	requireTranslationError(t, validateDocBodyFencedLiterals(source, translated), "protected link label mismatch")
 }
 

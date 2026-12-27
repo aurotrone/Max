@@ -32,11 +32,11 @@ public struct ClientCredentialReceipt: Codable, Sendable {
         public var ino: String
 
         private static let recoveryMessage =
-            "Credential migration source is missing; restore the matching backup or run aurotrone doctor --fix"
+            "Credential migration source is missing; restore the matching backup or run max doctor --fix"
 
         public static func inspect(_ url: URL) throws -> Self {
             guard let binding = try inspectIfPresent(url) else {
-                throw AurotroneNativeStateError(self.recoveryMessage)
+                throw MaxNativeStateError(self.recoveryMessage)
             }
             return binding
         }
@@ -44,20 +44,20 @@ public struct ClientCredentialReceipt: Codable, Sendable {
         public static func inspectIfPresent(_ url: URL) throws -> Self? {
             var info = stat()
             if lstat(url.path, &info) != 0 {
-                guard errno == ENOENT else { throw AurotroneNativeStateError(Self.recoveryMessage) }
+                guard errno == ENOENT else { throw MaxNativeStateError(Self.recoveryMessage) }
                 for suffix in ["-wal", "-shm", "-journal"] {
                     var sidecar = stat()
                     guard lstat(url.path + suffix, &sidecar) != 0, errno == ENOENT else {
-                        throw AurotroneNativeStateError(Self.recoveryMessage)
+                        throw MaxNativeStateError(Self.recoveryMessage)
                     }
                 }
                 return nil
             }
             guard info.st_mode & S_IFMT == S_IFREG else {
-                throw AurotroneNativeStateError(Self.recoveryMessage)
+                throw MaxNativeStateError(Self.recoveryMessage)
             }
             return try Self(
-                path: AurotroneClientCredentialStore.canonicalPath(url),
+                path: MaxClientCredentialStore.canonicalPath(url),
                 dev: String(info.st_dev),
                 ino: String(info.st_ino))
         }
@@ -80,7 +80,7 @@ public struct ClientCredentialReceipt: Codable, Sendable {
     }
 }
 
-extension AurotroneClientCredentialStore {
+extension MaxClientCredentialStore {
     private func rebaseCanonicalReceipt(
         _ receipt: ClientCredentialReceipt,
         storing: Bool) throws -> ClientCredentialReceipt
@@ -94,7 +94,7 @@ extension AurotroneClientCredentialStore {
             guard original.hasPrefix("./"), !components.contains(where: {
                 $0.isEmpty || $0 == "." || $0 == ".." || $0.contains("\\")
             }) else {
-                throw AurotroneNativeStateError("Client credential receipt has an invalid relative shared binding")
+                throw MaxNativeStateError("Client credential receipt has an invalid relative shared binding")
             }
         }
         let root = try Self.canonicalPath(self.rootURL)
@@ -107,7 +107,7 @@ extension AurotroneClientCredentialStore {
                 source.identity = shared.path + ":" + source.identity.dropFirst(prefix.count)
                 result.source = source
             } else if relative {
-                throw AurotroneNativeStateError("Client credential receipt has an invalid relative source identity")
+                throw MaxNativeStateError("Client credential receipt has an invalid relative source identity")
             }
         }
         result.sharedFile = shared
@@ -131,7 +131,7 @@ extension AurotroneClientCredentialStore {
                       }) ??
                       true
             else {
-                throw AurotroneNativeStateError("Client credential receipt requires a compatible Aurotrone build")
+                throw MaxNativeStateError("Client credential receipt requires a compatible Max build")
             }
             return try (self.rebaseCanonicalReceipt(receipt, storing: false), Self.text($0, 1))
         }
@@ -150,23 +150,23 @@ extension AurotroneClientCredentialStore {
     }
 
     public func assertReady(rootURL: URL) throws {
-        let sharedURL = rootURL.appendingPathComponent("state/aurotrone.sqlite")
+        let sharedURL = rootURL.appendingPathComponent("state/max.sqlite")
         let current = try ClientCredentialReceipt.SharedFile.inspectIfPresent(sharedURL)
         guard let state = try readReceipt() else {
             guard current == nil else {
-                throw AurotroneNativeStateError(
-                    "Client credential migration is required; run aurotrone doctor --fix " +
+                throw MaxNativeStateError(
+                    "Client credential migration is required; run max doctor --fix " +
                         "with the matching CLI before starting the app")
             }
             return
         }
         guard state.receipt.format == 1, state.phase == "complete" else {
-            throw AurotroneNativeStateError(
-                "Client credential migration is incomplete; run aurotrone doctor --fix before starting the app")
+            throw MaxNativeStateError(
+                "Client credential migration is incomplete; run max doctor --fix before starting the app")
         }
         guard state.receipt.matchesSharedFile(current) else {
-            throw AurotroneNativeStateError(
-                "Client credentials do not match restored shared state; run aurotrone doctor --fix")
+            throw MaxNativeStateError(
+                "Client credentials do not match restored shared state; run max doctor --fix")
         }
     }
 
@@ -202,7 +202,7 @@ extension AurotroneClientCredentialStore {
     }
 }
 
-extension AurotroneClientCredentialStore {
+extension MaxClientCredentialStore {
     public func installIndependentSource(
         identities: [Identity],
         tokens: [Token],
@@ -220,13 +220,13 @@ extension AurotroneClientCredentialStore {
             } else {
                 for row in identities {
                     if let current = try self.readIdentity(key: row.key), current != row {
-                        throw AurotroneNativeStateError(
+                        throw MaxNativeStateError(
                             "Native identity conflicts with local credentials; sources preserved")
                     }
                 }
                 for row in tokens {
                     if let current = try self.readToken(deviceID: row.deviceID, role: row.role), current != row {
-                        throw AurotroneNativeStateError(
+                        throw MaxNativeStateError(
                             "Native token conflicts with local credentials; sources preserved")
                     }
                 }
@@ -269,7 +269,7 @@ extension AurotroneClientCredentialStore {
     }
 }
 
-extension AurotroneClientCredentialStore {
+extension MaxClientCredentialStore {
     public func replaceIdentityForRepair(_ row: Identity) throws {
         try transaction {
             try self.run(

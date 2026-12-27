@@ -5,8 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createProcessor } from "@mdx-js/mdx";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import MarkdownIt from "markdown-it";
 import type { Nodes } from "mdast";
 import {
@@ -387,7 +387,7 @@ export function prepareMirroredDocsDir(
     return { dir: sourceRoot, mirroredAuroHub: false, cleanup: () => {} };
   }
 
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-docs-link-audit-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-docs-link-audit-"));
   const tempDir = path.join(tempRoot, "docs");
   try {
     fs.cpSync(sourceRoot, tempDir, { recursive: true });
@@ -405,14 +405,14 @@ export function prepareMirroredDocsDir(
 
 function parseAuditUrl(
   href: string,
-  base = "https://docs.aurotrone.ai",
+  base = "https://docs.max.ai",
 ): Result<Pick<URL, "hostname" | "pathname" | "hash">, string> {
   try {
     const url = new URL(href, base);
     return ok({
       hostname: url.hostname,
       pathname:
-        url.hostname === "docs.aurotrone.ai" ? decodeURIComponent(url.pathname) : url.pathname,
+        url.hostname === "docs.max.ai" ? decodeURIComponent(url.pathname) : url.pathname,
       hash: url.hash,
     });
   } catch (error) {
@@ -492,7 +492,7 @@ export function auditDocsLinks(
         continue;
       }
       const destination = destinationResult.value;
-      if (destination.hostname !== "docs.aurotrone.ai") {
+      if (destination.hostname !== "docs.max.ai") {
         continue;
       }
       const page = pages.get(destination.pathname);
@@ -527,8 +527,8 @@ export function auditDocsLinks(
       if (!options.anchors && (!local || raw.startsWith("#"))) {
         continue;
       }
-      const urlResult = parseAuditUrl(raw, `https://docs.aurotrone.ai${pageRoute(rel)}`);
-      if (urlResult.ok && urlResult.value.hostname !== "docs.aurotrone.ai") {
+      const urlResult = parseAuditUrl(raw, `https://docs.max.ai${pageRoute(rel)}`);
+      if (urlResult.ok && urlResult.value.hostname !== "docs.max.ai") {
         continue;
       }
       checked++;
@@ -547,7 +547,7 @@ export function auditDocsLinks(
         continue;
       }
       const destination = destinationResult.value;
-      if (destination.hostname !== "docs.aurotrone.ai") {
+      if (destination.hostname !== "docs.max.ai") {
         continue;
       }
       const terminal = pageRoute(destination.pathname).replace(/^\/en(?:\/|$)/, "/");
@@ -650,7 +650,7 @@ function runDocsLinkAuditCli() {
       console.log(`mirrored_aurohub_docs=${mirroredDocsDir.mirroredAuroHub ? "yes" : "no"}`);
       if (!mirroredDocsDir.mirroredAuroHub) {
         console.error(
-          `docs:check-links: AuroHub docs are authored in aurotrone/aurohub and are absent from this checkout. ` +
+          `docs:check-links: AuroHub docs are authored in max/aurohub and are absent from this checkout. ` +
             `/aurohub/** routes were accepted from docs.json navigation and their fragments were not checked` +
             `${unverifiedMirroredFragments > 0 ? ` (${unverifiedMirroredFragments} reported unverified)` : ""}. ` +
             `Set ${AUROHUB_REPO_ENV} to a AuroHub checkout to verify them.`,

@@ -31,10 +31,10 @@ async function main() {
       projectArgs,
       {
         ...process.env,
-        AUROTRONE_VITEST_RUNTIME: "node",
-        AUROTRONE_TEST_PROJECTS_TIMINGS: "0",
-        AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "0",
-        AUROTRONE_VITEST_NO_OUTPUT_HEARTBEAT_MS: "0",
+        MAX_VITEST_RUNTIME: "node",
+        MAX_TEST_PROJECTS_TIMINGS: "0",
+        MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "0",
+        MAX_VITEST_NO_OUTPUT_HEARTBEAT_MS: "0",
       },
       {
         entry: fileURLToPath(import.meta.url),
@@ -92,7 +92,7 @@ async function main() {
       const setup = fileURLToPath(new URL("./lib/vitest-profiler.mts", import.meta.url));
       profilingConfig.test = {
         globalSetup: [setup],
-        provide: { aurotroneVitestProfileDir: outputDir },
+        provide: { maxVitestProfileDir: outputDir },
       };
     }
     const normalizedFilters = filter.map((file) => normalizePath(file.replaceAll("\\", "/")));

@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 /** User-selectable app theme mode for Android appearance settings. */
 enum class AppearanceThemeMode(

@@ -1,15 +1,15 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("ChatPluginRecommendationContent")
 struct ChatPluginRecommendationContentTests {
-    private func decode(_ json: String) throws -> AurotroneChatMessage {
-        try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(json.utf8))
+    private func decode(_ json: String) throws -> MaxChatMessage {
+        try JSONDecoder().decode(MaxChatMessage.self, from: Data(json.utf8))
     }
 
-    private func roundTrip(_ message: AurotroneChatMessage) throws -> AurotroneChatMessage {
-        try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONEncoder().encode(message))
+    private func roundTrip(_ message: MaxChatMessage) throws -> MaxChatMessage {
+        try JSONDecoder().decode(MaxChatMessage.self, from: JSONEncoder().encode(message))
     }
 
     @Test func `messages stored before recommendations still load`() throws {

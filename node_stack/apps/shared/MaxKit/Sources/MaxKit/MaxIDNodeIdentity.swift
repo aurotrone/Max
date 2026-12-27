@@ -2,22 +2,22 @@ import CryptoKit
 import Foundation
 import Security
 
-public protocol AurotroneIDNodeIdentityStore: Sendable {
+public protocol MaxIDNodeIdentityStore: Sendable {
     func loadOrCreateSeed() async throws -> Data
 }
 
-public enum AurotroneIDKeyPurpose: String, Sendable {
-    case node = "ai.aurotrone.node-enrollment"
-    case device = "ai.aurotrone.aurotrone-id-device"
-    case devicePeer = "ai.aurotrone.aurotrone-id-peer"
+public enum MaxIDKeyPurpose: String, Sendable {
+    case node = "ai.max.node-enrollment"
+    case device = "ai.max.max-id-device"
+    case devicePeer = "ai.max.max-id-peer"
 }
 
-public actor AurotroneIDNodeIdentityKeychainStore: AurotroneIDNodeIdentityStore {
+public actor MaxIDNodeIdentityKeychainStore: MaxIDNodeIdentityStore {
     private let service: String
     private let account: String
     private let accessGroup: String?
 
-    public init(enrollmentID: UUID, purpose: AurotroneIDKeyPurpose = .node, accessGroup: String? = nil) {
+    public init(enrollmentID: UUID, purpose: MaxIDKeyPurpose = .node, accessGroup: String? = nil) {
         self.service = purpose.rawValue
         self.account = enrollmentID.uuidString
         self.accessGroup = accessGroup
@@ -32,7 +32,7 @@ public actor AurotroneIDNodeIdentityKeychainStore: AurotroneIDNodeIdentityStore 
         if let accessGroup { query[kSecAttrAccessGroup as String] = accessGroup }
         let status = SecItemDelete(query as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw AurotroneIDNodeEnrollmentError.keychain(status)
+            throw MaxIDNodeEnrollmentError.keychain(status)
         }
     }
 
@@ -51,9 +51,9 @@ public actor AurotroneIDNodeIdentityKeychainStore: AurotroneIDNodeIdentityStore 
         insert[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         let status = SecItemAdd(insert as CFDictionary, nil)
         guard status == errSecSuccess || status == errSecDuplicateItem else {
-            throw AurotroneIDNodeEnrollmentError.keychain(status)
+            throw MaxIDNodeEnrollmentError.keychain(status)
         }
-        guard let retained = try Self.read(query) else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
+        guard let retained = try Self.read(query) else { throw MaxIDNodeEnrollmentError.invalidIdentity }
         return retained
     }
 
@@ -64,13 +64,13 @@ public actor AurotroneIDNodeIdentityKeychainStore: AurotroneIDNodeIdentityStore 
         var value: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &value)
         if status == errSecItemNotFound { return nil }
-        guard status == errSecSuccess else { throw AurotroneIDNodeEnrollmentError.keychain(status) }
-        guard let data = value as? Data, data.count == 32 else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
+        guard status == errSecSuccess else { throw MaxIDNodeEnrollmentError.keychain(status) }
+        guard let data = value as? Data, data.count == 32 else { throw MaxIDNodeEnrollmentError.invalidIdentity }
         return data
     }
 }
 
-public struct AurotroneIDNodeIdentity: Sendable {
+public struct MaxIDNodeIdentity: Sendable {
     private let key: Curve25519.Signing.PrivateKey
     public var peerKey: String {
         "iroh:" + Self.hex(self.key.publicKey.rawRepresentation)
@@ -80,18 +80,18 @@ public struct AurotroneIDNodeIdentity: Sendable {
         "ed25519:" + Self.hex(self.key.publicKey.rawRepresentation)
     }
 
-    public static func loadOrCreate(store: any AurotroneIDNodeIdentityStore) async throws -> Self {
+    public static func loadOrCreate(store: any MaxIDNodeIdentityStore) async throws -> Self {
         var seed = try await store.loadOrCreateSeed()
         defer { seed.resetBytes(in: 0..<seed.count) }
         return try Self(seed: seed)
     }
 
     init(seed: Data) throws {
-        guard seed.count == 32 else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
+        guard seed.count == 32 else { throw MaxIDNodeEnrollmentError.invalidIdentity }
         self.key = try Curve25519.Signing.PrivateKey(rawRepresentation: seed)
     }
 
-    // periphery:ignore - Used only by the opt-in native iroh build (AUROTRONE_IROH_NATIVE), which the Periphery scans do not compile.
+    // periphery:ignore - Used only by the opt-in native iroh build (MAX_IROH_NATIVE), which the Periphery scans do not compile.
     func withNativeSeed<T>(_ body: (Data) async throws -> T) async rethrows -> T {
         var seed = self.key.rawRepresentation.withUnsafeBytes { Data(bytes: $0.baseAddress!, count: $0.count) }
         defer { seed.resetBytes(in: 0..<seed.count) }
@@ -108,15 +108,15 @@ public struct AurotroneIDNodeIdentity: Sendable {
 
     static func unhex(_ text: String, prefix: String = "") throws -> Data {
         guard text.hasPrefix(prefix),
-              AurotroneIDNodeEnrollmentLink.matches(String(text.dropFirst(prefix.count)), "^[0-9a-f]{64}$")
-        else { throw AurotroneIDNodeEnrollmentError.malformed }
+              MaxIDNodeEnrollmentLink.matches(String(text.dropFirst(prefix.count)), "^[0-9a-f]{64}$")
+        else { throw MaxIDNodeEnrollmentError.malformed }
         let bytes = Array(text.dropFirst(prefix.count).utf8)
         var result = Data()
         for index in stride(from: 0, to: bytes.count, by: 2) {
             guard let text = String(bytes: bytes[index...index + 1], encoding: .utf8),
                   let byte = UInt8(text, radix: 16)
             else {
-                throw AurotroneIDNodeEnrollmentError.malformed
+                throw MaxIDNodeEnrollmentError.malformed
             }
             result.append(byte)
         }
@@ -129,11 +129,11 @@ public struct AurotroneIDNodeIdentity: Sendable {
     }
 
     static func decodeBase64URL(_ text: String, count: Int) throws -> Data {
-        guard AurotroneIDNodeEnrollmentLink.matches(text, "^[A-Za-z0-9_-]+$"),
+        guard MaxIDNodeEnrollmentLink.matches(text, "^[A-Za-z0-9_-]+$"),
               let data = Data(base64Encoded: text.replacingOccurrences(of: "-", with: "+")
                   .replacingOccurrences(of: "_", with: "/") + String(repeating: "=", count: (4 - text.count % 4) % 4)),
               data.count == count, base64URL(data) == text
-        else { throw AurotroneIDNodeEnrollmentError.malformed }
+        else { throw MaxIDNodeEnrollmentError.malformed }
         return data
     }
 }

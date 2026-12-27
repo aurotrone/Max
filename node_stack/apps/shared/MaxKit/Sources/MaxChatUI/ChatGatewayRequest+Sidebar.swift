@@ -1,12 +1,12 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
-public enum AurotroneChatSidebarStatus: String, Sendable { case active, snoozed, archived, all }
-public enum AurotroneChatSidebarAgentScope: Equatable, Sendable { case selected, all }
+public enum MaxChatSidebarStatus: String, Sendable { case active, snoozed, archived, all }
+public enum MaxChatSidebarAgentScope: Equatable, Sendable { case selected, all }
 
-public struct AurotroneChatSidebarQuery: Equatable, Sendable {
+public struct MaxChatSidebarQuery: Equatable, Sendable {
     public var agentID: String?
-    public var status: AurotroneChatSidebarStatus
+    public var status: MaxChatSidebarStatus
     public var search: String
     public var ownerId: String?
     public var involvingMe: Bool?
@@ -15,7 +15,7 @@ public struct AurotroneChatSidebarQuery: Equatable, Sendable {
 
     public init(
         agentID: String?,
-        status: AurotroneChatSidebarStatus = .active,
+        status: MaxChatSidebarStatus = .active,
         search: String = "",
         ownerId: String? = nil,
         involvingMe: Bool? = nil,
@@ -47,14 +47,14 @@ public struct AurotroneChatSidebarQuery: Equatable, Sendable {
     }
 }
 
-public protocol AurotroneChatSidebarTransport: AurotroneChatTransport {
-    func acquireSidebarRequest() async throws -> @Sendable (AurotroneChatGatewayRequest) async throws -> Data
+public protocol MaxChatSidebarTransport: MaxChatTransport {
+    func acquireSidebarRequest() async throws -> @Sendable (MaxChatGatewayRequest) async throws -> Data
     func loadSidebarAgentAvatar(_ source: String) async -> Data?
 }
 
-extension AurotroneChatGatewayRequests {
-    public static func sidebarSessions(query: AurotroneChatSidebarQuery, limit: Int, offset: Int = 0)
-        -> AurotroneChatGatewayRequest
+extension MaxChatGatewayRequests {
+    public static func sidebarSessions(query: MaxChatSidebarQuery, limit: Int, offset: Int = 0)
+        -> MaxChatGatewayRequest
     {
         let query = query.wire
         let request = self.sessionsList(
@@ -80,17 +80,17 @@ extension AurotroneChatGatewayRequests {
         } else if let ownerId = query.ownerId {
             params["ownerId"] = AnyCodable(ownerId)
         }
-        return AurotroneChatGatewayRequest(method: request.method, params: params, timeoutMs: request.timeoutMs)
+        return MaxChatGatewayRequest(method: request.method, params: params, timeoutMs: request.timeoutMs)
     }
 
-    public static func sidebarTranscriptSearch(query: AurotroneChatSidebarQuery) -> AurotroneChatGatewayRequest {
+    public static func sidebarTranscriptSearch(query: MaxChatSidebarQuery) -> MaxChatGatewayRequest {
         let request = self.sidebarSessions(query: query, limit: 25)
         var scope = request.params
         // ui/src/lib/sessions/transcript-search.ts:22: pagination/enrichment do not restrict the search corpus.
         for key in ["limit", "offset", "includeDerivedTitles", "includeLastMessage", "ownerFirst", "search"] {
             scope.removeValue(forKey: key)
         }
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.search",
             params: [
                 "query": AnyCodable(query.search), "limit": AnyCodable(25), "scope": AnyCodable(scope),

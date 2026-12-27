@@ -1,16 +1,16 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.AndroidScreenshotFixture
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.drainWithMainLooper
-import ai.aurotrone.app.gateway.GatewayRegistryEntry
-import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.AndroidScreenshotFixture
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.drainWithMainLooper
+import ai.max.app.gateway.GatewayRegistryEntry
+import ai.max.app.gateway.GatewayRegistryEntryKind
+import ai.max.app.ui.design.AuroDesignTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.provider.Settings
@@ -107,7 +107,7 @@ class SessionsScreenDeletionTest {
         composeRule.onNodeWithText("Delete chat?").assertIsDisplayed()
       }
       openConfirmation()
-      System.getenv("AUROTRONE_ACTION_PROMISE_PROOF_DIR")?.let { directory ->
+      System.getenv("MAX_ACTION_PROMISE_PROOF_DIR")?.let { directory ->
         File(directory).mkdirs()
         File(directory, "delete-confirmation.png").outputStream().use {
           assertTrue(

@@ -1,10 +1,10 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayErrorDetails
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.gateway.GatewaySessionRouting
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayErrorDetails
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.gateway.GatewaySessionRouting
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

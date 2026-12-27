@@ -40,7 +40,7 @@ const LEGACY_SETUP_PROPERTIES = new Map<string, string>([
   ["legacySessionSurface", "channel-legacy-session-surface"],
   ["legacySessionSurfaces", "channel-legacy-session-surface"],
 ]);
-const PROBE_RESULT_MARKER = "__AUROTRONE_PLUGIN_CONTROL_PLANE_PROBE__";
+const PROBE_RESULT_MARKER = "__MAX_PLUGIN_CONTROL_PLANE_PROBE__";
 const DEFAULT_TIMEOUT_MS = 120_000;
 const FORBIDDEN_DOCTOR_CONTRACT_DEPENDENCIES = ["execa"];
 const REQUIRE_PROBE_SOURCE = String.raw`

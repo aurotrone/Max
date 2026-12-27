@@ -7,13 +7,13 @@ final class NativeUsageUITests: XCTestCase {
         for appearance in ["light", "dark"] {
             let app = XCUIApplication()
             app.launchArguments = [
-                "--aurotrone-screenshot-mode",
-                "--aurotrone-usage-fixture",
-                "--aurotrone-initial-destination",
+                "--max-screenshot-mode",
+                "--max-usage-fixture",
+                "--max-initial-destination",
                 "usage",
-                "--aurotrone-sidebar-visibility",
+                "--max-sidebar-visibility",
                 "hidden",
-                "--aurotrone-appearance",
+                "--max-appearance",
                 appearance,
                 "-AppleLanguages",
                 "(en)",
@@ -86,11 +86,11 @@ final class NativeUsageUITests: XCTestCase {
         self.continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = [
-            "--aurotrone-screenshot-mode",
-            "--aurotrone-usage-fixture",
-            "--aurotrone-initial-destination",
+            "--max-screenshot-mode",
+            "--max-usage-fixture",
+            "--max-initial-destination",
             "usage",
-            "--aurotrone-sidebar-visibility",
+            "--max-sidebar-visibility",
             "hidden",
             "-AppleLanguages",
             "(en)",

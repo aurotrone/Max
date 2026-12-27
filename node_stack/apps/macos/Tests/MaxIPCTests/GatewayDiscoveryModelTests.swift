@@ -1,6 +1,6 @@
 import Synchronization
 import Testing
-@testable import AurotroneDiscovery
+@testable import MaxDiscovery
 
 @MainActor
 struct GatewayDiscoveryModelTests {
@@ -59,7 +59,7 @@ struct GatewayDiscoveryModelTests {
         #expect(GatewayDiscoveryModel.isLocalGateway(
             lanHost: nil,
             tailnetDns: nil,
-            displayName: "Peter's Mac Studio (Aurotrone)",
+            displayName: "Peter's Mac Studio (Max)",
             serviceName: nil,
             local: local))
     }
@@ -90,19 +90,19 @@ struct GatewayDiscoveryModelTests {
 
     @Test func `service name does not false positive on substring host token`() {
         let local = GatewayDiscoveryModel.LocalIdentity(
-            hostTokens: ["aurotrone"],
+            hostTokens: ["max"],
             displayTokens: [])
         #expect(!GatewayDiscoveryModel.isLocalGateway(
             lanHost: nil,
             tailnetDns: nil,
             displayName: nil,
-            serviceName: "steipetacstudio (Aurotrone)",
+            serviceName: "steipetacstudio (Max)",
             local: local))
         #expect(GatewayDiscoveryModel.isLocalGateway(
             lanHost: nil,
             tailnetDns: nil,
             displayName: nil,
-            serviceName: "aurotrone (Aurotrone)",
+            serviceName: "max (Max)",
             local: local))
     }
 
@@ -114,7 +114,7 @@ struct GatewayDiscoveryModelTests {
             "gatewayPort": " 18799 ",
             "gatewayTls": " yes ",
             "gatewayDirectReachable": " true ",
-            "cliPath": " /opt/aurotrone ",
+            "cliPath": " /opt/max ",
         ])
         #expect(parsed.lanHost == "studio.local")
         #expect(parsed.tailnetDns == "peters-mac-studio-1.ts.net")
@@ -122,7 +122,7 @@ struct GatewayDiscoveryModelTests {
         #expect(parsed.gatewayPort == 18799)
         #expect(parsed.gatewayTls)
         #expect(parsed.gatewayDirectReachable)
-        #expect(parsed.cliPath == "/opt/aurotrone")
+        #expect(parsed.cliPath == "/opt/max")
 
         let portCases: [(String, Int?)] = [
             ("", nil), (" \t\n", nil), ("0", nil), ("-1", nil), ("nope", nil), ("1.5", nil),
@@ -237,7 +237,7 @@ struct GatewayDiscoveryModelTests {
             sshPort: 22,
             gatewayPort: 443,
             cliPath: nil,
-            stableID: "wide-area|aurotrone.internal.|gateway-host",
+            stableID: "wide-area|max.internal.|gateway-host",
             debugID: "wide-area",
             isLocal: false)
         let serve = GatewayDiscoveryModel.DiscoveredGateway(

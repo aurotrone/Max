@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -10,8 +10,8 @@ struct GatewaySSHIdentityTests {
         try #require(!AppProfile.current.isActive)
         let configPath = TestIsolation.tempConfigPath()
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": configPath,
-            "AUROTRONE_GATEWAY_PORT": nil,
+            "MAX_CONFIG_PATH": configPath,
+            "MAX_GATEWAY_PORT": nil,
         ]) {
             let target = "operator@gateway.example"
             var authOwners: Set<String> = []
@@ -51,8 +51,8 @@ struct GatewaySSHIdentityTests {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager().removeItem(atPath: configPath) }
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": configPath,
-            "AUROTRONE_GATEWAY_PORT": nil,
+            "MAX_CONFIG_PATH": configPath,
+            "MAX_GATEWAY_PORT": nil,
         ]) {
             var owners: Set<String> = []
             for port in [19789, 19889] {
@@ -60,7 +60,7 @@ struct GatewaySSHIdentityTests {
                     "mode": "remote", "port": port,
                     "remote": ["transport": "ssh", "sshTarget": "operator@gateway.example", "sshIdentity": ""],
                 ]]
-                try #require(AurotroneConfigFile.saveDict(root, preserveExistingKeys: true))
+                try #require(MaxConfigFile.saveDict(root, preserveExistingKeys: true))
                 let state = AppState(preview: true)
                 let destination = try RemotePortTunnel.configuration().remotePort
                 let owner = try #require(OnboardingSystemAgentResumeStore.selectedRouteIdentity(

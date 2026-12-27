@@ -1,7 +1,7 @@
-package ai.aurotrone.app.accessibility
+package ai.max.app.accessibility
 
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.AurotroneTheme
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.MaxTheme
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -57,7 +57,7 @@ class AccessibilityDevActivity : AppCompatActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     setContent {
-      AurotroneTheme {
+      MaxTheme {
         AccessibilityDevScreen(
           executor = executor,
           captureSnapshot = ::captureSnapshotOffMain,
@@ -110,7 +110,7 @@ class AccessibilityDevActivity : AppCompatActivity() {
   }
 
   private fun refreshForegroundPackage() {
-    foregroundPackageName = AurotroneAccessibilityService.instance?.foregroundPackageName()
+    foregroundPackageName = MaxAccessibilityService.instance?.foregroundPackageName()
   }
 
   private suspend fun captureSnapshotOffMain(): MobileUiSnapshot =
@@ -134,7 +134,7 @@ private fun AccessibilityDevScreen(
   openAccessibilitySettings: () -> Unit,
 ) {
   val coroutineScope = rememberCoroutineScope()
-  val serviceConnection by AurotroneAccessibilityService.connection.collectAsState()
+  val serviceConnection by MaxAccessibilityService.connection.collectAsState()
   val connected = serviceConnection.instance != null
   var snapshot by remember { mutableStateOf<MobileUiSnapshot?>(null) }
   var selectedRef by remember { mutableStateOf<String?>(null) }

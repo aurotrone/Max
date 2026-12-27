@@ -1,9 +1,9 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearRealtimeTalkEntry
-import ai.aurotrone.wear.shared.WearReplyText
-import ai.aurotrone.wear.shared.WearReplyTextPage
-import ai.aurotrone.wear.shared.WearReplyTextStatus
+import ai.max.wear.shared.WearRealtimeTalkEntry
+import ai.max.wear.shared.WearReplyText
+import ai.max.wear.shared.WearReplyTextPage
+import ai.max.wear.shared.WearReplyTextStatus
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,7 +45,7 @@ internal fun ReplyPreview(
   var overflows by remember(text) { mutableStateOf(false) }
   Text(
     text = text,
-    color = AurotroneWearTheme.colors.text,
+    color = MaxWearTheme.colors.text,
     fontSize = 13.sp,
     lineHeight = 17.sp,
     maxLines = 8,
@@ -55,7 +55,7 @@ internal fun ReplyPreview(
   if (onOpen != null && (truncated || overflows)) {
     Text(
       text = stringResource(R.string.read_full_reply),
-      color = AurotroneWearTheme.colors.primary,
+      color = MaxWearTheme.colors.primary,
       fontSize = 13.sp,
       textAlign = TextAlign.Center,
       modifier =
@@ -109,7 +109,7 @@ internal fun ReplyReader(
             item(key = "paragraph:$offset:$index") {
               Text(
                 text = paragraph,
-                color = AurotroneWearTheme.canvasColors.text,
+                color = MaxWearTheme.canvasColors.text,
                 fontSize = 13.sp,
                 lineHeight = 17.sp,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
@@ -141,7 +141,7 @@ internal fun ReplyReader(
                     else -> R.string.reply_failed
                   },
                 ),
-              color = AurotroneWearTheme.canvasColors.text,
+              color = MaxWearTheme.canvasColors.text,
               fontSize = 13.sp,
               modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
             )

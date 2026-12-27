@@ -1,10 +1,10 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearProtocol
-import ai.aurotrone.wear.shared.WearProxyCapability
-import ai.aurotrone.wear.shared.WearRealtimeAudioFrameType
-import ai.aurotrone.wear.shared.WearRealtimeAudioFraming
-import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
+import ai.max.wear.shared.WearProtocol
+import ai.max.wear.shared.WearProxyCapability
+import ai.max.wear.shared.WearRealtimeAudioFrameType
+import ai.max.wear.shared.WearRealtimeAudioFraming
+import ai.max.wear.shared.WearRealtimeTalkSnapshot
 import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioFormat

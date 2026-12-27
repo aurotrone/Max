@@ -53,13 +53,13 @@ mod platform {
                         let cookie: u32 = proxy
                             .call(
                                 "Inhibit",
-                                &("Aurotrone", 0_u32, "Aurotrone: Keep computer awake", 8_u32),
+                                &("Max", 0_u32, "Max: Keep computer awake", 8_u32),
                             )
                             .await
                             .map_err(|error| error.to_string())?;
                         return Ok(Request::Gnome { proxy, cookie });
                     }
-                    let token = format!("aurotrone_{}", uuid::Uuid::new_v4().simple());
+                    let token = format!("max_{}", uuid::Uuid::new_v4().simple());
                     let sender = connection
                         .unique_name()
                         .ok_or("The desktop session has no bus identity.")?
@@ -90,7 +90,7 @@ mod platform {
                     .await
                     .map_err(|error| error.to_string())?;
                     let options = HashMap::from([
-                        ("reason", Value::from("Aurotrone: Keep computer awake")),
+                        ("reason", Value::from("Max: Keep computer awake")),
                         ("handle_token", Value::from(token.as_str())),
                     ]);
                     // Other desktops translate idle inhibition through their portal.
@@ -197,7 +197,7 @@ mod platform {
     impl Inhibitor {
         pub fn acquire() -> Result<Self, String> {
             let kind = NSString::from_str("PreventUserIdleSystemSleep");
-            let reason = NSString::from_str("Aurotrone: Keep computer awake");
+            let reason = NSString::from_str("Max: Keep computer awake");
             let mut id = 0;
             // NSString and CFString are toll-free bridged. IOKit copies both
             // strings; only its assertion ID lives beyond this call.

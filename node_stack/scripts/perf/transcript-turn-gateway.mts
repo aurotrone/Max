@@ -16,7 +16,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { applyMockOpenAiModelConfig } from "../e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
@@ -50,7 +50,7 @@ const { values } = parseArgs({
     timings: { type: "boolean", default: false },
     allocations: { type: "boolean", default: false },
     profile: { type: "boolean", default: false },
-    entry: { type: "string", default: "aurotrone.mjs" },
+    entry: { type: "string", default: "max.mjs" },
     "steady-ms": { type: "string", default: "0" },
     "settle-ms": { type: "string", default: "0" },
     windows: { type: "string", default: "1" },
@@ -116,7 +116,7 @@ const tracePreload = new URL(
   probePort ? "./sync-fs-turn-preload.mjs" : "../bench-transcript-turn-preload.mjs",
   import.meta.url,
 ).href;
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   ...structuredClone(BASE_GATEWAY_BENCH_CONFIG),
   tools: {
     codeMode: false,
@@ -180,7 +180,7 @@ if (values.engine === "postgres") {
   config.database = {
     engine: "postgres",
     postgres: {
-      connection: { source: "env", provider: "default", id: "AUROTRONE_BENCH_POSTGRES_CONNECTION" },
+      connection: { source: "env", provider: "default", id: "MAX_BENCH_POSTGRES_CONNECTION" },
       schemaPrefix: values.prefix,
     },
   };
@@ -190,16 +190,16 @@ const configPath = writeGatewayBenchConfig(root, config, {
 });
 const trace = path.join(root, "statements.jsonl");
 writeFileSync(trace, "");
-const cacheRoot = mkdtempSync(path.join(tmpdir(), "aurotrone-turn-gateway-cache-"));
+const cacheRoot = mkdtempSync(path.join(tmpdir(), "max-turn-gateway-cache-"));
 const env = createGatewayBenchEnv(root, configPath, {
   startupTrace: !warmFollowup,
   caseEnv: {
     ...(warmFollowup
-      ? { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_SKIP_PROVIDERS: "1" }
+      ? { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_SKIP_PROVIDERS: "1" }
       : {}),
     XDG_CACHE_HOME: cacheRoot,
     OPENAI_API_KEY: values.live ? process.env.OPENAI_API_KEY! : "synthetic-localhost-fixture",
-    ...(fixture ? { AUROTRONE_STATE_DIR: fixture } : {}),
+    ...(fixture ? { MAX_STATE_DIR: fixture } : {}),
     ...(values.sandbox && process.env.DOCKER_HOST ? { DOCKER_HOST: process.env.DOCKER_HOST } : {}),
     ...(values.sandbox && process.env.DOCKER_CONFIG
       ? { DOCKER_CONFIG: process.env.DOCKER_CONFIG }
@@ -207,7 +207,7 @@ const env = createGatewayBenchEnv(root, configPath, {
     ...(process.env.BUN_RUNTIME_TRANSPILER_CACHE_PATH
       ? { BUN_RUNTIME_TRANSPILER_CACHE_PATH: process.env.BUN_RUNTIME_TRANSPILER_CACHE_PATH }
       : {}),
-    ...(values.connection ? { AUROTRONE_BENCH_POSTGRES_CONNECTION: values.connection } : {}),
+    ...(values.connection ? { MAX_BENCH_POSTGRES_CONNECTION: values.connection } : {}),
   },
 });
 const control = path.join(root, "responses.json");
@@ -324,13 +324,13 @@ async function run() {
       ...env,
       ...(probePort
         ? {
-            AUROTRONE_SYNC_FS_PROBE_PORT: String(probePort),
-            AUROTRONE_SYNC_FS_PROBE_MODE: values.timings ? "timing" : "trace",
-            ...(values["directory-census"] ? { AUROTRONE_SYNC_FS_DIRECTORY_CENSUS: "1" } : {}),
+            MAX_SYNC_FS_PROBE_PORT: String(probePort),
+            MAX_SYNC_FS_PROBE_MODE: values.timings ? "timing" : "trace",
+            ...(values["directory-census"] ? { MAX_SYNC_FS_DIRECTORY_CENSUS: "1" } : {}),
           }
         : warmFollowup
           ? {}
-          : { AUROTRONE_TURN_TRACE: trace }),
+          : { MAX_TURN_TRACE: trace }),
       NODE_OPTIONS: `--enable-source-maps${sourceEntry || warmFollowup ? "" : ` --import=${tracePreload}`}`,
     },
     "gateway",
@@ -762,7 +762,7 @@ async function measureWarmFollowups(
     const carriers = messages.flatMap((m) =>
       isRecord(m) &&
       typeof m.content === "string" &&
-      m.content.startsWith("Aurotrone runtime context:\n")
+      m.content.startsWith("Max runtime context:\n")
         ? [m.content]
         : [],
     );

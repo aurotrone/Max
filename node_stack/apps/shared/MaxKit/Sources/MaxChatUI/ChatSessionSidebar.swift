@@ -2,7 +2,7 @@
 import SwiftUI
 
 extension ChatSessionSidebarModel.Node {
-    var previewSessions: [AurotroneChatSessionEntry] {
+    var previewSessions: [MaxChatSessionEntry] {
         [self.session] + self.foldedSessions + self.children.flatMap(\.previewSessions)
     }
 }
@@ -13,41 +13,41 @@ struct ChatSessionSidebar: View {
         let now: Date
         let ownership: ChatSidebarOwnership
         let previewRequest: ChatSessionSidebarPreviews.Request
-        let selectedRows: [AurotroneChatSessionEntry]
+        let selectedRows: [MaxChatSessionEntry]
     }
 
-    @Bindable var viewModel: AurotroneChatViewModel
+    @Bindable var viewModel: MaxChatViewModel
     @Binding var query: String
-    @Binding var groups: [AurotroneChatSessionGroup]
+    @Binding var groups: [MaxChatSessionGroup]
     let previews: ChatSessionSidebarPreviews
     let menuActions: ChatSessionSidebarActions
-    var additionalAttentionRequests: [AurotroneChatAttentionRequest] = []
+    var additionalAttentionRequests: [MaxChatAttentionRequest] = []
     @State var menuPresentation: ChatSessionMenuPresentation?
-    @State var presentedAttention: AurotroneChatAttentionPresentation?
-    @State var sessionPendingDeletion: AurotroneChatSessionEntry?
-    @State var sessionPendingRename: AurotroneChatSessionEntry?
+    @State var presentedAttention: MaxChatAttentionPresentation?
+    @State var sessionPendingDeletion: MaxChatSessionEntry?
+    @State var sessionPendingRename: MaxChatSessionEntry?
     @State var renameText = ""
     @State var groupRefreshNonce = 0
     @State var groupLoadFailed = false
-    @State var inspectedSession: AurotroneChatSessionEntry?
+    @State var inspectedSession: MaxChatSessionEntry?
     @State var isPresentingNewSessionOptions = false
-    @State var agentSessionsTarget: AurotroneChatAgentChoice?
+    @State var agentSessionsTarget: MaxChatAgentChoice?
     @State var collapsedAgentIDs: Set<String> = []
     @State var agentReveal = ChatSidebarAgentReveal()
     @State var sidebarChildren = ChatSessionSidebarChildren()
     @State var childModes: [String: ChatSidebarChildMode] = [:]
-    @AppStorage("aurotrone.chat.collapsedSessionGroups") private var collapsedSessionGroups = ""
-    @AppStorage("aurotrone.chat.sidebar.sort") var sessionSort = ChatSessionSidebarModel.Sort.created
-    @AppStorage("aurotrone.chat.sidebar.showMessagePreview") var showMessagePreview = false
-    @AppStorage("aurotrone.chat.sidebar.showAutomationSessions") var showAutomationSessions = false
-    @AppStorage("aurotrone.chat.sidebar.showSystemSessions") var showSystemSessions = false
+    @AppStorage("max.chat.collapsedSessionGroups") private var collapsedSessionGroups = ""
+    @AppStorage("max.chat.sidebar.sort") var sessionSort = ChatSessionSidebarModel.Sort.created
+    @AppStorage("max.chat.sidebar.showMessagePreview") var showMessagePreview = false
+    @AppStorage("max.chat.sidebar.showAutomationSessions") var showAutomationSessions = false
+    @AppStorage("max.chat.sidebar.showSystemSessions") var showSystemSessions = false
     @Environment(\.openAuroSidebarPeople) var sidebarPeople
     @State var isPresentingFilters = false
     @State var sectionOrder: [String] = []
-    @AppStorage("aurotrone.chat.sidebar.grouping") var sessionGrouping = ChatSessionSidebarModel.Grouping.category
-    @AppStorage("aurotrone.chat.sidebar.status") var sessionStatus = AurotroneChatSidebarStatus.active
-    @AppStorage("aurotrone.chat.sidebar.ownerFilter") var sessionOwnerFilter = ""
-    @AppStorage("aurotrone.chat.sidebar.emptyGroups") var emptyGroups = ChatSessionSidebarModel.EmptyGroups.filtering
+    @AppStorage("max.chat.sidebar.grouping") var sessionGrouping = ChatSessionSidebarModel.Grouping.category
+    @AppStorage("max.chat.sidebar.status") var sessionStatus = MaxChatSidebarStatus.active
+    @AppStorage("max.chat.sidebar.ownerFilter") var sessionOwnerFilter = ""
+    @AppStorage("max.chat.sidebar.emptyGroups") var emptyGroups = ChatSessionSidebarModel.EmptyGroups.filtering
     @State var observedOrder = ChatSessionSidebarModel.ObservedOrder()
     @State var batch = ChatSessionSidebarBatch()
     @State private var lastSnoozeWake = Date.distantPast
@@ -60,7 +60,7 @@ struct ChatSessionSidebar: View {
         }
     }
 
-    var sidebarClock: AurotroneChatSessionSnooze.RosterClock {
+    var sidebarClock: MaxChatSessionSnooze.RosterClock {
         guard self.menuActions.connection?.supportsPersonalPins == true else { return .init() }
         return self.viewModel.sidebarRosterClock
     }
@@ -75,7 +75,7 @@ struct ChatSessionSidebar: View {
             ignoringExpiry: self.consumedRosterExpiry)
         let projectedRows = sections.flatMap(\.nodes).flatMap(\.previewSessions)
         let visibleRows = self.visibleInteractionRows(sections)
-        let rosterIDs = (self.rosterData?.rows ?? self.viewModel.sessions).map(AurotroneChatSessionSidebarData.identity)
+        let rosterIDs = (self.rosterData?.rows ?? self.viewModel.sessions).map(MaxChatSessionSidebarData.identity)
         let context = self.rowContext(now: now, projectedRows: projectedRows, visibleRows: visibleRows)
         let homes = self.homeTrees
         let hydration = self.hydrationRequest(sections, homes: homes)
@@ -122,7 +122,7 @@ struct ChatSessionSidebar: View {
                 Text(self.query
                     .isEmpty ? (self.sessionStatus == .archived ? String(localized: "No archived threads") :
                         String(localized: "No threads yet")) : String(localized: "No matching threads"))
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 12)
                     .listRowSeparator(.hidden)
@@ -220,7 +220,7 @@ struct ChatSessionSidebar: View {
         return self.presentingDialogs(content)
     }
 
-    private func refreshAfterWake(_ wake: Date?, clock: AurotroneChatSessionSnooze.RosterClock) async {
+    private func refreshAfterWake(_ wake: Date?, clock: MaxChatSessionSnooze.RosterClock) async {
         guard let wake else { return }
         do {
             try await Task.sleep(for: .seconds(max(0, wake.timeIntervalSinceNow)))
@@ -239,8 +239,8 @@ struct ChatSessionSidebar: View {
 
     func rowContext(
         now: Date,
-        projectedRows: [AurotroneChatSessionEntry],
-        visibleRows: [AurotroneChatSessionEntry]) -> RowContext
+        projectedRows: [MaxChatSessionEntry],
+        visibleRows: [MaxChatSessionEntry]) -> RowContext
     {
         RowContext(
             now: now,
@@ -278,7 +278,7 @@ struct ChatSessionSidebar: View {
                         self.deleteAction
                     } message: {
                         Text(String(localized: "The chat is removed from the gateway."))
-                            .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
+                            .font(MaxChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
                     }
     }
 
@@ -304,7 +304,7 @@ struct ChatSessionSidebar: View {
         }
     }
 
-    static func selectionBinding(model: AurotroneChatViewModel) -> Binding<AurotroneChatSessionTarget?> {
+    static func selectionBinding(model: MaxChatViewModel) -> Binding<MaxChatSessionTarget?> {
         Binding(
             get: {
                 let key = ChatSessionSidebarModel.selectedSessionKey(
@@ -337,7 +337,7 @@ struct ChatSessionSidebar: View {
             if let error = self.viewModel.agentsErrorText {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(error)
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(3)
                     Button("Retry") {
@@ -350,19 +350,19 @@ struct ChatSessionSidebar: View {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text("Loading agents…")
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .foregroundStyle(.secondary)
                 }
                 .selectionDisabled()
             } else if self.viewModel.agentChoices.isEmpty {
                 Text("No agents are available on this gateway.")
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
                     .selectionDisabled()
             }
         } header: {
             Text("Agents")
-                .font(AurotroneChatTypography.caption)
+                .font(MaxChatTypography.caption)
         }
     }
 

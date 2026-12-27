@@ -1,14 +1,14 @@
 import Foundation
 import GRDB
 import Observation
-import AurotroneProtocol
+import MaxProtocol
 import Synchronization
 import Testing
 import UIKit
 import UserNotifications
-@testable import Aurotrone
-@testable import AurotroneChatUI
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxChatUI
+@testable import MaxKit
 
 private func parseWatchExecApprovalResolvePayload(
     _ payload: [String: Any], transport: String) throws -> WatchExecApprovalResolveEvent?
@@ -69,20 +69,20 @@ private final class MockVoiceNoteAudioCapture: VoiceNoteAudioCapture {
 }
 
 private actor CancellingCameraService: CameraServicing {
-    func listDevices() async -> [AurotroneCameraDeviceInfo] {
+    func listDevices() async -> [MaxCameraDeviceInfo] {
         []
     }
 
     func snap(
-        params _: AurotroneCameraSnapParams,
-        defaultFacing _: AurotroneCameraFacing) async throws -> AurotroneCameraSnapResult
+        params _: MaxCameraSnapParams,
+        defaultFacing _: MaxCameraFacing) async throws -> MaxCameraSnapResult
     {
         throw CancellationError()
     }
 
     func clip(
-        params _: AurotroneCameraClipParams,
-        defaultFacing _: AurotroneCameraFacing) async throws -> AurotroneCameraClipResult
+        params _: MaxCameraClipParams,
+        defaultFacing _: MaxCameraFacing) async throws -> MaxCameraClipResult
     {
         throw CancellationError()
     }
@@ -91,8 +91,8 @@ private actor CancellingCameraService: CameraServicing {
 private actor RecordingCameraService: CameraServicing {
     private var clipCalls = 0
 
-    func listDevices() async -> [AurotroneCameraDeviceInfo] {
-        [AurotroneCameraDeviceInfo(
+    func listDevices() async -> [MaxCameraDeviceInfo] {
+        [MaxCameraDeviceInfo(
             id: "front-camera",
             name: "Front Camera",
             position: "front",
@@ -100,15 +100,15 @@ private actor RecordingCameraService: CameraServicing {
     }
 
     func snap(
-        params _: AurotroneCameraSnapParams,
-        defaultFacing _: AurotroneCameraFacing) async throws -> AurotroneCameraSnapResult
+        params _: MaxCameraSnapParams,
+        defaultFacing _: MaxCameraFacing) async throws -> MaxCameraSnapResult
     {
         .init(format: "jpg", base64: "c25hcA==", width: 37, height: 23)
     }
 
     func clip(
-        params _: AurotroneCameraClipParams,
-        defaultFacing _: AurotroneCameraFacing) async throws -> AurotroneCameraClipResult
+        params _: MaxCameraClipParams,
+        defaultFacing _: MaxCameraFacing) async throws -> MaxCameraClipResult
     {
         self.clipCalls += 1
         return .init(format: "mp4", base64: "Y2xpcA==", durationMs: 1700, hasAudio: true)
@@ -144,11 +144,11 @@ private actor WatchApprovalReadbackProbe {
 }
 
 private actor MockHealthSummaryService: HealthSummaryServicing {
-    private(set) var periods: [AurotroneHealthSummaryPeriod] = []
+    private(set) var periods: [MaxHealthSummaryPeriod] = []
 
-    func summary(params: AurotroneHealthSummaryParams) async throws -> AurotroneHealthSummaryPayload {
+    func summary(params: MaxHealthSummaryParams) async throws -> MaxHealthSummaryPayload {
         self.periods.append(params.period)
-        return AurotroneHealthSummaryPayload(
+        return MaxHealthSummaryPayload(
             period: params.period,
             startISO: "2026-07-06T00:00:00Z",
             endISO: "2026-07-12T18:30:00Z",
@@ -168,20 +168,20 @@ private actor BlockingAudioCameraService: CameraServicing {
         self.barrier = barrier
     }
 
-    func listDevices() async -> [AurotroneCameraDeviceInfo] {
+    func listDevices() async -> [MaxCameraDeviceInfo] {
         []
     }
 
     func snap(
-        params _: AurotroneCameraSnapParams,
-        defaultFacing _: AurotroneCameraFacing) async throws -> AurotroneCameraSnapResult
+        params _: MaxCameraSnapParams,
+        defaultFacing _: MaxCameraFacing) async throws -> MaxCameraSnapResult
     {
         .init(format: "jpg", base64: "", width: 1, height: 1)
     }
 
     func clip(
-        params _: AurotroneCameraClipParams,
-        defaultFacing _: AurotroneCameraFacing) async throws -> AurotroneCameraClipResult
+        params _: MaxCameraClipParams,
+        defaultFacing _: MaxCameraFacing) async throws -> MaxCameraClipResult
     {
         await self.barrier.suspendFirstPreparation()
         try Task.checkCancellation()
@@ -208,7 +208,7 @@ private actor BlockingAudioScreenRecorder: ScreenRecordingServicing {
         await self.barrier.suspendFirstPreparation()
         try Task.checkCancellation()
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-screen-test-\(UUID().uuidString).mp4")
+            .appendingPathComponent("max-screen-test-\(UUID().uuidString).mp4")
         try Data().write(to: url)
         return url.path
     }
@@ -255,13 +255,13 @@ private actor OverlappingCameraService: CameraServicing {
         self.secondStarted = secondStarted
     }
 
-    func listDevices() async -> [AurotroneCameraDeviceInfo] {
+    func listDevices() async -> [MaxCameraDeviceInfo] {
         []
     }
 
     func snap(
-        params _: AurotroneCameraSnapParams,
-        defaultFacing _: AurotroneCameraFacing) async throws -> AurotroneCameraSnapResult
+        params _: MaxCameraSnapParams,
+        defaultFacing _: MaxCameraFacing) async throws -> MaxCameraSnapResult
     {
         self.snapCount += 1
         if self.snapCount == 1 {
@@ -278,8 +278,8 @@ private actor OverlappingCameraService: CameraServicing {
     }
 
     func clip(
-        params _: AurotroneCameraClipParams,
-        defaultFacing _: AurotroneCameraFacing) async throws -> AurotroneCameraClipResult
+        params _: MaxCameraClipParams,
+        defaultFacing _: MaxCameraFacing) async throws -> MaxCameraClipResult
     {
         throw CancellationError()
     }
@@ -337,7 +337,7 @@ private func waitForTalkCondition(_ condition: @MainActor () -> Bool) async {
     Issue.record("Timed out waiting for Talk state")
 }
 
-private func talkRequest(id: String, command: AurotroneTalkCommand) -> BridgeInvokeRequest {
+private func talkRequest(id: String, command: MaxTalkCommand) -> BridgeInvokeRequest {
     BridgeInvokeRequest(id: id, command: command.rawValue)
 }
 
@@ -353,7 +353,7 @@ private func makeAgentDeepLinkURL(
     channel: String? = nil) -> URL
 {
     var components = URLComponents()
-    components.scheme = "aurotrone"
+    components.scheme = "max"
     components.host = "agent"
     var queryItems: [URLQueryItem] = [URLQueryItem(name: "message", value: message)]
     if deliver {
@@ -377,10 +377,10 @@ private func makeWatchChatRawMessage(
     idempotencyKey: String? = nil,
     stopReason: String? = nil) throws -> AnyCodable
 {
-    let message = AurotroneChatMessage(
+    let message = MaxChatMessage(
         role: role,
         content: [
-            AurotroneChatMessageContent(
+            MaxChatMessageContent(
                 type: type,
                 text: text,
                 mimeType: nil,
@@ -410,12 +410,12 @@ private func makeProjectedWatchChatRawMessage(
         "role": role,
         "content": [["type": "text", "text": text]],
         "timestamp": timestamp,
-        "__aurotrone": metadata,
+        "__max": metadata,
     ]
     object["idempotencyKey"] = idempotencyKey
     object["stopReason"] = stopReason
     if isMessageToolMirror {
-        object["aurotroneMessageToolMirror"] = [
+        object["maxMessageToolMirror"] = [
             "toolName": "message",
             "sourceReplySink": "internal-ui",
             "sourceMessageSeq": 42,
@@ -711,7 +711,7 @@ private func makeWatchApprovalSnapshotRequest(
 
 private func makeWatchAppCommand(
     _ id: String,
-    _ command: AurotroneWatchAppCommand,
+    _ command: MaxWatchAppCommand,
     session: String? = "main",
     gateway: String? = nil,
     text: String? = nil,
@@ -773,24 +773,24 @@ private final class MockWatchMessagingService: @preconcurrency WatchMessagingSer
         transport: "sendMessage")
     var sendError: Error?
     var sendNotificationHandler: (() async throws -> WatchNotificationSendResult)?
-    var sendChatDeliveryReceiptHandler: ((AurotroneWatchChatDeliveryReceipt) async throws
+    var sendChatDeliveryReceiptHandler: ((MaxWatchChatDeliveryReceipt) async throws
         -> WatchNotificationSendResult)?
-    var lastSent: (id: String, params: AurotroneWatchNotifyParams, gatewayStableID: String?)?
+    var lastSent: (id: String, params: MaxWatchNotifyParams, gatewayStableID: String?)?
     var lastDirectNodeSetupCode: String?
-    var lastSentExecApprovalPrompt: AurotroneWatchExecApprovalPromptMessage?
-    var sentExecApprovalPrompts: [AurotroneWatchExecApprovalPromptMessage] = []
-    var lastSentExecApprovalResolved: AurotroneWatchExecApprovalResolvedMessage?
-    var lastSentExecApprovalExpired: AurotroneWatchExecApprovalExpiredMessage?
-    var lastSentExecApprovalSnapshot: AurotroneWatchExecApprovalSnapshotMessage?
-    var sentExecApprovalSnapshots: [AurotroneWatchExecApprovalSnapshotMessage] = []
-    var lastSentAppSnapshot: AurotroneWatchAppSnapshotMessage?
-    var syncExecApprovalSnapshotHandler: ((AurotroneWatchExecApprovalSnapshotMessage) async throws
+    var lastSentExecApprovalPrompt: MaxWatchExecApprovalPromptMessage?
+    var sentExecApprovalPrompts: [MaxWatchExecApprovalPromptMessage] = []
+    var lastSentExecApprovalResolved: MaxWatchExecApprovalResolvedMessage?
+    var lastSentExecApprovalExpired: MaxWatchExecApprovalExpiredMessage?
+    var lastSentExecApprovalSnapshot: MaxWatchExecApprovalSnapshotMessage?
+    var sentExecApprovalSnapshots: [MaxWatchExecApprovalSnapshotMessage] = []
+    var lastSentAppSnapshot: MaxWatchAppSnapshotMessage?
+    var syncExecApprovalSnapshotHandler: ((MaxWatchExecApprovalSnapshotMessage) async throws
         -> WatchNotificationSendResult)?
-    var sentChatReceipts: [AurotroneWatchChatDeliveryReceipt] = []
-    var lastChatDeliveryContext: AurotroneWatchChatDeliveryContext?
+    var sentChatReceipts: [MaxWatchChatDeliveryReceipt] = []
+    var lastChatDeliveryContext: MaxWatchChatDeliveryContext?
     private var statusHandler: (@Sendable (WatchMessagingStatus) -> Void)?
-    private var chatDeliveryHandler: (@Sendable (AurotroneWatchChatDeliveryCommand) async throws -> Void)?
-    private var chatReceiptAckHandler: (@Sendable (AurotroneWatchChatDeliveryReceiptAck) async throws -> Void)?
+    private var chatDeliveryHandler: (@Sendable (MaxWatchChatDeliveryCommand) async throws -> Void)?
+    private var chatReceiptAckHandler: (@Sendable (MaxWatchChatDeliveryReceiptAck) async throws -> Void)?
     private var legacyChatRejectedHandler: (@Sendable () -> Void)?
     private var execApprovalResolveHandler: (@Sendable (WatchExecApprovalResolveEvent) -> Void)?
     private var execApprovalSnapshotRequestHandler: (@Sendable (WatchExecApprovalSnapshotRequestEvent) -> Void)?
@@ -811,13 +811,13 @@ private final class MockWatchMessagingService: @preconcurrency WatchMessagingSer
     }
 
     func setChatDeliveryHandler(
-        _ handler: (@Sendable (AurotroneWatchChatDeliveryCommand) async throws -> Void)?)
+        _ handler: (@Sendable (MaxWatchChatDeliveryCommand) async throws -> Void)?)
     {
         self.chatDeliveryHandler = handler
     }
 
     func setChatDeliveryReceiptAckHandler(
-        _ handler: (@Sendable (AurotroneWatchChatDeliveryReceiptAck) async throws -> Void)?)
+        _ handler: (@Sendable (MaxWatchChatDeliveryReceiptAck) async throws -> Void)?)
     {
         self.chatReceiptAckHandler = handler
     }
@@ -846,9 +846,9 @@ private final class MockWatchMessagingService: @preconcurrency WatchMessagingSer
 
     func sendNotification(
         id: String,
-        params: AurotroneWatchNotifyParams,
+        params: MaxWatchNotifyParams,
         gatewayStableID: String?,
-        chatDeliveryContext: AurotroneWatchChatDeliveryContext?) async throws -> WatchNotificationSendResult
+        chatDeliveryContext: MaxWatchChatDeliveryContext?) async throws -> WatchNotificationSendResult
     {
         self.lastSent = (id: id, params: params, gatewayStableID: gatewayStableID)
         self.lastChatDeliveryContext = chatDeliveryContext
@@ -870,7 +870,7 @@ private final class MockWatchMessagingService: @preconcurrency WatchMessagingSer
     }
 
     func sendExecApprovalPrompt(
-        _ message: AurotroneWatchExecApprovalPromptMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalPromptMessage) async throws -> WatchNotificationSendResult
     {
         self.lastSentExecApprovalPrompt = message
         self.sentExecApprovalPrompts.append(message)
@@ -881,7 +881,7 @@ private final class MockWatchMessagingService: @preconcurrency WatchMessagingSer
     }
 
     func sendExecApprovalResolved(
-        _ message: AurotroneWatchExecApprovalResolvedMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalResolvedMessage) async throws -> WatchNotificationSendResult
     {
         self.lastSentExecApprovalResolved = message
         if let sendError {
@@ -891,7 +891,7 @@ private final class MockWatchMessagingService: @preconcurrency WatchMessagingSer
     }
 
     func sendExecApprovalExpired(
-        _ message: AurotroneWatchExecApprovalExpiredMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalExpiredMessage) async throws -> WatchNotificationSendResult
     {
         self.lastSentExecApprovalExpired = message
         if let sendError {
@@ -901,7 +901,7 @@ private final class MockWatchMessagingService: @preconcurrency WatchMessagingSer
     }
 
     func syncExecApprovalSnapshot(
-        _ message: AurotroneWatchExecApprovalSnapshotMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalSnapshotMessage) async throws -> WatchNotificationSendResult
     {
         self.lastSentExecApprovalSnapshot = message
         self.sentExecApprovalSnapshots.append(message)
@@ -915,7 +915,7 @@ private final class MockWatchMessagingService: @preconcurrency WatchMessagingSer
     }
 
     func syncAppSnapshot(
-        _ message: AurotroneWatchAppSnapshotMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchAppSnapshotMessage) async throws -> WatchNotificationSendResult
     {
         self.lastSentAppSnapshot = message
         if let sendError {
@@ -925,7 +925,7 @@ private final class MockWatchMessagingService: @preconcurrency WatchMessagingSer
     }
 
     func sendChatDeliveryReceipt(
-        _ receipt: AurotroneWatchChatDeliveryReceipt) async throws -> WatchNotificationSendResult
+        _ receipt: MaxWatchChatDeliveryReceipt) async throws -> WatchNotificationSendResult
     {
         self.sentChatReceipts.append(receipt)
         if let sendChatDeliveryReceiptHandler {
@@ -937,11 +937,11 @@ private final class MockWatchMessagingService: @preconcurrency WatchMessagingSer
         return self.nextSendResult
     }
 
-    func emitChatDelivery(_ command: AurotroneWatchChatDeliveryCommand) async throws {
+    func emitChatDelivery(_ command: MaxWatchChatDeliveryCommand) async throws {
         try await self.chatDeliveryHandler?(command)
     }
 
-    func emitChatReceiptAck(_ acknowledgment: AurotroneWatchChatDeliveryReceiptAck) async throws {
+    func emitChatReceiptAck(_ acknowledgment: MaxWatchChatDeliveryReceiptAck) async throws {
         try await self.chatReceiptAckHandler?(acknowledgment)
     }
 
@@ -1009,28 +1009,28 @@ private final class WatchMessageSendGate {
 @MainActor
 final class WatchDeliveryFixture {
     let directory: URL
-    let databases: AurotroneClientDatabases
-    let journal: AurotroneWatchMessageJournal
-    let context: AurotroneWatchChatDeliveryContext
+    let databases: MaxClientDatabases
+    let journal: MaxWatchMessageJournal
+    let context: MaxWatchChatDeliveryContext
     let gateway = GatewayNodeSession()
     fileprivate let messaging = MockWatchMessagingService()
     let coordinator: WatchReplyCoordinator
 
-    init(legacy: AurotroneWatchMessageLegacyImport = .init(messages: [], recentMessageIDs: [])) async throws {
+    init(legacy: MaxWatchMessageLegacyImport = .init(messages: [], recentMessageIDs: [])) async throws {
         self.directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("watch-delivery-\(UUID().uuidString)", isDirectory: true)
-        self.databases = try AurotroneClientDatabases(directoryURL: self.directory)
+        self.databases = try MaxClientDatabases(directoryURL: self.directory)
         self.journal = self.databases.watchMessages
         try await self.journal.importLegacy(legacy, nowMs: WatchMessagingPayloadCodec.nowMs())
         try await self.journal.recoverInterruptedWork(nowMs: WatchMessagingPayloadCodec.nowMs())
         let gatewayID = "watch-journal-\(UUID().uuidString)"
-        let identity = try #require(AurotroneChatSessionRoutingIdentity(
+        let identity = try #require(MaxChatSessionRoutingIdentity(
             scope: "per-sender", mainSessionKey: "main", defaultAgentID: "main"))
         let cache = self.databases.store(gatewayID: gatewayID)
         await cache.storeSessionRoutingIdentity(identity)
         await cache.retire()
         let route = try #require(try await self.journal.route(gatewayStableID: gatewayID))
-        self.context = try AurotroneWatchChatDeliveryContext(
+        self.context = try MaxWatchChatDeliveryContext(
             gatewayStableID: gatewayID,
             routeGeneration: #require(route.owner.routeGeneration),
             agentId: "researcher",
@@ -1048,10 +1048,10 @@ final class WatchDeliveryFixture {
 
     func command(
         id: String = UUID().uuidString,
-        body: AurotroneWatchChatDeliveryBody = .chat(text: "A synthetic Watch message"))
-        -> AurotroneWatchChatDeliveryCommand
+        body: MaxWatchChatDeliveryBody = .chat(text: "A synthetic Watch message"))
+        -> MaxWatchChatDeliveryCommand
     {
-        AurotroneWatchChatDeliveryCommand(
+        MaxWatchChatDeliveryCommand(
             context: self.context,
             commandId: id,
             submittedAtMs: WatchMessagingPayloadCodec.nowMs(),
@@ -1068,7 +1068,7 @@ final class WatchDeliveryFixture {
 
 @MainActor
 private func withWatchDeliveryFixture(
-    legacy: AurotroneWatchMessageLegacyImport = .init(messages: [], recentMessageIDs: []),
+    legacy: MaxWatchMessageLegacyImport = .init(messages: [], recentMessageIDs: []),
     _ body: (WatchDeliveryFixture) async throws -> Void) async throws
 {
     let fixture = try await WatchDeliveryFixture(legacy: legacy)
@@ -1265,11 +1265,11 @@ private final class BatteryMonitoringDevice: UIDevice {
 
 @MainActor
 private final class TimingOutDeviceStatusService: DeviceStatusServicing {
-    func status() async throws -> AurotroneDeviceStatusPayload {
+    func status() async throws -> MaxDeviceStatusPayload {
         throw URLError(.timedOut)
     }
 
-    func info() -> AurotroneDeviceInfoPayload {
+    func info() -> MaxDeviceInfoPayload {
         DeviceStatusService().info()
     }
 }
@@ -1334,7 +1334,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         #expect(model.connectedGatewayID == stableID)
         #expect(model.selectedAgentId == "research")
         let cache = try #require(await model.prepareChatOfflineStore())
-        let identity = try #require(AurotroneChatSessionRoutingIdentity(
+        let identity = try #require(MaxChatSessionRoutingIdentity(
             scope: "per-sender", mainSessionKey: "home", defaultAgentID: "main"))
         await cache.storeSessionRoutingIdentity(identity)
         await model.restoreChatSessionRoutingIdentityIfNeeded()
@@ -1444,7 +1444,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         owner.sync(appModel: appModel)
         let original = try #require(owner.viewModel)
         defer { owner.viewModel?.detachTransport() }
-        let attachment = AurotronePendingAttachment(
+        let attachment = MaxPendingAttachment(
             url: nil, data: Data("fixture".utf8), fileName: "fixture.txt", mimeType: "text/plain", preview: nil)
         original.attachments = [attachment]
         original.input = "Keep this draft with its attachment"
@@ -1497,7 +1497,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let appModel = NodeAppModel()
         appModel.isBackgrounded = true
         appModel.apply(.connected(GatewaySessionInfo()), to: .node, route: nil)
-        let delegate = AurotroneAppDelegate()
+        let delegate = MaxAppDelegate()
         delegate.appModel = appModel
 
         let result = await withCheckedContinuation { continuation in
@@ -1576,7 +1576,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let appModel = NodeAppModel(deviceStatusService: TimingOutDeviceStatusService())
         let request = BridgeInvokeRequest(
             id: "device-status-network-timeout",
-            command: AurotroneDeviceCommand.status.rawValue,
+            command: MaxDeviceCommand.status.rawValue,
             paramsJSON: "{}")
 
         let response = await appModel.handleInvoke(request)
@@ -1604,11 +1604,11 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let appModel = NodeAppModel(healthSummaryService: service)
         let request = BridgeInvokeRequest(
             id: "health-1",
-            command: AurotroneHealthCommand.summary.rawValue,
+            command: MaxHealthCommand.summary.rawValue,
             paramsJSON: #"{"period":"today"}"#)
 
         let response = await appModel.handleInvoke(request)
-        let payload = try decodeTalkPayload(AurotroneHealthSummaryPayload.self, from: response)
+        let payload = try decodeTalkPayload(MaxHealthSummaryPayload.self, from: response)
 
         #expect(response.ok)
         #expect(payload.period == .today)
@@ -1621,7 +1621,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let appModel = NodeAppModel(healthSummaryService: service)
         let request = BridgeInvokeRequest(
             id: "health-invalid",
-            command: AurotroneHealthCommand.summary.rawValue,
+            command: MaxHealthCommand.summary.rawValue,
             paramsJSON: #"{"period":"90d"}"#)
 
         let response = await appModel.handleInvoke(request)
@@ -1684,11 +1684,11 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
     }
 
     @Test @MainActor func `session key extracts canonical agent ID`() {
-        #expect(AurotroneChatSessionKey.agentID(from: "agent:rust-auro:mattermost:channel:w6g") == "rust-auro")
-        #expect(AurotroneChatSessionKey.agentID(from: " agent:main:main ") == "main")
-        #expect(AurotroneChatSessionKey.agentID(from: "main") == nil)
-        #expect(AurotroneChatSessionKey.agentID(from: "agent::main") == nil)
-        #expect(AurotroneChatSessionKey.agentID(from: nil) == nil)
+        #expect(MaxChatSessionKey.agentID(from: "agent:rust-auro:mattermost:channel:w6g") == "rust-auro")
+        #expect(MaxChatSessionKey.agentID(from: " agent:main:main ") == "main")
+        #expect(MaxChatSessionKey.agentID(from: "main") == nil)
+        #expect(MaxChatSessionKey.agentID(from: "agent::main") == nil)
+        #expect(MaxChatSessionKey.agentID(from: nil) == nil)
     }
 
     @Test @MainActor func `chat agent name uses focused canonical session agent`() {
@@ -1782,7 +1782,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `opening a chat from its list row keeps the row for the header`() {
         let appModel = NodeAppModel()
-        var row = AurotroneChatSessionEntry(key: "agent:main:release-notes")
+        var row = MaxChatSessionEntry(key: "agent:main:release-notes")
         row.label = "Release notes"
 
         appModel.openChat(sessionKey: row.key, preview: row)
@@ -1892,7 +1892,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 id: "exec-inactive", kind: .exec, sessionKey: "agent:worker:inactive", createdAtMs: 51),
             "plugin.approval.list": makePendingApprovalListJSON(
                 id: "plugin-inactive", kind: .plugin, sessionKey: "agent:worker:plugin", createdAtMs: 52),
-            "aurotrone.approval.list": makePendingApprovalListJSON(
+            "max.approval.list": makePendingApprovalListJSON(
                 id: "system-inactive", kind: .systemAgent, sessionKey: "agent:worker:system", createdAtMs: 53),
         ])
 
@@ -1972,7 +1972,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
         let listed = await methods.snapshot().filter { $0.hasSuffix(".approval.list") }
         #expect(listed == (expectsLists
-                ? ["exec.approval.list", "plugin.approval.list", "aurotrone.approval.list"]
+                ? ["exec.approval.list", "plugin.approval.list", "max.approval.list"]
                 : []))
     }
 
@@ -2046,7 +2046,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         try model._test_setUnifiedExecApprovalGetResponses([
             (id, makePendingApprovalJSON(id: id, presentation: presentation)),
         ], listResponses: [
-            "aurotrone.approval.list": makePendingApprovalListJSON(
+            "max.approval.list": makePendingApprovalListJSON(
                 id: id, kind: .systemAgent, sessionKey: "agent:main:main"),
         ])
         await model.refreshPendingApprovalInbox()
@@ -2194,7 +2194,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         }
         appModel._test_setUnifiedExecApprovalGetResponse(makePendingApprovalJSON(
             id: "event-source", presentation: presentation))
-        let event = kind == .systemAgent ? "aurotrone.approval.requested" : "\(kind.rawValue).approval.requested"
+        let event = kind == .systemAgent ? "max.approval.requested" : "\(kind.rawValue).approval.requested"
         await appModel.handleOperatorGatewayServerEvent(EventFrame(
             type: "event",
             event: event,
@@ -2635,7 +2635,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             NotificationSnapshot(
                 identifier: "old-requested-approval",
                 userInfo: [
-                    "aurotrone": [
+                    "max": [
                         "kind": ApprovalNotificationBridge.exec.requestedKind,
                         "approvalId": "recovery-a",
                         "gatewayDeviceId": "device-a",
@@ -2644,7 +2644,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             NotificationSnapshot(
                 identifier: "new-requested-approval",
                 userInfo: [
-                    "aurotrone": [
+                    "max": [
                         "kind": ApprovalNotificationBridge.exec.requestedKind,
                         "approvalId": "recovery-b",
                         "gatewayDeviceId": "device-b",
@@ -2729,7 +2729,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             expiresAtMs: 4_000_000_000_000))
         appModel._test_presentExecApprovalPrompt(prompt)
 
-        let uncertainMessage = "Decision status is unknown. Actions remain locked until Aurotrone reconnects."
+        let uncertainMessage = "Decision status is unknown. Actions remain locked until Max reconnects."
         appModel._test_setPendingExecApprovalPromptUncertain(uncertainMessage)
 
         #expect(appModel._test_pendingExecApprovalState().resolving)
@@ -2824,7 +2824,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
     {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryAurotroneState(instanceID: "startup-watch-\(UUID().uuidString)")
+        let state = try TemporaryMaxState(instanceID: "startup-watch-\(UUID().uuidString)")
         defer { state.restore() }
         let defaults = UserDefaults.standard
         let bridgeKey = "watch.execApproval.bridge.state.v1"
@@ -3192,7 +3192,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         // owner-frozen uncertain contract with a durable readback record.
         #expect(appModel._test_pendingExecApprovalState().resolving)
         #expect(appModel._test_pendingExecApprovalState().error ==
-            "Decision status is unknown. Actions remain locked until Aurotrone reconnects.")
+            "Decision status is unknown. Actions remain locked until Max reconnects.")
         #expect(appModel._test_pendingPersistedExecApprovalReadbacks().contains { readback in
             readback.approvalId == approvalID && readback.gatewayStableID == gatewayA.effectiveStableID
         })
@@ -3363,7 +3363,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         notificationCenter.delivered = [NotificationSnapshot(
             identifier: "offline-request-alert",
             userInfo: [
-                "aurotrone": [
+                "max": [
                     "kind": ApprovalNotificationBridge.exec.requestedKind,
                     "approvalId": push.approvalId,
                     "gatewayDeviceId": "gateway-device-a",
@@ -3419,7 +3419,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
         let request = BridgeInvokeRequest(
             id: "ptt-start",
-            command: AurotroneTalkCommand.pttStart.rawValue)
+            command: MaxTalkCommand.pttStart.rawValue)
         let response = await appModel.handleInvoke(request)
 
         #expect(response.ok == false)
@@ -3430,7 +3430,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `PTT start preserves an active voice note`() async {
         let capture = MockVoiceNoteAudioCapture()
-        let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+        let recorder = MaxVoiceNoteRecorder(capture: capture)
         #expect(await recorder.start())
         let appModel = NodeAppModel(
             talkMode: TalkModeManager(allowSimulatorCapture: true),
@@ -3438,7 +3438,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
         let request = BridgeInvokeRequest(
             id: "ptt-start-with-voice-note",
-            command: AurotroneTalkCommand.pttStart.rawValue)
+            command: MaxTalkCommand.pttStart.rawValue)
         let response = await appModel.handleInvoke(request)
 
         #expect(response.ok == false)
@@ -3473,7 +3473,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
         let activeResponse = await active.value
         let queuedResponse = await queued.value
-        let activePayload = try decodeTalkPayload(AurotroneTalkPTTStartPayload.self, from: activeResponse)
+        let activePayload = try decodeTalkPayload(MaxTalkPTTStartPayload.self, from: activeResponse)
         #expect(activeResponse.ok)
         #expect(!queuedResponse.ok)
         #expect(talkMode._test_activePushToTalkCaptureId() == activePayload.captureId)
@@ -3530,7 +3530,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
         #expect(await stale.value.ok == false)
         let freshResponse = await fresh.value
-        let freshPayload = try decodeTalkPayload(AurotroneTalkPTTStartPayload.self, from: freshResponse)
+        let freshPayload = try decodeTalkPayload(MaxTalkPTTStartPayload.self, from: freshResponse)
         #expect(freshResponse.ok)
         #expect(talkMode._test_activePushToTalkCaptureId() == freshPayload.captureId)
 
@@ -3606,8 +3606,8 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let barrier = TalkPreparationBarrier()
         let stableID = "talk-routing-restore-\(UUID().uuidString)"
         let databaseDirectoryURL = try #require(NodeAppModel.chatDatabaseDirectoryURL())
-        let databases = try AurotroneClientDatabases(directoryURL: databaseDirectoryURL)
-        let identity = try #require(AurotroneChatSessionRoutingIdentity(
+        let databases = try MaxClientDatabases(directoryURL: databaseDirectoryURL)
+        let identity = try #require(MaxChatSessionRoutingIdentity(
             scope: "per-sender",
             mainSessionKey: "restored-main",
             defaultAgentID: "main"))
@@ -3645,8 +3645,8 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let barrier = TalkPreparationBarrier()
         let stableID = "cancelled-routing-restore-\(UUID().uuidString)"
         let databaseDirectoryURL = try #require(NodeAppModel.chatDatabaseDirectoryURL())
-        let databases = try AurotroneClientDatabases(directoryURL: databaseDirectoryURL)
-        let identity = try #require(AurotroneChatSessionRoutingIdentity(
+        let databases = try MaxClientDatabases(directoryURL: databaseDirectoryURL)
+        let identity = try #require(MaxChatSessionRoutingIdentity(
             scope: "per-sender",
             mainSessionKey: "stale-main",
             defaultAgentID: "main"))
@@ -3686,7 +3686,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         #expect(GatewaySettingsStore.upsertGatewayRegistryEntry(.init(
             stableID: keptID, kind: .manual, name: "Foreground test", host: "localhost", port: 443,
             useTLS: true, contextPath: nil, lastConnectedAtMs: nil)))
-        let databases = try AurotroneClientDatabases(directoryURL: directory)
+        let databases = try MaxClientDatabases(directoryURL: directory)
         defer {
             try? databases.removeGatewayData(gatewayID: keptID)
             try? databases.removeGatewayData(gatewayID: forgottenID)
@@ -3696,7 +3696,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         try databases.stageGatewayRemoval(gatewayID: forgottenID)
 
         func writeLegacyIdentity(gatewayID: String, mainSessionKey: String, updatedAt: Int) throws -> URL {
-            let url = AurotroneClientDatabases.legacyPerGatewayDatabaseURL(
+            let url = MaxClientDatabases.legacyPerGatewayDatabaseURL(
                 gatewayID: gatewayID, directoryURL: directory)
             let legacy = try DatabaseQueue(path: url.path)
             defer { try? legacy.close() }
@@ -3975,7 +3975,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
         let activeResponse = await appModel.handleInvoke(
             talkRequest(id: "node-route-active", command: .pttStart))
-        let active = try decodeTalkPayload(AurotroneTalkPTTStartPayload.self, from: activeResponse)
+        let active = try decodeTalkPayload(MaxTalkPTTStartPayload.self, from: activeResponse)
         #expect(talkMode._test_activePushToTalkCaptureId() == active.captureId)
 
         appModel.invalidateNodePushToTalkRoute()
@@ -4007,7 +4007,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         }
         let startResponse = await appModel.handleInvoke(
             talkRequest(id: "fresh-before-stale-cancel", command: .pttStart))
-        let active = try decodeTalkPayload(AurotroneTalkPTTStartPayload.self, from: startResponse)
+        let active = try decodeTalkPayload(MaxTalkPTTStartPayload.self, from: startResponse)
         let staleCancel = Task { @MainActor in
             await barrier.suspendFirstPreparation()
             return await appModel.handleInvoke(
@@ -4093,9 +4093,9 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         await waitForTalkCondition { talkMode._test_activePushToTalkCaptureId() != nil }
         let cancelledCaptureId = try #require(talkMode._test_activePushToTalkCaptureId())
         let cancelResponse = await appModel.handleInvoke(talkRequest(id: "cancel", command: .pttCancel))
-        let cancelPayload = try decodeTalkPayload(AurotroneTalkPTTStopPayload.self, from: cancelResponse)
+        let cancelPayload = try decodeTalkPayload(MaxTalkPTTStopPayload.self, from: cancelResponse)
         let cancelledOncePayload = try await decodeTalkPayload(
-            AurotroneTalkPTTStopPayload.self,
+            MaxTalkPTTStopPayload.self,
             from: cancelledOnce.value)
         #expect(cancelPayload.captureId == cancelledCaptureId)
         #expect(cancelPayload.status == "cancelled")
@@ -4107,8 +4107,8 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         await waitForTalkCondition { talkMode._test_activePushToTalkCaptureId() != nil }
         let stoppedCaptureId = try #require(talkMode._test_activePushToTalkCaptureId())
         let stopResponse = await appModel.handleInvoke(talkRequest(id: "stop", command: .pttStop))
-        let stopPayload = try decodeTalkPayload(AurotroneTalkPTTStopPayload.self, from: stopResponse)
-        let stoppedOncePayload = try await decodeTalkPayload(AurotroneTalkPTTStopPayload.self, from: stoppedOnce.value)
+        let stopPayload = try decodeTalkPayload(MaxTalkPTTStopPayload.self, from: stopResponse)
+        let stoppedOncePayload = try await decodeTalkPayload(MaxTalkPTTStopPayload.self, from: stoppedOnce.value)
         #expect(stopPayload.captureId == stoppedCaptureId)
         #expect(stopPayload.status == "empty")
         #expect(stoppedOncePayload == stopPayload)
@@ -4238,7 +4238,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "aurotrone-ios",
+                clientId: "max-ios",
                 clientMode: "node",
                 clientDisplayName: nil))
         appModel.activeGatewayConnectConfig = config
@@ -4285,7 +4285,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "aurotrone-ios",
+                clientId: "max-ios",
                 clientMode: "node",
                 clientDisplayName: nil)))
         talkMode.gatewayTalkPermissionState = .missingScope("operator.talk.secrets")
@@ -4464,10 +4464,10 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         #expect(!remoteStart.ok)
         #expect(remoteStart.error?.message.contains("PTT_BUSY") == true)
 
-        for command in [AurotroneTalkCommand.pttStop, .pttCancel] {
+        for command in [MaxTalkCommand.pttStop, .pttCancel] {
             let response = await appModel.handleInvoke(
                 talkRequest(id: "remote-\(command.rawValue)-during-dictation", command: command))
-            let payload = try decodeTalkPayload(AurotroneTalkPTTStopPayload.self, from: response)
+            let payload = try decodeTalkPayload(MaxTalkPTTStopPayload.self, from: response)
             #expect(payload.status == "idle")
             #expect(payload.captureId != captureId)
             #expect(talkMode._test_activePushToTalkCaptureId() == captureId)
@@ -4934,7 +4934,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
         talkMode.suspendForBackground()
 
-        let payload = try await decodeTalkPayload(AurotroneTalkPTTStopPayload.self, from: once.value)
+        let payload = try await decodeTalkPayload(MaxTalkPTTStopPayload.self, from: once.value)
         #expect(payload.captureId == captureId)
         #expect(payload.status == "cancelled")
         #expect(talkMode._test_activePushToTalkCaptureId() == nil)
@@ -4950,7 +4950,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         defer { appModel.voiceWake.stop() }
 
         let startResponse = await appModel.handleInvoke(talkRequest(id: "background-start", command: .pttStart))
-        let start = try decodeTalkPayload(AurotroneTalkPTTStartPayload.self, from: startResponse)
+        let start = try decodeTalkPayload(MaxTalkPTTStartPayload.self, from: startResponse)
         #expect(appModel._test_pttVoiceWakeLeaseCaptureIds() == [start.captureId])
 
         appModel.setScenePhase(.background)
@@ -4985,7 +4985,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         }
 
         let response = await appModel.handleInvoke(talkRequest(id: "background-pref-start", command: .pttStart))
-        let start = try decodeTalkPayload(AurotroneTalkPTTStartPayload.self, from: response)
+        let start = try decodeTalkPayload(MaxTalkPTTStartPayload.self, from: response)
         #expect(talkMode._test_activePushToTalkCaptureId() == start.captureId)
 
         appModel.setScenePhase(.background)
@@ -5097,14 +5097,14 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
         let startResponse = await appModel.handleInvoke(
             talkRequest(id: "background-finalizer-start", command: .pttStart))
-        let start = try decodeTalkPayload(AurotroneTalkPTTStartPayload.self, from: startResponse)
+        let start = try decodeTalkPayload(MaxTalkPTTStartPayload.self, from: startResponse)
         await talkMode._test_handlePushToTalkTranscript(
             "finish in background",
             isFinal: false,
             captureId: start.captureId)
         let stopResponse = await appModel.handleInvoke(
             talkRequest(id: "background-finalizer-stop", command: .pttStop))
-        #expect(try decodeTalkPayload(AurotroneTalkPTTStopPayload.self, from: stopResponse).status == "queued")
+        #expect(try decodeTalkPayload(MaxTalkPTTStopPayload.self, from: stopResponse).status == "queued")
         await barrier.waitUntilEntered()
 
         appModel.setScenePhase(.background)
@@ -5262,7 +5262,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
         let response = await appModel.handleInvoke(
             talkRequest(id: "disconnect-ptt-start", command: .pttStart))
-        let start = try decodeTalkPayload(AurotroneTalkPTTStartPayload.self, from: response)
+        let start = try decodeTalkPayload(MaxTalkPTTStartPayload.self, from: response)
         #expect(appModel._test_pttVoiceWakeLeaseCaptureIds() == [start.captureId])
 
         talkMode.updateGatewayConnected(false)
@@ -5385,7 +5385,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `voice note start cannot race an acquired PTT lease`() async {
         let capture = MockVoiceNoteAudioCapture()
-        let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+        let recorder = MaxVoiceNoteRecorder(capture: capture)
         let appModel = NodeAppModel(
             talkMode: TalkModeManager(allowSimulatorCapture: true),
             voiceNoteRecorder: recorder)
@@ -5400,7 +5400,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `voice note cannot start after the app backgrounds`() async {
         let capture = MockVoiceNoteAudioCapture()
-        let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+        let recorder = MaxVoiceNoteRecorder(capture: capture)
         let appModel = NodeAppModel(voiceNoteRecorder: recorder)
         defer { appModel.setScenePhase(.active) }
 
@@ -5414,7 +5414,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `voice note cannot start during PTT preparation`() async {
         let capture = MockVoiceNoteAudioCapture()
-        let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+        let recorder = MaxVoiceNoteRecorder(capture: capture)
         let talkMode = TalkModeManager(allowSimulatorCapture: true)
         let appModel = NodeAppModel(talkMode: talkMode, voiceNoteRecorder: recorder)
         let barrier = TalkPreparationBarrier()
@@ -5446,10 +5446,10 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             talkMode: TalkModeManager(allowSimulatorCapture: true))
         appModel.acquirePttVoiceWakeLease(for: "camera-audio-ptt")
         defer { appModel.releasePttVoiceWakeLease(for: "camera-audio-ptt") }
-        let params = try JSONEncoder().encode(AurotroneCameraClipParams(includeAudio: true))
+        let params = try JSONEncoder().encode(MaxCameraClipParams(includeAudio: true))
         let request = try BridgeInvokeRequest(
             id: "camera-audio-during-ptt",
-            command: AurotroneCameraCommand.clip.rawValue,
+            command: MaxCameraCommand.clip.rawValue,
             paramsJSON: #require(String(data: params, encoding: .utf8)))
 
         let response = await appModel.handleInvoke(request)
@@ -5463,7 +5463,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let barrier = TalkPreparationBarrier()
         let talkMode = TalkModeManager(allowSimulatorCapture: true)
         let voiceNoteCapture = MockVoiceNoteAudioCapture()
-        let voiceNoteRecorder = AurotroneVoiceNoteRecorder(capture: voiceNoteCapture)
+        let voiceNoteRecorder = MaxVoiceNoteRecorder(capture: voiceNoteCapture)
         let appModel = NodeAppModel(
             camera: BlockingAudioCameraService(barrier: barrier),
             talkMode: talkMode,
@@ -5473,10 +5473,10 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             barrier.release()
             talkMode.stop()
         }
-        let params = try JSONEncoder().encode(AurotroneCameraClipParams(includeAudio: true))
+        let params = try JSONEncoder().encode(MaxCameraClipParams(includeAudio: true))
         let clipRequest = try BridgeInvokeRequest(
             id: "blocking-camera-audio",
-            command: AurotroneCameraCommand.clip.rawValue,
+            command: MaxCameraCommand.clip.rawValue,
             paramsJSON: #require(String(data: params, encoding: .utf8)))
         let clip = Task { @MainActor in await appModel.handleInvoke(clipRequest) }
         await barrier.waitUntilEntered()
@@ -5509,10 +5509,10 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             barrier.release()
             talkMode.stop()
         }
-        let params = try JSONEncoder().encode(AurotroneScreenRecordParams(includeAudio: true))
+        let params = try JSONEncoder().encode(MaxScreenRecordParams(includeAudio: true))
         let recordRequest = try BridgeInvokeRequest(
             id: "blocking-screen-audio",
-            command: AurotroneScreenCommand.record.rawValue,
+            command: MaxScreenCommand.record.rawValue,
             paramsJSON: #require(String(data: params, encoding: .utf8)))
         let recording = Task { @MainActor in await appModel.handleInvoke(recordRequest) }
         await barrier.waitUntilEntered()
@@ -5533,16 +5533,16 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             let recorder = BlockingAudioScreenRecorder(barrier: barrier)
             let appModel = NodeAppModel(screenRecorder: recorder)
             let firstParams = try JSONEncoder().encode(
-                AurotroneScreenRecordParams(includeAudio: firstIncludesAudio))
+                MaxScreenRecordParams(includeAudio: firstIncludesAudio))
             let secondParams = try JSONEncoder().encode(
-                AurotroneScreenRecordParams(includeAudio: secondIncludesAudio))
+                MaxScreenRecordParams(includeAudio: secondIncludesAudio))
             let firstRequest = try BridgeInvokeRequest(
                 id: "screen-first-\(firstIncludesAudio)",
-                command: AurotroneScreenCommand.record.rawValue,
+                command: MaxScreenCommand.record.rawValue,
                 paramsJSON: #require(String(data: firstParams, encoding: .utf8)))
             let secondRequest = try BridgeInvokeRequest(
                 id: "screen-second-\(secondIncludesAudio)",
-                command: AurotroneScreenCommand.record.rawValue,
+                command: MaxScreenCommand.record.rawValue,
                 paramsJSON: #require(String(data: secondParams, encoding: .utf8)))
 
             let first = Task { @MainActor in await appModel.handleInvoke(firstRequest) }
@@ -5571,10 +5571,10 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         }
         appModel.voiceWake.isEnabled = true
         appModel.voiceWake.statusText = "Listening"
-        let params = try JSONEncoder().encode(AurotroneCameraClipParams(includeAudio: true))
+        let params = try JSONEncoder().encode(MaxCameraClipParams(includeAudio: true))
         let request = try BridgeInvokeRequest(
             id: "background-camera-audio",
-            command: AurotroneCameraCommand.clip.rawValue,
+            command: MaxCameraCommand.clip.rawValue,
             paramsJSON: #require(String(data: params, encoding: .utf8)))
         let capture = Task { @MainActor in await appModel.handleInvoke(request) }
         await barrier.waitUntilEntered()
@@ -5595,10 +5595,10 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             barrier.release()
             appModel.setScenePhase(.active)
         }
-        let params = try JSONEncoder().encode(AurotroneScreenRecordParams(includeAudio: false))
+        let params = try JSONEncoder().encode(MaxScreenRecordParams(includeAudio: false))
         let request = try BridgeInvokeRequest(
             id: "background-screen-no-audio",
-            command: AurotroneScreenCommand.record.rawValue,
+            command: MaxScreenCommand.record.rawValue,
             paramsJSON: #require(String(data: params, encoding: .utf8)))
         let capture = Task { @MainActor in await appModel.handleInvoke(request) }
         await barrier.waitUntilEntered()
@@ -5623,10 +5623,10 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             barrier.release()
             appModel.setScenePhase(.active)
         }
-        let params = try JSONEncoder().encode(AurotroneScreenRecordParams(includeAudio: false))
+        let params = try JSONEncoder().encode(MaxScreenRecordParams(includeAudio: false))
         let request = try BridgeInvokeRequest(
             id: "late-cancelled-screen",
-            command: AurotroneScreenCommand.record.rawValue,
+            command: MaxScreenCommand.record.rawValue,
             paramsJSON: #require(String(data: params, encoding: .utf8)))
         let capture = Task { @MainActor in await appModel.handleInvoke(request) }
         await barrier.waitUntilEntered()
@@ -5749,7 +5749,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             notificationCenter: MockBootstrapNotificationCenter())
         configureMockApprovalRoute(appModel)
         let (snapshotEvents, snapshotEventContinuation) = AsyncStream.makeStream(
-            of: AurotroneWatchExecApprovalSnapshotMessage.self)
+            of: MaxWatchExecApprovalSnapshotMessage.self)
         defer { snapshotEventContinuation.finish() }
         watchService.syncExecApprovalSnapshotHandler = { message in
             snapshotEventContinuation.yield(message)
@@ -6712,7 +6712,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 id: "main",
                 name: "Main",
                 identity: [
-                    "avatarUrl": AnyCodable("https://example.com/aurotrone.png"),
+                    "avatarUrl": AnyCodable("https://example.com/max.png"),
                     "emoji": AnyCodable("OC"),
                 ],
                 workspace: nil,
@@ -6732,7 +6732,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         })
 
         let snapshot = try #require(watchService.lastSentAppSnapshot)
-        #expect(snapshot.agentAvatarURL == "https://example.com/aurotrone.png")
+        #expect(snapshot.agentAvatarURL == "https://example.com/max.png")
         #expect(snapshot.agentAvatarText == "OC")
     }
 
@@ -6796,13 +6796,13 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         #expect(watchService.lastSentAppSnapshot?.sessionKey == "incident-42")
     }
 
-    @Test(arguments: [AurotroneWatchAppCommand.openChat, .startTalk]) @MainActor
+    @Test(arguments: [MaxWatchAppCommand.openChat, .startTalk]) @MainActor
     func `restored startup rejects tagged watch actions until a route is configured`(
-        command: AurotroneWatchAppCommand) async throws
+        command: MaxWatchAppCommand) async throws
     {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryAurotroneState(instanceID: "startup-watch-action-\(UUID().uuidString)")
+        let state = try TemporaryMaxState(instanceID: "startup-watch-action-\(UUID().uuidString)")
         defer { state.restore() }
         let stableID = "startup-watch-action-\(UUID().uuidString)"
         let savedChat = "agent:main:dashboard:startup-watch-action"
@@ -6860,7 +6860,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         configureMockApprovalRoute(appModel, stableID: "gateway-current")
         appModel.setTalkEnabled(false)
 
-        for command in [AurotroneWatchAppCommand.openChat, .startTalk] {
+        for command in [MaxWatchAppCommand.openChat, .startTalk] {
             watchService.emitAppCommand(
                 makeWatchAppCommand(
                     "watch-stale-\(command.rawValue)",
@@ -6921,7 +6921,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                     timestamp: 2000 + Double(index)))
         }
 
-        let items = AurotroneChatHistoryPresentation.makeWatchItems(from: rawMessages)
+        let items = MaxChatHistoryPresentation.makeWatchItems(from: rawMessages)
 
         #expect(items.map(\.text) == ["Still worth reading"])
     }
@@ -6934,7 +6934,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 timestamp: Double(index + 1))
         }
 
-        let items = AurotroneChatHistoryPresentation.makeWatchItems(from: rawMessages)
+        let items = MaxChatHistoryPresentation.makeWatchItems(from: rawMessages)
 
         #expect(items.map(\.text) == (2..<7).map { "Readable message \($0)" })
     }
@@ -6954,7 +6954,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 isMessageToolMirror: true),
         ]
 
-        let reply = AurotroneChatHistoryPresentation.replyText(
+        let reply = MaxChatHistoryPresentation.replyText(
             from: rawMessages,
             runID: "watch-run",
             submittedText: "Send the update",
@@ -6975,8 +6975,8 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                     idempotencyKey: runID),
             ]
 
-            let items = AurotroneChatHistoryPresentation.makeWatchItems(from: rawMessages)
-            let reply = AurotroneChatHistoryPresentation.replyText(
+            let items = MaxChatHistoryPresentation.makeWatchItems(from: rawMessages)
+            let reply = MaxChatHistoryPresentation.replyText(
                 from: rawMessages,
                 runID: runID,
                 submittedText: "Question",
@@ -7001,7 +7001,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 idempotencyKey: "other-run"),
         ]
 
-        let reply = AurotroneChatHistoryPresentation.replyText(
+        let reply = MaxChatHistoryPresentation.replyText(
             from: rawMessages,
             runID: "watch-run",
             submittedText: "Question",
@@ -7030,7 +7030,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 stopReason: "stop"),
         ]
 
-        let reply = AurotroneChatHistoryPresentation.replyText(
+        let reply = MaxChatHistoryPresentation.replyText(
             from: rawMessages,
             runID: "watch-run",
             submittedText: "Question",
@@ -7055,7 +7055,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 stopReason: "stop"),
         ]
 
-        let reply = AurotroneChatHistoryPresentation.replyText(
+        let reply = MaxChatHistoryPresentation.replyText(
             from: rawMessages,
             runID: "watch-run",
             submittedText: "Watch question",
@@ -7080,7 +7080,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             makeWatchChatRawMessage(role: "assistant", text: "Queued reply", timestamp: 4000),
         ]
 
-        let reply = AurotroneChatHistoryPresentation.replyText(
+        let reply = MaxChatHistoryPresentation.replyText(
             from: rawMessages,
             runID: "watch-run",
             submittedText: "Watch question",
@@ -7113,7 +7113,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 timestamp: 4000),
         ]
 
-        let reply = AurotroneChatHistoryPresentation.replyText(
+        let reply = MaxChatHistoryPresentation.replyText(
             from: rawMessages,
             runID: "watch-run",
             submittedText: "Watch question",
@@ -7139,7 +7139,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             makeWatchChatRawMessage(role: "assistant", text: "Collected reply", timestamp: 4000),
         ]
 
-        let reply = AurotroneChatHistoryPresentation.replyText(
+        let reply = MaxChatHistoryPresentation.replyText(
             from: rawMessages,
             runID: "watch-run",
             submittedText: "Watch question",
@@ -7170,14 +7170,14 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             makeWatchChatRawMessage(role: "user", text: "Another question", timestamp: 5000),
             makeWatchChatRawMessage(role: "assistant", text: "Unrelated reply", timestamp: 6000),
         ]
-        var receipts: [AurotroneChatHistoryPayload.InputConsumption] = [
+        var receipts: [MaxChatHistoryPayload.InputConsumption] = [
             .init(runId: "other-source", consumedByEventId: "collected-user"),
         ]
         if let consumedEventID {
             receipts.append(.init(runId: "watch-run", consumedByEventId: consumedEventID))
         }
 
-        let reply = AurotroneChatHistoryPresentation.replyText(
+        let reply = MaxChatHistoryPresentation.replyText(
             from: rawMessages,
             runID: "watch-run",
             submittedText: "Original Watch question",
@@ -7194,7 +7194,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             makeWatchChatRawMessage(role: "assistant", text: "Unrelated reply", timestamp: 5000),
         ]
 
-        let reply = AurotroneChatHistoryPresentation.replyText(
+        let reply = MaxChatHistoryPresentation.replyText(
             from: rawMessages,
             runID: "watch-run",
             submittedText: "Watch question",
@@ -7209,7 +7209,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             makeWatchChatRawMessage(role: "assistant", text: "Same", timestamp: 1000),
         ]
 
-        let items = AurotroneChatHistoryPresentation.makeWatchItems(from: rawMessages)
+        let items = MaxChatHistoryPresentation.makeWatchItems(from: rawMessages)
 
         #expect(items.count == 2)
         #expect(items[0].id != items[1].id)
@@ -7230,7 +7230,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 isMessageToolMirror: true),
         ]
 
-        let items = AurotroneChatHistoryPresentation.makeWatchItems(from: rawMessages)
+        let items = MaxChatHistoryPresentation.makeWatchItems(from: rawMessages)
 
         #expect(items.count == 2)
         #expect(items[0].id != items[1].id)
@@ -7246,13 +7246,13 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                     timestamp: Double(1000 + index)))
         }
 
-        let before = AurotroneChatHistoryPresentation.makeWatchItems(from: rawMessages)
+        let before = MaxChatHistoryPresentation.makeWatchItems(from: rawMessages)
         try rawMessages.append(
             makeWatchChatRawMessage(
                 role: "user",
                 text: "Next question",
                 timestamp: 2000))
-        let after = AurotroneChatHistoryPresentation.makeWatchItems(from: rawMessages)
+        let after = MaxChatHistoryPresentation.makeWatchItems(from: rawMessages)
 
         #expect(before.last?.id == after.dropLast().last?.id)
         #expect(after.last?.role == "user")
@@ -7460,7 +7460,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let firstID = UUID().uuidString
         let secondID = UUID().uuidString
         let (_, firstModel) = makeWatchModel(notificationCenter: MockBootstrapNotificationCenter())
-        let databases = try AurotroneClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
+        let databases = try MaxClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
         defer {
             defaults.set(previousQueue, forKey: queueKey)
             defaults.set(previousMetadata, forKey: metadataKey)
@@ -7502,18 +7502,18 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             try? databases.removeGatewayData(gatewayID: gatewayID)
             model.disconnectGateway()
         }
-        let identity = try #require(AurotroneChatSessionRoutingIdentity(contract: "per-sender|main|main"))
+        let identity = try #require(MaxChatSessionRoutingIdentity(contract: "per-sender|main|main"))
         await databases.store(gatewayID: gatewayID).storeSessionRoutingIdentity(identity)
         let journal = try await model.watchMessageJournal()
         let route = try #require(try await journal.route(gatewayStableID: gatewayID))
-        let context = try AurotroneWatchChatDeliveryContext(
+        let context = try MaxWatchChatDeliveryContext(
             gatewayStableID: gatewayID,
             routeGeneration: #require(route.owner.routeGeneration),
             agentId: "main",
             sessionKey: "main",
             deliverySessionKey: "agent:main:main",
             sessionRoutingContract: identity.contract)
-        let command = AurotroneWatchChatDeliveryCommand(
+        let command = MaxWatchChatDeliveryCommand(
             context: context,
             commandId: UUID().uuidString,
             submittedAtMs: WatchMessagingPayloadCodec.nowMs(),
@@ -7553,12 +7553,12 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         } else {
             try #require(await model.stageChatOfflineDataRemoval(gatewayID: gatewayID, replacingPairing: true))
             try await messaging.emitChatDelivery(command)
-            let incoming = AurotroneWatchChatDeliveryCommand(
+            let incoming = MaxWatchChatDeliveryCommand(
                 context: context,
                 commandId: UUID().uuidString,
                 submittedAtMs: WatchMessagingPayloadCodec.nowMs(),
                 body: .chat(text: "Arrived during pairing"))
-            let paused = await #expect(throws: AurotroneWatchChatDeliveryError.self) {
+            let paused = await #expect(throws: MaxWatchChatDeliveryError.self) {
                 try await messaging.emitChatDelivery(incoming)
             }
             #expect(paused?.code == "gateway_removal_pending")
@@ -7598,12 +7598,12 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let legacyID = UUID().uuidString
         let changed = "Changed \(legacyID)"
         let notes = ["Original", changed].map {
-            AurotroneWatchMessageLegacyImport.Message(
+            MaxWatchMessageLegacyImport.Message(
                 id: legacyID, gatewayStableID: gatewayID, text: $0, submittedAtMs: 1)
         }
         let copies = try await journal.importLegacy(.init(messages: notes, recentMessageIDs: []), nowMs: 2)
         let held = try #require(copies.first { $0.displayText == changed })
-        let target = AurotroneChatSessionTarget(sessionKey: "main", agentID: nil)
+        let target = MaxChatSessionTarget(sessionKey: "main", agentID: nil)
         let store = databases.store(gatewayID: gatewayID)
         store.saveQuickChatDraft("Offline draft", for: target) { _ in }
         try #require(await store.quickChatDraft(for: target) == "Offline draft")
@@ -7623,7 +7623,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
     @Test @MainActor func `a disputed Watch copy only blocks Forget for its connection`() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryAurotroneState(instanceID: "watch-forget-\(UUID())")
+        let state = try TemporaryMaxState(instanceID: "watch-forget-\(UUID())")
         defer { state.restore() }
         let defaults = UserDefaults.standard
         let queue = "watch.chat.command.queue.v1"
@@ -7639,7 +7639,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         profile.stableID = owner
         try #require(GatewaySettingsStore.upsertGatewayRegistryEntry(profile))
         fixture.persisted = try String(data: JSONEncoder().encode(fixture.nextSession), encoding: .utf8)
-        let db = try AurotroneClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
+        let db = try MaxClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
         var rejectAccessCleanup = true
         var stagedAtAccessCleanup = false
         let ingress = fixture.controller(useSavedProfiles: true, persistence: .init(
@@ -7726,7 +7726,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let firstID = UUID().uuidString
         let laterID = writeAt == "before-stage" ? UUID().uuidString : firstID
         let (_, model) = makeWatchModel(notificationCenter: MockBootstrapNotificationCenter())
-        let databases = try AurotroneClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
+        let databases = try MaxClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
         defer {
             model.cancelChatOfflineDataRemoval(gatewayID: gatewayID)
             defaults.set(previousQueue, forKey: queueKey)
@@ -7779,7 +7779,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let gatewayID = "watch-legacy-concurrent-\(UUID().uuidString)"
         let commandID = UUID().uuidString
         let (_, model) = makeWatchModel(notificationCenter: MockBootstrapNotificationCenter())
-        let databases = try AurotroneClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
+        let databases = try MaxClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
         defer {
             defaults.set(previousQueue, forKey: queueKey)
             defaults.set(previousMetadata, forKey: metadataKey)
@@ -7814,11 +7814,11 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             fixture.messaging.sendError = URLError(.networkConnectionLost)
             let command = fixture.command()
             let admitted = try await fixture.coordinator.admit(command)
-            let owner = AurotroneWatchMessageOwner(context: command.context)
+            let owner = MaxWatchMessageOwner(context: command.context)
             if scenario == "not-dispatched" {
                 let cache = fixture.databases.store(gatewayID: owner.gatewayStableID)
                 try await cache.storeSessionRoutingIdentity(#require(
-                    AurotroneChatSessionRoutingIdentity(contract: "global|main|other")))
+                    MaxChatSessionRoutingIdentity(contract: "global|main|other")))
                 await cache.retire()
                 // The canonical claim owner settles this routing change before any Gateway dispatch.
                 #expect(try await fixture.journal.claim(
@@ -7828,7 +7828,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                     command, nowMs: WatchMessagingPayloadCodec.nowMs()))
                 #expect(try await fixture.journal.recordAccepted(claim, runID: command.commandId) == .applied)
                 let accepted = try #require(try await fixture.journal.accepted(owner: owner).first)
-                let outcome: AurotroneWatchChatDeliveryOutcome = scenario == "reply"
+                let outcome: MaxWatchChatDeliveryOutcome = scenario == "reply"
                     ? .reply(text: "Committed reply")
                     : .failed(code: "gateway_run_failed", message: "The accepted Gateway run failed.")
                 #expect(try await fixture.journal.recordTerminal(
@@ -7854,7 +7854,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             #expect(replay.receipt == receipt)
             #expect(replay.admittedAtMs == admitted.admittedAtMs)
             #expect(replay.acceptedRunID == expectedRunID)
-            let acknowledgment = AurotroneWatchChatDeliveryReceiptAck(
+            let acknowledgment = MaxWatchChatDeliveryReceiptAck(
                 context: command.context, commandId: command.commandId, receiptId: terminal.receiptId)
             try await fixture.coordinator.acknowledge(acknowledgment)
             try await fixture.coordinator.acknowledge(acknowledgment)
@@ -7869,7 +7869,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
     {
         try await withWatchDeliveryFixture { fixture in
             let command = fixture.command()
-            let owner = AurotroneWatchMessageOwner(context: command.context)
+            let owner = MaxWatchMessageOwner(context: command.context)
             _ = try await fixture.journal.admit(command, nowMs: WatchMessagingPayloadCodec.nowMs())
             let claim = try #require(try await fixture.journal.claim(
                 command, nowMs: WatchMessagingPayloadCodec.nowMs()))
@@ -8054,7 +8054,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                     onConnected: {},
                     onDisconnected: { _ in },
                     onInvoke: { BridgeInvokeResponse(id: $0.id, ok: true) })
-                let body = AurotroneWatchChatDeliveryBody.quickReply(
+                let body = MaxWatchChatDeliveryBody.quickReply(
                     promptId: "issued-prompt", actionId: "done", actionLabel: nil, note: nil)
                 let first = fixture.command(id: "first-watch-send", body: body)
                 let second = fixture.command(id: "second-watch-send", body: body)
@@ -8138,7 +8138,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
     func `Watch route lease cannot send an expired command as its replacement`() async throws {
         try await withWatchDeliveryFixture { fixture in
             let leaseGate = WatchMessageSendGate()
-            let receipts = AsyncStream<AurotroneWatchChatDeliveryReceipt>
+            let receipts = AsyncStream<MaxWatchChatDeliveryReceipt>
                 .makeStream(bufferingPolicy: .bufferingNewest(8))
             let sendResult = fixture.messaging.nextSendResult
             fixture.messaging.sendChatDeliveryReceiptHandler = { receipt in
@@ -8205,12 +8205,12 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                     onDisconnected: { _ in },
                     onInvoke: { BridgeInvokeResponse(id: $0.id, ok: true) })
                 let now = WatchMessagingPayloadCodec.nowMs()
-                let original = AurotroneWatchChatDeliveryCommand(
+                let original = MaxWatchChatDeliveryCommand(
                     context: fixture.context,
                     commandId: "reused-watch-command",
-                    submittedAtMs: now - AurotroneWatchChatDeliveryCodec.lifetimeMs + 60000,
+                    submittedAtMs: now - MaxWatchChatDeliveryCodec.lifetimeMs + 60000,
                     body: .quickReply(promptId: "old-prompt", actionId: "old-action", actionLabel: nil, note: nil))
-                let replacement = AurotroneWatchChatDeliveryCommand(
+                let replacement = MaxWatchChatDeliveryCommand(
                     context: original.context,
                     commandId: original.commandId,
                     submittedAtMs: now,
@@ -8258,7 +8258,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         scenario: String) async throws
     {
         try await withWatchDeliveryFixture { fixture in
-            let receipts = AsyncStream<AurotroneWatchChatDeliveryReceipt>
+            let receipts = AsyncStream<MaxWatchChatDeliveryReceipt>
                 .makeStream(bufferingPolicy: .bufferingNewest(8))
             let sendResult = fixture.messaging.nextSendResult
             fixture.messaging.sendChatDeliveryReceiptHandler = { receipt in
@@ -8271,12 +8271,12 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             }
             let side = scenario.hasPrefix("side")
             let command = side ? fixture.command(body: .chat(text: "/btw question")) : fixture.command()
-            let expected: AurotroneWatchChatDeliveryOutcome = switch scenario {
+            let expected: MaxWatchChatDeliveryOutcome = switch scenario {
             case "side": .reply(text: "Side answer")
             case "side-error": .failed(code: "gateway_run_failed", message: "Side failure")
             default: .reply(text: "Recovered after reconnect")
             }
-            let owner = AurotroneWatchMessageOwner(context: command.context)
+            let owner = MaxWatchMessageOwner(context: command.context)
             _ = try await fixture.journal.admit(command, nowMs: WatchMessagingPayloadCodec.nowMs())
             let claim = try #require(try await fixture.journal.claim(
                 command, nowMs: WatchMessagingPayloadCodec.nowMs()))
@@ -8333,7 +8333,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                                 "role": "assistant",
                                 "content": [["type": "text", "text": "Recovered after reconnect"]],
                                 "stopReason": "stop",
-                                "__aurotrone": ["runId": command.commandId],
+                                "__max": ["runId": command.commandId],
                             ]]
                             if scenario == "budget" {
                                 // The accepted reply fits the server's 512 KiB recovery window, but not a UI page.
@@ -8427,7 +8427,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         try await withWatchDeliveryFixture { fixture in
             let command = fixture.command(body: .quickReply(
                 promptId: "issued-prompt", actionId: "done", actionLabel: nil, note: nil))
-            let owner = AurotroneWatchMessageOwner(context: command.context)
+            let owner = MaxWatchMessageOwner(context: command.context)
             _ = try await fixture.journal.admit(command, nowMs: WatchMessagingPayloadCodec.nowMs())
             let claim = try #require(try await fixture.journal.claim(
                 command, nowMs: WatchMessagingPayloadCodec.nowMs()))
@@ -8437,7 +8437,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             #expect(accepted.receipt?.terminal == nil)
             await fixture.coordinator.stopAndWait()
             try fixture.databases.close()
-            let reopened = try AurotroneClientDatabases(directoryURL: fixture.directory)
+            let reopened = try MaxClientDatabases(directoryURL: fixture.directory)
             defer { try? reopened.close() }
             let journal = reopened.watchMessages
             let coordinator = WatchReplyCoordinator(
@@ -8492,24 +8492,24 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
     @Test @MainActor
     func `mirrored Watch action uses the cold canonical registry and commits phone custody`() async throws {
         let (_, model) = makeWatchModel(notificationCenter: MockBootstrapNotificationCenter())
-        let previous = AurotroneAppModelRegistry.appModel
-        AurotroneAppModelRegistry.appModel = model
+        let previous = MaxAppModelRegistry.appModel
+        MaxAppModelRegistry.appModel = model
         let gatewayID = "watch-cold-notification-\(UUID().uuidString)"
-        let databases = try AurotroneClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
+        let databases = try MaxClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
         defer {
-            AurotroneAppModelRegistry.appModel = previous
+            MaxAppModelRegistry.appModel = previous
             try? databases.removeGatewayData(gatewayID: gatewayID)
             try? databases.close()
             model.disconnectGateway()
         }
-        let identity = try #require(AurotroneChatSessionRoutingIdentity(
+        let identity = try #require(MaxChatSessionRoutingIdentity(
             scope: "per-sender", mainSessionKey: "main", defaultAgentID: "main"))
         let cache = databases.store(gatewayID: gatewayID)
         await cache.storeSessionRoutingIdentity(identity)
         await cache.retire()
         let journal = try await model.watchMessageJournal()
         let route = try #require(try await journal.route(gatewayStableID: gatewayID))
-        let context = try AurotroneWatchChatDeliveryContext(
+        let context = try MaxWatchChatDeliveryContext(
             gatewayStableID: gatewayID,
             routeGeneration: #require(route.owner.routeGeneration),
             agentId: "main",
@@ -8521,12 +8521,12 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             WatchPromptNotificationBridge.promptIDKey: "cold-prompt",
             WatchPromptNotificationBridge.gatewayStableIDKey: gatewayID,
             WatchPromptNotificationBridge.sessionKeyKey: "main",
-            WatchPromptNotificationBridge.chatDeliveryContextKey: AurotroneWatchChatDeliveryCodec.encode(context),
+            WatchPromptNotificationBridge.chatDeliveryContextKey: MaxWatchChatDeliveryCodec.encode(context),
             WatchPromptNotificationBridge.actionPrimaryIDKey: "done",
         ]
-        let action = try #require(AurotroneAppDelegate.parseWatchPromptAction(
+        let action = try #require(MaxAppDelegate.parseWatchPromptAction(
             actionIdentifier: WatchPromptNotificationBridge.actionPrimaryIdentifier, userInfo: userInfo))
-        let delegate = AurotroneAppDelegate()
+        let delegate = MaxAppDelegate()
         #expect(delegate.appModel == nil)
         await delegate.routeWatchPromptAction(action, notificationCenter: MockBootstrapNotificationCenter())
         let row = try #require(try await journal.entries(owner: route.owner).first)
@@ -8542,13 +8542,13 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let (messaging, model) = makeWatchModel(notificationCenter: MockBootstrapNotificationCenter())
         messaging.sendError = URLError(.networkConnectionLost)
         let gatewayID = "watch-receipt-recovery-\(UUID().uuidString)"
-        let databases = try AurotroneClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
+        let databases = try MaxClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
         defer {
             try? databases.removeGatewayData(gatewayID: gatewayID)
             try? databases.close()
             model.disconnectGateway()
         }
-        let identity = try #require(AurotroneChatSessionRoutingIdentity(
+        let identity = try #require(MaxChatSessionRoutingIdentity(
             scope: "per-sender", mainSessionKey: "main", defaultAgentID: "main"))
         let cache = databases.store(gatewayID: gatewayID)
         await cache.storeSessionRoutingIdentity(identity)
@@ -8556,14 +8556,14 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let journal = try await model.watchMessageJournal()
         try await journal.recoverInterruptedWork(nowMs: WatchMessagingPayloadCodec.nowMs())
         let route = try #require(try await journal.route(gatewayStableID: gatewayID))
-        let context = try AurotroneWatchChatDeliveryContext(
+        let context = try MaxWatchChatDeliveryContext(
             gatewayStableID: gatewayID,
             routeGeneration: #require(route.owner.routeGeneration),
             agentId: "main",
             sessionKey: "main",
             deliverySessionKey: "agent:main:main",
             sessionRoutingContract: identity.contract)
-        let command = AurotroneWatchChatDeliveryCommand(
+        let command = MaxWatchChatDeliveryCommand(
             context: context,
             commandId: UUID().uuidString,
             submittedAtMs: WatchMessagingPayloadCodec.nowMs(),
@@ -8615,20 +8615,20 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
     @MainActor func `watch admission sends only permanent noncustodial denials`(scenario: String) async throws {
         let (messaging, model) = makeWatchModel(notificationCenter: MockBootstrapNotificationCenter())
         let gatewayID = "watch-denial-\(UUID().uuidString)"
-        let databases = try AurotroneClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
+        let databases = try MaxClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
         defer {
             try? databases.removeGatewayData(gatewayID: gatewayID)
             try? databases.close()
             model.disconnectGateway()
         }
-        let identity = try #require(AurotroneChatSessionRoutingIdentity(
+        let identity = try #require(MaxChatSessionRoutingIdentity(
             scope: "per-sender", mainSessionKey: "main", defaultAgentID: "main"))
         let cache = databases.store(gatewayID: gatewayID)
         await cache.storeSessionRoutingIdentity(identity)
         await cache.retire()
         let journal = try await model.watchMessageJournal()
         let route = try #require(try await journal.route(gatewayStableID: gatewayID))
-        let context = try AurotroneWatchChatDeliveryContext(
+        let context = try MaxWatchChatDeliveryContext(
             gatewayStableID: gatewayID,
             routeGeneration: scenario == "stale_route" ? "retired-generation" : #require(route.owner.routeGeneration),
             agentId: "main",
@@ -8637,24 +8637,24 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             sessionRoutingContract: scenario == "routing_changed" ? "per-sender|old-main|main" : identity.contract)
         let nowMs = WatchMessagingPayloadCodec.nowMs()
         let submittedAt: Int64 = switch scenario {
-        case "expired", "phone": nowMs - AurotroneWatchChatDeliveryCodec.lifetimeMs - 1
-        case "clock_error": nowMs + AurotroneWatchChatDeliveryCodec.maxFutureSkewMs + 60000
+        case "expired", "phone": nowMs - MaxWatchChatDeliveryCodec.lifetimeMs - 1
+        case "clock_error": nowMs + MaxWatchChatDeliveryCodec.maxFutureSkewMs + 60000
         default: nowMs
         }
-        let command = AurotroneWatchChatDeliveryCommand(
+        let command = MaxWatchChatDeliveryCommand(
             context: context,
             commandId: UUID().uuidString,
             submittedAtMs: submittedAt,
             body: .chat(text: "Denial control"))
         if scenario == "identity_conflict" {
-            _ = try await journal.admit(AurotroneWatchChatDeliveryCommand(
+            _ = try await journal.admit(MaxWatchChatDeliveryCommand(
                 context: context,
                 commandId: command.commandId,
                 submittedAtMs: nowMs,
                 body: .chat(text: "Already owned immutable input")), nowMs: nowMs)
         } else if scenario == "capacity" {
-            for index in 0..<AurotroneWatchChatDeliveryCodec.maxPendingCommands {
-                _ = try await journal.admit(AurotroneWatchChatDeliveryCommand(
+            for index in 0..<MaxWatchChatDeliveryCodec.maxPendingCommands {
+                _ = try await journal.admit(MaxWatchChatDeliveryCommand(
                     context: context,
                     commandId: "\(command.commandId)-\(index)",
                     submittedAtMs: nowMs,
@@ -8663,18 +8663,18 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         }
         let rowsBefore = try await journal.entries(owner: route.owner)
         // Expired but well-formed envelopes must reach the application rejection owner.
-        let payload = try AurotroneWatchChatDeliveryCodec.encode(command)
+        let payload = try MaxWatchChatDeliveryCodec.encode(command)
         guard case let .chatDeliveryCommand(decoded)? = try WatchMessagingPayloadCodec.parseInboundPayload(
             payload, transport: "transferUserInfo")
         else {
             Issue.record("a structurally valid command did not reach admission")
             return
         }
-        var failure: AurotroneWatchChatDeliveryError?
+        var failure: MaxWatchChatDeliveryError?
         do {
             try await model.admitWatchChatDelivery(decoded, destination: scenario == "phone" ? .phone : .watch)
             Issue.record("rejected command was admitted")
-        } catch let error as AurotroneWatchChatDeliveryError {
+        } catch let error as MaxWatchChatDeliveryError {
             failure = error
         }
         let error = try #require(failure)
@@ -8697,15 +8697,15 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         notificationsEnabled: Bool) async
     {
         let restorePreference = overrideNotificationServingPreference(notificationsEnabled)
-        let previous = AurotroneAppModelRegistry.appModel
-        AurotroneAppModelRegistry.appModel = nil
+        let previous = MaxAppModelRegistry.appModel
+        MaxAppModelRegistry.appModel = nil
         defer { restorePreference()
-            AurotroneAppModelRegistry.appModel = previous
+            MaxAppModelRegistry.appModel = previous
         }
         let center = MockBootstrapNotificationCenter()
         let gate = NotificationAuthorizationGate()
         center.authorizationStatusHandler = { await gate.wait() }
-        let delegate = AurotroneAppDelegate()
+        let delegate = MaxAppDelegate()
         var completed = false
         let task = Task { @MainActor in
             await delegate.routeWatchPromptAction(.upgradeRequired, notificationCenter: center)
@@ -8743,7 +8743,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         notificationCenter.delivered = [NotificationSnapshot(
             identifier: "delivered-approval",
             userInfo: [
-                "aurotrone": [
+                "max": [
                     "kind": ApprovalNotificationBridge.exec.requestedKind,
                     "approvalId": "approval-delivered-recovery",
                     "gatewayDeviceId": "gateway-device-a",
@@ -8970,7 +8970,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         notificationCenter.delivered = [NotificationSnapshot(
             identifier: "approval-event-notification",
             userInfo: [
-                "aurotrone": [
+                "max": [
                     "kind": ApprovalNotificationBridge.exec.requestedKind,
                     "approvalId": "approval-event-resolved",
                     "gatewayDeviceId": "gateway-device-a",
@@ -9305,7 +9305,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let appModel = NodeAppModel()
         appModel.setScenePhase(.background)
 
-        let req = BridgeInvokeRequest(id: "bg", command: AurotroneScreenCommand.record.rawValue)
+        let req = BridgeInvokeRequest(id: "bg", command: MaxScreenCommand.record.rawValue)
         let res = await appModel.handleInvoke(req)
         #expect(res.ok == false)
         #expect(res.error?.code == .backgroundUnavailable)
@@ -9343,16 +9343,16 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         #expect(response.ok)
         #expect(response.id == request.id)
         let data = try #require(response.payloadJSON?.data(using: .utf8))
-        let payload = try JSONDecoder().decode([String: AurotroneProtocol.AnyCodable].self, from: data)
+        let payload = try JSONDecoder().decode([String: MaxProtocol.AnyCodable].self, from: data)
         let expected = try JSONDecoder().decode(
-            [String: AurotroneProtocol.AnyCodable].self,
+            [String: MaxProtocol.AnyCodable].self,
             from: Data(expectedJSON.utf8))
         #expect(payload == expected)
     }
 
     @Test @MainActor func `handle invoke rejects camera when disabled`() async {
         let appModel = NodeAppModel()
-        let req = BridgeInvokeRequest(id: "cam", command: AurotroneCameraCommand.snap.rawValue)
+        let req = BridgeInvokeRequest(id: "cam", command: MaxCameraCommand.snap.rawValue)
 
         let defaults = UserDefaults.standard
         let key = "camera.enabled"
@@ -9385,7 +9385,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             }
         }
         let appModel = NodeAppModel(camera: CancellingCameraService())
-        let request = BridgeInvokeRequest(id: "cancelled-camera", command: AurotroneCameraCommand.snap.rawValue)
+        let request = BridgeInvokeRequest(id: "cancelled-camera", command: MaxCameraCommand.snap.rawValue)
 
         let response = await appModel.handleInvoke(request)
 
@@ -9415,14 +9415,14 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let appModel = NodeAppModel(camera: camera)
         let firstTask = Task {
             await appModel.handleInvoke(
-                BridgeInvokeRequest(id: "camera-first", command: AurotroneCameraCommand.snap.rawValue))
+                BridgeInvokeRequest(id: "camera-first", command: MaxCameraCommand.snap.rawValue))
         }
         for await _ in firstStarted.stream {
             break
         }
         let secondTask = Task {
             await appModel.handleInvoke(
-                BridgeInvokeRequest(id: "camera-second", command: AurotroneCameraCommand.snap.rawValue))
+                BridgeInvokeRequest(id: "camera-second", command: MaxCameraCommand.snap.rawValue))
         }
         for await _ in secondStarted.stream {
             break
@@ -9443,8 +9443,8 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let (center, appModel) = makeNotificationModel(status: .notDetermined)
         let req = try makeInvokeRequest(
             id: "notify-off",
-            command: AurotroneSystemCommand.notify.rawValue,
-            params: AurotroneSystemNotifyParams(title: "Approval", body: "Review request"))
+            command: MaxSystemCommand.notify.rawValue,
+            params: MaxSystemNotifyParams(title: "Approval", body: "Review request"))
 
         let res = await appModel.handleInvoke(req)
 
@@ -9460,8 +9460,8 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let (center, appModel) = makeNotificationModel(status: .authorized)
         let req = try makeInvokeRequest(
             id: "notify-on",
-            command: AurotroneSystemCommand.notify.rawValue,
-            params: AurotroneSystemNotifyParams(title: "Approval", body: "Review request"))
+            command: MaxSystemCommand.notify.rawValue,
+            params: MaxSystemNotifyParams(title: "Approval", body: "Review request"))
 
         let res = await appModel.handleInvoke(req)
 
@@ -9475,8 +9475,8 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let (center, appModel) = makeNotificationModel(status: .authorized)
         let req = try makeInvokeRequest(
             id: "notify-disabled",
-            command: AurotroneSystemCommand.notify.rawValue,
-            params: AurotroneSystemNotifyParams(title: "Approval", body: "Review request"))
+            command: MaxSystemCommand.notify.rawValue,
+            params: MaxSystemNotifyParams(title: "Approval", body: "Review request"))
 
         let res = await appModel.handleInvoke(req)
 
@@ -9490,16 +9490,16 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let requests = try [
             (makeInvokeRequest(
                 id: "notify",
-                command: AurotroneSystemCommand.notify.rawValue,
-                params: AurotroneSystemNotifyParams(title: "Build", body: "Finished")), false),
+                command: MaxSystemCommand.notify.rawValue,
+                params: MaxSystemNotifyParams(title: "Build", body: "Finished")), false),
             (makeInvokeRequest(
                 id: "push",
-                command: AurotroneChatCommand.push.rawValue,
-                params: AurotroneChatPushParams(text: "Build finished", speak: false)), false),
+                command: MaxChatCommand.push.rawValue,
+                params: MaxChatPushParams(text: "Build finished", speak: false)), false),
             (makeInvokeRequest(
                 id: "push-speech",
-                command: AurotroneChatCommand.push.rawValue,
-                params: AurotroneChatPushParams(text: "Build finished", speak: true)), true),
+                command: MaxChatCommand.push.rawValue,
+                params: MaxChatPushParams(text: "Build finished", speak: true)), true),
         ]
         for (request, shouldSpeak) in requests {
             for enabled in [false, true] {
@@ -9582,8 +9582,8 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let (center, appModel) = makeNotificationModel(status: .notDetermined)
         let req = try makeInvokeRequest(
             id: "chat-push-off",
-            command: AurotroneChatCommand.push.rawValue,
-            params: AurotroneChatPushParams(text: "Build finished", speak: false))
+            command: MaxChatCommand.push.rawValue,
+            params: MaxChatPushParams(text: "Build finished", speak: false))
 
         let res = await appModel.handleInvoke(req)
 
@@ -9599,8 +9599,8 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let (center, appModel) = makeNotificationModel(status: .authorized)
         let req = try makeInvokeRequest(
             id: "chat-push-on",
-            command: AurotroneChatCommand.push.rawValue,
-            params: AurotroneChatPushParams(text: "Build finished", speak: false))
+            command: MaxChatCommand.push.rawValue,
+            params: MaxChatPushParams(text: "Build finished", speak: false))
 
         let res = await appModel.handleInvoke(req)
 
@@ -9614,8 +9614,8 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         center.authorizationStatusHandler = { await authorizationGate.wait() }
         let request = try makeInvokeRequest(
             id: "cancelled-chat-push",
-            command: AurotroneChatCommand.push.rawValue,
-            params: AurotroneChatPushParams(text: "Cancelled notification test", speak: true))
+            command: MaxChatCommand.push.rawValue,
+            params: MaxChatPushParams(text: "Cancelled notification test", speak: true))
         let invocation = Task { @MainActor in await appModel.handleInvoke(request) }
         let deadline = ContinuousClock().now.advanced(by: .seconds(2))
         while await !(authorizationGate.hasStarted()), ContinuousClock().now < deadline {
@@ -9636,13 +9636,13 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `handle invoke rejects invalid screen format`() async {
         let appModel = NodeAppModel()
-        let params = AurotroneScreenRecordParams(format: "gif")
+        let params = MaxScreenRecordParams(format: "gif")
         let data = try? JSONEncoder().encode(params)
         let json = data.flatMap { String(data: $0, encoding: .utf8) }
 
         let req = BridgeInvokeRequest(
             id: "screen",
-            command: AurotroneScreenCommand.record.rawValue,
+            command: MaxScreenCommand.record.rawValue,
             paramsJSON: json)
 
         let res = await appModel.handleInvoke(req)
@@ -9667,13 +9667,13 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             reachable: false,
             activationState: "inactive")
         let appModel = NodeAppModel(watchMessagingService: watchService)
-        let req = BridgeInvokeRequest(id: "watch-status", command: AurotroneWatchCommand.status.rawValue)
+        let req = BridgeInvokeRequest(id: "watch-status", command: MaxWatchCommand.status.rawValue)
 
         let res = await appModel.handleInvoke(req)
         #expect(res.ok == true)
 
         let payloadData = try #require(res.payloadJSON?.data(using: .utf8))
-        let payload = try JSONDecoder().decode(AurotroneWatchStatusPayload.self, from: payloadData)
+        let payload = try JSONDecoder().decode(MaxWatchStatusPayload.self, from: payloadData)
         #expect(payload.supported == true)
         #expect(payload.reachable == false)
         #expect(payload.activationState == "inactive")
@@ -9718,24 +9718,24 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             transport: "transferUserInfo")
         let appModel = NodeAppModel(watchMessagingService: watchService)
         appModel.connectedGatewayID = "gateway-watch-notify"
-        let params = AurotroneWatchNotifyParams(
-            title: "Aurotrone",
+        let params = MaxWatchNotifyParams(
+            title: "Max",
             body: "Meeting with Peter is at 4pm",
             priority: .timeSensitive)
         let req = try makeInvokeRequest(
             id: "watch-notify",
-            command: AurotroneWatchCommand.notify.rawValue,
+            command: MaxWatchCommand.notify.rawValue,
             params: params)
 
         let res = await appModel.handleInvoke(req, gatewayStableID: "gateway-a")
         #expect(res.ok == true)
-        #expect(watchService.lastSent?.params.title == "Aurotrone")
+        #expect(watchService.lastSent?.params.title == "Max")
         #expect(watchService.lastSent?.params.body == "Meeting with Peter is at 4pm")
         #expect(watchService.lastSent?.params.priority == .timeSensitive)
         #expect(watchService.lastSent?.gatewayStableID == "gateway-a")
 
         let payloadData = try #require(res.payloadJSON?.data(using: .utf8))
-        let payload = try JSONDecoder().decode(AurotroneWatchNotifyPayload.self, from: payloadData)
+        let payload = try JSONDecoder().decode(MaxWatchNotifyPayload.self, from: payloadData)
         #expect(payload.deliveredImmediately == false)
         #expect(payload.queuedForDelivery == true)
         #expect(payload.transport == "transferUserInfo")
@@ -9755,8 +9755,8 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         }
         let request = try makeInvokeRequest(
             id: "cancelled-watch-notify",
-            command: AurotroneWatchCommand.notify.rawValue,
-            params: AurotroneWatchNotifyParams(title: "Aurotrone", body: "Cancelled mirror test"))
+            command: MaxWatchCommand.notify.rawValue,
+            params: MaxWatchNotifyParams(title: "Max", body: "Cancelled mirror test"))
         let invocation = Task { @MainActor in await appModel.handleInvoke(request) }
         let deadline = ContinuousClock().now.advanced(by: .seconds(2))
         while await !(transportGate.hasStarted()), ContinuousClock().now < deadline {
@@ -9788,19 +9788,19 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             transport: "transferUserInfo")
         let request = try makeInvokeRequest(
             id: "accepted-watch-mirror",
-            command: AurotroneWatchCommand.notify.rawValue,
-            params: AurotroneWatchNotifyParams(
-                title: " Aurotrone ",
+            command: MaxWatchCommand.notify.rawValue,
+            params: MaxWatchNotifyParams(
+                title: " Max ",
                 body: " Accepted mirror test\n",
                 risk: .high,
                 actions: [
-                    AurotroneWatchAction(id: " ", label: "Ignored"),
-                    AurotroneWatchAction(id: " a1 ", label: " A1 "),
-                    AurotroneWatchAction(id: "a2", label: " "),
-                    AurotroneWatchAction(id: "a2", label: "A2"),
-                    AurotroneWatchAction(id: "a3", label: "A3"),
-                    AurotroneWatchAction(id: "a4", label: "A4"),
-                    AurotroneWatchAction(id: "a5", label: "A5"),
+                    MaxWatchAction(id: " ", label: "Ignored"),
+                    MaxWatchAction(id: " a1 ", label: " A1 "),
+                    MaxWatchAction(id: "a2", label: " "),
+                    MaxWatchAction(id: "a2", label: "A2"),
+                    MaxWatchAction(id: "a3", label: "A3"),
+                    MaxWatchAction(id: "a4", label: "A4"),
+                    MaxWatchAction(id: "a5", label: "A5"),
                 ]))
         let invocation = Task { @MainActor in await appModel.handleInvoke(request) }
         let deadline = ContinuousClock().now.advanced(by: .seconds(2))
@@ -9826,7 +9826,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         #expect(responseBeforeMirror.ok)
         #expect(center.addCalls == 1)
         let content = try #require(center.lastAddedRequest?.content)
-        #expect(content.title == "Aurotrone")
+        #expect(content.title == "Max")
         #expect(content.body == "Accepted mirror test")
         #expect(content.interruptionLevel == .timeSensitive)
         #expect((0..<4).compactMap {
@@ -9837,7 +9837,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
     }
 
     @Test @MainActor func `watch notification encodes the exact immutable quick reply target`() throws {
-        let context = AurotroneWatchChatDeliveryContext(
+        let context = MaxWatchChatDeliveryContext(
             gatewayStableID: " gateway-e\u{301} ",
             routeGeneration: "issued-generation",
             agentId: "researcher",
@@ -9846,45 +9846,45 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             sessionRoutingContract: "global|main|main")
         let payload = WatchMessagingPayloadCodec.encodeNotificationPayload(
             id: "prompt-a",
-            params: AurotroneWatchNotifyParams(title: "Task", body: "Review?"),
+            params: MaxWatchNotifyParams(title: "Task", body: "Review?"),
             gatewayStableID: context.gatewayStableID,
             chatDeliveryContext: context)
         let encoded = try #require(payload["chatDeliveryContext"] as? [String: Any])
-        #expect(try AurotroneWatchChatDeliveryCodec.decodeContext(encoded) == context)
+        #expect(try MaxWatchChatDeliveryCodec.decodeContext(encoded) == context)
         #expect((payload["sessionKey"] as? String)?.utf8.elementsEqual(context.sessionKey.utf8) == true)
         #expect((payload["gatewayStableID"] as? String)?.utf8.elementsEqual(context.gatewayStableID.utf8) == true)
     }
 
     @Test @MainActor func `watch exec approval codec preserves gateway owner`() throws {
-        let approval = AurotroneWatchExecApprovalItem(
+        let approval = MaxWatchExecApprovalItem(
             id: "approval-a",
             gatewayStableID: "gateway-a",
             commandText: "echo safe",
             warningText: "Review shell expansion",
             allowedDecisions: [.allowOnce, .deny])
         let prompt = WatchMessagingPayloadCodec.encodeExecApprovalPromptPayload(
-            AurotroneWatchExecApprovalPromptMessage(approval: approval))
+            MaxWatchExecApprovalPromptMessage(approval: approval))
         let encodedApproval = try #require(prompt["approval"] as? [String: Any])
         #expect(encodedApproval["gatewayStableID"] as? String == "gateway-a")
         #expect(encodedApproval["warningText"] as? String == "Review shell expansion")
 
         let reply = try #require(try parseWatchExecApprovalResolvePayload([
-            "type": AurotroneWatchPayloadType.execApprovalResolve.rawValue,
+            "type": MaxWatchPayloadType.execApprovalResolve.rawValue,
             "replyId": "reply-a",
             "approvalId": "approval-a",
             "gatewayStableID": "gateway-a",
-            "decision": AurotroneWatchExecApprovalDecision.allowOnce.rawValue,
+            "decision": MaxWatchExecApprovalDecision.allowOnce.rawValue,
         ], transport: "sendMessage"))
         #expect(reply.gatewayStableID == "gateway-a")
 
         let resolved = WatchMessagingPayloadCodec.encodeExecApprovalResolvedPayload(
-            AurotroneWatchExecApprovalResolvedMessage(
+            MaxWatchExecApprovalResolvedMessage(
                 approvalId: "approval-a",
                 gatewayStableID: "gateway-a",
                 outcome: .allowedAlways,
                 outcomeText: "This approval was already set to Always Allow."))
         let expired = WatchMessagingPayloadCodec.encodeExecApprovalExpiredPayload(
-            AurotroneWatchExecApprovalExpiredMessage(
+            MaxWatchExecApprovalExpiredMessage(
                 approvalId: "approval-a",
                 gatewayStableID: "gateway-a",
                 reason: .notFound))
@@ -9898,7 +9898,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let activeResolutionAttemptID = "\u{0085}resolution-attempt-a\u{0085}"
         let snapshotRequest = try #require(
             try parseWatchExecApprovalSnapshotRequestPayload([
-                "type": AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue,
+                "type": MaxWatchPayloadType.execApprovalSnapshotRequest.rawValue,
                 "requestId": requestID,
                 "gatewayStableID": "gateway-a",
                 "heldApprovals": [
@@ -9918,7 +9918,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         #expect(snapshotRequest.heldApprovals[1].activeResolutionAttemptId == nil)
 
         let snapshot = WatchMessagingPayloadCodec.encodeExecApprovalSnapshotPayload(
-            AurotroneWatchExecApprovalSnapshotMessage(
+            MaxWatchExecApprovalSnapshotMessage(
                 approvals: [approval],
                 gatewayStableID: "gateway-a",
                 requestId: requestID,
@@ -9927,51 +9927,51 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         #expect(snapshot["requestGatewayStableID"] as? String == "gateway-a")
 
         let legacySnapshot = try JSONDecoder().decode(
-            AurotroneWatchExecApprovalSnapshotMessage.self,
+            MaxWatchExecApprovalSnapshotMessage.self,
             from: Data(#"{"type":"watch.execApproval.snapshot","approvals":[]}"#.utf8))
         #expect(legacySnapshot.requestId == nil)
         #expect(legacySnapshot.requestGatewayStableID == nil)
         #expect(throws: DecodingError.self) {
             _ = try JSONDecoder().decode(
-                AurotroneWatchExecApprovalSnapshotRequestMessage.self,
+                MaxWatchExecApprovalSnapshotRequestMessage.self,
                 from: Data(#"{"type":"watch.execApproval.snapshotRequest","requestId":"legacy"}"#.utf8))
         }
         // Shipped Watch binaries request snapshots with neither requestId nor heldApprovals.
         let shippedShapeRequest = try #require(
             try parseWatchExecApprovalSnapshotRequestPayload([
-                "type": AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue,
+                "type": MaxWatchPayloadType.execApprovalSnapshotRequest.rawValue,
             ], transport: "sendMessage"))
         #expect(!shippedShapeRequest.requestId.isEmpty)
         #expect(shippedShapeRequest.heldApprovals.isEmpty)
         #expect(shippedShapeRequest.gatewayStableID == nil)
         let missingHeldApprovalsRequest = try #require(
             try parseWatchExecApprovalSnapshotRequestPayload([
-                "type": AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue,
+                "type": MaxWatchPayloadType.execApprovalSnapshotRequest.rawValue,
                 "requestId": "missing-held-approvals",
             ], transport: "applicationContext"))
         #expect(missingHeldApprovalsRequest.requestId == "missing-held-approvals")
         #expect(missingHeldApprovalsRequest.heldApprovals.isEmpty)
         let missingRequestIdRequest = try #require(
             try parseWatchExecApprovalSnapshotRequestPayload([
-                "type": AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue,
+                "type": MaxWatchPayloadType.execApprovalSnapshotRequest.rawValue,
                 "heldApprovals": [],
             ], transport: "applicationContext"))
         #expect(!missingRequestIdRequest.requestId.isEmpty)
         let emptyRequestIdRequest = try #require(
             try parseWatchExecApprovalSnapshotRequestPayload([
-                "type": AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue,
+                "type": MaxWatchPayloadType.execApprovalSnapshotRequest.rawValue,
                 "requestId": "",
                 "heldApprovals": [],
             ], transport: "applicationContext"))
         #expect(!emptyRequestIdRequest.requestId.isEmpty)
         // A present heldApprovals key keeps strict rejection when malformed.
         #expect(try parseWatchExecApprovalSnapshotRequestPayload([
-            "type": AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue,
+            "type": MaxWatchPayloadType.execApprovalSnapshotRequest.rawValue,
             "requestId": "malformed-held-approvals-shape",
             "heldApprovals": "not-an-array",
         ], transport: "applicationContext") == nil)
         #expect(try parseWatchExecApprovalSnapshotRequestPayload([
-            "type": AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue,
+            "type": MaxWatchPayloadType.execApprovalSnapshotRequest.rawValue,
             "requestId": "malformed-held-approval",
             "heldApprovals": [
                 ["approvalId": "valid"],
@@ -9979,7 +9979,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             ],
         ], transport: "applicationContext") == nil)
         #expect(try parseWatchExecApprovalSnapshotRequestPayload([
-            "type": AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue,
+            "type": MaxWatchPayloadType.execApprovalSnapshotRequest.rawValue,
             "requestId": "malformed-attempt",
             "heldApprovals": [[
                 "approvalId": "valid",
@@ -9993,7 +9993,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let gatewayID = "\u{0085}gateway-a\u{0085}"
         let replyID = "\u{0085}reply-e\u{0301}\u{0085}"
         let prompt = WatchMessagingPayloadCodec.encodeExecApprovalPromptPayload(
-            AurotroneWatchExecApprovalPromptMessage(approval: AurotroneWatchExecApprovalItem(
+            MaxWatchExecApprovalPromptMessage(approval: MaxWatchExecApprovalItem(
                 id: approvalID,
                 gatewayStableID: gatewayID,
                 commandText: "echo exact",
@@ -10002,11 +10002,11 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let encodedApprovalID = try #require(encodedApproval["id"] as? String)
         let encodedGatewayID = try #require(encodedApproval["gatewayStableID"] as? String)
         let reply = try #require(try parseWatchExecApprovalResolvePayload([
-            "type": AurotroneWatchPayloadType.execApprovalResolve.rawValue,
+            "type": MaxWatchPayloadType.execApprovalResolve.rawValue,
             "replyId": replyID,
             "approvalId": encodedApprovalID,
             "gatewayStableID": encodedGatewayID,
-            "decision": AurotroneWatchExecApprovalDecision.allowOnce.rawValue,
+            "decision": MaxWatchExecApprovalDecision.allowOnce.rawValue,
         ], transport: "sendMessage"))
 
         #expect(Array(reply.replyId.utf8) == Array(replyID.utf8))
@@ -10018,7 +10018,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let payload = WatchMessagingPayloadCodec.encodeDirectNodeSetupPayload(
             setupCode: "opaque-bootstrap-code")
 
-        #expect(payload["type"] as? String == AurotroneWatchPayloadType.directNodeSetup.rawValue)
+        #expect(payload["type"] as? String == MaxWatchPayloadType.directNodeSetup.rawValue)
         #expect(payload["setupCode"] as? String == "opaque-bootstrap-code")
         #expect(payload["sentAtMs"] is Int64)
         #expect(payload["token"] == nil)
@@ -10030,25 +10030,25 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let encodedTimestamp = NSNumber(value: sentAtMs)
 
         let resolution = try #require(try parseWatchExecApprovalResolvePayload([
-            "type": AurotroneWatchPayloadType.execApprovalResolve.rawValue,
+            "type": MaxWatchPayloadType.execApprovalResolve.rawValue,
             "approvalId": "approval-a",
-            "decision": AurotroneWatchExecApprovalDecision.allowOnce.rawValue,
+            "decision": MaxWatchExecApprovalDecision.allowOnce.rawValue,
             "sentAtMs": encodedTimestamp,
         ], transport: "sendMessage"))
         let approvalSnapshotRequest = try #require(
             try parseWatchExecApprovalSnapshotRequestPayload([
-                "type": AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue,
+                "type": MaxWatchPayloadType.execApprovalSnapshotRequest.rawValue,
                 "requestId": "timestamp-request",
                 "sentAtMs": encodedTimestamp,
                 "heldApprovals": [],
             ], transport: "sendMessage"))
         let appSnapshotRequest = try #require(try parseWatchAppSnapshotRequestPayload([
-            "type": AurotroneWatchPayloadType.appSnapshotRequest.rawValue,
+            "type": MaxWatchPayloadType.appSnapshotRequest.rawValue,
             "sentAtMs": encodedTimestamp,
         ], transport: "sendMessage"))
         let appCommand = try #require(try parseWatchAppCommandPayload([
-            "type": AurotroneWatchPayloadType.appCommand.rawValue,
-            "command": AurotroneWatchAppCommand.refresh.rawValue,
+            "type": MaxWatchPayloadType.appCommand.rawValue,
+            "command": MaxWatchAppCommand.refresh.rawValue,
             "sentAtMs": encodedTimestamp,
         ], transport: "sendMessage"))
 
@@ -10060,27 +10060,27 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `watch application context retains app and approval snapshots`() throws {
         let appPayload = WatchMessagingPayloadCodec.encodeAppSnapshotPayload(
-            AurotroneWatchAppSnapshotMessage(
-                gatewayStatus: AurotroneWatchAppStatus(code: .gatewayConnected),
+            MaxWatchAppSnapshotMessage(
+                gatewayStatus: MaxWatchAppStatus(code: .gatewayConnected),
                 gatewayStatusText: "Connected",
                 gatewayConnected: true,
                 agentName: "Main",
                 agentAvatarURL: "https://example.com/avatar.png",
                 sessionKey: "main",
                 gatewayStableID: "gateway-a",
-                talkStatus: AurotroneWatchAppStatus(code: .talkOff),
+                talkStatus: MaxWatchAppStatus(code: .talkOff),
                 talkStatusText: "Off",
                 talkEnabled: false,
                 talkListening: false,
                 talkSpeaking: false,
                 pendingApprovalCount: 1,
-                chatStatus: AurotroneWatchAppStatus(code: .chatConnectIPhone),
+                chatStatus: MaxWatchAppStatus(code: .chatConnectIPhone),
                 chatStatusText: "Connect iPhone chat to read messages",
                 snapshotId: "app-a"))
         let approvalPayload = WatchMessagingPayloadCodec.encodeExecApprovalSnapshotPayload(
-            AurotroneWatchExecApprovalSnapshotMessage(
+            MaxWatchExecApprovalSnapshotMessage(
                 approvals: [
-                    AurotroneWatchExecApprovalItem(
+                    MaxWatchExecApprovalItem(
                         id: "approval-a",
                         gatewayStableID: "gateway-a",
                         commandText: "echo safe",
@@ -10097,11 +10097,11 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             approvalPayload,
             merging: appContext)
 
-        #expect(combined["type"] as? String == AurotroneWatchPayloadType.execApprovalSnapshot.rawValue)
+        #expect(combined["type"] as? String == MaxWatchPayloadType.execApprovalSnapshot.rawValue)
         let nestedApp = try #require(
-            combined[AurotroneWatchPayloadType.appSnapshot.rawValue] as? [String: Any])
+            combined[MaxWatchPayloadType.appSnapshot.rawValue] as? [String: Any])
         let nestedApprovals = try #require(
-            combined[AurotroneWatchPayloadType.execApprovalSnapshot.rawValue] as? [String: Any])
+            combined[MaxWatchPayloadType.execApprovalSnapshot.rawValue] as? [String: Any])
         #expect(nestedApp["gatewayStableID"] as? String == "gateway-a")
         #expect(nestedApp["agentAvatarUrl"] as? String == "https://example.com/avatar.png")
         #expect(nestedApp["agentAvatarURL"] == nil)
@@ -10118,10 +10118,10 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `handle invoke watch notify rejects empty message`() async throws {
         let (watchService, appModel) = makeWatchModel()
-        let params = AurotroneWatchNotifyParams(title: "   ", body: "\n")
+        let params = MaxWatchNotifyParams(title: "   ", body: "\n")
         let req = try makeInvokeRequest(
             id: "watch-notify-empty",
-            command: AurotroneWatchCommand.notify.rawValue,
+            command: MaxWatchCommand.notify.rawValue,
             params: params)
 
         let res = await appModel.handleInvoke(req)
@@ -10132,14 +10132,14 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `handle invoke watch notify adds default actions for prompt`() async throws {
         let (watchService, appModel) = makeWatchModel()
-        let params = AurotroneWatchNotifyParams(
+        let params = MaxWatchNotifyParams(
             title: "Task",
             body: "Action needed",
             priority: .passive,
             promptId: "prompt-123")
         let req = try makeInvokeRequest(
             id: "watch-notify-default-actions",
-            command: AurotroneWatchCommand.notify.rawValue,
+            command: MaxWatchCommand.notify.rawValue,
             params: params)
 
         let res = await appModel.handleInvoke(req)
@@ -10172,25 +10172,25 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         configureMockApprovalRoute(model, stableID: currentID)
         model.selectedAgentId = "ui-other"
         model.gatewayDefaultAgentId = "main"
-        let databases = try AurotroneClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
+        let databases = try MaxClientDatabases(directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
         defer {
             try? databases.removeGatewayData(gatewayID: currentID)
             try? databases.close()
             model.disconnectGateway()
         }
-        let identity = try #require(AurotroneChatSessionRoutingIdentity(
+        let identity = try #require(MaxChatSessionRoutingIdentity(
             scope: "per-sender", mainSessionKey: "main", defaultAgentID: "main"))
         let cache = databases.store(gatewayID: currentID)
         await cache.storeSessionRoutingIdentity(identity)
         await cache.retire()
-        let params = AurotroneWatchNotifyParams(
+        let params = MaxWatchNotifyParams(
             title: "Exact owner",
             body: "Informational notification",
             promptId: "prompt-\(suffix)",
             sessionKey: "agent:researcher:incident",
             gatewayStableID: currentID)
         let request = try makeInvokeRequest(
-            id: "notify-\(suffix)", command: AurotroneWatchCommand.notify.rawValue, params: params)
+            id: "notify-\(suffix)", command: MaxWatchCommand.notify.rawValue, params: params)
         let response = await model.handleInvoke(request, gatewayStableID: ingressID)
         #expect(response.ok)
         let sent = try #require(messaging.lastSent)
@@ -10209,14 +10209,14 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `handle invoke watch notify adds approval defaults`() async throws {
         let (watchService, appModel) = makeWatchModel()
-        let params = AurotroneWatchNotifyParams(
+        let params = MaxWatchNotifyParams(
             title: "Approval",
             body: "Allow command?",
             promptId: "prompt-approval",
             kind: "approval")
         let req = try makeInvokeRequest(
             id: "watch-notify-approval-defaults",
-            command: AurotroneWatchCommand.notify.rawValue,
+            command: MaxWatchCommand.notify.rawValue,
             params: params)
 
         let res = await appModel.handleInvoke(req)
@@ -10228,20 +10228,20 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `handle invoke watch notify derives priority from risk and caps actions`() async throws {
         let (watchService, appModel) = makeWatchModel()
-        let params = AurotroneWatchNotifyParams(
+        let params = MaxWatchNotifyParams(
             title: "Urgent",
             body: "Check now",
             risk: .high,
             actions: [
-                AurotroneWatchAction(id: "a1", label: "A1"),
-                AurotroneWatchAction(id: "a2", label: "A2"),
-                AurotroneWatchAction(id: "a3", label: "A3"),
-                AurotroneWatchAction(id: "a4", label: "A4"),
-                AurotroneWatchAction(id: "a5", label: "A5"),
+                MaxWatchAction(id: "a1", label: "A1"),
+                MaxWatchAction(id: "a2", label: "A2"),
+                MaxWatchAction(id: "a3", label: "A3"),
+                MaxWatchAction(id: "a4", label: "A4"),
+                MaxWatchAction(id: "a5", label: "A5"),
             ])
         let req = try makeInvokeRequest(
             id: "watch-notify-derive-priority",
-            command: AurotroneWatchCommand.notify.rawValue,
+            command: MaxWatchCommand.notify.rawValue,
             params: params)
 
         let res = await appModel.handleInvoke(req)
@@ -10259,10 +10259,10 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
             code: 1,
             userInfo: [NSLocalizedDescriptionKey: "WATCH_UNAVAILABLE: no paired Apple Watch"])
         let appModel = NodeAppModel(watchMessagingService: watchService)
-        let params = AurotroneWatchNotifyParams(title: "Aurotrone", body: "Delivery check")
+        let params = MaxWatchNotifyParams(title: "Max", body: "Delivery check")
         let req = try makeInvokeRequest(
             id: "watch-notify-fail",
-            command: AurotroneWatchCommand.notify.rawValue,
+            command: MaxWatchCommand.notify.rawValue,
             params: params)
 
         let res = await appModel.handleInvoke(req)
@@ -10273,7 +10273,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
 
     @Test @MainActor func `handle deep link records failure when not connected`() async throws {
         let appModel = NodeAppModel()
-        let url = try #require(URL(string: "aurotrone://agent?message=hello"))
+        let url = try #require(URL(string: "max://agent?message=hello"))
         await appModel.handleDeepLink(url: url)
         #expect(ShareGatewayRelaySettings.loadLastEvent()?.contains("gateway not connected") == true)
     }
@@ -10281,7 +10281,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
     @Test @MainActor func `handle deep link records oversized message rejection`() async throws {
         let appModel = NodeAppModel()
         let msg = String(repeating: "a", count: 20001)
-        let url = try #require(URL(string: "aurotrone://agent?message=\(msg)"))
+        let url = try #require(URL(string: "max://agent?message=\(msg)"))
         await appModel.handleDeepLink(url: url)
         #expect(ShareGatewayRelaySettings.loadLastEvent()?.contains("message too large") == true)
     }
@@ -10352,7 +10352,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         var sent: [AgentDeepLink] = []
         appModel.testAgentRequestHandler = { sent.append($0) }
         let url = try #require(URL(
-            string: "aurotrone://agent?message=keyed&deliver=1&to=123456&channel=telegram&key=retired-demo-key"))
+            string: "max://agent?message=keyed&deliver=1&to=123456&channel=telegram&key=retired-demo-key"))
 
         await appModel.handleDeepLink(url: url)
         #expect(appModel.pendingAgentDeepLinkPrompt != nil)
@@ -10380,13 +10380,13 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
         let tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        let previousStateDir = ProcessInfo.processInfo.environment["AUROTRONE_STATE_DIR"]
-        setenv("AUROTRONE_STATE_DIR", tempDir.path, 1)
+        let previousStateDir = ProcessInfo.processInfo.environment["MAX_STATE_DIR"]
+        setenv("MAX_STATE_DIR", tempDir.path, 1)
         defer {
             if let previousStateDir {
-                setenv("AUROTRONE_STATE_DIR", previousStateDir, 1)
+                setenv("MAX_STATE_DIR", previousStateDir, 1)
             } else {
-                unsetenv("AUROTRONE_STATE_DIR")
+                unsetenv("MAX_STATE_DIR")
             }
             try? FileManager.default.removeItem(at: tempDir)
         }
@@ -10408,7 +10408,7 @@ private final class TimingOutDeviceStatusService: DeviceStatusServicing {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "aurotrone-ios",
+                clientId: "max-ios",
                 clientMode: "node",
                 clientDisplayName: nil,
                 deviceAuthGatewayID: authenticationOwnerID))

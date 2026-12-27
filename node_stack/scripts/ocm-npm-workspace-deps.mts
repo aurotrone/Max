@@ -7,11 +7,11 @@ import { delimiter, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readCurrentGitCommit, resolveBuildIdentityEnvironment } from "./lib/build-identity.mts";
 
-const WORKSPACE_DIRS_ENV = "AUROTRONE_OCM_WORKSPACE_DEPENDENCY_DIRS";
-const REAL_NPM_ENV = "AUROTRONE_OCM_REAL_NPM_BIN";
+const WORKSPACE_DIRS_ENV = "MAX_OCM_WORKSPACE_DEPENDENCY_DIRS";
+const REAL_NPM_ENV = "MAX_OCM_REAL_NPM_BIN";
 const INTERNAL_NPM_BIN_ENV = "OCM_INTERNAL_NPM_BIN";
-const ALLOW_UNRELEASED_CHANGELOG_ENV = "AUROTRONE_PREPACK_ALLOW_UNRELEASED_CHANGELOG";
-const RUNTIME_BUILD_PROFILE_ENV = "AUROTRONE_OCM_RUNTIME_BUILD_PROFILE";
+const ALLOW_UNRELEASED_CHANGELOG_ENV = "MAX_PREPACK_ALLOW_UNRELEASED_CHANGELOG";
+const RUNTIME_BUILD_PROFILE_ENV = "MAX_OCM_RUNTIME_BUILD_PROFILE";
 const supportedRuntimeBuildProfiles = new Set(["sourcePerformance"]);
 
 type WorkspacePackage = { name: string; version: string; tarball: string };
@@ -60,7 +60,7 @@ export function buildInstallManifest(
   return {
     private: true,
     dependencies: {
-      aurotrone: pathToFileURL(rootArchive).href,
+      max: pathToFileURL(rootArchive).href,
       ...Object.fromEntries(
         workspacePackages.map(({ name, tarball }) => [name, pathToFileURL(tarball).href]),
       ),
@@ -129,7 +129,7 @@ function runChecked(command: string, args: string[], options: SpawnSyncOptions =
 
 function supportsPreparedRuntimePack(env: NodeJS.ProcessEnv) {
   const script = `
-    const mod = await import("./scripts/aurotrone-prepack.ts");
+    const mod = await import("./scripts/max-prepack.ts");
     process.exit(typeof mod.preparePrepackArtifacts === "function" ? 0 : 1);
   `;
   const result = runNpm(
@@ -153,7 +153,7 @@ function prepareRuntimePack(profile: string, env: NodeJS.ProcessEnv) {
     stdio: "inherit",
   });
   const script = `
-    const mod = await import("./scripts/aurotrone-prepack.ts");
+    const mod = await import("./scripts/max-prepack.ts");
     await mod.preparePrepackArtifacts();
   `;
   runChecked(process.execPath, ["--import", "tsx", "--input-type=module", "--eval", script], {
@@ -165,8 +165,8 @@ function prepareRuntimePack(profile: string, env: NodeJS.ProcessEnv) {
 export function restoreRuntimePack(env: NodeJS.ProcessEnv, cwd: string = process.cwd()) {
   const script = `
     const { existsSync } = await import("node:fs");
-    if (existsSync("./scripts/aurotrone-postpack.mjs")) {
-      const mod = await import("./scripts/aurotrone-postpack.mjs");
+    if (existsSync("./scripts/max-postpack.mjs")) {
+      const mod = await import("./scripts/max-postpack.mjs");
       await mod.restorePrepackArtifacts();
     } else {
       // Historical source refs predate the composite lifecycle and only mutate CHANGELOG.md.
@@ -337,14 +337,14 @@ async function main(): Promise<number> {
     return result.status ?? 1;
   }
 
-  const packDir = mkdtempSync(join(tmpdir(), "aurotrone-ocm-workspace-deps-"));
+  const packDir = mkdtempSync(join(tmpdir(), "max-ocm-workspace-deps-"));
   try {
     const workspacePackages = packWorkspaceDependencies(npm, workspaceDirs, packDir);
     const rootArchive = patchPackageArchiveWorkspaceDependencies(
       plan.rootArchive,
       workspacePackages,
       packDir,
-      "aurotrone-root",
+      "max-root",
     );
     mkdirSync(plan.prefixDir, { recursive: true });
     writeFileSync(

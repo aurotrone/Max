@@ -1,5 +1,5 @@
 import Foundation
-@testable import Aurotrone
+@testable import Max
 import Testing
 
 @Suite("Application Relocator Tests")
@@ -7,17 +7,17 @@ import Testing
 struct ApplicationRelocatorTests {
     private let home = URL(fileURLWithPath: "/Users/tester")
     private let current = ApplicationRelocator.ApplicationIdentity(
-        bundleIdentifier: "ai.aurotrone.mac",
+        bundleIdentifier: "ai.max.mac",
         buildVersion: "100"
     )
 
     @Test
     func `stable application locations continue normally`() {
         let paths = [
-            "/Applications/Aurotrone.app",
-            "/Users/tester/Applications/Aurotrone.app",
-            "/Users/tester/Tools/Aurotrone.app",
-            "/Volumes/External/Apps/Aurotrone.app",
+            "/Applications/Max.app",
+            "/Users/tester/Applications/Max.app",
+            "/Users/tester/Tools/Max.app",
+            "/Volumes/External/Apps/Max.app",
         ]
         for path in paths {
             let recommendation = ApplicationRelocator.recommendation(
@@ -32,11 +32,11 @@ struct ApplicationRelocatorTests {
         for temporaryPath in ["/var/folders/ab/cd/T", "/private/var/folders/ab/cd/T"] {
             let temporaryDirectory = URL(fileURLWithPath: temporaryPath)
             for path in [
-                "/tmp/Aurotrone.app",
-                "/private/tmp/run/Aurotrone.app",
-                "/var/folders/ab/cd/T/x/Aurotrone.app",
-                "/private/var/folders/ab/cd/T/x/Aurotrone.app",
-                "/Users/tester/Downloads/Aurotrone.app",
+                "/tmp/Max.app",
+                "/private/tmp/run/Max.app",
+                "/var/folders/ab/cd/T/x/Max.app",
+                "/private/var/folders/ab/cd/T/x/Max.app",
+                "/Users/tester/Downloads/Max.app",
             ] {
                 #expect(!ApplicationRelocator.allowsPersistentIntegration(
                     URL(fileURLWithPath: path),
@@ -45,9 +45,9 @@ struct ApplicationRelocatorTests {
                     isReadOnlyVolume: false))
             }
             for path in [
-                "/Applications/Aurotrone.app",
-                "/Users/tester/Applications/Aurotrone.app",
-                "/Users/tester/Tools/Aurotrone.app",
+                "/Applications/Max.app",
+                "/Users/tester/Applications/Max.app",
+                "/Users/tester/Tools/Max.app",
             ] {
                 #expect(ApplicationRelocator.allowsPersistentIntegration(
                     URL(fileURLWithPath: path),
@@ -57,14 +57,14 @@ struct ApplicationRelocatorTests {
             }
         }
         #expect(ApplicationRelocator.recommendation(
-            for: environment(path: "/private/tmp/run/Aurotrone.app")) == .continueLaunch)
+            for: environment(path: "/private/tmp/run/Max.app")) == .continueLaunch)
     }
 
     @Test
     func `debug and test builds never relocate`() {
         let recommendation = ApplicationRelocator.recommendation(
             for: environment(
-                path: "/Users/tester/Downloads/Aurotrone.app",
+                path: "/Users/tester/Downloads/Max.app",
                 debugOrTesting: true
             )
         )
@@ -74,10 +74,10 @@ struct ApplicationRelocatorTests {
 
     @Test
     func `transient copy offers system installation when available`() {
-        let destination = URL(fileURLWithPath: "/Applications/Aurotrone.app")
+        let destination = URL(fileURLWithPath: "/Applications/Max.app")
         let recommendation = ApplicationRelocator.recommendation(
             for: environment(
-                path: "/Users/tester/Downloads/Aurotrone.app",
+                path: "/Users/tester/Downloads/Max.app",
                 candidates: [missing(destination, writable: true)]
             )
         )
@@ -87,10 +87,10 @@ struct ApplicationRelocatorTests {
 
     @Test
     func `read only mounted copy offers installation`() {
-        let destination = URL(fileURLWithPath: "/Applications/Aurotrone.app")
+        let destination = URL(fileURLWithPath: "/Applications/Max.app")
         let recommendation = ApplicationRelocator.recommendation(
             for: environment(
-                path: "/Volumes/Aurotrone/Aurotrone.app",
+                path: "/Volumes/Max/Max.app",
                 candidates: [missing(destination, writable: true)],
                 readOnlyVolume: true
             )
@@ -101,10 +101,10 @@ struct ApplicationRelocatorTests {
 
     @Test
     func `translocated copy offers installation`() {
-        let destination = URL(fileURLWithPath: "/Applications/Aurotrone.app")
+        let destination = URL(fileURLWithPath: "/Applications/Max.app")
         let recommendation = ApplicationRelocator.recommendation(
             for: environment(
-                path: "/private/var/folders/x/AppTranslocation/y/d/Aurotrone.app",
+                path: "/private/var/folders/x/AppTranslocation/y/d/Max.app",
                 candidates: [missing(destination, writable: true)]
             )
         )
@@ -114,7 +114,7 @@ struct ApplicationRelocatorTests {
 
     @Test
     func `equal or newer installed build receives handoff`() {
-        let destination = URL(fileURLWithPath: "/Applications/Aurotrone.app")
+        let destination = URL(fileURLWithPath: "/Applications/Max.app")
         for build in ["100", "110"] {
             let installed = ApplicationRelocator.ApplicationIdentity(
                 bundleIdentifier: current.bundleIdentifier,
@@ -122,7 +122,7 @@ struct ApplicationRelocatorTests {
             )
             let recommendation = ApplicationRelocator.recommendation(
                 for: environment(
-                    path: "/Users/tester/Downloads/Aurotrone.app",
+                    path: "/Users/tester/Downloads/Max.app",
                     candidates: [self.installed(destination, identity: installed)]
                 )
             )
@@ -132,9 +132,9 @@ struct ApplicationRelocatorTests {
 
     @Test
     func `relaunch marker stops a repeated transient handoff`() {
-        let destination = URL(fileURLWithPath: "/Applications/Aurotrone.app")
+        let destination = URL(fileURLWithPath: "/Applications/Max.app")
         let markedArguments = [
-            "/private/var/folders/x/AppTranslocation/y/d/Aurotrone.app/Contents/MacOS/Aurotrone",
+            "/private/var/folders/x/AppTranslocation/y/d/Max.app/Contents/MacOS/Max",
             ApplicationRelocator.relocationRelaunchArgument,
         ]
 
@@ -157,14 +157,14 @@ struct ApplicationRelocatorTests {
 
     @Test
     func `older installed build can be replaced`() {
-        let destination = URL(fileURLWithPath: "/Applications/Aurotrone.app")
+        let destination = URL(fileURLWithPath: "/Applications/Max.app")
         let installed = ApplicationRelocator.ApplicationIdentity(
             bundleIdentifier: current.bundleIdentifier,
             buildVersion: "90"
         )
         let recommendation = ApplicationRelocator.recommendation(
             for: environment(
-                path: "/Users/tester/Downloads/Aurotrone.app",
+                path: "/Users/tester/Downloads/Max.app",
                 candidates: [self.installed(destination, identity: installed)]
             )
         )
@@ -174,15 +174,15 @@ struct ApplicationRelocatorTests {
 
     @Test
     func `different same named app is never replaced`() {
-        let systemDestination = URL(fileURLWithPath: "/Applications/Aurotrone.app")
-        let userDestination = home.appendingPathComponent("Applications/Aurotrone.app")
+        let systemDestination = URL(fileURLWithPath: "/Applications/Max.app")
+        let userDestination = home.appendingPathComponent("Applications/Max.app")
         let unrelated = ApplicationRelocator.ApplicationIdentity(
             bundleIdentifier: "example.unrelated",
             buildVersion: "999"
         )
         let recommendation = ApplicationRelocator.recommendation(
             for: environment(
-                path: "/Users/tester/Desktop/Aurotrone.app",
+                path: "/Users/tester/Desktop/Max.app",
                 candidates: [
                     installed(systemDestination, identity: unrelated),
                     missing(userDestination, writable: true),
@@ -195,11 +195,11 @@ struct ApplicationRelocatorTests {
 
     @Test
     func `untrusted same identity app never receives handoff`() {
-        let systemDestination = URL(fileURLWithPath: "/Applications/Aurotrone.app")
-        let userDestination = home.appendingPathComponent("Applications/Aurotrone.app")
+        let systemDestination = URL(fileURLWithPath: "/Applications/Max.app")
+        let userDestination = home.appendingPathComponent("Applications/Max.app")
         let recommendation = ApplicationRelocator.recommendation(
             for: environment(
-                path: "/Users/tester/Downloads/Aurotrone.app",
+                path: "/Users/tester/Downloads/Max.app",
                 candidates: [
                     installed(systemDestination, identity: current, trusted: false),
                     missing(userDestination, writable: true),
@@ -214,10 +214,10 @@ struct ApplicationRelocatorTests {
     func `unwritable destinations require manual installation`() {
         let recommendation = ApplicationRelocator.recommendation(
             for: environment(
-                path: "/Users/tester/Downloads/Aurotrone.app",
+                path: "/Users/tester/Downloads/Max.app",
                 candidates: [
-                    missing(URL(fileURLWithPath: "/Applications/Aurotrone.app"), writable: false),
-                    missing(home.appendingPathComponent("Applications/Aurotrone.app"), writable: false),
+                    missing(URL(fileURLWithPath: "/Applications/Max.app"), writable: false),
+                    missing(home.appendingPathComponent("Applications/Max.app"), writable: false),
                 ]
             )
         )
@@ -254,12 +254,12 @@ struct ApplicationRelocatorTests {
     func `publishing a staged bundle wakes its watcher using the volume's filename rules`() async throws {
         let directory = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let installed = directory.appendingPathComponent("Aurotrone.app")
+        let installed = directory.appendingPathComponent("Max.app")
         let staged = directory.appendingPathComponent("Staged.app")
         try FileManager.default.createDirectory(at: staged, withIntermediateDirectories: false)
         let volume = try directory.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey])
         let published = volume.volumeSupportsCaseSensitiveNames == false
-            ? directory.appendingPathComponent("aurotrone.app")
+            ? directory.appendingPathComponent("max.app")
             : installed
 
         let changed = AsyncTestGate()
@@ -348,7 +348,7 @@ struct ApplicationRelocatorTests {
     func `replacement arriving during final handoff gets a fresh recovery pass`() {
         let failedTarget = Data([10])
         let reference = ApplicationRelocator.BundleFileReference(
-            deviceIdentifier: 1, fileIdentifier: 2, executableRelativePath: "Contents/MacOS/Aurotrone")
+            deviceIdentifier: 1, fileIdentifier: 2, executableRelativePath: "Contents/MacOS/Max")
 
         #expect(!ApplicationRelocator.shouldContinueReplacementRecovery(
             afterFailedTarget: failedTarget,
@@ -371,16 +371,16 @@ struct ApplicationRelocatorTests {
     @Test
     func `unauthenticated replacement marker cannot bypass duplicate launch rejection`() {
         let forgedHandoff = [
-            "AUROTRONE_REPLACEMENT_SOURCE_BUNDLE": "/Applications/Aurotrone.app",
-            "AUROTRONE_REPLACEMENT_PARENT_PID": "1",
-            "AUROTRONE_REPLACEMENT_CODE_HASH": "ZmFrZQ==",
-            "AUROTRONE_REPLACEMENT_READY_FD": "19",
+            "MAX_REPLACEMENT_SOURCE_BUNDLE": "/Applications/Max.app",
+            "MAX_REPLACEMENT_PARENT_PID": "1",
+            "MAX_REPLACEMENT_CODE_HASH": "ZmFrZQ==",
+            "MAX_REPLACEMENT_READY_FD": "19",
         ]
         #expect(ApplicationRelocator.hasReplacementHandoffMetadata(environment: forgedHandoff))
         #expect(!ApplicationRelocator.acceptReplacementHandoff(environment: forgedHandoff))
         #expect(!ApplicationRelocator.acceptReplacementHandoff(environment: [:]))
         #expect(!ApplicationRelocator.acceptReplacementHandoff(environment: [
-            "AUROTRONE_REPLACEMENT_SOURCE_BUNDLE": "relative/Aurotrone.app",
+            "MAX_REPLACEMENT_SOURCE_BUNDLE": "relative/Max.app",
         ]))
     }
 
@@ -395,7 +395,7 @@ struct ApplicationRelocatorTests {
     @Test
     func `replacement requirement preserves Developer ID certificate class`() {
         let requirement = ApplicationRelocator.developerIDRequirementString(
-            bundleIdentifier: "ai.aurotrone.mac",
+            bundleIdentifier: "ai.max.mac",
             teamIdentifier: "Y5PE65HELJ"
         )
 
@@ -403,7 +403,7 @@ struct ApplicationRelocatorTests {
         #expect(requirement?.contains("1.2.840.113635.100.6.1.13") == true)
         #expect(requirement?.contains("subject.OU] = \"Y5PE65HELJ\"") == true)
         #expect(ApplicationRelocator.developerIDRequirementString(
-            bundleIdentifier: "ai.aurotrone.mac\" or true",
+            bundleIdentifier: "ai.max.mac\" or true",
             teamIdentifier: "Y5PE65HELJ"
         ) == nil)
     }
@@ -412,9 +412,9 @@ struct ApplicationRelocatorTests {
     func `bundle file reference stays bound after canonical path replacement`() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("ApplicationRelocatorFileReferenceTests-\(UUID().uuidString)")
-        let canonicalBundle = root.appendingPathComponent("Aurotrone.app", isDirectory: true)
-        let archivedBundle = root.appendingPathComponent("Aurotrone.previous.app", isDirectory: true)
-        let executableRelativePath = "Contents/MacOS/Aurotrone"
+        let canonicalBundle = root.appendingPathComponent("Max.app", isDirectory: true)
+        let archivedBundle = root.appendingPathComponent("Max.previous.app", isDirectory: true)
+        let executableRelativePath = "Contents/MacOS/Max"
         let canonicalExecutable = canonicalBundle.appendingPathComponent(executableRelativePath)
         try FileManager.default.createDirectory(
             at: canonicalExecutable.deletingLastPathComponent(),
@@ -450,11 +450,11 @@ struct ApplicationRelocatorTests {
         let reference = ApplicationRelocator.BundleFileReference(
             deviceIdentifier: 42,
             fileIdentifier: 99,
-            executableRelativePath: "Contents/MacOS/Aurotrone"
+            executableRelativePath: "Contents/MacOS/Max"
         )
 
         #expect(reference.bundleURL.path == "/.vol/42/99")
-        #expect(reference.executableURL.path == "/.vol/42/99/Contents/MacOS/Aurotrone")
+        #expect(reference.executableURL.path == "/.vol/42/99/Contents/MacOS/Max")
     }
 
     @Test
@@ -462,8 +462,8 @@ struct ApplicationRelocatorTests {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("ApplicationRelocatorLaunchAgentTests-\(UUID().uuidString)")
         let home = root.appendingPathComponent("home")
-        let executable = root.appendingPathComponent("Aurotrone.app/Contents/MacOS/Aurotrone")
-        let serviceName = "ai.aurotrone.mac.test-node"
+        let executable = root.appendingPathComponent("Max.app/Contents/MacOS/Max")
+        let serviceName = "ai.max.mac.test-node"
         let launchAgentURL = home.appendingPathComponent("Library/LaunchAgents/\(serviceName).plist")
         try FileManager.default.createDirectory(
             at: launchAgentURL.deletingLastPathComponent(),
@@ -495,7 +495,7 @@ struct ApplicationRelocatorTests {
             homeDirectory: home
         ) == nil)
         #expect(ApplicationRelocator.verifiedKeepAliveSupervisor(
-            xpcServiceName: "application.ai.aurotrone.mac.123",
+            xpcServiceName: "application.ai.max.mac.123",
             executableURL: executable,
             homeDirectory: home
         ) == nil)
@@ -510,7 +510,7 @@ struct ApplicationRelocatorTests {
     func `replacement metadata is read from disk instead of Bundle cache`() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("ApplicationRelocatorTests-\(UUID().uuidString)")
-        let bundleURL = root.appendingPathComponent("Aurotrone.app")
+        let bundleURL = root.appendingPathComponent("Max.app")
         let contentsURL = bundleURL.appendingPathComponent("Contents")
         try FileManager.default.createDirectory(
             at: contentsURL.appendingPathComponent("MacOS"),
@@ -520,22 +520,22 @@ struct ApplicationRelocatorTests {
 
         try writeInfoPlist(
             at: contentsURL.appendingPathComponent("Info.plist"),
-            bundleIdentifier: "ai.aurotrone.mac",
-            executable: "Aurotrone"
+            bundleIdentifier: "ai.max.mac",
+            executable: "Max"
         )
         #expect(ApplicationRelocator.applicationOnDisk(at: bundleURL) == .init(
-            bundleIdentifier: "ai.aurotrone.mac",
-            executableURL: contentsURL.appendingPathComponent("MacOS/Aurotrone")
+            bundleIdentifier: "ai.max.mac",
+            executableURL: contentsURL.appendingPathComponent("MacOS/Max")
         ))
 
         try writeInfoPlist(
             at: contentsURL.appendingPathComponent("Info.plist"),
-            bundleIdentifier: "ai.aurotrone.mac.replaced",
-            executable: "AurotroneNext"
+            bundleIdentifier: "ai.max.mac.replaced",
+            executable: "MaxNext"
         )
         #expect(ApplicationRelocator.applicationOnDisk(at: bundleURL) == .init(
-            bundleIdentifier: "ai.aurotrone.mac.replaced",
-            executableURL: contentsURL.appendingPathComponent("MacOS/AurotroneNext")
+            bundleIdentifier: "ai.max.mac.replaced",
+            executableURL: contentsURL.appendingPathComponent("MacOS/MaxNext")
         ))
     }
 

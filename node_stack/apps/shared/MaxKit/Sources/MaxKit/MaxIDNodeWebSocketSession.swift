@@ -1,17 +1,17 @@
 import Foundation
 import Synchronization
 
-public final class AurotroneIDNodeWebSocketSession: WebSocketSessioning, Sendable {
+public final class MaxIDNodeWebSocketSession: WebSocketSessioning, Sendable {
     public enum Role: String, Sendable { case node, `operator` }
 
-    private let tunnel: AurotroneIDNodeTunnel
+    private let tunnel: MaxIDNodeTunnel
     private let origin: URL
     private let role: Role
     public var requiredGatewayRole: String? {
         self.role.rawValue
     }
 
-    public init(tunnel: AurotroneIDNodeTunnel, logicalOrigin: URL, role: Role = .node) {
+    public init(tunnel: MaxIDNodeTunnel, logicalOrigin: URL, role: Role = .node) {
         self.tunnel = tunnel
         self.origin = logicalOrigin
         self.role = role
@@ -22,28 +22,28 @@ public final class AurotroneIDNodeWebSocketSession: WebSocketSessioning, Sendabl
     }
 
     public func makeWebSocketTask(request: URLRequest) -> WebSocketTaskBox {
-        WebSocketTaskBox(task: AurotroneIDNodeWebSocketTask(
+        WebSocketTaskBox(task: MaxIDNodeWebSocketTask(
             tunnel: self.tunnel, origin: self.origin, request: request, role: self.role.rawValue))
     }
 
     public func prepareWorkerWebSocket() async throws -> WebSocketTaskBox {
-        guard self.role == .node else { throw AurotroneIDNodeTransportError.wrongRoute }
+        guard self.role == .node else { throw MaxIDNodeTransportError.wrongRoute }
         guard var components = URLComponents(url: self.origin, resolvingAgainstBaseURL: false) else {
-            throw AurotroneIDNodeTransportError.wrongRoute
+            throw MaxIDNodeTransportError.wrongRoute
         }
-        components.path = "/__aurotrone__/worker"
+        components.path = "/__max__/worker"
         components.query = nil
         components.fragment = nil
-        guard let url = components.url else { throw AurotroneIDNodeTransportError.wrongRoute }
-        let task = AurotroneIDNodeWebSocketTask(
+        guard let url = components.url else { throw MaxIDNodeTransportError.wrongRoute }
+        let task = MaxIDNodeWebSocketTask(
             tunnel: self.tunnel, origin: self.origin, request: URLRequest(url: url), role: "worker")
         try await task.prepare()
         return WebSocketTaskBox(task: task)
     }
 
     public func prepareWebSocket(request: URLRequest) async throws -> WebSocketTaskBox {
-        guard self.role == .operator else { throw AurotroneIDNodeTransportError.wrongRoute }
-        let task = AurotroneIDNodeWebSocketTask(
+        guard self.role == .operator else { throw MaxIDNodeTransportError.wrongRoute }
+        let task = MaxIDNodeWebSocketTask(
             tunnel: self.tunnel, origin: self.origin, request: request, role: self.role.rawValue)
         try await task.prepare()
         return WebSocketTaskBox(task: task)
@@ -54,56 +54,56 @@ public final class AurotroneIDNodeWebSocketSession: WebSocketSessioning, Sendabl
     }
 }
 
-actor AurotroneIDNodeWebSocketIO {
-    private let tunnel: AurotroneIDNodeTunnel
+actor MaxIDNodeWebSocketIO {
+    private let tunnel: MaxIDNodeTunnel
     private let origin: URL
     private let request: URLRequest
     private let role: String
-    private var opening: Task<AurotroneIDNodeFrameReader, Error>?
-    private var reader: AurotroneIDNodeFrameReader?
+    private var opening: Task<MaxIDNodeFrameReader, Error>?
+    private var reader: MaxIDNodeFrameReader?
     private var writer: Task<Void, Error>?
     private var stopped = false
     private var receiving = false
     private var connectSent = false
 
-    init(tunnel: AurotroneIDNodeTunnel, origin: URL, request: URLRequest, role: String) {
+    init(tunnel: MaxIDNodeTunnel, origin: URL, request: URLRequest, role: String) {
         self.tunnel = tunnel
         self.origin = origin
         self.request = request
         self.role = role
     }
 
-    func open() async throws -> AurotroneIDNodeFrameReader {
-        if self.stopped { throw AurotroneIDNodeTransportError.closed }
+    func open() async throws -> MaxIDNodeFrameReader {
+        if self.stopped { throw MaxIDNodeTransportError.closed }
         if let reader = self.reader { return reader }
         if let opening = self.opening { return try await self.waitForOpen(opening) }
         guard let url = self.request.url,
               url.scheme == "wss" || url.scheme == "ws",
               url.host == self.origin.host, url.port == self.origin.port,
               url.user == nil, url.password == nil, url.fragment == nil,
-              self.role == "worker" ? url.path == "/__aurotrone__/worker" : (url.path.isEmpty || url.path == "/"),
+              self.role == "worker" ? url.path == "/__max__/worker" : (url.path.isEmpty || url.path == "/"),
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        else { throw AurotroneIDNodeTransportError.wrongRoute }
+        else { throw MaxIDNodeTransportError.wrongRoute }
         let path = (components.percentEncodedPath.isEmpty ? "/" : components.percentEncodedPath) +
             (components.percentEncodedQuery.map { "?" + $0 } ?? "")
         let headers = (self.request.allHTTPHeaderFields ?? [:]).sorted { $0.key < $1.key }.map { [$0.key, $0.value] }
-        let head = try AurotroneIDNodeTunnelCodec.requestHead(path: path, headers: headers)
+        let head = try MaxIDNodeTunnelCodec.requestHead(path: path, headers: headers)
         let tunnel = self.tunnel
         let task = Task {
             let stream = try await tunnel.openStream()
-            let reader = AurotroneIDNodeFrameReader(stream: stream)
+            let reader = MaxIDNodeFrameReader(stream: stream)
             do {
                 try await openAuroIDNodeDeadline(.seconds(10), clock: .init()) {
                     try await stream.write(head)
-                    guard let bytes = try await reader.next(limit: AurotroneIDNodeTunnelProtocol.maximumHeadBytes) else {
-                        throw AurotroneIDNodeTransportError.truncatedFrame
+                    guard let bytes = try await reader.next(limit: MaxIDNodeTunnelProtocol.maximumHeadBytes) else {
+                        throw MaxIDNodeTransportError.truncatedFrame
                     }
-                    let response = try AurotroneIDNodeTunnelCodec.responseHead(bytes)
+                    let response = try MaxIDNodeTunnelCodec.responseHead(bytes)
                     guard response.status == 101 else {
-                        throw AurotroneIDNodeTransportError.upgradeRejected(response.status)
+                        throw MaxIDNodeTransportError.upgradeRejected(response.status)
                     }
                     guard response.selectedProtocol == nil else {
-                        throw AurotroneIDNodeTransportError.invalidHead
+                        throw MaxIDNodeTransportError.invalidHead
                     }
                     await tunnel.received()
                 }
@@ -120,7 +120,7 @@ actor AurotroneIDNodeWebSocketIO {
             if self.stopped {
                 await reader.stream.reset(code: 4)
                 await reader.stream.stop(code: 4)
-                throw AurotroneIDNodeTransportError.closed
+                throw MaxIDNodeTransportError.closed
             }
             self.opening = nil
             self.reader = reader
@@ -131,7 +131,7 @@ actor AurotroneIDNodeWebSocketIO {
         }
     }
 
-    private func waitForOpen(_ task: Task<AurotroneIDNodeFrameReader, Error>) async throws -> AurotroneIDNodeFrameReader {
+    private func waitForOpen(_ task: Task<MaxIDNodeFrameReader, Error>) async throws -> MaxIDNodeFrameReader {
         try await withTaskCancellationHandler {
             try Task.checkCancellation()
             return try await task.value
@@ -154,15 +154,15 @@ actor AurotroneIDNodeWebSocketIO {
         _ message: URLSessionWebSocketTask.Message,
         lifetime: WebSocketRequestLifetime? = nil) throws -> Task<Void, Error>
     {
-        if self.stopped { throw AurotroneIDNodeTransportError.closed }
-        let payload: AurotroneIDNodeTunnelCodec.Message
+        if self.stopped { throw MaxIDNodeTransportError.closed }
+        let payload: MaxIDNodeTunnelCodec.Message
         let data: Data
         switch message {
         case let .string(text): data = Data(text.utf8)
             payload = .text(text)
         case let .data(bytes): data = bytes
             payload = .binary(bytes)
-        @unknown default: throw AurotroneIDNodeTransportError.unsupportedOpcode
+        @unknown default: throw MaxIDNodeTransportError.unsupportedOpcode
         }
         if !self.connectSent {
             guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
@@ -170,10 +170,10 @@ actor AurotroneIDNodeWebSocketIO {
                   let params = object["params"] as? [String: Any], params["role"] as? String == self.role,
                   self.role != "worker" || params["admission"] is [String: Any],
                   self.role == "operator" || params["scopes"] == nil || (params["scopes"] as? [String]) == []
-            else { throw AurotroneIDNodeTransportError.nodeRoleRequired }
+            else { throw MaxIDNodeTransportError.nodeRoleRequired }
             self.connectSent = true
         }
-        let frame = try AurotroneIDNodeTunnelCodec.message(payload)
+        let frame = try MaxIDNodeTunnelCodec.message(payload)
         let previous = self.writer
         let task = Task {
             if let previous { _ = try? await previous.value }
@@ -201,21 +201,21 @@ actor AurotroneIDNodeWebSocketIO {
     }
 
     func receive() async throws -> URLSessionWebSocketTask.Message {
-        guard !self.receiving else { throw AurotroneIDNodeTransportError.malformedFrame }
+        guard !self.receiving else { throw MaxIDNodeTransportError.malformedFrame }
         self.receiving = true
         defer { self.receiving = false }
         let reader = try await self.open()
-        guard let frame = try await reader.next(limit: AurotroneIDNodeTunnelProtocol.maximumFrameBytes) else {
-            throw AurotroneIDNodeTransportError.closed
+        guard let frame = try await reader.next(limit: MaxIDNodeTunnelProtocol.maximumFrameBytes) else {
+            throw MaxIDNodeTransportError.closed
         }
         await self.tunnel.received()
         do {
-            switch try AurotroneIDNodeTunnelCodec.decodeMessage(frame) {
+            switch try MaxIDNodeTunnelCodec.decodeMessage(frame) {
             case let .text(text): return .string(text)
             case let .binary(bytes): return .data(bytes)
             case let .close(code, reason):
                 await self.close(code: code, reason: reason)
-                throw AurotroneIDNodeTransportError.webSocketClosed(code, reason)
+                throw MaxIDNodeTransportError.webSocketClosed(code, reason)
             }
         } catch {
             await self.close(code: nil, reason: "")
@@ -242,7 +242,7 @@ actor AurotroneIDNodeWebSocketIO {
                     try await withTaskCancellationHandler {
                         if let previous { _ = try? await previous.value }
                         try Task.checkCancellation()
-                        try await stream.write(AurotroneIDNodeTunnelCodec.message(.close(code, reason)))
+                        try await stream.write(MaxIDNodeTunnelCodec.message(.close(code, reason)))
                         try await stream.finish()
                     } onCancel: {
                         Task { await stream.reset(code: 4) }
@@ -257,12 +257,12 @@ actor AurotroneIDNodeWebSocketIO {
     }
 }
 
-private final class AurotroneIDNodeWebSocketTask: WebSocketRequestSending, Sendable {
-    private let io: AurotroneIDNodeWebSocketIO
+private final class MaxIDNodeWebSocketTask: WebSocketRequestSending, Sendable {
+    private let io: MaxIDNodeWebSocketIO
     private let taskState = Mutex<URLSessionTask.State>(.suspended)
 
-    init(tunnel: AurotroneIDNodeTunnel, origin: URL, request: URLRequest, role: String) {
-        self.io = AurotroneIDNodeWebSocketIO(tunnel: tunnel, origin: origin, request: request, role: role)
+    init(tunnel: MaxIDNodeTunnel, origin: URL, request: URLRequest, role: String) {
+        self.io = MaxIDNodeWebSocketIO(tunnel: tunnel, origin: origin, request: request, role: role)
     }
 
     var state: URLSessionTask.State {

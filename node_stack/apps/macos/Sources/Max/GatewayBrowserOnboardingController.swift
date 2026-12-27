@@ -1,5 +1,5 @@
 import AppKit
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 @MainActor

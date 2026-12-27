@@ -26,7 +26,7 @@ enum ChatInlineChipKind: Hashable, Sendable {
 /// Marks prose runs that render as a file or GitHub item chip.
 enum ChatInlineChipAttribute: AttributedStringKey {
     typealias Value = ChatInlineChipKind
-    static let name = "AurotroneChatInlineChip"
+    static let name = "MaxChatInlineChip"
 }
 
 /// A file reference `ChatMarkdownInlineChips.decorate` found. The source text stays until the
@@ -42,13 +42,13 @@ struct ChatInlineFileReference: Hashable, Sendable {
 
 enum ChatInlineFileReferenceAttribute: AttributedStringKey {
     typealias Value = ChatInlineFileReference
-    static let name = "AurotroneChatInlineFileReference"
+    static let name = "MaxChatInlineFileReference"
 }
 
 /// Inline code that sits on a fill, with the points the fill reaches past its glyphs.
 enum ChatInlineCodeInsetAttribute: AttributedStringKey {
     typealias Value = CGFloat
-    static let name = "AurotroneChatInlineCodeInset"
+    static let name = "MaxChatInlineCodeInset"
 }
 
 #if os(iOS)
@@ -71,7 +71,7 @@ struct ChatInlineCodeSwatch: Hashable, Sendable {
 
 enum ChatInlineCodeSwatchAttribute: AttributedStringKey {
     typealias Value = ChatInlineCodeSwatch
-    static let name = "AurotroneChatInlineCodeSwatch"
+    static let name = "MaxChatInlineCodeSwatch"
 
     /// Six-digit hex only, the same rule as the Control UI; anything else stays plain code.
     static func color(for code: AttributedSubstring) -> Color? {
@@ -132,7 +132,7 @@ enum ChatMarkdownInlineChips {
         }
     }
 
-    static let fileURLScheme = "aurotrone-file"
+    static let fileURLScheme = "max-file"
 
     // MARK: File grammar (ui/src/components/markdown-file-links.ts:3-38)
 
@@ -193,7 +193,7 @@ enum ChatMarkdownInlineChips {
         guard self.matches(grammar.exact, target) || self.isAllowlistedBareFilename(target, grammar.bare)
         else { return nil }
         let parsed = self.splitLineSuffix(target)
-        // Unprefixed paths are ambiguous with repository names ("aurotrone/aurotrone.ai").
+        // Unprefixed paths are ambiguous with repository names ("max/Max.ai").
         if !authored,
            parsed.path.contains("/"),
            !self.matches(self.explicitPathPrefix, parsed.path),
@@ -428,7 +428,7 @@ enum ChatMarkdownInlineChips {
                 guard generated || (plainLabel && (label == "#\(item.number)" || label == item.reference))
                 else { continue }
                 chips.append(Chip(range: range, mark: .github(kind: item.kind, url: link, label: item.reference)))
-            } else if link.scheme == nil, AurotroneChatSessionLink.parse(link, context: nil) == nil {
+            } else if link.scheme == nil, MaxChatSessionLink.parse(link, context: nil) == nil {
                 let href = link.relativeString.removingPercentEncoding ?? link.relativeString
                 let target = self.fileTarget(href, authored: true) ??
                     (self.matches(self.hostLocalHref, href) ? self.splitLineSuffix(href) : nil)
@@ -558,7 +558,7 @@ enum ChatMarkdownInlineChips {
         #if os(iOS)
         guard let size = fonts?.size, let textStyle = fonts?.relativeTo else { return source }
         let ink = fonts.flatMap(\.ink)
-        let reading = AurotroneChatTypography.Reading.self
+        let reading = MaxChatTypography.Reading.self
         let codeInset = UIFontMetrics(forTextStyle: textStyle.uiTextStyle)
             .scaledValue(for: size * reading.inlineCodeInset)
         let swatchSize = UIFontMetrics(forTextStyle: textStyle.uiTextStyle)
@@ -612,7 +612,7 @@ enum ChatMarkdownInlineChips {
     private static func codeChip(in source: AttributedString, range: Range<AttributedString.Index>) -> Chip? {
         let content = String(source[range].characters)
         #if os(iOS)
-        if AurotroneChatSessionLink.key(content) != nil, let url = URL(string: content) {
+        if MaxChatSessionLink.key(content) != nil, let url = URL(string: content) {
             return Chip(range: range, mark: .session(url))
         }
         #endif
@@ -652,7 +652,7 @@ enum ChatMarkdownInlineChips {
             for match in self.sessionKeyScan.matches(in: content, range: whole) where !overlaps(match.range) {
                 let key = ns.substring(with: match.range)
                 guard self.hasLinkBoundaries(ns, start: match.range.location, end: NSMaxRange(match.range)),
-                      AurotroneChatSessionLink.key(key) != nil, let url = URL(string: key) else { continue }
+                      MaxChatSessionLink.key(key) != nil, let url = URL(string: key) else { continue }
                 found.append((match.range, .session(url)))
             }
         }
@@ -721,7 +721,7 @@ enum ChatMarkdownInlineChips {
                         .trimmingCharacters(in: CharacterSet(charactersIn: "@"))
                     prefix = ChatInlineGlyph.initials(
                         name,
-                        hue: AurotroneChatParticipantColors.hue(for: profileID),
+                        hue: MaxChatParticipantColors.hue(for: profileID),
                         font: font,
                         environment: environment)
                         + SwiftUI.Text(verbatim: "\u{00A0}")
@@ -729,7 +729,7 @@ enum ChatMarkdownInlineChips {
                     continue
                 }
                 let githubInk: Color? = if fileLabels != nil, kind == .pullRequest || kind == .issue {
-                    environment.colorScheme == .dark ? AurotroneChatTheme.desktopAccent(in: .dark) : AurotroneChatTheme
+                    environment.colorScheme == .dark ? MaxChatTheme.desktopAccent(in: .dark) : MaxChatTheme
                         .accent
                 } else {
                     nil
@@ -751,12 +751,12 @@ enum ChatMarkdownInlineChips {
                 if let session {
                     hasChip = true
                     prefix = Text(Image(systemName: session ? "bubble.left" : "lock"))
-                        .font(AurotroneChatTypography.caption2) + Text(verbatim: "\u{00A0}")
+                        .font(MaxChatTypography.caption2) + Text(verbatim: "\u{00A0}")
                     var label = AttributedString(attributed[range])
                     label.underlineStyle = nil
                     if !session {
-                        label.foregroundColor = AurotroneChatTheme.muted
-                        prefix = prefix.foregroundColor(AurotroneChatTheme.muted)
+                        label.foregroundColor = MaxChatTheme.muted
+                        prefix = prefix.foregroundColor(MaxChatTheme.muted)
                     }
                     slice = Text(label)
                 } else if let asset {

@@ -1,6 +1,6 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearRealtimeTalkRole
+import ai.max.wear.shared.WearRealtimeTalkRole
 import android.Manifest
 import android.app.Activity
 import android.app.RemoteInput
@@ -45,7 +45,7 @@ import androidx.wear.input.RemoteInputIntentHelper
 import kotlinx.coroutines.delay
 import java.util.Locale
 
-internal const val extraWearLaunchTarget = "aurotrone.wear.launchTarget"
+internal const val extraWearLaunchTarget = "max.wear.launchTarget"
 
 internal enum class WearLaunchTarget(
   val rawValue: String,
@@ -132,7 +132,7 @@ class MainActivity : ComponentActivity() {
     setContent {
       val scene = screenshotScene
       if (scene == null) {
-        AurotroneWearApp(
+        MaxWearApp(
           viewModel = viewModel,
           settingsStore = remember { WearSettingsStore(applicationContext) },
           speaker = remember { WearReplySpeaker(applicationContext) },
@@ -144,7 +144,7 @@ class MainActivity : ComponentActivity() {
           },
         )
       } else {
-        AurotroneWearScreenshotApp(scene)
+        MaxWearScreenshotApp(scene)
       }
     }
   }
@@ -194,7 +194,7 @@ private data class AwaitedReply(
 )
 
 @Composable
-internal fun AurotroneWearApp(
+internal fun MaxWearApp(
   viewModel: WearViewModel,
   settingsStore: WearSettingsStore,
   speaker: WearReplySpeaker,
@@ -456,9 +456,9 @@ internal fun AurotroneWearApp(
     }
   val recoveryNotice = (state.draftNotice as? WearDraftNotice.Unconfirmed)?.attempt
   val dialogActions = recoveryActions.takeIf { editor != null || recoveryNotice === retryAttempt }
-  AurotroneWearTheme(themeMode = themeMode) {
+  MaxWearTheme(themeMode = themeMode) {
     AppScaffold {
-      AurotroneWearScreens(
+      MaxWearScreens(
         snapshot = snapshot,
         readReply = viewModel::readReply,
         failure = failure,
@@ -496,7 +496,7 @@ internal fun AurotroneWearApp(
         navigationRequest = navigationRequest,
         onNavigationRequestHandled = onNavigationRequestHandled,
         onTalk = {
-          if (!viewModel.beginInput(state, onMessageSubmitted)) return@AurotroneWearScreens
+          if (!viewModel.beginInput(state, onMessageSubmitted)) return@MaxWearScreens
           interaction = WearInteractionState.LISTENING
           val intent =
             Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -512,7 +512,7 @@ internal fun AurotroneWearApp(
           }
         },
         onType = {
-          if (!viewModel.beginInput(state, onMessageSubmitted)) return@AurotroneWearScreens
+          if (!viewModel.beginInput(state, onMessageSubmitted)) return@MaxWearScreens
           interaction = WearInteractionState.TYPING
           try {
             textLauncher.launch(wearTextInputIntent(messageLabel, messageTitle, sendLabel))
@@ -762,5 +762,5 @@ internal fun nextRealtimeThinkingTurnId(
     }?.id ?: currentTurnId
 }
 
-internal const val REPLY_RESULT_KEY = "aurotrone_watch_message"
+internal const val REPLY_RESULT_KEY = "max_watch_message"
 private const val MINIMUM_REALTIME_THINKING_VISIBLE_MILLIS = 900L

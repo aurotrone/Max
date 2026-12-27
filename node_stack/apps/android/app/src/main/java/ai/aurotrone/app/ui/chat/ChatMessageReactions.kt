@@ -1,12 +1,12 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatReactionSummary
-import ai.aurotrone.app.chat.isReactionEmoji
-import ai.aurotrone.app.i18n.nativeStringResource
-import ai.aurotrone.app.ui.AppModalBottomSheet
-import ai.aurotrone.app.ui.design.AuroIconButton
-import ai.aurotrone.app.ui.design.AuroPill
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.chat.ChatReactionSummary
+import ai.max.app.chat.isReactionEmoji
+import ai.max.app.i18n.nativeStringResource
+import ai.max.app.ui.AppModalBottomSheet
+import ai.max.app.ui.design.AuroIconButton
+import ai.max.app.ui.design.AuroPill
+import ai.max.app.ui.design.AuroTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

@@ -1,9 +1,9 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.i18n.NativeText
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.i18n.resolveNativeText
-import ai.aurotrone.app.i18n.verbatimText
+import ai.max.app.i18n.NativeText
+import ai.max.app.i18n.nativeText
+import ai.max.app.i18n.resolveNativeText
+import ai.max.app.i18n.verbatimText
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -22,7 +22,7 @@ enum class GatewayApprovalKind(
 ) {
   Exec("exec", "exec"),
   Plugin("plugin", "plugin"),
-  SystemAgent("system-agent", "aurotrone"),
+  SystemAgent("system-agent", "max"),
 }
 
 data class GatewayApprovalScope(

@@ -1,16 +1,16 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.GatewayWireRequest
-import ai.aurotrone.app.GatewayWireTestServer
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.GatewayWireRequest
+import ai.max.app.GatewayWireTestServer
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.SecurePrefs
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -280,7 +280,7 @@ class ChatFileAttachmentLayoutTest {
   }
 
   private fun capture(name: String) {
-    val directory = System.getenv("AUROTRONE_MEDIA_PROOF_DIR") ?: return
+    val directory = System.getenv("MAX_MEDIA_PROOF_DIR") ?: return
     val bitmap = composeRule.onNodeWithTag("file-proof-chat").captureToImage().asAndroidBitmap()
     assertEquals(360, bitmap.width)
     assertEquals(800, bitmap.height)
@@ -392,13 +392,13 @@ private class FileAttachmentGateway : AutoCloseable {
               "messages",
               Json.parseToJsonElement(
                 """[
-        {"role":"user","content":"Please prepare the release report and metrics.","__aurotrone":{"id":"file-question"}},
+        {"role":"user","content":"Please prepare the release report and metrics.","__max":{"id":"file-question"}},
         {"role":"assistant","content":[
           {"type":"text","text":"Here are the release files."},
           {"type":"file","artifactId":"report","fileName":"$PDF_NAME","mimeType":"application/pdf"},
           {"type":"file","artifactId":"metrics","fileName":"$CSV_NAME","mimeType":"text/csv"},
           {"type":"text","text":"The PDF summarizes the checks; the CSV contains the results."}
-        ],"__aurotrone":{"id":"file-answer"}}
+        ],"__max":{"id":"file-answer"}}
       ]""",
               ) as JsonArray,
             )

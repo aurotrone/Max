@@ -1,8 +1,8 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.i18n.NativeText
-import ai.aurotrone.app.i18n.nativeText
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.i18n.NativeText
+import ai.max.app.i18n.nativeText
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull

@@ -1,4 +1,4 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll

@@ -49,11 +49,11 @@ export function createWorkspaceBootstrapSmokeEnv(
     PATH: safePath,
     HOME: homeDir,
     USERPROFILE: homeDir,
-    AUROTRONE_HOME: homeDir,
-    AUROTRONE_NO_ONBOARD: "1",
-    AUROTRONE_SUPPRESS_NOTES: "1",
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
+    MAX_HOME: homeDir,
+    MAX_NO_ONBOARD: "1",
+    MAX_SUPPRESS_NOTES: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
     AWS_EC2_METADATA_DISABLED: "true",
     AWS_SHARED_CREDENTIALS_FILE: join(homeDir, ".aws", "credentials"),
     AWS_CONFIG_FILE: join(homeDir, ".aws", "config"),
@@ -69,7 +69,7 @@ function collectMissingBootstrapWorkspaceFiles(workspaceDir: string): string[] {
 
 export function runInstalledWorkspaceBootstrapSmoke(params: { packageRoot: string }): void {
   const started = performance.now();
-  const tempRoot = mkdtempSync(join(tmpdir(), "aurotrone-workspace-bootstrap-smoke-"));
+  const tempRoot = mkdtempSync(join(tmpdir(), "max-workspace-bootstrap-smoke-"));
   const homeDir = join(tempRoot, "home");
   const cwd = join(tempRoot, "cwd");
 
@@ -84,7 +84,7 @@ export function runInstalledWorkspaceBootstrapSmoke(params: { packageRoot: strin
     const child = spawnSync(
       process.execPath,
       [
-        join(params.packageRoot, "aurotrone.mjs"),
+        join(params.packageRoot, "max.mjs"),
         "agents",
         "add",
         "workspace-bootstrap-smoke",

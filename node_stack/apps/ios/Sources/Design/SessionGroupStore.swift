@@ -5,7 +5,7 @@ import Foundation
 /// localStorage-backed list; assigned groups still persist server-side via
 /// the session category field.
 enum SessionGroupStore {
-    static let defaultsKey = "aurotrone:sessions:custom-groups"
+    static let defaultsKey = "max:sessions:custom-groups"
 
     static func load(defaults: UserDefaults = .standard) -> [String] {
         self.normalized(defaults.stringArray(forKey: self.defaultsKey) ?? [])
@@ -20,7 +20,7 @@ enum SessionGroupStore {
     }
 
     /// Which groups are folded on this device. Like the web sidebar's collapsed sections, never sent to the Gateway.
-    static let collapsedKey = "aurotrone:sessions:collapsed-groups"
+    static let collapsedKey = "max:sessions:collapsed-groups"
 
     static func loadCollapsed(defaults: UserDefaults = .standard) -> Set<String> {
         Set((defaults.stringArray(forKey: self.collapsedKey) ?? [])

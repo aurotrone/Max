@@ -1,7 +1,7 @@
 import EventKit
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct RemindersServiceTests {
     @Test(arguments: [

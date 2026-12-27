@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   booleanFlag,
   isStrictAffirmativeValue,
@@ -17,10 +17,10 @@ function parseArgs(argv: readonly string[], env = process.env) {
     argv,
     {
       config: "test/vitest/vitest.unit.config.ts",
-      maxWallMs: readBudgetEnvNumber("AUROTRONE_TEST_PERF_MAX_WALL_MS", env),
-      baselineWallMs: readBudgetEnvNumber("AUROTRONE_TEST_PERF_BASELINE_WALL_MS", env),
-      maxRegressionPct: readBudgetEnvNumber("AUROTRONE_TEST_PERF_MAX_REGRESSION_PCT", env) ?? 10,
-      reportOnly: isStrictAffirmativeValue(env.AUROTRONE_TEST_PERF_REPORT_ONLY),
+      maxWallMs: readBudgetEnvNumber("MAX_TEST_PERF_MAX_WALL_MS", env),
+      baselineWallMs: readBudgetEnvNumber("MAX_TEST_PERF_BASELINE_WALL_MS", env),
+      maxRegressionPct: readBudgetEnvNumber("MAX_TEST_PERF_MAX_REGRESSION_PCT", env) ?? 10,
+      reportOnly: isStrictAffirmativeValue(env.MAX_TEST_PERF_REPORT_ONLY),
     },
     [
       stringFlag("--config", "config"),
@@ -67,7 +67,7 @@ function main() {
   const startedAt = process.hrtime.bigint();
   const report = runVitestJsonReport({
     config: opts.config,
-    prefix: "aurotrone-vitest-perf",
+    prefix: "max-vitest-perf",
   });
   const elapsedMs = Number.parseFloat(String(process.hrtime.bigint() - startedAt)) / 1_000_000;
 

@@ -1,7 +1,7 @@
 import Foundation
 import Subprocess
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 #if canImport(Darwin)
 @Suite(.testWaitLimit)
@@ -45,7 +45,7 @@ struct ManagedProcessTests {
     }
 
     @Test func `launch failures preserve and replay the executable description`() async {
-        let executable = "/tmp/aurotrone-missing-process-\(UUID().uuidString)"
+        let executable = "/tmp/max-missing-process-\(UUID().uuidString)"
         let process = ManagedProcess.launch(
             configuration: Subprocess.Configuration(executable: .path(.init(executable))),
             input: .none,
@@ -65,7 +65,7 @@ struct ManagedProcessTests {
 
     @Test func `abortive termination interrupts the stdin grace period`() async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-managed-process-abort-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-managed-process-abort-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let eofFile = directory.appendingPathComponent("eof")
@@ -119,7 +119,7 @@ struct ManagedProcessTests {
 
     @Test func `termination escalates for a TERM-resistant descendant`() async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-managed-process-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-managed-process-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let childPIDFile = directory.appendingPathComponent("child.pid")

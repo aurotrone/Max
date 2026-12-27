@@ -218,7 +218,7 @@ export function createNativeTypeScriptParser({
   observer,
 }: { cwd?: string; tsserverPath?: string; observer?: NativeTypeScriptObserver } = {}) {
   const root = path.resolve(cwd);
-  const configFileName = compilerFileName(root, ".aurotrone-native-parser.tsconfig.json");
+  const configFileName = compilerFileName(root, ".max-native-parser.tsconfig.json");
   let api: API | undefined;
   const checkpoint = observer && nativePhaseReporter(() => api, observer);
   let snapshot: Snapshot | undefined;

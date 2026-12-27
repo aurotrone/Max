@@ -1,19 +1,19 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
-/// Tool-result diff metadata rides on `AurotroneChatMessage.details`; every
+/// Tool-result diff metadata rides on `MaxChatMessage.details`; every
 /// field-enumerating message rebuild must carry it or inline diffs silently
 /// disappear after cache-warm reconciliation.
 @Suite("ChatMessageDetailsPreservation")
 struct ChatMessageDetailsPreservationTests {
-    private func toolResultMessage(id: UUID = UUID()) -> AurotroneChatMessage {
-        AurotroneChatMessage(
+    private func toolResultMessage(id: UUID = UUID()) -> MaxChatMessage {
+        MaxChatMessage(
             id: id,
             role: "toolResult",
             content: [
-                AurotroneChatMessageContent(type: "text", text: "Successfully replaced 1 block(s)."),
+                MaxChatMessageContent(type: "text", text: "Successfully replaced 1 block(s)."),
             ],
             timestamp: 1,
             transcriptMessageID: "tool-result",
@@ -22,27 +22,27 @@ struct ChatMessageDetailsPreservationTests {
             details: AnyCodable(["diff": AnyCodable("+1 added\n-1 removed")]))
     }
 
-    private func systemNoticeMessage(id: UUID = UUID()) -> AurotroneChatMessage {
-        AurotroneChatMessage(
+    private func systemNoticeMessage(id: UUID = UUID()) -> MaxChatMessage {
+        MaxChatMessage(
             id: id,
             role: "user",
             content: [
-                AurotroneChatMessageContent(
+                MaxChatMessageContent(
                     type: "text",
                     text: "[System] gateway restarted",
-                    preview: AurotroneChatCanvasPreview(
+                    preview: MaxChatCanvasPreview(
                         kind: "canvas",
                         surface: "assistant_message",
                         render: "url",
                         title: "Restart details",
                         preferredHeight: 320,
-                        url: "/__aurotrone__/canvas/restart",
+                        url: "/__max__/canvas/restart",
                         viewId: "restart-preview",
                         sandbox: "scripts"),
                     runId: "restart-run"),
             ],
             timestamp: 2,
-            provenance: AurotroneChatInputProvenance(
+            provenance: MaxChatInputProvenance(
                 kind: "internal_system",
                 sourceTool: "restart-sentinel"))
     }
@@ -51,9 +51,9 @@ struct ChatMessageDetailsPreservationTests {
         let payloadData = try JSONEncoder().encode([self.toolResultMessage(), self.systemNoticeMessage()])
         let anyMessages = try JSONDecoder().decode([AnyCodable].self, from: payloadData)
         let activity = try JSONDecoder().decode(
-            [AurotroneChatHistoryActivity].self,
+            [MaxChatHistoryActivity].self,
             from: Data(#"[{"messageId":"tool-result","items":[]}]"#.utf8))
-        let decoded = await AurotroneChatViewModel.decodeMessages(anyMessages, activity: activity)
+        let decoded = await MaxChatViewModel.decodeMessages(anyMessages, activity: activity)
 
         #expect(decoded.first?.activity == [])
         #expect(decoded.last?.activity == nil)
@@ -67,13 +67,13 @@ struct ChatMessageDetailsPreservationTests {
         let incoming = self.toolResultMessage()
         let existing = self.toolResultMessage()
 
-        let adopted = AurotroneChatViewModel.adoptingCanonicalMessage(incoming, over: existing)
+        let adopted = MaxChatViewModel.adoptingCanonicalMessage(incoming, over: existing)
 
         #expect(adopted.id == existing.id)
         #expect(adopted.details != nil)
 
         let incomingNotice = self.systemNoticeMessage()
-        let adoptedNotice = AurotroneChatViewModel.adoptingCanonicalMessage(
+        let adoptedNotice = MaxChatViewModel.adoptingCanonicalMessage(
             incomingNotice,
             over: self.systemNoticeMessage())
         #expect(adoptedNotice.provenance == incomingNotice.provenance)

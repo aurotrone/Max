@@ -7,7 +7,7 @@ import UIKit
 #endif
 
 private struct ChatMessageActionText: Identifiable {
-    let message: AurotroneChatMessage
+    let message: MaxChatMessage
     var id: UUID {
         self.message.id
     }
@@ -16,7 +16,7 @@ private struct ChatMessageActionText: Identifiable {
     let canReply: Bool
     let canListen: Bool
 
-    init(_ message: AurotroneChatMessage) {
+    init(_ message: MaxChatMessage) {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let text = ChatMessageVisibleText.copyText(in: message)
         let hasText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -28,10 +28,10 @@ private struct ChatMessageActionText: Identifiable {
 }
 
 @MainActor
-public struct AurotroneChatView: View {
+public struct MaxChatView: View {
     // The caller owns model lifetime; transport replacement can preserve presentation identity.
-    private let viewModel: AurotroneChatViewModel
-    private let resolveComposerModel: (@MainActor () -> AurotroneChatViewModel?)?
+    private let viewModel: MaxChatViewModel
+    private let resolveComposerModel: (@MainActor () -> MaxChatViewModel?)?
     @Environment(\.openAuroChatDesktopLayout) private var isDesktopLayout
     @State private var contentWidth: CGFloat = 0
     @Environment(\.openAuroChatUsesFloatingComposer) private var usesFloatingComposer
@@ -71,7 +71,7 @@ public struct AurotroneChatView: View {
     @Environment(\.openAuroChatWindowCommands) private var windowCommands
     #endif
     @State private var fullMessageRequest: ChatFullMessageReaderRequest?
-    @State private var reactionPickerMessage: AurotroneChatMessage?
+    @State private var reactionPickerMessage: MaxChatMessage?
     #if os(iOS)
     @State private var completedMarkdown = ChatCompletedMarkdownCache()
     @State private var selectedText: ChatMessageActionText?
@@ -88,7 +88,7 @@ public struct AurotroneChatView: View {
     private let style: Style
     private let markdownVariant: ChatMarkdownVariant
     private let userAccent: Color?
-    private let displayOptions: AurotroneChatDisplayOptions
+    private let displayOptions: MaxChatDisplayOptions
     private let assistantName: String?
     private let assistantRecoveryName: String?
     private let assistantAvatarText: String?
@@ -104,12 +104,12 @@ public struct AurotroneChatView: View {
     private let showsTurnRecap: Bool
     private let emptyAssistantIntro: String?
     private let emptyAssistantPrompts: [StarterPrompt]
-    private let talkControl: AurotroneChatTalkControl?
-    private let dictationControl: AurotroneChatDictationControl?
-    private let voiceNoteControl: AurotroneChatVoiceNoteControl?
-    private let speech: AurotroneChatSpeechController?
+    private let talkControl: MaxChatTalkControl?
+    private let dictationControl: MaxChatDictationControl?
+    private let voiceNoteControl: MaxChatVoiceNoteControl?
+    private let speech: MaxChatSpeechController?
     private let mediaPlaybackAllowed: @MainActor @Sendable () -> Bool
-    private let firstConnectionNotice: AurotroneChatFirstConnectionNotice?
+    private let firstConnectionNotice: MaxChatFirstConnectionNotice?
 
     private var collapsesCompletedWork: Bool {
         #if os(iOS)
@@ -121,15 +121,15 @@ public struct AurotroneChatView: View {
 
     /// `showsAssistantTrace` remains as a source-compatible convenience that sets both display options.
     public init(
-        viewModel: AurotroneChatViewModel,
-        resolveComposerModel: (@MainActor () -> AurotroneChatViewModel?)? = nil,
+        viewModel: MaxChatViewModel,
+        resolveComposerModel: (@MainActor () -> MaxChatViewModel?)? = nil,
         loadsOnAppear: Bool = true,
         drawsBackground: Bool = true,
         showsSessionSwitcher: Bool = false,
         style: Style = .standard,
         markdownVariant: ChatMarkdownVariant = .standard,
         userAccent: Color? = nil,
-        displayOptions: AurotroneChatDisplayOptions? = nil,
+        displayOptions: MaxChatDisplayOptions? = nil,
         showsAssistantTrace: Bool = false,
         assistantName: String? = nil,
         assistantRecoveryName: String? = nil,
@@ -146,12 +146,12 @@ public struct AurotroneChatView: View {
         showsTurnRecap: Bool = true,
         emptyAssistantIntro: String? = nil,
         emptyAssistantPrompts: [StarterPrompt] = [],
-        talkControl: AurotroneChatTalkControl? = nil,
-        dictationControl: AurotroneChatDictationControl? = nil,
-        voiceNoteControl: AurotroneChatVoiceNoteControl? = nil,
-        speech: AurotroneChatSpeechController? = nil,
+        talkControl: MaxChatTalkControl? = nil,
+        dictationControl: MaxChatDictationControl? = nil,
+        voiceNoteControl: MaxChatVoiceNoteControl? = nil,
+        speech: MaxChatSpeechController? = nil,
         mediaPlaybackAllowed: @escaping @MainActor @Sendable () -> Bool = { true },
-        firstConnectionNotice: AurotroneChatFirstConnectionNotice? = nil)
+        firstConnectionNotice: MaxChatFirstConnectionNotice? = nil)
     {
         self.viewModel = viewModel
         self.resolveComposerModel = resolveComposerModel
@@ -188,7 +188,7 @@ public struct AurotroneChatView: View {
     public var body: some View {
         ZStack {
             if self.drawsBackground, self.style == .standard {
-                AurotroneChatTheme.background
+                MaxChatTheme.background
                     .ignoresSafeArea()
             }
 
@@ -244,7 +244,7 @@ public struct AurotroneChatView: View {
     }
 }
 
-extension AurotroneChatView {
+extension MaxChatView {
     private var inlineWidgetScope: ChatInlineWidgetScope {
         ChatInlineWidgetScope(
             modelID: ObjectIdentifier(self.viewModel),
@@ -370,7 +370,7 @@ extension AurotroneChatView {
                 ChatReplyPill(viewModel: self.viewModel).chatColumn(column)
                 ChatMentionPickerList(viewModel: self.viewModel).chatColumn(column)
                 #endif
-                let inset = AurotroneChatComposer.surfaceInset(style: self.style, chrome: self.composerChrome)
+                let inset = MaxChatComposer.surfaceInset(style: self.style, chrome: self.composerChrome)
                 if self.composerIsReplaced {
                     // Nothing to write into: the status strip above stands in the composer's place.
                     Color.clear
@@ -436,12 +436,12 @@ extension AurotroneChatView {
     private var swarmProgress: some View {
         let groups = self.viewModel.activeSwarmGroups
         if !groups.isEmpty {
-            AurotroneChatSwarmProgressView(groups: groups)
+            MaxChatSwarmProgressView(groups: groups)
         }
     }
 
     private var composer: some View {
-        AurotroneChatComposer(
+        MaxChatComposer(
             viewModel: self.viewModel,
             style: self.style,
             showsSessionSwitcher: self.showsSessionSwitcher,
@@ -470,14 +470,14 @@ extension AurotroneChatView {
                 ChatWorkingAuroView(parked: true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Waiting on subagents")
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .foregroundStyle(.secondary)
                     if let child = wait.child {
                         Button {
                             self.viewModel.switchSession(to: child.key)
                         } label: {
                             Text(child.name)
-                                .font(AurotroneChatTypography.caption)
+                                .font(MaxChatTypography.caption)
                                 .underline()
                         }
                         .buttonStyle(.plain)
@@ -536,7 +536,7 @@ extension AurotroneChatView {
                             self.expandedContextKey = self.hidesSideContext ? self.viewModel.sessionKey : nil
                         } label: {
                             Text(self.hidesSideContext ? "Show context" : "Hide context")
-                                .font(AurotroneChatTypography.footnote)
+                                .font(MaxChatTypography.footnote)
                                 .frame(maxWidth: .infinity)
                         }
                         .listRowSeparator(.hidden)
@@ -873,7 +873,7 @@ extension AurotroneChatView {
                 text: introText,
                 prompts: self.emptyAssistantPrompts,
                 onPrompt: { prompt in
-                    let model: AurotroneChatViewModel? = if let resolveComposerModel {
+                    let model: MaxChatViewModel? = if let resolveComposerModel {
                         resolveComposerModel()
                     } else {
                         self.viewModel
@@ -911,7 +911,7 @@ extension AurotroneChatView {
         #else
         self.groupRows(shownGroups, transcript: transcript)
         #endif
-        AurotroneQuestionCards(viewModel: self.viewModel)
+        MaxQuestionCards(viewModel: self.viewModel)
     }
 
     private func groupRows(
@@ -995,11 +995,11 @@ extension AurotroneChatView {
                 showsActions: desktopActionGroup == nil || message.presentationID == desktopActionGroup?.answerID)
                 .background(
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(AurotroneChatTheme.accent.opacity(self.searchMessageID == message.id ? 0.08 : 0)))
+                        .fill(MaxChatTheme.accent.opacity(self.searchMessageID == message.id ? 0.08 : 0)))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
                         .strokeBorder(
-                            AurotroneChatTheme.accent.opacity(self.searchMessageID == message.id ? 0.55 : 0),
+                            MaxChatTheme.accent.opacity(self.searchMessageID == message.id ? 0.55 : 0),
                             lineWidth: 1))
             #if os(iOS)
             if message.presentationOwnsFooter, !message.presentationMCPConnectActions.isEmpty {
@@ -1029,7 +1029,7 @@ extension AurotroneChatView {
                         .lineLimit(2)
                     Spacer(minLength: 8)
                     Text(String(localized: "Unavailable"))
-                        .font(AurotroneChatTypography.footnote)
+                        .font(MaxChatTypography.footnote)
                         .layoutPriority(1)
                 }
                 .accessibilityElement(children: .combine)
@@ -1142,8 +1142,8 @@ extension AurotroneChatView {
                 await viewModel?.transport.loadEmbedScriptsPermission() ?? false
             },
             displayImage: { [weak viewModel] id, variant, receive in
-                guard let viewModel, let transport = viewModel.transport as? any AurotroneChatImageTransport,
-                      AurotroneChatMediaKind.image.acceptsManagedArtifactID(id) || AurotroneChatInboundMedia
+                guard let viewModel, let transport = viewModel.transport as? any MaxChatImageTransport,
+                      MaxChatMediaKind.image.acceptsManagedArtifactID(id) || MaxChatInboundMedia
                           .canonicalSource(id) != nil else { return false }
                 let sessionKey = viewModel.sessionKey
                 await transport
@@ -1176,7 +1176,7 @@ extension AurotroneChatView {
 
     @ViewBuilder
     private func messageRow(
-        for msg: AurotroneChatMessage,
+        for msg: MaxChatMessage,
         metadata: ChatMessageMetadata?,
         inputs: ChatRowPassInputs,
         showsActions: Bool) -> some View
@@ -1198,7 +1198,7 @@ extension AurotroneChatView {
 
     @ViewBuilder
     private func renderedMessageRow(
-        for msg: AurotroneChatMessage,
+        for msg: MaxChatMessage,
         metadata: ChatMessageMetadata?,
         inputs: ChatRowPassInputs,
         showsActions: Bool) -> some View
@@ -1248,7 +1248,7 @@ extension AurotroneChatView {
     }
 
     #if os(iOS)
-    private func shownMessage(_ msg: AurotroneChatMessage) -> AurotroneChatMessage {
+    private func shownMessage(_ msg: MaxChatMessage) -> MaxChatMessage {
         msg.presentingYouTubeEmbeds(
             restoredFromCache: self.viewModel.isShowingCachedTranscript || self.viewModel
                 .isProvisionalHistoryRow(msg.id))
@@ -1257,8 +1257,8 @@ extension AurotroneChatView {
 
     @ViewBuilder
     private func messageRowContent(
-        for msg: AurotroneChatMessage,
-        shown shownMessage: AurotroneChatMessage,
+        for msg: MaxChatMessage,
+        shown shownMessage: MaxChatMessage,
         metadata: ChatMessageMetadata?,
         inputs: ChatRowPassInputs,
         sourcePreviews: [ChatSourcePreview],
@@ -1375,7 +1375,7 @@ extension AurotroneChatView {
                 }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
-                .font(AurotroneChatTypography.caption)
+                .font(MaxChatTypography.caption)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 8)
                 .padding(.bottom, 8)
@@ -1412,7 +1412,7 @@ extension AurotroneChatView {
     /// bubble's own shape instead of the row.
     private func attachingUserAccessories(
         to bubble: ChatMessageBubble,
-        actionMessage: AurotroneChatMessage) -> ChatMessageBubble
+        actionMessage: MaxChatMessage) -> ChatMessageBubble
     {
         #if os(iOS)
         let msg = bubble.message
@@ -1446,7 +1446,7 @@ extension AurotroneChatView {
         #endif
     }
 
-    private func messageActionsMenu(for message: AurotroneChatMessage) -> some View {
+    private func messageActionsMenu(for message: MaxChatMessage) -> some View {
         Menu {
             ChatDeferredContent { self.messageMenuActions(for: message) }
         } label: {
@@ -1458,7 +1458,7 @@ extension AurotroneChatView {
 
     @ViewBuilder
     private func messageMenuActions(
-        for message: AurotroneChatMessage,
+        for message: MaxChatMessage,
         rewindConfirmation: Binding<Bool>? = nil) -> some View
     {
         ChatMessageReactionAction(viewModel: self.viewModel, message: message) {
@@ -1498,14 +1498,14 @@ extension AurotroneChatView {
         }
     }
 
-    private func isListenable(_ msg: AurotroneChatMessage) -> Bool {
+    private func isListenable(_ msg: MaxChatMessage) -> Bool {
         msg.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "assistant"
             && ChatMessageVisibleText.hasVisibleText(in: msg)
     }
 
     private typealias TranscriptPresentation = ChatTranscriptPresentation
 
-    private var readerPresentationMessages: [AurotroneChatMessage] {
+    private var readerPresentationMessages: [MaxChatMessage] {
         let current = self.viewModel.transcriptMessages
         #if os(iOS)
         if let snapshot = self.scroll.pinnedHistory {
@@ -1535,7 +1535,7 @@ extension AurotroneChatView {
         #else
         let messages = self.readerPresentationMessages
         #endif
-        let base: [AurotroneChatMessage]
+        let base: [MaxChatMessage]
         if self.style == .onboarding {
             guard let first = messages.first else { return TranscriptPresentation(rows: [], metadata: [:]) }
             base = first.role.lowercased() == "user" ? Array(messages.dropFirst()) : messages
@@ -1584,7 +1584,7 @@ extension AurotroneChatView {
             ChatJumpToLatestLabel()
         }
         .buttonStyle(.plain)
-        .foregroundStyle(AurotroneChatTheme.assistantText)
+        .foregroundStyle(MaxChatTheme.assistantText)
         .modifier(ChatJumpToLatestGlass())
         .accessibilityLabel("Jump to latest reply")
     }
@@ -1787,7 +1787,7 @@ extension AurotroneChatView {
     }
 }
 
-extension AurotroneChatView {
+extension MaxChatView {
     private func restoreInitialScrollPosition() {
         if chatReaderInitialRestorePolicy() == .latestTurn,
            let latestTurnStartID = self.latestVisibleTurnStartID
@@ -1933,11 +1933,11 @@ extension AurotroneChatView {
         self.composerFocusRequest += 1
     }
 
-    private func excerptAction(for message: AurotroneChatMessage) -> ((String, ChatExcerptDestination) -> Void)? {
+    private func excerptAction(for message: MaxChatMessage) -> ((String, ChatExcerptDestination) -> Void)? {
         guard self.showsComposer, self.isComposerEnabled, !self.interactionsDisabled,
               !self.viewModel.usesSuggestionComposer else { return nil }
         return { excerpt, destination in
-            let target = AurotroneChatReplyTarget(
+            let target = MaxChatReplyTarget(
                 messageID: message.id,
                 excerpt: excerpt,
                 senderLabel: self.viewModel.replySenderLabel(for: message, assistantName: self.assistantName))
@@ -1961,7 +1961,7 @@ extension AurotroneChatView {
     #endif
 
     @ViewBuilder
-    private func openFullMessageButton(for message: AurotroneChatMessage) -> some View {
+    private func openFullMessageButton(for message: MaxChatMessage) -> some View {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if role == "assistant",
            message.isTruncated,
@@ -1980,7 +1980,7 @@ extension AurotroneChatView {
 
     @ViewBuilder
     private func messageSessionActions(
-        for message: AurotroneChatMessage,
+        for message: MaxChatMessage,
         rewindConfirmation: Binding<Bool>?) -> some View
     {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -2009,7 +2009,7 @@ extension AurotroneChatView {
 
     @ViewBuilder
     private func replyMessageButton(
-        for message: AurotroneChatMessage,
+        for message: MaxChatMessage,
         content: ChatMessageActionText) -> some View
     {
         if self.showsComposer, content.canReply {

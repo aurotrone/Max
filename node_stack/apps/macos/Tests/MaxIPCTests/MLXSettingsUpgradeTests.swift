@@ -1,10 +1,10 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private enum MLXSettingsProof {
-    static let model = "aurotrone-test-owned-retained-model"
+    static let model = "max-test-owned-retained-model"
     static var provider: [String: Any] {
         [
             "modelId": self.model, "voiceId": "retained-proof-voice", "outputFormat": "pcm_32000",
@@ -13,7 +13,7 @@ private enum MLXSettingsProof {
     }
 
     static func stateFile(_ name: String) -> URL {
-        AurotronePaths.configURL.deletingLastPathComponent().appendingPathComponent(name)
+        MaxPaths.configURL.deletingLastPathComponent().appendingPathComponent(name)
     }
 
     // Ordinary app suites must never seed or clear the retained proof profile.
@@ -32,11 +32,11 @@ struct MLXSettingsSeedProofTests {
     @Test(.enabled(if: MLXSettingsProof.isRequested("MLXSettingsSeedProofTests")))
     func seedStableSettings() throws {
         #expect(AppProfile.current.name?.hasPrefix("test-") == true)
-        #expect(!FileManager.default.fileExists(atPath: AurotronePaths.configURL.path))
+        #expect(!FileManager.default.fileExists(atPath: MaxPaths.configURL.path))
         AppDefaults.standard.set(true, forKey: talkRealtimeRelayEnabledKey)
         #expect(AppDefaults.standard.synchronize())
         #expect(isTalkRealtimeRelayEnabled())
-        #expect(AurotroneConfigFile.saveDict([
+        #expect(MaxConfigFile.saveDict([
             "talk": [
                 "provider": "mlx", "providers": ["mlx": MLXSettingsProof.provider],
                 "interruptOnSpeech": false, "silenceTimeoutMs": 731, "speechLocale": "en-GB",
@@ -44,7 +44,7 @@ struct MLXSettingsSeedProofTests {
             ],
         ]))
         // Preserve the actual stable writer's defaults and metadata, not a projection.
-        let bytes = try Data(contentsOf: AurotronePaths.configURL)
+        let bytes = try Data(contentsOf: MaxPaths.configURL)
         try bytes.write(to: MLXSettingsProof.stateFile("stable-written-config.json"), options: .atomic)
     }
 }
@@ -55,8 +55,8 @@ struct MLXSettingsConsumerProofTests {
     @Test(.enabled(if: MLXSettingsProof.isRequested("MLXSettingsConsumerProofTests")))
     func loadRetainedSettingsThroughGateway() throws {
         let before = try Data(contentsOf: MLXSettingsProof.stateFile("stable-written-config.json"))
-        #expect(try Data(contentsOf: AurotronePaths.configURL) == before)
-        let raw = try #require(AurotroneConfigFile.loadDictIfReadable())
+        #expect(try Data(contentsOf: MaxPaths.configURL) == before)
+        let raw = try #require(MaxConfigFile.loadDictIfReadable())
         let talk = try #require(raw["talk"] as? [String: Any])
         #expect(talk["resolved"] == nil)
         #expect(isTalkRealtimeRelayEnabled())
@@ -82,7 +82,7 @@ struct MLXSettingsConsumerProofTests {
         let returnedTalk = config?["talk"] as? [String: Any]
         #expect(returnedTalk?["consultThinkingLevel"] as? String == "high")
         #expect(returnedTalk?["consultFastMode"] as? Bool == true)
-        #expect(try Data(contentsOf: AurotronePaths.configURL) == before)
+        #expect(try Data(contentsOf: MaxPaths.configURL) == before)
     }
 }
 

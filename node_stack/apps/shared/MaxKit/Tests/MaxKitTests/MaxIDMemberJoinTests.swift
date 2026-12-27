@@ -1,31 +1,31 @@
 import CryptoKit
 import Foundation
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 /// Member invite redemption against the TypeScript protocol vectors and a scripted Discovery.
-struct AurotroneIDMemberJoinTests {
+struct MaxIDMemberJoinTests {
     private struct Vectors {
-        let json: AurotroneIDCanonicalJSON
-        let root: AurotroneIDNodeIdentity
+        let json: MaxIDCanonicalJSON
+        let root: MaxIDNodeIdentity
 
         init() throws {
-            func load(_ name: String) throws -> AurotroneIDCanonicalJSON {
+            func load(_ name: String) throws -> MaxIDCanonicalJSON {
                 let url = try #require(Bundle.module.url(
                     forResource: name, withExtension: "json", subdirectory: "Fixtures"))
-                return try AurotroneIDCanonicalJSON.parse(Data(contentsOf: url))
+                return try MaxIDCanonicalJSON.parse(Data(contentsOf: url))
             }
-            self.json = try load("AurotroneIDMemberJoin")
-            guard case let .object(owner) = try load("AurotroneIDOwnerEnrollment"), case let .object(kit)? = owner["kit"]
-            else { throw AurotroneIDNodeEnrollmentError.malformed }
-            self.root = try AurotroneIDNodeIdentity(seed: AurotroneIDNodeIdentity.unhex(kit["root_seed_hex"]!.text()))
+            self.json = try load("MaxIDMemberJoin")
+            guard case let .object(owner) = try load("MaxIDOwnerEnrollment"), case let .object(kit)? = owner["kit"]
+            else { throw MaxIDNodeEnrollmentError.malformed }
+            self.root = try MaxIDNodeIdentity(seed: MaxIDNodeIdentity.unhex(kit["root_seed_hex"]!.text()))
         }
 
-        func value(_ path: String...) throws -> AurotroneIDCanonicalJSON {
+        func value(_ path: String...) throws -> MaxIDCanonicalJSON {
             var current = self.json
             for key in path {
                 guard case let .object(fields) = current, let next = fields[key] else {
-                    throw AurotroneIDNodeEnrollmentError.malformed
+                    throw MaxIDNodeEnrollmentError.malformed
                 }
                 current = next
             }
@@ -36,15 +36,15 @@ struct AurotroneIDMemberJoinTests {
             var current = self.json
             for key in path {
                 guard case let .object(fields) = current, let next = fields[key] else {
-                    throw AurotroneIDNodeEnrollmentError.malformed
+                    throw MaxIDNodeEnrollmentError.malformed
                 }
                 current = next
             }
             return try current.text()
         }
 
-        func identity(_ key: String) throws -> AurotroneIDNodeIdentity {
-            try AurotroneIDNodeIdentity(seed: AurotroneIDNodeIdentity.unhex(self.text("keys", key)))
+        func identity(_ key: String) throws -> MaxIDNodeIdentity {
+            try MaxIDNodeIdentity(seed: MaxIDNodeIdentity.unhex(self.text("keys", key)))
         }
 
         var now: Int64 {
@@ -52,21 +52,21 @@ struct AurotroneIDMemberJoinTests {
         }
     }
 
-    private static let session = AurotroneIDDiscoverySession(
+    private static let session = MaxIDDiscoverySession(
         token: "ds_fixture", accountID: "acct_bob", email: "bob@example.test", expiresAt: 9_999_999_999)
 
     @Test func `invite link and redemption match the TypeScript vectors`() throws {
         let vectors = try Vectors()
         let invitation = try vectors.text("invite", "link")
-        #expect(throws: AurotroneIDNodeEnrollmentError.invalidLink) { try AurotroneIDInviteLink(invitation + "&v=2") }
-        var link = try AurotroneIDInviteLink(invitation)
+        #expect(throws: MaxIDNodeEnrollmentError.invalidLink) { try MaxIDInviteLink(invitation + "&v=2") }
+        var link = try MaxIDInviteLink(invitation)
         #expect(try link.hostname == vectors.text("hostname"))
         #expect(try link.inviteID == vectors.text("invite", "invite_id"))
         #expect(try link.rootFingerprint == vectors.text("invite", "root_fp"))
-        #expect(try AurotroneIDStatement.fingerprint(vectors.root.signingKey) == link.rootFingerprint)
+        #expect(try MaxIDStatement.fingerprint(vectors.root.signingKey) == link.rootFingerprint)
         let device = try vectors.identity("device_seed_hex")
         let peer = try vectors.identity("peer_seed_hex")
-        let redemption = try AurotroneIDMemberJoinClient.redemption(
+        let redemption = try MaxIDMemberJoinClient.redemption(
             link: &link,
             auroID: vectors.text("auro_id"),
             accountID: vectors.text("account_id"),
@@ -79,19 +79,19 @@ struct AurotroneIDMemberJoinTests {
         let fields: Set = ["v", "type", "body", "signer", "alg", "sig"]
         var mine = try redemption.fields(fields)
         var theirs = try expected.fields(fields)
-        _ = try AurotroneIDNodeTrust.envelope(redemption, type: "InviteRedemption", signer: device.signingKey)
-        _ = try AurotroneIDNodeTrust.envelope(expected, type: "InviteRedemption", signer: device.signingKey)
+        _ = try MaxIDNodeTrust.envelope(redemption, type: "InviteRedemption", signer: device.signingKey)
+        _ = try MaxIDNodeTrust.envelope(expected, type: "InviteRedemption", signer: device.signingKey)
         mine["sig"] = nil
         theirs["sig"] = nil
-        #expect(AurotroneIDCanonicalJSON.object(mine).encoded == AurotroneIDCanonicalJSON.object(theirs).encoded)
+        #expect(MaxIDCanonicalJSON.object(mine).encoded == MaxIDCanonicalJSON.object(theirs).encoded)
     }
 
     @Test func `only a whole https join link is an invite`() throws {
         let vectors = try Vectors()
         let link = try vectors.text("invite", "link")
         let fragment = try #require(link.split(separator: "#").last)
-        #expect(try AurotroneIDInviteLink("  \(link)\n").hostname == "team-k7x2q.crabd.me")
-        #expect(try AurotroneIDInviteLink(link + "&x=1").inviteID == vectors.text("invite", "invite_id"))
+        #expect(try MaxIDInviteLink("  \(link)\n").hostname == "team-k7x2q.crabd.me")
+        #expect(try MaxIDInviteLink(link + "&x=1").inviteID == vectors.text("invite", "invite_id"))
         for bad in [
             link.replacingOccurrences(of: "https://", with: "http://"),
             link.replacingOccurrences(of: "/join#", with: "/joined#"),
@@ -99,9 +99,9 @@ struct AurotroneIDMemberJoinTests {
             link + "&r=" + String(repeating: "0", count: 64),
             "https://team-k7x2q.crabd.me/join#" + fragment.replacingOccurrences(of: "BwcH", with: "Bw"),
             "https://team-k7x2q.crabd.me/join#" + fragment.replacingOccurrences(of: "&r=", with: "&q="),
-            "aurotrone-node://join#" + fragment,
+            "max-node://join#" + fragment,
         ] {
-            #expect(throws: AurotroneIDNodeEnrollmentError.invalidLink) { try AurotroneIDInviteLink(bad) }
+            #expect(throws: MaxIDNodeEnrollmentError.invalidLink) { try MaxIDInviteLink(bad) }
         }
     }
 
@@ -110,12 +110,12 @@ struct AurotroneIDMemberJoinTests {
         let peer = try vectors.identity("peer_seed_hex")
         let discovery = try Discovery(vectors: vectors, peer: peer.peerKey)
         let trust = TrustStore()
-        let client = try AurotroneIDMemberJoinClient(
+        let client = try MaxIDMemberJoinClient(
             discoveryOrigin: #require(URL(string: "https://discovery.example")),
             trustStore: trust,
             http: discovery,
             now: { (try? vectors.now) ?? 0 })
-        var link = try AurotroneIDInviteLink(vectors.text("invite", "link"))
+        var link = try MaxIDInviteLink(vectors.text("invite", "link"))
         let auroID = try await client.auroID(hostname: link.hostname, session: Self.session)
         #expect(try auroID == vectors.text("auro_id"))
         try await client.bind(
@@ -138,7 +138,7 @@ struct AurotroneIDMemberJoinTests {
             "auro_id", "invite_id", "account_id", "device_pub", "peer_key", "label", "proof", "requested_at",
         ])["label"] == .string("Example Mac"))
         let redemption = try #require(payload["redemption"])
-        _ = try AurotroneIDNodeTrust.envelope(redemption, type: "InviteRedemption", signer: devicePub)
+        _ = try MaxIDNodeTrust.envelope(redemption, type: "InviteRedemption", signer: devicePub)
         // Pending: the account does not belong to the auro yet, then an approval lists W.
         let pending = try await client.admitted(
             hostname: link.hostname,
@@ -166,12 +166,12 @@ struct AurotroneIDMemberJoinTests {
         let discovery = try Discovery(vectors: vectors, peer: peer.peerKey)
         try await discovery.approve(role: "operator")
         let trust = TrustStore()
-        let client = try AurotroneIDMemberJoinClient(
+        let client = try MaxIDMemberJoinClient(
             discoveryOrigin: #require(URL(string: "https://discovery.example")),
             trustStore: trust,
             http: discovery,
             now: { (try? vectors.now) ?? 0 })
-        await #expect(throws: AurotroneIDNodeEnrollmentError.rootMismatch) {
+        await #expect(throws: MaxIDNodeEnrollmentError.rootMismatch) {
             try await client.admitted(
                 hostname: vectors.text("hostname"),
                 auroID: vectors.text("auro_id"),
@@ -182,8 +182,8 @@ struct AurotroneIDMemberJoinTests {
         #expect(await trust.saved == nil)
     }
 
-    @Test(arguments: [AurotroneIDAdmission.member, .owner])
-    func `a auro Discovery hides is a removal only for a member`(admission: AurotroneIDAdmission) async throws {
+    @Test(arguments: [MaxIDAdmission.member, .owner])
+    func `a auro Discovery hides is a removal only for a member`(admission: MaxIDAdmission) async throws {
         let vectors = try Vectors()
         let trust = TrustStore()
         try await trust.observe(hostname: vectors.text("hostname"), state: .init(
@@ -194,7 +194,7 @@ struct AurotroneIDMemberJoinTests {
             snapshotIssuedAt: vectors.now,
             snapshotBindingSequence: 1))
         let refresh = {
-            try await AurotroneIDDeviceRoute.refresh(
+            try await MaxIDDeviceRoute.refresh(
                 hostname: vectors.text("hostname"),
                 discoveryOrigin: #require(URL(string: "https://discovery.example")),
                 peer: vectors.identity("peer_seed_hex"),
@@ -206,9 +206,9 @@ struct AurotroneIDMemberJoinTests {
                 now: { (try? vectors.now) ?? 0 })
         }
         if admission == .member {
-            await #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) { _ = try await refresh() }
+            await #expect(throws: MaxIDNodeEnrollmentError.notAdmitted) { _ = try await refresh() }
         } else {
-            await #expect(throws: AurotroneIDNodeEnrollmentError.discoveryRejected(404)) {
+            await #expect(throws: MaxIDNodeEnrollmentError.discoveryRejected(404)) {
                 _ = try await refresh()
             }
         }
@@ -220,45 +220,45 @@ struct AurotroneIDMemberJoinTests {
         try await trust.observe(hostname: vectors.text("hostname"), state: .init(
             auroID: vectors.text("auro_id"), rootFingerprint: vectors.text("invite", "root_fp"), bindingSequence: 1,
             snapshotSequence: 1, snapshotIssuedAt: vectors.now, snapshotBindingSequence: 1))
-        let refresh = { (session: @escaping () async throws -> AurotroneIDDiscoverySession?) in
-            try await AurotroneIDDeviceRoute.refresh(
+        let refresh = { (session: @escaping () async throws -> MaxIDDiscoverySession?) in
+            try await MaxIDDeviceRoute.refresh(
                 hostname: vectors.text("hostname"),
                 discoveryOrigin: #require(URL(string: "https://discovery.example")),
                 peer: vectors.identity("peer_seed_hex"), admission: .member, node: nil, session: session,
                 store: trust, http: Hidden(), now: { (try? vectors.now) ?? 0 })
         }
-        await #expect(throws: AurotroneIDDeviceRouteError.renewalUnavailable) {
-            _ = try await refresh { throw AurotroneIDDeviceRouteError.renewalUnavailable }
+        await #expect(throws: MaxIDDeviceRouteError.renewalUnavailable) {
+            _ = try await refresh { throw MaxIDDeviceRouteError.renewalUnavailable }
         }
-        await #expect(throws: AurotroneIDDeviceRouteError.signInRequired) { _ = try await refresh { nil } }
+        await #expect(throws: MaxIDDeviceRouteError.signInRequired) { _ = try await refresh { nil } }
     }
 
-    private struct Hidden: AurotroneIDNodeEnrollmentHTTP {
-        func send(_: URLRequest) async throws -> AurotroneIDNodeEnrollmentHTTPResponse {
+    private struct Hidden: MaxIDNodeEnrollmentHTTP {
+        func send(_: URLRequest) async throws -> MaxIDNodeEnrollmentHTTPResponse {
             .init(status: 404, body: Data(#"{"error":{"code":"not_found","message":"hidden"}}"#.utf8))
         }
     }
 
-    private actor TrustStore: AurotroneIDNodeTrustStore {
-        var saved: AurotroneIDNodeTrustTarget?
-        var observed: AurotroneIDNodeTrustState?
-        func load(hostname _: String) -> AurotroneIDNodeTrustState? {
+    private actor TrustStore: MaxIDNodeTrustStore {
+        var saved: MaxIDNodeTrustTarget?
+        var observed: MaxIDNodeTrustState?
+        func load(hostname _: String) -> MaxIDNodeTrustState? {
             self.observed
         }
 
-        func observe(hostname _: String, state: AurotroneIDNodeTrustState) throws {
-            self.observed = try AurotroneIDNodeTrust.mergeObservation(state, with: self.observed)
+        func observe(hostname _: String, state: MaxIDNodeTrustState) throws {
+            self.observed = try MaxIDNodeTrust.mergeObservation(state, with: self.observed)
         }
 
-        func prepareEnrollment(_ request: AurotroneIDEnrollmentTrustRequest) throws {
+        func prepareEnrollment(_ request: MaxIDEnrollmentTrustRequest) throws {
             if let replacement = try request.replacement(for: self.observed) {
                 self.observed = replacement
                 self.saved = nil
             }
         }
 
-        func commit(_ target: AurotroneIDNodeTrustTarget) throws {
-            try AurotroneIDNodeTrust.validateCommit(target.state, replacing: self.observed)
+        func commit(_ target: MaxIDNodeTrustTarget) throws {
+            try MaxIDNodeTrust.validateCommit(target.state, replacing: self.observed)
             self.observed = target.state
             self.saved = target
         }
@@ -266,13 +266,13 @@ struct AurotroneIDMemberJoinTests {
 
     /// A scripted Discovery: the account reaches the auro only through a join ticket until an owner
     /// approves, then lists it and serves its descriptor and a snapshot naming this W as a member.
-    private actor Discovery: AurotroneIDNodeEnrollmentHTTP {
+    private actor Discovery: MaxIDNodeEnrollmentHTTP {
         private let vectors: Vectors
         private let peer: String
         private let gateway = Curve25519.Signing.PrivateKey()
         private var role: String?
         private(set) var bound: [String] = []
-        private(set) var mail: [[String: AurotroneIDCanonicalJSON]] = []
+        private(set) var mail: [[String: MaxIDCanonicalJSON]] = []
 
         init(vectors: Vectors, peer: String) throws {
             self.vectors = vectors
@@ -283,36 +283,36 @@ struct AurotroneIDMemberJoinTests {
             self.role = role
         }
 
-        func send(_ request: URLRequest) async throws -> AurotroneIDNodeEnrollmentHTTPResponse {
+        func send(_ request: URLRequest) async throws -> MaxIDNodeEnrollmentHTTPResponse {
             let auroID = try self.vectors.text("auro_id")
             let hostname = try self.vectors.text("hostname")
-            let ok = { (body: AurotroneIDCanonicalJSON) in
-                AurotroneIDNodeEnrollmentHTTPResponse(status: 200, body: body.encoded)
+            let ok = { (body: MaxIDCanonicalJSON) in
+                MaxIDNodeEnrollmentHTTPResponse(status: 200, body: body.encoded)
             }
-            let hidden = AurotroneIDNodeEnrollmentHTTPResponse(status: 404, body: Data())
+            let hidden = MaxIDNodeEnrollmentHTTPResponse(status: 404, body: Data())
             switch (request.httpMethod ?? "GET", request.url?.path ?? "") {
             case ("GET", "/v1/auros"):
-                let auros: [AurotroneIDCanonicalJSON] = self.role.map { role in [.object([
+                let auros: [MaxIDCanonicalJSON] = self.role.map { role in [.object([
                     "auro_id": .string(auroID), "hostname": .string(hostname), "relationship": .string("member"),
                     "role": .string(role), "online": .bool(true),
                 ])] } ?? []
                 return ok(.object(["auros": .array(auros)]))
             case ("POST", "/v1/join-tickets"):
-                let body = try AurotroneIDCanonicalJSON.parse(request.httpBody ?? Data()).fields(["hostname"])
+                let body = try MaxIDCanonicalJSON.parse(request.httpBody ?? Data()).fields(["hostname"])
                 guard body["hostname"] == .string(hostname) else { return hidden }
-                return .init(status: 201, body: AurotroneIDCanonicalJSON.object([
+                return .init(status: 201, body: MaxIDCanonicalJSON.object([
                     "ticket": .string("dt_unused"), "origin": .string("https://\(hostname)"),
                     "expires_at": .integer(1), "auro_id": .string(auroID),
                 ]).encoded)
             case ("POST", "/v1/devices"):
-                #expect(request.value(forHTTPHeaderField: "aurotrone-signature") != nil)
-                let body = try AurotroneIDCanonicalJSON.parse(request.httpBody ?? Data())
+                #expect(request.value(forHTTPHeaderField: "max-signature") != nil)
+                let body = try MaxIDCanonicalJSON.parse(request.httpBody ?? Data())
                     .fields(["device_pub", "peer_key", "label", "ts", "peer_key_proof"])
                 try self.bound.append(body["device_pub"]!.text())
                 return .init(status: 201, body: Data("{}".utf8))
             case let ("POST", path) where path == "/v1/auros/\(auroID)/mailbox":
-                #expect(request.value(forHTTPHeaderField: "aurotrone-signature") != nil)
-                let mail = try AurotroneIDCanonicalJSON.parse(request.httpBody ?? Data())
+                #expect(request.value(forHTTPHeaderField: "max-signature") != nil)
+                let mail = try MaxIDCanonicalJSON.parse(request.httpBody ?? Data())
                 try self.mail.append(mail.fields(["to", "payload"]))
                 return .init(status: 201, body: Data(#"{"message_id":"m","expires_at":1}"#.utf8))
             case let ("GET", path) where path.hasSuffix("/descriptor") && self.role != nil:
@@ -324,10 +324,10 @@ struct AurotroneIDMemberJoinTests {
             }
         }
 
-        private func descriptor() throws -> AurotroneIDCanonicalJSON {
+        private func descriptor() throws -> MaxIDCanonicalJSON {
             let now = try self.vectors.now
-            let gateway = "ed25519:" + AurotroneIDNodeIdentity.hex(self.gateway.publicKey.rawRepresentation)
-            let binding = try AurotroneIDStatement.sign(
+            let gateway = "ed25519:" + MaxIDNodeIdentity.hex(self.gateway.publicKey.rawRepresentation)
+            let binding = try MaxIDStatement.sign(
                 "ServerBinding",
                 body: .object([
                     "auro_id": .string(self.vectors.text("auro_id")),
@@ -345,8 +345,8 @@ struct AurotroneIDMemberJoinTests {
             ])
         }
 
-        private func snapshot() throws -> AurotroneIDCanonicalJSON {
-            let body = try AurotroneIDCanonicalJSON.object([
+        private func snapshot() throws -> MaxIDCanonicalJSON {
+            let body = try MaxIDCanonicalJSON.object([
                 "auro_id": .string(self.vectors.text("auro_id")), "seq": .integer(2), "binding_seq": .integer(1),
                 "issued_at": .integer(self.vectors.now), "owner_devices": .array([]), "owner_peer_keys": .array([]),
                 "node_peer_keys": .array([]),
@@ -357,11 +357,11 @@ struct AurotroneIDMemberJoinTests {
                 "protocols": .object(["statement": .array([.integer(1)]), "descriptor": .array([.integer(1)])]),
             ])
             let signature = try self.gateway.signature(
-                for: Data("aurotrone/MembershipSnapshot/v1\0".utf8) + body.encoded)
+                for: Data("max/MembershipSnapshot/v1\0".utf8) + body.encoded)
             return .object([
                 "v": .integer(1), "type": .string("MembershipSnapshot"), "body": body,
-                "signer": .string("ed25519:" + AurotroneIDNodeIdentity.hex(self.gateway.publicKey.rawRepresentation)),
-                "alg": .string("ed25519"), "sig": .string(AurotroneIDNodeIdentity.base64URL(signature)),
+                "signer": .string("ed25519:" + MaxIDNodeIdentity.hex(self.gateway.publicKey.rawRepresentation)),
+                "alg": .string("ed25519"), "sig": .string(MaxIDNodeIdentity.base64URL(signature)),
             ])
         }
     }

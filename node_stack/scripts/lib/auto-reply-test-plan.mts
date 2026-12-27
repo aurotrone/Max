@@ -27,7 +27,7 @@ export function createAutoReplyTestTargetChunks(
     (config !== AUTO_REPLY_VITEST_CONFIG && config !== AUTO_REPLY_REPLY_VITEST_CONFIG) ||
     isCiLikeEnv(env) ||
     // A direct include-file override can replace the project's usual inventory.
-    (includePatterns == null && Boolean(env.AUROTRONE_VITEST_INCLUDE_FILE)) ||
+    (includePatterns == null && Boolean(env.MAX_VITEST_INCLUDE_FILE)) ||
     !canBatchVitestFileSelection(args)
   ) {
     return [];

@@ -37,13 +37,13 @@ extension Logger.Level {
     }
 }
 
-enum AurotroneLogging {
+enum MaxLogging {
     private static let labelSeparator = "::"
 
     private static let didBootstrap: Void = {
         LoggingSystem.bootstrap { label in
             let (subsystem, category) = Self.parseLabel(label)
-            return AurotroneLogHandler(subsystem: subsystem, category: category)
+            return MaxLogHandler(subsystem: subsystem, category: category)
         }
     }()
 
@@ -57,7 +57,7 @@ enum AurotroneLogging {
 
     static func parseLabel(_ label: String) -> (String, String) {
         guard let range = label.range(of: labelSeparator) else {
-            return ("ai.aurotrone", label)
+            return ("ai.max", label)
         }
         let subsystem = String(label[..<range.lowerBound])
         let category = String(label[range.upperBound...])
@@ -67,8 +67,8 @@ enum AurotroneLogging {
 
 extension Logging.Logger {
     init(subsystem: String, category: String) {
-        AurotroneLogging.bootstrapIfNeeded()
-        let label = AurotroneLogging.makeLabel(subsystem: subsystem, category: category)
+        MaxLogging.bootstrapIfNeeded()
+        let label = MaxLogging.makeLabel(subsystem: subsystem, category: category)
         self.init(label: label)
     }
 }
@@ -122,7 +122,7 @@ private func stringifyLogMetadataValue(_ value: Logger.Metadata.Value) -> String
     }
 }
 
-struct AurotroneLogHandler: LogHandler {
+struct MaxLogHandler: LogHandler {
     private let osLogger: os.Logger
     private let subsystem: String
     private let category: String

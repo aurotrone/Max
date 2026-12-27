@@ -1,4 +1,4 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
 import android.content.Context
 import android.media.AudioAttributes

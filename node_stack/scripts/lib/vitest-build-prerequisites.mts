@@ -469,8 +469,8 @@ export async function preparePrebuiltAiPackage(
   signal?: AbortSignal,
 ): Promise<number> {
   const selected =
-    env.AUROTRONE_E2E_SKIP_BUILD !== "1" &&
-    env.AUROTRONE_E2E_USE_PREBUILT_DIST === "1" &&
+    env.MAX_E2E_SKIP_BUILD !== "1" &&
+    env.MAX_E2E_USE_PREBUILT_DIST === "1" &&
     selections.some(({ configs, includePatterns, matchesFile }) => {
       const included = includePatterns
         ? includePatterns.some((pattern) => path.matchesGlob(aiPackageConsumer.file, pattern))
@@ -501,7 +501,7 @@ export async function preparePrebuiltAiPackage(
       bin: process.execPath,
       args: ["--import", "tsx", "scripts/tsdown-build.mts", "--config", "tsdown.ai.config.ts"],
       cwd,
-      env: { ...env, AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0" },
+      env: { ...env, MAX_RUN_NODE_SKIP_DTS_BUILD: "0" },
       signal,
     });
     if (code !== 0) {
@@ -521,7 +521,7 @@ export async function prepareVitestRuntime(
   let realGatewayFiles: string[] | undefined;
   const controlUi =
     !isE2eBuildSkipped(env) &&
-    env.AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY !== "1" &&
+    env.MAX_UI_E2E_SKIP_REAL_GATEWAY !== "1" &&
     selections.some(
       ({ configs, includePatterns, matchesFile }) =>
         configs?.includes(CONTROL_UI_E2E_CONFIG) &&
@@ -543,7 +543,7 @@ export async function prepareVitestRuntime(
         ...(controlUi ? ["--require-current-head"] : []),
       ],
       cwd,
-      env: { ...env, ...(mode === "private-qa" ? { AUROTRONE_BUILD_PRIVATE_QA: "1" } : {}) },
+      env: { ...env, ...(mode === "private-qa" ? { MAX_BUILD_PRIVATE_QA: "1" } : {}) },
       signal: options.signal,
     });
     if (code !== 0) {
@@ -560,7 +560,7 @@ export async function prepareVitestControlUi(
 ): Promise<number> {
   let realGatewayFiles: string[] | undefined;
   if (
-    env.AUROTRONE_E2E_SKIP_BUILD === "1" ||
+    env.MAX_E2E_SKIP_BUILD === "1" ||
     !selections.some(({ configs, includePatterns, matchesFile }) => {
       const selectsFile = (file: string, consumerConfigs: string[]) => {
         const included = includePatterns
@@ -573,7 +573,7 @@ export async function prepareVitestControlUi(
           selectsFile(file, consumerConfigs),
         ) ||
         // The prebuilt QA runtime does not include the separately built Control UI.
-        (env.AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY !== "1" &&
+        (env.MAX_UI_E2E_SKIP_REAL_GATEWAY !== "1" &&
           (realGatewayFiles ??= getUiE2eRealGatewayTestFiles()).some((file) =>
             selectsFile(file, [CONTROL_UI_E2E_CONFIG]),
           ))
@@ -605,7 +605,7 @@ export async function prepareVitestControlUi(
     bin: process.execPath,
     args: ["scripts/ui.js", "build"],
     cwd,
-    env: { ...env, ...(buildId ? { AUROTRONE_CONTROL_UI_BUILD_ID: buildId } : {}) },
+    env: { ...env, ...(buildId ? { MAX_CONTROL_UI_BUILD_ID: buildId } : {}) },
     signal,
   });
   if (code !== 0) {
@@ -619,7 +619,7 @@ export async function prepareVitestControlUi(
 }
 
 function isE2eBuildSkipped(env: NodeJS.ProcessEnv) {
-  return env.AUROTRONE_E2E_SKIP_BUILD === "1" || env.AUROTRONE_E2E_USE_PREBUILT_DIST === "1";
+  return env.MAX_E2E_SKIP_BUILD === "1" || env.MAX_E2E_USE_PREBUILT_DIST === "1";
 }
 
 export async function prepareE2eVitestRuntime(env: NodeJS.ProcessEnv) {
@@ -632,7 +632,7 @@ export async function prepareE2eVitestRuntime(env: NodeJS.ProcessEnv) {
       runManagedCommand({ bin: process.execPath, args, cwd: process.cwd(), env: commandEnv }),
     env,
   );
-  return { AUROTRONE_E2E_USE_PREBUILT_DIST: "1" };
+  return { MAX_E2E_USE_PREBUILT_DIST: "1" };
 }
 
 function runE2eSetupCommand(args: string[], env: NodeJS.ProcessEnv): Promise<number> {
@@ -828,7 +828,7 @@ export function resolveVitestCliEntry({
       const wrappedError: NodeJS.ErrnoException = new Error(
         resolveMissingVitestDependencyMessage(baseDir, fsImpl),
       );
-      wrappedError.code = "AUROTRONE_MISSING_VITEST";
+      wrappedError.code = "MAX_MISSING_VITEST";
       throw wrappedError;
     }
     throw error;

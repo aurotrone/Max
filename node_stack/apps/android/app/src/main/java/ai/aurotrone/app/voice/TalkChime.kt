@@ -1,6 +1,6 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
-import ai.aurotrone.app.R
+import ai.max.app.R
 import android.content.Context
 import android.media.MediaPlayer
 import kotlinx.coroutines.CompletableDeferred

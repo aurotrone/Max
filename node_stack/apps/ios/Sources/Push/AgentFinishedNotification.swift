@@ -16,7 +16,7 @@ struct AgentFinishedNotification: Equatable {
     let sessionID: String
 
     init?(userInfo: [AnyHashable: Any]) {
-        guard let payload = userInfo["aurotrone"] as? [String: Any],
+        guard let payload = userInfo["max"] as? [String: Any],
               payload["kind"] as? String == "agent.finished",
               let gateway = payload["gatewayDeviceId"] as? String, !gateway.isEmpty,
               let session = payload["sessionId"] as? String, UUID(uuidString: session) != nil

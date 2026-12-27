@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 /// The root's recovery for a page that can't reach the Gateway. Pages read it from the environment, so a
@@ -15,10 +15,10 @@ extension EnvironmentValues {
     @Entry var gatewayPageRecovery = GatewayPageRecovery()
 }
 
-/// The one look for a page that can't show its content: the app's empty state (`AurotroneEmptyState`, shared with an
+/// The one look for a page that can't show its content: the app's empty state (`MaxEmptyState`, shared with an
 /// empty chat) with the page's SF Symbol, a title that names the cause, a line of help and at most one action plus one
 /// lighter one. Empty, offline, error and connecting states all use it, so they read the same everywhere in the app.
-struct AurotroneUnavailableView: View {
+struct MaxUnavailableView: View {
     struct Action {
         let title: String
         var accessibilityIdentifier: String?
@@ -43,7 +43,7 @@ struct AurotroneUnavailableView: View {
     private static let linkInset: CGFloat = 16
 
     var body: some View {
-        AurotroneEmptyState(
+        MaxEmptyState(
             systemImage: self.systemImage,
             title: self.title,
             message: self.message,
@@ -64,11 +64,11 @@ struct AurotroneUnavailableView: View {
         }
     }
 
-    private static var typography: AurotroneEmptyStateTypography {
-        AurotroneEmptyStateTypography(
-            title: AurotroneType.title3SemiBold,
-            message: AurotroneType.callout,
-            action: AurotroneType.subheadSemiBold)
+    private static var typography: MaxEmptyStateTypography {
+        MaxEmptyStateTypography(
+            title: MaxType.title3SemiBold,
+            message: MaxType.callout,
+            action: MaxType.subheadSemiBold)
     }
 
     private func primaryButton(_ primary: Action) -> some View {
@@ -78,13 +78,13 @@ struct AurotroneUnavailableView: View {
             guard !primary.isBusy else { return }
             primary.perform()
         } label: {
-            AurotroneEmptyStateActionTitle(primary.title, typography: Self.typography)
+            MaxEmptyStateActionTitle(primary.title, typography: Self.typography)
                 .opacity(primary.isBusy ? 0 : 1)
                 .overlay {
                     if primary.isBusy {
                         ProgressView()
                             .controlSize(.small)
-                            .tint(AurotroneBrand.text)
+                            .tint(MaxBrand.text)
                     }
                 }
         }
@@ -95,19 +95,19 @@ struct AurotroneUnavailableView: View {
     private func secondaryButton(_ secondary: Action) -> some View {
         Button(action: secondary.perform) {
             Text(verbatim: secondary.title)
-                .font(AurotroneType.subheadMedium)
+                .font(MaxType.subheadMedium)
                 .padding(.vertical, Self.linkPadding)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .tint(AurotroneBrand.text)
+        .tint(MaxBrand.text)
         .accessibilityIdentifier(secondary.accessibilityIdentifier ?? "")
     }
 }
 
-/// A page whose content comes from Aurotrone on the user's computer, shown while this iPhone isn't
-/// connected. It says what the connection is doing, never that Aurotrone is down, and uses the chat's
+/// A page whose content comes from Max on the user's computer, shown while this iPhone isn't
+/// connected. It says what the connection is doing, never that Max is down, and uses the chat's
 /// words for the same states: not set up yet, connecting, a rejected connection, or not connected with
 /// Try Again and Connection Settings.
 struct GatewayUnavailableView: View {
@@ -127,18 +127,18 @@ struct GatewayUnavailableView: View {
         let state = GatewayStatusBuilder.buildChat(appModel: self.appModel)
         let host = ChatConnectionStatus.hostName(appModel: self.appModel, state: state)
         let settings = self.recovery.openConnectionSettings.map {
-            AurotroneUnavailableView.Action(
+            MaxUnavailableView.Action(
                 title: String(localized: "Connection Settings"),
                 accessibilityIdentifier: "GatewayUnavailable.ConnectionSettings",
                 perform: $0)
         }
         if let start = self.recovery.startFirstGatewaySetup {
-            AurotroneUnavailableView(
+            MaxUnavailableView(
                 systemImage: self.systemImage,
                 title: String(localized: "Not connected yet"),
                 message: Self.sentences(
                     self.purpose,
-                    String(localized: "Connect this iPhone to Aurotrone on your computer.")),
+                    String(localized: "Connect this iPhone to Max on your computer.")),
                 primary: .init(
                     title: String(localized: "Connect"),
                     accessibilityIdentifier: "GatewayUnavailable.Connect",
@@ -146,7 +146,7 @@ struct GatewayUnavailableView: View {
         } else {
             let status = self.status(state)
             if status == .reconnecting {
-                AurotroneUnavailableView(
+                MaxUnavailableView(
                     systemImage: self.systemImage,
                     title: String(format: String(localized: "Connecting to %@…"), host),
                     secondary: settings,
@@ -154,13 +154,13 @@ struct GatewayUnavailableView: View {
             } else if let status, status != .notConnected, status != .unreachable {
                 // A rejected connection (sign in, approve this iPhone, verify the certificate) says what the
                 // chat's strip says; Connection Settings is where each of those is fixed.
-                AurotroneUnavailableView(
+                MaxUnavailableView(
                     systemImage: self.systemImage,
                     title: status.strip(waitBeforeShowing: .zero, recovery: nil, retry: {}).text,
                     primary: settings)
             } else {
-                // The chat's own words for a connection that stopped: the link is down, not Aurotrone.
-                AurotroneUnavailableView(
+                // The chat's own words for a connection that stopped: the link is down, not Max.
+                MaxUnavailableView(
                     systemImage: self.systemImage,
                     title: String(format: String(localized: "Not connected to %@"), host),
                     message: Self.sentences(

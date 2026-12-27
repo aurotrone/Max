@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 import Testing
 
 @MainActor

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.testWaitLimit)
 @MainActor
@@ -80,14 +80,14 @@ struct ConnectionModeCoordinatorTests {
             return FileManager.default.fileExists(atPath: ready.path)
         }
         let port = try #require(Int(String(contentsOf: ready, encoding: .utf8)))
-        let config = root.appendingPathComponent("aurotrone.json")
+        let config = root.appendingPathComponent("max.json")
         try Data("{\"gateway\":{\"mode\":\"local\",\"port\":\(port)}}".utf8).write(to: config)
         let marker = root.appendingPathComponent("disable-launchagent")
         try Data().write(to: marker)
 
         try await TestIsolation.withIsolatedState(env: [
-            "AUROTRONE_CONFIG_PATH": config.path,
-            "AUROTRONE_GATEWAY_PORT": nil,
+            "MAX_CONFIG_PATH": config.path,
+            "MAX_GATEWAY_PORT": nil,
         ]) {
             let state = AppStateStore.shared
             let previousMode = state.connectionMode

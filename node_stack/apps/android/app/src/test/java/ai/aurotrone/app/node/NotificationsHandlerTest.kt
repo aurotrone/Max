@@ -1,6 +1,6 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.gateway.InvokeResult
+import ai.max.app.gateway.InvokeResult
 import android.content.Context
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json

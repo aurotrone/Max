@@ -62,7 +62,7 @@ type BuildAllStepParams = {
   deferIsolatedAssets?: boolean;
   controlUiAssetsPrepared?: boolean;
 };
-const RUN_NODE_SKIP_DTS_BUILD_ENV = "AUROTRONE_RUN_NODE_SKIP_DTS_BUILD";
+const RUN_NODE_SKIP_DTS_BUILD_ENV = "MAX_RUN_NODE_SKIP_DTS_BUILD";
 const TSDOWN_AI_OUTPUT_ROOT = tsdownPackageOutputRoot("ai");
 const TSDOWN_MAIN_PACKAGE_OUTPUT_ROOTS = TSDOWN_PACKAGE_OUTPUT_ROOTS.filter(
   (root) => root !== TSDOWN_AI_OUTPUT_ROOT,
@@ -90,7 +90,7 @@ const declarationStep = (
     ],
     outputs: roots.map((root) => ({ path: root, extensions: TSDOWN_DECLARATION_EXTENSIONS })),
     restore: "always",
-    runOnHit: { env: { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" } },
+    runOnHit: { env: { MAX_RUN_NODE_SKIP_DTS_BUILD: "1" } },
   },
 });
 const pluginAssetStep = (phase: "build" | "copy") =>
@@ -117,7 +117,7 @@ export const BUILD_ALL_STEPS: BuildAllStep[] = [
   pluginAssetStep("build"),
   {
     ...tsxStep("tsdown", "scripts/tsdown-build.mts"),
-    env: { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" },
+    env: { MAX_RUN_NODE_SKIP_DTS_BUILD: "1" },
   },
   declarationStep("tsdown-ai", "tsdown.ai.config.ts", [TSDOWN_AI_OUTPUT_ROOT]),
   declarationStep(
@@ -129,7 +129,7 @@ export const BUILD_ALL_STEPS: BuildAllStep[] = [
   ),
   {
     ...tsxStep("write-unified-entry-dts", "scripts/write-unified-entry-dts.ts"),
-    env: { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0" },
+    env: { MAX_RUN_NODE_SKIP_DTS_BUILD: "0" },
   },
   tsxStep("external-plugins:local-dist", "scripts/build-external-plugin-local-dist.mts"),
   tsxStep("check-cli-bootstrap-imports", "scripts/check-cli-bootstrap-imports.mts"),
@@ -139,12 +139,12 @@ export const BUILD_ALL_STEPS: BuildAllStep[] = [
   tsxStep("runtime-postbuild-stamp", "scripts/runtime-postbuild-stamp.mts"),
   {
     ...tsxStep("write-plugin-sdk-entry-dts", "scripts/write-plugin-sdk-entry-dts.ts"),
-    env: { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0" },
+    env: { MAX_RUN_NODE_SKIP_DTS_BUILD: "0" },
   },
   tsxStep("check-plugin-sdk-exports", "scripts/check-plugin-sdk-exports.mts"),
   {
     ...nodeStep("ui:build", ["scripts/ui.js", "build"]),
-    env: { AUROTRONE_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS: "1" },
+    env: { MAX_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS: "1" },
     cache: undefined,
   },
   tsxStep("write-build-info", "scripts/write-build-info.ts"),
@@ -237,45 +237,45 @@ const BUILD_ALL_PROFILES: Record<string, string[]> = {
 
 const FULL_BUILD_PROFILE_STEP_ENV = {
   tsdown: {
-    AUROTRONE_PRESERVE_CLI_STARTUP_METADATA: "1",
+    MAX_PRESERVE_CLI_STARTUP_METADATA: "1",
   },
 };
 const BUILD_ALL_PROFILE_STEP_ENV: Record<string, Record<string, NodeJS.ProcessEnv>> = {
   full: FULL_BUILD_PROFILE_STEP_ENV,
   package: FULL_BUILD_PROFILE_STEP_ENV,
   ciArtifacts: {
-    "tsdown-ai": { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0" },
-    "tsdown-packages": { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0" },
+    "tsdown-ai": { MAX_RUN_NODE_SKIP_DTS_BUILD: "0" },
+    "tsdown-packages": { MAX_RUN_NODE_SKIP_DTS_BUILD: "0" },
     tsdown: {
-      AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1",
-      AUROTRONE_PRESERVE_CLI_STARTUP_METADATA: "1",
+      MAX_RUN_NODE_SKIP_DTS_BUILD: "1",
+      MAX_PRESERVE_CLI_STARTUP_METADATA: "1",
     },
   },
   gatewayWatch: {
     tsdown: {
-      AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1",
+      MAX_RUN_NODE_SKIP_DTS_BUILD: "1",
     },
     "runtime-postbuild": {
-      AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS: "0",
+      MAX_RUNTIME_POSTBUILD_STATIC_ASSETS: "0",
     },
   },
   qaRuntime: {
     tsdown: {
-      AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1",
+      MAX_RUN_NODE_SKIP_DTS_BUILD: "1",
     },
   },
   sourcePerformance: {
     tsdown: {
-      AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1",
+      MAX_RUN_NODE_SKIP_DTS_BUILD: "1",
     },
   },
   cliStartup: {
     tsdown: {
-      AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1",
-      AUROTRONE_PRESERVE_CLI_STARTUP_METADATA: "1",
+      MAX_RUN_NODE_SKIP_DTS_BUILD: "1",
+      MAX_PRESERVE_CLI_STARTUP_METADATA: "1",
     },
     "runtime-postbuild": {
-      AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS: "0",
+      MAX_RUNTIME_POSTBUILD_STATIC_ASSETS: "0",
     },
   },
 };
@@ -284,7 +284,7 @@ function buildAllUsage() {
   return [
     "Usage: node --import tsx scripts/build-all.mts [profile]",
     "",
-    "Builds Aurotrone artifacts for the selected profile.",
+    "Builds Max artifacts for the selected profile.",
     "",
     "Profiles:",
     ...Object.keys(BUILD_ALL_PROFILES).map((profile) => `  ${profile}`),
@@ -343,7 +343,7 @@ export function resolveBuildAllSteps(
     }
     const env =
       keepsWorkerBundle && step.label === "tsdown"
-        ? { ...envOverrides[step.label], AUROTRONE_BUILD_WORKER_DEPLOY_BUNDLE: "1" }
+        ? { ...envOverrides[step.label], MAX_BUILD_WORKER_DEPLOY_BUNDLE: "1" }
         : envOverrides[step.label];
     if (!env && profile !== "runtime") {
       return step;
@@ -371,8 +371,8 @@ export function resolveBuildAllEnvironment(
     now,
     readGitCommit,
   });
-  if (buildEnv.AUROTRONE_UPDATE_IN_PROGRESS === "1") {
-    buildEnv.AUROTRONE_DEV_SOURCE_ROOT = process.cwd();
+  if (buildEnv.MAX_UPDATE_IN_PROGRESS === "1") {
+    buildEnv.MAX_DEV_SOURCE_ROOT = process.cwd();
   }
   return buildEnv;
 }
@@ -493,7 +493,7 @@ export async function runBuildAllSteps(
   );
   const steps = params.steps ?? resolveBuildAllSteps(profile, buildEnv);
   const deferIsolatedAssets = steps.some((step) => step.label === "external-plugins:local-dist");
-  const cacheEnabled = params.cacheEnabled ?? buildEnv.AUROTRONE_BUILD_CACHE !== "0";
+  const cacheEnabled = params.cacheEnabled ?? buildEnv.MAX_BUILD_CACHE !== "0";
   const logger = params.logger ?? console;
   const fence = await resolveLiveManagedGatewayDistFence(params.cwd ?? process.cwd(), {
     env: buildEnv,

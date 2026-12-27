@@ -1,9 +1,9 @@
 import Foundation
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
-struct AurotroneIDClientRecoveryKitTests {
-    private typealias Context = AurotroneIDClientRecoveryContext
+struct MaxIDClientRecoveryKitTests {
+    private typealias Context = MaxIDClientRecoveryContext
 
     private let ownerKit = #"{"accountId":"acct-a","checksum":"38C7oZhJRUdP85IQYSOX_7r-AbeUAgXGofvb7EXmY5M","#
         + #""auroId":"auro-a","generation":"g1","kind":"client-recovery","#
@@ -25,8 +25,8 @@ struct AurotroneIDClientRecoveryKitTests {
     }
 
     @Test func `matches TypeScript seeds`() throws {
-        let owner = try self.context(.owner).withRecoverySeed(from: self.ownerKit) { AurotroneIDNodeIdentity.hex($0) }
-        let member = try self.context(.member).withRecoverySeed(from: self.memberKit) { AurotroneIDNodeIdentity.hex($0) }
+        let owner = try self.context(.owner).withRecoverySeed(from: self.ownerKit) { MaxIDNodeIdentity.hex($0) }
+        let member = try self.context(.member).withRecoverySeed(from: self.memberKit) { MaxIDNodeIdentity.hex($0) }
         #expect(owner == "a393ed77ca3dd73886f4274cf92d23daaeec73420d445ab686b0075c4468ccf8")
         #expect(member == "aba37ab7dd922daba937bc0c293050859f9f0e02bb9e1c13036c94e1c45a02f9")
     }
@@ -66,7 +66,7 @@ struct AurotroneIDClientRecoveryKitTests {
     }
 
     private func expectRejection(_ text: String, expected: Context) {
-        #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
+        #expect(throws: MaxIDNodeEnrollmentError.malformed) {
             try expected.withRecoverySeed(from: text) { _ in Issue.record("Unexpected seed consumption") }
         }
     }

@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private actor OnboardingProbeGatewayConfig {
     private var token = "route-a"

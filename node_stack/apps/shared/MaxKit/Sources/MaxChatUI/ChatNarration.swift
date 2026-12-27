@@ -9,7 +9,7 @@ struct ChatNarration {
         let eventID: String
         let followingCallID: String?
         let sequence: Int?
-        let message: AurotroneChatMessage
+        let message: MaxChatMessage
     }
 
     private var segments: [Segment] = []
@@ -19,7 +19,7 @@ struct ChatNarration {
     }
 
     @discardableResult
-    mutating func receive(_ event: AurotroneAgentEventPayload, history: [AurotroneChatMessage]) -> Bool {
+    mutating func receive(_ event: MaxAgentEventPayload, history: [MaxChatMessage]) -> Bool {
         let text = (event.data["progressText"]?.value as? String ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let phase = event.data["phase"]?.value as? String
@@ -38,7 +38,7 @@ struct ChatNarration {
         let previous = index.map { self.segments[$0] }
         if let sequence = event.seq, let previousSequence = previous?.sequence,
            sequence <= previousSequence { return false }
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             id: previous?.message.id ?? UUID(),
             role: "assistant",
             content: [.init(type: "text", text: text, mimeType: nil, fileName: nil, content: nil)],
@@ -65,8 +65,8 @@ struct ChatNarration {
         return true
     }
 
-    mutating func appendCLICommentary(_ text: String, before tool: AurotroneChatPendingToolCall, runID: String) {
-        let message = AurotroneChatMessage(
+    mutating func appendCLICommentary(_ text: String, before tool: MaxChatPendingToolCall, runID: String) {
+        let message = MaxChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: text)],
             timestamp: tool.startedAt,
@@ -76,7 +76,7 @@ struct ChatNarration {
             runID: runID, itemID: nil, eventID: tool.id, followingCallID: tool.id, sequence: nil, message: message))
     }
 
-    func projecting(_ messages: [AurotroneChatMessage]) -> [AurotroneChatMessage] {
+    func projecting(_ messages: [MaxChatMessage]) -> [MaxChatMessage] {
         var result = messages
         var currentRunID: String?
         var start = result.startIndex
@@ -103,8 +103,8 @@ struct ChatNarration {
     }
 
     mutating func reconcile(
-        _ messages: [AurotroneChatMessage],
-        settled: Bool) -> (messages: [AurotroneChatMessage], changed: Bool)
+        _ messages: [MaxChatMessage],
+        settled: Bool) -> (messages: [MaxChatMessage], changed: Bool)
     {
         var messages = messages
         let previousCount = self.segments.count
@@ -138,7 +138,7 @@ struct ChatNarration {
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     /// The CLI streams one cumulative assistant item across tool calls. Only its unsealed
     /// suffix belongs in the trailing bubble; a terminal replacement starts its own text.
     func updateCLIAssistantText(_ text: String, runID: String) {
@@ -158,7 +158,7 @@ extension AurotroneChatViewModel {
         self.updateStreamingAssistantText(suffix.isEmpty ? nil : suffix, runID: runID)
     }
 
-    func sealCLIAssistantText(before tool: AurotroneChatPendingToolCall) {
+    func sealCLIAssistantText(before tool: MaxChatPendingToolCall) {
         guard var source = self.cliAssistantStream, source.runID == tool.runID,
               self.streamingAssistantRunID == source.runID, let text = self.streamingAssistantText
         else { return }
@@ -170,7 +170,7 @@ extension AurotroneChatViewModel {
         self.updateStreamingAssistantText(nil)
     }
 
-    func handleAgentNarration(_ event: AurotroneAgentEventPayload) {
+    func handleAgentNarration(_ event: MaxAgentEventPayload) {
         guard event.stream == "item", event.data["kind"]?.value as? String == "preamble",
               self.ownsLiveTelemetryRun(event.runId)
         else { return }
@@ -182,7 +182,7 @@ extension AurotroneChatViewModel {
     }
 }
 
-extension AurotroneChatMessage {
+extension MaxChatMessage {
     /// Text blocks as sent, without Markdown parsing, for comparing transcript and streaming sources.
     var rawText: String {
         self.content.compactMap {

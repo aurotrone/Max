@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct TestIsolationTests {
     private enum BodyFailure: Error {
@@ -20,7 +20,7 @@ struct TestIsolationTests {
         _ values: (initial: String?, temporary: String?),
         shouldThrow: Bool) async
     {
-        let key = "AUROTRONE_TEST_ISOLATION_\(UUID().uuidString.replacingOccurrences(of: "-", with: "_"))"
+        let key = "MAX_TEST_ISOLATION_\(UUID().uuidString.replacingOccurrences(of: "-", with: "_"))"
         await TestIsolationLock.shared.acquire()
         #expect(getenv(key) == nil)
         if let initial = values.initial {
@@ -62,7 +62,7 @@ struct TestIsolationTests {
         let homeEnvironment = ["HOME", "CFFIXED_USER_HOME"].map { (key: String) in
             (key, getenv(key).map { String(cString: $0) })
         }
-        let gatewayArguments = ["/fixture/aurotrone", "gateway"]
+        let gatewayArguments = ["/fixture/max", "gateway"]
         let gatewayPlist = GatewayLaunchAgentManager.plistURL(homeDirectory: root, profile: .current)
         try FileManager.default.createDirectory(
             at: gatewayPlist.deletingLastPathComponent(),

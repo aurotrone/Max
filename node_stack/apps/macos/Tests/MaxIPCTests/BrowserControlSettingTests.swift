@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -121,7 +121,7 @@ struct BrowserControlSettingTests {
         let selected = SelectedGateway(gatewayA)
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         // The config path is part of a document's source, so changing it retires Gateway A.
-        let env = ["AUROTRONE_CONFIG_PATH": directory.appendingPathComponent("a.json").path]
+        let env = ["MAX_CONFIG_PATH": directory.appendingPathComponent("a.json").path]
         try await self.withConfig(selected, env: env) {
             let setting = BrowserControlSetting()
             await setting.load()
@@ -131,7 +131,7 @@ struct BrowserControlSettingTests {
             setting.toggle()
 
             // Select Gateway B while A's save is still in flight, with the second click queued.
-            setenv("AUROTRONE_CONFIG_PATH", directory.appendingPathComponent("b.json").path, 1)
+            setenv("MAX_CONFIG_PATH", directory.appendingPathComponent("b.json").path, 1)
             selected.config = gatewayB
             gatewayA.release()
 
@@ -150,7 +150,7 @@ struct BrowserControlSettingTests {
         let gatewayB = RevisionedConfig(enabled: false)
         let selected = SelectedGateway(gatewayA)
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let env = ["AUROTRONE_CONFIG_PATH": directory.appendingPathComponent("a.json").path]
+        let env = ["MAX_CONFIG_PATH": directory.appendingPathComponent("a.json").path]
         try await self.withConfig(selected, env: env) {
             let setting = BrowserControlSetting()
             await setting.load()
@@ -159,7 +159,7 @@ struct BrowserControlSettingTests {
             try await self.waitUntil { gatewayA.held.count == 1 }
 
             // Select Gateway B, then click on it while A's save is still in flight.
-            setenv("AUROTRONE_CONFIG_PATH", directory.appendingPathComponent("b.json").path, 1)
+            setenv("MAX_CONFIG_PATH", directory.appendingPathComponent("b.json").path, 1)
             selected.config = gatewayB
             setting.toggle()
             gatewayA.release()
@@ -176,7 +176,7 @@ struct BrowserControlSettingTests {
         let gatewayC = RevisionedConfig(enabled: false)
         let selected = SelectedGateway(gatewayA)
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let env = ["AUROTRONE_CONFIG_PATH": directory.appendingPathComponent("a.json").path]
+        let env = ["MAX_CONFIG_PATH": directory.appendingPathComponent("a.json").path]
         try await self.withConfig(selected, env: env) {
             let setting = BrowserControlSetting()
             await setting.load()
@@ -185,10 +185,10 @@ struct BrowserControlSettingTests {
             try await self.waitUntil { gatewayA.held.count == 1 }
 
             // Click on Gateway B, then select Gateway C before A's save settles.
-            setenv("AUROTRONE_CONFIG_PATH", directory.appendingPathComponent("b.json").path, 1)
+            setenv("MAX_CONFIG_PATH", directory.appendingPathComponent("b.json").path, 1)
             selected.config = gatewayB
             setting.toggle()
-            setenv("AUROTRONE_CONFIG_PATH", directory.appendingPathComponent("c.json").path, 1)
+            setenv("MAX_CONFIG_PATH", directory.appendingPathComponent("c.json").path, 1)
             selected.config = gatewayC
             gatewayA.release()
 
@@ -206,7 +206,7 @@ struct BrowserControlSettingTests {
         let gatewayB = RevisionedConfig(enabled: false)
         let selected = SelectedGateway(gatewayA)
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let env = ["AUROTRONE_CONFIG_PATH": directory.appendingPathComponent("a.json").path]
+        let env = ["MAX_CONFIG_PATH": directory.appendingPathComponent("a.json").path]
         try await self.withConfig(selected, env: env) {
             let setting = BrowserControlSetting()
             await setting.load()
@@ -215,7 +215,7 @@ struct BrowserControlSettingTests {
             try await self.waitUntil { gatewayA.held.count == 1 }
 
             // Select Gateway B and click on it while the save's read of A is still in flight.
-            setenv("AUROTRONE_CONFIG_PATH", directory.appendingPathComponent("b.json").path, 1)
+            setenv("MAX_CONFIG_PATH", directory.appendingPathComponent("b.json").path, 1)
             selected.config = gatewayB
             setting.toggle()
             gatewayA.release()

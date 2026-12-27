@@ -13,7 +13,7 @@ export function buildCrabboxGateTransport({
   const digest = (value: string) => createHash("sha256").update(value).digest("hex");
   const bootstrapSha256 = digest(bootstrap);
   const commandSha256 = digest(command);
-  const delimiter = `AUROTRONE_GATE_${commandSha256}`;
+  const delimiter = `MAX_GATE_${commandSha256}`;
   if (!/^[0-9a-f]{40}$/u.test(headSha) || `${command}\n`.split("\n").includes(delimiter)) {
     throw new Error("Crabbox gate transport head or command delimiter is invalid");
   }
@@ -26,16 +26,16 @@ if [[ $# != 4 || "$1" != '${headSha}' || "$2" != '${bootstrapSha256}' || "$3" !=
   exit 2
 fi
 printf '%s  %s\\n' "$4" "$0" | /usr/bin/sha256sum --check --status
-aurotrone_gate() {
+max_gate() {
   /bin/bash -l /dev/fd/3 3<<'${delimiter}'
 ${command}
 ${delimiter}
 }
-aurotrone_bootstrap() {
+max_bootstrap() {
 ${bootstrap}
 }
 # Invoke directly: a conditional function call would disable bootstrap errexit.
-aurotrone_bootstrap "$1" aurotrone_gate
+max_bootstrap "$1" max_gate
 `;
   const launcherSha256 = digest(input);
   return {

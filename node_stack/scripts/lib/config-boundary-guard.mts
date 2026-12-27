@@ -168,11 +168,11 @@ const DEPRECATED_RUNTIME_API_GUARDS = [
 ];
 
 const staticImportPattern =
-  /\b(?:import|export)\s+(?:type\s+)?\{[^}]*\}\s+from\s+["']aurotrone\/plugin-sdk\/config-runtime["']/g;
+  /\b(?:import|export)\s+(?:type\s+)?\{[^}]*\}\s+from\s+["']max\/plugin-sdk\/config-runtime["']/g;
 const dynamicImportPattern =
-  /\b(?:const|let|var)\s+\{(?:[^{}]|\{[^{}]*\})*\}\s*=\s*(?:await\s+)?import\(["']aurotrone\/plugin-sdk\/config-runtime["']\)/g;
+  /\b(?:const|let|var)\s+\{(?:[^{}]|\{[^{}]*\})*\}\s*=\s*(?:await\s+)?import\(["']max\/plugin-sdk\/config-runtime["']\)/g;
 const typeQueryPattern =
-  /\b(?:typeof\s+)?import\(["']aurotrone\/plugin-sdk\/config-runtime["']\)\.[A-Za-z_$][\w$]*/g;
+  /\b(?:typeof\s+)?import\(["']max\/plugin-sdk\/config-runtime["']\)\.[A-Za-z_$][\w$]*/g;
 
 const BROAD_CONFIG_RUNTIME_GUARDS = [
   staticImportPattern,
@@ -181,7 +181,7 @@ const BROAD_CONFIG_RUNTIME_GUARDS = [
 ].map((pattern) => ({
   pattern,
   replacement:
-    "use narrow plugin-sdk config subpaths instead of aurotrone/plugin-sdk/config-runtime",
+    "use narrow plugin-sdk config subpaths instead of max/plugin-sdk/config-runtime",
 }));
 
 export function collectDeprecatedInternalConfigApiViolations({
@@ -232,7 +232,7 @@ export function collectDeprecatedInternalConfigApiViolations({
     [
       {
         pattern:
-          /\b(?:import|export)\s+(?:type\s+)?\{[^}]*\bloadConfig\b[^}]*\}\s+from\s+["']aurotrone\/plugin-sdk\/(?:config-runtime|memory-core-host-runtime-core)["']/,
+          /\b(?:import|export)\s+(?:type\s+)?\{[^}]*\bloadConfig\b[^}]*\}\s+from\s+["']max\/plugin-sdk\/(?:config-runtime|memory-core-host-runtime-core)["']/,
         replacement:
           "use getRuntimeConfig(), runtime.config.current(), or pass the already loaded config",
       },
@@ -266,9 +266,9 @@ export function collectDeprecatedInternalConfigApiViolations({
     nonCompatFiles.filter(({ relPath }) => !BROAD_CONFIG_RUNTIME_COMPAT_FILES.has(relPath)),
     [
       {
-        pattern: /["']aurotrone\/plugin-sdk\/config-runtime["']/g,
+        pattern: /["']max\/plugin-sdk\/config-runtime["']/g,
         replacement:
-          "use narrow plugin-sdk config subpaths instead of aurotrone/plugin-sdk/config-runtime",
+          "use narrow plugin-sdk config subpaths instead of max/plugin-sdk/config-runtime",
       },
     ],
   );
@@ -278,14 +278,14 @@ export function collectDeprecatedInternalConfigApiViolations({
     [
       {
         pattern:
-          /(?<=\b(?:import|export)\s+(?:type\s+)?\{[^}]*)\b(?:loadConfig|writeConfigFile)\b(?=[^}]*\}\s+from\s+["']aurotrone\/plugin-sdk\/(?:config-runtime|memory-core-host-runtime-core)["'])/,
+          /(?<=\b(?:import|export)\s+(?:type\s+)?\{[^}]*)\b(?:loadConfig|writeConfigFile)\b(?=[^}]*\}\s+from\s+["']max\/plugin-sdk\/(?:config-runtime|memory-core-host-runtime-core)["'])/,
         replacement:
           "use getRuntimeConfig(), runtime.config.current(), or mutation helpers with afterWrite",
       },
       {
         pattern:
-          /ReturnType<typeof import\(["']aurotrone\/plugin-sdk\/(?:config-runtime|memory-core-host-runtime-core)["']\)\.(?:loadConfig|writeConfigFile)>/,
-        replacement: "use AurotroneConfig or the explicit mutation helper type",
+          /ReturnType<typeof import\(["']max\/plugin-sdk\/(?:config-runtime|memory-core-host-runtime-core)["']\)\.(?:loadConfig|writeConfigFile)>/,
+        replacement: "use MaxConfig or the explicit mutation helper type",
       },
     ],
     (source, pattern) =>

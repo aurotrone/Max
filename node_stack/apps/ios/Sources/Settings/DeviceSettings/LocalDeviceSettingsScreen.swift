@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import UIKit
 import UserNotifications
@@ -54,7 +54,7 @@ struct LocalDeviceSettingsScreen: View {
                     // Read-only: the phrase Siri answers to. A bare label read as a dead action row.
                     SettingsDescriptionRow(
                         "Live voice",
-                        description: "Say “Start live voice with Aurotrone” to Siri.") {}
+                        description: "Say “Start live voice with Max” to Siri.") {}
                 } header: {
                     SettingsSectionTitle("Siri")
                 }
@@ -109,9 +109,9 @@ struct LocalDeviceSettingsScreen: View {
                 get: { snapshot.app?.appearance?.rawValue ?? "system" },
                 set: { self.perform(.set(.appearance, .string($0))) }))
             {
-                Text("System").font(AurotroneType.body).tag("system")
-                Text("Light").font(AurotroneType.body).tag("light")
-                Text("Dark").font(AurotroneType.body).tag("dark")
+                Text("System").font(MaxType.body).tag("system")
+                Text("Light").font(MaxType.body).tag("light")
+                Text("Dark").font(MaxType.body).tag("dark")
             } label: {
                 Text("Appearance").font(SettingsType.label)
             }
@@ -165,7 +165,7 @@ struct LocalDeviceSettingsScreen: View {
             Text(
                 """
                 Voice needs a supported device and microphone access. \
-                Change the provider and voice in Aurotrone.
+                Change the provider and voice in Max.
                 """)
                 .font(SettingsType.footnote)
         }
@@ -196,15 +196,15 @@ struct LocalDeviceSettingsScreen: View {
     private var talkLanguagePicker: some View {
         let choices = TalkSpeechLocale.choices()
         return Picker(selection: self.$talkLanguage) {
-            Text("Automatic").font(AurotroneType.body).tag("")
+            Text("Automatic").font(MaxType.body).tag("")
             Section {
                 ForEach(choices.phone) { choice in
-                    Text(verbatim: choice.name).font(AurotroneType.body).tag(choice.id)
+                    Text(verbatim: choice.name).font(MaxType.body).tag(choice.id)
                 }
             }
             Section {
                 ForEach(choices.others) { choice in
-                    Text(verbatim: choice.name).font(AurotroneType.body).tag(choice.id)
+                    Text(verbatim: choice.name).font(MaxType.body).tag(choice.id)
                 }
             }
         } label: {
@@ -224,9 +224,9 @@ struct LocalDeviceSettingsScreen: View {
                 get: { snapshot.permissions.location.mode.rawValue },
                 set: { self.perform(.set(.locationMode, .string($0))) }))
             {
-                Text("Off").font(AurotroneType.body).tag("off")
-                Text("While using").font(AurotroneType.body).tag("whileUsing")
-                Text("Always").font(AurotroneType.body).tag("always")
+                Text("Off").font(MaxType.body).tag("off")
+                Text("While using").font(MaxType.body).tag("whileUsing")
+                Text("Always").font(MaxType.body).tag("always")
             } label: {
                 Text("Location access").font(SettingsType.label)
             }
@@ -283,7 +283,7 @@ struct LocalDeviceSettingsScreen: View {
         {
             Text(title).font(SettingsType.label)
         }
-        .tint(AurotroneBrand.switchOn)
+        .tint(MaxBrand.switchOn)
         .disabled(onlyOff && value != true)
         .accessibilityIdentifier("LocalDeviceSettings." + key.rawValue)
     }

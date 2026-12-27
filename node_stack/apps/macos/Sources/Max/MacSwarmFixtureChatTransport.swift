@@ -1,13 +1,13 @@
 #if DEBUG
 import Foundation
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 
-struct MacSwarmFixtureChatTransport: AurotroneChatTransport {
+struct MacSwarmFixtureChatTransport: MaxChatTransport {
     let sessionKey = "agent:main:swarm-fixture"
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
-        AurotroneChatHistoryPayload(
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
+        MaxChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: "mac-swarm-fixture",
             messages: [
@@ -20,8 +20,8 @@ struct MacSwarmFixtureChatTransport: AurotroneChatTransport {
             thinkingLevel: "medium")
     }
 
-    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
-        [AurotroneChatModelChoice(
+    func listModels(agentID _: String?) async throws -> [MaxChatModelChoice] {
+        [MaxChatModelChoice(
             modelID: "gpt-6-astra",
             name: "GPT-6 Astra",
             provider: "openai",
@@ -37,23 +37,23 @@ struct MacSwarmFixtureChatTransport: AurotroneChatTransport {
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         try JSONDecoder().decode(
-            AurotroneChatSendResponse.self,
+            MaxChatSendResponse.self,
             from: Data("{\"runId\":\"\(idempotencyKey)\",\"status\":\"ok\"}".utf8))
     }
 
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
+        archived _: Bool) async throws -> MaxChatSessionsListResponse
     {
-        AurotroneChatSessionsListResponse(
+        MaxChatSessionsListResponse(
             ts: 1,
             path: nil,
             count: 1,
-            defaults: AurotroneChatSessionsDefaults(
+            defaults: MaxChatSessionsDefaults(
                 modelProvider: "openai",
                 model: "gpt-6-astra",
                 contextTokens: 400_000,
@@ -65,9 +65,9 @@ struct MacSwarmFixtureChatTransport: AurotroneChatTransport {
                 groupID: nil)])
     }
 
-    func listChildSessions(parentKey: String) async throws -> AurotroneChatChildSessionsResult {
+    func listChildSessions(parentKey: String) async throws -> MaxChatChildSessionsResult {
         let groupID = "swarm:\(parentKey):research"
-        return AurotroneChatChildSessionsResult(rows: [
+        return MaxChatChildSessionsResult(rows: [
             self.session(
                 key: "polling",
                 label: "National polling",
@@ -101,7 +101,7 @@ struct MacSwarmFixtureChatTransport: AurotroneChatTransport {
         true
     }
 
-    func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { continuation in continuation.finish() }
     }
 
@@ -113,9 +113,9 @@ struct MacSwarmFixtureChatTransport: AurotroneChatTransport {
         status: String?,
         groupID: String?,
         parentKey: String? = nil,
-        queued: Bool = false) -> AurotroneChatSessionEntry
+        queued: Bool = false) -> MaxChatSessionEntry
     {
-        AurotroneChatSessionEntry(
+        MaxChatSessionEntry(
             key: key,
             kind: "direct",
             displayName: label,

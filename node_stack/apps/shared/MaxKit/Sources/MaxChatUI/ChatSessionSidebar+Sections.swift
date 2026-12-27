@@ -27,10 +27,10 @@ extension ChatSessionSidebar {
         })
     }
 
-    func ownership(for rows: [AurotroneChatSessionEntry] = []) -> ChatSidebarOwnership {
+    func ownership(for rows: [MaxChatSessionEntry] = []) -> ChatSidebarOwnership {
         let person = self.sidebarPeople?.people.first { $0.id == self.sidebarPeople?.selfKey }
         let selfOwner = person.flatMap { person in person.profileID.map { id in
-            AurotroneChatSessionEntry.CreatedActor(
+            MaxChatSessionEntry.CreatedActor(
                 type: "human",
                 id: id,
                 label: person.label,
@@ -100,7 +100,7 @@ extension ChatSessionSidebar {
                         HStack {
                             Image(systemName: self.isGroupCollapsed(title) ? "chevron.right" : "chevron.down")
                             Text(verbatim: title)
-                                .font(AurotroneChatTypography.caption)
+                                .font(MaxChatTypography.caption)
                         }
                     }
                     .buttonStyle(.plain)
@@ -121,7 +121,7 @@ extension ChatSessionSidebar {
                 self.rows(section.nodes, section: section.id, context: context)
             } header: {
                 Text(verbatim: title)
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .help(section.id.hasPrefix("project:") ? String(section.id.dropFirst(8)) : "")
                     .modifier(ChatSidebarSectionInteraction(sidebar: self, section: section.id))
             }

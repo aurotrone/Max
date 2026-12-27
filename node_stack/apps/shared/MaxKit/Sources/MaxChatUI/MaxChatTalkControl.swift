@@ -1,4 +1,4 @@
-public struct AurotroneChatAudioInputDevice: Equatable, Identifiable, Sendable {
+public struct MaxChatAudioInputDevice: Equatable, Identifiable, Sendable {
     public var id: String
     public var name: String
 
@@ -8,13 +8,13 @@ public struct AurotroneChatAudioInputDevice: Equatable, Identifiable, Sendable {
     }
 }
 
-public enum AurotroneCameraFacingSelection: String, Equatable, Sendable {
+public enum MaxCameraFacingSelection: String, Equatable, Sendable {
     case back
     case front
 }
 
 /// Where a live voice conversation is. The app's Talk owner decides it; the composer only shows it.
-public enum AurotroneChatTalkPhase: Equatable, Sendable {
+public enum MaxChatTalkPhase: Equatable, Sendable {
     /// Talk is on but not listening yet: permissions, setup, reconnecting.
     case connecting
     /// The microphone is open. Mute is a separate fact on the control.
@@ -22,11 +22,11 @@ public enum AurotroneChatTalkPhase: Equatable, Sendable {
     /// The person's words went out; the microphone stays closed until the reply is spoken.
     case thinking
     case speaking
-    case issue(AurotroneChatTalkIssue)
+    case issue(MaxChatTalkIssue)
 }
 
 /// Why Talk is on but cannot carry the conversation right now.
-public enum AurotroneChatTalkIssue: Equatable, Sendable {
+public enum MaxChatTalkIssue: Equatable, Sendable {
     case microphoneAccess
     case speechRecognitionAccess
     case offline
@@ -37,24 +37,24 @@ public enum AurotroneChatTalkIssue: Equatable, Sendable {
     case speechFailed
 }
 
-public struct AurotroneChatTalkControl {
+public struct MaxChatTalkControl {
     public var isEnabled: Bool
     public var isListening: Bool
     public var isSpeaking: Bool
     public var isGatewayConnected: Bool
     public var statusText: String
     /// Nil where the host only reports listening and speaking (macOS); the composer derives the rest.
-    public var phase: AurotroneChatTalkPhase?
+    public var phase: MaxChatTalkPhase?
     public var providerLabel: String
     public var level: Double
     public var isMicrophoneMuted: Bool
     public var toggleMicrophone: (@MainActor () -> Void)?
     public var partialTranscript: String
     public var recentTranscript: [String]
-    public var inputDevices: [AurotroneChatAudioInputDevice]
+    public var inputDevices: [MaxChatAudioInputDevice]
     public var selectedInputDeviceID: String?
     public var selectInputDevice: (@MainActor (_ deviceID: String?) -> Void)?
-    public var cameraFacing: AurotroneCameraFacingSelection?
+    public var cameraFacing: MaxCameraFacingSelection?
     public var flipCamera: (@MainActor () -> Void)?
     /// Opens the app's page in Settings, offered when an access issue stops Talk.
     public var openSettings: (@MainActor () -> Void)?
@@ -69,7 +69,7 @@ public struct AurotroneChatTalkControl {
         isSpeaking: Bool,
         isGatewayConnected: Bool,
         statusText: String,
-        phase: AurotroneChatTalkPhase? = nil,
+        phase: MaxChatTalkPhase? = nil,
         providerLabel: String,
         level: Double = 0,
         levelProvider: (@MainActor () -> Double)? = nil,
@@ -77,10 +77,10 @@ public struct AurotroneChatTalkControl {
         toggleMicrophone: (@MainActor () -> Void)? = nil,
         partialTranscript: String = "",
         recentTranscript: [String] = [],
-        inputDevices: [AurotroneChatAudioInputDevice] = [],
+        inputDevices: [MaxChatAudioInputDevice] = [],
         selectedInputDeviceID: String? = nil,
         selectInputDevice: (@MainActor (_ deviceID: String?) -> Void)? = nil,
-        cameraFacing: AurotroneCameraFacingSelection? = nil,
+        cameraFacing: MaxCameraFacingSelection? = nil,
         flipCamera: (@MainActor () -> Void)? = nil,
         openSettings: (@MainActor () -> Void)? = nil,
         toggle: @escaping @MainActor (_ sessionKey: String) -> Void)
@@ -112,7 +112,7 @@ public struct AurotroneChatTalkControl {
         self.levelProvider?() ?? self.level
     }
 
-    var resolvedPhase: AurotroneChatTalkPhase {
+    var resolvedPhase: MaxChatTalkPhase {
         if let phase { return phase }
         if self.isListening { return .listening }
         return self.isSpeaking ? .speaking : .thinking

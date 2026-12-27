@@ -21,7 +21,7 @@ const localOnlySdkSources = new Set(
 
 export function createRuntimeDependencyOwnershipBuildPlugin(rootDir = process.cwd()): TsdownPlugin {
   return {
-    name: "aurotrone:runtime-dependency-ownership",
+    name: "max:runtime-dependency-ownership",
     generateBundle: {
       order: "post",
       handler(_options, bundle) {

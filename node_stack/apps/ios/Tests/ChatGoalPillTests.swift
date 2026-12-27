@@ -1,14 +1,14 @@
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 struct ChatGoalPillTests {
-    private func model(_ status: AurotroneChatSessionGoal.Status) -> AurotroneChatViewModel {
-        let model = AurotroneChatViewModel(
+    private func model(_ status: MaxChatSessionGoal.Status) -> MaxChatViewModel {
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appScreenshots))
-        var row = AurotroneChatSessionEntry(key: "main", sessionId: "session")
-        row.goal = AurotroneChatSessionGoal(id: "goal", objective: "Draft", status: status, createdAt: 1, updatedAt: 1)
+        var row = MaxChatSessionEntry(key: "main", sessionId: "session")
+        row.goal = MaxChatSessionGoal(id: "goal", objective: "Draft", status: status, createdAt: 1, updatedAt: 1)
         model.sessions = [row]
         model.sessionId = "session"
         model.healthOK = true
@@ -16,7 +16,7 @@ struct ChatGoalPillTests {
     }
 
     @Test func `menu follows goal and reply status`() throws {
-        for status: AurotroneChatSessionGoal.Status in [
+        for status: MaxChatSessionGoal.Status in [
             .active,
             .paused,
             .blocked,
@@ -55,12 +55,12 @@ struct ChatGoalPillTests {
         model.goalActivity.pending = true
         #expect(!target.allows(.pause, in: model))
         model.goalActivity.pending = false
-        model.goalActivity.operation = AurotroneChatGoalMutation(
+        model.goalActivity.operation = MaxChatGoalMutation(
             action: .pause, sessionKey: "main", agentID: nil, sessionID: "session", goalID: "goal")
         #expect(!target.allows(.clear, in: model))
         model.goalActivity.operation = nil
         #expect(target.allows(.clear, in: model))
-        model.sessions[0].goal = AurotroneChatSessionGoal(
+        model.sessions[0].goal = MaxChatSessionGoal(
             id: "replacement", objective: "Draft", status: .active, createdAt: 2, updatedAt: 2)
         #expect(!target.allows(.clear, in: model))
         let replacement = try #require(ChatGoalPillTarget(model))

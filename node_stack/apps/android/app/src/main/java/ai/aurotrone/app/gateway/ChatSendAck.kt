@@ -1,7 +1,7 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
-import ai.aurotrone.app.asJsonStringOrNull
-import ai.aurotrone.app.asObjectOrNull
+import ai.max.app.asJsonStringOrNull
+import ai.max.app.asObjectOrNull
 import kotlinx.serialization.json.Json
 
 internal data class ChatSendAck(

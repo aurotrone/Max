@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 final class ChatStreamingMarkdownPreparationTests: XCTestCase {

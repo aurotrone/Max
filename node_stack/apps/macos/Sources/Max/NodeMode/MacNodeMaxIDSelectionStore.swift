@@ -1,17 +1,17 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 /// Profile preferences select an enrollment; the native trust store and Keychain retain authority and W.
 @MainActor
-final class MacNodeAurotroneIDSelectionStore {
-    static let shared = MacNodeAurotroneIDSelectionStore(
+final class MacNodeMaxIDSelectionStore {
+    static let shared = MacNodeMaxIDSelectionStore(
         defaults: AppDefaults.standard,
         databaseURL: AppProfile.current.stateDirectoryURL().appendingPathComponent("node-enrollment.sqlite"))
 
     enum LoadError: Error { case invalidSelection }
 
     private let defaults: UserDefaults
-    private let key = "aurotrone.mac.node.openAuroID.target"
+    private let key = "max.mac.node.openAuroID.target"
     let databaseURL: URL
 
     init(defaults: UserDefaults, databaseURL: URL) {
@@ -19,7 +19,7 @@ final class MacNodeAurotroneIDSelectionStore {
         self.databaseURL = databaseURL
     }
 
-    func load() throws -> MacNodeAurotroneIDTarget? {
+    func load() throws -> MacNodeMaxIDTarget? {
         guard let stored = self.defaults.object(forKey: self.key) else { return nil }
         guard let fields = stored as? [String: String],
               let hostname = fields["hostname"], !hostname.isEmpty,
@@ -30,22 +30,22 @@ final class MacNodeAurotroneIDSelectionStore {
         let discoveryOrigin: URL?
         if auroID != nil || origin != nil {
             guard let auroID, !auroID.isEmpty, let origin,
-                  let validated = try? AurotroneIDNodeEnrollmentLink.discoveryOrigin(origin)
+                  let validated = try? MaxIDNodeEnrollmentLink.discoveryOrigin(origin)
             else { throw LoadError.invalidSelection }
             discoveryOrigin = validated
         } else {
             discoveryOrigin = nil
         }
-        return MacNodeAurotroneIDTarget(
+        return MacNodeMaxIDTarget(
             hostname: hostname,
             enrollmentID: enrollmentID,
             databaseURL: self.databaseURL,
-            identityStore: AurotroneIDNodeIdentityKeychainStore(enrollmentID: enrollmentID),
+            identityStore: MaxIDNodeIdentityKeychainStore(enrollmentID: enrollmentID),
             auroID: auroID,
             discoveryOrigin: discoveryOrigin)
     }
 
-    func save(_ target: MacNodeAurotroneIDTarget?) {
+    func save(_ target: MacNodeMaxIDTarget?) {
         guard let target else {
             self.defaults.removeObject(forKey: self.key)
             return

@@ -1,6 +1,6 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.LocationMode
+import ai.max.app.LocationMode
 import android.content.Context
 import android.location.Location
 import android.location.LocationManager

@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 /// Per-gateway custom header editor for gateways behind authenticating reverse proxies
@@ -24,8 +24,8 @@ struct GatewayCustomHeadersSettingsView: View {
             if self.saveFailed {
                 Section {
                     Text("Couldn’t save custom headers. Check for a conflicting proxy login, then try again.")
-                        .font(AurotroneType.footnote)
-                        .foregroundStyle(AurotroneBrand.danger)
+                        .font(MaxType.footnote)
+                        .foregroundStyle(MaxBrand.danger)
                 }
             }
             if !self.entries.isEmpty {
@@ -33,22 +33,22 @@ struct GatewayCustomHeadersSettingsView: View {
                     ForEach(self.$entries) { $entry in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(GatewayCustomHeaderNames.displayName(for: entry.name))
-                                .font(AurotroneType.subheadSemiBold)
+                                .font(MaxType.subheadSemiBold)
                             self.headerValueField("Value", text: $entry.value)
                         }
                     }
                     .onDelete { self.entries.remove(atOffsets: $0) }
                 } header: {
                     Text("Headers")
-                        .font(AurotroneType.captionSemiBold)
+                        .font(MaxType.captionSemiBold)
                 } footer: {
                     // Keep the extraction key contiguous for the native localization inventory.
                     // swiftlint:disable line_length
                     Text(
                         String(
                             localized:
-                            "Sent over trusted TLS connections to this Gateway, including Share extension delivery. Reconnect Aurotrone after changes to update Share access."))
-                        .font(AurotroneType.caption)
+                            "Sent over trusted TLS connections to this Gateway, including Share extension delivery. Reconnect Max after changes to update Share access."))
+                        .font(MaxType.caption)
                     // swiftlint:enable line_length
                 }
             }
@@ -57,9 +57,9 @@ struct GatewayCustomHeadersSettingsView: View {
                 SettingsInputRow("Header name") {
                     TextField(
                         text: self.$newName,
-                        prompt: Text("e.g. CF-Access-Client-Id").font(AurotroneType.body))
+                        prompt: Text("e.g. CF-Access-Client-Id").font(MaxType.body))
                     {
-                        Text("Header name").font(AurotroneType.body)
+                        Text("Header name").font(MaxType.body)
                     }
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -70,7 +70,7 @@ struct GatewayCustomHeadersSettingsView: View {
                 } label: {
                     Label {
                         Text("Add Header")
-                            .font(AurotroneType.subheadSemiBold)
+                            .font(MaxType.subheadSemiBold)
                     } icon: {
                         Image(systemName: "plus")
                     }
@@ -78,16 +78,16 @@ struct GatewayCustomHeadersSettingsView: View {
                 .disabled(!self.canAddEntry)
             } header: {
                 Text("Add Header")
-                    .font(AurotroneType.captionSemiBold)
+                    .font(MaxType.captionSemiBold)
             } footer: {
                 Text(self.addFooterText)
-                    .font(AurotroneType.caption)
+                    .font(MaxType.caption)
             }
         }
         .navigationTitle("Custom Headers")
         .toolbar {
             EditButton()
-                .font(AurotroneType.subheadSemiBold)
+                .font(MaxType.subheadSemiBold)
         }
         .onAppear(perform: self.loadOnce)
         .onChange(of: self.entries) { _, _ in
@@ -162,8 +162,8 @@ struct GatewayCustomHeadersSettingsView: View {
 
     private func headerValueField(_ title: LocalizedStringKey, text: Binding<String>) -> some View {
         SettingsInputRow(title) {
-            SecureField(text: text, prompt: Text(verbatim: "—").font(AurotroneType.body)) {
-                Text(title).font(AurotroneType.body)
+            SecureField(text: text, prompt: Text(verbatim: "—").font(MaxType.body)) {
+                Text(title).font(MaxType.body)
             }
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()

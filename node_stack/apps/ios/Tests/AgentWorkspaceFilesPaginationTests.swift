@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 /// Regression coverage for the workspace Files pagination cursor.
 /// The request offset tracks server progress, never the

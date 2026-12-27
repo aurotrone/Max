@@ -7,7 +7,7 @@ struct OnboardingReachabilityContent: View {
     var body: some View {
         VStack(spacing: 18) {
             Text("Reach it from anywhere?").font(.largeTitle.weight(.semibold))
-            Text("Use Aurotrone ID to reach this Mac’s assistant from your other devices, without a VPN.")
+            Text("Use Max ID to reach this Mac’s assistant from your other devices, without a VPN.")
                 .foregroundStyle(.secondary).multilineTextAlignment(.center)
             VStack(alignment: .leading, spacing: 18) {
                 Label("Keep your assistant on this Mac", systemImage: "desktopcomputer")
@@ -17,7 +17,7 @@ struct OnboardingReachabilityContent: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
             .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
-            Button("Sign in with Aurotrone ID", action: self.signIn)
+            Button("Sign in with Max ID", action: self.signIn)
                 .buttonStyle(.borderedProminent)
                 .disabled(self.unavailableReason != nil)
             if let unavailableReason {
@@ -31,8 +31,8 @@ struct OnboardingReachabilityContent: View {
     }
 }
 
-struct OnboardingAurotroneIDView: View {
-    @Bindable var model: OnboardingAurotroneIDModel
+struct OnboardingMaxIDView: View {
+    @Bindable var model: OnboardingMaxIDModel
     var onClose: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
 
@@ -41,7 +41,7 @@ struct OnboardingAurotroneIDView: View {
             if self.model.error != nil, self.model.step.isJoined {
                 Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(.orange)
             } else {
-                OnboardingAurotroneIDContent(
+                OnboardingMaxIDContent(
                     step: self.model.step,
                     unavailableReason: self.model.step == .signIn
                         ? self.model.accountUnavailableReason : self.model.unavailableReason,
@@ -84,10 +84,10 @@ struct OnboardingAurotroneIDView: View {
 }
 
 /// The same presentation is used by native onboarding and credential-free render fixtures.
-struct OnboardingAurotroneIDContent: View {
-    let step: OnboardingAurotroneIDStep
+struct OnboardingMaxIDContent: View {
+    let step: OnboardingMaxIDStep
     let unavailableReason: String?
-    let action: (OnboardingAurotroneIDAction) -> Void
+    let action: (OnboardingMaxIDAction) -> Void
     @State private var discoveryOrigin = ""
     @State private var recoveryCode = ""
 
@@ -132,7 +132,7 @@ struct OnboardingAurotroneIDContent: View {
                 .foregroundStyle(.secondary)
             Button("Check connection") { self.action(.checkApproval) }
         case .signIn:
-            self.heading("Sign in with Aurotrone ID", subtitle: "Find the auros you own or were invited to.")
+            self.heading("Sign in with Max ID", subtitle: "Find the auros you own or were invited to.")
             Image(systemName: "person.crop.circle").font(.system(size: 56)).foregroundStyle(.tint)
             Button("Sign in") { self.action(.signIn) }
                 .buttonStyle(.borderedProminent).disabled(self.unavailableReason != nil)
@@ -273,7 +273,7 @@ struct OnboardingAurotroneIDContent: View {
             self.browserApproval(approvalURL)
             Button("Continue chat setup") { self.action(.requestChat) }.buttonStyle(.borderedProminent)
         case let .connected(auro):
-            self.heading("You’re all set!", subtitle: "Connected to \(auro) through Aurotrone ID.")
+            self.heading("You’re all set!", subtitle: "Connected to \(auro) through Max ID.")
             self.row(
                 "Node connected",
                 detail: "This Mac’s approved capabilities are available.",
@@ -286,7 +286,7 @@ struct OnboardingAurotroneIDContent: View {
             self.heading("You’re all set!", subtitle: "Reachable at \(hostname).")
             self.row("Recovery kit saved", detail: "Keep it safe. New devices still need your approval.", icon: "key")
         case .signingIn:
-            self.heading("Finish signing in", subtitle: "Continue in the Aurotrone ID window.")
+            self.heading("Finish signing in", subtitle: "Continue in the Max ID window.")
             ProgressView().controlSize(.large)
             Text("This only confirms who you are. Access to a auro still needs your approval.")
                 .font(.callout).foregroundStyle(.secondary)
@@ -376,7 +376,7 @@ struct OnboardingAurotroneIDContent: View {
                 sent to \(auro) or logged.
                 """,
                 icon: "lock.shield")
-            self.note("Your password manager saved it as “Aurotrone recovery kit · \(auro)”.", font: .caption)
+            self.note("Your password manager saved it as “Max recovery kit · \(auro)”.", font: .caption)
             Button("Approve this Mac") {
                 let code = self.recoveryCode
                 self.recoveryCode = ""
@@ -396,7 +396,7 @@ struct OnboardingAurotroneIDContent: View {
                 icon: "wrench.and.screwdriver")
             self.row(
                 "Opening the dashboard…",
-                detail: "Signed in through Aurotrone ID. No VPN or Gateway token.",
+                detail: "Signed in through Max ID. No VPN or Gateway token.",
                 icon: "rectangle.and.hand.point.up.left")
         case .inviteEntry:
             self.heading("Join with an invite", subtitle: "Ask an owner of the auro for an invite for this Mac.")
@@ -431,7 +431,7 @@ struct OnboardingAurotroneIDContent: View {
             }
             self.note("""
             Let the owner know you asked to join. They approve it in \(auro)’s Control UI, under People. \
-            You can close this window; open Aurotrone ID sign-in again to finish joining.
+            You can close this window; open Max ID sign-in again to finish joining.
             """)
             HStack(spacing: 12) {
                 Button("Check again") { self.action(.retry) }
@@ -456,7 +456,7 @@ struct OnboardingAurotroneIDContent: View {
                 icon: "wrench.and.screwdriver")
             self.row(
                 "Opening the dashboard…",
-                detail: "Signed in through Aurotrone ID. No VPN or Gateway token.",
+                detail: "Signed in through Max ID. No VPN or Gateway token.",
                 icon: "rectangle.and.hand.point.up.left")
         case let .problem(problem):
             self.problemContent(problem)
@@ -464,7 +464,7 @@ struct OnboardingAurotroneIDContent: View {
     }
 
     @ViewBuilder
-    private func problemContent(_ problem: OnboardingAurotroneIDProblem) -> some View {
+    private func problemContent(_ problem: OnboardingMaxIDProblem) -> some View {
         switch problem {
         case let .auroOffline(auro):
             self.problemHeading(
@@ -501,7 +501,7 @@ struct OnboardingAurotroneIDContent: View {
                 "No auros for \(account)",
                 detail: """
                 You don’t own a auro and haven’t joined one yet. Ask an owner for an invite, \
-                or set up Aurotrone on this Mac.
+                or set up Max on this Mac.
                 """,
                 icon: "person.crop.circle.badge.questionmark")
             Button("Join with an invite link") { self.action(.joinWithInvite) }.buttonStyle(.borderedProminent)
@@ -522,7 +522,7 @@ struct OnboardingAurotroneIDContent: View {
         case .signInFailed:
             self.problemHeading(
                 "Sign-in didn’t finish",
-                detail: "Aurotrone ID didn’t confirm your account. Try again.",
+                detail: "Max ID didn’t confirm your account. Try again.",
                 icon: "person.crop.circle.badge.exclamationmark")
             Button("Sign in again") { self.action(.signIn) }.buttonStyle(.borderedProminent)
         }
@@ -549,7 +549,7 @@ struct OnboardingAurotroneIDContent: View {
         _ title: String,
         detail: String,
         icon: String,
-        action: OnboardingAurotroneIDAction) -> some View
+        action: OnboardingMaxIDAction) -> some View
     {
         Button { self.action(action) } label: {
             HStack(alignment: .top, spacing: 12) {

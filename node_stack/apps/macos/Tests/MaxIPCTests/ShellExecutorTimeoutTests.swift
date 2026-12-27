@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private actor ShellLineRecorder {
     private var lines: [String] = []
@@ -89,7 +89,7 @@ struct ShellExecutorTimeoutTests {
 
     private func assertTimeoutKillsAndReaps(streaming: Bool) async throws {
         let pidFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-shell-timeout-\(UUID().uuidString).pid")
+            .appendingPathComponent("max-shell-timeout-\(UUID().uuidString).pid")
         defer { try? FileManager.default.removeItem(at: pidFile) }
 
         let command = [
@@ -125,7 +125,7 @@ struct ShellExecutorTimeoutTests {
 
     private func assertTimeoutTerminatesDescendants(streaming: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-shell-timeout-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-shell-timeout-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let parentPIDFile = directory.appendingPathComponent("parent.pid")

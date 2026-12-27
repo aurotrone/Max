@@ -1,10 +1,10 @@
 import Foundation
 
-public enum AurotronePhotosCommand: String, Codable, Sendable {
+public enum MaxPhotosCommand: String, Codable, Sendable {
     case latest = "photos.latest"
 }
 
-public struct AurotronePhotosLatestParams: Codable, Sendable, Equatable {
+public struct MaxPhotosLatestParams: Codable, Sendable, Equatable {
     public var limit: Int?
     public var maxWidth: Int?
     public var quality: Double?
@@ -16,7 +16,7 @@ public struct AurotronePhotosLatestParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotronePhotoPayload: Codable, Sendable, Equatable {
+public struct MaxPhotoPayload: Codable, Sendable, Equatable {
     public var format: String
     public var base64: String
     public var width: Int
@@ -32,10 +32,10 @@ public struct AurotronePhotoPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotronePhotosLatestPayload: Codable, Sendable, Equatable {
-    public var photos: [AurotronePhotoPayload]
+public struct MaxPhotosLatestPayload: Codable, Sendable, Equatable {
+    public var photos: [MaxPhotoPayload]
 
-    public init(photos: [AurotronePhotoPayload]) {
+    public init(photos: [MaxPhotoPayload]) {
         self.photos = photos
     }
 }

@@ -1,4 +1,4 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
@@ -111,7 +111,7 @@ internal class CloudflareAccessClient(
   }
 
   companion object {
-    const val userAgent = "Aurotrone CloudflareAccess (cloudflared/2026.8.3)"
+    const val userAgent = "Max CloudflareAccess (cloudflared/2026.8.3)"
     const val maximumResponseBytes = 1_048_576
     private val client =
       OkHttpClient

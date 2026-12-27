@@ -1,12 +1,12 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayConnectionProblem
-import ai.aurotrone.app.GatewayNodeCapabilityApproval
-import ai.aurotrone.app.LocationMode
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.i18n.resolveNativeText
-import ai.aurotrone.app.ui.design.MascotMood
+import ai.max.app.GatewayConnectionProblem
+import ai.max.app.GatewayNodeCapabilityApproval
+import ai.max.app.LocationMode
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.i18n.nativeText
+import ai.max.app.i18n.resolveNativeText
+import ai.max.app.ui.design.MascotMood
 import android.Manifest
 import androidx.compose.runtime.saveable.SaverScope
 import kotlinx.coroutines.CompletableDeferred
@@ -266,7 +266,7 @@ class OnboardingFlowLogicTest {
   fun nearbyGatewayManualPortUsesResolvedDiscoveryEndpointPort() {
     val endpoint =
       GatewayEndpoint(
-        stableId = "_aurotrone-gw._tcp.|local.|Home",
+        stableId = "_max-gw._tcp.|local.|Home",
         name = "Home",
         host = "192.168.1.12",
         port = 53122,
@@ -426,9 +426,9 @@ class OnboardingFlowLogicTest {
   @Test
   fun recoveryNodeApprovalCommandUsesRequestIdWhenAvailable() {
     assertEqualsCases(
-      "aurotrone nodes approve request-1" to recoveryNodeApprovalCommand(" request-1 "),
-      "aurotrone nodes approve REQUEST_ID" to recoveryNodeApprovalCommand(null),
-      "aurotrone nodes approve REQUEST_ID" to recoveryNodeApprovalCommand(" "),
+      "max nodes approve request-1" to recoveryNodeApprovalCommand(" request-1 "),
+      "max nodes approve REQUEST_ID" to recoveryNodeApprovalCommand(null),
+      "max nodes approve REQUEST_ID" to recoveryNodeApprovalCommand(" "),
     )
   }
 
@@ -714,7 +714,7 @@ class OnboardingFlowLogicTest {
       assertEquals(GatewayRecoveryUiState.Failed, state)
       assertEquals(GatewayRecoveryPrimaryAction.UseAuthenticatedSetup, gatewayRecoveryPrimaryAction(state, problem))
       val detail = recoveryGatewayAuthDetail(problem)
-      assertTrue(detail.contains("aurotrone qr --url"))
+      assertTrue(detail.contains("max qr --url"))
       assertTrue(detail.contains("WebSocket"))
       assertTrue(detail.contains("browser-only SSO"))
     }
@@ -725,7 +725,7 @@ class OnboardingFlowLogicTest {
   @Test
   fun recoveryGatewayAuthDetailPreservesProtocolMismatchGuidance() {
     assertEquals(
-      "This app is older than the Gateway. Update Aurotrone on this device, then retry. (app protocol v4, gateway protocol v5).",
+      "This app is older than the Gateway. Update Max on this device, then retry. (app protocol v4, gateway protocol v5).",
       recoveryGatewayAuthDetail(protocolMismatchProblem(clientMin = 4, clientMax = 4, expected = 5)),
     )
   }
@@ -733,11 +733,11 @@ class OnboardingFlowLogicTest {
   @Test
   fun recoveryGatewayAuthDetailExplainsOlderGatewayProtocolMismatch() {
     assertEquals(
-      "The Gateway is older than this app. Update Aurotrone on the Gateway host, then retry. (app protocol v6, gateway protocol v5).",
+      "The Gateway is older than this app. Update Max on the Gateway host, then retry. (app protocol v6, gateway protocol v5).",
       recoveryGatewayAuthDetail(protocolMismatchProblem(clientMin = 6, clientMax = 6, expected = 5)),
     )
     assertEquals(
-      "aurotrone update",
+      "max update",
       recoveryGatewayProtocolMismatchCommand(protocolMismatchProblem(clientMin = 6, clientMax = 6, expected = 5)),
     )
   }
@@ -745,7 +745,7 @@ class OnboardingFlowLogicTest {
   @Test
   fun recoveryGatewayAuthDetailExplainsIncompatibleProtocolMismatch() {
     assertEquals(
-      "The app and Gateway use incompatible protocol versions. Update Aurotrone on both, then retry. (app protocols v4-v6).",
+      "The app and Gateway use incompatible protocol versions. Update Max on both, then retry. (app protocols v4-v6).",
       recoveryGatewayAuthDetail(protocolMismatchProblem(clientMin = 4, clientMax = 6, expected = null)),
     )
   }
@@ -808,7 +808,7 @@ class OnboardingFlowLogicTest {
         localizeLabel = { label -> "[$label]" },
       )
 
-    assertTrue(diagnostic.contains("[Aurotrone Android gateway diagnostic]"))
+    assertTrue(diagnostic.contains("[Max Android gateway diagnostic]"))
     assertTrue(diagnostic.contains("[Gateway]: Home Gateway"))
     assertTrue(diagnostic.contains("[Status]: Gateway closed: token mismatch"))
     assertTrue(diagnostic.contains("[Chat/operator connected]: false"))
@@ -937,7 +937,7 @@ class OnboardingFlowLogicTest {
     tlsFingerprintSha256: String? = null,
   ): GatewayEndpoint =
     GatewayEndpoint(
-      stableId = "_aurotrone-gw._tcp.|local.|$name",
+      stableId = "_max-gw._tcp.|local.|$name",
       name = name,
       host = host,
       port = port,

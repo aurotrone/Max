@@ -17,7 +17,7 @@ struct CloudWorkerHostConfiguration: Sendable {
     let enrollmentMode: EnrollmentMode
 
     var cliURL: URL {
-        self.runtimeDirectory.appendingPathComponent("node_modules/aurotrone/aurotrone.mjs")
+        self.runtimeDirectory.appendingPathComponent("node_modules/max/Max.mjs")
     }
 
     var nodeArguments: [String] {
@@ -94,7 +94,7 @@ struct CloudWorkerHostError: LocalizedError {
     }
 
     var errorDescription: String? {
-        "Aurotrone cloud worker host: \(self.message)"
+        "Max cloud worker host: \(self.message)"
     }
 }
 
@@ -102,20 +102,20 @@ struct CloudWorkerHostError: LocalizedError {
 enum CloudWorkerHost {
     static let argument = "--cloud-worker-host"
     static let inspectArgument = "--cloud-worker-inspect-process"
-    static let bundleIdentifier = "ai.aurotrone.cloud-worker"
+    static let bundleIdentifier = "ai.max.cloud-worker"
 
     static func runIfRequested(arguments: [String], bundle: Bundle) -> Int32? {
         let isCloudHost = bundle.bundleIdentifier == self.bundleIdentifier
         guard isCloudHost || arguments.dropFirst()
             .contains(where: { $0 == self.argument || $0 == self.inspectArgument })
         else { return nil }
-        guard isCloudHost, bundle.object(forInfoDictionaryKey: "AurotroneCloudWorkerHostVersion") as? Int == 1 else {
-            fputs("Cloud workers require the separately signed Aurotrone Cloud Worker app\n", stderr)
+        guard isCloudHost, bundle.object(forInfoDictionaryKey: "MaxCloudWorkerHostVersion") as? Int == 1 else {
+            fputs("Cloud workers require the separately signed Max Cloud Worker app\n", stderr)
             return 2
         }
         let mode = arguments.dropFirst().first
         guard mode == self.argument || mode == self.inspectArgument else {
-            fputs("Aurotrone Cloud Worker requires a managed --cloud-worker-host invocation\n", stderr)
+            fputs("Max Cloud Worker requires a managed --cloud-worker-host invocation\n", stderr)
             return 2
         }
         let configuration: CloudWorkerHostConfiguration
@@ -214,7 +214,7 @@ enum CloudWorkerHost {
               let requirement,
               SecCodeCheckValidity(code, SecCSFlags(), requirement) == errSecSuccess,
               let securedInfo = (information as NSDictionary)[kSecCodeInfoPList] as? NSDictionary,
-              securedInfo["AurotroneCloudWorkerHostVersion"] as? Int == 1
+              securedInfo["MaxCloudWorkerHostVersion"] as? Int == 1
         else {
             throw CloudWorkerHostError("the cloud host requires its dedicated, intact Developer ID signature")
         }
@@ -223,7 +223,7 @@ enum CloudWorkerHost {
     @MainActor private static func run(_ configuration: CloudWorkerHostConfiguration) async throws -> Int32 {
         guard CuaDriverArtifact.bundledExecutableURL != nil else {
             throw CloudWorkerHostError(
-                "install the signed Aurotrone Cloud Worker app with its bundled CUA driver in the worker image")
+                "install the signed Max Cloud Worker app with its bundled CUA driver in the worker image")
         }
         let desktop = LiveMacDesktopAvailabilityPlatform()
         try await self.verifyDesktopAccess(desktop)
@@ -265,7 +265,7 @@ enum CloudWorkerHost {
         let permissions = await PermissionManager.authorizationStatus([.accessibility, .screenRecording])
         guard permissions[.accessibility] == .granted, permissions[.screenRecording] == .granted else {
             throw CloudWorkerHostError(
-                "grant Accessibility and Screen Recording to Aurotrone Cloud Worker in the worker image")
+                "grant Accessibility and Screen Recording to Max Cloud Worker in the worker image")
         }
         guard desktop.consoleState() == .unlocked else {
             throw CloudWorkerHostError("sign in and unlock the worker account's macOS desktop before dispatch")
@@ -290,14 +290,14 @@ final class CloudWorkerNodeProcess {
         var environment = ProcessInfo.processInfo.environment.filter { key, _ in
             !CuaDriverWorkerEnvironment.inheritedFamilyPrefixes.contains(where: key.hasPrefix) &&
                 ![
-                    "AUROTRONE_PROFILE",
-                    "AUROTRONE_CONFIG_PATH",
+                    "MAX_PROFILE",
+                    "MAX_CONFIG_PATH",
                     "CUA_TELEMETRY_ENABLED",
                     "CRABBOX_WORKER_SETUP_CODE",
                     "CRABBOX_WORKER_BOOTSTRAP_TOKEN",
                 ].contains(key)
         }
-        environment["AUROTRONE_STATE_DIR"] = self.configuration.stateDirectory.path
+        environment["MAX_STATE_DIR"] = self.configuration.stateDirectory.path
         environment[CuaDriverWorkerEnvironment.endpoint] = try endpoint.environmentValue()
         self.process.executableURL = self.configuration.nodeExecutable
         self.process.arguments = self.configuration.nodeArguments
@@ -314,7 +314,7 @@ final class CloudWorkerNodeProcess {
             if self.process.isRunning { self.process.terminate() }
             throw error
         }
-        fputs("AUROTRONE_CLOUD_NODE_PID=\(self.process.processIdentifier)\n", stderr)
+        fputs("MAX_CLOUD_NODE_PID=\(self.process.processIdentifier)\n", stderr)
     }
 
     private func publishLaunchReceipt() throws {
@@ -396,7 +396,7 @@ final class CloudWorkerHostSession {
                 _ = self?.refreshDesktop()
             }
             self.observer = self.notifications.addObserver(
-                forName: .aurotroneCuaDriverAvailabilityChanged, object: nil, queue: .main)
+                forName: .maxCuaDriverAvailabilityChanged, object: nil, queue: .main)
             { [weak self] _ in
                 Task { @MainActor in
                     guard let self, self.node.isRunning, self.driver.workerEndpoint == nil else { return }
@@ -438,7 +438,7 @@ final class CloudWorkerHostSession {
 
     func requestStop(reason: String) {
         guard !self.stopping else { return }
-        fputs("Aurotrone cloud worker host: \(reason)\n", stderr)
+        fputs("Max cloud worker host: \(reason)\n", stderr)
         self.finish(1)
     }
 

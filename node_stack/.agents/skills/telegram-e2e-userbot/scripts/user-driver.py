@@ -39,7 +39,7 @@ CONFIG_PATH = STATE_DIR / "config.local.json"
 BOT_CREDENTIALS_PATH = STATE_ROOT / "credentials.local.json"
 TDLIB_CACHE_ROOT = Path(
     os.environ.get("TELEGRAM_USER_DRIVER_TDLIB_CACHE_DIR")
-    or (Path.home() / ".cache/aurotrone/telegram-e2e-userbot/tdlib")
+    or (Path.home() / ".cache/max/telegram-e2e-userbot/tdlib")
 ).expanduser()
 
 # Propagated across the subprocess boundary so the doctor can distinguish a
@@ -130,7 +130,7 @@ def valid_base64(value):
 
 # TDLib 1.8.71: rich-message quotes need inputTextQuote.rich_texts. Older TDLib
 # (e.g. 1.8.0) reports messageUnsupported for some
-# current Aurotrone message types; keep the pin and hashes in one move.
+# current Max message types; keep the pin and hashes in one move.
 TDLIB_PACKAGE_VERSION = "0.1008071.0"
 TDLIB_PREBUILT = {
     ("darwin", "arm64"): (
@@ -299,7 +299,7 @@ def default_chat(config, bot_config):
     return (
         os.environ.get("TELEGRAM_USER_DRIVER_CHAT_ID")
         or os.environ.get("TELEGRAM_E2E_GROUP_ID")
-        or os.environ.get("AUROTRONE_QA_TELEGRAM_GROUP_ID")
+        or os.environ.get("MAX_QA_TELEGRAM_GROUP_ID")
         or str(config.get("defaultChatId") or "")
         or str(bot_config.get("groupId") or "")
     )
@@ -496,7 +496,7 @@ class UserDriver:
             "api_id": int(api_id),
             "api_hash": api_hash,
             "system_language_code": "en",
-            "device_model": "Aurotrone Telegram User Driver",
+            "device_model": "Max Telegram User Driver",
             "system_version": sys.platform,
             "application_version": "1",
             "enable_storage_optimizer": True,
@@ -1187,7 +1187,7 @@ def prepare_owned_group(driver, manifest_path, chat_id=None):
     bot_chat = driver.client.request({"@type": "searchPublicChat", "username": identity["sutUsername"]})
     if bot_chat["type"] != {"@type": "chatTypePrivate", "user_id": int(identity["sutBotId"])}:
         raise DriverError("Test group bot lookup does not match the lease.")
-    record = {**identity, "status": "creating", "title": f"Aurotrone QA {secrets.token_hex(8)}"}
+    record = {**identity, "status": "creating", "title": f"Max QA {secrets.token_hex(8)}"}
     write_json_private(manifest_path, record)
     try:
         # The pinned TDLib (1.8.67+) returns CreatedBasicGroupChat, not Chat.
@@ -1280,7 +1280,7 @@ def prepare_forum(driver, manifest_path, test_server):
         **identity,
         "status": "creating",
         "createdAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "title": f"Aurotrone {'QA forum' if test_server else 'private QA'} {secrets.token_hex(6)}",
+        "title": f"Max {'QA forum' if test_server else 'private QA'} {secrets.token_hex(6)}",
         "topicTitle": f"{'Topic' if test_server else 'Identity'} proof {secrets.token_hex(4)}",
     }
     write_json_private(manifest_path, record)
@@ -1359,7 +1359,7 @@ def prepare_forum(driver, manifest_path, test_server):
                 {
                     "@type": "createChatInviteLink",
                     "chat_id": int(record["groupId"]),
-                    "name": "Aurotrone private qualification",
+                    "name": "Max private qualification",
                     "expiration_date": 0,
                     "member_limit": 1,
                     "creates_join_request": False,
@@ -1540,7 +1540,7 @@ def prepare_dm_topic(driver, manifest_path):
     identity = forum_identity(driver, True)
     if manifest_path.exists():
         raise DriverError("This lease already has a DM topic record; clean it before another creation.")
-    record = {**identity, "status": "enabling", "topicTitle": f"Aurotrone QA DM {secrets.token_hex(6)}"}
+    record = {**identity, "status": "enabling", "topicTitle": f"Max QA DM {secrets.token_hex(6)}"}
     write_json_private(manifest_path, record)
     record["threadedMode"] = set_bot_threaded_mode(driver, identity, True)
     chat_id = resolve_dm_topic_chat(driver, identity)

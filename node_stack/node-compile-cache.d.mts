@@ -1,16 +1,16 @@
-export function enableAurotroneCompileCache(params: {
+export function enableMaxCompileCache(params: {
   directory: string | undefined;
   env?: NodeJS.ProcessEnv;
   foregroundGateway?: boolean;
 }): void;
-export function scheduleAurotroneCompileCacheFlush(): void;
-export function resolveAurotroneCompileCacheRespawnEnv(params: {
+export function scheduleMaxCompileCacheFlush(): void;
+export function resolveMaxCompileCacheRespawnEnv(params: {
   directory: string | undefined;
   env?: NodeJS.ProcessEnv;
   foregroundGateway?: boolean;
   replacingRuntime?: boolean;
 }): NodeJS.ProcessEnv | undefined;
-export function resolveAurotroneCompileCacheDirectory(params: {
+export function resolveMaxCompileCacheDirectory(params: {
   installRoot: string;
   env?: NodeJS.ProcessEnv;
   foregroundGateway?: boolean;

@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import SwiftUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -38,10 +38,10 @@ struct DebugSettingsPortStatusTests {
             return listeningPort != nil
         }
         let port = try #require(listeningPort)
-        let config = root.appendingPathComponent("aurotrone.json")
+        let config = root.appendingPathComponent("max.json")
         try JSONSerialization.data(withJSONObject: ["gateway": ["mode": "local", "port": port]])
             .write(to: config)
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": config.path]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": config.path]) {
             _ = AppKitTestSupport.application
             let hosting = NSHostingView(rootView: DebugSettings(state: AppState(preview: true))
                 .environment(\.locale, Locale(identifier: "en_US")))

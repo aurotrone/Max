@@ -1,7 +1,7 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.ui.TabletopPaneBounds
-import ai.aurotrone.app.ui.foldSafeRegion
+import ai.max.app.ui.TabletopPaneBounds
+import ai.max.app.ui.foldSafeRegion
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

@@ -61,7 +61,7 @@ private final class FixtureDelegate: NSObject, NSApplicationDelegate {
                     }
                     try await Task.sleep(for: .milliseconds(240))
                     if delay == 0,
-                       let output = ProcessInfo.processInfo.environment["AUROTRONE_OVERLAY_CAPTURE_DIR"],
+                       let output = ProcessInfo.processInfo.environment["MAX_OVERLAY_CAPTURE_DIR"],
                        let content = panel.contentView,
                        let bitmap = content.bitmapImageRepForCachingDisplay(in: content.bounds)
                     {

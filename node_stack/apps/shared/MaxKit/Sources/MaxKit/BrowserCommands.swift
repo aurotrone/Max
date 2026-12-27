@@ -1,5 +1,5 @@
 import Foundation
 
-public enum AurotroneBrowserCommand: String, Codable, Sendable {
+public enum MaxBrowserCommand: String, Codable, Sendable {
     case proxy = "browser.proxy"
 }

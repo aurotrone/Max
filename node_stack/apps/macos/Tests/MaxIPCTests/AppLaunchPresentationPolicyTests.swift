@@ -1,15 +1,15 @@
 import AppKit
 import CryptoKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct AppLaunchRuntimePlanTests {
     @Test(arguments: [
-        ["Aurotrone"],
-        ["Aurotrone", "--no-activate"],
-        ["Aurotrone", "--chat"],
-        ["Aurotrone", "--no-activate", "--chat", "--dashboard"],
-        ["Aurotrone", "--no-activate", "--background-only", "--chat"],
+        ["Max"],
+        ["Max", "--no-activate"],
+        ["Max", "--chat"],
+        ["Max", "--no-activate", "--chat", "--dashboard"],
+        ["Max", "--no-activate", "--background-only", "--chat"],
     ])
     func `automation focus is independent of automatic window presentation`(arguments: [String]) {
         let policy = AppLaunchRuntimePlan(arguments: arguments)
@@ -26,7 +26,7 @@ struct AppLaunchRuntimePlanTests {
 
     @Test func `elevation rename is exclusive and source preserving on conflict`() throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-elevation-rename-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-elevation-rename-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
 
@@ -34,8 +34,8 @@ struct AppLaunchRuntimePlanTests {
         let destination = root.appendingPathComponent("destination", isDirectory: true)
         try FileManager.default.createDirectory(at: source, withIntermediateDirectories: false)
         var applicationConstructed = false
-        let moved = try #require(AurotroneProcessEntrypoint.run(
-            arguments: ["Aurotrone", ElevationExclusiveRename.argument, source.path, destination.path],
+        let moved = try #require(MaxProcessEntrypoint.run(
+            arguments: ["Max", ElevationExclusiveRename.argument, source.path, destination.path],
             launchApplication: { applicationConstructed = true }))
         #expect(moved == 0)
         #expect(!applicationConstructed)
@@ -44,8 +44,8 @@ struct AppLaunchRuntimePlanTests {
 
         let conflictingSource = root.appendingPathComponent("conflicting-source", isDirectory: true)
         try FileManager.default.createDirectory(at: conflictingSource, withIntermediateDirectories: false)
-        let rejected = try #require(AurotroneProcessEntrypoint.run(
-            arguments: ["Aurotrone", ElevationExclusiveRename.argument, conflictingSource.path, destination.path],
+        let rejected = try #require(MaxProcessEntrypoint.run(
+            arguments: ["Max", ElevationExclusiveRename.argument, conflictingSource.path, destination.path],
             launchApplication: { applicationConstructed = true }))
         #expect(rejected != 0)
         #expect(!applicationConstructed)
@@ -55,47 +55,47 @@ struct AppLaunchRuntimePlanTests {
 
     @Test func `elevation filesystem sync is native and rejects symlinks`() throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-elevation-sync-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-elevation-sync-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let receipt = root.appendingPathComponent("receipt.json")
         try Data("{}\n".utf8).write(to: receipt)
         var applicationConstructed = false
-        let fileStatus = try #require(AurotroneProcessEntrypoint.run(
-            arguments: ["Aurotrone", ElevationFilesystemSync.fileArgument, receipt.path],
+        let fileStatus = try #require(MaxProcessEntrypoint.run(
+            arguments: ["Max", ElevationFilesystemSync.fileArgument, receipt.path],
             launchApplication: { applicationConstructed = true }))
         #expect(fileStatus == 0)
-        let directoryStatus = try #require(AurotroneProcessEntrypoint.run(
-            arguments: ["Aurotrone", ElevationFilesystemSync.directoryArgument, root.path],
+        let directoryStatus = try #require(MaxProcessEntrypoint.run(
+            arguments: ["Max", ElevationFilesystemSync.directoryArgument, root.path],
             launchApplication: { applicationConstructed = true }))
         #expect(directoryStatus == 0)
         let nested = root.appendingPathComponent("nested", isDirectory: true)
         try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: false)
         try Data("payload\n".utf8).write(to: nested.appendingPathComponent("payload.txt"))
-        let treeStatus = try #require(AurotroneProcessEntrypoint.run(
-            arguments: ["Aurotrone", ElevationFilesystemSync.treeArgument, root.path],
+        let treeStatus = try #require(MaxProcessEntrypoint.run(
+            arguments: ["Max", ElevationFilesystemSync.treeArgument, root.path],
             launchApplication: { applicationConstructed = true }))
         #expect(treeStatus == 0)
         let unreadable = root.appendingPathComponent("unreadable", isDirectory: true)
         try FileManager.default.createDirectory(at: unreadable, withIntermediateDirectories: false)
         try Data("hidden\n".utf8).write(to: unreadable.appendingPathComponent("hidden.txt"))
         try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: unreadable.path)
-        let incompleteTreeStatus = try #require(AurotroneProcessEntrypoint.run(
-            arguments: ["Aurotrone", ElevationFilesystemSync.treeArgument, root.path],
+        let incompleteTreeStatus = try #require(MaxProcessEntrypoint.run(
+            arguments: ["Max", ElevationFilesystemSync.treeArgument, root.path],
             launchApplication: { applicationConstructed = true }))
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: unreadable.path)
         #expect(incompleteTreeStatus != 0)
         let symlink = root.appendingPathComponent("receipt-link.json")
         try FileManager.default.createSymbolicLink(at: symlink, withDestinationURL: receipt)
-        let symlinkStatus = try #require(AurotroneProcessEntrypoint.run(
-            arguments: ["Aurotrone", ElevationFilesystemSync.fileArgument, symlink.path],
+        let symlinkStatus = try #require(MaxProcessEntrypoint.run(
+            arguments: ["Max", ElevationFilesystemSync.fileArgument, symlink.path],
             launchApplication: { applicationConstructed = true }))
         #expect(symlinkStatus != 0)
         #expect(!applicationConstructed)
     }
 
     @Test func `normal launches allow automatic presentation`() {
-        let policy = AppLaunchRuntimePlan(arguments: ["Aurotrone"])
+        let policy = AppLaunchRuntimePlan(arguments: ["Max"])
 
         #expect(policy.mode == .interactive)
         #expect(!policy.attachOnly)
@@ -105,12 +105,12 @@ struct AppLaunchRuntimePlanTests {
         #expect(policy.allowsDockIcon)
         #expect(policy.allowsInteractiveServices)
         #expect(policy.allowsCuaComputerControl)
-        #expect(policy.shouldAutoOpenChat(arguments: ["Aurotrone", "--chat"]))
-        #expect(policy.shouldAutoOpenDashboard(arguments: ["Aurotrone", "--dashboard"]))
+        #expect(policy.shouldAutoOpenChat(arguments: ["Max", "--chat"]))
+        #expect(policy.shouldAutoOpenDashboard(arguments: ["Max", "--dashboard"]))
     }
 
     @Test func `background-only wins over automatic presentation flags`() {
-        let arguments = ["Aurotrone", "--attach-only", "--background-only", "--chat", "--dashboard"]
+        let arguments = ["Max", "--attach-only", "--background-only", "--chat", "--dashboard"]
         let policy = AppLaunchRuntimePlan(arguments: arguments)
 
         #expect(policy.mode == .background)
@@ -126,7 +126,7 @@ struct AppLaunchRuntimePlanTests {
     }
 
     @Test func `elevation host owns the complete unattended startup plan`() {
-        let arguments = ["Aurotrone", "--elevation-host", "--chat", "--dashboard"]
+        let arguments = ["Max", "--elevation-host", "--chat", "--dashboard"]
         let policy = AppLaunchRuntimePlan(arguments: arguments)
 
         #expect(policy.mode == .elevationHost)
@@ -147,8 +147,8 @@ struct AppLaunchRuntimePlanTests {
     }
 
     @Test func `elevation host derives pause and Peekaboo roles in memory`() {
-        let interactive = AppLaunchRuntimePlan(arguments: ["Aurotrone"])
-        let elevation = AppLaunchRuntimePlan(arguments: ["Aurotrone", "--elevation-host"])
+        let interactive = AppLaunchRuntimePlan(arguments: ["Max"])
+        let elevation = AppLaunchRuntimePlan(arguments: ["Max", "--elevation-host"])
 
         for storedValue in [false, true] {
             #expect(interactive.resolvePaused(storedValue) == storedValue)
@@ -159,7 +159,7 @@ struct AppLaunchRuntimePlanTests {
     }
 
     @Test func `attach-only does not change presentation behavior`() {
-        let arguments = ["Aurotrone", "--attach-only", "--dashboard"]
+        let arguments = ["Max", "--attach-only", "--dashboard"]
         let policy = AppLaunchRuntimePlan(arguments: arguments)
 
         #expect(policy.mode == .interactive)
@@ -172,7 +172,7 @@ struct AppLaunchRuntimePlanTests {
     @Test func `background launch never calls the prompt bearing activation key loader`() {
         var loadCount = 0
         let key = GatewayConnection.activationBindingKey(
-            launchPolicy: AppLaunchRuntimePlan(arguments: ["Aurotrone", "--background-only"]),
+            launchPolicy: AppLaunchRuntimePlan(arguments: ["Max", "--background-only"]),
             loadOrCreate: {
                 loadCount += 1
                 return SymmetricKey(size: .bits256)
@@ -185,7 +185,7 @@ struct AppLaunchRuntimePlanTests {
     @Test func `interactive launch retains the activation binding key`() {
         var loadCount = 0
         let key = GatewayConnection.activationBindingKey(
-            launchPolicy: AppLaunchRuntimePlan(arguments: ["Aurotrone"]),
+            launchPolicy: AppLaunchRuntimePlan(arguments: ["Max"]),
             loadOrCreate: {
                 loadCount += 1
                 return SymmetricKey(size: .bits256)

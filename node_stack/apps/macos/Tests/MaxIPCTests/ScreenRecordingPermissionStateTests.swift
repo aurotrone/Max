@@ -1,6 +1,6 @@
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct ScreenRecordingPermissionStateTests {

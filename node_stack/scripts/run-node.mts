@@ -124,7 +124,7 @@ export { runNodeWatchedPaths };
 
 const RUN_NODE_DEFAULT_SHUTDOWN_GRACE_MS = 5_000;
 const RUN_NODE_MAX_SHUTDOWN_GRACE_MS = 5 * 60_000;
-const RUN_NODE_SHUTDOWN_GRACE_MESSAGE_TYPE = "aurotrone:shutdown-grace";
+const RUN_NODE_SHUTDOWN_GRACE_MESSAGE_TYPE = "max:shutdown-grace";
 
 function resolveRunNodeShutdownGraceMessage(message: unknown): number | undefined {
   if (
@@ -338,7 +338,7 @@ const listRequiredBundledPluginMetadataOutputs = (
       requiredPaths.push(path.join(builtPluginDir, "package.json"));
     }
     if (hasManifest) {
-      requiredPaths.push(path.join(builtPluginDir, "aurotrone.plugin.json"));
+      requiredPaths.push(path.join(builtPluginDir, "max.plugin.json"));
     }
     return requiredPaths;
   });
@@ -409,7 +409,7 @@ const readPackageJsonPluginSdkAliasFileNames = (deps: RunNodeRequirementDeps) =>
   return fileNames.size > 0 ? fileNames : null;
 };
 
-const listRequiredAurotroneExtensionAliasOutputs = (deps: RunNodeRequirementDeps) => {
+const listRequiredMaxExtensionAliasOutputs = (deps: RunNodeRequirementDeps) => {
   const distRoot = deps.distRoot;
   const distExtensionsRoot = path.join(distRoot, "extensions");
   if (!deps.fs.existsSync(distExtensionsRoot)) {
@@ -424,7 +424,7 @@ const listRequiredAurotroneExtensionAliasOutputs = (deps: RunNodeRequirementDeps
   }
 
   const exportedPluginSdkFileNames = readPackageJsonPluginSdkAliasFileNames(deps);
-  const aliasDir = path.join(distRoot, "extensions", "node_modules", "aurotrone");
+  const aliasDir = path.join(distRoot, "extensions", "node_modules", "max");
   return [
     path.join(aliasDir, "package.json"),
     ...dirents
@@ -468,7 +468,7 @@ const hasMissingRequiredRuntimePostBuildOutput = (deps: RunNodeRequirementDeps) 
   const builtPluginEntries = listBuiltBundledPluginEntries(deps);
   const requiredOutputGroups = [
     listRequiredCoreRuntimePostBuildOutputs(deps),
-    listRequiredAurotroneExtensionAliasOutputs(deps),
+    listRequiredMaxExtensionAliasOutputs(deps),
     listRequiredStaticExtensionAssetOutputs(deps),
     listRequiredBundledPluginMetadataOutputs(builtPluginEntries, deps),
   ];
@@ -483,11 +483,11 @@ export const resolveBuildRequirement = (
   deps: RunNodeRequirementDeps,
   options: { allowEquivalentInputs?: boolean } = {},
 ): BuildRequirement => {
-  if (deps.env.AUROTRONE_FORCE_BUILD === "1") {
+  if (deps.env.MAX_FORCE_BUILD === "1") {
     return { shouldBuild: true, reason: "force_build" };
   }
   if (
-    deps.env.AUROTRONE_BUILD_PRIVATE_QA === "1" &&
+    deps.env.MAX_BUILD_PRIVATE_QA === "1" &&
     (deps.privateQaRequiredDistEntries ?? resolvePrivateQaRequiredDistEntries(deps.distRoot)).some(
       (entry) => statMtime(entry, deps.fs) == null,
     )
@@ -577,7 +577,7 @@ export const resolveRuntimePostBuildRequirement = (
   deps: RunNodeRuntimeRequirementDeps,
   options: { requireCleanInputs?: boolean; allowEquivalentInputs?: boolean } = {},
 ): RuntimePostBuildRequirement => {
-  if (deps.env.AUROTRONE_FORCE_RUNTIME_POSTBUILD === "1") {
+  if (deps.env.MAX_FORCE_RUNTIME_POSTBUILD === "1") {
     return { shouldSync: true, reason: "force_runtime_postbuild" };
   }
 
@@ -671,7 +671,7 @@ export const resolveRuntimePostBuildRequirement = (
 };
 
 const BUILD_REASON_LABELS = {
-  force_build: "forced by AUROTRONE_FORCE_BUILD",
+  force_build: "forced by MAX_FORCE_BUILD",
   missing_build_stamp: "build stamp missing",
   missing_dist_entry: "dist entry missing",
   config_newer: "config newer than build stamp",
@@ -687,7 +687,7 @@ const BUILD_REASON_LABELS = {
 };
 
 const RUNTIME_POSTBUILD_REASON_LABELS = {
-  force_runtime_postbuild: "forced by AUROTRONE_FORCE_RUNTIME_POSTBUILD",
+  force_runtime_postbuild: "forced by MAX_FORCE_RUNTIME_POSTBUILD",
   missing_runtime_postbuild_output: "required runtime postbuild output missing",
   missing_runtime_postbuild_stamp: "runtime postbuild stamp missing",
   missing_build_stamp: "build stamp missing",
@@ -712,8 +712,8 @@ const refuseImmutableDeploymentMutation = (
   reason: string,
 ) => {
   const message =
-    `[aurotrone] Cannot regenerate ${artifactKind} artifacts in an immutable deployment (${reason}). ` +
-    "Replace this deployment with a complete release, then use its installed `aurotrone` command or run `node aurotrone.mjs ...` from that release.\n";
+    `[max] Cannot regenerate ${artifactKind} artifacts in an immutable deployment (${reason}). ` +
+    "Replace this deployment with a complete release, then use its installed `max` command or run `node max.mjs ...` from that release.\n";
   deps.stderr.write(message);
   deps.outputTee?.write(message);
   return 1;
@@ -732,14 +732,14 @@ const isSignalKey = (signal: NodeJS.Signals): signal is keyof typeof SIGNAL_EXIT
 const getSignalExitCode = (signal: NodeJS.Signals) =>
   isSignalKey(signal) ? SIGNAL_EXIT_CODES[signal] : 1;
 
-const RUN_NODE_OUTPUT_LOG_ENV = "AUROTRONE_RUN_NODE_OUTPUT_LOG";
-const RUN_NODE_CPU_PROF_DIR_ENV = "AUROTRONE_RUN_NODE_CPU_PROF_DIR";
-const RUN_NODE_CPU_PROF_MAX_FILES_ENV = "AUROTRONE_RUN_NODE_CPU_PROF_MAX_FILES";
-const RUN_NODE_FILTER_SYNC_IO_STDERR_ENV = "AUROTRONE_RUN_NODE_FILTER_SYNC_IO_STDERR";
-const RUN_NODE_BUILD_LOCK_TIMEOUT_ENV = "AUROTRONE_RUN_NODE_BUILD_LOCK_TIMEOUT_MS";
-const RUN_NODE_BUILD_LOCK_POLL_ENV = "AUROTRONE_RUN_NODE_BUILD_LOCK_POLL_MS";
-const RUN_NODE_BUILD_LOCK_STALE_ENV = "AUROTRONE_RUN_NODE_BUILD_LOCK_STALE_MS";
-const RUN_NODE_SKIP_DTS_BUILD_ENV = "AUROTRONE_RUN_NODE_SKIP_DTS_BUILD";
+const RUN_NODE_OUTPUT_LOG_ENV = "MAX_RUN_NODE_OUTPUT_LOG";
+const RUN_NODE_CPU_PROF_DIR_ENV = "MAX_RUN_NODE_CPU_PROF_DIR";
+const RUN_NODE_CPU_PROF_MAX_FILES_ENV = "MAX_RUN_NODE_CPU_PROF_MAX_FILES";
+const RUN_NODE_FILTER_SYNC_IO_STDERR_ENV = "MAX_RUN_NODE_FILTER_SYNC_IO_STDERR";
+const RUN_NODE_BUILD_LOCK_TIMEOUT_ENV = "MAX_RUN_NODE_BUILD_LOCK_TIMEOUT_MS";
+const RUN_NODE_BUILD_LOCK_POLL_ENV = "MAX_RUN_NODE_BUILD_LOCK_POLL_MS";
+const RUN_NODE_BUILD_LOCK_STALE_ENV = "MAX_RUN_NODE_BUILD_LOCK_STALE_MS";
+const RUN_NODE_SKIP_DTS_BUILD_ENV = "MAX_RUN_NODE_SKIP_DTS_BUILD";
 const DEFAULT_BUILD_LOCK_TIMEOUT_MS = 5 * 60 * 1000;
 const DEFAULT_BUILD_LOCK_POLL_MS = 100;
 const DEFAULT_BUILD_LOCK_STALE_MS = 10 * 60 * 1000;
@@ -822,10 +822,10 @@ const createRunNodeOutputTee = (deps: RunNodeDeps): RunNodeOutputTee | null => {
 };
 
 const logRunner = (message: string, deps: RunNodeLogDeps) => {
-  if (deps.env.AUROTRONE_RUNNER_LOG === "0") {
+  if (deps.env.MAX_RUNNER_LOG === "0") {
     return;
   }
-  const line = `[aurotrone] ${message}\n`;
+  const line = `[max] ${message}\n`;
   deps.runNodeProgress?.clearLine();
   deps.stderr.write(line);
   deps.runNodeProgress?.render();
@@ -836,7 +836,7 @@ const RUN_NODE_PROGRESS_FRAMES = ["-", "\\", "|", "/"];
 
 const shouldUseRunNodeProgress = (deps: RunNodeDeps) =>
   deps.stderr.isTTY &&
-  deps.env.AUROTRONE_RUNNER_PROGRESS !== "0" &&
+  deps.env.MAX_RUNNER_PROGRESS !== "0" &&
   deps.env.CI !== "true" &&
   !deps.outputTee;
 
@@ -863,7 +863,7 @@ const createRunNodeProgress = (label: string, deps: RunNodeDeps) => {
     const elapsedSeconds = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
     const frame = RUN_NODE_PROGRESS_FRAMES[frameIndex % RUN_NODE_PROGRESS_FRAMES.length];
     frameIndex += 1;
-    deps.stderr.write(`\r[aurotrone] ${frame} ${label} (${elapsedSeconds}s)`);
+    deps.stderr.write(`\r[max] ${frame} ${label} (${elapsedSeconds}s)`);
     visible = true;
   };
   const timer = setInterval(render, 120);
@@ -979,7 +979,7 @@ const resolveRunNodeCpuProfileArgs = (deps: RunNodeDeps) => {
   deps.env[RUN_NODE_CPU_PROF_DIR_ENV] = absoluteProfileDir;
 
   const commandName = sanitizeCpuProfileNamePart(deps.args[0]);
-  const commandProfileDir = path.join(absoluteProfileDir, `aurotrone-${commandName}`);
+  const commandProfileDir = path.join(absoluteProfileDir, `max-${commandName}`);
   deps.fs.mkdirSync(commandProfileDir, { recursive: true });
   pruneRunNodeCpuProfiles(deps, commandProfileDir);
   const relativeProfileDir = path.relative(deps.cwd, commandProfileDir) || commandProfileDir;
@@ -989,7 +989,7 @@ const resolveRunNodeCpuProfileArgs = (deps: RunNodeDeps) => {
 
 const resolveRunNodeDiagnosticArgs = (deps: RunNodeDeps) => {
   const args = [...resolveRunNodeCpuProfileArgs(deps)];
-  if (deps.env.AUROTRONE_TRACE_SYNC_IO === "1") {
+  if (deps.env.MAX_TRACE_SYNC_IO === "1") {
     logRunner("Enabling Node --trace-sync-io for startup I/O diagnostics.", deps);
     args.push("--trace-sync-io");
   }
@@ -1112,11 +1112,11 @@ const getInterruptedSpawnOutcome = (
 const runNodeChild = async (deps: RunNodeDeps, args: string[], execPath = deps.execPath) => {
   deps.cancellation.signal.throwIfAborted();
   const useProcessGroup = shouldUseRunNodeChildProcessGroup(deps);
-  const shutdownGraceMs = isForegroundGatewayRunArgv([deps.execPath, "aurotrone.mjs", ...deps.args])
+  const shutdownGraceMs = isForegroundGatewayRunArgv([deps.execPath, "max.mjs", ...deps.args])
     ? GATEWAY_SERVICE_STOP_TIMEOUT_MS
     : RUN_NODE_DEFAULT_SHUTDOWN_GRACE_MS;
   const acceptShutdownGrace =
-    getCommandArgsWithRootOptions([deps.execPath, "aurotrone.mjs", ...deps.args], {
+    getCommandArgsWithRootOptions([deps.execPath, "max.mjs", ...deps.args], {
       commandPath: ["qa", "mantis", "run"],
       mode: "command-path",
     }) !== null;
@@ -1141,11 +1141,11 @@ const runNodeChild = async (deps: RunNodeDeps, args: string[], execPath = deps.e
   return res.exitCode ?? 1;
 };
 
-const runAurotrone = (deps: RunNodeDeps) => {
+const runMax = (deps: RunNodeDeps) => {
   const bun = resolveTestRuntime(deps.env) === "bun" ? requirePinnedBun(deps.env) : undefined;
   return runNodeChild(
     bun ? { ...deps, env: { ...deps.env, ...pinnedBunEnv(bun, deps.env) } } : deps,
-    [...resolveRunNodeDiagnosticArgs(deps), "aurotrone.mjs", ...deps.args],
+    [...resolveRunNodeDiagnosticArgs(deps), "max.mjs", ...deps.args],
     bun ?? deps.execPath,
   );
 };
@@ -1245,7 +1245,7 @@ const closeRunNodeOutputTee = async (deps: RunNodeDeps, exitCode: RunNodeExit) =
   try {
     await deps.outputTee.close();
   } catch (error) {
-    deps.stderr.write(`[aurotrone] Failed to write output log: ${getErrorMessage(error)}\n`);
+    deps.stderr.write(`[max] Failed to write output log: ${getErrorMessage(error)}\n`);
     return exitCode === 0 ? 1 : exitCode;
   }
   return exitCode;
@@ -1355,7 +1355,7 @@ export const acquireRunNodeBuildLock = async (
         throw Object.assign(
           new Error(
             `Cannot prepare source-runner artifacts (${code}). The CLI command has not run. ` +
-              "Source development needs a writable checkout. For an installed release, use its installed `aurotrone` command or run `node aurotrone.mjs ...` from that built release.",
+              "Source development needs a writable checkout. For an installed release, use its installed `max` command or run `node max.mjs ...` from that built release.",
             { cause: error },
           ),
           { code },
@@ -1392,7 +1392,7 @@ const withRunNodeRuntimePublication = async <T,>(deps: RunNodeDeps, publish: () 
   const { withGatewayRuntimeArtifactPublication } =
     await import("../src/cli/update-cli/update-command-service-publication.ts");
   deps.cancellation.signal.throwIfAborted();
-  const selected = parseCliProfileArgs([deps.execPath, "aurotrone.mjs", ...deps.args]);
+  const selected = parseCliProfileArgs([deps.execPath, "max.mjs", ...deps.args]);
   if (!selected.ok) {
     throw new Error(selected.error);
   }
@@ -1419,7 +1419,7 @@ const syncRuntimeArtifacts = async (deps: RunNodeDeps) => {
   const privateQaBuild = deps.privateQaRequiredDistEntries.every(
     (entry) => statMtime(entry, deps.fs) != null,
   );
-  const env = privateQaBuild ? { ...deps.env, AUROTRONE_BUILD_PRIVATE_QA: "1" } : deps.env;
+  const env = privateQaBuild ? { ...deps.env, MAX_BUILD_PRIVATE_QA: "1" } : deps.env;
   try {
     await deps.runRuntimePostBuild({ cwd: deps.cwd, env });
   } catch (error) {
@@ -1483,13 +1483,13 @@ const syncRuntimeArtifactsAndStamp = async (deps: RunNodeDeps) =>
   );
 
 const shouldSkipWatchRuntimeSync = (deps: RunNodeDeps, requirement: RuntimePostBuildRequirement) =>
-  deps.env.AUROTRONE_WATCH_MODE === "1" &&
+  deps.env.MAX_WATCH_MODE === "1" &&
   requirement.reason === "missing_runtime_postbuild_stamp" &&
   hasDirtyRuntimePostBuildInputs(deps) !== true &&
   !hasMissingRequiredRuntimePostBuildOutput(deps);
 
 const resolveRunNodeCommandPath = (args: string[], depth: number) =>
-  getRootOptionAwareCommandPath(["node", "aurotrone", ...args], depth);
+  getRootOptionAwareCommandPath(["node", "max", ...args], depth);
 
 const isGatewayClientCommand = (args: string[]) => {
   const [primary, secondary] = resolveRunNodeCommandPath(args, 2);
@@ -1507,12 +1507,12 @@ const isGatewayRecoveryCommand = (args: string[]) => {
 
 const shouldFastPathExistingDistForGatewayRecovery = (deps: RunNodeDeps) =>
   isGatewayRecoveryCommand(deps.args) &&
-  deps.env.AUROTRONE_FORCE_BUILD !== "1" &&
+  deps.env.MAX_FORCE_BUILD !== "1" &&
   statMtime(deps.distEntry, deps.fs) != null;
 
 const shouldFastPathExistingDistForGatewayClient = (deps: RunNodeDeps) =>
   isGatewayClientCommand(deps.args) &&
-  deps.env.AUROTRONE_FORCE_BUILD !== "1" &&
+  deps.env.MAX_FORCE_BUILD !== "1" &&
   statMtime(deps.distEntry, deps.fs) != null &&
   canUseStampedGatewayClientDist(deps);
 
@@ -1521,7 +1521,7 @@ const shouldFastPathExistingDist = (deps: RunNodeDeps) =>
   shouldFastPathExistingDistForGatewayClient(deps);
 
 const applyRunNodeCliProfile = (args: string[], env: NodeJS.ProcessEnv, execPath: string) => {
-  const parsed = parseCliProfileArgs([execPath, "aurotrone", ...args]);
+  const parsed = parseCliProfileArgs([execPath, "max", ...args]);
   if (parsed.ok && parsed.profile) {
     applyCliProfileEnv({ profile: parsed.profile, env });
   }
@@ -1550,7 +1550,7 @@ const canUseStampedGatewayClientDist = (deps: RunNodeDeps) => {
     runtimeStamp.mtime == null ||
     runtimeStamp.mtime < buildStamp.mtime ||
     runtimeStamp.head !== currentHead ||
-    deps.env.AUROTRONE_FORCE_RUNTIME_POSTBUILD === "1"
+    deps.env.MAX_FORCE_RUNTIME_POSTBUILD === "1"
   ) {
     return false;
   }
@@ -1567,7 +1567,7 @@ const resolveQaReportSourceScript = (deps: RunNodeDeps, buildRequirement: BuildR
   if (
     buildRequirement.reason !== "missing_private_qa_dist" ||
     deps.args[0] !== "qa" ||
-    deps.env.AUROTRONE_FORCE_BUILD === "1" ||
+    deps.env.MAX_FORCE_BUILD === "1" ||
     statMtime(sourceEntrypoint, deps.fs) == null
   ) {
     return null;
@@ -1592,7 +1592,7 @@ function createRunNodeDeps(params: RunNodeMainParams) {
   const args = params.args ?? process.argv.slice(2);
   const execPath = process.execPath;
   const env = params.env ? { ...params.env } : { ...process.env };
-  env.AUROTRONE_DEV_SOURCE_ROOT ??= cwd;
+  env.MAX_DEV_SOURCE_ROOT ??= cwd;
   applyRunNodeCliProfile(args, env, execPath);
   const mutableState: RunNodeMutableState = {
     outputTee: null,
@@ -1646,9 +1646,9 @@ export function resolveRunNodePreparation(
 export async function runNodeMain(params: RunNodeMainParams = {}): Promise<RunNodeExit> {
   const deps = createRunNodeDeps(params);
   if (deps.args[0] === "qa") {
-    deps.env.AUROTRONE_BUILD_PRIVATE_QA = "1";
-    deps.env.AUROTRONE_ENABLE_PRIVATE_QA_CLI = "1";
-    deps.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS ??= "0";
+    deps.env.MAX_BUILD_PRIVATE_QA = "1";
+    deps.env.MAX_ENABLE_PRIVATE_QA_CLI = "1";
+    deps.env.MAX_DISABLE_BUNDLED_PLUGINS ??= "0";
     Object.assign(
       deps.env,
       resolveQaCodexApiKeyEnvPatch({
@@ -1688,7 +1688,7 @@ export async function runNodeMain(params: RunNodeMainParams = {}): Promise<RunNo
     releaseCleanup = await acquireManagedCleanup(deps.cancellation.signal);
     let exitCode: RunNodeExit = 1;
     if (shouldFastPathExistingDist(deps)) {
-      exitCode = await runAurotrone(deps);
+      exitCode = await runMax(deps);
       return await finishRun(exitCode);
     }
     const buildRequirement = resolveBuildRequirement(deps);
@@ -1742,7 +1742,7 @@ export async function runNodeMain(params: RunNodeMainParams = {}): Promise<RunNo
           return await finishRun(1);
         }
       }
-      exitCode = await runAurotrone(deps);
+      exitCode = await runMax(deps);
       return await finishRun(exitCode);
     }
 
@@ -1800,7 +1800,7 @@ export async function runNodeMain(params: RunNodeMainParams = {}): Promise<RunNo
     if (buildExitCode !== 0) {
       return await finishRun(buildExitCode);
     }
-    exitCode = await runAurotrone(deps);
+    exitCode = await runMax(deps);
     return await finishRun(exitCode);
   } catch (error) {
     cleanupJoined = !hasUnjoinedWork(error);

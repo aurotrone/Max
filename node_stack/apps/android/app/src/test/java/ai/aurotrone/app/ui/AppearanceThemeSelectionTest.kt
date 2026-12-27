@@ -1,10 +1,10 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.AppearanceThemeFamily
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.AppearanceThemeFamily
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.SecurePrefs
+import ai.max.app.ui.design.AuroDesignTheme
 import android.content.Context
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties

@@ -4,45 +4,45 @@ import Foundation
 import PackageDescription
 
 // Native transport is an explicit build opt-in; ordinary app builds need no XCFramework.
-let nativeIrohEnabled = ProcessInfo.processInfo.environment["AUROTRONE_IROH_NATIVE"] == "1"
+let nativeIrohEnabled = ProcessInfo.processInfo.environment["MAX_IROH_NATIVE"] == "1"
 let nativePackages: [Package.Dependency] = nativeIrohEnabled
-    ? [.package(path: "../../../crates/aurotrone-iroh-ffi")] : []
+    ? [.package(path: "../../../crates/max-iroh-ffi")] : []
 let nativeDependencies: [Target.Dependency] = nativeIrohEnabled
     ? [.product(
-        name: "AurotroneIroh",
-        package: "aurotrone-iroh-ffi",
+        name: "MaxIroh",
+        package: "max-iroh-ffi",
         condition: .when(platforms: [.iOS, .macOS]))] : []
 let nativeSettings: [SwiftSetting] = nativeIrohEnabled
-    ? [.define("AUROTRONE_IROH_NATIVE", .when(platforms: [.iOS, .macOS]))] : []
+    ? [.define("MAX_IROH_NATIVE", .when(platforms: [.iOS, .macOS]))] : []
 
 let package = Package(
-    name: "AurotroneKit",
+    name: "MaxKit",
     platforms: [
         .iOS(.v18),
         .macOS(.v15),
         .watchOS(.v11),
     ],
     products: [
-        .library(name: "AurotroneProtocol", targets: ["AurotroneProtocol"]),
-        .library(name: "AurotroneNativeState", targets: ["AurotroneNativeState"]),
-        .library(name: "AurotroneKit", targets: ["AurotroneKit"]),
-        .library(name: "AurotroneChatUI", targets: ["AurotroneChatUI"]),
+        .library(name: "MaxProtocol", targets: ["MaxProtocol"]),
+        .library(name: "MaxNativeState", targets: ["MaxNativeState"]),
+        .library(name: "MaxKit", targets: ["MaxKit"]),
+        .library(name: "MaxChatUI", targets: ["MaxChatUI"]),
     ],
     traits: [
         .trait(name: "Talk", description: "ElevenLabs cloud TTS / talk support"),
         .default(enabledTraits: ["Talk"]),
     ],
     dependencies: nativePackages + [
-        .package(path: "Tests/AurotroneWebKitTestSupport"),
-        .package(url: "https://github.com/aurotrone/ElevenLabsKit", exact: "0.1.3"),
+        .package(path: "Tests/MaxWebKitTestSupport"),
+        .package(url: "https://github.com/max/ElevenLabsKit", exact: "0.1.3"),
         .package(url: "https://github.com/groue/GRDB.swift.git", exact: "7.12.0"),
         .package(url: "https://github.com/mgriebling/SwiftMath", exact: "1.7.3"),
         .package(url: "https://github.com/swiftlang/swift-markdown", exact: "0.9.0"),
     ],
     targets: [
         .target(
-            name: "AurotroneProtocol",
-            path: "Sources/AurotroneProtocol",
+            name: "MaxProtocol",
+            path: "Sources/MaxProtocol",
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency"),
             ],
@@ -51,22 +51,22 @@ let package = Package(
             name: "GenerateGatewayProtocol",
             capability: .buildTool()),
         .target(
-            name: "AurotroneNativeState",
-            path: "Sources/AurotroneNativeState",
+            name: "MaxNativeState",
+            path: "Sources/MaxNativeState",
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency"),
             ]),
         .target(
-            name: "AurotroneKit",
+            name: "MaxKit",
             dependencies: nativeDependencies + [
-                "AurotroneNativeState",
-                "AurotroneProtocol",
+                "MaxNativeState",
+                "MaxProtocol",
                 .product(
                     name: "ElevenLabsKit",
                     package: "ElevenLabsKit",
                     condition: .when(platforms: [.iOS, .macOS], traits: ["Talk"])),
             ],
-            path: "Sources/AurotroneKit",
+            path: "Sources/MaxKit",
             resources: [
                 .process("Resources"),
             ],
@@ -74,15 +74,15 @@ let package = Package(
                 .enableUpcomingFeature("StrictConcurrency"),
             ]),
         .target(
-            name: "AurotroneChatUI",
+            name: "MaxChatUI",
             dependencies: [
-                "AurotroneKit",
-                "AurotroneProtocol",
+                "MaxKit",
+                "MaxProtocol",
                 .product(name: "GRDB", package: "GRDB.swift"),
                 .product(name: "Markdown", package: "swift-markdown"),
                 .product(name: "SwiftMath", package: "SwiftMath"),
             ],
-            path: "Sources/AurotroneChatUI",
+            path: "Sources/MaxChatUI",
             resources: [
                 .copy("Resources/Mermaid"),
                 .process("Resources/ChatIcons.xcassets"),
@@ -91,27 +91,27 @@ let package = Package(
                 .enableUpcomingFeature("StrictConcurrency"),
             ]),
         .testTarget(
-            name: "AurotroneKitTests",
+            name: "MaxKitTests",
             dependencies: nativeDependencies + [
                 .product(
-                    name: "AurotroneWebKitTestSupport",
-                    package: "AurotroneWebKitTestSupport",
+                    name: "MaxWebKitTestSupport",
+                    package: "MaxWebKitTestSupport",
                     condition: .when(platforms: [.macOS])),
-                "AurotroneKit",
-                "AurotroneChatUI",
-                "AurotroneProtocol",
+                "MaxKit",
+                "MaxChatUI",
+                "MaxProtocol",
                 .product(name: "GRDB", package: "GRDB.swift"),
             ],
-            path: "Tests/AurotroneKitTests",
+            path: "Tests/MaxKitTests",
             resources: [.copy("Fixtures")],
             swiftSettings: nativeSettings + [
                 .enableUpcomingFeature("StrictConcurrency"),
                 .enableExperimentalFeature("SwiftTesting"),
             ]),
         .testTarget(
-            name: "AurotroneNativeStateTests",
-            dependencies: ["AurotroneNativeState"],
-            path: "Tests/AurotroneNativeStateTests",
+            name: "MaxNativeStateTests",
+            dependencies: ["MaxNativeState"],
+            path: "Tests/MaxNativeStateTests",
             resources: [.copy("Fixtures")],
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency"),

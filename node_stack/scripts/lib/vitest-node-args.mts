@@ -2,7 +2,7 @@ import { parsePermissiveBooleanToken } from "./arg-utils.mts";
 
 export function resolveNodeCompilerArgs(env: NodeJS.ProcessEnv = process.env): string[] {
   return [
-    ...(parsePermissiveBooleanToken(env.AUROTRONE_VITEST_ENABLE_MAGLEV) === true
+    ...(parsePermissiveBooleanToken(env.MAX_VITEST_ENABLE_MAGLEV) === true
       ? []
       : ["--no-maglev"]),
     "--no-concurrent-sparkplug",

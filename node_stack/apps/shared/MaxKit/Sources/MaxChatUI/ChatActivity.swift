@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 /// A direct child of the chat (a subagent), as the activity row and its sheet show it.
 struct ChatActivityChild: Equatable, Identifiable {
@@ -39,7 +39,7 @@ struct ChatActivityChild: Equatable, Identifiable {
     }
 
     /// A session turn ending does not finish a child that yielded or still owns descendants.
-    static func state(of row: AurotroneChatSessionEntry) -> State {
+    static func state(of row: MaxChatSessionEntry) -> State {
         switch row.status {
         case "failed", "error": return .failed
         case "killed", "aborted", "stopped", "cancelled": return .stopped
@@ -60,7 +60,7 @@ struct ChatActivityChild: Equatable, Identifiable {
         }
     }
 
-    static func name(for row: AurotroneChatSessionEntry) -> String {
+    static func name(for row: MaxChatSessionEntry) -> String {
         let key = row.key
         let route = key.split(separator: ":", maxSplits: 2)
         let shortKey = route.count == 3 && route[0].lowercased() == "agent" ? String(route[2]) : key
@@ -80,7 +80,7 @@ struct ChatActivityChild: Equatable, Identifiable {
     /// stay out: the swarm progress view above the composer already shows them.
     static func roster<Rows: Collection>(
         _ rows: Rows,
-        workingOnly: Bool = false) -> [Self] where Rows.Element == AurotroneChatSessionEntry
+        workingOnly: Bool = false) -> [Self] where Rows.Element == MaxChatSessionEntry
     {
         let launchOrder = rows.indices.compactMap { index -> (
             key: (Double, Double, String),
@@ -120,16 +120,16 @@ struct ChatActivityChildren {
     }
 
     var load: Load = .pending
-    var completedRequest: AurotroneChatViewModel.ActivityChildrenRequest?
+    var completedRequest: MaxChatViewModel.ActivityChildrenRequest?
     var revision = 0
-    private(set) var rows: [String: AurotroneChatSessionEntry] = [:]
+    private(set) var rows: [String: MaxChatSessionEntry] = [:]
 
     var roster: [ChatActivityChild] {
         ChatActivityChild.roster(self.rows.values)
     }
 
     mutating func observe(
-        page: [AurotroneChatSessionEntry],
+        page: [MaxChatSessionEntry],
         parentKey: String,
         advertised: [String],
         source: Source = .partial)
@@ -152,7 +152,7 @@ struct ChatActivityChildren {
         // Absence from a bounded page is not a deletion.
     }
 
-    mutating func receive(_ list: AurotroneChatChildSessionsResult) {
+    mutating func receive(_ list: MaxChatChildSessionsResult) {
         if list.isComplete {
             let keys = Set(list.rows.map(\.key))
             self.rows = self.rows.filter { keys.contains($0.key) }
@@ -167,7 +167,7 @@ struct ChatActivityChildren {
         self.rows.removeValue(forKey: key)
     }
 
-    private mutating func accept(_ row: AurotroneChatSessionEntry, belongs: Bool, source: Source) {
+    private mutating func accept(_ row: MaxChatSessionEntry, belongs: Bool, source: Source) {
         var row = row
         var knownChild = false
         if let held = self.rows[row.key], row.sessionId == nil || held.sessionId == row.sessionId {
@@ -184,9 +184,9 @@ struct ChatActivityChildren {
     }
 
     private static func reconcile(
-        _ row: AurotroneChatSessionEntry,
-        with held: AurotroneChatSessionEntry,
-        source: Source) -> AurotroneChatSessionEntry?
+        _ row: MaxChatSessionEntry,
+        with held: MaxChatSessionEntry,
+        source: Source) -> MaxChatSessionEntry?
     {
         if let start = held.startedAt {
             if let end = row.endedAt, end < start { return nil }
@@ -235,10 +235,10 @@ struct ChatActivityChildren {
     }
 
     private static func afterCompletion(
-        _ row: AurotroneChatSessionEntry,
+        _ row: MaxChatSessionEntry,
         state: ChatActivityChild.State,
-        previous: AurotroneChatSessionEntry,
-        source: Source) -> AurotroneChatSessionEntry?
+        previous: MaxChatSessionEntry,
+        source: Source) -> MaxChatSessionEntry?
     {
         var row = row
         if state.isFinished {
@@ -365,7 +365,7 @@ struct ChatActivityPill: Equatable, Identifiable {
     var pullRequestState: ChatPullRequestState?
     var checkMark: ChatActivityCheckRow.Kind?
     /// A person's avatar in place of the leading glyph.
-    var person: AurotroneSessionPerson?
+    var person: MaxSessionPerson?
 
     /// Notices read as status: no button, nothing to open.
     var isPassive = false
@@ -378,11 +378,11 @@ struct ChatActivityPill: Equatable, Identifiable {
 struct ChatActivityInput {
     var approvalPending = false
     var children: [ChatActivityChild] = []
-    var goal: AurotroneChatSessionGoal?
+    var goal: MaxChatSessionGoal?
     var goalOperationLabel: String?
     var plan: ChatActivityPlan?
-    var pullRequests: AurotroneSessionPullRequestSnapshot?
-    var suggestions: [AurotroneSessionSuggestion] = []
+    var pullRequests: MaxSessionPullRequestSnapshot?
+    var suggestions: [MaxSessionSuggestion] = []
     var canResolveSuggestions = false
     /// Your own profile, so the pill names your own suggestion as yours.
     var viewerID: String?
@@ -436,7 +436,7 @@ enum ChatActivityRules {
             shimmers: true)
     }
 
-    static func goalLabel(_ status: AurotroneChatSessionGoal.Status?) -> String {
+    static func goalLabel(_ status: MaxChatSessionGoal.Status?) -> String {
         // "Pursuing goal" needs a receipt that ties the Goal to the run in progress; the phone has none yet,
         // and an active Goal alone is not proof that work is happening.
         switch status {
@@ -451,7 +451,7 @@ enum ChatActivityRules {
 
     /// The oldest pending suggestion, with who sent it. It opens the decision only for an owner.
     static func suggestion(
-        _ suggestion: AurotroneSessionSuggestion,
+        _ suggestion: MaxSessionSuggestion,
         opens: Bool,
         isYours: Bool = false) -> ChatActivityPill
     {
@@ -473,7 +473,7 @@ enum ChatActivityRules {
     }
 
     static func goal(
-        _ goal: AurotroneChatSessionGoal,
+        _ goal: MaxChatSessionGoal,
         operationLabel: String? = nil) -> ChatActivityPill
     {
         let label = operationLabel ?? self.goalLabel(goal.status)
@@ -581,7 +581,7 @@ enum ChatActivityFormat {
     }
 
     /// "184k/500k" against a budget, "184k used" without one, nothing before any use (formatGoalUsage).
-    static func goalUsage(_ goal: AurotroneChatSessionGoal) -> String? {
+    static func goalUsage(_ goal: MaxChatSessionGoal) -> String? {
         let used = goal.tokensUsed ?? 0
         if let budget = goal.tokenBudget, budget.isFinite { return "\(self.tokens(used))/\(self.tokens(budget))" }
         return used > 0 ? String(format: String(localized: "%@ used"), self.tokens(used)) : nil

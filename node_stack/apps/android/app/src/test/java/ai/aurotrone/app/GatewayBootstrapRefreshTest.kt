@@ -1,12 +1,12 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayErrorDetails
-import ai.aurotrone.app.gateway.GatewayRegistryEntry
-import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.protocol.AurotroneCameraCommand
-import ai.aurotrone.app.voice.TalkModeManager
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayErrorDetails
+import ai.max.app.gateway.GatewayRegistryEntry
+import ai.max.app.gateway.GatewayRegistryEntryKind
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.protocol.MaxCameraCommand
+import ai.max.app.voice.TalkModeManager
 import android.Manifest
 import android.content.Context
 import android.media.AudioRecord
@@ -50,7 +50,7 @@ class GatewayBootstrapRefreshTest {
     runBlocking {
       val app = RuntimeEnvironment.getApplication()
       app
-        .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
+        .getSharedPreferences("max.node", Context.MODE_PRIVATE)
         .edit()
         .clear()
         .commit()
@@ -210,7 +210,7 @@ class GatewayBootstrapRefreshTest {
       val app = RuntimeEnvironment.getApplication()
       // Robolectric owns this application's preference directory; no live app state is used.
       app
-        .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
+        .getSharedPreferences("max.node", Context.MODE_PRIVATE)
         .edit()
         .clear()
         .commit()
@@ -265,7 +265,7 @@ class GatewayBootstrapRefreshTest {
         val refreshed = withTimeout(5_000) { gateway.nodeConnects.receive() }
         assertEquals("node-token", refreshed.auth()["token"]?.jsonPrimitive?.content)
         assertNull(refreshed.auth()["bootstrapToken"])
-        assertTrue(refreshed["commands"]!!.jsonArray.any { it.jsonPrimitive.content == AurotroneCameraCommand.Snap.rawValue })
+        assertTrue(refreshed["commands"]!!.jsonArray.any { it.jsonPrimitive.content == MaxCameraCommand.Snap.rawValue })
         withTimeout(5_000) { runtime.gatewayConnectionDisplay.first { it.isConnected } }
         assertNull(prefs.loadGatewayCredentials(endpoint.stableId).bootstrapToken)
 

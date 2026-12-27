@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct GatewayBrowserSignInProgressTests {

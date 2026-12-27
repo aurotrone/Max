@@ -2,11 +2,11 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    @Entry public var openAuroSidebarIdentityMenu: AurotroneSidebarIdentityMenu?
+    @Entry public var openAuroSidebarIdentityMenu: MaxSidebarIdentityMenu?
 }
 
 /// Presentation supplied by the app's existing Gateway and navigation owners.
-public struct AurotroneSidebarIdentityMenu {
+public struct MaxSidebarIdentityMenu {
     let gatewayName: String?
     let isPrimary: Bool
     let content: AnyView
@@ -59,7 +59,7 @@ extension ChatSessionSidebar {
                 if let summary = self.attentionSummary(
                     sessions: self.rosterData?.rows ?? self.viewModel.sessions, now: now)
                 {
-                    AurotroneChatAttentionBadge(
+                    MaxChatAttentionBadge(
                         summary: summary,
                         targetID: "identity-footer",
                         presentation: self.$presentedAttention,
@@ -77,7 +77,7 @@ private struct ChatSidebarIdentityCard: View {
     @Environment(\.openAuroSidebarPeople) private var people
     @Environment(\.openAuroSidebarIdentityMenu) private var identityMenu
     @State private var hovered = false
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
 
     var body: some View {
         let person = self.people?.people.first { $0.id == self.people?.selfKey }
@@ -109,12 +109,12 @@ private struct ChatSidebarIdentityCard: View {
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: name)
-                        .font(AurotroneChatTypography.body(size: 13.5, weight: .semibold, relativeTo: .body))
+                        .font(MaxChatTypography.body(size: 13.5, weight: .semibold, relativeTo: .body))
                     HStack(spacing: 6) {
                         Text(verbatim: subtitle.text)
                         if subtitle.showsPrimary { Text("Primary").fixedSize() }
                     }
-                    .font(AurotroneChatTypography.body(size: 11, weight: .regular, relativeTo: .caption))
+                    .font(MaxChatTypography.body(size: 11, weight: .regular, relativeTo: .caption))
                     .foregroundStyle(subtitle.isHealthy ? Color.secondary : .orange)
                 }
                 .lineLimit(1)

@@ -1,12 +1,12 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearConnectionFailure
-import ai.aurotrone.wear.shared.WearEventType
-import ai.aurotrone.wear.shared.WearProxyCapability
-import ai.aurotrone.wear.shared.WearRealtimeTalkCodec
-import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
-import ai.aurotrone.wear.shared.WearReplyTextPage
-import ai.aurotrone.wear.shared.WearReplyTextStatus
+import ai.max.wear.shared.WearConnectionFailure
+import ai.max.wear.shared.WearEventType
+import ai.max.wear.shared.WearProxyCapability
+import ai.max.wear.shared.WearRealtimeTalkCodec
+import ai.max.wear.shared.WearRealtimeTalkSnapshot
+import ai.max.wear.shared.WearReplyTextPage
+import ai.max.wear.shared.WearReplyTextStatus
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle

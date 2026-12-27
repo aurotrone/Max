@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneProtocol
-@testable import AurotroneKit
+import MaxProtocol
+@testable import MaxKit
 
 @MainActor
 final class UnusedPCMStreamingAudioPlayer: PCMStreamingAudioPlaying {

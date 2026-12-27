@@ -1,6 +1,6 @@
 #if Talk
 import XCTest
-@testable import AurotroneKit
+@testable import MaxKit
 
 final class ElevenLabsTTSValidationTests: XCTestCase {
     func testTalkEndpointDefaultsAndInvalidExplicitURLs() throws {

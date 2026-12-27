@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatToolResultIngestionTests {
@@ -10,7 +10,7 @@ struct ChatToolResultIngestionTests {
     }
 
     private static let parallel = #"""
-    {"role":"user","timestamp":3,"__aurotrone":{"id":"carrier"},"content":[
+    {"role":"user","timestamp":3,"__max":{"id":"carrier"},"content":[
       {"type":"tool_result","tool_use_id":"a","name":"exec","content":"Alpha output"},
       {"type":"tool_result","tool_use_id":"b","name":"read","content":[{"type":"text","text":"Beta output"}]}
     ]}
@@ -28,19 +28,19 @@ struct ChatToolResultIngestionTests {
     private static let user = #"{"role":"user","timestamp":1,"content":"Check both"}"#
     private static let answer = #"{"role":"assistant","timestamp":4,"stopReason":"stop","content":"Both checked"}"#
 
-    private static func model() -> AurotroneChatViewModel {
-        AurotroneChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
+    private static func model() -> MaxChatViewModel {
+        MaxChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
     }
 
-    private static func deliver(_ raw: AnyCodable, to vm: AurotroneChatViewModel) throws {
+    private static func deliver(_ raw: AnyCodable, to vm: MaxChatViewModel) throws {
         try vm.handleTransportEvent(.sessionMessage(.init(
             sessionKey: "main",
-            message: GatewayPayloadDecoding.decode(raw, as: AurotroneChatMessage.self),
+            message: GatewayPayloadDecoding.decode(raw, as: MaxChatMessage.self),
             messageId: nil,
             messageSeq: nil)))
     }
 
-    private static func mergedResults(_ messages: [AurotroneChatMessage]) -> [String?] {
+    private static func mergedResults(_ messages: [MaxChatMessage]) -> [String?] {
         ChatTranscriptRow.mergeToolResults(in: messages).first?.content.filter(\.isToolResult).map(\.text) ?? []
     }
 
@@ -55,22 +55,22 @@ struct ChatToolResultIngestionTests {
           {"type":"tool_result","tool_use_id":"b","content":"String output"}
         ]}
         """#)
-        let message = try #require(await AurotroneChatViewModel.decodeMessages([raw]).first)
+        let message = try #require(await MaxChatViewModel.decodeMessages([raw]).first)
         #expect(message.content.filter(\.isToolResult).map(\.text) == ["Alpha\nBeta", "String output"])
     }
 
     private static func embeddedResult() throws -> AnyCodable {
         let url = try #require(Bundle.module.url(
             forResource: "claude-cli-embedded-tool-result", withExtension: "json", subdirectory: "Fixtures"))
-        let payload = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(contentsOf: url))
+        let payload = try JSONDecoder().decode(MaxChatHistoryPayload.self, from: Data(contentsOf: url))
         return try #require(payload.messages?.first)
     }
 
     @Test func `wire activity with unknown outcome does not claim result absent`() async throws {
         let url = try #require(Bundle.module.url(
             forResource: "claude-cli-embedded-tool-result", withExtension: "json", subdirectory: "Fixtures"))
-        let payload = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(contentsOf: url))
-        let messages = await AurotroneChatViewModel.decodeMessages(payload.messages ?? [], activity: payload.activity)
+        let payload = try JSONDecoder().decode(MaxChatHistoryPayload.self, from: Data(contentsOf: url))
+        let messages = await MaxChatViewModel.decodeMessages(payload.messages ?? [], activity: payload.activity)
         let message = try #require(messages.first)
         let items = ChatToolActivity.items(message: message)
         let item = try #require(items.first)
@@ -86,7 +86,7 @@ struct ChatToolResultIngestionTests {
 
     @Test func `recorded assistant result exposes nested output`() async throws {
         let raw = try Self.embeddedResult()
-        let messages = await AurotroneChatViewModel.decodeMessages([raw])
+        let messages = await MaxChatViewModel.decodeMessages([raw])
         let assistant = try #require(messages.first)
         let results = assistant.content.filter(\.isToolResult)
         let result = try #require(results.first)
@@ -104,7 +104,7 @@ struct ChatToolResultIngestionTests {
 
     @Test func `recorded assistant results do not create duplicate rows`() async throws {
         let raw = try Self.embeddedResult()
-        let messages = await AurotroneChatViewModel.decodeMessages([raw, raw])
+        let messages = await MaxChatViewModel.decodeMessages([raw, raw])
         let merged = ChatTranscriptRow.mergeToolResults(in: messages)
         #expect(merged.count == 1)
         #expect(merged.first.map { ChatToolActivity.items(message: $0).count } == 1)
@@ -120,7 +120,7 @@ struct ChatToolResultIngestionTests {
     }
 
     @Test func `parallel results`() async throws {
-        let messages = try await AurotroneChatViewModel.decodeMessages([Self.raw(Self.parallel)])
+        let messages = try await MaxChatViewModel.decodeMessages([Self.raw(Self.parallel)])
         #expect(messages.map(\.role) == ["toolResult", "toolResult"])
         #expect(messages.map(\.toolCallId) == ["a", "b"])
         #expect(messages.map(\.toolName) == ["exec", "read"])
@@ -128,9 +128,9 @@ struct ChatToolResultIngestionTests {
             "Alpha output", "Beta output",
         ])
         #expect(messages.map(\.transcriptMessageID) == ["carrier", "carrier"])
-        #expect(Set(messages.compactMap(AurotroneChatViewModel.dedupeKey)).count == 2)
+        #expect(Set(messages.compactMap(MaxChatViewModel.dedupeKey)).count == 2)
         #expect(Set(messages.map(\.id)).count == 2)
-        let merged = try await ChatTranscriptRow.mergeToolResults(in: AurotroneChatViewModel.decodeMessages(
+        let merged = try await ChatTranscriptRow.mergeToolResults(in: MaxChatViewModel.decodeMessages(
             [Self.user, Self.calls, Self.parallel, Self.answer].map(Self.raw)))
         #expect(merged.count == 3)
         let results = try #require(merged.first { $0.role == "assistant" }).content.filter(\.isToolResult)
@@ -148,23 +148,23 @@ struct ChatToolResultIngestionTests {
         let textFirst = try Self.raw(#"""
         {"role":"user","content":[{"type":"text","text":"Actual user text"},\#(Self.results)]}
         """#)
-        #expect(await AurotroneChatViewModel.decodeMessages([textFirst]).map(\.role) == [
+        #expect(await MaxChatViewModel.decodeMessages([textFirst]).map(\.role) == [
             "toolResult",
             "toolResult",
             "user",
         ])
-        #expect(await AurotroneChatViewModel.decodeMessages([carrier]).map(\.role) == [
+        #expect(await MaxChatViewModel.decodeMessages([carrier]).map(\.role) == [
             "toolResult",
             "toolResult",
             "user",
         ])
-        let merged = await ChatTranscriptRow.mergeToolResults(in: AurotroneChatViewModel.decodeMessages([
+        let merged = await ChatTranscriptRow.mergeToolResults(in: MaxChatViewModel.decodeMessages([
             calls,
             carrier,
         ]))
         #expect(merged.map(\.role) == ["assistant", "user"])
         #expect(!merged.contains { $0.isToolResult })
-        #expect(await Self.mergedResults(AurotroneChatViewModel.decodeMessages([calls, carrier])) == [
+        #expect(await Self.mergedResults(MaxChatViewModel.decodeMessages([calls, carrier])) == [
             "Alpha output", "Beta output",
         ])
         #expect(merged.last?.content.map(\.text) == ["Next instruction"])
@@ -177,11 +177,11 @@ struct ChatToolResultIngestionTests {
         }
         #expect(vm.messages.map(\.role) == ["assistant", "toolResult", "toolResult", "user"])
         #expect(ChatTranscriptRow.mergeToolResults(in: vm.messages).map(\.role) == ["assistant", "user"])
-        let turn = AurotroneChatViewModel.latestUserTurn(in: vm.messages)
+        let turn = MaxChatViewModel.latestUserTurn(in: vm.messages)
         #expect(turn?.timestamp == 3)
-        #expect(AurotroneChatViewModel.messageRange(after: turn, in: vm.messages).isEmpty)
+        #expect(MaxChatViewModel.messageRange(after: turn, in: vm.messages).isEmpty)
         let answer = try Self.raw(#"{"role":"assistant","timestamp":4,"stopReason":"stop","content":"Next answer"}"#)
-        #expect(AurotroneChatHistoryPresentation.replyText(
+        #expect(MaxChatHistoryPresentation.replyText(
             from: [calls, carrier, answer],
             runID: "legacy-run",
             submittedText: "Next instruction",
@@ -190,11 +190,11 @@ struct ChatToolResultIngestionTests {
 
     @Test func `mixed carrier results precede an adopted optimistic user`() throws {
         let carrier = try Self.raw(#"""
-        {"role":"user","timestamp":3,"idempotencyKey":"next:user","__aurotrone":{"id":"mixed"},"content":[
+        {"role":"user","timestamp":3,"idempotencyKey":"next:user","__max":{"id":"mixed"},"content":[
           \#(Self.results),{"type":"text","text":"Next instruction"}
         ]}
         """#)
-        let optimistic = AurotroneChatMessage(
+        let optimistic = MaxChatMessage(
             role: "user",
             content: [.init(type: "text", text: "Next instruction")],
             timestamp: 2.5,
@@ -202,7 +202,7 @@ struct ChatToolResultIngestionTests {
         let vm = Self.model()
         defer { vm.detachTransport() }
         try vm.replaceMessages([
-            GatewayPayloadDecoding.decode(Self.raw(Self.calls), as: AurotroneChatMessage.self),
+            GatewayPayloadDecoding.decode(Self.raw(Self.calls), as: MaxChatMessage.self),
             optimistic,
         ])
         for _ in 0..<2 {
@@ -214,20 +214,20 @@ struct ChatToolResultIngestionTests {
             #expect(vm.messages.compactMap(\.idempotencyKey) == ["next:user"])
             #expect(ChatTranscriptRow.mergeToolResults(in: vm.messages).map(\.role) == ["assistant", "user"])
             #expect(Self.mergedResults(vm.messages) == ["Alpha output", "Beta output"])
-            #expect(AurotroneChatViewModel.messageRange(
-                after: AurotroneChatViewModel.latestUserTurn(in: vm.messages), in: vm.messages).isEmpty)
+            #expect(MaxChatViewModel.messageRange(
+                after: MaxChatViewModel.latestUserTurn(in: vm.messages), in: vm.messages).isEmpty)
         }
     }
 
     @Test func `carrier turn boundary has one owner`() async throws {
         let calls = try Self.raw(Self.calls)
-        let pure = try Self.raw(#"{"role":"user","__aurotrone":{"turnBoundary":true},"content":[\#(Self.results)]}"#)
+        let pure = try Self.raw(#"{"role":"user","__max":{"turnBoundary":true},"content":[\#(Self.results)]}"#)
         let mixed = try Self.raw(#"""
-        {"role":"user","__aurotrone":{"turnBoundary":true},"content":[
+        {"role":"user","__max":{"turnBoundary":true},"content":[
           \#(Self.results),{"type":"text","text":"Next instruction"}
         ]}
         """#)
-        let pureMessages = await AurotroneChatViewModel.decodeMessages([calls, pure])
+        let pureMessages = await MaxChatViewModel.decodeMessages([calls, pure])
         #expect(pureMessages.map(\.turnBoundary) == [nil, true, nil])
         let pureMerged = ChatTranscriptRow.mergeToolResults(in: pureMessages)
         // The real gateway boundary still prevents attachment across turns.
@@ -238,7 +238,7 @@ struct ChatToolResultIngestionTests {
         #expect(ChatTranscriptRow.collapseCompletedWork(pureRows, runWorking: false)
             .filter(\.startsTurn).count == 1)
 
-        let mixedMessages = await AurotroneChatViewModel.decodeMessages([calls, mixed])
+        let mixedMessages = await MaxChatViewModel.decodeMessages([calls, mixed])
         #expect(mixedMessages.map(\.turnBoundary) == [nil, nil, nil, true])
         let mixedMerged = ChatTranscriptRow.mergeToolResults(in: mixedMessages)
         #expect(mixedMerged.map(\.role) == ["assistant", "user"])
@@ -250,7 +250,7 @@ struct ChatToolResultIngestionTests {
     }
 
     @Test func `unmatched result`() async throws {
-        let messages = try await AurotroneChatViewModel.decodeMessages([Self.raw(Self.parallel)])
+        let messages = try await MaxChatViewModel.decodeMessages([Self.raw(Self.parallel)])
         let orphan = try #require(ChatTranscriptRow.mergeToolResults(in: messages).first)
         #expect(orphan.isToolResult)
         #expect(ChatTranscriptRow(orphan)?.startsTurn == false)
@@ -258,9 +258,9 @@ struct ChatToolResultIngestionTests {
     }
 
     @Test func `error result preserves metadata`() async throws {
-        func activity(_ items: String) throws -> [AurotroneChatHistoryActivity] {
+        func activity(_ items: String) throws -> [MaxChatHistoryActivity] {
             try JSONDecoder().decode(
-                [AurotroneChatHistoryActivity].self,
+                [MaxChatHistoryActivity].self,
                 from: Data(#"[{"messageId":"carrier","items":[\#(items)]}]"#.utf8))
         }
         func item(_ id: String, call: String) -> String {
@@ -268,8 +268,8 @@ struct ChatToolResultIngestionTests {
         }
         let terminalA = item("terminal-a", call: #""toolCallId":"a","#)
         let terminalB = item("terminal-b", call: #""toolCallId":"b","#)
-        let messages = try await AurotroneChatViewModel.decodeMessages([Self.raw(#"""
-        {"role":"user","isError":true,"details":{"exitCode":1},"__aurotrone":{"id":"carrier","runId":"run-a"},"content":[
+        let messages = try await MaxChatViewModel.decodeMessages([Self.raw(#"""
+        {"role":"user","isError":true,"details":{"exitCode":1},"__max":{"id":"carrier","runId":"run-a"},"content":[
           {"type":"tool_result","tool_use_id":"a","name":"exec","is_error":true,
            "content":[{"type":"text","text":"Command failed"}]}
         ]}
@@ -282,19 +282,19 @@ struct ChatToolResultIngestionTests {
         #expect(message.activity?.map(\.itemId) == ["terminal-a"])
         #expect(message.transcriptRunID == "run-a")
         let call = try Self.raw(#"""
-        {"role":"assistant","__aurotrone":{"runId":"run-a"},"content":[
+        {"role":"assistant","__max":{"runId":"run-a"},"content":[
           {"type":"tool_use","id":"a","name":"exec","arguments":{}}
         ]}
         """#)
         let merged = await ChatTranscriptRow
-            .mergeToolResults(in: AurotroneChatViewModel.decodeMessages([call]) + messages)
+            .mergeToolResults(in: MaxChatViewModel.decodeMessages([call]) + messages)
         let result = try #require(merged.first?.content.last)
         #expect(result.text == "Command failed")
         #expect(result.isError == true)
         #expect(result.details == message.details)
         #expect(merged.first?.activity?.map(\.itemId) == ["terminal-a"])
 
-        let parallelMessages = try await AurotroneChatViewModel.decodeMessages(
+        let parallelMessages = try await MaxChatViewModel.decodeMessages(
             [Self.raw(Self.calls), Self.raw(Self.parallel)],
             activity: activity("\(terminalA),\(terminalB),\(item("carrier-status", call: ""))"))
         let parallelMerged = ChatTranscriptRow.mergeToolResults(in: parallelMessages)
@@ -305,16 +305,16 @@ struct ChatToolResultIngestionTests {
     @Test func `conflicting runs stay unmatched`() async throws {
         func call(run: String) throws -> AnyCodable {
             try Self.raw(#"""
-            {"role":"assistant","__aurotrone":{"runId":"\#(run)"},"content":[
+            {"role":"assistant","__max":{"runId":"\#(run)"},"content":[
               {"type":"tool_use","id":"a","name":"exec","arguments":{}}
             ]}
             """#)
         }
-        let messages = try await AurotroneChatViewModel.decodeMessages([
+        let messages = try await MaxChatViewModel.decodeMessages([
             call(run: "run-a"),
             call(run: "run-b"),
             Self.raw(#"""
-            {"role":"user","__aurotrone":{"runId":"run-a"},"content":[
+            {"role":"user","__max":{"runId":"run-a"},"content":[
               {"type":"tool_result","tool_use_id":"a","content":"A output"}
             ]}
             """#),
@@ -323,7 +323,7 @@ struct ChatToolResultIngestionTests {
         #expect(merged.count == 3)
         #expect(merged.last?.role == "toolResult")
         #expect(merged.first?.content.count == 1)
-        let legacy = try await AurotroneChatViewModel.decodeMessages([
+        let legacy = try await MaxChatViewModel.decodeMessages([
             call(run: "run-b"),
             Self.raw(#"""
             {"role":"user","idempotencyKey":"run-a:user","content":[
@@ -339,16 +339,16 @@ struct ChatToolResultIngestionTests {
 
     @Test func `latest user, legacy range and voice fallback ignore carriers`() async throws {
         let raw = try [Self.user, Self.answer, Self.parallel].map(Self.raw)
-        let messages = await AurotroneChatViewModel.decodeMessages(raw)
-        #expect(!AurotroneChatViewModel.hasUnansweredLatestUser(in: messages))
-        #expect(AurotroneChatViewModel.latestUserTurn(in: messages)?.timestamp == 1)
-        let turn = try await AurotroneChatViewModel.latestUserTurn(
-            in: AurotroneChatViewModel.decodeMessages([Self.raw(Self.user)]))
+        let messages = await MaxChatViewModel.decodeMessages(raw)
+        #expect(!MaxChatViewModel.hasUnansweredLatestUser(in: messages))
+        #expect(MaxChatViewModel.latestUserTurn(in: messages)?.timestamp == 1)
+        let turn = try await MaxChatViewModel.latestUserTurn(
+            in: MaxChatViewModel.decodeMessages([Self.raw(Self.user)]))
         let orderedRaw = try [Self.user, Self.parallel, Self.answer].map(Self.raw)
-        let ordered = await AurotroneChatViewModel.decodeMessages(orderedRaw)
-        let range = AurotroneChatViewModel.messageRange(after: turn, in: ordered)
+        let ordered = await MaxChatViewModel.decodeMessages(orderedRaw)
+        let range = MaxChatViewModel.messageRange(after: turn, in: ordered)
         #expect(ordered[range].contains { $0.content.first?.text == "Both checked" })
-        #expect(AurotroneChatHistoryPresentation.replyText(
+        #expect(MaxChatHistoryPresentation.replyText(
             from: orderedRaw, runID: "legacy-run", submittedText: "Check both", submittedAtMs: 1) == "Both checked")
 
         let vm = Self.model()
@@ -357,8 +357,8 @@ struct ChatToolResultIngestionTests {
             try Self.deliver(row, to: vm)
         }
         #expect(vm.messages.map(\.role) == ["user", "assistant", "toolResult", "toolResult"])
-        #expect(!AurotroneChatViewModel.hasUnansweredLatestUser(in: vm.messages))
-        #expect(AurotroneChatViewModel.latestUserTurn(in: vm.messages)?.timestamp == 1)
+        #expect(!MaxChatViewModel.hasUnansweredLatestUser(in: vm.messages))
+        #expect(MaxChatViewModel.latestUserTurn(in: vm.messages)?.timestamp == 1)
     }
 
     @Test func `equal parallel output keeps both calls and distinct runs`() async throws {
@@ -368,18 +368,18 @@ struct ChatToolResultIngestionTests {
           {"type":"tool_result","tool_use_id":"b","content":"OK"}
         ]}
         """#)
-        #expect(await AurotroneChatViewModel.decodeMessages([raw]).map(\.toolCallId) == ["a", "b"])
+        #expect(await MaxChatViewModel.decodeMessages([raw]).map(\.toolCallId) == ["a", "b"])
         let vm = Self.model()
         defer { vm.detachTransport() }
         try Self.deliver(raw, to: vm)
         #expect(vm.messages.map(\.toolCallId) == ["a", "b"])
         let runs = try Self.raw(#"""
-        {"role":"user","timestamp":3,"__aurotrone":{"id":"canonical-carrier"},"content":[
+        {"role":"user","timestamp":3,"__max":{"id":"canonical-carrier"},"content":[
           {"type":"tool_result","tool_use_id":"a","runId":"run-a","content":"OK"},
           {"type":"tool_result","tool_use_id":"a","runId":"run-b","content":"OK"}
         ]}
         """#)
-        #expect(await AurotroneChatViewModel.decodeMessages([runs, runs]).map(\.transcriptRunID) == ["run-a", "run-b"])
+        #expect(await MaxChatViewModel.decodeMessages([runs, runs]).map(\.transcriptRunID) == ["run-a", "run-b"])
         let runsVM = Self.model()
         defer { runsVM.detachTransport() }
         for _ in 0..<2 {
@@ -389,12 +389,12 @@ struct ChatToolResultIngestionTests {
         #expect(runsVM.messages.map(\.transcriptMessageID) == ["canonical-carrier", "canonical-carrier"])
 
         let missingIDs = try Self.raw(#"""
-        {"role":"user","timestamp":3,"__aurotrone":{"id":"missing-call-ids"},"content":[
+        {"role":"user","timestamp":3,"__max":{"id":"missing-call-ids"},"content":[
           {"type":"tool_result","content":"Alpha output"},
           {"type":"tool_result","content":"Beta output"}
         ]}
         """#)
-        #expect(await AurotroneChatViewModel.decodeMessages([missingIDs, missingIDs]).map { $0.content.first?.text }
+        #expect(await MaxChatViewModel.decodeMessages([missingIDs, missingIDs]).map { $0.content.first?.text }
             == ["Alpha output", "Beta output"])
         let missingVM = Self.model()
         defer { missingVM.detachTransport() }
@@ -404,7 +404,7 @@ struct ChatToolResultIngestionTests {
         #expect(missingVM.messages.map { $0.content.first?.text } == ["Alpha output", "Beta output"])
 
         let native = try Self.raw(#"{"role":"toolResult","timestamp":5,"content":"Native output"}"#)
-        #expect(await AurotroneChatViewModel.decodeMessages([native, native]).count == 1)
+        #expect(await MaxChatViewModel.decodeMessages([native, native]).count == 1)
         let nativeVM = Self.model()
         defer { nativeVM.detachTransport() }
         for _ in 0..<2 {
@@ -418,7 +418,7 @@ struct ChatToolResultIngestionTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let carrierID = "opaque:tool-result:7"
         let raw = try Self.raw(Self.parallel.replacingOccurrences(of: "carrier", with: carrierID))
-        let vm = AurotroneChatViewModel(
+        let vm = MaxChatViewModel(
             sessionKey: "main", transport: ToolResultIngestionTransport(), outbox: store)
         defer { vm.detachTransport() }
         try Self.deliver(raw, to: vm)
@@ -431,7 +431,7 @@ struct ChatToolResultIngestionTests {
 
         // Reconnect with another session visible: there is no visible ancestry
         // fallback, so the persisted tip must match the gateway's exact leaf.
-        let reconnect = AurotroneChatViewModel(
+        let reconnect = MaxChatViewModel(
             sessionKey: "other", transport: ToolResultIngestionTransport(), outbox: store)
         defer { reconnect.detachTransport() }
         #expect(await reconnect.reconcileOutboxBranchScope(
@@ -445,25 +445,25 @@ struct ChatToolResultIngestionTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let carrierID = "opaque:tool-result:7"
         let carrier = try Self.raw(Self.parallel.replacingOccurrences(of: "carrier", with: carrierID))
-        let vm = AurotroneChatViewModel(
+        let vm = MaxChatViewModel(
             sessionKey: "main", transport: ToolResultIngestionTransport(), transcriptCache: store, outbox: store)
         defer { vm.detachTransport() }
         #expect(await vm.applyHistoryPayload(
             .init(sessionKey: "main", sessionId: nil, messages: [carrier], thinkingLevel: nil),
             for: vm.beginHistoryRequest(),
             preservingOptimisticLocalMessages: false,
-            decodedMessages: AurotroneChatViewModel.decodeMessages([carrier])))
+            decodedMessages: MaxChatViewModel.decodeMessages([carrier])))
         await vm.pendingCacheWriteTask?.value
         let scope = try #require(vm.outboxBranchScope(for: vm.currentSessionSnapshot()))
         let state = try #require(await store.branchState(for: scope))
         #expect(state.lastActiveLeafEntryID == carrierID)
         #expect(await store.enqueueCommand(Self.command("queued-before-history-advances", scope: scope)))
-        let descendant = try Self.raw(#"{"role":"assistant","__aurotrone":{"id":"next-leaf"},"content":"Done"}"#)
+        let descendant = try Self.raw(#"{"role":"assistant","__max":{"id":"next-leaf"},"content":"Done"}"#)
         #expect(await vm.applyHistoryPayload(
             .init(sessionKey: "main", sessionId: nil, messages: [carrier, descendant], thinkingLevel: nil),
             for: vm.beginHistoryRequest(),
             preservingOptimisticLocalMessages: false,
-            decodedMessages: AurotroneChatViewModel.decodeMessages([carrier, descendant])))
+            decodedMessages: MaxChatViewModel.decodeMessages([carrier, descendant])))
         await vm.pendingCacheWriteTask?.value
 
         // Exercise the actual SQLite encode/decode path before branch ancestry
@@ -480,11 +480,11 @@ struct ChatToolResultIngestionTests {
         #expect(await store.claimNextCommand()?.id == "queued-before-history-advances")
     }
 
-    private static func branch(leaf: String) -> AurotroneChatSessionBranch {
+    private static func branch(leaf: String) -> MaxChatSessionBranch {
         .init(leafEntryId: leaf, headline: "Current path", messageCount: 3, updatedAt: nil, active: true)
     }
 
-    private static func command(_ id: String, scope: AurotroneChatOutboxScope) -> AurotroneChatOutboxCommand {
+    private static func command(_ id: String, scope: MaxChatOutboxScope) -> MaxChatOutboxCommand {
         .init(
             id: id,
             sessionKey: scope.sessionKey,
@@ -500,20 +500,20 @@ struct ChatToolResultIngestionTests {
     @Test func `confirmed yield speaks its acknowledgment hides its card and keeps work in place`() throws {
         let json = #"""
         [
-          {"role":"user","timestamp":1,"content":"Audit everything","__aurotrone":{"runId":"run-1"}},
-          {"role":"assistant","timestamp":2,"stopReason":"toolUse","__aurotrone":{"runId":"run-1"},"content":[
+          {"role":"user","timestamp":1,"content":"Audit everything","__max":{"runId":"run-1"}},
+          {"role":"assistant","timestamp":2,"stopReason":"toolUse","__max":{"runId":"run-1"},"content":[
             {"type":"toolCall","id":"e1","name":"exec","arguments":{"command":"git log"}}]},
           {"role":"toolResult","toolCallId":"e1","toolName":"exec","timestamp":3,"content":"ok",
-           "__aurotrone":{"runId":"run-1"}},
-          {"role":"assistant","timestamp":4,"stopReason":"toolUse","__aurotrone":{"runId":"run-1"},"content":[
+           "__max":{"runId":"run-1"}},
+          {"role":"assistant","timestamp":4,"stopReason":"toolUse","__max":{"runId":"run-1"},"content":[
             {"type":"toolCall","id":"y1","name":"sessions_yield","arguments":{"waitFor":"subagents"}}]},
           {"role":"toolResult","toolCallId":"y1","toolName":"sessions_yield","timestamp":5,"content":"Yielded.",
            "details":{"status":"yielded","acknowledgment":"I'll report back once the audit lands."},
-           "__aurotrone":{"runId":"run-1","id":"yield-receipt"}},
-          {"role":"assistant","timestamp":6,"stopReason":"stop","content":"Audit landed.","__aurotrone":{"runId":"run-1"}}
+           "__max":{"runId":"run-1","id":"yield-receipt"}},
+          {"role":"assistant","timestamp":6,"stopReason":"stop","content":"Audit landed.","__max":{"runId":"run-1"}}
         ]
         """#
-        let decoded = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(json.utf8))
+        let decoded = try JSONDecoder().decode([MaxChatMessage].self, from: Data(json.utf8))
         let messages = ChatTranscriptRow.mergeToolResults(in: decoded.flatMap(\.ingestedMessages))
 
         let spoken = "I'll report back once the audit lands."
@@ -522,8 +522,8 @@ struct ChatToolResultIngestionTests {
         // It closes the handoff, not the run: a resumed final reply still settles in place.
         #expect(acknowledgment.stoppedForToolUse)
         // Its identity follows the receipt, so re-read history keeps one copy.
-        #expect(AurotroneChatViewModel.historySourceIdentity(for: acknowledgment) != nil)
-        let reread = AurotroneChatViewModel.dedupeMessages(
+        #expect(MaxChatViewModel.historySourceIdentity(for: acknowledgment) != nil)
+        let reread = MaxChatViewModel.dedupeMessages(
             decoded.flatMap(\.ingestedMessages) + decoded.flatMap(\.ingestedMessages))
         #expect(reread.count { $0.content.first?.text == spoken } == 1)
         let yieldRow = try #require(messages.first { $0.content.contains { $0.id == "y1" } })

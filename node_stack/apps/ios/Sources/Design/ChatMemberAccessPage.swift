@@ -1,13 +1,13 @@
-import AurotroneChatUI
+import MaxChatUI
 import SwiftUI
 
 /// One person's access to the chat: pick a level and it applies once the Gateway takes it. Nothing here
 /// removes anyone.
 struct ChatMemberAccessPage: View {
-    let viewModel: AurotroneChatViewModel
-    let person: AurotroneChatSessionPerson
+    let viewModel: MaxChatViewModel
+    let person: MaxChatSessionPerson
     @Environment(\.dismiss) private var dismiss
-    @State private var pending: AurotroneChatSessionAccess?
+    @State private var pending: MaxChatSessionAccess?
 
     var body: some View {
         let profileID = self.person.profileID ?? self.person.id
@@ -45,14 +45,14 @@ struct ChatMemberAccessPage: View {
             ToolbarItem(placement: .principal) {
                 // The person as People and Share show them: their avatar beside the name.
                 HStack(spacing: 10) {
-                    AurotroneChatPersonInitials(
+                    MaxChatPersonInitials(
                         name: self.person.name,
-                        hue: AurotroneChatParticipantColors.hue(for: profileID),
+                        hue: MaxChatParticipantColors.hue(for: profileID),
                         size: 34)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: self.person.name)
-                            .font(AurotroneChatTypography.headline).lineLimit(1).truncationMode(.tail)
-                        Text("Access").font(AurotroneChatTypography.caption).foregroundStyle(.secondary)
+                            .font(MaxChatTypography.headline).lineLimit(1).truncationMode(.tail)
+                        Text("Access").font(MaxChatTypography.caption).foregroundStyle(.secondary)
                     }
                 }
                 .accessibilityElement(children: .combine)

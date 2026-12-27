@@ -1,12 +1,12 @@
 import CoreFoundation
 import Foundation
-import AurotroneKit
+import MaxKit
 import WebKit
 
 /// Signs Control UI connect challenges without exposing the device private key to page storage.
 @MainActor
 final class ControlUINativeGatewayAuthHandler: NSObject, WKScriptMessageHandlerWithReply {
-    static let name = "AurotroneNativeGatewayAuth"
+    static let name = "MaxNativeGatewayAuth"
 
     struct Request {
         let id: String

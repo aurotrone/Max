@@ -1,15 +1,15 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
-struct AurotroneLoggingTests {
+struct MaxLoggingTests {
     @MainActor
     @Test func `existing loggers follow changes to the app verbosity preference`() async {
         await TestIsolation.withUserDefaultsValues([
             appLogLevelKey: Logger.Level.info.rawValue,
             debugFileLogEnabledKey: false,
         ]) {
-            let logger = Logger(subsystem: "ai.aurotrone", category: "logging-test")
+            let logger = Logger(subsystem: "ai.max", category: "logging-test")
             var renderedMessages = 0
             func message() -> Logger.Message {
                 renderedMessages += 1

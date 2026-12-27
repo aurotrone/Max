@@ -1,12 +1,12 @@
 #if DEBUG
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import UIKit
 
 /// Simulator proof without a Gateway. Recorded inputs go through the real coordinator path
 /// (mapper, manager, ActivityKit, widget), so the island shows exactly what a live turn would.
-/// `--aurotrone-live-activity-fixture tour` plays every state; a state name holds that state.
-/// `--aurotrone-live-activity-avatar <path>` sets the agent's image.
+/// `--max-live-activity-fixture tour` plays every state; a state name holds that state.
+/// `--max-live-activity-avatar <path>` sets the agent's image.
 @MainActor
 enum LiveActivityFixture {
     private static let session = "agent:main:fix-login-redirect"
@@ -65,7 +65,7 @@ enum LiveActivityFixture {
         manager.updateVoice(nil)
         switch name {
         case "thinking":
-            manager.updateTurn(self.input(AurotroneChatLiveTurn(
+            manager.updateTurn(self.input(MaxChatLiveTurn(
                 sessionKey: self.session, sessionTitle: self.title, isActive: true)))
         case let plan where plan.hasPrefix("plan-"):
             let index = Int(plan.dropFirst(5)) ?? 0
@@ -87,7 +87,7 @@ enum LiveActivityFixture {
                 summary: "Check the generated output",
                 allowedDecisions: ["deny", "allow-once"])))
         case "other-chat":
-            manager.updateTurn(self.input(AurotroneChatLiveTurn(
+            manager.updateTurn(self.input(MaxChatLiveTurn(
                 sessionKey: "agent:main:other",
                 sessionTitle: "Other chat")))
         case "review":
@@ -115,13 +115,13 @@ enum LiveActivityFixture {
             manager.updateTurn(self.input(turn))
         case "finished":
             manager.updateTurn(self.input(self.toolTurn()))
-            var turn = AurotroneChatLiveTurn(sessionKey: self.session, sessionTitle: self.title)
+            var turn = MaxChatLiveTurn(sessionKey: self.session, sessionTitle: self.title)
             turn.lastReply = "Fixed. The redirect now keeps the return URL, and all 42 tests pass."
             turn.lastReplyID = UUID()
             manager.updateTurn(self.input(turn))
         case "failed":
             manager.updateTurn(self.input(self.toolTurn()))
-            var turn = AurotroneChatLiveTurn(sessionKey: self.session, sessionTitle: self.title)
+            var turn = MaxChatLiveTurn(sessionKey: self.session, sessionTitle: self.title)
             turn.errorText = "The model stopped responding. Try again in a moment."
             manager.updateTurn(self.input(turn))
         case "offline":
@@ -132,7 +132,7 @@ enum LiveActivityFixture {
     }
 
     private static func input(
-        _ turn: AurotroneChatLiveTurn,
+        _ turn: MaxChatLiveTurn,
         approval: LiveActivityApprovalInput? = nil,
         connected: Bool = true) -> LiveActivityTurnInput
     {
@@ -140,23 +140,23 @@ enum LiveActivityFixture {
     }
 
     private static func idle() -> LiveActivityTurnInput {
-        self.input(AurotroneChatLiveTurn(sessionKey: self.session, sessionTitle: self.title))
+        self.input(MaxChatLiveTurn(sessionKey: self.session, sessionTitle: self.title))
     }
 
-    private static func planTurn(current: Int) -> AurotroneChatLiveTurn {
-        AurotroneChatLiveTurn(
+    private static func planTurn(current: Int) -> MaxChatLiveTurn {
+        MaxChatLiveTurn(
             sessionKey: self.session,
             sessionTitle: self.title,
             isActive: true,
             plan: self.plan.enumerated().map { index, text in
-                AurotroneChatLiveTurn.PlanStep(
+                MaxChatLiveTurn.PlanStep(
                     text: text,
                     status: index < current ? .completed : index == current ? .inProgress : .pending)
             })
     }
 
-    private static func toolTurn() -> AurotroneChatLiveTurn {
-        AurotroneChatLiveTurn(
+    private static func toolTurn() -> MaxChatLiveTurn {
+        MaxChatLiveTurn(
             sessionKey: self.session,
             sessionTitle: self.title,
             isActive: true,
@@ -168,7 +168,7 @@ enum LiveActivityFixture {
 
     private static func avatar() -> UIImage? {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let index = arguments.firstIndex(of: "--aurotrone-live-activity-avatar"), index + 1 < arguments.count
+        guard let index = arguments.firstIndex(of: "--max-live-activity-avatar"), index + 1 < arguments.count
         else { return nil }
         return UIImage(contentsOfFile: arguments[index + 1])
     }

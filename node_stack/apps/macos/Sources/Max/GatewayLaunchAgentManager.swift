@@ -35,11 +35,11 @@ enum GatewayLaunchAgentManager {
                   GatewayLaunchAgentManager.bundledRuntimeReplacementError(
                       appManaged: true, installedRuntimePath: executable, stateDirectory: stateDirectory) == nil
             else { return false }
-            let package = stateDirectory.appendingPathComponent("git-install/aurotrone").resolvingSymlinksInPath()
+            let package = stateDirectory.appendingPathComponent("git-install/max").resolvingSymlinksInPath()
             let build = package.deletingLastPathComponent().lastPathComponent
             let releases = stateDirectory.resolvingSymlinksInPath().appendingPathComponent("git-install/releases")
-            guard !build.hasPrefix("."), package.path == releases.appendingPathComponent("\(build)/aurotrone").path,
-                  entry == package.appendingPathComponent("aurotrone.mjs").path
+            guard !build.hasPrefix("."), package.path == releases.appendingPathComponent("\(build)/max").path,
+                  entry == package.appendingPathComponent("max.mjs").path
             else { return false }
 
             struct InstallOwner: Decodable {
@@ -48,7 +48,7 @@ enum GatewayLaunchAgentManager {
                 let displayName: String
                 let updateHint: String
             }
-            let marker = package.appendingPathComponent("aurotrone-install-owner.json")
+            let marker = package.appendingPathComponent("max-install-owner.json")
             guard (try? marker.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true,
                   let file = try? FileHandle(forReadingFrom: marker) else { return false }
             defer { try? file.close() }
@@ -67,7 +67,7 @@ enum GatewayLaunchAgentManager {
                     FileManager.default.contentsEqual(atPath: runtime.serviceBun.path, andPath: runtime.bun.path)),
                 let entry = GatewayLaunchAgentManager.serviceCLIEntrypoint(concrete)
             else { return false }
-            // The launcher serves a clone of a seeded package at releases/<build ID>/aurotrone.
+            // The launcher serves a clone of a seeded package at releases/<build ID>/max.
             if self.selectsRelease {
                 return entry.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent ==
                     runtime.root.lastPathComponent
@@ -82,10 +82,10 @@ enum GatewayLaunchAgentManager {
     }
 
     private static let serviceCLIEntrypoints = [
-        "aurotrone.mjs", "dist/index.js", "dist/index.mjs", "dist/entry.js", "dist/entry.mjs",
+        "max.mjs", "dist/index.js", "dist/index.mjs", "dist/entry.js", "dist/entry.mjs",
     ]
 
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "gateway.launchd")
+    private static let logger = Logger(subsystem: "ai.max", category: "gateway.launchd")
     private static let disableLaunchAgentMarker = "disable-launchagent"
     /// A first-run daemon command may wait behind state integrity checks and the shared startup-
     /// migration lease. Keep the app from killing healthy migration work before it can finish.
@@ -100,7 +100,7 @@ enum GatewayLaunchAgentManager {
             return testingDisableLaunchAgentMarkerURL
         }
         #endif
-        return self.disableLaunchAgentMarkerURL(in: AurotronePaths.stateDirURL)
+        return self.disableLaunchAgentMarkerURL(in: MaxPaths.stateDirURL)
     }
 
     static func disableLaunchAgentMarkerURL(in stateDirectoryURL: URL) -> URL {
@@ -159,21 +159,21 @@ enum GatewayLaunchAgentManager {
     private static func profile(forLaunchAgentLabel label: String) -> AppProfile? {
         let base = AppProfile(environment: [:])
         if label == base.gatewayLaunchAgentLabel { return base }
-        let prefix = "ai.aurotrone."
+        let prefix = "ai.max."
         guard label.hasPrefix(prefix) else { return nil }
         let name = String(label.dropFirst(prefix.count))
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": name])
+        let profile = AppProfile(environment: ["MAX_PROFILE": name])
         return profile.name == name && profile.gatewayLaunchAgentLabel == label ? profile : nil
     }
 
     private static func isCanonicalGatewayClaim(_ snapshot: LaunchAgentPlistSnapshot) -> Bool {
-        snapshot.environment["AUROTRONE_SERVICE_MARKER"] == "aurotrone" &&
-            snapshot.environment["AUROTRONE_SERVICE_KIND"] == "gateway" &&
+        snapshot.environment["MAX_SERVICE_MARKER"] == "max" &&
+            snapshot.environment["MAX_SERVICE_KIND"] == "gateway" &&
             snapshot.programArguments.contains("gateway")
     }
 
     private static var generatedEnvironmentDirectoryURL: URL {
-        AurotronePaths.stateDirURL.appendingPathComponent("service-env", isDirectory: true)
+        MaxPaths.stateDirURL.appendingPathComponent("service-env", isDirectory: true)
     }
 
     static func isLaunchAgentWriteDisabled() -> Bool {
@@ -398,7 +398,7 @@ enum GatewayLaunchAgentManager {
         installedRuntimePath: String?,
         stateDirectory: URL) -> String?
     {
-        guard appManaged else { return "Gateway service is not managed by Aurotrone.app" }
+        guard appManaged else { return "Gateway service is not managed by Max.app" }
         guard let installedRuntimePath else { return "Gateway service runtime could not be inspected" }
         let directory = stateDirectory.appendingPathComponent("runtime", isDirectory: true)
         let pin = URL(fileURLWithPath: installedRuntimePath)
@@ -579,7 +579,7 @@ enum GatewayLaunchAgentManager {
         guard self.serviceCLIEntrypoint(prefix) != nil else { return nil }
         return InstalledServiceCLI(
             prefix: self.concreteServicePrefix(prefix),
-            sqliteLibrary: snapshot.environment["AUROTRONE_SQLITE_LIBRARY"],
+            sqliteLibrary: snapshot.environment["MAX_SQLITE_LIBRARY"],
             environment: snapshot.environment,
             usesGeneratedEnvironment: snapshot.programArguments.first == "/bin/sh" ||
                 snapshot.programArguments.first == environmentWrapper.path,
@@ -589,10 +589,10 @@ enum GatewayLaunchAgentManager {
 
     /// A launcher service runs its selected release; name that release through the launcher's slot.
     static func launcherSelectedPrefix(_ prefix: [String], profile: AppProfile = .current) -> [String] {
-        let launcher = profile.stateDirectoryURL().appendingPathComponent("git-install/aurotrone-launcher.mjs")
+        let launcher = profile.stateDirectoryURL().appendingPathComponent("git-install/max-launcher.mjs")
         guard let entry = prefix.last, URL(fileURLWithPath: entry).standardizedFileURL == launcher.standardizedFileURL
         else { return prefix }
-        let slot = launcher.deletingLastPathComponent().appendingPathComponent("aurotrone/aurotrone.mjs")
+        let slot = launcher.deletingLastPathComponent().appendingPathComponent("max/Max.mjs")
         return prefix.dropLast() + [slot.path]
     }
 
@@ -702,7 +702,7 @@ extension GatewayLaunchAgentManager {
             }
         }
         let environment = command["environment"] as? [String: Any]
-        return self.validGatewayPort(environment?["AUROTRONE_GATEWAY_PORT"] as? String)
+        return self.validGatewayPort(environment?["MAX_GATEWAY_PORT"] as? String)
     }
 
     private static func validGatewayPort(_ raw: String?) -> Int? {
@@ -845,7 +845,7 @@ extension GatewayLaunchAgentManager {
                   ], options: [.sortedKeys, .withoutEscapingSlashes]),
                   let restoration = String(bytes: data, encoding: .utf8)
             else {
-                return .failure("Gateway recovery requires this app's bundled installer. Reinstall Aurotrone.app.")
+                return .failure("Gateway recovery requires this app's bundled installer. Reinstall Max.app.")
             }
             selectedCLI = InstalledServiceCLI(
                 prefix: runtime.cliCommand,
@@ -881,7 +881,7 @@ extension GatewayLaunchAgentManager {
             }
         } catch {
             return .failure("The Gateway service runtime could not be prepared (\(error.localizedDescription)). " +
-                "Retry, or reinstall Aurotrone.app if it keeps failing.")
+                "Retry, or reinstall Max.app if it keeps failing.")
         }
         defer { prepared?.discard() }
         let invocation = await self.daemonInvocation(runtime: runtime, installedCLI: selectedCLI)
@@ -1013,8 +1013,8 @@ extension GatewayLaunchAgentManager {
         }
         var environment = self.daemonEnvironment(runtime: runtime, installedCLI: installedCLI, profile: profile)
         if let stateDirectory {
-            environment["AUROTRONE_STATE_DIR"] = stateDirectory.path
-            environment["AUROTRONE_CONFIG_PATH"] = stateDirectory.appendingPathComponent("aurotrone.json").path
+            environment["MAX_STATE_DIR"] = stateDirectory.path
+            environment["MAX_CONFIG_PATH"] = stateDirectory.appendingPathComponent("max.json").path
         }
         return DaemonInvocation(
             prefix: prefix,
@@ -1037,21 +1037,21 @@ extension GatewayLaunchAgentManager {
         var paths = installedPaths + searchPaths
         if let runtime {
             paths.insert(runtime.bun.deletingLastPathComponent().path, at: 0)
-            result["AUROTRONE_SQLITE_LIBRARY"] = runtime.sqliteLibrary.path
+            result["MAX_SQLITE_LIBRARY"] = runtime.sqliteLibrary.path
         }
         if let installedCLI {
             if let executable = installedCLI.prefix.first {
                 paths.insert(URL(fileURLWithPath: executable).deletingLastPathComponent().path, at: 0)
             }
-            result["AUROTRONE_SQLITE_LIBRARY"] = installedCLI.sqliteLibrary
+            result["MAX_SQLITE_LIBRARY"] = installedCLI.sqliteLibrary
         }
         var seen = Set<String>()
         result["PATH"] = paths.filter { seen.insert($0).inserted }.joined(separator: ":")
-        result["AUROTRONE_PROFILE"] = profile.name ?? "default"
+        result["MAX_PROFILE"] = profile.name ?? "default"
         if profile.isActive || runtime != nil || installedCLI != nil {
             let directory = profile.stateDirectoryURL()
-            result["AUROTRONE_STATE_DIR"] = directory.path
-            result["AUROTRONE_CONFIG_PATH"] = directory.appendingPathComponent("aurotrone.json").path
+            result["MAX_STATE_DIR"] = directory.path
+            result["MAX_CONFIG_PATH"] = directory.appendingPathComponent("max.json").path
         }
         return GatewayChildSupervisor.environmentWithoutSupervisorMarkers(result)
     }
@@ -1075,7 +1075,7 @@ extension GatewayLaunchAgentManager {
     static func setTestingInterceptDaemonCommands(
         _ intercept: Bool,
         beforeReturning hook: (@Sendable ([String]) async -> Void)? = nil,
-        resolveCLI: @escaping CommandResolver.LocalCLIResolver = { _, _ in .executable(["aurotrone"]) })
+        resolveCLI: @escaping CommandResolver.LocalCLIResolver = { _, _ in .executable(["max"]) })
     {
         self.testingState.withLock {
             $0.resolveCLI = intercept ? resolveCLI : nil

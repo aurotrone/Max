@@ -1,9 +1,9 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatComposerOwner
-import ai.aurotrone.app.chat.ChatController
-import ai.aurotrone.app.chat.ChatMessage
-import ai.aurotrone.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatComposerOwner
+import ai.max.app.chat.ChatController
+import ai.max.app.chat.ChatMessage
+import ai.max.app.chat.ChatMessageContent
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState

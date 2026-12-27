@@ -1,8 +1,8 @@
-package ai.aurotrone.app.wear
+package ai.max.app.wear
 
-import ai.aurotrone.wear.shared.WearReplyText
-import ai.aurotrone.wear.shared.WearReplyTextPage
-import ai.aurotrone.wear.shared.WearReplyTextStatus
+import ai.max.wear.shared.WearReplyText
+import ai.max.wear.shared.WearReplyTextPage
+import ai.max.wear.shared.WearReplyTextStatus
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -39,15 +39,15 @@ internal fun JsonElement.wearTextPart(includeNonText: Boolean = false): String? 
     }
   }
 
-internal fun wearReplyEntryId(source: JsonObject): String? = ((source["__aurotrone"] as? JsonObject)?.get("id") as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
+internal fun wearReplyEntryId(source: JsonObject): String? = ((source["__max"] as? JsonObject)?.get("id") as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
 
-internal fun wearReplyIsSynthetic(source: JsonObject): Boolean = source["aurotroneMessageToolMirror"] is JsonObject || source["aurotroneStreamFallback"] is JsonObject
+internal fun wearReplyIsSynthetic(source: JsonObject): Boolean = source["maxMessageToolMirror"] is JsonObject || source["maxStreamFallback"] is JsonObject
 
 internal fun wearReplyIsTruncated(
   source: JsonObject,
   maxChars: Int,
 ): Boolean {
-  val marker = (source["__aurotrone"] as? JsonObject)?.get("truncated")
+  val marker = (source["__max"] as? JsonObject)?.get("truncated")
   if (marker == JsonPrimitive(true)) return true
   val suffix = "\n...(truncated)..."
   val content = source["content"]

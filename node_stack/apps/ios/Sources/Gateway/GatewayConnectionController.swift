@@ -1,7 +1,7 @@
 import Foundation
 import Network
 import Observation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 @MainActor
@@ -155,7 +155,7 @@ final class GatewayConnectionController {
                 endpoint.host,
                 endpoint.port,
                 GatewaySetupRouteProbeBudget.tcpConnectTimeoutSeconds,
-                "ai.aurotrone.gateway.setup-route-\(index)")
+                "ai.max.gateway.setup-route-\(index)")
             if reachable == .reachable {
                 return link.selectingEndpoint(endpoint)
             }

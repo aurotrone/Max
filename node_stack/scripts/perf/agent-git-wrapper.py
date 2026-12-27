@@ -53,7 +53,7 @@ try:
                     log = root / 'allocations.jsonl'
                     log.unlink(missing_ok=True)
                     if preload:
-                        run_env.update(LD_PRELOAD=preload[0], AUROTRONE_ALLOC_LOG=str(log))
+                        run_env.update(LD_PRELOAD=preload[0], MAX_ALLOC_LOG=str(log))
                     script = f'i=0; while [ "$i" -lt {iterations} ]; do git {command} >/dev/null || exit; i=$((i+1)); done'
                     cpu = resource.getrusage(resource.RUSAGE_CHILDREN)
                     start = time.perf_counter()

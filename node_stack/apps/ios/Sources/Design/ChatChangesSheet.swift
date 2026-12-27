@@ -1,10 +1,10 @@
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import SwiftUI
 
 struct ChatChangesAvailability: Hashable {
-    let target: AurotroneChatSessionTarget
+    let target: MaxChatSessionTarget
     let gatewayID: String?
     let presentationID: UUID
 
@@ -25,7 +25,7 @@ struct ChatChangesRead: Hashable {
         case failed
     }
 
-    let target: AurotroneChatSessionTarget
+    let target: MaxChatSessionTarget
     let gatewayID: String?
 
     @MainActor func load(in app: NodeAppModel) async -> Outcome {
@@ -172,13 +172,13 @@ struct ChatChangesSheet: View {
                 case .failed:
                     ContentUnavailableView {
                         Label {
-                            Text("Couldn’t Load Changes").font(AurotroneType.headline)
+                            Text("Couldn’t Load Changes").font(MaxType.headline)
                         } icon: { Image(systemName: "arrow.triangle.branch") }
                     } actions: {
                         Button {
                             self.outcome = nil
                             self.attempt += 1
-                        } label: { Text("Try Again").font(AurotroneType.subheadMedium) }
+                        } label: { Text("Try Again").font(MaxType.subheadMedium) }
                             .buttonStyle(.bordered)
                     }
                 case let .loaded(result) where result.files.isEmpty && result.truncated != true:
@@ -186,7 +186,7 @@ struct ChatChangesSheet: View {
                         .overlay {
                             ContentUnavailableView {
                                 Label {
-                                    Text("No Changes Yet").font(AurotroneType.headline)
+                                    Text("No Changes Yet").font(MaxType.headline)
                                 } icon: { Image(systemName: "arrow.triangle.branch") }
                             }
                         }
@@ -200,7 +200,7 @@ struct ChatChangesSheet: View {
                             }
                         } footer: {
                             if result.truncated == true {
-                                Text("This view doesn’t show all changes.").font(AurotroneType.footnote)
+                                Text("This view doesn’t show all changes.").font(MaxType.footnote)
                             }
                         }
                     }
@@ -217,18 +217,18 @@ struct ChatChangesSheet: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 1) {
-                        Text("Changes").font(AurotroneType.headline)
+                        Text("Changes").font(MaxType.headline)
                         if let result, !result.files.isEmpty {
                             HStack(spacing: 4) {
                                 Text(verbatim: String(format: String(localized: "%lld files"), result.files.count))
                                 Text(verbatim: "·")
-                                AurotroneChatLineCounts(additions: result.additions, deletions: result.deletions)
+                                MaxChatLineCounts(additions: result.additions, deletions: result.deletions)
                             }
-                            .font(AurotroneType.caption).foregroundStyle(.secondary)
+                            .font(MaxType.caption).foregroundStyle(.secondary)
                         }
                     }.accessibilityElement(children: .combine)
                 }
-                AurotroneSheetCloseItem(identifier: "chat-changes-sheet-close") { self.dismiss() }
+                MaxSheetCloseItem(identifier: "chat-changes-sheet-close") { self.dismiss() }
             }
         }
         .tint(.primary)
@@ -247,18 +247,18 @@ struct ChatChangesSheet: View {
     private func fileRow(_ file: SessionDiffFile) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: (file.path as NSString).lastPathComponent).font(AurotroneType.mono)
+                Text(verbatim: (file.path as NSString).lastPathComponent).font(MaxType.mono)
                     .lineLimit(1).truncationMode(.middle)
                 let folder = (file.path as NSString).deletingLastPathComponent
                 if !folder.isEmpty {
-                    Text(verbatim: folder).font(AurotroneType.footnote).foregroundStyle(.secondary)
+                    Text(verbatim: folder).font(MaxType.footnote).foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.middle)
                 }
             }
             Spacer(minLength: 8)
-            AurotroneChatLineCounts(additions: file.additions, deletions: file.deletions)
-                .font(AurotroneType.footnote)
-            Image(systemName: "chevron.forward").font(AurotroneType.footnote).foregroundStyle(.tertiary)
+            MaxChatLineCounts(additions: file.additions, deletions: file.deletions)
+                .font(MaxType.footnote)
+            Image(systemName: "chevron.forward").font(MaxType.footnote).foregroundStyle(.tertiary)
                 .accessibilityHidden(true)
         }
         .contentShape(.rect)
@@ -287,12 +287,12 @@ struct ChatChangeFilePage: View {
                         ForEach(lines) { self.line($0) }
                     }
                     .padding(.vertical, 10)
-                    .background(AurotroneBrand.surfaceRaised, in: .rect(cornerRadius: 20))
+                    .background(MaxBrand.surfaceRaised, in: .rect(cornerRadius: 20))
                 }
             }
             .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 80)
             if self.file.truncated == true {
-                Text("This diff is truncated.").font(AurotroneType.footnote).foregroundStyle(.secondary)
+                Text("This diff is truncated.").font(MaxType.footnote).foregroundStyle(.secondary)
             }
         }
         .id(self.index)
@@ -300,7 +300,7 @@ struct ChatChangeFilePage: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 1) {
-                    Text(verbatim: (self.file.path as NSString).lastPathComponent).font(AurotroneType.headline)
+                    Text(verbatim: (self.file.path as NSString).lastPathComponent).font(MaxType.headline)
                         .lineLimit(1).truncationMode(.middle)
                     HStack(spacing: 4) {
                         let folder = (self.file.path as NSString).deletingLastPathComponent
@@ -308,9 +308,9 @@ struct ChatChangeFilePage: View {
                             Text(verbatim: folder).lineLimit(1).truncationMode(.middle)
                             Text(verbatim: "·")
                         }
-                        AurotroneChatLineCounts(additions: self.file.additions, deletions: self.file.deletions)
+                        MaxChatLineCounts(additions: self.file.additions, deletions: self.file.deletions)
                     }
-                    .font(AurotroneType.caption).foregroundStyle(.secondary)
+                    .font(MaxType.caption).foregroundStyle(.secondary)
                 }.accessibilityElement(children: .combine)
             }
         }
@@ -325,7 +325,7 @@ struct ChatChangeFilePage: View {
                 .disabled(self.index == 0)
                 .accessibilityLabel(Text("Previous file"))
             Text(verbatim: String(format: String(localized: "%lld of %lld"), self.index + 1, self.files.count))
-                .font(AurotroneType.subheadMedium).monospacedDigit()
+                .font(MaxType.subheadMedium).monospacedDigit()
             Button { self.index += 1 } label: { Image(systemName: "chevron.right").frame(width: 36, height: 36) }
                 .disabled(self.index >= self.files.count - 1)
                 .accessibilityLabel(Text("Next file"))
@@ -336,18 +336,18 @@ struct ChatChangeFilePage: View {
     }
 
     private func note(_ text: String) -> some View {
-        Text(verbatim: text).font(AurotroneType.body).foregroundStyle(.secondary)
+        Text(verbatim: text).font(MaxType.body).foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, minHeight: 120)
-            .background(AurotroneBrand.surfaceRaised, in: .rect(cornerRadius: 20))
+            .background(MaxBrand.surfaceRaised, in: .rect(cornerRadius: 20))
     }
 
     @ViewBuilder private func line(_ line: ChatDiffLine) -> some View {
         if line.kind == .skip {
             HStack(spacing: 8) {
-                Image(systemName: "chevron.up.chevron.down").font(AurotroneType.caption).accessibilityHidden(true)
+                Image(systemName: "chevron.up.chevron.down").font(MaxType.caption).accessibilityHidden(true)
                 Text(verbatim: String(format: String(localized: "%lld lines"), line.number ?? 0))
             }
-            .font(AurotroneType.footnote).foregroundStyle(.secondary)
+            .font(MaxType.footnote).foregroundStyle(.secondary)
             .padding(.horizontal, 12).padding(.vertical, 7).frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .top) { Divider() }.overlay(alignment: .bottom) { Divider() }
             .padding(.vertical, 8)
@@ -357,12 +357,12 @@ struct ChatChangeFilePage: View {
                     .frame(width: 34, alignment: .trailing).accessibilityHidden(true)
                 Text(verbatim: line.kind == .add ? "+" : line.kind == .del ? "\u{2212}" : "")
                     .fontWeight(.semibold)
-                    .foregroundStyle(line.kind == .add ? AurotroneBrand.ok : AurotroneBrand.danger)
+                    .foregroundStyle(line.kind == .add ? MaxBrand.ok : MaxBrand.danger)
                     .frame(width: 22)
                 Text(self.highlighted(line)).frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .font(AurotroneType.monoFootnote)
+            .font(MaxType.monoFootnote)
             .padding(.trailing, 14).padding(.vertical, 1)
             .background(self.background(line.kind))
         }
@@ -371,15 +371,15 @@ struct ChatChangeFilePage: View {
     private func highlighted(_ line: ChatDiffLine) -> AttributedString {
         guard let changed = line.changed else { return AttributedString(line.text) }
         var middle = AttributedString(String(line.text[changed]))
-        middle.backgroundColor = (line.kind == .add ? AurotroneBrand.ok : AurotroneBrand.danger).opacity(0.24)
+        middle.backgroundColor = (line.kind == .add ? MaxBrand.ok : MaxBrand.danger).opacity(0.24)
         return AttributedString(String(line.text[..<changed.lowerBound])) + middle +
             AttributedString(String(line.text[changed.upperBound...]))
     }
 
     private func background(_ kind: ChatDiffLine.Kind) -> Color {
         switch kind {
-        case .add: AurotroneBrand.ok.opacity(0.12)
-        case .del: AurotroneBrand.danger.opacity(0.12)
+        case .add: MaxBrand.ok.opacity(0.12)
+        case .del: MaxBrand.danger.opacity(0.12)
         case .ctx, .skip: .clear
         }
     }

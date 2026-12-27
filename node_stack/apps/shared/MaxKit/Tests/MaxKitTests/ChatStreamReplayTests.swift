@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 #if os(macOS)
 import AppKit
@@ -13,26 +13,26 @@ import SwiftUI
 // MARK: - Scripted transport
 
 /// Stream demand acknowledges synchronous event handling; spawned refreshes use their owner tasks.
-private final class ScriptedChatTransport: @unchecked Sendable, AurotroneChatTransport {
+private final class ScriptedChatTransport: @unchecked Sendable, MaxChatTransport {
     private enum Entry: Sendable {
-        case event(AurotroneChatTransportEvent)
+        case event(MaxChatTransportEvent)
         case barrier(CheckedContinuation<Void, Never>)
     }
 
     private actor State {
-        var history: AurotroneChatHistoryPayload
+        var history: MaxChatHistoryPayload
         var historyRequestCount = 0
         var sentRunIds: [String] = []
 
-        init(history: AurotroneChatHistoryPayload) {
+        init(history: MaxChatHistoryPayload) {
             self.history = history
         }
 
-        func setHistory(_ payload: AurotroneChatHistoryPayload) {
+        func setHistory(_ payload: MaxChatHistoryPayload) {
             self.history = payload
         }
 
-        func recordHistoryRequest() -> AurotroneChatHistoryPayload {
+        func recordHistoryRequest() -> MaxChatHistoryPayload {
             self.historyRequestCount += 1
             return self.history
         }
@@ -48,7 +48,7 @@ private final class ScriptedChatTransport: @unchecked Sendable, AurotroneChatTra
     private let beforeHistoryResponse: (@Sendable () async -> Void)?
 
     init(
-        history: AurotroneChatHistoryPayload,
+        history: MaxChatHistoryPayload,
         beforeHistoryResponse: (@Sendable () async -> Void)? = nil)
     {
         self.state = State(history: history)
@@ -60,7 +60,7 @@ private final class ScriptedChatTransport: @unchecked Sendable, AurotroneChatTra
         self.continuation = cont
     }
 
-    func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream(unfolding: {
             for await entry in self.stream {
                 switch entry {
@@ -80,11 +80,11 @@ private final class ScriptedChatTransport: @unchecked Sendable, AurotroneChatTra
     /// Scripted history is mutable so reconnect scenarios can flip the durable
     /// transcript between requests, mirroring a gateway that finished the run
     /// while the client stream was down.
-    func setHistory(_ payload: AurotroneChatHistoryPayload) async {
+    func setHistory(_ payload: MaxChatHistoryPayload) async {
         await self.state.setHistory(payload)
     }
 
-    func emit(_ event: AurotroneChatTransportEvent) {
+    func emit(_ event: MaxChatTransportEvent) {
         self.continuation.yield(.event(event))
     }
 
@@ -100,9 +100,9 @@ private final class ScriptedChatTransport: @unchecked Sendable, AurotroneChatTra
         await self.state.historyRequestCount
     }
 
-    // MARK: AurotroneChatTransport
+    // MARK: MaxChatTransport
 
-    func requestHistory(sessionKey _: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey _: String) async throws -> MaxChatHistoryPayload {
         let payload = await self.state.recordHistoryRequest()
         await self.beforeHistoryResponse?()
         return payload
@@ -113,24 +113,24 @@ private final class ScriptedChatTransport: @unchecked Sendable, AurotroneChatTra
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         await self.state.recordSend(runId: idempotencyKey)
         // "pending" keeps the run open until scripted terminal events arrive,
         // which is the streaming path this harness exists to exercise.
-        return AurotroneChatSendResponse(runId: idempotencyKey, status: "pending")
+        return MaxChatSendResponse(runId: idempotencyKey, status: "pending")
     }
 
-    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [MaxChatModelChoice] {
         []
     }
 
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
+        archived _: Bool) async throws -> MaxChatSessionsListResponse
     {
-        AurotroneChatSessionsListResponse(ts: nil, path: nil, count: 0, defaults: nil, sessions: [])
+        MaxChatSessionsListResponse(ts: nil, path: nil, count: 0, defaults: nil, sessions: [])
     }
 
     func requestHealth(timeoutMs _: Int) async throws -> Bool {
@@ -143,9 +143,9 @@ private final class ScriptedChatTransport: @unchecked Sendable, AurotroneChatTra
 private func replayHistory(
     sessionId: String = "sess-replay",
     messages: [AnyCodable] = [],
-    inFlightRun: AurotroneChatInFlightRun? = nil) -> AurotroneChatHistoryPayload
+    inFlightRun: MaxChatInFlightRun? = nil) -> MaxChatHistoryPayload
 {
-    AurotroneChatHistoryPayload(
+    MaxChatHistoryPayload(
         sessionKey: "main",
         sessionId: sessionId,
         messages: messages,
@@ -185,10 +185,10 @@ private func replayRawMessage(
         metadata["id"] = messageId
     }
     if !metadata.isEmpty {
-        message["__aurotrone"] = metadata
+        message["__max"] = metadata
     }
     if let itemId {
-        message["aurotroneStreamFallback"] = ["source": "segment", "itemId": itemId]
+        message["maxStreamFallback"] = ["source": "segment", "itemId": itemId]
     }
     return AnyCodable(message)
 }
@@ -199,7 +199,7 @@ private func replayDurableMessage(
     timestamp: Double,
     idempotencyKey: String? = nil,
     runId: String? = nil,
-    emptyThinking: Bool = false) -> AurotroneChatMessage
+    emptyThinking: Bool = false) -> MaxChatMessage
 {
     try! GatewayPayloadDecoding.decode(replayRawMessage(
         role: role,
@@ -217,10 +217,10 @@ private func replaySessionMessageEvent(
     idempotencyKey: String? = nil,
     runId: String? = nil,
     emptyThinking: Bool = false,
-    messageId: String) -> AurotroneChatTransportEvent
+    messageId: String) -> MaxChatTransportEvent
 {
     .sessionMessage(
-        AurotroneSessionMessageEventPayload(
+        MaxSessionMessageEventPayload(
             sessionKey: "main",
             message: replayDurableMessage(
                 role: role,
@@ -236,10 +236,10 @@ private func replaySessionMessageEvent(
 private func replayFinalEvent(
     runId: String,
     text: String,
-    timestamp: Double) -> AurotroneChatTransportEvent
+    timestamp: Double) -> MaxChatTransportEvent
 {
     .chat(
-        AurotroneChatEventPayload(
+        MaxChatEventPayload(
             runId: runId,
             sessionKey: "main",
             state: "final",
@@ -253,10 +253,10 @@ private func replayFinalEvent(
 private func replayAssistantDeltaEvent(
     runId: String,
     cumulativeText: String,
-    seq: Int) -> AurotroneChatTransportEvent
+    seq: Int) -> MaxChatTransportEvent
 {
     .agent(
-        AurotroneAgentEventPayload(
+        MaxAgentEventPayload(
             runId: runId,
             seq: seq,
             stream: "assistant",
@@ -270,9 +270,9 @@ private func replayNarrationEvent(
     text: String,
     seq: Int,
     timestamp: Int,
-    phase: String = "end") -> AurotroneChatTransportEvent
+    phase: String = "end") -> MaxChatTransportEvent
 {
-    .agent(AurotroneAgentEventPayload(
+    .agent(MaxAgentEventPayload(
         runId: runId,
         seq: seq,
         stream: "item",
@@ -302,8 +302,8 @@ struct ChatNarrationPreparedTextTests {
     @Test(arguments: ["NO_REPLY", "**NO_REPLY**", "no_reply", "NO_REPLY.", "I will not reply: NO_REPLY"])
     func `prepared narration remains visible and empty progress retracts it`(text: String) {
         var narration = ChatNarration()
-        func event(_ text: String, sequence: Int) -> AurotroneAgentEventPayload {
-            AurotroneAgentEventPayload(
+        func event(_ text: String, sequence: Int) -> MaxAgentEventPayload {
+            MaxAgentEventPayload(
                 runId: "prepared-run", seq: sequence, stream: "item", ts: sequence,
                 data: [
                     "kind": AnyCodable("preamble"), "itemId": AnyCodable("prepared-item"),
@@ -321,15 +321,15 @@ struct ChatNarrationPreparedTextTests {
 
 private struct StreamReplayHarness {
     let transport: ScriptedChatTransport
-    let vm: AurotroneChatViewModel
+    let vm: MaxChatViewModel
 
     static func bootstrapped(
-        initialHistory: AurotroneChatHistoryPayload = replayHistory(),
-        transcriptCache: (any AurotroneChatTranscriptCache)? = nil) async throws -> StreamReplayHarness
+        initialHistory: MaxChatHistoryPayload = replayHistory(),
+        transcriptCache: (any MaxChatTranscriptCache)? = nil) async throws -> StreamReplayHarness
     {
         let transport = ScriptedChatTransport(history: initialHistory)
         let vm = await MainActor.run {
-            AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: transcriptCache)
+            MaxChatViewModel(sessionKey: "main", transport: transport, transcriptCache: transcriptCache)
         }
         let bootstrap = await MainActor.run {
             vm.load()
@@ -344,14 +344,14 @@ private struct StreamReplayHarness {
     @MainActor
     func converge(
         _ label: String,
-        _ condition: @escaping @MainActor @Sendable (AurotroneChatViewModel) -> Bool) async
+        _ condition: @escaping @MainActor @Sendable (MaxChatViewModel) -> Bool) async
     {
         await self.transport.drain()
         #expect(condition(self.vm), Comment(rawValue: label))
     }
 
     @MainActor
-    func handleAndSettle(_ event: AurotroneChatTransportEvent) async {
+    func handleAndSettle(_ event: MaxChatTransportEvent) async {
         await self.transport.drain()
         await self.vm.handleTransportEvent(event)?.value
     }
@@ -388,18 +388,18 @@ private struct StreamReplayHarness {
     }
 }
 
-extension AurotroneChatViewModel {
-    fileprivate var replayAssistantRows: [AurotroneChatMessage] {
+extension MaxChatViewModel {
+    fileprivate var replayAssistantRows: [MaxChatMessage] {
         self.messages.filter { $0.role == "assistant" }
     }
 
-    fileprivate func replayAssistantRows(text: String) -> [AurotroneChatMessage] {
+    fileprivate func replayAssistantRows(text: String) -> [MaxChatMessage] {
         self.replayAssistantRows.filter { message in
             message.content.compactMap(\.text).joined() == text
         }
     }
 
-    fileprivate var replayUserRows: [AurotroneChatMessage] {
+    fileprivate var replayUserRows: [MaxChatMessage] {
         self.messages.filter { $0.role == "user" }
     }
 }
@@ -448,7 +448,7 @@ struct ChatStreamReplayTests {
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let transport = ScriptedChatTransport(history: replayHistory())
-        let vm = AurotroneChatViewModel(
+        let vm = MaxChatViewModel(
             sessionKey: "main",
             transport: transport,
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
@@ -459,8 +459,8 @@ struct ChatStreamReplayTests {
             backing: .buffered,
             defer: false)
         window.isReleasedWhenClosed = false
-        func content(options: AurotroneChatDisplayOptions) -> AurotroneChatView {
-            AurotroneChatView(
+        func content(options: MaxChatDisplayOptions) -> MaxChatView {
+            MaxChatView(
                 viewModel: vm,
                 displayOptions: options,
                 showsAssistantAvatars: false,
@@ -539,7 +539,7 @@ struct ChatStreamReplayTests {
             backing: .buffered,
             defer: false)
         window.isReleasedWhenClosed = false
-        let host = NSHostingView(rootView: AurotroneChatView(
+        let host = NSHostingView(rootView: MaxChatView(
             viewModel: harness.vm,
             displayOptions: [],
             showsAssistantAvatars: false,
@@ -574,7 +574,7 @@ struct ChatStreamReplayTests {
 
         // A repeated delta cannot resurrect the second bubble; different text remains visible.
         harness.transport.emit(replayAssistantDeltaEvent(runId: runId, cumulativeText: text, seq: 3))
-        harness.transport.emit(.agent(AurotroneAgentEventPayload(
+        harness.transport.emit(.agent(MaxAgentEventPayload(
             runId: runId, seq: 4, stream: "tool", ts: now + 200,
             data: ["phase": AnyCodable("start"), "name": AnyCodable("read"), "toolCallId": AnyCodable("read-1")])))
         try await harness.converge("repeat delta consumed before tool start") { $0.pendingToolCalls.count == 1 }
@@ -597,7 +597,7 @@ struct ChatStreamReplayTests {
 
     @Test @MainActor func `live text suppression is exact and limited to the current turn`() {
         let transport = ScriptedChatTransport(history: replayHistory())
-        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
+        let vm = MaxChatViewModel(sessionKey: "main", transport: transport)
         defer {
             vm.detachTransport()
             transport.finish()
@@ -628,7 +628,7 @@ struct ChatStreamReplayTests {
 
     @Test @MainActor func `a durable reply retires the live bubble while pacing holds its last words`() {
         let transport = ScriptedChatTransport(history: replayHistory())
-        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
+        let vm = MaxChatViewModel(sessionKey: "main", transport: transport)
         defer {
             vm.detachTransport()
             transport.finish()
@@ -660,10 +660,10 @@ struct ChatStreamReplayTests {
             replayRawMessage(role: "user", text: "Review the layout", timestamp: now, idempotencyKey: "\(runId):user"),
             replayRawMessage(role: "assistant", text: text, timestamp: now + 1, runId: runId, messageId: "final"),
         ]))
-        let event: AurotroneChatTransportEvent = terminal == "lifecycle-end"
-            ? .agent(AurotroneAgentEventPayload(
+        let event: MaxChatTransportEvent = terminal == "lifecycle-end"
+            ? .agent(MaxAgentEventPayload(
                 runId: runId, seq: 2, stream: "lifecycle", ts: 2, data: ["phase": AnyCodable("end")]))
-            : .chat(AurotroneChatEventPayload(
+            : .chat(MaxChatEventPayload(
                 runId: runId, sessionKey: "main", state: "final", message: nil, errorMessage: nil))
 
         let refresh = harness.vm.handleTransportEvent(event)
@@ -679,13 +679,13 @@ struct ChatStreamReplayTests {
 
     @Test @MainActor func `live text comparison preserves supported text types and block boundaries`() {
         let transport = ScriptedChatTransport(history: replayHistory())
-        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
+        let vm = MaxChatViewModel(sessionKey: "main", transport: transport)
         defer {
             vm.detachTransport()
             transport.finish()
         }
         for type in [nil, "text", " input_text ", "OUTPUT_TEXT"] as [String?] {
-            let message = AurotroneChatMessage(role: "assistant", content: [
+            let message = MaxChatMessage(role: "assistant", content: [
                 .init(type: type, text: "a"),
                 .init(type: "thinking", text: "private"),
                 .init(type: type, text: "b"),
@@ -717,9 +717,9 @@ struct ChatStreamReplayTests {
 
         func history(
             _ messages: [AnyCodable], active: Bool? = nil,
-            inFlightRun: AurotroneChatInFlightRun? = nil) -> AurotroneChatHistoryPayload
+            inFlightRun: MaxChatInFlightRun? = nil) -> MaxChatHistoryPayload
         {
-            AurotroneChatHistoryPayload(
+            MaxChatHistoryPayload(
                 sessionKey: "main", sessionId: "sess-replay", messages: messages, thinkingLevel: "off",
                 sessionInfo: active.map { .init(hasActiveRun: $0, activeRunIds: $0 ? [runId] : []) },
                 inFlightRun: inFlightRun)
@@ -727,10 +727,10 @@ struct ChatStreamReplayTests {
         func hasNarration() -> Bool {
             harness.vm.transcriptMessages.contains { ChatMessageVisibleText.visibleText(in: $0) == narration }
         }
-        func apply(_ payload: AurotroneChatHistoryPayload) async {
+        func apply(_ payload: MaxChatHistoryPayload) async {
             #expect(await harness.vm.applyHistoryPayload(
                 payload, for: harness.vm.beginHistoryRequest(), preservingOptimisticLocalMessages: true,
-                decodedMessages: AurotroneChatViewModel.decodeMessages(
+                decodedMessages: MaxChatViewModel.decodeMessages(
                     payload.messages ?? [], activity: payload.activity)))
         }
 
@@ -745,7 +745,7 @@ struct ChatStreamReplayTests {
             runId: runId, itemId: "unsaved", text: narration, seq: 2, timestamp: now + 200))
         #expect(await harness.vm.applyHistoryPayload(
             history([user], active: false), for: beforeLiveEvent, preservingOptimisticLocalMessages: true,
-            decodedMessages: AurotroneChatViewModel.decodeMessages([user])))
+            decodedMessages: MaxChatViewModel.decodeMessages([user])))
         #expect(hasNarration())
 
         let beforeTerminal = harness.vm.beginHistoryRequest()
@@ -757,7 +757,7 @@ struct ChatStreamReplayTests {
         #expect(hasNarration())
         _ = await harness.vm.applyHistoryPayload(
             history([user, final], active: false), for: beforeTerminal, preservingOptimisticLocalMessages: true,
-            decodedMessages: AurotroneChatViewModel.decodeMessages([user, final]))
+            decodedMessages: MaxChatViewModel.decodeMessages([user, final]))
         #expect(hasNarration())
         await apply(history([user, final]))
         #expect(hasNarration())
@@ -788,7 +788,7 @@ struct ChatStreamReplayTests {
 
         harness.transport.emit(replayNarrationEvent(
             runId: runId, itemId: "first", text: firstText, seq: 1, timestamp: now + 100))
-        harness.transport.emit(.agent(AurotroneAgentEventPayload(
+        harness.transport.emit(.agent(MaxAgentEventPayload(
             runId: runId, seq: 2, stream: "tool", ts: now + 200,
             data: ["phase": AnyCodable("start"), "name": AnyCodable("read"), "toolCallId": AnyCodable("read-1")])))
         harness.transport.emit(replayNarrationEvent(
@@ -808,10 +808,10 @@ struct ChatStreamReplayTests {
 
         harness.transport.emit(replayNarrationEvent(
             runId: runId, itemId: "withdrawn", text: "", seq: 6, timestamp: now + 500))
-        harness.transport.emit(.agent(AurotroneAgentEventPayload(
+        harness.transport.emit(.agent(MaxAgentEventPayload(
             runId: runId, seq: 7, stream: "tool", ts: now + 200,
             data: ["phase": AnyCodable("result"), "name": AnyCodable("read"), "toolCallId": AnyCodable("read-1")])))
-        try harness.transport.emit(.sessionMessage(AurotroneSessionMessageEventPayload(
+        try harness.transport.emit(.sessionMessage(MaxSessionMessageEventPayload(
             sessionKey: "main", message: GatewayPayloadDecoding.decode(tool),
             messageId: "layout-read", messageSeq: nil)))
         harness.transport.emit(replayNarrationEvent(
@@ -832,7 +832,7 @@ struct ChatStreamReplayTests {
             role: "assistant", text: canonicalFirstText, timestamp: Double(now + 100),
             runId: runId, messageId: "saved-first", itemId: "first")
         await harness.transport.setHistory(replayHistory(
-            messages: [user, first, tool], inFlightRun: AurotroneChatInFlightRun(runId: runId, text: "")))
+            messages: [user, first, tool], inFlightRun: MaxChatInFlightRun(runId: runId, text: "")))
         await harness.vm.resumeFromForeground().value
         await harness.converge("canonical first item replaces its live projection") { vm in
             vm.messages.contains { $0.transcriptMessageID == "saved-first" }
@@ -872,7 +872,7 @@ struct ChatStreamReplayTests {
         harness.transport.emit(replayNarrationEvent(
             runId: runId, itemId: "late", text: "Retired run narration", seq: 9, timestamp: now + 800))
         // A canonical echo is the FIFO barrier after the rejected late event.
-        try harness.transport.emit(.sessionMessage(AurotroneSessionMessageEventPayload(
+        try harness.transport.emit(.sessionMessage(MaxSessionMessageEventPayload(
             sessionKey: "main", message: GatewayPayloadDecoding.decode(final),
             messageId: "saved-final", messageSeq: nil)))
         await harness.converge("final echo consumed after the retired event") { vm in
@@ -884,15 +884,15 @@ struct ChatStreamReplayTests {
     }
 
     @Test @MainActor func `reconnect replays completed narration without duplicating saved items`() async throws {
-        let history = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(#"""
+        let history = try JSONDecoder().decode(MaxChatHistoryPayload.self, from: Data(#"""
         {
           "sessionKey":"main","sessionId":"sess-replay","thinkingLevel":"off",
           "messages":[
             {"role":"user","timestamp":1000,"content":[{"type":"text","text":"Review the layout"}]},
-            {"role":"assistant","timestamp":2000,"__aurotrone":{"id":"saved-first","runId":"recovered-run"},
-             "aurotroneStreamFallback":{"source":"segment","itemId":"first"},
+            {"role":"assistant","timestamp":2000,"__max":{"id":"saved-first","runId":"recovered-run"},
+             "maxStreamFallback":{"source":"segment","itemId":"first"},
              "content":[{"type":"text","text":"**Saved** first narration.\n\nWith a paragraph."}]},
-            {"role":"toolResult","timestamp":3000,"__aurotrone":{"id":"saved-tool","runId":"recovered-run"},
+            {"role":"toolResult","timestamp":3000,"__max":{"id":"saved-tool","runId":"recovered-run"},
              "content":[{"type":"text","text":"Read complete"}]}
           ],
           "inFlightRun":{"runId":"recovered-run","text":"The answer is streaming.","events":[
@@ -930,7 +930,7 @@ struct ChatStreamReplayTests {
         let request = harness.vm.beginHistoryRequest()
         harness.vm.handleTransportEvent(replayNarrationEvent(
             runId: "recovered-run", itemId: "withdrawn-before-reconnect", text: "", seq: 6, timestamp: 7000))
-        let older = AurotroneAgentEventPayload(
+        let older = MaxAgentEventPayload(
             runId: "recovered-run", seq: 5, stream: "item", ts: 6000,
             data: [
                 "kind": AnyCodable("preamble"), "itemId": AnyCodable("withdrawn-before-reconnect"),
@@ -943,7 +943,7 @@ struct ChatStreamReplayTests {
             stale,
             for: request,
             preservingOptimisticLocalMessages: true,
-            decodedMessages: AurotroneChatViewModel.decodeMessages(
+            decodedMessages: MaxChatViewModel.decodeMessages(
                 stale.messages ?? [], activity: stale.activity)))
         #expect(!harness.vm.transcriptMessages.contains {
             ChatMessageVisibleText.visibleText(in: $0) == "Retracted before reconnect"
@@ -962,10 +962,10 @@ struct ChatStreamReplayTests {
                     "role": "system",
                     "content": [],
                     "timestamp": 1,
-                    "__aurotrone": ["kind": "reset", "id": "live-reset"],
+                    "__max": ["kind": "reset", "id": "live-reset"],
                 ],
             ]))
-        let event = try #require(AurotroneChatGatewayPayloadCodec.event(from: frame))
+        let event = try #require(MaxChatGatewayPayloadCodec.event(from: frame))
 
         harness.transport.emit(event)
         await harness.converge("live reset marker appended") { vm in
@@ -1166,15 +1166,15 @@ struct ChatStreamReplayTests {
             ],
             "timestamp": now + 2000,
             "stopReason": "toolUse",
-            "__aurotrone": ["runId": runId],
+            "__max": ["runId": runId],
         ]
         if isCommentarySegment {
             workPayload["content"] = [["type": "text", "text": "Checking a tool."]]
             workPayload.removeValue(forKey: "stopReason")
-            workPayload["aurotroneStreamFallback"] = ["source": "segment", "itemId": "progress-1"]
+            workPayload["maxStreamFallback"] = ["source": "segment", "itemId": "progress-1"]
         }
-        let toolMessage: AurotroneChatMessage = try GatewayPayloadDecoding.decode(AnyCodable(workPayload))
-        let toolEvent = AurotroneChatTransportEvent.sessionMessage(AurotroneSessionMessageEventPayload(
+        let toolMessage: MaxChatMessage = try GatewayPayloadDecoding.decode(AnyCodable(workPayload))
+        let toolEvent = MaxChatTransportEvent.sessionMessage(MaxSessionMessageEventPayload(
             sessionKey: "main",
             message: toolMessage,
             messageId: "intermediate-tool-row",
@@ -1300,7 +1300,7 @@ struct ChatStreamReplayTests {
         await database.store.retire()
         try database.databases.close()
 
-        let reopened = try AurotroneClientDatabases(directoryURL: database.directory)
+        let reopened = try MaxClientDatabases(directoryURL: database.directory)
         defer { try? reopened.close() }
         let reopenedStore = reopened.store(gatewayID: "gw-a")
         let canonicalHistory = replayHistory(messages: [
@@ -1319,7 +1319,7 @@ struct ChatStreamReplayTests {
             for await _ in historyGate {}
         })
         let vm = await MainActor.run {
-            AurotroneChatViewModel(sessionKey: "main", transport: transport, transcriptCache: reopenedStore)
+            MaxChatViewModel(sessionKey: "main", transport: transport, transcriptCache: reopenedStore)
         }
         let restored = StreamReplayHarness(transport: transport, vm: vm)
         await MainActor.run { vm.load() }
@@ -1346,7 +1346,7 @@ struct ChatStreamReplayTests {
                     emptyThinking: true),
             ]))
             let priorMutation = await MainActor.run { vm.historyMutationGeneration }
-            try transport.emit(#require(AurotroneChatGatewayPayloadCodec.event(from: frame)))
+            try transport.emit(#require(MaxChatGatewayPayloadCodec.event(from: frame)))
             // A deduped event leaves the visible row unchanged; wait for the
             // handler's history fence before checking that no bubble was added.
             await restored.converge("canonical live reply was consumed") { vm in

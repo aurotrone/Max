@@ -1,8 +1,8 @@
 import AppKit
 import CryptoKit
 import Observation
-import AurotroneDiscovery
-import AurotroneKit
+import MaxDiscovery
+import MaxKit
 import SwiftUI
 
 struct RemoteGatewayProbeInput: Equatable {
@@ -41,7 +41,7 @@ enum OnboardingDashboardHandoff: Equatable {
     /// Fresh primary activation: the default agent's conversation, ready for input.
     case chat
     case welcome
-    /// Utility-only activation cannot run the agent; Aurotrone help adds a primary model.
+    /// Utility-only activation cannot run the agent; Max help adds a primary model.
     case custodianOnboarding
     /// Live-verified pre-existing setup: reopen the normal dashboard.
     case dashboard
@@ -119,7 +119,7 @@ enum OnboardingSystemAgentResumeStore {
                                     state.remoteTransport == .ssh
         {
             RemotePortTunnel.ports(
-                root: AurotroneConfigFile.loadDict(),
+                root: MaxConfigFile.loadDict(),
                 sshHost: CommandResolver.parseSSHTarget(state.remoteTarget)?.host ?? "").remote
         } else {
             18789
@@ -130,7 +130,7 @@ enum OnboardingSystemAgentResumeStore {
             remoteTransport: state.remoteTransport,
             remoteURL: state.remoteUrl,
             remoteTarget: state.remoteTarget,
-            localStateDir: AurotronePaths.stateDirURL,
+            localStateDir: MaxPaths.stateDirURL,
             sshRemotePort: sshRemotePort)
     }
 
@@ -140,7 +140,7 @@ enum OnboardingSystemAgentResumeStore {
         remoteTransport: AppState.RemoteTransport,
         remoteURL: String,
         remoteTarget: String,
-        localStateDir: URL = AurotronePaths.stateDirURL,
+        localStateDir: URL = MaxPaths.stateDirURL,
         sshRemotePort: Int = 18789) -> String?
     {
         switch connectionMode {
@@ -149,7 +149,7 @@ enum OnboardingSystemAgentResumeStore {
         case .local:
             let stateDir = localStateDir.resolvingSymlinksInPath().standardizedFileURL.path
             let defaultStateDir = FileManager.default.homeDirectoryForCurrentUser
-                .appendingPathComponent(".aurotrone", isDirectory: true)
+                .appendingPathComponent(".max", isDirectory: true)
                 .resolvingSymlinksInPath()
                 .standardizedFileURL.path
             if stateDir == defaultStateDir {
@@ -566,7 +566,7 @@ final class OnboardingController: NSObject, NSWindowDelegate {
         let hosting = NSHostingController(rootView: content)
         let window = NSWindow(contentViewController: hosting)
         window.isRestorable = false
-        window.title = "Welcome to Aurotrone"
+        window.title = "Welcome to Max"
         window.styleMask = Self.windowStyleMask
         window.setContentSize(NSSize(width: OnboardingView.windowWidth, height: OnboardingView.windowHeight))
         if let visibleFrame = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame {
@@ -682,8 +682,8 @@ struct OnboardingView: View {
         nonmutating set { self.finishState.connectionCompletion = newValue.map { .browser($0) } }
     }
 
-    @State var showAurotroneID = false
-    @State var openAuroID: OnboardingAurotroneIDModel
+    @State var showMaxID = false
+    @State var openAuroID: OnboardingMaxIDModel
     @State var showBrowserGateway = false
     @State var showConnectionEditor = false
     @State var remoteProbeState: RemoteOnboardingProbeState = .idle
@@ -727,11 +727,11 @@ struct OnboardingView: View {
         for mode: AppState.ConnectionMode,
         requiresCLIInstall: Bool,
         joinedAuro: Bool = false,
-        openAuroIDEnabled: Bool = MacAurotroneIDFeature.isEnabled) -> [Int]
+        openAuroIDEnabled: Bool = MacMaxIDFeature.isEnabled) -> [Int]
     {
         // The welcome page asks where to run. A verified AI connection finishes
         // onboarding, so only flows without that handoff end on the ready page.
-        // The Aurotrone ID auro owns its AI setup, which needs operator.admin a member key does
+        // The Max ID auro owns its AI setup, which needs operator.admin a member key does
         // not hold; there is no Gateway to find either.
         if mode == .remote, joinedAuro { return [0, 9] }
         return switch mode {
@@ -767,7 +767,7 @@ struct OnboardingView: View {
     }
 
     var primaryIsJoinedAuro: Bool {
-        MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
+        MacMaxIDJoinCompletion.primaryIsJoinedAuro(
             mode: self.state.connectionMode, remoteUrl: self.state.remoteUrl)
     }
 
@@ -901,7 +901,7 @@ struct OnboardingView: View {
             profile: AppProfile,
             managedServicePID: Int32?)
         {
-            let expectedTokens = ["node", "aurotrone", "tsx", "pnpm", "bun"]
+            let expectedTokens = ["node", "max", "tsx", "pnpm", "bun"]
             let looksLikeGateway = expectedTokens.contains { command.lowercased().contains($0) }
             let process = command.isEmpty ? "" : " (\(command) pid \(pid))"
             guard GatewayProcessManager.profileAllowsExistingGatewayAttachment(
@@ -913,9 +913,9 @@ struct OnboardingView: View {
                 self.subtitle = "Port \(port) already in use\(process). Choose a different Gateway port\(profile)."
                 return
             }
-            // Name the outcome for an Aurotrone listener, not its process name or PID.
+            // Name the outcome for an Max listener, not its process name or PID.
             self.subtitle = looksLikeGateway
-                ? "Aurotrone is already running here. Setup will use it."
+                ? "Max is already running here. Setup will use it."
                 : "Port \(port) already in use\(process). Will attach."
         }
     }
@@ -924,7 +924,7 @@ struct OnboardingView: View {
         initialPage: OnboardingFirstRun.Page = .welcome,
         initialError: String? = nil,
         state: AppState = AppStateStore.shared,
-        openAuroIDService: any OnboardingAurotroneIDService = OnboardingAurotroneIDSignInService(),
+        openAuroIDService: any OnboardingMaxIDService = OnboardingMaxIDSignInService(),
         // Nearby lists other computers; "On this Mac" already covers this Mac's own Gateway.
         discoveryModel: GatewayDiscoveryModel = GatewayDiscoveryModel(
             localDisplayName: InstanceIdentity.displayName),
@@ -947,7 +947,7 @@ struct OnboardingView: View {
         self.state = state
         let finishState = OnboardingFinishState()
         _finishState = State(initialValue: finishState)
-        _openAuroID = State(initialValue: OnboardingAurotroneIDModel(
+        _openAuroID = State(initialValue: OnboardingMaxIDModel(
             service: openAuroIDService,
             onNodeConnected: { finishState.connectionCompletion = .node($0) }))
         self.systemAgentDefaults = systemAgentDefaults

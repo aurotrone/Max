@@ -6,10 +6,10 @@ final class SessionSnoozeUITests: XCTestCase {
     func testSessionSnoozeStates() async throws {
         let environment = ProcessInfo.processInfo.environment
         try XCTSkipUnless(
-            environment["AUROTRONE_IOS_ATTENTION_FIXTURE_URL"] != nil,
+            environment["MAX_IOS_ATTENTION_FIXTURE_URL"] != nil,
             "Requires the isolated synthetic sidebar Gateway")
-        let fixture = try XCTUnwrap(environment["AUROTRONE_IOS_ATTENTION_FIXTURE_URL"].flatMap(URL.init(string:)))
-        let setupCode = try XCTUnwrap(environment["AUROTRONE_IOS_LIVE_SETUP_CODE"])
+        let fixture = try XCTUnwrap(environment["MAX_IOS_ATTENTION_FIXTURE_URL"].flatMap(URL.init(string:)))
+        let setupCode = try XCTUnwrap(environment["MAX_IOS_LIVE_SETUP_CODE"])
         var reset = URLRequest(url: fixture.appendingPathComponent("reset"))
         reset.httpMethod = "POST"
         let (_, response) = try await URLSession.shared.data(for: reset)
@@ -17,8 +17,8 @@ final class SessionSnoozeUITests: XCTestCase {
         let app = XCUIApplication()
         defer { app.terminate() }
         app.launchArguments = [
-            "--aurotrone-reset-onboarding", "--aurotrone-initial-tab", "chat",
-            "--aurotrone-initial-destination", "chat", "-AppleLanguages", "(en)",
+            "--max-reset-onboarding", "--max-initial-tab", "chat",
+            "--max-initial-destination", "chat", "-AppleLanguages", "(en)",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }

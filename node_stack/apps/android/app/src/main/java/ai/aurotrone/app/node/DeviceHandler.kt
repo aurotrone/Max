@@ -1,8 +1,8 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.BuildConfig
-import ai.aurotrone.app.SensitiveFeatureConfig
-import ai.aurotrone.app.gateway.InvokeResult
+import ai.max.app.BuildConfig
+import ai.max.app.SensitiveFeatureConfig
+import ai.max.app.gateway.InvokeResult
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context
@@ -106,7 +106,7 @@ private class AndroidDeviceAppSource(
   @SuppressLint("QueryPermissionsNeeded")
   private fun visibleInstalledApplications(packageManager: PackageManager): List<ApplicationInfo> {
     // Android package visibility intentionally bounds this result to packages the app can see.
-    // Aurotrone should not request QUERY_ALL_PACKAGES for this optional device-context surface.
+    // Max should not request QUERY_ALL_PACKAGES for this optional device-context surface.
     return packageManager.getInstalledApplications(PackageManager.MATCH_ALL)
   }
 }

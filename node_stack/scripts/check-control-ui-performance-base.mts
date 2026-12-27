@@ -14,9 +14,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const COMPARISON_BUILD_ENV = {
   GIT_BRANCH: "ci/control-ui-performance",
   GIT_COMMIT: "0123456789abcdef0123456789abcdef01234567",
-  AUROTRONE_BUILD_TIMESTAMP: "2026-09-01T00:00:00.000Z",
-  AUROTRONE_CONTROL_UI_BUILD_ID: "control-ui-performance-comparison",
-  AUROTRONE_CONTROL_UI_RELEASE_BUILD: "1",
+  MAX_BUILD_TIMESTAMP: "2026-09-01T00:00:00.000Z",
+  MAX_CONTROL_UI_BUILD_ID: "control-ui-performance-comparison",
+  MAX_CONTROL_UI_RELEASE_BUILD: "1",
 } satisfies NodeJS.ProcessEnv;
 
 class CommandExitError extends Error {}
@@ -86,7 +86,7 @@ async function main(): Promise<void> {
   );
 
   const temporaryRoot = fs.mkdtempSync(
-    path.join(fs.realpathSync(os.tmpdir()), "aurotrone-ui-performance-base-"),
+    path.join(fs.realpathSync(os.tmpdir()), "max-ui-performance-base-"),
   );
   try {
     const baseRoot = path.join(temporaryRoot, "source");
@@ -94,16 +94,16 @@ async function main(): Promise<void> {
     const buildEnv = {
       ...process.env,
       ...COMPARISON_BUILD_ENV,
-      AUROTRONE_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS: "1",
+      MAX_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS: "1",
       GIT_DIR: path.join(temporaryRoot, "git-disabled"),
     };
     fs.mkdirSync(baseRoot);
     run("git", ["archive", "--format=tar.gz", "-1", "--output", archive, base]);
     run("tar", ["-xzf", archive, "-C", baseRoot]);
-    const candidateEnv = { ...buildEnv, AUROTRONE_DEV_SOURCE_ROOT: repoRoot };
+    const candidateEnv = { ...buildEnv, MAX_DEV_SOURCE_ROOT: repoRoot };
     const baseEnv = {
       ...buildEnv,
-      AUROTRONE_DEV_SOURCE_ROOT: baseRoot,
+      MAX_DEV_SOURCE_ROOT: baseRoot,
       PNPM_CONFIG_MODULES_DIR: "node_modules",
       PNPM_CONFIG_VIRTUAL_STORE_DIR: path.join(baseRoot, "node_modules/.pnpm"),
     };
@@ -122,7 +122,7 @@ async function main(): Promise<void> {
         await copyWorkerNativeArchiveCache(
           repoRoot,
           baseRoot,
-          path.join(baseRoot, "node_modules/@aurotrone/fs-safe/package.json"),
+          path.join(baseRoot, "node_modules/@max/fs-safe/package.json"),
           {
             optional: true,
           },

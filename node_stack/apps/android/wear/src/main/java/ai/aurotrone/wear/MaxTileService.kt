@@ -1,4 +1,4 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
 import android.content.ComponentName
 import android.content.Context
@@ -23,14 +23,14 @@ import androidx.wear.tiles.Material3TileService
 import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 
-class AurotroneTileService :
+class MaxTileService :
   Material3TileService(
     allowDynamicTheme = false,
     defaultColorScheme = openAuroTileColorScheme,
   ) {
   override suspend fun MaterialScope.tileResponse(requestParams: RequestBuilders.TileRequest): TileBuilders.Tile {
-    val talkClickable = clickable(action = wearLaunchAction(this@AurotroneTileService, WearLaunchTarget.Voice), id = "talk_aurotrone")
-    val openClickable = clickable(action = wearLaunchAction(this@AurotroneTileService, WearLaunchTarget.Chat), id = "open_aurotrone")
+    val talkClickable = clickable(action = wearLaunchAction(this@MaxTileService, WearLaunchTarget.Voice), id = "talk_max")
+    val openClickable = clickable(action = wearLaunchAction(this@MaxTileService, WearLaunchTarget.Chat), id = "open_max")
     val layout =
       primaryLayout(
         titleSlot = { text(getString(R.string.app_name).layoutString) },
@@ -44,7 +44,7 @@ class AurotroneTileService :
                   imageResource(
                     androidImage = androidImageResource(R.mipmap.ic_launcher_foreground),
                   ),
-                protoLayoutResourceId = "aurotrone_core_mascot",
+                protoLayoutResourceId = "max_core_mascot",
               )
             },
             labelContent = {

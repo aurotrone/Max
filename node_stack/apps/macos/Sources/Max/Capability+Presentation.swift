@@ -1,4 +1,4 @@
-import AurotroneIPC
+import MaxIPC
 
 extension Capability {
     var permissionDisplayName: String {
@@ -9,7 +9,7 @@ extension Capability {
         case .microphone: "Microphone"
         case .speechRecognition: "Speech Recognition"
         case .camera: "Camera"
-        case .cameraEnabled: "Camera in Aurotrone"
+        case .cameraEnabled: "Camera in Max"
         case .location: "Location"
         case .eventPosting: "Event Posting"
         case .computerControl: "Computer Control"

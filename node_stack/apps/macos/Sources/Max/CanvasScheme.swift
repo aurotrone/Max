@@ -1,7 +1,7 @@
 import Foundation
 
 enum CanvasScheme {
-    static let scheme = "aurotrone-canvas"
+    static let scheme = "max-canvas"
 
     static func makeURL(session: String, path: String? = nil) -> URL? {
         var comps = URLComponents()

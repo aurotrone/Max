@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import AurotroneIPC
+import MaxIPC
 import OSLog
 
 /// A nonce is consumed before dispatch, so a signed mutation cannot be replayed within its TTL.
@@ -33,7 +33,7 @@ actor MacControlRequestAuthenticator {
 @MainActor
 final class MacControlServer {
     static let shared = MacControlServer()
-    private nonisolated static let logger = Logger(subsystem: "ai.aurotrone", category: "mac-control")
+    private nonisolated static let logger = Logger(subsystem: "ai.max", category: "mac-control")
 
     private var startup = LocalSocketServer.Startup<LocalSocketServer>()
 

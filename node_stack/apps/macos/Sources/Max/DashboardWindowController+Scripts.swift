@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import WebKit
 
 extension DashboardWindowController {
@@ -8,10 +8,10 @@ extension DashboardWindowController {
         // (older gateway bundles, failure pages): they keep their own in-page
         // toggles plus back/forward gestures and the Cmd-[/] menu items.
         let capabilityScript = """
-        window.__AUROTRONE_NATIVE_WEB_CHROME__ = true;
-        window.__AUROTRONE_NATIVE_BROWSER_CUTOUTS__ = true;
-        window.addEventListener('aurotrone:native-commands-state', () => {
-          window.webkit.messageHandlers.aurotroneCommands.postMessage({type: 'commands-state'});
+        window.__MAX_NATIVE_WEB_CHROME__ = true;
+        window.__MAX_NATIVE_BROWSER_CUTOUTS__ = true;
+        window.addEventListener('max:native-commands-state', () => {
+          window.webkit.messageHandlers.maxCommands.postMessage({type: 'commands-state'});
         });
         """
         userContentController.addUserScript(
@@ -20,37 +20,37 @@ extension DashboardWindowController {
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true))
         // Narrow widths need no rules here: the Control UI's own
-        // `html.aurotrone-native-macos` styles fold the titlebar clearance into
+        // `html.max-native-macos` styles fold the titlebar clearance into
         // the drawer topbar row (layout.mobile.css); their body-qualified
         // !important selectors also outrank the rules older app builds inject.
         let css = """
         \(DashboardDeviceSymbolStyle.css())
-        html.aurotrone-native-macos.aurotrone-native-web-chrome {
-          --aurotrone-native-titlebar-height: \(DashboardWindowLayout.titlebarHeight)px;
+        html.max-native-macos.max-native-web-chrome {
+          --max-native-titlebar-height: \(DashboardWindowLayout.titlebarHeight)px;
         }
         @media (min-width: 700px) {
           /* Both desktop navigation surfaces must clear AppKit's window controls
              and drag regions or their first interactive row becomes unreachable. */
-          html.aurotrone-native-macos .sidebar-shell,
-          html.aurotrone-native-macos .settings-sidebar__header {
-            padding-top: max(14px, var(--aurotrone-native-titlebar-height)) !important;
+          html.max-native-macos .sidebar-shell,
+          html.max-native-macos .settings-sidebar__header {
+            padding-top: max(14px, var(--max-native-titlebar-height)) !important;
           }
         }
         """
         let script = """
         (() => {
           try {
-            if (document.getElementById("aurotrone-native-macos-chrome")) return;
+            if (document.getElementById("max-native-macos-chrome")) return;
             const style = document.createElement("style");
-            style.id = "aurotrone-native-macos-chrome";
+            style.id = "max-native-macos-chrome";
             style.textContent = \(WebViewJavaScriptSupport.jsValue(css));
-            document.documentElement.classList.add("aurotrone-native-macos", "aurotrone-native-web-chrome");
+            document.documentElement.classList.add("max-native-macos", "max-native-web-chrome");
             document.head.appendChild(style);
             const root = document.documentElement;
             const publishBrowserColorScheme = () => {
               const colorScheme = root.dataset.themeMode;
               if (colorScheme === 'light' || colorScheme === 'dark') {
-                window.webkit.messageHandlers.aurotroneBrowser
+                window.webkit.messageHandlers.maxBrowser
                   .postMessage({type: 'set-color-scheme', colorScheme}).catch(() => {});
               }
             };

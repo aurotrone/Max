@@ -1,16 +1,16 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct GatewayServiceRuntimeTests {
     private func snapshot(_ command: [String], sqliteLibrary: String? = nil) -> LaunchAgentPlistSnapshot {
         LaunchAgentPlistSnapshot(
             programArguments: command,
-            environment: sqliteLibrary.map { ["AUROTRONE_SQLITE_LIBRARY": $0] } ?? [:],
+            environment: sqliteLibrary.map { ["MAX_SQLITE_LIBRARY": $0] } ?? [:],
             stdoutPath: nil, stderrPath: nil, port: nil, bind: nil, token: nil, password: nil)
     }
 
-    @Test(arguments: [AppProfile(environment: [:]), AppProfile(environment: ["AUROTRONE_PROFILE": "legacy-fixture"])])
+    @Test(arguments: [AppProfile(environment: [:]), AppProfile(environment: ["MAX_PROFILE": "legacy-fixture"])])
     func `legacy Node discovery follows only the profile owned package and canonical environment`(
         profile: AppProfile) throws
     {
@@ -18,9 +18,9 @@ struct GatewayServiceRuntimeTests {
         defer { try? FileManager.default.removeItem(at: home) }
         let state = profile.stateDirectoryURL(homeDirectory: home)
         let node = state.appendingPathComponent("tools/node-v26.1.0/bin/node")
-        let package = state.appendingPathComponent("tools/node-v26.1.0/lib/node_modules/aurotrone")
-        let entry = package.appendingPathComponent("aurotrone.mjs")
-        let wrapper = state.appendingPathComponent("bin/aurotrone")
+        let package = state.appendingPathComponent("tools/node-v26.1.0/lib/node_modules/max")
+        let entry = package.appendingPathComponent("max.mjs")
+        let wrapper = state.appendingPathComponent("bin/max")
         let artifacts = GatewayLaunchAgentManager.generatedEnvironmentArtifacts(
             directory: state.appendingPathComponent("service-env"), profile: profile)
         for directory in [
@@ -34,13 +34,13 @@ struct GatewayServiceRuntimeTests {
         try Data("#!/bin/sh\nexit 92\n".utf8).write(to: node)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: node.path)
         try Data("// synthetic package\n".utf8).write(to: entry)
-        try Data(#"{"name":"aurotrone","version":"2026.9.7"}"#.utf8)
+        try Data(#"{"name":"max","version":"2026.9.7"}"#.utf8)
             .write(to: package.appendingPathComponent("package.json"))
         try FileManager.default.createDirectory(
             at: state.appendingPathComponent("tools/node/bin"),
             withIntermediateDirectories: true)
         // A previous seed can replace the CLI wrapper without removing the legacy npm package.
-        try Data("#!/bin/sh\n# Aurotrone.app managed CLI (bundled runtime)\n".utf8).write(to: wrapper)
+        try Data("#!/bin/sh\n# Max.app managed CLI (bundled runtime)\n".utf8).write(to: wrapper)
         try Data("#!/bin/sh\nexec \"$@\"\n".utf8).write(to: artifacts.wrapper)
         try Data("export FIXTURE_CHANNEL='preserved'\n".utf8).write(to: artifacts.environment)
         #expect(try GatewayLaunchAgentManager.hasLegacyManagedNodeInstall(profile: profile, homeDirectory: home))
@@ -51,8 +51,8 @@ struct GatewayServiceRuntimeTests {
         #expect(cli.environment["FIXTURE_CHANNEL"] == "preserved")
         #expect(cli.usesGeneratedEnvironment)
         #expect(try !GatewayLaunchAgentManager.hasLegacyManagedNodeInstall(
-            profile: AppProfile(environment: ["AUROTRONE_PROFILE": "other-fixture"]), homeDirectory: home))
-        try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: wrapper)
+            profile: AppProfile(environment: ["MAX_PROFILE": "other-fixture"]), homeDirectory: home))
+        try Data("#!/bin/sh\nexec /operator/max \"$@\"\n".utf8).write(to: wrapper)
         #expect(try !GatewayLaunchAgentManager.hasLegacyManagedNodeInstall(profile: profile, homeDirectory: home))
         #expect(try GatewayLaunchAgentManager.legacyNodeInstallIsExternal(profile: profile, homeDirectory: home))
     }
@@ -72,7 +72,7 @@ struct GatewayServiceRuntimeTests {
                 GatewayLaunchAgentManager.clearTestingDaemonCommandCalls()
             }
             let captured = GatewayLaunchAgentManager.InstalledServiceCLI(
-                prefix: ["/operator/node", "/operator/aurotrone.mjs"], sqliteLibrary: nil, hadRuntimePin: true)
+                prefix: ["/operator/node", "/operator/max.mjs"], sqliteLibrary: nil, hadRuntimePin: true)
             try Data().write(to: marker)
             #expect(await GatewayLaunchAgentManager.runDaemonCommand(["install", "--force"], installedCLI: captured) ==
                 "Gateway service changes are disabled")
@@ -111,20 +111,20 @@ struct GatewayServiceRuntimeTests {
         let environment = GatewayLaunchAgentManager.daemonEnvironment(
             runtime: runtime,
             environment: [
-                "AUROTRONE_SQLITE_LIBRARY": "/old/libsqlite3.dylib", "AUROTRONE_PROFILE": "other",
-                "AUROTRONE_STATE_DIR": "/other-profile", "AUROTRONE_CONFIG_PATH": "/other-profile/aurotrone.json",
-                "AUROTRONE_GATEWAY_HOST_LIFELINE": "stdin",
+                "MAX_SQLITE_LIBRARY": "/old/libsqlite3.dylib", "MAX_PROFILE": "other",
+                "MAX_STATE_DIR": "/other-profile", "MAX_CONFIG_PATH": "/other-profile/max.json",
+                "MAX_GATEWAY_HOST_LIFELINE": "stdin",
             ],
-            profile: AppProfile(environment: ["AUROTRONE_PROFILE": "service-proof"]),
+            profile: AppProfile(environment: ["MAX_PROFILE": "service-proof"]),
             searchPaths: ["/usr/bin", "/bin"])
-        #expect(environment["AUROTRONE_SQLITE_LIBRARY"] == "/profile/runtime/build-two/lib/libsqlite3.dylib")
+        #expect(environment["MAX_SQLITE_LIBRARY"] == "/profile/runtime/build-two/lib/libsqlite3.dylib")
         #expect(environment["PATH"] == "/profile/runtime/build-two/bin:/usr/bin:/bin")
-        #expect(environment["AUROTRONE_PROFILE"] == "service-proof")
+        #expect(environment["MAX_PROFILE"] == "service-proof")
         let directory = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".aurotrone-service-proof")
-        #expect(environment["AUROTRONE_STATE_DIR"] == directory.path)
-        #expect(environment["AUROTRONE_CONFIG_PATH"] == directory.appendingPathComponent("aurotrone.json").path)
-        #expect(environment["AUROTRONE_GATEWAY_HOST_LIFELINE"] == nil)
+            .appendingPathComponent(".max-service-proof")
+        #expect(environment["MAX_STATE_DIR"] == directory.path)
+        #expect(environment["MAX_CONFIG_PATH"] == directory.appendingPathComponent("max.json").path)
+        #expect(environment["MAX_GATEWAY_HOST_LIFELINE"] == nil)
     }
 
     @Test func `app updates replace only app owned runtime intent`() {
@@ -145,7 +145,7 @@ struct GatewayServiceRuntimeTests {
         #expect(GatewayLaunchAgentManager.bundledRuntimeReplacementError(
             appManaged: false,
             installedRuntimePath: "/profile/runtime/build-one/bin/bun",
-            stateDirectory: stateDirectory) == "Gateway service is not managed by Aurotrone.app")
+            stateDirectory: stateDirectory) == "Gateway service is not managed by Max.app")
         #expect(GatewayLaunchAgentManager.bundledRuntimeReplacementError(
             appManaged: true,
             installedRuntimePath: nil,
@@ -155,7 +155,7 @@ struct GatewayServiceRuntimeTests {
     @Test func `installed service ownership outranks a retained resume command`() {
         let state = URL(fileURLWithPath: "/profile")
         let service = GatewayLaunchAgentManager.InstalledServiceCLI(
-            prefix: ["/operator/bun", "/profile/runtime/build-one/lib/node_modules/aurotrone/aurotrone.mjs"],
+            prefix: ["/operator/bun", "/profile/runtime/build-one/lib/node_modules/max/Max.mjs"],
             sqliteLibrary: nil)
         #expect(GatewayHosting.usesSeededGateway(
             hasService: true,
@@ -164,9 +164,9 @@ struct GatewayServiceRuntimeTests {
             stateDirectory: state,
             hasRetainedService: true))
         for (prefix, expected) in [
-            (["/profile/runtime/build/bin/bun", "/profile/runtime/build/lib/aurotrone.mjs"], true),
-            (["/profile/tools/node/bin/node", "/profile/lib/node_modules/aurotrone/aurotrone.mjs"], false),
-            (["/profile/runtime/build/bin/bun", "/profile/lib/node_modules/aurotrone/aurotrone.mjs"], false),
+            (["/profile/runtime/build/bin/bun", "/profile/runtime/build/lib/max.mjs"], true),
+            (["/profile/tools/node/bin/node", "/profile/lib/node_modules/max/Max.mjs"], false),
+            (["/profile/runtime/build/bin/bun", "/profile/lib/node_modules/max/Max.mjs"], false),
             (service.prefix, true),
         ] {
             let retained = GatewayLaunchAgentManager.InstalledServiceCLI(prefix: prefix, sqliteLibrary: nil)
@@ -194,18 +194,18 @@ struct GatewayServiceRuntimeTests {
         let runtime = BundledRuntime(root: URL(fileURLWithPath: "/old"))
         let fixtures: [([String], String?, Bool, String)] = [
             (
-                ["/old/bin/bun", "/old/lib/node_modules/aurotrone/aurotrone.mjs"],
+                ["/old/bin/bun", "/old/lib/node_modules/max/Max.mjs"],
                 "/old/lib/libsqlite3.dylib",
                 true,
                 "/old/bin:/usr/bin"),
             (
-                ["/old/bin/bun", "--no-install", "/old/lib/node_modules/aurotrone/dist/index.js"],
+                ["/old/bin/bun", "--no-install", "/old/lib/node_modules/max/dist/index.js"],
                 "/old/lib/libsqlite3.dylib", true, "/old/bin:/usr/bin"),
             (
-                ["/old/bin/bun", "--max-heap-size=8192", "--no-install", "/old/lib/node_modules/aurotrone/aurotrone.mjs"],
+                ["/old/bin/bun", "--max-heap-size=8192", "--no-install", "/old/lib/node_modules/max/Max.mjs"],
                 nil, false, "/old/bin:/usr/bin"),
             (
-                ["/old/bin/node", "--max-old-space-size=8192", "/old/lib/node_modules/aurotrone/dist/index.js"],
+                ["/old/bin/node", "--max-old-space-size=8192", "/old/lib/node_modules/max/dist/index.js"],
                 nil,
                 false,
                 "/old/bin:/usr/bin"),
@@ -214,21 +214,21 @@ struct GatewayServiceRuntimeTests {
                     "/old/bin/bun",
                     "--max-heap-size=8192",
                     "--no-install",
-                    "/old/lib/node_modules/aurotrone/dist/entry.mjs",
+                    "/old/lib/node_modules/max/dist/entry.mjs",
                 ],
                 "/old/lib/libsqlite3.dylib", true, "/old/bin:/usr/bin"),
             (
-                ["/other/bin/bun", "/old/lib/node_modules/aurotrone/aurotrone.mjs"],
+                ["/other/bin/bun", "/old/lib/node_modules/max/Max.mjs"],
                 "/old/lib/libsqlite3.dylib",
                 false,
                 "/other/bin:/usr/bin"),
             (
-                ["/old/bin/bun", "/other/lib/node_modules/aurotrone/aurotrone.mjs"],
+                ["/old/bin/bun", "/other/lib/node_modules/max/Max.mjs"],
                 "/old/lib/libsqlite3.dylib",
                 false,
                 "/old/bin:/usr/bin"),
             (
-                ["/old/bin/bun", "/old/lib/node_modules/aurotrone/aurotrone.mjs"],
+                ["/old/bin/bun", "/old/lib/node_modules/max/Max.mjs"],
                 "/other/lib/libsqlite3.dylib",
                 false,
                 "/old/bin:/usr/bin"),
@@ -244,21 +244,21 @@ struct GatewayServiceRuntimeTests {
             let environment = GatewayLaunchAgentManager.daemonEnvironment(
                 runtime: nil,
                 installedCLI: cli,
-                environment: ["AUROTRONE_SQLITE_LIBRARY": "/new/lib/libsqlite3.dylib"],
+                environment: ["MAX_SQLITE_LIBRARY": "/new/lib/libsqlite3.dylib"],
                 profile: AppProfile(environment: [:]),
                 searchPaths: ["/usr/bin"])
-            #expect(environment["AUROTRONE_SQLITE_LIBRARY"] == library)
+            #expect(environment["MAX_SQLITE_LIBRARY"] == library)
             #expect(environment["PATH"] == expectedPath)
         }
     }
 
     @Test func `installed service CLI unwraps only the canonical environment wrapper`() {
-        let environment = URL(fileURLWithPath: "/profile/service-env/ai.aurotrone.proof.env")
-        let wrapper = URL(fileURLWithPath: "/profile/service-env/ai.aurotrone.proof-env-wrapper.sh")
+        let environment = URL(fileURLWithPath: "/profile/service-env/ai.max.proof.env")
+        let wrapper = URL(fileURLWithPath: "/profile/service-env/ai.max.proof-env-wrapper.sh")
         let prefix = [
             "/profile/runtime/build-one/bin/bun",
             "--no-install",
-            "/profile/runtime/build-one/lib/aurotrone.mjs",
+            "/profile/runtime/build-one/lib/max.mjs",
         ]
         let command = prefix + ["gateway"]
         for arguments in [
@@ -274,12 +274,12 @@ struct GatewayServiceRuntimeTests {
         for arguments in [
             ["/bin/sh", "/operator/other-env-wrapper.sh", environment.path] + command,
             [wrapper.path, "/operator/other.env"] + command,
-            ["/bin/sh", "-c", "exec bun aurotrone.mjs gateway"],
-            ["/operator/custom-wrapper", "/operator/aurotrone.mjs", "gateway"],
-            ["/operator/node", "--require", "/operator/custom.js", "/operator/aurotrone.mjs", "gateway"],
-            ["/operator/node", "--no-install", "/operator/aurotrone.mjs", "gateway"],
-            ["/operator/bun", "--no-install=true", "/operator/aurotrone.mjs", "gateway"],
-            ["/operator/bun", "--no-install", "--unknown", "/operator/aurotrone.mjs", "gateway"],
+            ["/bin/sh", "-c", "exec bun max.mjs gateway"],
+            ["/operator/custom-wrapper", "/operator/max.mjs", "gateway"],
+            ["/operator/node", "--require", "/operator/custom.js", "/operator/max.mjs", "gateway"],
+            ["/operator/node", "--no-install", "/operator/max.mjs", "gateway"],
+            ["/operator/bun", "--no-install=true", "/operator/max.mjs", "gateway"],
+            ["/operator/bun", "--no-install", "--unknown", "/operator/max.mjs", "gateway"],
         ] {
             #expect(GatewayLaunchAgentManager.installedServiceCLI(
                 snapshot: self.snapshot(arguments),

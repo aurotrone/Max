@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.SessionDiffFile
-import ai.aurotrone.app.chat.SessionDiffSnapshot
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.chat.SessionDiffFile
+import ai.max.app.chat.SessionDiffSnapshot
+import ai.max.app.ui.design.AuroDesignTheme
 import android.content.ClipboardManager
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -357,7 +357,7 @@ class SessionDiffContentTest {
               ?.text
               ?.toString(),
           )
-          assertEquals("Aurotrone text", clipboard.primaryClipDescription?.label?.toString())
+          assertEquals("Max text", clipboard.primaryClipDescription?.label?.toString())
           assertEquals("Text copied", ShadowToast.getTextOfLatestToast())
           assertEquals(android.widget.Toast.LENGTH_SHORT, ShadowToast.getLatestToast().duration)
         }

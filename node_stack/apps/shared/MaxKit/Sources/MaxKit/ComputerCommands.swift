@@ -1,10 +1,10 @@
 import Foundation
 
-public enum AurotroneComputerCommand: String, Codable, Sendable {
+public enum MaxComputerCommand: String, Codable, Sendable {
     case act = "computer.act"
 }
 
-public enum AurotroneComputerAction: String, Codable, CaseIterable, Sendable {
+public enum MaxComputerAction: String, Codable, CaseIterable, Sendable {
     case screenshot
     case leftClick = "left_click"
     case rightClick = "right_click"
@@ -70,19 +70,19 @@ public enum AurotroneComputerAction: String, Codable, CaseIterable, Sendable {
     }
 }
 
-public enum AurotroneComputerScrollDirection: String, Codable, Sendable {
+public enum MaxComputerScrollDirection: String, Codable, Sendable {
     case up
     case down
     case left
     case right
 }
 
-public enum AurotroneComputerDeliveryMode: String, Codable, Sendable {
+public enum MaxComputerDeliveryMode: String, Codable, Sendable {
     case background
     case foreground
 }
 
-public enum AurotroneComputerEscalationReason: String, Codable, Sendable {
+public enum MaxComputerEscalationReason: String, Codable, Sendable {
     case axTreePixelMismatch = "ax_tree_pixel_mismatch"
     case backgroundDeliveryFailed = "background_delivery_failed"
     case foregroundIneffective = "foreground_ineffective"
@@ -90,8 +90,8 @@ public enum AurotroneComputerEscalationReason: String, Codable, Sendable {
     case other
 }
 
-public struct AurotroneComputerActParams: Codable, Sendable, Equatable {
-    public var action: AurotroneComputerAction
+public struct MaxComputerActParams: Codable, Sendable, Equatable {
+    public var action: MaxComputerAction
     public var displayFrameId: String?
     public var x: Double?
     public var y: Double?
@@ -100,7 +100,7 @@ public struct AurotroneComputerActParams: Codable, Sendable, Equatable {
     public var text: String?
     public var keys: String?
     public var modifiers: String?
-    public var scrollDirection: AurotroneComputerScrollDirection?
+    public var scrollDirection: MaxComputerScrollDirection?
     public var scrollAmount: Int?
     public var durationMs: Int?
     public var screenIndex: Int?
@@ -108,7 +108,7 @@ public struct AurotroneComputerActParams: Codable, Sendable, Equatable {
     public var windowRef: String?
     public var elementRef: String?
     public var observationId: String?
-    public var deliveryMode: AurotroneComputerDeliveryMode?
+    public var deliveryMode: MaxComputerDeliveryMode?
     public var query: String?
     public var depth: Int?
     public var maxElements: Int?
@@ -120,10 +120,10 @@ public struct AurotroneComputerActParams: Codable, Sendable, Equatable {
     public var y1: Double?
     public var x2: Double?
     public var y2: Double?
-    public var reason: AurotroneComputerEscalationReason?
+    public var reason: MaxComputerEscalationReason?
 
     public init(
-        action: AurotroneComputerAction,
+        action: MaxComputerAction,
         displayFrameId: String? = nil,
         x: Double? = nil,
         y: Double? = nil,
@@ -132,7 +132,7 @@ public struct AurotroneComputerActParams: Codable, Sendable, Equatable {
         text: String? = nil,
         keys: String? = nil,
         modifiers: String? = nil,
-        scrollDirection: AurotroneComputerScrollDirection? = nil,
+        scrollDirection: MaxComputerScrollDirection? = nil,
         scrollAmount: Int? = nil,
         durationMs: Int? = nil,
         screenIndex: Int? = nil,
@@ -140,7 +140,7 @@ public struct AurotroneComputerActParams: Codable, Sendable, Equatable {
         windowRef: String? = nil,
         elementRef: String? = nil,
         observationId: String? = nil,
-        deliveryMode: AurotroneComputerDeliveryMode? = nil,
+        deliveryMode: MaxComputerDeliveryMode? = nil,
         query: String? = nil,
         depth: Int? = nil,
         maxElements: Int? = nil,
@@ -152,7 +152,7 @@ public struct AurotroneComputerActParams: Codable, Sendable, Equatable {
         y1: Double? = nil,
         x2: Double? = nil,
         y2: Double? = nil,
-        reason: AurotroneComputerEscalationReason? = nil)
+        reason: MaxComputerEscalationReason? = nil)
     {
         self.action = action
         self.displayFrameId = displayFrameId
@@ -187,13 +187,13 @@ public struct AurotroneComputerActParams: Codable, Sendable, Equatable {
     }
 }
 
-public enum AurotroneComputerActionEffect: String, Codable, Sendable {
+public enum MaxComputerActionEffect: String, Codable, Sendable {
     case confirmed
     case unverifiable
     case suspectedNoop = "suspected_noop"
 }
 
-public struct AurotroneComputerBounds: Codable, Sendable, Equatable {
+public struct MaxComputerBounds: Codable, Sendable, Equatable {
     public var x: Double
     public var y: Double
     public var width: Double
@@ -207,19 +207,19 @@ public struct AurotroneComputerBounds: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneComputerObservationElement: Codable, Sendable, Equatable {
+public struct MaxComputerObservationElement: Codable, Sendable, Equatable {
     public var elementRef: String
     public var role: String
     public var label: String?
     public var value: String?
-    public var bounds: AurotroneComputerBounds
+    public var bounds: MaxComputerBounds
 
     public init(
         elementRef: String,
         role: String,
         label: String? = nil,
         value: String? = nil,
-        bounds: AurotroneComputerBounds)
+        bounds: MaxComputerBounds)
     {
         self.elementRef = elementRef
         self.role = role
@@ -229,14 +229,14 @@ public struct AurotroneComputerObservationElement: Codable, Sendable, Equatable 
     }
 }
 
-public struct AurotroneComputerObservation: Codable, Sendable, Equatable {
+public struct MaxComputerObservation: Codable, Sendable, Equatable {
     public var kind: String
     public var base64: String?
     public var format: String?
     public var width: Int?
     public var height: Int?
     public var observationId: String?
-    public var elements: [AurotroneComputerObservationElement]?
+    public var elements: [MaxComputerObservationElement]?
 
     public init(
         kind: String,
@@ -245,7 +245,7 @@ public struct AurotroneComputerObservation: Codable, Sendable, Equatable {
         width: Int? = nil,
         height: Int? = nil,
         observationId: String? = nil,
-        elements: [AurotroneComputerObservationElement]? = nil)
+        elements: [MaxComputerObservationElement]? = nil)
     {
         self.kind = kind
         self.base64 = base64
@@ -257,7 +257,7 @@ public struct AurotroneComputerObservation: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneComputerEscalation: Codable, Sendable, Equatable {
+public struct MaxComputerEscalation: Codable, Sendable, Equatable {
     public var recommended: String
     public var reasonCode: String
 
@@ -267,18 +267,18 @@ public struct AurotroneComputerEscalation: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneComputerActResult: Codable, Sendable, Equatable {
+public struct MaxComputerActResult: Codable, Sendable, Equatable {
     public var ok: Bool
-    public var effect: AurotroneComputerActionEffect?
-    public var observation: AurotroneComputerObservation?
-    public var escalation: AurotroneComputerEscalation?
+    public var effect: MaxComputerActionEffect?
+    public var observation: MaxComputerObservation?
+    public var escalation: MaxComputerEscalation?
     public var details: [String: AnyCodable]?
 
     public init(
         ok: Bool,
-        effect: AurotroneComputerActionEffect? = nil,
-        observation: AurotroneComputerObservation? = nil,
-        escalation: AurotroneComputerEscalation? = nil,
+        effect: MaxComputerActionEffect? = nil,
+        observation: MaxComputerObservation? = nil,
+        escalation: MaxComputerEscalation? = nil,
         details: [String: AnyCodable]? = nil)
     {
         self.ok = ok

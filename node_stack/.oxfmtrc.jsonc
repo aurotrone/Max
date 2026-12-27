@@ -35,8 +35,8 @@
     "CLAUDE.md",
     "docker-compose.yml",
     // napi-rs generates the iroh binding loader and its type declarations.
-    "crates/aurotrone-iroh-node/index.js",
-    "crates/aurotrone-iroh-node/index.d.ts",
+    "crates/max-iroh-node/index.js",
+    "crates/max-iroh-node/index.d.ts",
     "dist/",
     "extensions/diffs/assets/viewer-runtime.js",
     "extensions/browser/chrome-extension/modules/copilot-runtime.js",

@@ -1,14 +1,14 @@
 import Darwin
 import Foundation
-import AurotroneKit
+import MaxKit
 import Synchronization
 
 /// Loopback HTTP/WebSocket proxy that lets the dashboard WebView reach the auro over the Mac's
 /// operator tunnel. The tunnel key is the authority, so the proxy admits only requests carrying
 /// its per-launch secret cookie (set in the dashboard's cookie store) and its exact Host. Other
 /// local processes, including commands the node runs, cannot borrow the operator grant.
-final class MacAurotroneIDDashboardProxy: Sendable {
-    static let cookieName = "aurotrone_ocid_dashboard"
+final class MacMaxIDDashboardProxy: Sendable {
+    static let cookieName = "max_ocid_dashboard"
 
     let baseURL: URL
     let cookie: HTTPCookie
@@ -16,15 +16,15 @@ final class MacAurotroneIDDashboardProxy: Sendable {
     private let secret: String
     private let host: String
     private let logicalOrigin: URL
-    private let session: AurotroneIDNodeWebSocketSession
-    private let tunnel: AurotroneIDNodeTunnel
+    private let session: MaxIDNodeWebSocketSession
+    private let tunnel: MaxIDNodeTunnel
     private let state = Mutex<(stopping: Bool, clients: [UUID: Task<Void, Never>], accept: Task<Void, Never>?)>(
         (false, [:], nil))
 
-    private init(listener: Int32, port: UInt16, tunnel: AurotroneIDNodeTunnel, logicalOrigin: URL) throws {
+    private init(listener: Int32, port: UInt16, tunnel: MaxIDNodeTunnel, logicalOrigin: URL) throws {
         var bytes = [UInt8](repeating: 0, count: 32)
         guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else {
-            throw MacNodeAurotroneIDBridgeError.unavailable
+            throw MacNodeMaxIDBridgeError.unavailable
         }
         self.secret = bytes.map { String(format: "%02x", $0) }.joined()
         self.listener = listener
@@ -32,7 +32,7 @@ final class MacAurotroneIDDashboardProxy: Sendable {
         self.baseURL = URL(string: "http://127.0.0.1:\(port)/")!
         self.logicalOrigin = logicalOrigin
         self.tunnel = tunnel
-        self.session = AurotroneIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: logicalOrigin, role: .operator)
+        self.session = MaxIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: logicalOrigin, role: .operator)
         guard let cookie = HTTPCookie(properties: [
             .name: Self.cookieName,
             .value: self.secret,
@@ -40,18 +40,18 @@ final class MacAurotroneIDDashboardProxy: Sendable {
             .path: "/",
             .init("HttpOnly"): "TRUE",
             .sameSitePolicy: HTTPCookieStringPolicy.sameSiteStrict,
-        ]) else { throw MacNodeAurotroneIDBridgeError.unavailable }
+        ]) else { throw MacNodeMaxIDBridgeError.unavailable }
         self.cookie = cookie
     }
 
     /// Binds an ephemeral 127.0.0.1 port and starts accepting.
     static func start(
-        tunnel: AurotroneIDNodeTunnel,
+        tunnel: MaxIDNodeTunnel,
         logicalOrigin: URL,
-        onUnexpectedStop: @escaping @Sendable () -> Void) async throws -> MacAurotroneIDDashboardProxy
+        onUnexpectedStop: @escaping @Sendable () -> Void) async throws -> MacMaxIDDashboardProxy
     {
         let fd = socket(AF_INET, SOCK_STREAM, 0)
-        guard fd >= 0 else { throw MacNodeAurotroneIDBridgeError.unavailable }
+        guard fd >= 0 else { throw MacNodeMaxIDBridgeError.unavailable }
         var address = sockaddr_in()
         address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
         address.sin_family = sa_family_t(AF_INET)
@@ -66,11 +66,11 @@ final class MacAurotroneIDDashboardProxy: Sendable {
         }
         guard bound, fcntl(fd, F_SETFD, FD_CLOEXEC) == 0 else {
             close(fd)
-            throw MacNodeAurotroneIDBridgeError.unavailable
+            throw MacNodeMaxIDBridgeError.unavailable
         }
-        let proxy: MacAurotroneIDDashboardProxy
+        let proxy: MacMaxIDDashboardProxy
         do {
-            proxy = try MacAurotroneIDDashboardProxy(
+            proxy = try MacMaxIDDashboardProxy(
                 listener: fd, port: UInt16(bigEndian: address.sin_port), tunnel: tunnel, logicalOrigin: logicalOrigin)
         } catch {
             close(fd)
@@ -132,14 +132,14 @@ final class MacAurotroneIDDashboardProxy: Sendable {
     }
 
     private func serve(_ fd: Int32) async {
-        guard let io = try? MacNodeAurotroneIDBridgeIO(handle: FileHandle(fileDescriptor: fd, closeOnDealloc: false))
+        guard let io = try? MacNodeMaxIDBridgeIO(handle: FileHandle(fileDescriptor: fd, closeOnDealloc: false))
         else { return }
-        let reader = MacNodeAurotroneIDBridgeReader(io: io)
+        let reader = MacNodeMaxIDBridgeReader(io: io)
         do {
             try await withTaskCancellationHandler {
                 let bytes = try await reader.through(
-                    Data([13, 10, 13, 10]), limit: MacNodeAurotroneIDBridgeRequest.maximumHeadBytes)
-                let parsed = try MacNodeAurotroneIDBridgeRequest.parse(bytes)
+                    Data([13, 10, 13, 10]), limit: MacNodeMaxIDBridgeRequest.maximumHeadBytes)
+                let parsed = try MacNodeMaxIDBridgeRequest.parse(bytes)
                 guard let request = self.admit(parsed) else {
                     try await io.write(Data(
                         "HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n".utf8))
@@ -147,13 +147,13 @@ final class MacAurotroneIDDashboardProxy: Sendable {
                 }
                 if request.isWebSocket {
                     // The Control UI's Gateway socket is the root path, never the worker route.
-                    try await MacNodeAurotroneIDBridgeWebSocket.serve(
+                    try await MacNodeMaxIDBridgeWebSocket.serve(
                         request: request, reader: reader, io: io, path: "/")
                     {
                         try await self.session.prepareWebSocket(request: self.upstreamRequest(request))
                     }
                 } else {
-                    try await MacNodeAurotroneIDBridgeHTTP.serve(
+                    try await MacNodeMaxIDBridgeHTTP.serve(
                         request: request, reader: reader, io: io, tunnel: self.tunnel, dashboard: true)
                 }
             } onCancel: { io.interrupt() }
@@ -164,7 +164,7 @@ final class MacAurotroneIDDashboardProxy: Sendable {
 
     /// Admits only the exact loopback Host with this launch's cookie, then presents the request
     /// to the Gateway as coming from the auro's own origin, without the proxy cookie.
-    private func admit(_ request: MacNodeAurotroneIDBridgeRequest) -> MacNodeAurotroneIDBridgeRequest? {
+    private func admit(_ request: MacNodeMaxIDBridgeRequest) -> MacNodeMaxIDBridgeRequest? {
         guard request.values("host") == [self.host] else { return nil }
         // Only the dashboard's own documents may drive the proxy: refuse cross-origin requests
         // and WebSocket upgrades from any other page, even one that is same-site on loopback.
@@ -186,20 +186,20 @@ final class MacAurotroneIDDashboardProxy: Sendable {
         for origin in request.values("origin") {
             headers.append(["origin", origin == "http://\(self.host)" ? logicalOriginText : origin])
         }
-        return MacNodeAurotroneIDBridgeRequest(
+        return MacNodeMaxIDBridgeRequest(
             method: request.method, path: request.path, headers: headers, body: request.body)
     }
 
-    private func upstreamRequest(_ request: MacNodeAurotroneIDBridgeRequest) throws -> URLRequest {
+    private func upstreamRequest(_ request: MacNodeMaxIDBridgeRequest) throws -> URLRequest {
         guard var components = URLComponents(url: self.logicalOrigin, resolvingAgainstBaseURL: false) else {
-            throw MacNodeAurotroneIDBridgeError.malformedRequest
+            throw MacNodeMaxIDBridgeError.malformedRequest
         }
         let parts = request.path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
         components.percentEncodedPath = String(parts[0])
         components.percentEncodedQuery = parts.count > 1 ? String(parts[1]) : nil
-        guard let url = components.url else { throw MacNodeAurotroneIDBridgeError.malformedRequest }
+        guard let url = components.url else { throw MacNodeMaxIDBridgeError.malformedRequest }
         var upstream = URLRequest(url: url)
-        for pair in MacNodeAurotroneIDBridgeRequest.endToEndHeaders(request.headers)
+        for pair in MacNodeMaxIDBridgeRequest.endToEndHeaders(request.headers)
             where !pair[0].hasPrefix("sec-websocket-") && pair[0] != "host"
         {
             upstream.addValue(pair[1], forHTTPHeaderField: pair[0])
@@ -209,7 +209,7 @@ final class MacAurotroneIDDashboardProxy: Sendable {
 
     /// WebKit content rules that strip cookies from every request except this proxy's origin.
     static func cookieRules(for baseURL: URL) throws -> String {
-        guard let port = baseURL.port else { throw MacNodeAurotroneIDBridgeError.unavailable }
+        guard let port = baseURL.port else { throw MacNodeMaxIDBridgeError.unavailable }
         let rules: [[String: Any]] = [
             ["trigger": ["url-filter": ".*"], "action": ["type": "block-cookies"]],
         ] + ["http", "ws"].map { scheme in

@@ -1,7 +1,7 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearProtocol
-import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
+import ai.max.wear.shared.WearProtocol
+import ai.max.wear.shared.WearRealtimeTalkSnapshot
 import android.content.Context
 import android.media.AudioManager
 import android.media.AudioTrack

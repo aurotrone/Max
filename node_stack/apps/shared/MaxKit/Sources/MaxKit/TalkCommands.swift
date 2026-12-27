@@ -1,13 +1,13 @@
 import Foundation
 
-public enum AurotroneTalkCommand: String, Codable, Sendable {
+public enum MaxTalkCommand: String, Codable, Sendable {
     case pttStart = "talk.ptt.start"
     case pttStop = "talk.ptt.stop"
     case pttCancel = "talk.ptt.cancel"
     case pttOnce = "talk.ptt.once"
 }
 
-public struct AurotroneTalkPTTStartPayload: Codable, Sendable, Equatable {
+public struct MaxTalkPTTStartPayload: Codable, Sendable, Equatable {
     public var captureId: String
 
     public init(captureId: String) {
@@ -15,7 +15,7 @@ public struct AurotroneTalkPTTStartPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneTalkPTTStopPayload: Codable, Sendable, Equatable {
+public struct MaxTalkPTTStopPayload: Codable, Sendable, Equatable {
     public var captureId: String
     public var transcript: String?
     public var status: String

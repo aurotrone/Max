@@ -4,7 +4,7 @@ import {
   type CodexCliApiKeyCredential,
 } from "../../src/agents/cli-credentials.ts";
 
-export const AUROTRONE_QA_CODEX_API_KEY_HANDOFF = "AUROTRONE_QA_CODEX_API_KEY_HANDOFF";
+export const MAX_QA_CODEX_API_KEY_HANDOFF = "MAX_QA_CODEX_API_KEY_HANDOFF";
 
 export type ReadQaCodexApiKey = (options?: {
   codexHome?: string;
@@ -14,13 +14,13 @@ export type ReadQaCodexApiKey = (options?: {
 const PORTABLE_QA_OPENAI_AUTH_ENV_KEYS = [
   "CODEX_API_KEY",
   "OPENAI_API_KEY",
-  "AUROTRONE_LIVE_CODEX_API_KEY",
-  "AUROTRONE_LIVE_OPENAI_KEY",
+  "MAX_LIVE_CODEX_API_KEY",
+  "MAX_LIVE_OPENAI_KEY",
 ] as const;
 
 function selectsLiveFrontierQaSuite(args: readonly string[]): boolean {
   const [rootCommand, nestedCommand] = getRootOptionAwareCommandPath(
-    ["node", "aurotrone", ...args],
+    ["node", "max", ...args],
     2,
   );
   if (rootCommand !== "qa" || nestedCommand !== "suite") {
@@ -49,5 +49,5 @@ export function resolveQaCodexApiKeyEnvPatch(params: {
     ...(codexHome ? { codexHome } : {}),
     allowKeychainPrompt: false,
   });
-  return credential ? { [AUROTRONE_QA_CODEX_API_KEY_HANDOFF]: credential.key } : undefined;
+  return credential ? { [MAX_QA_CODEX_API_KEY_HANDOFF]: credential.key } : undefined;
 }

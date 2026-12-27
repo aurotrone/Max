@@ -3,8 +3,8 @@ import Foundation
 import SwiftUI
 
 enum DebugActions {
-    private static let verboseDefaultsKey = "aurotrone.debug.verboseMain"
-    private static let onboardingSeenKey = "aurotrone.onboardingSeen"
+    private static let verboseDefaultsKey = "max.debug.verboseMain"
+    private static let onboardingSeenKey = "max.onboardingSeen"
 
     @MainActor
     static func openAgentEventsWindow() {
@@ -38,7 +38,7 @@ enum DebugActions {
 
     @MainActor
     static func openConfigFolder() {
-        let url = AurotronePaths.stateDirURL
+        let url = MaxPaths.stateDirURL
         AppActivation.shared.revealFiles([url])
     }
 
@@ -94,7 +94,7 @@ enum DebugActions {
 
     @MainActor
     static func resetGatewayTunnel() async -> Result<String, DebugActionError> {
-        let root = AurotroneConfigFile.loadDict()
+        let root = MaxConfigFile.loadDict()
         guard ConnectionModeResolver.resolve(root: root).mode == .remote,
               GatewayRemoteConfig.resolveTransport(root: root) == .ssh
         else {
@@ -179,9 +179,9 @@ enum DebugActions {
         task.arguments = [
             "-c",
             "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.1; done; shift; exec /usr/bin/open -n \"$@\"",
-            "aurotrone-restart",
+            "max-restart",
             String(ProcessInfo.processInfo.processIdentifier),
-        ] + (AppProfile.current.name.map { ["--env", "AUROTRONE_PROFILE=\($0)"] } ?? []) + launchArguments
+        ] + (AppProfile.current.name.map { ["--env", "MAX_PROFILE=\($0)"] } ?? []) + launchArguments
         try? task.run()
         AppDelegate.requestTermination()
     }
@@ -197,7 +197,7 @@ enum DebugActions {
     @MainActor
     private static func resolveSessionStorePath() -> String {
         let defaultPath = SessionLoader.defaultStorePath
-        let configURL = AurotronePaths.configURL
+        let configURL = MaxPaths.configURL
         guard
             let data = try? Data(contentsOf: configURL),
             let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -293,7 +293,7 @@ enum DebugActions {
                 kind: .device,
                 requestId: "demo-device-1",
                 subjectId: "4a865684dbfa7b7937bd333813476ca88b672c2d02ad08fc52b80d88af4e82bd",
-                displayName: "Aurotrone iPhone",
+                displayName: "Max iPhone",
                 platform: "ios 26.4",
                 deviceFamily: nil,
                 modelIdentifier: nil,

@@ -1,26 +1,26 @@
 import AppKit
 import Darwin
 import Foundation
-import AurotroneIPC
-import AurotroneNativeState
+import MaxIPC
+import MaxNativeState
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
-@testable import AurotroneMacCLI
+@testable import Max
+@testable import MaxKit
+@testable import MaxMacCLI
 
 /// Runs the real app only inside the disposable, staged app-host CI lane.
 @Suite(.serialized, .testWaitLimit)
 @MainActor
 struct ClientCredentialStartupCompositionTests {
     private nonisolated static var isAppHost: Bool {
-        Bundle.main.bundleIdentifier == "ai.aurotrone.mac.recovery-fixture" &&
+        Bundle.main.bundleIdentifier == "ai.max.mac.recovery-fixture" &&
             BundledRuntime.isBundledApp && AppProfile.current.isActive
     }
 
     @Test(.enabled(if: Self.isAppHost))
     func `failed credential startup exits and permits the same profile to reopen`() async throws {
         let profileName = "credential-failure-" + UUID().uuidString.lowercased()
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": profileName])
+        let profile = AppProfile(environment: ["MAX_PROFILE": profileName])
         let root = profile.stateDirectoryURL()
         let suite = try #require(profile.defaultsSuiteName)
         let defaults = try #require(UserDefaults(suiteName: suite))
@@ -37,17 +37,17 @@ struct ClientCredentialStartupCompositionTests {
         defaults.synchronize()
         let material = DeviceIdentityStore.generateMaterial()
         try Self.seedNativeSource(root: root, material: material)
-        let configURL = root.appendingPathComponent("aurotrone.json")
+        let configURL = root.appendingPathComponent("max.json")
         try Data("{".utf8).write(to: configURL)
         let app = Bundle.main.bundleURL.deletingLastPathComponent()
-            .appendingPathComponent("AurotroneStartupFixture.app")
+            .appendingPathComponent("MaxStartupFixture.app")
         var environment = ProcessInfo.processInfo.environment
-        environment["AUROTRONE_PROFILE"] = profileName
-        environment["AUROTRONE_STATE_DIR"] = root.path
-        environment["AUROTRONE_CONFIG_PATH"] = configURL.path
+        environment["MAX_PROFILE"] = profileName
+        environment["MAX_STATE_DIR"] = root.path
+        environment["MAX_CONFIG_PATH"] = configURL.path
         let result = await ShellExecutor.runDetailed(
             command: [
-                app.appendingPathComponent("Contents/MacOS/Aurotrone").path,
+                app.appendingPathComponent("Contents/MacOS/Max").path,
                 "--no-activate", "--background-only", "--attach-only",
             ],
             cwd: root.path,
@@ -55,7 +55,7 @@ struct ClientCredentialStartupCompositionTests {
             timeout: 15)
         try #require(!result.timedOut, "Credential failure must exit without forced termination")
         try #require(result.success, Comment(rawValue: result.stderr))
-        #expect(result.stderr.contains("Aurotrone configuration could not be read. "))
+        #expect(result.stderr.contains("Max configuration could not be read. "))
         #expect(result.stderr.contains(configURL.path))
 
         try Data("{}".utf8).write(to: configURL)
@@ -67,7 +67,7 @@ struct ClientCredentialStartupCompositionTests {
     @Test(.enabled(if: Self.isAppHost))
     func `app startup migrates credentials and reconciles a remount without rotating keys`() async throws {
         let profileName = "credential-" + UUID().uuidString.lowercased()
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": profileName])
+        let profile = AppProfile(environment: ["MAX_PROFILE": profileName])
         let root = profile.stateDirectoryURL()
         let suite = try #require(profile.defaultsSuiteName)
         let defaults = try #require(UserDefaults(suiteName: suite))
@@ -87,21 +87,21 @@ struct ClientCredentialStartupCompositionTests {
         defaults.synchronize()
         let material = DeviceIdentityStore.generateMaterial()
         try Self.seedNativeSource(root: root, material: material)
-        try Data("{}".utf8).write(to: root.appendingPathComponent("aurotrone.json"))
+        try Data("{}".utf8).write(to: root.appendingPathComponent("max.json"))
         let app = Bundle.main.bundleURL.deletingLastPathComponent()
-            .appendingPathComponent("AurotroneStartupFixture.app")
+            .appendingPathComponent("MaxStartupFixture.app")
         try #require(FileManager.default.isExecutableFile(
-            atPath: app.appendingPathComponent("Contents/MacOS/Aurotrone").path))
+            atPath: app.appendingPathComponent("Contents/MacOS/Max").path))
 
         try await Self.assertAppCredentials(
             app: app, root: root, profileName: profileName, material: material,
             retainFixture: { canRemoveFixture = false })
         print("[credential-startup-proof] pending migration: app admitted; identity, private key, token preserved")
 
-        let sharedURL = root.appendingPathComponent("state/aurotrone.sqlite")
+        let sharedURL = root.appendingPathComponent("state/max.sqlite")
         let actualBinding = try ClientCredentialReceipt.SharedFile.inspect(sharedURL)
         do {
-            let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
+            let owner = try MaxClientCredentialStore(rootURL: root, migration: true)
             defer { owner.close() }
             var receipt = try #require(owner.readReceipt()?.receipt)
             try #require(receipt.source?.kind == "canonical")
@@ -109,12 +109,12 @@ struct ClientCredentialStartupCompositionTests {
             // A remount changes the volume's device number while preserving this file's inode.
             receipt.sharedFile?.dev = actualBinding.dev == "1" ? "2" : "1"
             try owner.writeReceipt(receipt)
-            #expect(throws: AurotroneNativeStateError.self) { try owner.assertReady(rootURL: root) }
+            #expect(throws: MaxNativeStateError.self) { try owner.assertReady(rootURL: root) }
         }
         try await Self.assertAppCredentials(
             app: app, root: root, profileName: profileName, material: material,
             retainFixture: { canRemoveFixture = false })
-        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
+        let owner = try MaxClientCredentialStore(rootURL: root, migration: true)
         defer { owner.close() }
         try #require(try owner.readReceipt()?.receipt.sharedFile == actualBinding)
         print(
@@ -129,14 +129,14 @@ struct ClientCredentialStartupCompositionTests {
         retainFixture: () -> Void) async throws
     {
         var environment = ProcessInfo.processInfo.environment
-        environment["AUROTRONE_PROFILE"] = profileName
-        environment["AUROTRONE_STATE_DIR"] = root.path
-        environment["AUROTRONE_CONFIG_PATH"] = root.appendingPathComponent("aurotrone.json").path
+        environment["MAX_PROFILE"] = profileName
+        environment["MAX_STATE_DIR"] = root.path
+        environment["MAX_CONFIG_PATH"] = root.appendingPathComponent("max.json").path
         var completion: ShellExecutor.ShellResult?
         let child = Task { @MainActor in
             completion = await ShellExecutor.runDetailed(
                 command: [
-                    app.appendingPathComponent("Contents/MacOS/Aurotrone").path,
+                    app.appendingPathComponent("Contents/MacOS/Max").path,
                     "--no-activate", "--background-only", "--attach-only",
                 ],
                 cwd: root.path,
@@ -146,10 +146,10 @@ struct ClientCredentialStartupCompositionTests {
         do {
             var identityOperation = ClientCredentialOperation(kind: .identityRead)
             identityOperation.identity_key = "primary"
-            var identity: AurotroneClientCredentialStore.Identity?
+            var identity: MaxClientCredentialStore.Identity?
             try await TestWait.state("real app credential admission") {
                 if let completion {
-                    throw AurotroneNativeStateError(
+                    throw MaxNativeStateError(
                         "App exited before credential admission: " + completion.stderr.suffix(4000))
                 }
                 do {
@@ -193,7 +193,7 @@ struct ClientCredentialStartupCompositionTests {
                 await child.value
                 return false
             }
-            let executable = app.appendingPathComponent("Contents/MacOS/Aurotrone").resolvingSymlinksInPath()
+            let executable = app.appendingPathComponent("Contents/MacOS/Max").resolvingSymlinksInPath()
             let matches = NSWorkspace.shared.runningApplications.filter {
                 $0.executableURL?.resolvingSymlinksInPath() == executable
             }
@@ -243,7 +243,7 @@ struct ClientCredentialStartupCompositionTests {
     }
 
     private static func seedNativeSource(root: URL, material: DeviceIdentityMaterial) throws {
-        let source = try AurotroneNativeStateSQLite(databaseURL: root.appendingPathComponent("state/aurotrone.sqlite"))
+        let source = try MaxNativeStateSQLite(databaseURL: root.appendingPathComponent("state/max.sqlite"))
         // Frozen native-v0 credential schema, before canonical-owner extraction.
         try source.execute("""
         CREATE TABLE device_identities (

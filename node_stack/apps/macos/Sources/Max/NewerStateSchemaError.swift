@@ -19,7 +19,7 @@ struct NewerStateSchemaError: LocalizedError {
 
     var errorDescription: String? {
         "This app supports schema \(self.supported), but your local data requires schema \(self.required). " +
-            "Install a compatible Aurotrone app for your Gateway's release channel, then reopen it. " +
+            "Install a compatible Max app for your Gateway's release channel, then reopen it. " +
             "Do not delete your data or credentials."
     }
 }

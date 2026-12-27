@@ -1,18 +1,18 @@
-import AurotroneChatUI
+import MaxChatUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct RootSidebarEqualityTests {
     @Test func `visible inputs invalidate button equality`() {
-        let session = AurotroneChatSessionEntry(
+        let session = MaxChatSessionEntry(
             key: "agent:main:work",
             kind: "direct",
             updatedAt: 1,
             sessionId: "work",
             label: "Work")
         func button(
-            entry: AurotroneChatSessionEntry = session,
+            entry: MaxChatSessionEntry = session,
             selected: Bool = false,
             main: String = "main",
             categories: [String] = [],
@@ -49,10 +49,10 @@ struct RootSidebarEqualityTests {
     }
 
     @Test func `hidden child digests do not invalidate parent button`() throws {
-        var parent = AurotroneChatSessionEntry(key: "parent", updatedAt: 100, label: "Parent")
+        var parent = MaxChatSessionEntry(key: "parent", updatedAt: 100, label: "Parent")
         parent.hasActiveRun = true
         var children = (1...6).map { index in
-            var child = AurotroneChatSessionEntry(key: "child-\(index)", updatedAt: Double(100 - index))
+            var child = MaxChatSessionEntry(key: "child-\(index)", updatedAt: Double(100 - index))
             child.parentSessionKey = parent.key
             return child
         }

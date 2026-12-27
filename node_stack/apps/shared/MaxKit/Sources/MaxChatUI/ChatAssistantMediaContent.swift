@@ -8,7 +8,7 @@ enum ChatAssistantMediaContent {
     case attachments(Range<Int>)
 
     static func ordered(
-        in message: AurotroneChatMessage, text: String, includeThinking: Bool) -> [Self]
+        in message: MaxChatMessage, text: String, includeThinking: Bool) -> [Self]
     {
         var parts: [Self] = []
         let content = message.content

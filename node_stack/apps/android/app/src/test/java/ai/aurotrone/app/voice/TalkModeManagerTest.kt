@@ -1,24 +1,24 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.VoiceCaptureMode
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.gateway.DeviceAuthStore
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayClientInfo
-import ai.aurotrone.app.gateway.GatewayConnectOptions
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.gateway.GatewaySessionRouting
-import ai.aurotrone.app.gateway.testDeviceIdentityStore
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.i18n.NativeText
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.i18n.notifyNativeLocaleChanged
-import ai.aurotrone.app.i18n.verbatimText
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.VoiceCaptureMode
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.gateway.DeviceAuthStore
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayClientInfo
+import ai.max.app.gateway.GatewayConnectOptions
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.gateway.GatewaySessionRouting
+import ai.max.app.gateway.testDeviceIdentityStore
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.i18n.NativeText
+import ai.max.app.i18n.nativeText
+import ai.max.app.i18n.notifyNativeLocaleChanged
+import ai.max.app.i18n.verbatimText
 import android.Manifest
 import android.content.ComponentName
 import android.content.IntentFilter
@@ -3154,7 +3154,7 @@ class TalkModeManagerTest {
           if (request.getValue("method").jsonPrimitive.content == "talk.client.toolCall") """{"runId":"working-run"}""" else null
         }) { proof ->
           startRealtimeAudio(proof)
-          proof.manager.realtimeEvent("""{"relaySessionId":"playback-relay","type":"toolCall","callId":"next-consult","name":"aurotrone_agent_consult","args":{"question":"Next question"}}""")
+          proof.manager.realtimeEvent("""{"relaySessionId":"playback-relay","type":"toolCall","callId":"next-consult","name":"max_agent_consult","args":{"question":"Next question"}}""")
           withTimeout(5_000) {
             while (!proof.manager.awaitingAgent.value) {
               proof.scheduler.runCurrent()
@@ -3212,7 +3212,7 @@ class TalkModeManagerTest {
                 .lastOrNull { it.role == VoiceConversationRole.User }
                 ?.id
             if (mode == "consult-audio") {
-              proof.manager.realtimeEvent("""{"relaySessionId":"playback-relay","type":"toolCall","callId":"consult-call","name":"aurotrone_agent_consult","args":{"question":"Synthetic question"}}""")
+              proof.manager.realtimeEvent("""{"relaySessionId":"playback-relay","type":"toolCall","callId":"consult-call","name":"max_agent_consult","args":{"question":"Synthetic question"}}""")
               withTimeout(5_000) {
                 while (!proof.manager.awaitingAgent.value) {
                   proof.scheduler.runCurrent()
@@ -3730,7 +3730,7 @@ class TalkModeManagerTest {
           ) { proof ->
             proof.manager.ttsOnAllResponses = true
             socket.await().send("""{"type":"event","event":"chat","payload":{"sessionKey":"other-session","runId":"private-run","state":"final","message":{"role":"assistant","content":"Private reply"}}}""")
-            socket.await().send("""{"type":"event","event":"talk.event","payload":{"relaySessionId":"playback-relay","type":"toolCall","callId":"owned-call","name":"aurotrone_agent_consult","args":{"question":"Synthetic question"}}}""")
+            socket.await().send("""{"type":"event","event":"talk.event","payload":{"relaySessionId":"playback-relay","type":"toolCall","callId":"owned-call","name":"max_agent_consult","args":{"question":"Synthetic question"}}}""")
             val deadline = System.nanoTime() + 5_000_000_000L
             var finalSent = early
             while (!result.isCompleted) {
@@ -4131,7 +4131,7 @@ class TalkModeManagerTest {
               caps = emptyList(),
               commands = emptyList(),
               permissions = emptyMap(),
-              client = GatewayClientInfo("aurotrone-android", "Android playback test", "1.0.0-test", "android", "ui", "playback-test", "android", "test"),
+              client = GatewayClientInfo("max-android", "Android playback test", "1.0.0-test", "android", "ui", "playback-test", "android", "test"),
             ),
         )
         withContext(Dispatchers.Default) { withTimeout(5_000) { connected.await() } }
@@ -5134,7 +5134,7 @@ class TalkModeManagerTest {
   }
 
   private fun silenceSegmentedRung(): Any {
-    val clazz = Class.forName("ai.aurotrone.app.voice.PushToTalkRecognitionRung\$SilenceSegmented")
+    val clazz = Class.forName("ai.max.app.voice.PushToTalkRecognitionRung\$SilenceSegmented")
     return requireNotNull(clazz.getField("INSTANCE").get(null))
   }
 

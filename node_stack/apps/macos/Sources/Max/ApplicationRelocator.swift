@@ -139,7 +139,7 @@ enum ApplicationRelocator {
         case failed(supervisor: KeepAliveSupervisor?)
     }
 
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "app-relocation")
+    private static let logger = Logger(subsystem: "ai.max", category: "app-relocation")
     private static var bundleReplacementSnapshot: BundleReplacementSnapshot?
     private static var bundleReplacementWatcher: CoalescingFSEventsWatcher?
     private static var linkedBundleWatcher: (url: URL, watcher: CoalescingFSEventsWatcher)?
@@ -151,16 +151,16 @@ enum ApplicationRelocator {
     private static var inheritedReplacementSupervisor: KeepAliveSupervisor?
     private static var supervisorRestorationWatcher: Process?
     private static var authenticatedReplacementSourceBundleURL: URL?
-    private nonisolated static let replacementSourceBundleEnvironmentKey = "AUROTRONE_REPLACEMENT_SOURCE_BUNDLE"
-    private nonisolated static let replacementParentPIDEnvironmentKey = "AUROTRONE_REPLACEMENT_PARENT_PID"
-    private nonisolated static let replacementCodeHashEnvironmentKey = "AUROTRONE_REPLACEMENT_CODE_HASH"
-    private nonisolated static let replacementReadyFDEnvironmentKey = "AUROTRONE_REPLACEMENT_READY_FD"
-    private nonisolated static let replacementBootoutTargetEnvironmentKey = "AUROTRONE_REPLACEMENT_BOOTOUT_TARGET"
+    private nonisolated static let replacementSourceBundleEnvironmentKey = "MAX_REPLACEMENT_SOURCE_BUNDLE"
+    private nonisolated static let replacementParentPIDEnvironmentKey = "MAX_REPLACEMENT_PARENT_PID"
+    private nonisolated static let replacementCodeHashEnvironmentKey = "MAX_REPLACEMENT_CODE_HASH"
+    private nonisolated static let replacementReadyFDEnvironmentKey = "MAX_REPLACEMENT_READY_FD"
+    private nonisolated static let replacementBootoutTargetEnvironmentKey = "MAX_REPLACEMENT_BOOTOUT_TARGET"
     private nonisolated static let replacementSupervisorLabelEnvironmentKey =
-        "AUROTRONE_REPLACEMENT_SUPERVISOR_LABEL"
+        "MAX_REPLACEMENT_SUPERVISOR_LABEL"
     private nonisolated static let replacementSupervisorPlistEnvironmentKey =
-        "AUROTRONE_REPLACEMENT_SUPERVISOR_PLIST"
-    nonisolated static let relocationRelaunchArgument = "--aurotrone-relocation-relaunch"
+        "MAX_REPLACEMENT_SUPERVISOR_PLIST"
+    nonisolated static let relocationRelaunchArgument = "--max-relocation-relaunch"
 
     static func recommendation(for environment: Environment) -> Recommendation {
         guard !environment.isDebugOrTesting,
@@ -231,13 +231,13 @@ enum ApplicationRelocator {
             arguments: processInfo.arguments)
         {
             self.showFailure(
-                "Aurotrone is installed in Applications, but couldn’t reopen automatically. Open it there manually.")
+                "Max is installed in Applications, but couldn’t reopen automatically. Open it there manually.")
             return .continueLaunch(startUpdater: false)
         }
         switch recommendation {
         case .continueLaunch:
             #if DEBUG
-            let monitorDebugReplacement = processInfo.environment["AUROTRONE_MONITOR_APP_REPLACEMENT"] == "1"
+            let monitorDebugReplacement = processInfo.environment["MAX_MONITOR_APP_REPLACEMENT"] == "1"
             #else
             let monitorDebugReplacement = true
             #endif
@@ -263,13 +263,13 @@ enum ApplicationRelocator {
                 } catch {
                     self.logger.error("Could not install app: \(error.localizedDescription, privacy: .public)")
                     showFailure(
-                        "Aurotrone couldn’t be installed in Applications. Move it there manually, then open that copy.")
+                        "Max couldn’t be installed in Applications. Move it there manually, then open that copy.")
                 }
             }
             return disposition
         case .cannotInstall:
             let message =
-                "Aurotrone is running from a temporary location. " +
+                "Max is running from a temporary location. " +
                 "Move it to Applications manually to enable updates and launch at login."
             showFailure(message)
             return .continueLaunch(startUpdater: false)
@@ -649,7 +649,7 @@ extension ApplicationRelocator {
         let descendantPrefix = bundlePath + "/"
         return CoalescingFSEventsWatcher(
             paths: [parentPath],
-            queue: DispatchQueue(label: "ai.aurotrone.app-replacement"),
+            queue: DispatchQueue(label: "ai.max.app-replacement"),
             shouldNotify: { eventPath, mustScanSubdirectories in
                 let path = comparisonPath(eventPath)
                 if path == bundlePath || path.hasPrefix(descendantPrefix) { return true }
@@ -954,11 +954,11 @@ extension ApplicationRelocator {
     private static func confirmInstall(replacing: Bool, completion: @escaping (Bool) -> Void) {
         let alert = NSAlert()
         alert.messageText = replacing
-            ? "Replace the older Aurotrone in Applications?"
-            : "Install Aurotrone in Applications?"
+            ? "Replace the older Max in Applications?"
+            : "Install Max in Applications?"
         alert.informativeText = replacing
-            ? "This copy is newer than the installed app. Aurotrone will replace it and reopen from Applications."
-            : "Aurotrone will copy itself to Applications and reopen there so updates and launch at login stay reliable."
+            ? "This copy is newer than the installed app. Max will replace it and reopen from Applications."
+            : "Max will copy itself to Applications and reopen there so updates and launch at login stay reliable."
         alert.alertStyle = .informational
         alert.addButton(withTitle: replacing ? "Replace and Relaunch" : "Install and Relaunch")
         let cancel = alert.addButton(withTitle: "Not Now")
@@ -977,7 +977,7 @@ extension ApplicationRelocator {
             "-c",
             "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.1; done; " +
                 "shift; exec /usr/bin/open \"$@\"",
-            "aurotrone-relocation",
+            "max-relocation",
             String(processInfo.processIdentifier),
             "-n",
         ]
@@ -992,7 +992,7 @@ extension ApplicationRelocator {
         } catch {
             self.logger.error("Could not schedule relaunch: \(error.localizedDescription, privacy: .public)")
             self.showFailure(
-                "Aurotrone is installed in Applications, but couldn’t reopen automatically. Open it there manually.")
+                "Max is installed in Applications, but couldn’t reopen automatically. Open it there manually.")
             return .continueLaunch(startUpdater: false)
         }
     }
@@ -1008,7 +1008,7 @@ extension ApplicationRelocator {
             "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.1; done; " +
                 "/bin/launchctl bootstrap \"$2\" \"$3\" 2>/dev/null || true; " +
                 "/bin/launchctl kickstart \"$4\"",
-            "aurotrone-supervisor-restoration",
+            "max-supervisor-restoration",
             String(processIdentifier),
             domain,
             supervisor.plistURL.path,
@@ -1125,7 +1125,7 @@ extension ApplicationRelocator {
             self.logger.critical(
                 """
                 \(reason, privacy: .public); stopped app replacement monitoring after \(attempt) attempts. \
-                Quit and reopen Aurotrone to load the installed replacement.
+                Quit and reopen Max to load the installed replacement.
                 """)
         case .terminateForSupervisor:
             guard let supervisor, self.startSupervisorRestorationWatcher(supervisor) else {
@@ -1291,7 +1291,7 @@ extension ApplicationRelocator {
 
     private static func showFailure(_ message: String) {
         let alert = NSAlert()
-        alert.messageText = "Move Aurotrone to Applications"
+        alert.messageText = "Move Max to Applications"
         alert.informativeText = message
         alert.alertStyle = .warning
         alert.addButton(withTitle: "OK")

@@ -1,19 +1,19 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 private final class PlaybackLoadSequence {
-    private var responses: [AurotroneChatLoadedMedia?]
+    private var responses: [MaxChatLoadedMedia?]
     private(set) var requestCount = 0
     private(set) var preparingCount = 0
     private(set) var sleeps: [Duration] = []
 
-    init(_ responses: [AurotroneChatLoadedMedia?]) {
+    init(_ responses: [MaxChatLoadedMedia?]) {
         self.responses = responses
     }
 
-    func request() -> AurotroneChatLoadedMedia? {
+    func request() -> MaxChatLoadedMedia? {
         self.requestCount += 1
         return self.responses.isEmpty ? nil : self.responses.removeFirst()
     }
@@ -44,7 +44,7 @@ struct ChatMediaPlaybackLoaderTests {
     }
 
     @Test func `retries preparing responses until rendition bytes are ready`() async throws {
-        let expected = AurotroneChatMediaData(data: Data([1, 2, 3]), mimeType: "audio/mp4")
+        let expected = MaxChatMediaData(data: Data([1, 2, 3]), mimeType: "audio/mp4")
         let sequence = PlaybackLoadSequence([.preparing, .preparing, .data(expected)])
 
         let loaded = try await ChatMediaPlaybackLoader.load(

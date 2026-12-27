@@ -246,14 +246,14 @@ class AuthorizationTest(unittest.TestCase):
                 qr=False,
                 code="",
                 password="",
-                first_name="Aurotrone",
+                first_name="Max",
                 last_name="Guest",
             ),
         )
         self.assertIn(
             {
                 "@type": "registerUser",
-                "first_name": "Aurotrone",
+                "first_name": "Max",
                 "last_name": "Guest",
             },
             instance.client.requests,
@@ -416,7 +416,7 @@ class OwnedGroupTest(unittest.TestCase):
             with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as root:
                 instance = self.forum_fixture(test_server=True)
                 original = instance.client.request
-                title = "Aurotrone QA forum test-owned"
+                title = "Max QA forum test-owned"
                 settled = False
 
                 def request(payload, timeout=20):

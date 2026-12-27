@@ -24,7 +24,7 @@ enum CloudflareAccessLogin {
             case .invalidGateway:
                 "Enter an HTTPS gateway address without credentials, a query, or a fragment."
             case .helperUnavailable:
-                "The browser sign-in helper is missing. Install a complete copy of Aurotrone and try again."
+                "The browser sign-in helper is missing. Install a complete copy of Max and try again."
             case .invalidApplication:
                 "This gateway did not provide valid browser sign-in details. Contact its administrator."
             case .connectionFailed:
@@ -138,7 +138,7 @@ enum CloudflareAccessLogin {
         guard await isCurrent() else { throw CancellationError() }
         let (executable, version) = try self.helper()
         let temporary = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-browser-login-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-browser-login-\(UUID().uuidString)", isDirectory: true)
         do {
             try FileManager.default.createDirectory(
                 at: temporary,

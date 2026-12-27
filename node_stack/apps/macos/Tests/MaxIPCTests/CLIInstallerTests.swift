@@ -1,7 +1,7 @@
 import Foundation
 import os
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -13,7 +13,7 @@ struct CLIInstallerTests {
             86,
             true),
         (
-            #"{"status":"error","failureFacts":[{"check":"aurotrone doctor","code":"required-migration","message":"Required migration failed"}]}"#,
+            #"{"status":"error","failureFacts":[{"check":"max doctor","code":"required-migration","message":"Required migration failed"}]}"#,
             1,
             false),
         (#"{"status":"ok","maintenanceRefusal":{"kind":"deferred","reason":"agent-database-in-use"}}"#, 0, false),
@@ -33,7 +33,7 @@ struct CLIInstallerTests {
         payload: String, exitCode: Int, succeeds: Bool) throws
     {
         let response = ShellExecutor.ShellResult(
-            stdout: "Human inspection output\nAUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH=\(payload)\nDoctor complete.\n",
+            stdout: "Human inspection output\nMAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH=\(payload)\nDoctor complete.\n",
             stderr: "", exitCode: exitCode, timedOut: false, success: exitCode == 0,
             errorMessage: exitCode == 0 ? nil : "exit \(exitCode)", preflightError: nil)
         if succeeds {
@@ -69,7 +69,7 @@ struct CLIInstallerTests {
         reason: String) throws
     {
         let response = ShellExecutor.ShellResult(
-            stdout: "AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH=\(payload)\n",
+            stdout: "MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH=\(payload)\n",
             stderr: "Doctor: maintenance finish\n\(reason)\n",
             exitCode: 1,
             timedOut: false,
@@ -88,25 +88,25 @@ struct CLIInstallerTests {
     @Test func `managed install locations follow the app profile`() {
         let home = URL(fileURLWithPath: "/Users/Test User", isDirectory: true)
         let cases = [
-            (AppProfile(environment: [:]), "/Users/Test User/.aurotrone"),
+            (AppProfile(environment: [:]), "/Users/Test User/.max"),
             (
                 AppProfile(environment: [
-                    "AUROTRONE_PROFILE": "onboardtest",
-                    "AUROTRONE_STATE_DIR": "/tmp/ignored-state",
+                    "MAX_PROFILE": "onboardtest",
+                    "MAX_STATE_DIR": "/tmp/ignored-state",
                 ]),
-                "/Users/Test User/.aurotrone-onboardtest"),
+                "/Users/Test User/.max-onboardtest"),
         ]
 
         for (profile, expectedPrefix) in cases {
             let prefix = CLIInstaller.installPrefix(homeDirectory: home, profile: profile)
             #expect(prefix == expectedPrefix)
             #expect(CLIInstaller.managedExecutableLocation(homeDirectory: home, profile: profile) ==
-                "\(expectedPrefix)/bin/aurotrone")
+                "\(expectedPrefix)/bin/max")
 
             let command = CLIInstaller.installScriptCommand(
                 target: .exact("2026.7.3"),
                 prefix: prefix,
-                scriptPath: "/Applications/Aurotrone.app/Contents/Resources/install-cli.sh")
+                scriptPath: "/Applications/Max.app/Contents/Resources/install-cli.sh")
             let prefixIndex = command.firstIndex(of: "--prefix")
             #expect(prefixIndex.map { command[$0 + 1] } == expectedPrefix)
         }
@@ -115,12 +115,12 @@ struct CLIInstallerTests {
     @Test func `installed location finds executable`() throws {
         let fm = FileManager()
         let root = fm.temporaryDirectory.appendingPathComponent(
-            "aurotrone-cli-installer-\(UUID().uuidString)")
+            "max-cli-installer-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: root) }
 
         let binDir = root.appendingPathComponent("bin")
         try fm.createDirectory(at: binDir, withIntermediateDirectories: true)
-        let cli = binDir.appendingPathComponent("aurotrone")
+        let cli = binDir.appendingPathComponent("max")
         fm.createFile(atPath: cli.path, contents: Data())
         try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: cli.path)
 
@@ -142,17 +142,17 @@ struct CLIInstallerTests {
     @Test func `installer command runs the signed bundled script without a shell pipeline`() {
         let command = CLIInstaller.installScriptCommand(
             target: .exact("2026.7.3-beta.1"),
-            prefix: "/Users/Test User/.aurotrone",
-            scriptPath: "/Applications/Aurotrone.app/Contents/Resources/install-cli.sh",
+            prefix: "/Users/Test User/.max",
+            scriptPath: "/Applications/Max.app/Contents/Resources/install-cli.sh",
             compatibleWith: "2026.7.4")
 
         #expect(command == [
             "/bin/bash",
-            "/Applications/Aurotrone.app/Contents/Resources/install-cli.sh",
+            "/Applications/Max.app/Contents/Resources/install-cli.sh",
             "--json",
             "--no-onboard",
             "--prefix",
-            "/Users/Test User/.aurotrone",
+            "/Users/Test User/.max",
             "--version",
             "2026.7.3-beta.1",
         ])
@@ -163,8 +163,8 @@ struct CLIInstallerTests {
     @Test func `channel installer checks compatibility before replacing the managed CLI`() {
         let command = CLIInstaller.installScriptCommand(
             target: .channel(.stable),
-            prefix: "/Users/Test User/.aurotrone",
-            scriptPath: "/Applications/Aurotrone.app/Contents/Resources/install-cli.sh",
+            prefix: "/Users/Test User/.max",
+            scriptPath: "/Applications/Max.app/Contents/Resources/install-cli.sh",
             compatibleWith: "2026.7.3-beta.8")
 
         #expect(command.suffix(3) == [
@@ -177,8 +177,8 @@ struct CLIInstallerTests {
     @Test func `dev installer uses a managed git main checkout`() {
         let command = CLIInstaller.installScriptCommand(
             target: .channel(.dev),
-            prefix: "/Users/Test User/.aurotrone",
-            scriptPath: "/Applications/Aurotrone.app/Contents/Resources/install-cli.sh",
+            prefix: "/Users/Test User/.max",
+            scriptPath: "/Applications/Max.app/Contents/Resources/install-cli.sh",
             compatibleWith: "2026.7.3")
 
         #expect(command.suffix(5) == [
@@ -186,7 +186,7 @@ struct CLIInstallerTests {
             "--install-method",
             "git",
             "--git-dir",
-            "/Users/Test User/.aurotrone/dev/aurotrone",
+            "/Users/Test User/.max/dev/max",
         ])
     }
 
@@ -202,18 +202,18 @@ struct CLIInstallerTests {
             (#"{"event":"step","name":"disk-space","status":"start"}"#, "Checking available disk space…"),
             (#"{"event":"step","name":"node","status":"start"}"#, "Installing Node.js runtime…"),
             (#"{"event":"step","name":"git-tools","status":"start"}"#, "Preparing Git and pnpm…"),
-            (#"{"event":"step","name":"git-clone","status":"start"}"#, "Downloading Aurotrone source…"),
-            (#"{"event":"step","name":"git-update","status":"start"}"#, "Updating Aurotrone source…"),
+            (#"{"event":"step","name":"git-clone","status":"start"}"#, "Downloading Max source…"),
+            (#"{"event":"step","name":"git-update","status":"start"}"#, "Updating Max source…"),
             (#"{"event":"step","name":"dependencies","status":"start"}"#, "Installing dependencies…"),
             (#"{"event":"step","name":"control-ui","status":"start"}"#, "Building interface…"),
-            (#"{"event":"step","name":"cli-build","status":"start"}"#, "Building Aurotrone CLI…"),
-            (#"{"event":"step","name":"aurotrone","status":"retry"}"#, "Retrying Aurotrone CLI install…"),
+            (#"{"event":"step","name":"cli-build","status":"start"}"#, "Building Max CLI…"),
+            (#"{"event":"step","name":"max","status":"retry"}"#, "Retrying Max CLI install…"),
             (
                 #"{"event":"step","name":"disk-space","status":"warn"}"#,
                 "Couldn’t verify free disk space; continuing…"),
             (
                 #"{"event":"step","name":"git-update","status":"warn"}"#,
-                "Using the existing modified Aurotrone source…"),
+                "Using the existing modified Max source…"),
             (
                 #"{"event":"step","name":"control-ui","status":"warn"}"#,
                 "Interface build did not finish; continuing…"),
@@ -248,11 +248,11 @@ struct CLIInstallerTests {
 
     @Test func `managed update uses the canonical updater without accepting downgrades`() {
         let command = CLIInstaller.managedUpdateCommand(
-            executable: "/Users/Test User/.aurotrone/bin/aurotrone",
+            executable: "/Users/Test User/.max/bin/max",
             targetVersion: "2026.7.4")
 
         #expect(command == [
-            "/Users/Test User/.aurotrone/bin/aurotrone",
+            "/Users/Test User/.max/bin/max",
             "update",
             "--tag",
             "2026.7.4",
@@ -263,18 +263,18 @@ struct CLIInstallerTests {
         #expect(!command.contains("--yes"))
 
         let withoutRestart = CLIInstaller.managedUpdateCommand(
-            executable: "/Users/Test User/.aurotrone/bin/aurotrone",
+            executable: "/Users/Test User/.max/bin/max",
             targetVersion: "2026.7.4",
             restartGateway: false)
         #expect(withoutRestart == command + ["--no-restart"])
 
         let repair = CLIInstaller.managedUpdateCommand(
-            executable: "/Users/Test User/.aurotrone/bin/aurotrone",
+            executable: "/Users/Test User/.max/bin/max",
             targetVersion: "2026.7.4",
             restartGateway: false,
             repair: true)
         #expect(repair == [
-            "/Users/Test User/.aurotrone/bin/aurotrone",
+            "/Users/Test User/.max/bin/max",
             "update",
             "repair",
             "--json",
@@ -284,20 +284,20 @@ struct CLIInstallerTests {
             "--no-restart",
         ])
 
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "work"])
+        let profile = AppProfile(environment: ["MAX_PROFILE": "work"])
         #expect(CLIInstaller.managedUpdateCommand(
-            executable: "/opt/aurotrone",
+            executable: "/opt/max",
             targetVersion: "2026.7.4",
             profile: profile) == [
-            "/opt/aurotrone", "--profile", "work", "update", "--tag", "2026.7.4",
+            "/opt/max", "--profile", "work", "update", "--tag", "2026.7.4",
             "--json", "--timeout", "900",
         ])
         #expect(CLIInstaller.managedUpdateCommand(
-            executable: "/opt/aurotrone",
+            executable: "/opt/max",
             targetVersion: "2026.7.4",
             repair: true,
             profile: profile) == [
-            "/opt/aurotrone", "--profile", "work", "update", "repair", "--json",
+            "/opt/max", "--profile", "work", "update", "repair", "--json",
             "--timeout", "900", "--yes",
         ])
     }
@@ -305,7 +305,7 @@ struct CLIInstallerTests {
     @Test(arguments: [false, true])
     func `stale managed update preserves a runtime advanced by the CLI`(advancesDuringDispatch: Bool) async throws {
         let root = FileManager().temporaryDirectory.appendingPathComponent(
-            "aurotrone-update-ahead-\(UUID().uuidString)").resolvingSymlinksInPath()
+            "max-update-ahead-\(UUID().uuidString)").resolvingSymlinksInPath()
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
         let executable = URL(fileURLWithPath: CLIInstaller.managedExecutableLocation(homeDirectory: root))
@@ -315,9 +315,9 @@ struct CLIInstallerTests {
         #!/bin/sh
         if [ "$1" = "--version" ]; then
           if [ '\(advancesDuringDispatch)' = 'true' ] && [ ! -f '\(dispatched.path)' ]; then
-            echo 'Aurotrone 2026.9.8'
+            echo 'Max 2026.9.8'
           else
-            echo 'Aurotrone 2026.10.2'
+            echo 'Max 2026.10.2'
           fi
           exit 0
         fi
@@ -329,13 +329,13 @@ struct CLIInstallerTests {
         let node = executable.deletingLastPathComponent().appendingPathComponent("node")
         try makeExecutableForTests(at: node)
         try "#!/bin/sh\nprintf 'v24.22.1\\n'\n".write(to: node, atomically: false, encoding: .utf8)
-        let config = root.appendingPathComponent("aurotrone.json")
+        let config = root.appendingPathComponent("max.json")
         try "{}".write(to: config, atomically: false, encoding: .utf8)
         try await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_STATE_DIR": root.path, "AUROTRONE_CONFIG_PATH": config.path],
+            env: ["MAX_STATE_DIR": root.path, "MAX_CONFIG_PATH": config.path],
             defaults: [
                 cliInstallPolicyKey: "exact",
-                cliValidatedExecutableKey: root.appendingPathComponent("external/aurotrone").path,
+                cliValidatedExecutableKey: root.appendingPathComponent("external/max").path,
                 cliValidatedVersionKey: "2026.9.8",
             ]) {
                 let absent = root.appendingPathComponent("absent-service")
@@ -401,28 +401,28 @@ struct CLIInstallerTests {
         payload: String, exitCode: Int, completes: Bool) async throws
     {
         let root = temporaryDirectoryForTests().appendingPathComponent(
-            "aurotrone-repair-completion-\(UUID().uuidString)")
+            "max-repair-completion-\(UUID().uuidString)")
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
-        let executable = root.appendingPathComponent("aurotrone")
+        let executable = root.appendingPathComponent("max")
         try """
         #!/bin/sh
         if [ "$1" = "--version" ]; then
-          echo 'Aurotrone 2026.10.2'
+          echo 'Max 2026.10.2'
           exit 0
         fi
         echo '\(payload)'
         exit \(exitCode)
         """.write(to: executable, atomically: false, encoding: .utf8)
         try FileManager().setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
-        let config = root.appendingPathComponent("aurotrone.json")
+        let config = root.appendingPathComponent("max.json")
         try "{}".write(to: config, atomically: false, encoding: .utf8)
         let suite = "CLIInstallerTests.repair-completion.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
 
         try await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_STATE_DIR": root.path, "AUROTRONE_CONFIG_PATH": config.path],
+            env: ["MAX_STATE_DIR": root.path, "MAX_CONFIG_PATH": config.path],
             defaults: [cliInstallPolicyKey: "exact"])
         {
             let absent = root.appendingPathComponent("absent-service")
@@ -512,7 +512,7 @@ struct CLIInstallerTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let notificationCount = OSAllocatedUnfairLock(initialState: 0)
-        let initialLocation = "/Users/test/.local/bin/aurotrone"
+        let initialLocation = "/Users/test/.local/bin/max"
         defaults.set(initialLocation, forKey: cliValidatedExecutableKey)
         defaults.set("2026.8.1", forKey: cliValidatedVersionKey)
         let observer = NotificationCenter.default.addObserver(
@@ -530,7 +530,7 @@ struct CLIInstallerTests {
 
         #expect(notificationCount.withLock { $0 } == 0)
 
-        let updatedLocation = "/opt/homebrew/bin/aurotrone"
+        let updatedLocation = "/opt/homebrew/bin/max"
         CLIInstaller.rememberValidated(
             .ready(location: updatedLocation, version: "2026.8.1"),
             defaults: defaults)
@@ -548,15 +548,15 @@ struct CLIInstallerTests {
     }
 
     @Test func `managed setup requires a parseable compatible version`() {
-        let location = "/Users/test/.aurotrone/bin/aurotrone"
+        let location = "/Users/test/.max/bin/max"
 
         #expect(CLIInstaller.classifyVersion(
             location: location,
-            output: "Aurotrone 2026.7.3\n",
+            output: "Max 2026.7.3\n",
             expectedVersion: "2026.7.3") == .ready(location: location, version: "2026.7.3"))
         #expect(CLIInstaller.classifyVersion(
             location: location,
-            output: "Aurotrone\n",
+            output: "Max\n",
             expectedVersion: "2026.7.3") == .unusable(location: location))
         #expect(CLIInstaller.classifyVersion(
             location: location,
@@ -618,12 +618,12 @@ struct CLIInstallerTests {
 
     @Test func `compatible external CLI satisfies setup`() async throws {
         let root = FileManager().temporaryDirectory.appendingPathComponent(
-            "aurotrone-compatible-cli-\(UUID().uuidString)")
+            "max-compatible-cli-\(UUID().uuidString)")
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
-        let executable = root.appendingPathComponent("aurotrone")
+        let executable = root.appendingPathComponent("max")
         let node = root.appendingPathComponent("node")
-        try "#!/bin/sh\necho 'Aurotrone 2026.7.3'\n".write(
+        try "#!/bin/sh\necho 'Max 2026.7.3'\n".write(
             to: executable,
             atomically: true,
             encoding: .utf8)
@@ -645,12 +645,12 @@ struct CLIInstallerTests {
         exitCode: Int) async throws
     {
         let root = FileManager().temporaryDirectory.appendingPathComponent(
-            "aurotrone-old-node-cli-\(UUID().uuidString)")
+            "max-old-node-cli-\(UUID().uuidString)")
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
-        let executable = root.appendingPathComponent("aurotrone")
+        let executable = root.appendingPathComponent("max")
         let node = root.appendingPathComponent("node")
-        try "#!/bin/sh\necho 'Aurotrone 2026.7.3'\n".write(
+        try "#!/bin/sh\necho 'Max 2026.7.3'\n".write(
             to: executable,
             atomically: true,
             encoding: .utf8)
@@ -667,7 +667,7 @@ struct CLIInstallerTests {
     }
 
     @Test func `CLI probe preserves environment and resolves shebang tools beside executable`() {
-        let location = "/custom/bin/aurotrone"
+        let location = "/custom/bin/max"
         let environment = CLIInstaller.probeEnvironment(
             location: location,
             processEnvironment: ["HOME": "/Users/test", "PATH": "/usr/bin"],
@@ -678,17 +678,17 @@ struct CLIInstallerTests {
     }
 
     @Test func `managed CLI probe prefers its private runtime`() {
-        let executable = "/Users/test/.aurotrone/bin/aurotrone"
+        let executable = "/Users/test/.max/bin/max"
         let environment = CLIInstaller.probeEnvironment(
             location: executable,
             processEnvironment: [:],
             preferredPaths: ["/Users/test/.nvm/versions/node/v20/bin", "/usr/bin"],
             managedExecutable: executable,
-            managedRuntimeDirectory: "/Users/test/.aurotrone/tools/node/bin")
+            managedRuntimeDirectory: "/Users/test/.max/tools/node/bin")
 
         #expect(environment["PATH"] == [
-            "/Users/test/.aurotrone/bin",
-            "/Users/test/.aurotrone/tools/node/bin",
+            "/Users/test/.max/bin",
+            "/Users/test/.max/tools/node/bin",
             "/Users/test/.nvm/versions/node/v20/bin",
             "/usr/bin",
         ].joined(separator: ":"))

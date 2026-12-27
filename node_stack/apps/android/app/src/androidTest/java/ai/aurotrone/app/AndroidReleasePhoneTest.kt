@@ -1,7 +1,7 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.releasevalidation.ReleaseValidationUi
-import ai.aurotrone.releasevalidation.ReleaseValidationUi.Companion.marker
+import ai.max.releasevalidation.ReleaseValidationUi
+import ai.max.releasevalidation.ReleaseValidationUi.Companion.marker
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry

@@ -2,19 +2,19 @@ import AppKit
 import Foundation
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
 struct DashboardSandboxNavigationTests {
     @Test(arguments: [
-        ("aurotrone://dashboard", "/control/chat", true, 1, true),
-        ("aurotrone://agent?message=Hello", "/control/chat", true, 1, true),
-        ("aurotrone://dashboard", "/control/chat", true, 0, false),
-        ("aurotrone://dashboard", "/control/chat", false, 1, false),
-        ("aurotrone://dashboard", "/login", true, 1, false),
-        ("aurotrone://dashboard", "https://other.example/control/chat", true, 1, false),
-        ("aurotrone://unknown", "/control/chat", true, 1, false),
+        ("max://dashboard", "/control/chat", true, 1, true),
+        ("max://agent?message=Hello", "/control/chat", true, 1, true),
+        ("max://dashboard", "/control/chat", true, 0, false),
+        ("max://dashboard", "/control/chat", false, 1, false),
+        ("max://dashboard", "/login", true, 1, false),
+        ("max://dashboard", "https://other.example/control/chat", true, 1, false),
+        ("max://unknown", "/control/chat", true, 1, false),
         ("file:///tmp/example", "/control/chat", true, 1, false),
         ("https://other.example", "/control/chat", true, 1, false),
     ])
@@ -100,13 +100,13 @@ struct DashboardSandboxNavigationTests {
             html: """
             <!doctype html><html><head></head><body><script>
             window.commands = 0;
-            window.addEventListener('aurotrone:native-new-session', () => window.commands++);
-            window.addEventListener('aurotrone:native-navigate', event => {
+            window.addEventListener('max:native-new-session', () => window.commands++);
+            window.addEventListener('max:native-navigate', event => {
               window.navigation = event.detail.path;
               event.preventDefault();
             });
-            window.__AUROTRONE_NATIVE_COMMANDS_READY__ = location.pathname.startsWith('/control/');
-            window.dispatchEvent(new Event('aurotrone:native-commands-state'));
+            window.__MAX_NATIVE_COMMANDS_READY__ = location.pathname.startsWith('/control/');
+            window.dispatchEvent(new Event('max:native-commands-state'));
             </script></body></html>
             """, contentSecurityPolicy: "default-src 'none'; script-src 'unsafe-inline'")
         defer { server.stop() }
@@ -141,9 +141,9 @@ struct DashboardSandboxNavigationTests {
         #expect(controller._testPendingNativeCommands == [.newSession])
         #expect(controller._testPendingNativeNavigation?.path == "/chat/example")
         let exposed = try await controller.webView.evaluateJavaScript("""
-        [window.__AUROTRONE_NATIVE_CONTROL_AUTH__, window.__AUROTRONE_NATIVE_GATEWAYS__,
-         window.__AUROTRONE_NATIVE_WEB_CHROME__, window.__AUROTRONE_NATIVE_HISTORY__,
-         window.__AUROTRONE_NATIVE_NOTIFICATIONS__].some(value => value !== undefined)
+        [window.__MAX_NATIVE_CONTROL_AUTH__, window.__MAX_NATIVE_GATEWAYS__,
+         window.__MAX_NATIVE_WEB_CHROME__, window.__MAX_NATIVE_HISTORY__,
+         window.__MAX_NATIVE_NOTIFICATIONS__].some(value => value !== undefined)
         """) as? Bool
         #expect(exposed == false)
         #expect(try await controller.webView.evaluateJavaScript("window.commands") as? Int == 0)
@@ -156,10 +156,10 @@ struct DashboardSandboxNavigationTests {
         #expect(try await controller.webView.evaluateJavaScript("window.commands") as? Int == 1)
         #expect(try await controller.webView.evaluateJavaScript("window.navigation") as? String == "/chat/example")
         #expect(try await controller.webView.evaluateJavaScript(
-            "window.__AUROTRONE_NATIVE_GATEWAYS__.gateways[0].name") as? String == "Private Gateway")
+            "window.__MAX_NATIVE_GATEWAYS__.gateways[0].name") as? String == "Private Gateway")
         #expect(try await controller.webView.evaluateJavaScript(
-            "window.__AUROTRONE_NATIVE_CONTROL_AUTH__.token === null && " +
-                "window.__AUROTRONE_NATIVE_CONTROL_AUTH__.password === null") as? Bool == true)
+            "window.__MAX_NATIVE_CONTROL_AUTH__.token === null && " +
+                "window.__MAX_NATIVE_CONTROL_AUTH__.password === null") as? Bool == true)
     }
 
     private func waitForDocument(
@@ -179,15 +179,15 @@ struct DashboardSandboxNavigationTests {
         let server = try await DashboardHTTPFixture.start(
             html: """
             <!doctype html><html><head></head><body>Sign in<script>
-            window.__AUROTRONE_NATIVE_COMMANDS_READY__ = false;
+            window.__MAX_NATIVE_COMMANDS_READY__ = false;
             window.commands = [];
             window.mountShell = () => {
-              window.addEventListener('aurotrone:native-new-session', () => window.commands.push('new'));
-              window.addEventListener('aurotrone:native-toggle-search', event => {
+              window.addEventListener('max:native-new-session', () => window.commands.push('new'));
+              window.addEventListener('max:native-toggle-search', event => {
                 window.commands.push('search'); event.preventDefault();
               });
-              window.__AUROTRONE_NATIVE_COMMANDS_READY__ = true;
-              window.dispatchEvent(new Event('aurotrone:native-commands-state'));
+              window.__MAX_NATIVE_COMMANDS_READY__ = true;
+              window.dispatchEvent(new Event('max:native-commands-state'));
             };
             </script></body></html>
             """, contentSecurityPolicy: "default-src 'none'; script-src 'unsafe-inline'")
@@ -220,18 +220,18 @@ struct DashboardSandboxNavigationTests {
         try await controller.waitForDocumentLoad()
         // Repeated readiness notifications must not replay the drained queue.
         _ = try await controller.webView.evaluateJavaScript(
-            "window.dispatchEvent(new Event('aurotrone:native-commands-state')); null")
+            "window.dispatchEvent(new Event('max:native-commands-state')); null")
         controller.dispatchNativeCommand(.newSession)
         controller.dispatchNativeCommand(.commandPalette)
         try await self.waitForDocument(
             controller, url: url, ready: "window.commands.join(',') === 'new,search,search,new,search'")
         controller.webView.reload()
         try await self.waitForDocument(
-            controller, url: url, ready: "window.__AUROTRONE_NATIVE_COMMANDS_READY__ === false")
+            controller, url: url, ready: "window.__MAX_NATIVE_COMMANDS_READY__ === false")
         controller.dispatchNativeCommand(.newSession)
         // A previous same-URL document's queued notification is only a wakeup.
         _ = try await controller.webView.evaluateJavaScript(
-            "window.webkit.messageHandlers.aurotroneCommands.postMessage({type: 'commands-state'}); null")
+            "window.webkit.messageHandlers.maxCommands.postMessage({type: 'commands-state'}); null")
         #expect(try await controller.webView.evaluateJavaScript("window.commands.length") as? Int == 0)
         #expect(controller._testPendingNativeCommands == [.newSession])
         _ = try await controller.webView.evaluateJavaScript("window.mountShell(); null")
@@ -244,8 +244,8 @@ struct DashboardSandboxNavigationTests {
             html: """
             <!doctype html><html><body><script>
             window.commands = [];
-            window.addEventListener('aurotrone:native-new-session', () => window.commands.push('new'));
-            window.addEventListener('aurotrone:native-open-search', () => window.commands.push('search'));
+            window.addEventListener('max:native-new-session', () => window.commands.push('new'));
+            window.addEventListener('max:native-open-search', () => window.commands.push('search'));
             </script></body></html>
             """, contentSecurityPolicy: "default-src 'none'; script-src 'unsafe-inline'")
         defer { server.stop() }
@@ -299,8 +299,8 @@ struct DashboardSandboxNavigationTests {
         #expect(try await controller.webView.evaluateJavaScript("location.origin") as? String ==
             ControlUIDocumentHost.originString(for: dashboardURL))
         #expect(try await controller.webView.evaluateJavaScript("""
-        [window.__AUROTRONE_NATIVE_CONTROL_AUTH__, window.__AUROTRONE_NATIVE_WEB_CHROME__,
-         window.__AUROTRONE_NATIVE_HISTORY__].every(value => value === undefined)
+        [window.__MAX_NATIVE_CONTROL_AUTH__, window.__MAX_NATIVE_WEB_CHROME__,
+         window.__MAX_NATIVE_HISTORY__].every(value => value === undefined)
         """) as? Bool == true)
         #expect(!ControlUIDocumentHost.isTrustedLinkSource(blobURL, dashboardURL: dashboardURL))
     }
@@ -315,7 +315,7 @@ struct DashboardSandboxNavigationTests {
         "https://widgets.example/mcp-app-sandbox%2f",
     ])
     func `sandbox navigation requires a trusted dashboard subframe`(_ address: String) throws {
-        let dashboard = try #require(URL(string: "https://aurotrone.example/control/"))
+        let dashboard = try #require(URL(string: "https://max.example/control/"))
         let sandbox = try #require(URL(string: address))
         #expect(ControlUIDocumentHost.shouldAllowNavigation(
             to: sandbox, dashboardURL: dashboard, isMainFrame: false, isTrustedDashboardSource: true))
@@ -330,14 +330,14 @@ struct DashboardSandboxNavigationTests {
         "custom://widgets.example/mcp-app-sandbox",
     ])
     func `sandbox navigation rejects unsafe schemes`(_ address: String) throws {
-        let dashboard = try #require(URL(string: "https://aurotrone.example/control/"))
+        let dashboard = try #require(URL(string: "https://max.example/control/"))
         let sandbox = try #require(URL(string: address))
         #expect(!ControlUIDocumentHost.shouldAllowNavigation(
             to: sandbox, dashboardURL: dashboard, isMainFrame: false, isTrustedDashboardSource: true))
     }
 
     @Test func `sandbox navigation rejects user information`() throws {
-        let dashboard = try #require(URL(string: "https://aurotrone.example/control/"))
+        let dashboard = try #require(URL(string: "https://max.example/control/"))
         var sandbox = try #require(URLComponents(string: "https://widgets.example/mcp-app-sandbox"))
         sandbox.user = "fixture-user"
         #expect(try !ControlUIDocumentHost.shouldAllowNavigation(
@@ -350,12 +350,12 @@ struct DashboardSandboxNavigationTests {
 
     @Test(arguments: ["/control/", "/team%20space/"])
     func `dashboard source trust preserves the browser pathname`(_ mountPath: String) throws {
-        let dashboard = try #require(URL(string: "https://aurotrone.example\(mountPath)"))
+        let dashboard = try #require(URL(string: "https://max.example\(mountPath)"))
         let descendant = try #require(URL(string: "chat", relativeTo: dashboard)?.absoluteURL)
         #expect(ControlUIDocumentHost.allowedPath(for: dashboard) == mountPath)
         #expect(ControlUIDocumentHost.isTrustedLinkSource(dashboard, dashboardURL: dashboard))
         #expect(ControlUIDocumentHost.isTrustedLinkSource(descendant, dashboardURL: dashboard))
-        let encodedSeparator = try #require(URL(string: "https://aurotrone.example\(mountPath.dropLast())%2Fchat"))
+        let encodedSeparator = try #require(URL(string: "https://max.example\(mountPath.dropLast())%2Fchat"))
         #expect(!ControlUIDocumentHost.isTrustedLinkSource(encodedSeparator, dashboardURL: dashboard))
     }
 
@@ -370,7 +370,7 @@ struct DashboardSandboxNavigationTests {
               inner.srcdoc = '<body>MCP App rendered<script>parent.postMessage("app-ready", "*")<\\/script>';
               addEventListener('message', reply => {
                 if (reply.source === inner.contentWindow && reply.data === 'app-ready') {
-                  parent.postMessage({ready: true, nativeAuth: !!window.__AUROTRONE_NATIVE_CONTROL_AUTH__}, '*');
+                  parent.postMessage({ready: true, nativeAuth: !!window.__MAX_NATIVE_CONTROL_AUTH__}, '*');
                 }
               });
               document.body.append(inner);

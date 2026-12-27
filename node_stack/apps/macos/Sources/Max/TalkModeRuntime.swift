@@ -1,9 +1,9 @@
 import AVFoundation
 import ConcurrencyExtras
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import os
 import OSLog
 import Speech
@@ -74,8 +74,8 @@ actor TalkModeRuntime {
         case fallback
     }
 
-    let logger = Logger(subsystem: "ai.aurotrone", category: "talk.runtime")
-    let ttsLogger = Logger(subsystem: "ai.aurotrone", category: "talk.tts")
+    let logger = Logger(subsystem: "ai.max", category: "talk.runtime")
+    let ttsLogger = Logger(subsystem: "ai.max", category: "talk.tts")
     static let defaultModelIdFallback = "eleven_v3"
     static let defaultTalkProvider = "elevenlabs"
     static let mlxTalkProvider = "mlx"
@@ -746,12 +746,12 @@ extension TalkModeRuntime {
         var absentCustody = false
         // The Gateway owns the run deadline; a short observation timeout is not completion.
         while !completed, self.isCurrent(generation), !Task.isCancelled {
-            let request = AurotroneChatGatewayRequests.agentWait(runID: runId, timeoutMs: 5000)
+            let request = MaxChatGatewayRequests.agentWait(runID: runId, timeoutMs: 5000)
             do {
                 let data = try await self.gateway.request(request, ifCurrentRoute: route)
                 guard self.isCurrent(generation), !Task.isCancelled else { return nil }
                 if await self.gatewayBootChanged(from: bootID) { return nil }
-                switch try AurotroneChatGatewayPayloadCodec.decodeAgentWaitObservation(data) {
+                switch try MaxChatGatewayPayloadCodec.decodeAgentWaitObservation(data) {
                 case .terminal(.completed):
                     completed = true
                 case .terminal, .unavailable:
@@ -817,14 +817,14 @@ extension TalkModeRuntime {
         }
 
         let sessionId: String?
-        let sessionInfo: AurotroneChatSessionInfo?
+        let sessionInfo: MaxChatSessionInfo?
         let inputReceipts: [Receipt]?
     }
 
     private func runCustodyIsAbsent(
         sessionKey: String, runId: String, route: GatewayConnection.Route) async throws -> Bool
     {
-        let request = AurotroneChatGatewayRequests.history(
+        let request = MaxChatGatewayRequests.history(
             sessionKey: sessionKey, agentID: nil, inputRunIDs: [runId])
         let data = try await self.gateway.request(request, ifCurrentRoute: route)
         let custody = try JSONDecoder().decode(TalkRunCustody.self, from: data)
@@ -861,18 +861,18 @@ extension TalkModeRuntime {
         do {
             let history = try await self.gateway.chatHistory(
                 sessionKey: sessionKey, inputRunIDs: [runId], ifCurrentRoute: route)
-            guard var assistant = AurotroneChatHistoryPresentation.completedReply(
+            guard var assistant = MaxChatHistoryPresentation.completedReply(
                 from: history.messages ?? [],
                 runID: runId,
                 inputConsumptions: history.inputConsumptions) else { return nil }
             if assistant.isTruncated {
                 guard let messageID = assistant.transcriptMessageID, !messageID.isEmpty else { return nil }
-                let request = AurotroneChatGatewayRequests.fullMessage(
+                let request = MaxChatGatewayRequests.fullMessage(
                     sessionKey: sessionKey, agentID: nil, messageID: messageID)
                 let data = try await self.gateway.request(request, ifCurrentRoute: route)
                 let result = try JSONDecoder().decode(ChatMessageGetResult.self, from: data)
                 guard result.ok, let encoded = result.message,
-                      let full = try? GatewayPayloadDecoding.decode(encoded, as: AurotroneChatMessage.self),
+                      let full = try? GatewayPayloadDecoding.decode(encoded, as: MaxChatMessage.self),
                       !full.isTruncated, full.transcriptMessageID == messageID,
                       full.transcriptRunID == assistant.transcriptRunID,
                       full.idempotencyKey == assistant.idempotencyKey,

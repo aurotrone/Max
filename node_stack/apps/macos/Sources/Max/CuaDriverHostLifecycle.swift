@@ -20,7 +20,7 @@ extension CuaDriverHostCoordinator {
         in applicationSupportURL: URL,
         expectedExecutableURL: URL?) async
     {
-        let logger = Logger(subsystem: "ai.aurotrone", category: "cua-driver-host")
+        let logger = Logger(subsystem: "ai.max", category: "cua-driver-host")
         for directory in self.ownedSocketDirectories(in: applicationSupportURL) {
             guard let processIdentifier = self.readProcessIdentifier(in: directory) else {
                 self.cleanupSocketDirectory(directory)
@@ -51,7 +51,7 @@ extension CuaDriverHostCoordinator {
     private static func ownedSocketDirectories(
         in applicationSupportURL: URL) -> [CuaDriverSocketDirectory]
     {
-        let openAuroRoot = applicationSupportURL.appendingPathComponent("Aurotrone", isDirectory: true)
+        let openAuroRoot = applicationSupportURL.appendingPathComponent("Max", isDirectory: true)
         let root = openAuroRoot.appendingPathComponent("cua", isDirectory: true)
         for ancestor in [applicationSupportURL, openAuroRoot, root] {
             var status = stat()

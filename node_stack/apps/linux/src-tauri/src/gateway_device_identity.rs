@@ -13,7 +13,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use uuid::Uuid;
 use zeroize::{Zeroize, Zeroizing};
 
-pub(crate) const CLIENT_ID: &str = "aurotrone-linux";
+pub(crate) const CLIENT_ID: &str = "max-linux";
 pub(crate) const CLIENT_MODE: &str = "ui";
 pub(crate) const CLIENT_PLATFORM: &str = "linux";
 pub(crate) const CLIENT_DEVICE_FAMILY: &str = "desktop";
@@ -381,7 +381,7 @@ fn load_existing_identity(
     match decode_identity(&bytes) {
         Ok(identity) => Ok(identity),
         Err(DecodeIdentityError::VersionMismatch { found }) => Err(format!(
-            "Gateway device identity was written by a different version of Aurotrone \
+            "Gateway device identity was written by a different version of Max \
              (identity version {found}; this build supports {IDENTITY_VERSION}); \
              this build will not replace it."
         )),
@@ -483,7 +483,7 @@ mod tests {
 
     fn assert_corrupt_identity_recovers(original_bytes: &[u8]) {
         let directory = std::env::temp_dir().join(format!(
-            "aurotrone-linux-corrupt-gateway-identity-test-{}",
+            "max-linux-corrupt-gateway-identity-test-{}",
             Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).expect("create identity fixture directory");
@@ -512,7 +512,7 @@ mod tests {
 
     fn assert_version_mismatch_is_preserved(version: u8) {
         let directory = std::env::temp_dir().join(format!(
-            "aurotrone-linux-version-mismatch-identity-test-{}",
+            "max-linux-version-mismatch-identity-test-{}",
             Uuid::new_v4()
         ));
         let path = directory.join("quickchat-gateway-device.json");
@@ -529,7 +529,7 @@ mod tests {
             .err()
             .expect("version mismatch should fail");
 
-        assert!(error.contains("written by a different version of Aurotrone"));
+        assert!(error.contains("written by a different version of Max"));
         assert!(error.contains("this build will not replace it"));
         assert_eq!(
             fs::read(&path).expect("reread version-mismatched identity"),
@@ -564,14 +564,14 @@ mod tests {
 
         assert_eq!(
             payload.as_bytes(),
-            b"v3|dev-1|aurotrone-linux|ui|operator|operator.admin,operator.read|1800000000000|test-token|nonce-abc|linux|desktop"
+            b"v3|dev-1|max-linux|ui|operator|operator.admin,operator.read|1800000000000|test-token|nonce-abc|linux|desktop"
         );
     }
 
     #[test]
     fn identity_persistence_round_trip_keeps_keypair_token_and_private_mode() {
         let directory = std::env::temp_dir().join(format!(
-            "aurotrone-linux-gateway-identity-test-{}",
+            "max-linux-gateway-identity-test-{}",
             Uuid::new_v4()
         ));
         let path = directory.join("quickchat-gateway-device.json");
@@ -648,7 +648,7 @@ mod tests {
     #[test]
     fn identity_directory_is_a_hard_error_without_quarantine() {
         let directory = std::env::temp_dir().join(format!(
-            "aurotrone-linux-gateway-identity-directory-test-{}",
+            "max-linux-gateway-identity-directory-test-{}",
             Uuid::new_v4()
         ));
         let path = directory.join("quickchat-gateway-device.json");
@@ -671,7 +671,7 @@ mod tests {
     #[test]
     fn valid_symlinked_identity_loads_without_quarantine() {
         let directory = std::env::temp_dir().join(format!(
-            "aurotrone-linux-valid-symlink-identity-test-{}",
+            "max-linux-valid-symlink-identity-test-{}",
             Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).expect("create identity fixture directory");
@@ -697,7 +697,7 @@ mod tests {
     #[test]
     fn corrupt_symlinked_identity_quarantines_link_and_recovers() {
         let directory = std::env::temp_dir().join(format!(
-            "aurotrone-linux-corrupt-symlink-identity-test-{}",
+            "max-linux-corrupt-symlink-identity-test-{}",
             Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).expect("create identity fixture directory");
@@ -745,7 +745,7 @@ mod tests {
     #[test]
     fn dangling_identity_symlink_is_a_hard_error_without_quarantine() {
         let directory = std::env::temp_dir().join(format!(
-            "aurotrone-linux-dangling-symlink-identity-test-{}",
+            "max-linux-dangling-symlink-identity-test-{}",
             Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).expect("create identity fixture directory");
@@ -817,7 +817,7 @@ mod tests {
     #[test]
     fn stale_device_token_can_be_cleared_without_rotating_the_identity() {
         let directory = std::env::temp_dir().join(format!(
-            "aurotrone-linux-gateway-stale-token-test-{}",
+            "max-linux-gateway-stale-token-test-{}",
             Uuid::new_v4()
         ));
         let path = directory.join("quickchat-gateway-device.json");

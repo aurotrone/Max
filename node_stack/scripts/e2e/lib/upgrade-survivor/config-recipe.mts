@@ -126,7 +126,7 @@ const scenarioConfigSteps = new Map<string, ConfigStep[]>([
       {
         id: "logging-file",
         intent: "logging",
-        argv: ["config", "set", "logging.file", "~/aurotrone-upgrade-survivor/gateway.jsonl"],
+        argv: ["config", "set", "logging.file", "~/max-upgrade-survivor/gateway.jsonl"],
       },
       {
         id: "logging-level",
@@ -136,15 +136,15 @@ const scenarioConfigSteps = new Map<string, ConfigStep[]>([
     ],
   ],
   [
-    "acpx-aurotrone-tools-bridge",
+    "acpx-max-tools-bridge",
     [
       {
         ...configSetJsonFile(
-          "plugins-acpx-aurotrone-tools-bridge",
-          "acpx-aurotrone-tools-bridge",
+          "plugins-acpx-max-tools-bridge",
+          "acpx-max-tools-bridge",
           "plugins",
         ),
-        prepublishPluginPackages: ["@aurotrone/acpx"],
+        prepublishPluginPackages: ["@max/acpx"],
       },
     ],
   ],
@@ -161,7 +161,7 @@ const scenarioConfigSteps = new Map<string, ConfigStep[]>([
       {
         id: "logging-file",
         intent: "logging",
-        argv: ["config", "set", "logging.file", "~/aurotrone-upgrade-survivor/gateway.jsonl"],
+        argv: ["config", "set", "logging.file", "~/max-upgrade-survivor/gateway.jsonl"],
       },
     ],
   ],
@@ -213,7 +213,7 @@ const connectionOnlyScenarios = new Set(["mobile-pairing-reconnect", "watchos-di
 
 export function resolveUpgradeSurvivorConfigSteps(
   scenario = "base",
-  configuredUpdateChannel = process.env.AUROTRONE_UPGRADE_SURVIVOR_UPDATE_CHANNEL,
+  configuredUpdateChannel = process.env.MAX_UPGRADE_SURVIVOR_UPDATE_CHANNEL,
 ): ConfigStep[] {
   const updateChannel =
     configuredUpdateChannel || (scenario === "prerelease-plugin-registry" ? "beta" : "stable");
@@ -221,7 +221,7 @@ export function resolveUpgradeSurvivorConfigSteps(
     throw new Error(`invalid upgrade survivor update channel: ${updateChannel}`);
   }
   const toolSearchRecipe =
-    process.env.AUROTRONE_FROZEN_UPGRADE_SURVIVOR_TOOL_SEARCH_RECIPE ?? "current";
+    process.env.MAX_FROZEN_UPGRADE_SURVIVOR_TOOL_SEARCH_RECIPE ?? "current";
   if (toolSearchRecipe !== "current" && toolSearchRecipe !== "absent") {
     throw new Error(`invalid selected Tool Search recipe: ${toolSearchRecipe}`);
   }
@@ -257,7 +257,7 @@ export function resolveUpgradeSurvivorConfigSteps(
     ...sharedSteps,
     ...resolveScenarioConfigSteps(scenario),
     ...(scenario === "base" &&
-    process.env.AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE === "auto-auth"
+    process.env.MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE === "auto-auth"
       ? [
           {
             id: "restart-auth-dm-scope",
@@ -437,7 +437,7 @@ export function resolveUpgradeSurvivorConfigStepsForBaseline(
   ];
 }
 
-export function resolveUpgradeSurvivorAurotroneCommand(
+export function resolveUpgradeSurvivorMaxCommand(
   argv: string[],
   params: UpgradeSurvivorCommandParams = {},
 ) {
@@ -446,9 +446,9 @@ export function resolveUpgradeSurvivorAurotroneCommand(
   return {
     command: windows
       ? (params.comSpec ?? resolveWindowsCmdExePath(params.env ?? process.env))
-      : "aurotrone",
-    args: windows ? ["/d", "/s", "/c", buildCmdExeCommandLine("aurotrone.cmd", argv)] : argv,
-    commandLabel: ["aurotrone", ...argv].join(" "),
+      : "max",
+    args: windows ? ["/d", "/s", "/c", buildCmdExeCommandLine("max.cmd", argv)] : argv,
+    commandLabel: ["max", ...argv].join(" "),
     shell: false,
     ...(windows ? { windowsVerbatimArguments: true } : {}),
   };
@@ -458,8 +458,8 @@ function errorCode(error: unknown) {
   return error && typeof error === "object" && "code" in error ? String(error.code) : undefined;
 }
 
-export function runUpgradeSurvivorAurotroneStep(step: ConfigStep, params: ConfigCommandParams = {}) {
-  const invocation = resolveUpgradeSurvivorAurotroneCommand(step.argv);
+export function runUpgradeSurvivorMaxStep(step: ConfigStep, params: ConfigCommandParams = {}) {
+  const invocation = resolveUpgradeSurvivorMaxCommand(step.argv);
   const run: SpawnSyncCommand = params.spawnSyncCommand ?? spawnSync;
   const timeoutMs = params.timeoutMs ?? CONFIG_COMMAND_TIMEOUT_MS;
   const maxBuffer = params.maxBufferBytes ?? CONFIG_COMMAND_MAX_BUFFER_BYTES;
@@ -491,7 +491,7 @@ export function runUpgradeSurvivorAurotroneStep(step: ConfigStep, params: Config
 function applyRecipe() {
   const summaryPath = option("--summary");
   const baselineVersion = option("--baseline-version", null);
-  const scenario = process.env.AUROTRONE_UPGRADE_SURVIVOR_SCENARIO || "base";
+  const scenario = process.env.MAX_UPGRADE_SURVIVOR_SCENARIO || "base";
   const recipeSteps = resolveUpgradeSurvivorConfigSteps(scenario);
   const summary: {
     source: string;
@@ -500,7 +500,7 @@ function applyRecipe() {
     scenario: string;
     acceptedIntents: string[];
     baselineSkillLibraryToolSplit?: boolean;
-    steps: ReturnType<typeof runUpgradeSurvivorAurotroneStep>[];
+    steps: ReturnType<typeof runUpgradeSurvivorMaxStep>[];
   } = {
     source: "baseline-cli-command-recipe",
     recipe: "upgrade-survivor-v1",
@@ -511,7 +511,7 @@ function applyRecipe() {
   };
 
   for (const step of adaptRecipeForBaseline(recipeSteps, baselineVersion, scenario)) {
-    const outcome = runUpgradeSurvivorAurotroneStep(step);
+    const outcome = runUpgradeSurvivorMaxStep(step);
     summary.steps.push(outcome);
     if (outcome.ok) {
       for (const intent of step.intents ?? [step.intent]) {
@@ -527,9 +527,9 @@ function applyRecipe() {
     }
   }
   if (summary.acceptedIntents.includes("skill-library-split")) {
-    const configPath = process.env.AUROTRONE_CONFIG_PATH;
+    const configPath = process.env.MAX_CONFIG_PATH;
     if (!configPath) {
-      throw new Error("AUROTRONE_CONFIG_PATH is required to record baseline Skill Library policy");
+      throw new Error("MAX_CONFIG_PATH is required to record baseline Skill Library policy");
     }
     const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
     summary.baselineSkillLibraryToolSplit = config.meta?.migrations?.skillLibraryToolSplit === true;

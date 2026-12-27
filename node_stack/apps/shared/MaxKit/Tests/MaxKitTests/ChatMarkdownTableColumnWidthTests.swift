@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 /// Coverage for the fit decision the shared table takes from the width its reply actually has: the
 /// reported iPhone case must bound its columns and wrap, and only a table that cannot keep its

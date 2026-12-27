@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import UIKit
 
 enum IOSDeviceSettingsConsent: Equatable {
@@ -12,7 +12,7 @@ enum IOSDeviceSettingsConsent: Equatable {
     static func required(
         for key: DeviceSettingKey,
         value: DeviceSettingValue,
-        locationMode: AurotroneLocationMode) -> Self?
+        locationMode: MaxLocationMode) -> Self?
     {
         switch (key, value) {
         case (.wakeEnabled, .boolean(true)): .voiceWake
@@ -26,10 +26,10 @@ enum IOSDeviceSettingsConsent: Equatable {
     var title: String {
         switch self {
         case .voiceWake: String(localized: "Enable continuous microphone listening?")
-        case .camera: String(localized: "Allow Aurotrone to use this device's camera?")
-        case .healthSummary: String(localized: "Share Apple Health summaries with Aurotrone?")
+        case .camera: String(localized: "Allow Max to use this device's camera?")
+        case .healthSummary: String(localized: "Share Apple Health summaries with Max?")
         case .locationAlways: String(localized: "Allow location access at any time?")
-        case .notificationEnrollment: String(localized: "Enable Aurotrone Hosted Push Relay?")
+        case .notificationEnrollment: String(localized: "Enable Max Hosted Push Relay?")
         }
     }
 
@@ -40,18 +40,18 @@ enum IOSDeviceSettingsConsent: Equatable {
         case .camera:
             String(
                 localized: """
-                Aurotrone can request photos and video from this device's camera, subject to iOS permission.
+                Max can request photos and video from this device's camera, subject to iOS permission.
                 """)
         case .healthSummary:
             String(localized: """
-            Aurotrone reads steps, sleep, resting heart rate, and workouts from Apple Health only when a summary is \
-            requested. Only the aggregate leaves this device through Aurotrone to your configured AI provider; \
+            Max reads steps, sleep, resting heart rate, and workouts from Apple Health only when a summary is \
+            requested. Only the aggregate leaves this device through Max to your configured AI provider; \
             raw samples stay on this device and results may remain in chat history.
             """)
         case .locationAlways:
-            String(localized: "Aurotrone can request this device's location even when the app isn’t in use.")
+            String(localized: "Max can request this device's location even when the app isn’t in use.")
         case .notificationEnrollment:
-            String(localized: "Enabling this sends delivery data through Aurotrone's hosted push relay.")
+            String(localized: "Enabling this sends delivery data through Max's hosted push relay.")
         }
     }
 }

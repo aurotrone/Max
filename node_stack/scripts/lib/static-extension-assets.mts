@@ -26,7 +26,7 @@ type StaticExtensionAssetParams = {
 export function shouldCopyStaticExtensionAssets(
   params: Pick<StaticExtensionAssetParams, "env"> = {},
 ) {
-  return (params.env ?? process.env).AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS !== "0";
+  return (params.env ?? process.env).MAX_RUNTIME_POSTBUILD_STATIC_ASSETS !== "0";
 }
 
 function toPosixPath(value: unknown) {
@@ -39,8 +39,8 @@ function readJsonFile(filePath: string, fsImpl: typeof fs) {
 }
 
 function readPackageSection(pkg: Record<string, unknown>, section: "assetScripts" | "build") {
-  const aurotrone = isRecord(pkg.aurotrone) ? pkg.aurotrone : {};
-  const value = aurotrone[section];
+  const max = isRecord(pkg.max) ? pkg.max : {};
+  const value = max[section];
   return isRecord(value) ? value : {};
 }
 

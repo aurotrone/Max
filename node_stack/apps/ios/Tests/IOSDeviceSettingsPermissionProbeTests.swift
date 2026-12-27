@@ -1,8 +1,8 @@
 import CoreLocation
 import EventKit
-import AurotroneKit
+import MaxKit
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 final class IOSDeviceSettingsPermissionProbeTests: XCTestCase {

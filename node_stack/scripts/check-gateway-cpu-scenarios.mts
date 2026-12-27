@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { stripLeadingPackageManagerSeparator } from "./lib/arg-utils.mts";
 import { createBuildSmokeEnv } from "./lib/build-smoke-env.mts";
 import {
@@ -307,14 +307,14 @@ function buildPrivateQaEnv(
     ...(qaState
       ? {
           ...createBuildSmokeEnv(qaState.home, {}),
-          AUROTRONE_STATE_DIR: qaState.stateDir,
-          AUROTRONE_CONFIG_PATH: qaState.configPath,
+          MAX_STATE_DIR: qaState.stateDir,
+          MAX_CONFIG_PATH: qaState.configPath,
         }
       : {}),
-    AUROTRONE_BUILD_PRIVATE_QA: "1",
-    AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1",
-    AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD ?? "1",
-    AUROTRONE_TEST_DISABLE_UPDATE_CHECK: env.AUROTRONE_TEST_DISABLE_UPDATE_CHECK ?? "1",
+    MAX_BUILD_PRIVATE_QA: "1",
+    MAX_ENABLE_PRIVATE_QA_CLI: "1",
+    MAX_RUN_NODE_SKIP_DTS_BUILD: env.MAX_RUN_NODE_SKIP_DTS_BUILD ?? "1",
+    MAX_TEST_DISABLE_UPDATE_CHECK: env.MAX_TEST_DISABLE_UPDATE_CHECK ?? "1",
     PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false",
   };
 }
@@ -324,7 +324,7 @@ function createQaState(outputDir: string) {
   const home = path.join(root, "home");
   const stateDir = path.join(root, "state");
   return {
-    configPath: path.join(stateDir, "aurotrone.json"),
+    configPath: path.join(stateDir, "max.json"),
     home,
     root,
     stateDir,
@@ -445,7 +445,7 @@ async function runGatewayCpuScenarios(
       env: qaBuildEnv,
       stdio: "inherit",
       pnpmArgs: [
-        "aurotrone",
+        "max",
         "qa",
         "suite",
         "--provider-mode",

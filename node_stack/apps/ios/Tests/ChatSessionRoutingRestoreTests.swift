@@ -1,9 +1,9 @@
 import Foundation
 import GRDB
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxChatUI
+@testable import MaxKit
 
 @MainActor
 private final class RoutingRestoreGate {
@@ -51,8 +51,8 @@ private final class RoutingRestoreGate {
 }
 
 @MainActor
-private func routingIdentity(_ key: String) throws -> AurotroneChatSessionRoutingIdentity {
-    try #require(AurotroneChatSessionRoutingIdentity(
+private func routingIdentity(_ key: String) throws -> MaxChatSessionRoutingIdentity {
+    try #require(MaxChatSessionRoutingIdentity(
         scope: "per-sender", mainSessionKey: key, defaultAgentID: "main"))
 }
 
@@ -64,7 +64,7 @@ struct ChatSessionRoutingRestoreTests {
         let model = NodeAppModel(talkMode: talk)
         let gate = RoutingRestoreGate()
         let gatewayID = "routing-overlap-" + UUID().uuidString
-        let databases = try AurotroneClientDatabases(
+        let databases = try MaxClientDatabases(
             directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
         let identity = try routingIdentity("saved-routing-canary")
         await databases.store(gatewayID: gatewayID).storeSessionRoutingIdentity(identity)
@@ -109,7 +109,7 @@ struct ChatSessionRoutingRestoreTests {
         let model = NodeAppModel()
         let gate = RoutingRestoreGate()
         let gatewayID = "routing-cancelled-" + UUID().uuidString
-        let databases = try AurotroneClientDatabases(
+        let databases = try MaxClientDatabases(
             directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
         try await databases.store(gatewayID: gatewayID).storeSessionRoutingIdentity(routingIdentity("cancelled-canary"))
         model.connectedGatewayID = gatewayID
@@ -255,12 +255,12 @@ struct ChatSessionRoutingRestoreTests {
         }
         await draft.persistComposerDraft()
         if withFiles {
-            let removed = AurotronePendingAttachment(
+            let removed = MaxPendingAttachment(
                 url: nil, data: Data([1]), fileName: "Removed.txt", mimeType: "text/plain", preview: nil)
             draft.attachments.append(removed)
             draft.removeAttachment(removed.id)
         }
-        let excerpt = withFiles ? nil : AurotroneChatReplyTarget(
+        let excerpt = withFiles ? nil : MaxChatReplyTarget(
             messageID: UUID(), excerpt: "composer", senderLabel: "Writer")
         draft.replyTarget = excerpt
         if withFiles {
@@ -271,7 +271,7 @@ struct ChatSessionRoutingRestoreTests {
             draft.input += "Compare these files"
         }
         let caption = withFiles ? "@Sam Compare these files" : ""
-        func checkComposer(_ chat: AurotroneChatViewModel) {
+        func checkComposer(_ chat: MaxChatViewModel) {
             #expect(chat.input == caption)
             #expect(chat.composerMentionPicks.map(\.profileID) == (withFiles ? ["sam"] : []))
             #expect(chat.attachments.map(\.data) == files.map { Data($0.utf8) })
@@ -326,7 +326,7 @@ struct ChatSessionRoutingRestoreTests {
         let destination = reviewer.sessionKey
         try reviewer.removeAttachment(#require(reviewer.attachments.first?.id))
         reviewer.input = "updated caption"
-        let excerpt = AurotroneChatReplyTarget(messageID: UUID(), excerpt: "composer", senderLabel: "Writer")
+        let excerpt = MaxChatReplyTarget(messageID: UUID(), excerpt: "composer", senderLabel: "Writer")
         reviewer.replyTarget = excerpt
         await reviewer.persistComposerDraft()
         app.focusChatSession("agent:main:other")
@@ -401,17 +401,17 @@ struct ChatSessionRoutingRestoreTests {
 private final class RoutingRestoreFixture {
     let gatewayID = "routing-restore-" + UUID().uuidString
     let model: NodeAppModel
-    let databases: AurotroneClientDatabases
+    let databases: MaxClientDatabases
     private var seededGatewayIDs: Set<String> = []
 
     init() throws {
-        self.databases = try AurotroneClientDatabases(
+        self.databases = try MaxClientDatabases(
             directoryURL: #require(NodeAppModel.chatDatabaseDirectoryURL()))
         self.model = NodeAppModel()
         self.model.connectedGatewayID = self.gatewayID
     }
 
-    func seed(_ key: String, gatewayID: String? = nil) async throws -> AurotroneChatSessionRoutingIdentity {
+    func seed(_ key: String, gatewayID: String? = nil) async throws -> MaxChatSessionRoutingIdentity {
         let gatewayID = gatewayID ?? self.gatewayID
         self.seededGatewayIDs.insert(gatewayID)
         let identity = try routingIdentity(key)

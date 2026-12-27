@@ -1,14 +1,14 @@
-import AurotroneChatUI
+import MaxChatUI
 import SwiftUI
 
 /// Share a chat: who has access, and a search to invite more people. Only owners and admins can invite;
 /// anyone else sees the list.
 struct ChatShareSheet: View {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var isSearching = false
-    /// The person whose access page is open; screenshots open it with `--aurotrone-open-member-access <id>`.
+    /// The person whose access page is open; screenshots open it with `--max-open-member-access <id>`.
     @State private var shownMemberID: String?
 
     var body: some View {
@@ -57,7 +57,7 @@ struct ChatShareSheet: View {
             .navigationTitle("Share")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                AurotroneSheetCloseItem(identifier: "chat-share-sheet-close") { self.dismiss() }
+                MaxSheetCloseItem(identifier: "chat-share-sheet-close") { self.dismiss() }
             }
             .safeAreaBar(edge: .bottom) {
                 if self.viewModel.canManageSessionSharing, !self.isSearching {
@@ -65,7 +65,7 @@ struct ChatShareSheet: View {
                         Spacer()
                         // Liquid Glass, like the app's other floating buttons (New automation).
                         Button { self.isSearching = true } label: {
-                            AurotroneFloatingActionLabel("Invite", systemImage: "person.badge.plus")
+                            MaxFloatingActionLabel("Invite", systemImage: "person.badge.plus")
                                 .padding(.horizontal, 8)
                                 .fixedSize()
                         }
@@ -85,8 +85,8 @@ struct ChatShareSheet: View {
             self.viewModel.loadSessionMembers()
             // Screenshots open the invite search without a tap.
             let arguments = ProcessInfo.processInfo.arguments
-            if arguments.contains("--aurotrone-open-share-invite") { self.isSearching = true }
-            if let flag = arguments.firstIndex(of: "--aurotrone-open-member-access"), flag + 1 < arguments.count {
+            if arguments.contains("--max-open-share-invite") { self.isSearching = true }
+            if let flag = arguments.firstIndex(of: "--max-open-member-access"), flag + 1 < arguments.count {
                 try? await Task.sleep(for: .seconds(1))
                 self.shownMemberID = arguments[flag + 1]
             }
@@ -95,12 +95,12 @@ struct ChatShareSheet: View {
 
     private func person(_ name: String, id: String, label: String? = nil) -> some View {
         HStack(spacing: 12) {
-            AurotroneChatPersonInitials(name: name, hue: AurotroneChatParticipantColors.hue(for: id), size: 34)
+            MaxChatPersonInitials(name: name, hue: MaxChatParticipantColors.hue(for: id), size: 34)
             Text(verbatim: label ?? name).lineLimit(1).truncationMode(.tail)
         }
     }
 
-    private func row(_ person: AurotroneChatSessionPerson) -> some View {
+    private func row(_ person: MaxChatSessionPerson) -> some View {
         HStack(spacing: 8) {
             self.person(
                 person.name,
@@ -109,14 +109,14 @@ struct ChatShareSheet: View {
             Spacer(minLength: 8)
             // As in People, only the owner is named.
             if person.access == .owner {
-                Text(verbatim: AurotroneChatSessionAccess.owner.label).foregroundStyle(.secondary).lineLimit(1)
+                Text(verbatim: MaxChatSessionAccess.owner.label).foregroundStyle(.secondary).lineLimit(1)
             }
         }
         .accessibilityElement(children: .combine)
     }
 
     /// Someone without access yet; picking a level invites them at it.
-    private func candidate(_ candidate: AurotroneChatShareCandidate) -> some View {
+    private func candidate(_ candidate: MaxChatShareCandidate) -> some View {
         Menu {
             ForEach(self.viewModel.sessionAccessOptions(for: candidate.id), id: \.rawValue) { access in
                 Button(access.label) {

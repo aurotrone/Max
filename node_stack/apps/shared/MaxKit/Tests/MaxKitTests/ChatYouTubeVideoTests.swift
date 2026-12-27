@@ -1,25 +1,25 @@
 import Foundation
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 final class ChatYouTubeVideoTests: XCTestCase {
     private static let shortcode = #"[embed url="https://youtu.be/AbCdEfGhI_1?t=1m30s&si=ignored" title="Video" /]"#
 
     private func assistant(
         _ text: String,
-        openAuro: [String: Any] = ["id": "m-1", "seq": 1]) throws -> AurotroneChatMessage
+        openAuro: [String: Any] = ["id": "m-1", "seq": 1]) throws -> MaxChatMessage
     {
         let object: [String: Any] = [
             "role": "assistant",
             "content": [["type": "text", "text": text]],
-            "__aurotrone": openAuro,
+            "__max": openAuro,
         ]
-        return try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONSerialization.data(withJSONObject: object))
+        return try JSONDecoder().decode(MaxChatMessage.self, from: JSONSerialization.data(withJSONObject: object))
     }
 
     func testAssistantEmbedPreservesCodeAndUsesProjectedPolicyOnce() {
         let text = "Code: `[embed url=\"https://youtu.be/JkLmNoPqR_2\" /]`\n\n" + Self.shortcode
-        let preview = AurotroneChatCanvasPreview(
+        let preview = MaxChatCanvasPreview(
             kind: "canvas",
             surface: "assistant_message",
             render: "url",
@@ -28,8 +28,8 @@ final class ChatYouTubeVideoTests: XCTestCase {
             url: "https://www.youtube.com/watch?v=AbCdEfGhI_1&t=90",
             viewId: nil,
             sandbox: "strict")
-        let content = [AurotroneChatMessageContent(type: "text", text: text), .init(type: "canvas", preview: preview)]
-        let answer = AurotroneChatMessage(role: "assistant", content: content, timestamp: nil)
+        let content = [MaxChatMessageContent(type: "text", text: text), .init(type: "canvas", preview: preview)]
+        let answer = MaxChatMessage(role: "assistant", content: content, timestamp: nil)
         XCTAssertEqual(answer.content, content)
         let shown = answer.presentingYouTubeEmbeds(restoredFromCache: false)
         XCTAssertEqual(shown.content.compactMap(\.preview), [preview])
@@ -37,13 +37,13 @@ final class ChatYouTubeVideoTests: XCTestCase {
             shown.content.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines),
             #"Code: `[embed url="https://youtu.be/JkLmNoPqR_2" /]`"#)
         XCTAssertEqual(
-            AurotroneChatMessage(role: "user", content: [content[0]], timestamp: nil)
+            MaxChatMessage(role: "user", content: [content[0]], timestamp: nil)
                 .presentingYouTubeEmbeds(restoredFromCache: false).content,
             [content[0]])
     }
 
     func testCachedRepliesStayLiteralUntilLiveHistoryArrives() throws {
-        let preview = AurotroneChatCanvasPreview(
+        let preview = MaxChatCanvasPreview(
             kind: "canvas",
             surface: "assistant_message",
             render: "url",
@@ -55,14 +55,14 @@ final class ChatYouTubeVideoTests: XCTestCase {
         let replies = try [
             self.assistant(Self.shortcode),
             self.assistant(Self.shortcode, openAuro: ["id": "m-2", "seq": 2, "catalogSource": true]),
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "assistant",
                 content: [.init(type: "text", text: Self.shortcode), .init(type: "canvas", preview: preview)],
                 timestamp: nil),
         ]
-        let cached = AurotroneChatSQLiteTranscriptCache.cacheableMessages(replies)
+        let cached = MaxChatSQLiteTranscriptCache.cacheableMessages(replies)
         let restored = try cached.map { try JSONDecoder().decode(
-            AurotroneChatMessage.self,
+            MaxChatMessage.self,
             from: JSONEncoder().encode($0)) }
         XCTAssertEqual(restored.map { $0.content.first?.text }, Array(repeating: Self.shortcode, count: 3))
         for message in restored {
@@ -148,7 +148,7 @@ final class ChatYouTubeVideoTests: XCTestCase {
     }
 
     func testStructuredPreviewWinsWhenOnlyTheStartTimeDiffers() {
-        let strict = AurotroneChatCanvasPreview(
+        let strict = MaxChatCanvasPreview(
             kind: "canvas",
             surface: "assistant_message",
             render: "url",
@@ -157,7 +157,7 @@ final class ChatYouTubeVideoTests: XCTestCase {
             url: "https://www.youtube.com/watch?v=M7lc1UVf-VE",
             viewId: nil,
             sandbox: "strict")
-        let reply = AurotroneChatMessage(
+        let reply = MaxChatMessage(
             role: "assistant",
             content: [
                 .init(type: "text", text: #"[embed url="https://youtu.be/M7lc1UVf-VE?t=5" /]"#),
@@ -165,7 +165,7 @@ final class ChatYouTubeVideoTests: XCTestCase {
             ],
             timestamp: nil)
         XCTAssertEqual(reply.presentingYouTubeEmbeds(restoredFromCache: false).content.compactMap(\.preview), [strict])
-        let chapters = AurotroneChatMessage(
+        let chapters = MaxChatMessage(
             role: "assistant",
             content: [
                 .init(
@@ -198,7 +198,7 @@ final class ChatYouTubeVideoTests: XCTestCase {
     }
 
     func testAnExactStructuredPreviewKeepsTheOtherChapter() {
-        let clip = AurotroneChatCanvasPreview(
+        let clip = MaxChatCanvasPreview(
             kind: "canvas",
             surface: "assistant_message",
             render: "url",
@@ -208,7 +208,7 @@ final class ChatYouTubeVideoTests: XCTestCase {
             viewId: nil,
             sandbox: "strict")
         let text = #"[embed url="https://youtu.be/M7lc1UVf-VE?t=5" /] [embed url="https://youtu.be/M7lc1UVf-VE?t=90" /]"#
-        let reply = AurotroneChatMessage(
+        let reply = MaxChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: text), .init(type: "canvas", preview: clip)],
             timestamp: nil)
@@ -222,7 +222,7 @@ final class ChatYouTubeVideoTests: XCTestCase {
     }
 
     func testARepeatedShortcodeReplacedByAPreviewShowsOneCard() {
-        let clip = AurotroneChatCanvasPreview(
+        let clip = MaxChatCanvasPreview(
             kind: "canvas",
             surface: "assistant_message",
             render: "url",
@@ -232,7 +232,7 @@ final class ChatYouTubeVideoTests: XCTestCase {
             viewId: nil,
             sandbox: "strict")
         let tag = #"[embed url="https://youtu.be/M7lc1UVf-VE?t=5" /]"#
-        let reply = AurotroneChatMessage(
+        let reply = MaxChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: tag + " " + tag), .init(type: "canvas", preview: clip)],
             timestamp: nil)

@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import KeyboardShortcuts
-import AurotroneKit
+import MaxKit
 import QuartzCore
 import SwiftUI
 
@@ -260,11 +260,11 @@ final class StatusMenuRenderer: NSObject {
     private func configureAction(_ item: NSMenuItem, action: StatusMenuDescriptor.Action) {
         let (title, symbol) = switch action {
         case .openAuroIDSignIn:
-            (String(localized: "Sign in with Aurotrone ID…"), "person.crop.circle")
+            (String(localized: "Sign in with Max ID…"), "person.crop.circle")
         case .openAuroIDSignInAgain:
             (String(localized: "Sign In to Reconnect…"), "person.crop.circle.badge.exclamationmark")
         case .dashboard:
-            (String(localized: "Open Aurotrone"), "gauge")
+            (String(localized: "Open Max"), "gauge")
         case .quickChat:
             (String(localized: "Quick Chat"), "text.bubble")
         case .talkMode:
@@ -282,7 +282,7 @@ final class StatusMenuRenderer: NSObject {
         case .debug:
             (String(localized: "Debug"), "ladybug")
         case .about:
-            (String(localized: "About Aurotrone"), "info.circle")
+            (String(localized: "About Max"), "info.circle")
         case .quit:
             (String(localized: "Quit"), "power")
         }
@@ -327,13 +327,13 @@ final class StatusMenuRenderer: NSObject {
 
         switch action {
         case .openAuroIDSignIn:
-            MacAurotroneIDSignInPresenter.shared.present()
+            MacMaxIDSignInPresenter.shared.present()
         case .openAuroIDSignInAgain:
             Task { @MainActor in
                 do {
-                    try await MacAurotroneIDDeviceStore.shared.signInAgain()
+                    try await MacMaxIDDeviceStore.shared.signInAgain()
                 } catch {
-                    guard let message = MacAurotroneIDConnectionIssue.signInFailure(error) else { return }
+                    guard let message = MacMaxIDConnectionIssue.signInFailure(error) else { return }
                     let alert = NSAlert()
                     alert.messageText = String(localized: "Couldn’t Sign In")
                     alert.informativeText = message

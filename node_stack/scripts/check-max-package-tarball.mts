@@ -7,8 +7,8 @@ import { performance } from "node:perf_hooks";
 import { Transform, Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
-import { inspectTarArchive } from "@aurotrone/fs-safe/archive";
-import { root as openRoot } from "@aurotrone/fs-safe/root";
+import { inspectTarArchive } from "@max/fs-safe/archive";
+import { root as openRoot } from "@max/fs-safe/root";
 import { extractSync as extractTar, Parser, ReadEntry } from "tar/raw";
 import { coerceErrorMessage } from "./lib/error-format.mts";
 import { collectNpmPackInventory, compareNpmPackInventory } from "./lib/npm-pack-inventory.mts";
@@ -56,7 +56,7 @@ type ShrinkwrapManifest = {
 };
 
 function usage(): string {
-  return "Usage: node scripts/check-aurotrone-package-tarball.mjs [--require-bundled-workspace-deps] <aurotrone.tgz>";
+  return "Usage: node scripts/check-max-package-tarball.mjs [--require-bundled-workspace-deps] <max.tgz>";
 }
 
 function fail(message: string): never {
@@ -97,10 +97,10 @@ function parseArgs(argv: string[]) {
       continue;
     }
     if (arg.startsWith("-")) {
-      throw new Error(`Unknown Aurotrone package tarball check option: ${arg}`);
+      throw new Error(`Unknown Max package tarball check option: ${arg}`);
     }
     if (tarball) {
-      throw new Error(`Unexpected Aurotrone package tarball check argument: ${arg}`);
+      throw new Error(`Unexpected Max package tarball check argument: ${arg}`);
     }
     tarball = arg;
   }
@@ -123,7 +123,7 @@ if (cliArgs.help) {
 
 const { tarball } = cliArgs;
 if (!fs.existsSync(tarball)) {
-  fail(`Aurotrone package tarball does not exist: ${tarball}`);
+  fail(`Max package tarball does not exist: ${tarball}`);
 }
 
 const PACKAGE_DEPENDENCY_SECTIONS = [
@@ -218,7 +218,7 @@ function collectMissingDeclaredPackageFileErrors(
   });
 }
 
-const phaseTimingsEnabled = process.env.AUROTRONE_PACKAGE_TARBALL_CHECK_TIMINGS !== "0";
+const phaseTimingsEnabled = process.env.MAX_PACKAGE_TARBALL_CHECK_TIMINGS !== "0";
 const NPM_PACK_INVENTORY_TIMEOUT_MS = 5 * 60 * 1_000;
 const NPM_PACK_DIAGNOSTIC_PATH_LIMIT = 20;
 const NPM_PACK_VERSION_VARIANT_PATHS = ["npm-shrinkwrap.json"] as const;
@@ -229,7 +229,7 @@ function runPhase<Result>(label: string, action: () => Result): Result {
   } finally {
     if (phaseTimingsEnabled) {
       const durationMs = Math.round(performance.now() - startedAt);
-      console.error(`check-aurotrone-package-tarball: ${label} completed in ${durationMs}ms`);
+      console.error(`check-max-package-tarball: ${label} completed in ${durationMs}ms`);
     }
   }
 }
@@ -244,7 +244,7 @@ async function runPhaseAsync<Result>(
   } finally {
     if (phaseTimingsEnabled) {
       const durationMs = Math.round(performance.now() - startedAt);
-      console.error(`check-aurotrone-package-tarball: ${label} completed in ${durationMs}ms`);
+      console.error(`check-max-package-tarball: ${label} completed in ${durationMs}ms`);
     }
   }
 }
@@ -463,7 +463,7 @@ async function scanTarball(archivePath: string): Promise<{
 
 const archiveRoot =
   cliArgs.extraction?.workspace ??
-  fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-package-tarball-"));
+  fs.mkdtempSync(path.join(os.tmpdir(), "max-package-tarball-"));
 const archiveSnapshot = path.join(archiveRoot, "candidate.tgz");
 const extractDir = path.join(archiveRoot, "extract");
 let normalized: string[];
@@ -519,7 +519,7 @@ try {
   if (!cliArgs.extraction) {
     fs.rmSync(archiveRoot, { recursive: true, force: true });
   }
-  fail(`Aurotrone package tarball preflight failed:\n${coerceErrorMessage(error)}`);
+  fail(`Max package tarball preflight failed:\n${coerceErrorMessage(error)}`);
 }
 if (cliArgs.extraction) {
   process.exit(0);
@@ -634,8 +634,8 @@ if (hasShrinkwrap && declaresShrinkwrap) {
     const shrinkwrap = JSON.parse(readTarEntry("npm-shrinkwrap.json")) as ShrinkwrapManifest;
     assertNpmShrinkwrapDependencies(packageJson, shrinkwrap);
     const rootPackage = shrinkwrap.packages?.[""];
-    if (shrinkwrap.name !== "aurotrone") {
-      errors.push("npm-shrinkwrap.json root name must be aurotrone");
+    if (shrinkwrap.name !== "max") {
+      errors.push("npm-shrinkwrap.json root name must be max");
     }
     if (shrinkwrap.version !== packageVersion) {
       const shrinkwrapVersion =
@@ -644,8 +644,8 @@ if (hasShrinkwrap && declaresShrinkwrap) {
         `npm-shrinkwrap.json version ${shrinkwrapVersion} does not match package.json version ${packageVersion || "<missing>"}`,
       );
     }
-    if (!rootPackage || rootPackage.name !== "aurotrone") {
-      errors.push("npm-shrinkwrap.json packages root must name aurotrone");
+    if (!rootPackage || rootPackage.name !== "max") {
+      errors.push("npm-shrinkwrap.json packages root must name max");
     }
     if (rootPackage?.version !== packageVersion) {
       const rootPackageVersion =
@@ -679,7 +679,7 @@ try {
   });
   if (phaseTimingsEnabled) {
     console.error(
-      `check-aurotrone-package-tarball: npm pack inventory (npm ${npmInventory.npmVersion}) completed in ${npmInventory.durationMs}ms`,
+      `check-max-package-tarball: npm pack inventory (npm ${npmInventory.npmVersion}) completed in ${npmInventory.durationMs}ms`,
     );
   }
   const { extra, missing } = compareNpmPackInventory(
@@ -800,11 +800,11 @@ errors.push(
 
 if (errors.length > 0) {
   fs.rmSync(archiveRoot, { recursive: true, force: true });
-  fail(`Aurotrone package tarball integrity failed:\n${errors.join("\n")}`);
+  fail(`Max package tarball integrity failed:\n${errors.join("\n")}`);
 }
 
 for (const warning of warnings) {
-  console.warn(`Aurotrone package tarball integrity warning: ${warning}`);
+  console.warn(`Max package tarball integrity warning: ${warning}`);
 }
 fs.rmSync(archiveRoot, { recursive: true, force: true });
-console.log("Aurotrone package tarball integrity passed.");
+console.log("Max package tarball integrity passed.");

@@ -12,7 +12,7 @@ struct ChatAssistantRunGroup: Identifiable {
 
     enum Part: Identifiable {
         case row(ChatTranscriptRow)
-        case tool(AurotroneChatPendingToolCall)
+        case tool(MaxChatPendingToolCall)
 
         var id: String {
             switch self {
@@ -56,7 +56,7 @@ struct ChatAssistantRunGroup: Identifiable {
 
     /// Merge live starts and durable receipts before either platform groups its rows.
     /// `run:call` keys of tool calls the transcript records; a live step hands off only to its own run's call.
-    static func recordedToolCalls(in messages: [AurotroneChatMessage]) -> Set<String> {
+    static func recordedToolCalls(in messages: [MaxChatMessage]) -> Set<String> {
         Set(messages.flatMap { message in
             // A nested call also stands for its retired dispatcher envelope.
             message.content.filter(\.isToolCall).flatMap { block in
@@ -67,7 +67,7 @@ struct ChatAssistantRunGroup: Identifiable {
         })
     }
 
-    static func orderedParts(_ rows: [ChatTranscriptRow], tools: [AurotroneChatPendingToolCall]) -> [Part] {
+    static func orderedParts(_ rows: [ChatTranscriptRow], tools: [MaxChatPendingToolCall]) -> [Part] {
         guard !tools.isEmpty else { return rows.map(Part.row) }
         let liveOwners = Dictionary(grouping: tools, by: \.id).mapValues { Set($0.compactMap(\.runID)) }
         let rows = rows.map { row -> ChatTranscriptRow in
@@ -85,7 +85,7 @@ struct ChatAssistantRunGroup: Identifiable {
         var parts = rows.map(Part.row)
         // Use the producer's start time, not the active-first tool list order.
         // Persisted calls take over their live copy without duplicating activity.
-        let recordedCalls = Self.recordedToolCalls(in: rows.flatMap { row -> [AurotroneChatMessage] in
+        let recordedCalls = Self.recordedToolCalls(in: rows.flatMap { row -> [MaxChatMessage] in
             switch row {
             case let .message(message): [message]
             case let .completedWork(work): work.messages
@@ -109,7 +109,7 @@ struct ChatAssistantRunGroup: Identifiable {
 
     static func build(
         _ rows: [ChatTranscriptRow],
-        tools: [AurotroneChatPendingToolCall] = [],
+        tools: [MaxChatPendingToolCall] = [],
         liveRunID: String?,
         hasLiveContent: Bool,
         searchActive: Bool) -> [Self]

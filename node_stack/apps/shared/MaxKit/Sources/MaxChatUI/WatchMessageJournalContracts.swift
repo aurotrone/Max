@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
-public struct AurotroneWatchMessageOwner: Equatable, Sendable {
+public struct MaxWatchMessageOwner: Equatable, Sendable {
     public let gatewayStableID: String
     public let routeGeneration: String?
 
@@ -10,7 +10,7 @@ public struct AurotroneWatchMessageOwner: Equatable, Sendable {
         self.routeGeneration = routeGeneration
     }
 
-    public init(context: AurotroneWatchChatDeliveryContext) {
+    public init(context: MaxWatchChatDeliveryContext) {
         self.init(gatewayStableID: context.gatewayStableID, routeGeneration: context.routeGeneration)
     }
 
@@ -20,12 +20,12 @@ public struct AurotroneWatchMessageOwner: Equatable, Sendable {
     }
 }
 
-public struct AurotroneWatchMessageRoute: Equatable, Sendable {
-    public let owner: AurotroneWatchMessageOwner
-    public let routingIdentity: AurotroneChatSessionRoutingIdentity
+public struct MaxWatchMessageRoute: Equatable, Sendable {
+    public let owner: MaxWatchMessageOwner
+    public let routingIdentity: MaxChatSessionRoutingIdentity
 }
 
-public enum AurotroneWatchMessagePhase: String, Codable, Sendable {
+public enum MaxWatchMessagePhase: String, Codable, Sendable {
     case queued
     case sending
     case accepted
@@ -35,16 +35,16 @@ public enum AurotroneWatchMessagePhase: String, Codable, Sendable {
     case tombstone
 }
 
-public enum AurotroneWatchMessageReceiptDestination: String, Codable, Sendable {
+public enum MaxWatchMessageReceiptDestination: String, Codable, Sendable {
     case watch
     case phone
 }
 
-public struct AurotroneWatchMessageEntry: Identifiable, Equatable, Sendable {
+public struct MaxWatchMessageEntry: Identifiable, Equatable, Sendable {
     let kind: String?
 
     static func legacyRecoveryKind(_ gatewayID: String?) -> String {
-        "legacyRecovery:" + (gatewayID.map(AurotroneClientDatabases.gatewayIdentityHash) ?? "")
+        "legacyRecovery:" + (gatewayID.map(MaxClientDatabases.gatewayIdentityHash) ?? "")
     }
 
     public func needsRecovery(beforeForgetting gatewayID: String) -> Bool {
@@ -57,16 +57,16 @@ public struct AurotroneWatchMessageEntry: Identifiable, Equatable, Sendable {
         Data(self.commandId.utf8)
     }
 
-    public let owner: AurotroneWatchMessageOwner?
-    public let command: AurotroneWatchChatDeliveryCommand?
+    public let owner: MaxWatchMessageOwner?
+    public let command: MaxWatchChatDeliveryCommand?
     public let displayText: String?
-    public let phase: AurotroneWatchMessagePhase
-    public let destination: AurotroneWatchMessageReceiptDestination
+    public let phase: MaxWatchMessagePhase
+    public let destination: MaxWatchMessageReceiptDestination
     public let admittedAtMs: Int64
     public let expiresAtMs: Int64?
     public let attemptVersion: Int64
     public let acceptedRunID: String?
-    public let receipt: AurotroneWatchChatDeliveryReceipt?
+    public let receipt: MaxWatchChatDeliveryReceipt?
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.id == rhs.id && lhs.kind == rhs.kind &&
@@ -83,7 +83,7 @@ public struct AurotroneWatchMessageEntry: Identifiable, Equatable, Sendable {
     }
 }
 
-public enum AurotroneWatchMessageMutation: Equatable, Sendable {
+public enum MaxWatchMessageMutation: Equatable, Sendable {
     case applied
     case missing
     case superseded
@@ -91,7 +91,7 @@ public enum AurotroneWatchMessageMutation: Equatable, Sendable {
 
 /// A decoded legacy snapshot, not a second runtime queue. Missing ownership
 /// never becomes permission to send an imported message.
-public struct AurotroneWatchMessageLegacyImport: Sendable {
+public struct MaxWatchMessageLegacyImport: Sendable {
     public struct Message: Sendable {
         public let id: String
         public let gatewayStableID: String?

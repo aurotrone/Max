@@ -103,7 +103,7 @@ extension ManagedNodeGatewayMigration {
                   snapshot: snapshot, environmentFile: artifacts.environment, environmentWrapper: artifacts.wrapper),
               cli.matchesBundledRuntime(runtime),
               let entrypoint = cli.prefix.last,
-              snapshot.environment["AUROTRONE_SQLITE_LIBRARY"] == runtime.sqliteLibrary.path,
+              snapshot.environment["MAX_SQLITE_LIBRARY"] == runtime.sqliteLibrary.path,
               snapshot.port == port,
               snapshot.programArguments.contains("--allow-unconfigured") == allowUnconfigured
         else { throw Failure(message: "The Gateway service does not match this Bun installation; it was preserved.") }

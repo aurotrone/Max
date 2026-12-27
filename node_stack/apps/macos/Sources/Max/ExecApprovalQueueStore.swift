@@ -1,8 +1,8 @@
 import Foundation
 import Observation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import OSLog
 
 struct ExecApprovalQueueItem: Decodable, Identifiable {
@@ -15,7 +15,7 @@ struct ExecApprovalQueueItem: Decodable, Identifiable {
             switch self {
             case .exec: "exec.approval.list"
             case .plugin: "plugin.approval.list"
-            case .systemAgent: "aurotrone.approval.list"
+            case .systemAgent: "max.approval.list"
             }
         }
     }
@@ -36,7 +36,7 @@ struct ExecApprovalQueueItem: Decodable, Identifiable {
         Data(self.id.utf8)
     }
 
-    func attentionRequest(ownerID: String) -> AurotroneChatAttentionRequest {
+    func attentionRequest(ownerID: String) -> MaxChatAttentionRequest {
         .init(
             id: self.id,
             kind: .approval,
@@ -135,11 +135,11 @@ final class ExecApprovalQueueStore {
 
     private var attentionOwnerID = UUID()
 
-    var attentionRequests: [AurotroneChatAttentionRequest] {
+    var attentionRequests: [MaxChatAttentionRequest] {
         self.requests.map { $0.attentionRequest(ownerID: self.attentionOwnerID.uuidString) }
     }
 
-    @ObservationIgnored private let logger = Logger(subsystem: "ai.aurotrone", category: "exec-approvals.queue")
+    @ObservationIgnored private let logger = Logger(subsystem: "ai.max", category: "exec-approvals.queue")
     @ObservationIgnored private let gateway: GatewayConnection
     @ObservationIgnored private var eventTask: Task<Void, Never>?
     @ObservationIgnored private var admittedLease: GatewayConnection.ServerLease?
@@ -353,7 +353,7 @@ final class ExecApprovalQueueStore {
         }
         guard case let .event(event) = push, let payload = event.payload else { return }
         switch event.event {
-        case "exec.approval.requested", "plugin.approval.requested", "aurotrone.approval.requested":
+        case "exec.approval.requested", "plugin.approval.requested", "max.approval.requested":
             do {
                 let request = try GatewayPayloadDecoding.decode(payload, as: ExecApprovalQueueItem.self)
                 let kind = Self.kind(for: event.event)
@@ -369,7 +369,7 @@ final class ExecApprovalQueueStore {
             } catch {
                 self.logger.error("exec approval event decode failed \(error.localizedDescription, privacy: .public)")
             }
-        case "exec.approval.resolved", "plugin.approval.resolved", "aurotrone.approval.resolved":
+        case "exec.approval.resolved", "plugin.approval.resolved", "max.approval.resolved":
             guard let resolved = try? GatewayPayloadDecoding.decode(payload, as: ResolvedApproval.self) else {
                 return
             }
@@ -387,7 +387,7 @@ final class ExecApprovalQueueStore {
 
     private static func kind(for event: String) -> ExecApprovalQueueItem.ApprovalKind {
         if event.hasPrefix("plugin.") { return .plugin }
-        return event.hasPrefix("aurotrone.") ? .systemAgent : .exec
+        return event.hasPrefix("max.") ? .systemAgent : .exec
     }
 
     private static func oldestFirst(_ lhs: ExecApprovalQueueItem, _ rhs: ExecApprovalQueueItem) -> Bool {

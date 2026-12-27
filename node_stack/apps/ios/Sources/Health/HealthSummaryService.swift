@@ -1,6 +1,6 @@
 import Foundation
 import HealthKit
-import AurotroneKit
+import MaxKit
 
 enum HealthAuthorization {
     static let enabledKey = "health.summary.enabled"
@@ -51,7 +51,7 @@ enum HealthAuthorization {
         }
         guard !Task.isCancelled, isCurrent() else { throw CancellationError() }
         // HealthKit intentionally does not reveal read denial. This flag records only
-        // the user's explicit Aurotrone sharing choice, never inferred authorization.
+        // the user's explicit Max sharing choice, never inferred authorization.
         UserDefaults.standard.set(true, forKey: self.enabledKey)
     }
 
@@ -61,17 +61,17 @@ enum HealthAuthorization {
 }
 
 protocol HealthSummaryServicing: Sendable {
-    func summary(params: AurotroneHealthSummaryParams) async throws -> AurotroneHealthSummaryPayload
+    func summary(params: MaxHealthSummaryParams) async throws -> MaxHealthSummaryPayload
 }
 
 actor HealthSummaryService: HealthSummaryServicing {
     private lazy var healthStore = HKHealthStore()
 
-    func summary(params: AurotroneHealthSummaryParams) async throws -> AurotroneHealthSummaryPayload {
+    func summary(params: MaxHealthSummaryParams) async throws -> MaxHealthSummaryPayload {
         guard HealthAuthorization.isEnabled else {
             throw NSError(domain: "Health", code: 2, userInfo: [
                 NSLocalizedDescriptionKey:
-                    "HEALTH_ACCESS_DISABLED: enable Apple Health Summaries in Aurotrone Settings",
+                    "HEALTH_ACCESS_DISABLED: enable Apple Health Summaries in Max Settings",
             ])
         }
 
@@ -83,7 +83,7 @@ actor HealthSummaryService: HealthSummaryServicing {
         let workouts = try await self.workouts(in: range)
         let formatter = ISO8601DateFormatter()
 
-        return AurotroneHealthSummaryPayload(
+        return MaxHealthSummaryPayload(
             period: params.period,
             startISO: formatter.string(from: range.start),
             endISO: formatter.string(from: range.end),

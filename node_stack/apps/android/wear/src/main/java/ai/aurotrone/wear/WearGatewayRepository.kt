@@ -1,12 +1,12 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearProxyCapability
-import ai.aurotrone.wear.shared.WearRealtimeTalkCodec
-import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
-import ai.aurotrone.wear.shared.WearReplyText
-import ai.aurotrone.wear.shared.WearReplyTextPage
-import ai.aurotrone.wear.shared.WearReplyTextStatus
-import ai.aurotrone.wear.shared.WearRpcMethod
+import ai.max.wear.shared.WearProxyCapability
+import ai.max.wear.shared.WearRealtimeTalkCodec
+import ai.max.wear.shared.WearRealtimeTalkSnapshot
+import ai.max.wear.shared.WearReplyText
+import ai.max.wear.shared.WearReplyTextPage
+import ai.max.wear.shared.WearReplyTextStatus
+import ai.max.wear.shared.WearRpcMethod
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -789,6 +789,6 @@ private fun Set<WearProxyCapability>.require(capability: WearProxyCapability) {
   if (capability !in this) {
     // Old phones omit capability negotiation. Fail before sending an RPC they
     // cannot decode so the paired app remains usable during staggered updates.
-    throw WearProxyException("unsupported_peer", "Update Aurotrone on the paired phone")
+    throw WearProxyException("unsupported_peer", "Update Max on the paired phone")
   }
 }

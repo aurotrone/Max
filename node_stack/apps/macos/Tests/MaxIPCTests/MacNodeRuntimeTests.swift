@@ -1,10 +1,10 @@
 import CoreLocation
 import Dispatch
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.testWaitLimit)
 struct MacNodeRuntimeTests {
@@ -15,7 +15,7 @@ struct MacNodeRuntimeTests {
         private let invokeEntered: AsyncTestGate?
         private let releaseInvoke: AsyncTestGate?
         private let payloadJSON: String
-        private let error: AurotroneNodeError?
+        private let error: MaxNodeError?
         private(set) var invokedCommands: [String] = []
         private(set) var invokedRequests: [BridgeInvokeRequest] = []
         private(set) var cancelledRequests: [String] = []
@@ -27,7 +27,7 @@ struct MacNodeRuntimeTests {
             invokeEntered: AsyncTestGate? = nil,
             releaseInvoke: AsyncTestGate? = nil,
             payloadJSON: String = #"{"owner":"worker"}"#,
-            error: AurotroneNodeError? = nil)
+            error: MaxNodeError? = nil)
         {
             self.commands = commands
             self.supportsEntered = supportsEntered
@@ -139,26 +139,26 @@ struct MacNodeRuntimeTests {
 
         func refresh() -> String? {
             self.calls += 1
-            return "http://127.0.0.1:18789/__aurotrone__/cap/refreshed-token"
+            return "http://127.0.0.1:18789/__max__/cap/refreshed-token"
         }
     }
 
     actor CanvasReconnectProbe {
-        private var surfaceURL = "http://127.0.0.1:18789/__aurotrone__/cap/old-token"
+        private var surfaceURL = "http://127.0.0.1:18789/__max__/cap/old-token"
 
         func current() -> String? {
             self.surfaceURL
         }
 
         func reconnectDuringRefresh() -> String? {
-            self.surfaceURL = "http://127.0.0.1:18789/__aurotrone__/cap/new-token"
+            self.surfaceURL = "http://127.0.0.1:18789/__max__/cap/new-token"
             return nil
         }
     }
 
     @MainActor
     final class MainActorServicesProbe: MacNodeRuntimeMainActorServices, @unchecked Sendable {
-        typealias SnapshotInspection = (Int?, Int?, Double?, AurotroneScreenSnapshotFormat?) -> Void
+        typealias SnapshotInspection = (Int?, Int?, Double?, MaxScreenSnapshotFormat?) -> Void
 
         private let desktopDefaultsSuiteName = "MacNodeRuntimeTests.\(UUID().uuidString)"
         let desktopPlatform = DesktopPlatformProbe()
@@ -169,11 +169,11 @@ struct MacNodeRuntimeTests {
             return owner
         }()
 
-        var permissionStates: [Capability: AurotronePermissionState] = [:]
+        var permissionStates: [Capability: MaxPermissionState] = [:]
 
-        func missingPermissions(_ capabilities: [Capability], disabled: [Capability]) async -> AurotroneNodeError? {
+        func missingPermissions(_ capabilities: [Capability], disabled: [Capability]) async -> MaxNodeError? {
             PermissionManager.missingPermission(capabilities.compactMap { capability in
-                if disabled.contains(capability) { return (capability, .disabledInAurotrone) }
+                if disabled.contains(capability) { return (capability, .disabledInMax) }
                 return self.permissionStates[capability].map { (capability, $0) }
             })
         }
@@ -185,7 +185,7 @@ struct MacNodeRuntimeTests {
         var snapshotResult: ScreenSnapshotResult
         var snapshotError: Error?
         var snapshotCalledAtMs: Int64?
-        var receivedParams: AurotroneComputerActParams?
+        var receivedParams: MaxComputerActParams?
         var actError: Error?
         var performCallCount = 0
         var releaseCallCount = 0
@@ -229,7 +229,7 @@ struct MacNodeRuntimeTests {
             screenIndex: Int?,
             maxWidth: Int?,
             quality: Double?,
-            format: AurotroneScreenSnapshotFormat?,
+            format: MaxScreenSnapshotFormat?,
             desktopPermit: MacDesktopAvailabilityCoordinator.Permit) async throws -> ScreenSnapshotResult
         {
             try self.desktopAvailability.validate(desktopPermit)
@@ -254,7 +254,7 @@ struct MacNodeRuntimeTests {
             includeAudio _: Bool?) async throws -> (path: String, durationMs: Int, fps: Double, hasAudio: Bool)
         {
             let url = FileManager().temporaryDirectory
-                .appendingPathComponent("aurotrone-test-screen-record-\(UUID().uuidString).mp4")
+                .appendingPathComponent("max-test-screen-record-\(UUID().uuidString).mp4")
             try Data(repeating: 0x41, count: self.recordingBytes).write(to: url)
             self.recordingPaths.append(url.path)
             return (
@@ -273,7 +273,7 @@ struct MacNodeRuntimeTests {
         }
 
         func currentLocation(
-            desiredAccuracy: AurotroneLocationAccuracy,
+            desiredAccuracy: MaxLocationAccuracy,
             maxAgeMs: Int?,
             timeoutMs: Int?) async throws -> CLLocation
         {
@@ -284,9 +284,9 @@ struct MacNodeRuntimeTests {
         }
 
         func performComputerAct(
-            _ params: AurotroneComputerActParams,
+            _ params: MaxComputerActParams,
             lifecycleGeneration: UInt64,
-            desktopPermit: MacDesktopAvailabilityCoordinator.Permit) async throws -> AurotroneComputerActResult
+            desktopPermit: MacDesktopAvailabilityCoordinator.Permit) async throws -> MaxComputerActResult
         {
             try self.desktopAvailability.validate(desktopPermit)
             self.performCallCount += 1
@@ -304,7 +304,7 @@ struct MacNodeRuntimeTests {
             if let actError {
                 throw actError
             }
-            return AurotroneComputerActResult(ok: true)
+            return MaxComputerActResult(ok: true)
         }
 
         func releaseExecutionInput(_ permit: MacDesktopAvailabilityCoordinator.Permit) async {
@@ -435,7 +435,7 @@ struct MacNodeRuntimeTests {
     func `Claude worker failures keep native errors`(message: String, expected: String) async {
         let command = MacNodeClaudeSessionCatalogContract.readCommand
         let worker = ComputerProviderWorkerProbe(
-            commands: [command], error: AurotroneNodeError(code: .invalidRequest, message: message))
+            commands: [command], error: MaxNodeError(code: .invalidRequest, message: message))
         let response = await invoke(MacNodeRuntime(nodeHostWorker: worker), "claude-error", command)
 
         #expect(!response.ok)
@@ -446,13 +446,13 @@ struct MacNodeRuntimeTests {
     @Test func `hosted Canvas commands refresh capability and preserve target components`() async throws {
         let probe = CanvasRefreshProbe()
         let resolver = MacNodeCanvasHostedSurfaceResolver(
-            currentSurfaceURL: { "http://127.0.0.1:18789/__aurotrone__/cap/current-token" },
+            currentSurfaceURL: { "http://127.0.0.1:18789/__max__/cap/current-token" },
             refreshSurfaceURL: { _ in await probe.refresh() })
 
         let resolved = try await resolver.resolveTarget(
-            "/__aurotrone__/canvas/demo%20page.html?mode=proof#result")
+            "/__max__/canvas/demo%20page.html?mode=proof#result")
         #expect(resolved?.absoluteString ==
-            "http://127.0.0.1:18789/__aurotrone__/cap/refreshed-token/__aurotrone__/canvas/demo%20page.html?mode=proof#result")
+            "http://127.0.0.1:18789/__max__/cap/refreshed-token/__max__/canvas/demo%20page.html?mode=proof#result")
         #expect(await probe.calls == 1)
 
         let external = try await resolver.resolveTarget("https://example.com/")
@@ -466,10 +466,10 @@ struct MacNodeRuntimeTests {
             currentSurfaceURL: { await probe.current() },
             refreshSurfaceURL: { _ in await probe.reconnectDuringRefresh() })
 
-        let resolved = try await resolver.resolveTarget("/__aurotrone__/canvas/demo.html")
+        let resolved = try await resolver.resolveTarget("/__max__/canvas/demo.html")
 
         #expect(resolved?.absoluteString ==
-            "http://127.0.0.1:18789/__aurotrone__/cap/new-token/__aurotrone__/canvas/demo.html")
+            "http://127.0.0.1:18789/__max__/cap/new-token/__max__/canvas/demo.html")
     }
 
     @Test func `removed Canvas commands are unknown even when Canvas is disabled`() async {
@@ -486,7 +486,7 @@ struct MacNodeRuntimeTests {
             let response = await self.invoke(
                 MacNodeRuntime(),
                 "req-canvas-external",
-                AurotroneCanvasCommand.navigate.rawValue,
+                MaxCanvasCommand.navigate.rawValue,
                 #"{"url":"https://example.com/widget.html"}"#)
 
             #expect(response.error?.code == .invalidRequest)
@@ -497,9 +497,9 @@ struct MacNodeRuntimeTests {
 
     @Test func `handle invoke rejects empty notification`() async throws {
         let runtime = MacNodeRuntime()
-        let params = AurotroneSystemNotifyParams(title: "", body: "")
+        let params = MaxSystemNotifyParams(title: "", body: "")
         let response = try await invoke(
-            runtime, "req-3", AurotroneSystemCommand.notify.rawValue, params: params)
+            runtime, "req-3", MaxSystemCommand.notify.rawValue, params: params)
         #expect(response.ok == false)
     }
 
@@ -508,7 +508,7 @@ struct MacNodeRuntimeTests {
         try #require(!overlay.model.isVisible)
         defer { overlay.dismiss() }
         let runtime = MacNodeRuntime()
-        let params = AurotroneSystemNotifyParams(
+        let params = MaxSystemNotifyParams(
             title: "Cancelled notification test",
             body: "This overlay must not appear.",
             delivery: .overlay)
@@ -516,7 +516,7 @@ struct MacNodeRuntimeTests {
             try await self.invoke(
                 runtime,
                 "cancelled-overlay",
-                AurotroneSystemCommand.notify.rawValue,
+                MaxSystemCommand.notify.rawValue,
                 params: params)
         }
         request.cancel()
@@ -526,7 +526,7 @@ struct MacNodeRuntimeTests {
         #expect(!overlay.model.isVisible)
     }
 
-    @Test func `camera enumeration requires only the Aurotrone toggle`() async {
+    @Test func `camera enumeration requires only the Max toggle`() async {
         await TestIsolation.withUserDefaultsValues([cameraEnabledKey: false]) {
             let services = await MainActor.run {
                 let services = MainActorServicesProbe()
@@ -536,25 +536,25 @@ struct MacNodeRuntimeTests {
             let runtime = await MacNodeRuntime(
                 desktopAvailability: services.desktopAvailability,
                 makeMainActorServices: { services })
-            let response = await self.invoke(runtime, "req-4", AurotroneCameraCommand.list.rawValue)
+            let response = await self.invoke(runtime, "req-4", MaxCameraCommand.list.rawValue)
             #expect(response.ok == false)
-            #expect(response.error?.details == .init(capabilities: ["cameraEnabled"], state: .disabledInAurotrone))
-            let disabledCapture = await self.invoke(runtime, "req-camera-disabled", AurotroneCameraCommand.snap.rawValue)
+            #expect(response.error?.details == .init(capabilities: ["cameraEnabled"], state: .disabledInMax))
+            let disabledCapture = await self.invoke(runtime, "req-camera-disabled", MaxCameraCommand.snap.rawValue)
             #expect(disabledCapture.error?.details == .init(
-                capabilities: ["cameraEnabled", "camera"], state: .disabledInAurotrone))
+                capabilities: ["cameraEnabled", "camera"], state: .disabledInMax))
 
             await MainActor.run { AppDefaults.standard.set(true, forKey: cameraEnabledKey) }
-            let enabled = await self.invoke(runtime, "req-camera-list-enabled", AurotroneCameraCommand.list.rawValue)
+            let enabled = await self.invoke(runtime, "req-camera-list-enabled", MaxCameraCommand.list.rawValue)
             #expect(enabled.ok)
             #expect(enabled.error == nil)
-            let capture = await self.invoke(runtime, "req-camera-denied", AurotroneCameraCommand.snap.rawValue)
+            let capture = await self.invoke(runtime, "req-camera-denied", MaxCameraCommand.snap.rawValue)
             #expect(capture.error?.details == .init(capabilities: ["camera"], state: .denied))
         }
     }
 
     @Test func `handle location invoke applies authorization required by mode`() async throws {
         let authorizedWhenInUse = try #require(CLAuthorizationStatus(rawValue: 4))
-        let cases: [(mode: AurotroneLocationMode, status: CLAuthorizationStatus, accepted: Bool)] = [
+        let cases: [(mode: MaxLocationMode, status: CLAuthorizationStatus, accepted: Bool)] = [
             (.off, authorizedWhenInUse, false),
             (.off, .authorizedAlways, false),
             (.whileUsing, authorizedWhenInUse, true),
@@ -573,21 +573,21 @@ struct MacNodeRuntimeTests {
                     makeMainActorServices: { services })
 
                 let response = await self.invoke(
-                    runtime, "req-location", AurotroneLocationCommand.get.rawValue)
+                    runtime, "req-location", MaxLocationCommand.get.rawValue)
 
                 #expect(response.ok == testCase.accepted)
                 if testCase.mode == .off {
-                    #expect(response.error?.details == .init(capabilities: ["location"], state: .disabledInAurotrone))
+                    #expect(response.error?.details == .init(capabilities: ["location"], state: .disabledInMax))
                 }
             }
         }
     }
 
     @Test(arguments: [
-        (AurotroneCameraCommand.snap.rawValue, #"{"delayMs":"500"}"#),
-        (AurotroneCameraCommand.clip.rawValue, #"{"includeAudio":"no"}"#),
-        (AurotroneLocationCommand.get.rawValue, #"{"timeoutMs":"5000"}"#),
-        (AurotroneScreenCommand.record.rawValue, #"{"format":"mov","fps":"x"}"#),
+        (MaxCameraCommand.snap.rawValue, #"{"delayMs":"500"}"#),
+        (MaxCameraCommand.clip.rawValue, #"{"includeAudio":"no"}"#),
+        (MaxLocationCommand.get.rawValue, #"{"timeoutMs":"5000"}"#),
+        (MaxScreenCommand.record.rawValue, #"{"format":"mov","fps":"x"}"#),
     ])
     func `malformed device params are rejected before permissions or capture`(
         command: String,
@@ -595,7 +595,7 @@ struct MacNodeRuntimeTests {
     {
         await TestIsolation.withUserDefaultsValues([
             cameraEnabledKey: true,
-            locationModeKey: AurotroneLocationMode.always.rawValue,
+            locationModeKey: MaxLocationMode.always.rawValue,
         ]) {
             let services = await MainActor.run {
                 let services = MainActorServicesProbe()
@@ -622,9 +622,9 @@ struct MacNodeRuntimeTests {
             desktopAvailability: services.desktopAvailability,
             makeMainActorServices: { services })
 
-        let params = AurotroneScreenRecordParams(durationMs: 250)
+        let params = MaxScreenRecordParams(durationMs: 250)
         let response = try await invoke(
-            runtime, "req-5", AurotroneScreenCommand.record.rawValue, params: params)
+            runtime, "req-5", MaxScreenCommand.record.rawValue, params: params)
         #expect(response.ok == true)
         let payloadJSON = try #require(response.payloadJSON)
 
@@ -638,11 +638,11 @@ struct MacNodeRuntimeTests {
     }
 
     @Test(arguments: [
-        (AurotroneScreenRecordParams(durationMs: 120_000, fps: 120), 60000, 60.0),
-        (AurotroneScreenRecordParams(), 10000, 10.0),
+        (MaxScreenRecordParams(durationMs: 120_000, fps: 120), 60000, 60.0),
+        (MaxScreenRecordParams(), 10000, 10.0),
     ])
     func `handle invoke screen record reports the duration and fps the recorder used`(
-        params: AurotroneScreenRecordParams,
+        params: MaxScreenRecordParams,
         durationMs: Int,
         fps: Double) async throws
     {
@@ -652,7 +652,7 @@ struct MacNodeRuntimeTests {
             makeMainActorServices: { services })
 
         let response = try await invoke(
-            runtime, "req-screen-record-clamped", AurotroneScreenCommand.record.rawValue, params: params)
+            runtime, "req-screen-record-clamped", MaxScreenCommand.record.rawValue, params: params)
         let payloadJSON = try #require(response.payloadJSON)
 
         struct Payload: Decodable {
@@ -678,8 +678,8 @@ struct MacNodeRuntimeTests {
         let response = try await invoke(
             runtime,
             "req-screen-record-too-large",
-            AurotroneScreenCommand.record.rawValue,
-            params: AurotroneScreenRecordParams(durationMs: 60000))
+            MaxScreenCommand.record.rawValue,
+            params: MaxScreenRecordParams(durationMs: 60000))
 
         #expect(response.ok == false)
         let hasPayload = response.payloadJSON != nil
@@ -703,8 +703,8 @@ struct MacNodeRuntimeTests {
         let response = try await invoke(
             runtime,
             "req-screen-record-fit",
-            AurotroneScreenCommand.record.rawValue,
-            params: AurotroneScreenRecordParams(durationMs: 60000),
+            MaxScreenCommand.record.rawValue,
+            params: MaxScreenRecordParams(durationMs: 60000),
             nodeId: "node-fit")
 
         #expect(response.ok == true)
@@ -741,7 +741,7 @@ struct MacNodeRuntimeTests {
             quality: 0.5,
             format: .jpeg)
         let response = try await invoke(
-            runtime, "req-screen-snapshot", AurotroneScreenCommand.snapshot.rawValue, params: params)
+            runtime, "req-screen-snapshot", MaxScreenCommand.snapshot.rawValue, params: params)
         #expect(response.ok == true)
         let payloadJSON = try #require(response.payloadJSON)
 
@@ -772,7 +772,7 @@ struct MacNodeRuntimeTests {
             makeMainActorServices: { services })
 
         let response = await invoke(
-            runtime, "req-screen-snapshot-invalid", AurotroneScreenCommand.snapshot.rawValue, #"{"screenIndex":"#)
+            runtime, "req-screen-snapshot-invalid", MaxScreenCommand.snapshot.rawValue, #"{"screenIndex":"#)
 
         #expect(response.ok == false)
         #expect(response.error?.code == .invalidRequest)
@@ -788,7 +788,7 @@ struct MacNodeRuntimeTests {
             makeMainActorServices: { services })
 
         let response = await invoke(
-            runtime, "req-screen-snapshot-defaults", AurotroneScreenCommand.snapshot.rawValue)
+            runtime, "req-screen-snapshot-defaults", MaxScreenCommand.snapshot.rawValue)
 
         #expect(response.ok == true)
         let received = await MainActor.run { services.receivedSnapshotParams }
@@ -802,9 +802,9 @@ struct MacNodeRuntimeTests {
             makeMainActorServices: { services },
             computerControlEnabled: { false })
 
-        let params = AurotroneComputerActParams(action: .leftClick, x: 5, y: 6, refWidth: 1280)
+        let params = MaxComputerActParams(action: .leftClick, x: 5, y: 6, refWidth: 1280)
         let response = try await invoke(
-            runtime, "req-computer-disabled", AurotroneComputerCommand.act.rawValue, params: params)
+            runtime, "req-computer-disabled", MaxComputerCommand.act.rawValue, params: params)
 
         #expect(response.ok == false)
         #expect(response.error?.code == .permissionMissing)
@@ -820,23 +820,23 @@ struct MacNodeRuntimeTests {
             makeMainActorServices: { services },
             computerControlEnabled: { true })
 
-        let params = AurotroneComputerActParams(action: .leftClick, x: 12, y: 34, refWidth: 1280)
+        let params = MaxComputerActParams(action: .leftClick, x: 12, y: 34, refWidth: 1280)
         let response = try await invoke(
-            runtime, "req-computer-ok", AurotroneComputerCommand.act.rawValue, params: params)
+            runtime, "req-computer-ok", MaxComputerCommand.act.rawValue, params: params)
 
         #expect(response.ok == true)
         let received = await MainActor.run { services.receivedParams }
         #expect(received?.action == .leftClick)
         #expect(received?.x == 12)
         let payloadJSON = try #require(response.payloadJSON)
-        let result = try JSONDecoder().decode(AurotroneComputerActResult.self, from: Data(payloadJSON.utf8))
+        let result = try JSONDecoder().decode(MaxComputerActResult.self, from: Data(payloadJSON.utf8))
         #expect(result.ok == true)
         let object = try #require(JSONSerialization.jsonObject(with: Data(payloadJSON.utf8)) as? [String: Any])
         #expect(object.keys.sorted() == ["ok"])
     }
 
     @Test func `provider selection owns both snapshot and action without cross-provider fallback`() async throws {
-        let commands: Set<String> = [AurotroneScreenCommand.snapshot.rawValue, AurotroneComputerCommand.act.rawValue]
+        let commands: Set<String> = [MaxScreenCommand.snapshot.rawValue, MaxComputerCommand.act.rawValue]
         let cuaWorker = ComputerProviderWorkerProbe(commands: commands)
         let cuaServices = await MainActor.run { MainActorServicesProbe() }
         let cuaRuntime = await MacNodeRuntime(
@@ -845,20 +845,20 @@ struct MacNodeRuntimeTests {
             makeMainActorServices: { cuaServices },
             computerControlEnabled: { true },
             computerControlProvider: { .cua })
-        let action = AurotroneComputerActParams(action: .leftClick, x: 12, y: 34, refWidth: 1280)
+        let action = MaxComputerActParams(action: .leftClick, x: 12, y: 34, refWidth: 1280)
 
         #expect(await (self.invoke(
             cuaRuntime,
             "cua-snapshot",
-            AurotroneScreenCommand.snapshot.rawValue)).ok)
+            MaxScreenCommand.snapshot.rawValue)).ok)
         #expect(try await (self.invoke(
             cuaRuntime,
             "cua-action",
-            AurotroneComputerCommand.act.rawValue,
+            MaxComputerCommand.act.rawValue,
             params: action)).ok)
         #expect(await cuaWorker.invokedCommands == [
-            AurotroneScreenCommand.snapshot.rawValue,
-            AurotroneComputerCommand.act.rawValue,
+            MaxScreenCommand.snapshot.rawValue,
+            MaxComputerCommand.act.rawValue,
         ])
         #expect(await MainActor.run { cuaServices.snapshotCallCount == 0 && cuaServices.performCallCount == 0 })
 
@@ -873,11 +873,11 @@ struct MacNodeRuntimeTests {
         #expect(await (self.invoke(
             peekabooRuntime,
             "peekaboo-snapshot",
-            AurotroneScreenCommand.snapshot.rawValue)).ok)
+            MaxScreenCommand.snapshot.rawValue)).ok)
         #expect(try await (self.invoke(
             peekabooRuntime,
             "peekaboo-action",
-            AurotroneComputerCommand.act.rawValue,
+            MaxComputerCommand.act.rawValue,
             params: action)).ok)
         #expect(await peekabooWorker.invokedCommands.isEmpty)
         #expect(await MainActor.run {
@@ -895,7 +895,7 @@ struct MacNodeRuntimeTests {
         let unavailable = await invoke(
             unavailableRuntime,
             "cua-unavailable",
-            AurotroneScreenCommand.snapshot.rawValue)
+            MaxScreenCommand.snapshot.rawValue)
         #expect(!unavailable.ok)
         #expect(await MainActor.run { unavailableServices.snapshotCallCount == 0 })
     }
@@ -1130,18 +1130,18 @@ extension MacNodeRuntimeTests {
             },
             computerControlEnabled: { true },
             computerControlProvider: { .peekaboo })
-        let params = AurotroneComputerActParams(action: .leftClick, x: 12, y: 34, refWidth: 1280)
+        let params = MaxComputerActParams(action: .leftClick, x: 12, y: 34, refWidth: 1280)
         let json = try String(data: JSONEncoder().encode(params), encoding: .utf8)
 
         let first = Task {
-            await self.invoke(runtime, "req-computer-single-flight-1", AurotroneComputerCommand.act.rawValue, json)
+            await self.invoke(runtime, "req-computer-single-flight-1", MaxComputerCommand.act.rawValue, json)
         }
         try #require(try await waitForCount(1, counter: factoryCalls, "services factory call"))
         await MainActor.run {
             services.desktopPlatform.onConsoleStateRead = { secondAdmission.open() }
         }
         let second = Task {
-            await self.invoke(runtime, "req-computer-single-flight-2", AurotroneComputerCommand.act.rawValue, json)
+            await self.invoke(runtime, "req-computer-single-flight-2", MaxComputerCommand.act.rawValue, json)
         }
         try await secondAdmission.wait("second desktop admission")
         // Permission evaluation runs after service initialization; observe desktop admission instead.
@@ -1239,10 +1239,10 @@ extension MacNodeRuntimeTests {
                 return services
             },
             computerControlEnabled: { true })
-        let params = AurotroneComputerActParams(action: .leftMouseDown, x: 12, y: 34, refWidth: 1280)
+        let params = MaxComputerActParams(action: .leftMouseDown, x: 12, y: 34, refWidth: 1280)
         let json = try String(data: JSONEncoder().encode(params), encoding: .utf8)
         let invoke = Task {
-            await self.invoke(runtime, "req-computer-release-during-init", AurotroneComputerCommand.act.rawValue, json)
+            await self.invoke(runtime, "req-computer-release-during-init", MaxComputerCommand.act.rawValue, json)
         }
         try #require(try await waitForCount(1, counter: factoryCalls, "services factory call"))
 
@@ -1276,13 +1276,13 @@ extension MacNodeRuntimeTests {
             desktopAvailability: services.desktopAvailability,
             makeMainActorServices: { services },
             computerControlEnabled: { true })
-        let params = AurotroneComputerActParams(action: .leftMouseDown, x: 12, y: 34, refWidth: 1280)
+        let params = MaxComputerActParams(action: .leftMouseDown, x: 12, y: 34, refWidth: 1280)
         let json = try String(data: JSONEncoder().encode(params), encoding: .utf8)
         let invoke = Task {
             await self.invoke(
                 runtime,
                 "req-computer-release-after-admission",
-                AurotroneComputerCommand.act.rawValue,
+                MaxComputerCommand.act.rawValue,
                 json)
         }
         await performEntered.wait()
@@ -1312,9 +1312,9 @@ extension MacNodeRuntimeTests {
             makeMainActorServices: { services },
             computerControlEnabled: { true })
 
-        let params = AurotroneComputerActParams(action: .leftClick, x: 1, y: 1, refWidth: 1280)
+        let params = MaxComputerActParams(action: .leftClick, x: 1, y: 1, refWidth: 1280)
         let response = try await invoke(
-            runtime, "req-computer-ax", AurotroneComputerCommand.act.rawValue, params: params)
+            runtime, "req-computer-ax", MaxComputerCommand.act.rawValue, params: params)
 
         #expect(response.ok == false)
         #expect(response.error?.code == .permissionMissing)
@@ -1329,7 +1329,7 @@ extension MacNodeRuntimeTests {
             computerControlEnabled: { true })
 
         let response = await invoke(
-            runtime, "req-computer-bad", AurotroneComputerCommand.act.rawValue, #"{"action":"#)
+            runtime, "req-computer-bad", MaxComputerCommand.act.rawValue, #"{"action":"#)
 
         #expect(response.ok == false)
         #expect(response.error?.code == .invalidRequest)
@@ -1352,7 +1352,7 @@ extension MacNodeRuntimeTests {
             makeMainActorServices: { services })
 
         let response = await invoke(
-            runtime, "req-screen-snapshot-error", AurotroneScreenCommand.snapshot.rawValue)
+            runtime, "req-screen-snapshot-error", MaxScreenCommand.snapshot.rawValue)
 
         #expect(response.ok == false)
         #expect(response.error?.code == .unavailable)
@@ -1368,7 +1368,7 @@ extension MacNodeRuntimeTests {
             desktopAvailability: invalidIndexServices.desktopAvailability,
             makeMainActorServices: { invalidIndexServices })
         let invalidIndexResponse = await invoke(
-            invalidIndexRuntime, "req-screen-snapshot-bad-index", AurotroneScreenCommand.snapshot.rawValue)
+            invalidIndexRuntime, "req-screen-snapshot-bad-index", MaxScreenCommand.snapshot.rawValue)
 
         #expect(invalidIndexResponse.ok == false)
         #expect(invalidIndexResponse.error?.code == .invalidRequest)
@@ -1381,7 +1381,7 @@ extension MacNodeRuntimeTests {
             desktopAvailability: noDisplaysServices.desktopAvailability,
             makeMainActorServices: { noDisplaysServices })
         let noDisplaysResponse = await invoke(
-            noDisplaysRuntime, "req-screen-snapshot-no-displays", AurotroneScreenCommand.snapshot.rawValue)
+            noDisplaysRuntime, "req-screen-snapshot-no-displays", MaxScreenCommand.snapshot.rawValue)
 
         #expect(noDisplaysResponse.ok == false)
         #expect(noDisplaysResponse.error?.code == .invalidRequest)
@@ -1405,7 +1405,7 @@ extension MacNodeRuntimeTests {
             makeMainActorServices: { services })
 
         let response = await invoke(
-            runtime, "req-screen-snapshot-too-large", AurotroneScreenCommand.snapshot.rawValue)
+            runtime, "req-screen-snapshot-too-large", MaxScreenCommand.snapshot.rawValue)
 
         #expect(response.ok == false)
         #expect(response.payloadJSON == nil)
@@ -1432,7 +1432,7 @@ extension MacNodeRuntimeTests {
         let response = await invoke(
             runtime,
             "req-screen-snapshot-slash-heavy",
-            AurotroneScreenCommand.snapshot.rawValue,
+            MaxScreenCommand.snapshot.rawValue,
             nodeId: "node-slash-heavy")
 
         #expect(response.ok == false)
@@ -1457,7 +1457,7 @@ extension MacNodeRuntimeTests {
             makeMainActorServices: { services })
 
         let response = await invoke(
-            runtime, "req-fit", AurotroneScreenCommand.snapshot.rawValue, nodeId: "node-fit")
+            runtime, "req-fit", MaxScreenCommand.snapshot.rawValue, nodeId: "node-fit")
 
         #expect(response.ok == true)
         let payloadJSON = try #require(response.payloadJSON)

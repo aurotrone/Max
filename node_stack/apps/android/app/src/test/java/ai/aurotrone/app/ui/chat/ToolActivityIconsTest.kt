@@ -1,7 +1,7 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ToolDisplayConfig
-import ai.aurotrone.app.chat.unwrapToolCallForDisplay
+import ai.max.app.chat.ToolDisplayConfig
+import ai.max.app.chat.unwrapToolCallForDisplay
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
@@ -25,7 +25,7 @@ class ToolActivityIconsTest {
   private val config =
     ToolDisplayConfig.parse(
       generateSequence(File(checkNotNull(System.getProperty("user.dir"))).absoluteFile) { it.parentFile }
-        .map { it.resolve("apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json") }
+        .map { it.resolve("apps/shared/MaxKit/Sources/MaxKit/Resources/tool-display.json") }
         .first { it.isFile }
         .readText(),
     )
@@ -74,7 +74,7 @@ class ToolActivityIconsTest {
   @Test
   fun `dispatcher rows resolve the called tool and unknown plugins use puzzle`() {
     listOf(
-      "aurotrone:default:message" to Icons.Default.Mail,
+      "max:default:message" to Icons.Default.Mail,
       "mcp:github:search_issues" to Icons.Default.Extension,
     ).forEach { (id, expected) ->
       listOf("dispatch_action", "tool_call").forEach { dispatcher ->

@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import WebKit
 
 extension ControlUIDocumentHost {
@@ -7,7 +7,7 @@ extension ControlUIDocumentHost {
         self.installWindowChromeScript()
         let config = self.webView.configuration
         guard !config.websiteDataStore.isPersistent else { return }
-        let script = "window.__AUROTRONE_TEMPORARY_WEBKIT_STORAGE__ = true;"
+        let script = "window.__MAX_TEMPORARY_WEBKIT_STORAGE__ = true;"
         config.userContentController.addUserScript(WKUserScript(
             source: Self.scopedDashboardScript(script, url: self.currentURL),
             injectionTime: .atDocumentStart,
@@ -56,7 +56,7 @@ extension ControlUIDocumentHost {
         let script = """
         (() => {
           try {
-            Object.defineProperty(window, "__AUROTRONE_NATIVE_CONTROL_AUTH__", {
+            Object.defineProperty(window, "__MAX_NATIVE_CONTROL_AUTH__", {
               value: \(json),
               configurable: true,
             });

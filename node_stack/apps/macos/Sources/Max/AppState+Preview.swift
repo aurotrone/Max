@@ -35,7 +35,7 @@ extension AppState {
         state.remoteUrl = "wss://gateway.example.ts.net"
         state.remoteToken = "example-token"
         state.remoteIdentity = "~/.ssh/id_ed25519"
-        state.remoteProjectRoot = "~/Projects/aurotrone"
+        state.remoteProjectRoot = "~/Projects/max"
         state.remoteCliPath = ""
         return state
     }

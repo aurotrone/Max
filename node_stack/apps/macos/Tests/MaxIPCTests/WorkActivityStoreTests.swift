@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.testWaitLimit)
 @MainActor
@@ -117,7 +117,7 @@ struct WorkActivityStoreTests {
             meta: nil,
             args: [
                 "command": AnyCodable("echo hi\necho bye"),
-                "path": AnyCodable("\(home)/Projects/aurotrone"),
+                "path": AnyCodable("\(home)/Projects/max"),
             ])
 
         #expect(store.current?.label == "bash: echo hi")

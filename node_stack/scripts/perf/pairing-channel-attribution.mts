@@ -2,8 +2,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { resolveAurotroneCrablineChannelDriverSelection } from "@aurotrone/crabline";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveMaxCrablineChannelDriverSelection } from "@max/crabline";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { msteamsQaCliRegistration } from "../../extensions/msteams/src/qa/cli.js";
 import { createQaBusState } from "../../extensions/qa-lab/src/bus-state.js";
 import { createQaCrablineTransportAdapter } from "../../extensions/qa-lab/src/crabline-transport.js";
@@ -48,7 +48,7 @@ const extraChannel = EXTRA_PAIRING_CHANNELS.find((entry) => entry === values.cha
 const selection =
   values.channel === "msteams" || extraChannel
     ? undefined
-    : resolveAurotroneCrablineChannelDriverSelection({ channel: values.channel });
+    : resolveMaxCrablineChannelDriverSelection({ channel: values.channel });
 const channel = extraChannel ?? selection?.channel ?? "msteams";
 const dmPolicy = channel === "line" || channel === "sms" ? "allowlist" : "pairing";
 type AttributionChannelConfig = {
@@ -56,7 +56,7 @@ type AttributionChannelConfig = {
   dm?: { [key: string]: unknown };
   accounts?: Record<string, AttributionChannelConfig | undefined>;
 };
-function configurePairing(cfg: AurotroneConfig): AurotroneConfig {
+function configurePairing(cfg: MaxConfig): MaxConfig {
   const current: AttributionChannelConfig = cfg.channels?.[channel] ?? {};
   const applyPolicy = (entry: AttributionChannelConfig): AttributionChannelConfig =>
     channel === "matrix"

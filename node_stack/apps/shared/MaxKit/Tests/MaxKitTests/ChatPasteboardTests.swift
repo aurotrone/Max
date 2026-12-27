@@ -1,7 +1,7 @@
 #if os(iOS)
 import Testing
 import UIKit
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatPasteboardTests {

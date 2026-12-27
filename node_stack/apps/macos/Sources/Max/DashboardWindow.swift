@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import OSLog
 
-let dashboardWindowLogger = Logger(subsystem: "ai.aurotrone", category: "DashboardWindow")
+let dashboardWindowLogger = Logger(subsystem: "ai.max", category: "DashboardWindow")
 
 enum DashboardWindowLayout {
     // Compact AppKit chrome centers its traffic lights in a 40pt row.
@@ -11,23 +11,23 @@ enum DashboardWindowLayout {
     static let titlebarControlsGap: CGFloat = 8
     static let windowSize = NSSize(width: 1240, height: 860)
     static let windowMinSize = NSSize(width: 922, height: 620)
-    static let windowFrameAutosaveName = "AurotroneDashboardWindow"
+    static let windowFrameAutosaveName = "MaxDashboardWindow"
 }
 
 /// Raw values are window event names the Control UI handles. `newSession`
 /// reuses the shipped pre-web-chrome event; `commandPalette` gets a dedicated
 /// toggle event because the legacy `native-open-search` contract is open-only.
 enum DashboardNativeCommand: String {
-    case newBrowserTab = "aurotrone:native-new-browser-tab"
-    case newSession = "aurotrone:native-new-session"
-    case commandPalette = "aurotrone:native-toggle-search"
+    case newBrowserTab = "max:native-new-browser-tab"
+    case newSession = "max:native-new-session"
+    case commandPalette = "max:native-toggle-search"
 
     /// Older gateway bundles lack the toggle listener; dispatch degrades to the
     /// open-only legacy event when the primary event goes unhandled.
     var legacyFallbackEventName: String? {
         switch self {
         case .newBrowserTab, .newSession: nil
-        case .commandPalette: "aurotrone:native-open-search"
+        case .commandPalette: "max:native-open-search"
         }
     }
 

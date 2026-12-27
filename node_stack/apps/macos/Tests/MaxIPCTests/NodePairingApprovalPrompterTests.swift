@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -212,12 +212,12 @@ struct PairingCardPresentationTests {
         ])
         #expect(PairingCardPresentation.accessRows(for: card).map(\.text) == [
             "Admin access",
-            "Read Aurotrone data",
+            "Read Max data",
             "Send messages and make changes",
             "Manage approvals",
             "Pair and repair devices",
         ])
-        #expect(PairingCardPresentation.title(for: card) == "Aurotrone Mac app")
+        #expect(PairingCardPresentation.title(for: card) == "Max Mac app")
         #expect(PairingCardPresentation.subtitle(for: card) == "Mac (Intel) · Operator · 192.0.2.10")
     }
 

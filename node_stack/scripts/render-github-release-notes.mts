@@ -12,12 +12,12 @@ import {
 import { readReleaseManifestWaivers } from "./lib/release-manifest-waivers.mts";
 import {
   compactReleaseNotes,
-  AUROTRONE_RELEASE_TAG_PATTERN,
+  MAX_RELEASE_TAG_PATTERN,
   validateReleaseNotesRepository as validateRepository,
   validateReleaseNotesTag as validateTag,
 } from "./lib/release-notes-compaction.mjs";
 import { classifyReleaseTrain, parseReleaseVersion } from "./lib/release-version.mjs";
-import { validateActiveExtendedStableLine } from "./aurotrone-npm-extended-stable-release.mjs";
+import { validateActiveExtendedStableLine } from "./max-npm-extended-stable-release.mjs";
 
 type ShippedBaselineExclusion = {
   ref: string;
@@ -115,7 +115,7 @@ function normalizeVerification(
 export function regularStableVersionFromReleaseBody(body: string) {
   const version = body
     .split("\n", 1)[0]
-    ?.match(/The latest version of Aurotrone at the time of this release is \[([^\]]+)\]/u)?.[1];
+    ?.match(/The latest version of Max at the time of this release is \[([^\]]+)\]/u)?.[1];
   if (!version) {
     fail("Release body is missing its frozen regular stable version.");
   }
@@ -156,7 +156,7 @@ function extendedStableReleaseNotice({
   if (!month) {
     fail(`unsupported extended-stable release month: ${release.month}`);
   }
-  return `This is a gateway-only \`extended-stable\` release, ${retiredLineReason ? "published from a retired maintenance line by explicit maintainer decision." : "which is our current equivalent to LTS."} This release is Aurotrone from the end of ${month} ${release.year}, plus critical security updates, reliability and performance fixes, and features like new model support. The latest version of Aurotrone at the time of this release is [${regularStableVersion}](https://github.com/${repository}/releases#release-v${regularStableVersion})`;
+  return `This is a gateway-only \`extended-stable\` release, ${retiredLineReason ? "published from a retired maintenance line by explicit maintainer decision." : "which is our current equivalent to LTS."} This release is Max from the end of ${month} ${release.year}, plus critical security updates, reliability and performance fixes, and features like new model support. The latest version of Max at the time of this release is [${regularStableVersion}](https://github.com/${repository}/releases#release-v${regularStableVersion})`;
 }
 
 export function formatContributionRecordProvenance(provenance: ContributionRecordProvenance) {
@@ -286,7 +286,7 @@ export function releaseNotesVersionForTag(tag: unknown) {
 }
 
 function validateShippedBaselineRef(ref: string) {
-  if (!AUROTRONE_RELEASE_TAG_PATTERN.test(ref)) {
+  if (!MAX_RELEASE_TAG_PATTERN.test(ref)) {
     fail(`invalid shipped release tag: ${ref}`);
   }
 }

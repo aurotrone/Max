@@ -1,8 +1,8 @@
 import Contacts
 import EventKit
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite struct NodeServicePermissionTests {
     @Test func `calendar events do not request access from node invoke`() async throws {
@@ -11,7 +11,7 @@ import Testing
         await expectPermissionError(
             code: "CALENDAR_PERMISSION_REQUIRED",
             performing: {
-                _ = try await service.events(params: AurotroneCalendarEventsParams())
+                _ = try await service.events(params: MaxCalendarEventsParams())
             })
     }
 
@@ -31,7 +31,7 @@ import Testing
         await expectPermissionError(
             code: "REMINDERS_PERMISSION_REQUIRED",
             performing: {
-                _ = try await service.list(params: AurotroneRemindersListParams())
+                _ = try await service.list(params: MaxRemindersListParams())
             })
     }
 
@@ -41,7 +41,7 @@ import Testing
         await expectPermissionError(
             code: "REMINDERS_PERMISSION_REQUIRED",
             performing: {
-                _ = try await service.add(params: AurotroneRemindersAddParams(title: "Follow up"))
+                _ = try await service.add(params: MaxRemindersAddParams(title: "Follow up"))
             })
     }
 
@@ -51,7 +51,7 @@ import Testing
         await expectPermissionError(
             code: "CONTACTS_PERMISSION_REQUIRED",
             performing: {
-                _ = try await service.search(params: AurotroneContactsSearchParams(query: "Ada"))
+                _ = try await service.search(params: MaxContactsSearchParams(query: "Ada"))
             })
     }
 
@@ -61,13 +61,13 @@ import Testing
         await expectPermissionError(
             code: "CONTACTS_PERMISSION_REQUIRED",
             performing: {
-                _ = try await service.add(params: AurotroneContactsAddParams(givenName: "Ada"))
+                _ = try await service.add(params: MaxContactsAddParams(givenName: "Ada"))
             })
     }
 }
 
-private func calendarAddParams() -> AurotroneCalendarAddParams {
-    AurotroneCalendarAddParams(
+private func calendarAddParams() -> MaxCalendarAddParams {
+    MaxCalendarAddParams(
         title: "Review",
         startISO: "2026-07-03T09:00:00Z",
         endISO: "2026-07-03T09:30:00Z")

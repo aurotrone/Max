@@ -1,7 +1,7 @@
 import CoreTransferable
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -16,20 +16,20 @@ import UIKit
 
 /// The camera hands us an immutable snapshot, but UIKit does not expose it as
 /// Sendable. This wrapper is only used for one detached JPEG encoding pass.
-private struct AurotroneSendableCameraImage: @unchecked Sendable {
+private struct MaxSendableCameraImage: @unchecked Sendable {
     let value: UIImage
 }
 #endif
 #endif
 
 @MainActor
-struct AurotroneChatAttachmentCaptureOwner {
-    let viewModel: AurotroneChatViewModel
-    let session: AurotroneChatViewModel.SessionSnapshot
+struct MaxChatAttachmentCaptureOwner {
+    let viewModel: MaxChatViewModel
+    let session: MaxChatViewModel.SessionSnapshot
 }
 
-extension AurotroneChatAttachmentCaptureOwner {
-    init(viewModel: AurotroneChatViewModel) {
+extension MaxChatAttachmentCaptureOwner {
+    init(viewModel: MaxChatViewModel) {
         self.init(viewModel: viewModel, session: viewModel.currentSessionSnapshot())
     }
 
@@ -54,19 +54,19 @@ struct ChatComposerSection<Content: View>: View {
     }
 }
 
-struct AurotroneChatComposerPresentationOwner: Equatable {
+struct MaxChatComposerPresentationOwner: Equatable {
     let viewModelID: ObjectIdentifier
-    let session: AurotroneChatViewModel.SessionSnapshot
+    let session: MaxChatViewModel.SessionSnapshot
 
     @MainActor
-    init(viewModel: AurotroneChatViewModel) {
+    init(viewModel: MaxChatViewModel) {
         self.viewModelID = ObjectIdentifier(viewModel)
         self.session = viewModel.currentSessionSnapshot()
     }
 }
 
 @MainActor
-struct AurotroneChatComposer: View {
+struct MaxChatComposer: View {
     enum ModelSignInAction {
         case open
         case refresh
@@ -81,20 +81,20 @@ struct AurotroneChatComposer: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
-    @Bindable var viewModel: AurotroneChatViewModel
-    let style: AurotroneChatView.Style
+    @Bindable var viewModel: MaxChatViewModel
+    let style: MaxChatView.Style
     let showsSessionSwitcher: Bool
     let userAccent: Color?
-    let composerChrome: AurotroneChatView.ComposerChrome
+    let composerChrome: MaxChatView.ComposerChrome
     let isComposerEnabled: Bool
     let isAttachmentInputEnabled: Bool
     let messagePlaceholder: String?
     var compactMessagePlaceholder: String?
-    let talkControl: AurotroneChatTalkControl?
-    let dictationControl: AurotroneChatDictationControl?
-    let voiceNoteControl: AurotroneChatVoiceNoteControl?
+    let talkControl: MaxChatTalkControl?
+    let dictationControl: MaxChatDictationControl?
+    let voiceNoteControl: MaxChatVoiceNoteControl?
     var focusRequest = 0
-    var resolveInputModel: (@MainActor () -> AurotroneChatViewModel?)?
+    var resolveInputModel: (@MainActor () -> MaxChatViewModel?)?
 
     @State private var isSlashPopoverPresented = false
     @State private var suppressNextSlashPopoverUpdate = false
@@ -109,7 +109,7 @@ struct AurotroneChatComposer: View {
     @State var sendsAfterDictation = false
     /// Set on the tap that sends a message expecting a reply; see `ChatComposerPrimaryButton.swift`.
     @State var primaryReplyMark: UUID?
-    @State private var signInContext: AurotroneChatModelSignInContext?
+    @State private var signInContext: MaxChatModelSignInContext?
     @State private var modelSignInRequest: ModelSignInRequest?
     @State private var modelSignInTask: Task<Void, Never>?
     #if !os(macOS)
@@ -117,11 +117,11 @@ struct AurotroneChatComposer: View {
     @State private var showsPhotoPicker = false
     @State private var showsFileImporter = false
     @State private var showsCameraPicker = false
-    @State private var photoPickerOwner: AurotroneChatAttachmentCaptureOwner?
-    @State private var fileImporterOwner: AurotroneChatAttachmentCaptureOwner?
+    @State private var photoPickerOwner: MaxChatAttachmentCaptureOwner?
+    @State private var fileImporterOwner: MaxChatAttachmentCaptureOwner?
     #if canImport(UIKit)
     @State private var cameraEncodingTask: Task<Void, Never>?
-    @State private var cameraCaptureOwner: AurotroneChatAttachmentCaptureOwner?
+    @State private var cameraCaptureOwner: MaxChatAttachmentCaptureOwner?
     #endif
     #if os(iOS)
     /// UIKit owns first responder; its bridge needs stored state, not an unbound SwiftUI FocusState.
@@ -137,7 +137,7 @@ struct AurotroneChatComposer: View {
     /// The draft had the keyboard when the "+" sheet opened; it gets it back once the sheet, or the picker
     /// it opened, closes.
     @State var addSheetReturnsFocus = false
-    @State private var addSheetBranchFocusOwner: AurotroneChatComposerPresentationOwner?
+    @State private var addSheetBranchFocusOwner: MaxChatComposerPresentationOwner?
     @State var pickedAttachmentFocusIDs: Set<UUID> = []
     /// Text or an attachment tile keeps the composer open when the keyboard goes down; only an empty
     /// composer closes to one row.
@@ -157,10 +157,10 @@ struct AurotroneChatComposer: View {
             {
                 HStack(alignment: .center, spacing: 10) {
                     Image(systemName: "key.fill")
-                        .foregroundStyle(AurotroneChatTheme.warning)
+                        .foregroundStyle(MaxChatTheme.warning)
                         .accessibilityHidden(true)
                     Text(message)
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(3)
                         .help(message)
@@ -175,7 +175,7 @@ struct AurotroneChatComposer: View {
                         if self.modelSignInAction == .refresh {
                             ProgressView().controlSize(.small)
                         } else {
-                            Text("Retry").font(AurotroneChatTypography.caption)
+                            Text("Retry").font(MaxChatTypography.caption)
                         }
                     }
                     .buttonStyle(.borderless)
@@ -193,7 +193,7 @@ struct AurotroneChatComposer: View {
             if self.viewModel.modelCatalogMessage != nil || self.showsModelSignInRow {
                 HStack {
                     if let message = self.viewModel.modelCatalogMessage {
-                        Text(message).font(AurotroneChatTypography.caption)
+                        Text(message).font(MaxChatTypography.caption)
                     }
                     Spacer()
                     if self.showsModelSignInRow {
@@ -212,7 +212,7 @@ struct AurotroneChatComposer: View {
                     }
                 })) {
                     if let context = self.signInContext {
-                        AurotroneChatModelSignInSheet(context: context) { await self.viewModel.refreshModelSignIn() }
+                        MaxChatModelSignInSheet(context: context) { await self.viewModel.refreshModelSignIn() }
                     }
             }
         #endif
@@ -229,7 +229,7 @@ struct AurotroneChatComposer: View {
                     guard self.isAttachmentInputEnabled, !assets.isEmpty else { return }
                     self.viewModel.addRecentPhotos(
                         assets,
-                        owner: AurotroneChatAttachmentCaptureOwner(viewModel: self.viewModel))
+                        owner: MaxChatAttachmentCaptureOwner(viewModel: self.viewModel))
                 },
                 onClose: self.closeAddSheet,
                 onBranchSwitch: self.closeAddSheetForBranchSwitch)
@@ -338,7 +338,7 @@ struct AurotroneChatComposer: View {
             }
             .fileImporter(
                 isPresented: self.fileImporterPresentation,
-                allowedContentTypes: AurotroneChatPickerAttachmentMetadata.allowedFileContentTypes,
+                allowedContentTypes: MaxChatPickerAttachmentMetadata.allowedFileContentTypes,
                 allowsMultipleSelection: true,
                 onCompletion: { result in
                     let owner = self.fileImporterOwner
@@ -365,7 +365,7 @@ struct AurotroneChatComposer: View {
                 },
                 content: {
                     let owner = self.cameraCaptureOwner
-                    AurotroneChatCameraPicker { image in
+                    MaxChatCameraPicker { image in
                         guard let owner else { return }
                         self.stagePickerSelection { self.addCameraImage(image, owner: owner) }
                     }
@@ -440,7 +440,7 @@ struct AurotroneChatComposer: View {
                 self.composerContextRows
 
                 if let voiceNoteControl, voiceNoteControl.recorder.isRecording {
-                    AurotroneVoiceNoteRecordingRow(recorder: voiceNoteControl.recorder)
+                    MaxVoiceNoteRecordingRow(recorder: voiceNoteControl.recorder)
                         .padding(self.composerPadding)
                 } else {
                     self.editor
@@ -483,8 +483,8 @@ struct AurotroneChatComposer: View {
         }
     }
 
-    private var presentationOwner: AurotroneChatComposerPresentationOwner {
-        AurotroneChatComposerPresentationOwner(viewModel: self.viewModel)
+    private var presentationOwner: MaxChatComposerPresentationOwner {
+        MaxChatComposerPresentationOwner(viewModel: self.viewModel)
     }
 
     #if !os(macOS)
@@ -493,7 +493,7 @@ struct AurotroneChatComposer: View {
             get: { self.showsPhotoPicker },
             set: { isPresented in
                 if isPresented {
-                    self.photoPickerOwner = AurotroneChatAttachmentCaptureOwner(viewModel: self.viewModel)
+                    self.photoPickerOwner = MaxChatAttachmentCaptureOwner(viewModel: self.viewModel)
                 }
                 self.showsPhotoPicker = isPresented
                 if !isPresented { self.returnFocusAfterAddSheet() }
@@ -505,7 +505,7 @@ struct AurotroneChatComposer: View {
             get: { self.showsFileImporter },
             set: { isPresented in
                 if isPresented {
-                    self.fileImporterOwner = AurotroneChatAttachmentCaptureOwner(viewModel: self.viewModel)
+                    self.fileImporterOwner = MaxChatAttachmentCaptureOwner(viewModel: self.viewModel)
                 }
                 self.showsFileImporter = isPresented
                 if !isPresented { self.returnFocusAfterAddSheet() }
@@ -518,7 +518,7 @@ struct AurotroneChatComposer: View {
             set: { isPresented in
                 #if canImport(UIKit)
                 if isPresented {
-                    self.cameraCaptureOwner = AurotroneChatAttachmentCaptureOwner(viewModel: self.viewModel)
+                    self.cameraCaptureOwner = MaxChatAttachmentCaptureOwner(viewModel: self.viewModel)
                 }
                 #endif
                 self.showsCameraPicker = isPresented
@@ -541,21 +541,21 @@ struct AurotroneChatComposer: View {
                         topTrailing: 0),
                     style: .continuous)
                 shape
-                    .fill(AurotroneChatTheme.composerBackground)
-                    .overlay(shape.strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
+                    .fill(MaxChatTheme.composerBackground)
+                    .overlay(shape.strokeBorder(MaxChatTheme.composerBorder, lineWidth: 1))
                     .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
             } else {
                 let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 shape
-                    .fill(AurotroneChatTheme.composerBackground)
-                    .overlay(shape.strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
+                    .fill(MaxChatTheme.composerBackground)
+                    .overlay(shape.strokeBorder(MaxChatTheme.composerBorder, lineWidth: 1))
                     .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
             }
             #else
             let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             shape
-                .fill(AurotroneChatTheme.composerBackground)
-                .overlay(shape.strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
+                .fill(MaxChatTheme.composerBackground)
+                .overlay(shape.strokeBorder(MaxChatTheme.composerBorder, lineWidth: 1))
                 .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
             #endif
         }
@@ -582,7 +582,7 @@ struct AurotroneChatComposer: View {
                     }
                     if self.viewModel.showsModelPicker {
                         self.modelPicker
-                        if self.viewModel.modelSelectionID != AurotroneChatViewModel.defaultModelSelectionID {
+                        if self.viewModel.modelSelectionID != MaxChatViewModel.defaultModelSelectionID {
                             self.modelPinButton
                         }
                     }
@@ -599,7 +599,7 @@ struct AurotroneChatComposer: View {
                 self.refreshButton
                 self.attachmentPicker
                 if let voiceNoteControl, !voiceNoteControl.isTalkActive {
-                    AurotroneVoiceNoteButton(
+                    MaxVoiceNoteButton(
                         control: voiceNoteControl,
                         isComposerEnabled: self.isComposerEnabled,
                         isAttachmentInputEnabled: self.isAttachmentInputEnabled)
@@ -611,10 +611,10 @@ struct AurotroneChatComposer: View {
 
     private func contextUsageIndicator(_ fraction: Double) -> some View {
         let percentage = Int((fraction * 100).rounded())
-        let color = fraction >= 0.8 ? AurotroneChatTheme.warning : AurotroneChatTheme.muted
+        let color = fraction >= 0.8 ? MaxChatTheme.warning : MaxChatTheme.muted
         return ZStack {
             Circle()
-                .stroke(AurotroneChatTheme.muted.opacity(0.2), lineWidth: 2)
+                .stroke(MaxChatTheme.muted.opacity(0.2), lineWidth: 2)
             Circle()
                 .trim(from: 0, to: fraction)
                 .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round))
@@ -645,7 +645,7 @@ struct AurotroneChatComposer: View {
     }
 
     private var attachmentsStrip: some View {
-        AurotroneChatAttachmentsStrip(
+        MaxChatAttachmentsStrip(
             attachments: self.viewModel.composerAttachments,
             preparing: self.viewModel.composerPreparingAttachments,
             onRemove: { self.viewModel.removeAttachment($0) })
@@ -700,7 +700,7 @@ struct AurotroneChatComposer: View {
             self.editorOverlay
 
             Rectangle()
-                .fill(AurotroneChatTheme.divider)
+                .fill(MaxChatTheme.divider)
                 .frame(height: 1)
                 .padding(.horizontal, 2)
 
@@ -730,10 +730,10 @@ struct AurotroneChatComposer: View {
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(AurotroneChatTheme.composerField)
+                .fill(MaxChatTheme.composerField)
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(AurotroneChatTheme.composerBorder)))
+                        .strokeBorder(MaxChatTheme.composerBorder)))
         .padding(composerPadding)
     }
 
@@ -762,7 +762,7 @@ struct AurotroneChatComposer: View {
                 .padding(.horizontal, CleanChatComposerMetrics.footerInlineInset)
             #endif
 
-            VStack(alignment: .leading, spacing: AurotroneChatAttachmentsStrip.spacingToDraft) {
+            VStack(alignment: .leading, spacing: MaxChatAttachmentsStrip.spacingToDraft) {
                 if self.showsAttachmentsStrip {
                     self.attachmentsStrip
                 }
@@ -772,7 +772,7 @@ struct AurotroneChatComposer: View {
                 #endif
 
                 if let voiceNoteControl, voiceNoteControl.recorder.isRecording {
-                    AurotroneVoiceNoteRecordingRow(
+                    MaxVoiceNoteRecordingRow(
                         recorder: voiceNoteControl.recorder,
                         embedded: true)
                         #if os(iOS)
@@ -837,7 +837,7 @@ struct AurotroneChatComposer: View {
     }
     #endif
 
-    func talkHelpText(_ talkControl: AurotroneChatTalkControl) -> String {
+    func talkHelpText(_ talkControl: MaxChatTalkControl) -> String {
         if !talkControl.isGatewayConnected, !talkControl.isEnabled {
             return "Connect the gateway before starting realtime chat"
         }
@@ -887,7 +887,7 @@ struct AurotroneChatComposer: View {
                 isEnabled: self.isComposerEnabled,
                 placeholder: self.placeholderText,
                 textColor: self.isDesktopLayout
-                    ? NSColor(AurotroneChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast))
+                    ? NSColor(MaxChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast))
                     : .textColor,
                 minHeight: self.textMinHeight,
                 maxHeight: self.textMaxHeight,
@@ -947,7 +947,7 @@ struct AurotroneChatComposer: View {
                 "",
                 text: self.inputText,
                 axis: .vertical)
-                .font(AurotroneChatTypography.body)
+                .font(MaxChatTypography.body)
                 .textFieldStyle(.plain)
                 .lineLimit(1...4)
                 .fixedSize(horizontal: false, vertical: true)
@@ -987,7 +987,7 @@ struct AurotroneChatComposer: View {
     }
 }
 
-extension AurotroneChatComposer {
+extension MaxChatComposer {
     private var slashQuery: String? {
         Self.slashQuery(forDraft: inputModel?.input ?? "")
     }
@@ -1029,7 +1029,7 @@ extension AurotroneChatComposer {
                     HStack(spacing: 10) {
                         ProgressView()
                         Text("Loading commands")
-                            .font(AurotroneChatTypography.caption)
+                            .font(MaxChatTypography.caption)
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, minHeight: 96)
@@ -1038,16 +1038,16 @@ extension AurotroneChatComposer {
                 {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Commands unavailable")
-                            .font(AurotroneChatTypography.footnoteSemiBold)
+                            .font(MaxChatTypography.footnoteSemiBold)
                         Text(error)
-                            .font(AurotroneChatTypography.caption)
+                            .font(MaxChatTypography.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(3)
                         Button {
                             self.viewModel.refreshSlashCommands()
                         } label: {
                             Text("Retry")
-                                .font(AurotroneChatTypography.captionSemiBold)
+                                .font(MaxChatTypography.captionSemiBold)
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
@@ -1056,7 +1056,7 @@ extension AurotroneChatComposer {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } else if matches.isEmpty {
                     Text("No matching commands")
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, minHeight: 96)
                 } else {
@@ -1136,7 +1136,7 @@ extension AurotroneChatComposer {
                     ZStack(alignment: .leading) {
                         ForEach(matches) { command in
                             Text(verbatim: command.displayInvocation)
-                                .font(AurotroneChatTypography.phoneSlashCommand)
+                                .font(MaxChatTypography.phoneSlashCommand)
                                 .fixedSize()
                         }
                     }
@@ -1158,10 +1158,10 @@ extension AurotroneChatComposer {
         }
     }
 
-    private func phoneSlashCommandRow(_ command: AurotroneChatCommandChoice, query: String) -> some View {
+    private func phoneSlashCommandRow(_ command: MaxChatCommandChoice, query: String) -> some View {
         HStack(spacing: 12) {
             Self.phoneSlashInvocation(command.displayInvocation, typed: query)
-                .font(AurotroneChatTypography.phoneSlashCommand)
+                .font(MaxChatTypography.phoneSlashCommand)
                 .lineLimit(1)
                 .frame(minWidth: self.slashCommandColumnWidth, alignment: .leading)
             ChatSlashCommandDescription(
@@ -1194,7 +1194,7 @@ extension AurotroneChatComposer {
             return
         }
         let viewModel = self.viewModel
-        strip.post(AurotroneChatStatus(
+        strip.post(MaxChatStatus(
             id: Self.slashCommandsStatusID,
             priority: Self.slashCommandsStatusPriority,
             text: String(localized: "Commands unavailable"),
@@ -1208,20 +1208,20 @@ extension AurotroneChatComposer {
 
     #if !os(iOS)
     private func slashCommandRow(
-        _ command: AurotroneChatCommandChoice,
+        _ command: MaxChatCommandChoice,
         isHighlighted: Bool) -> some View
     {
         HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(command.displayInvocation)
-                    .font(AurotroneChatTypography.mono(
+                    .font(MaxChatTypography.mono(
                         size: 15,
                         weight: .semibold,
                         relativeTo: .subheadline))
                     .lineLimit(1)
                 if !command.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Text(command.description)
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
@@ -1260,7 +1260,7 @@ extension AurotroneChatComposer {
 
     #endif
 
-    private func selectSlashCommand(_ command: AurotroneChatCommandChoice) {
+    private func selectSlashCommand(_ command: MaxChatCommandChoice) {
         guard let inputModel else { return }
         self.suppressNextSlashPopoverUpdate = true
         inputModel.applySlashCommandSelection(command)
@@ -1374,14 +1374,14 @@ extension AurotroneChatComposer {
     #endif
 }
 
-extension AurotroneChatComposer {
+extension MaxChatComposer {
     private var inputText: Binding<String> {
         Binding(
             get: { self.inputModel?.input ?? "" },
             set: { self.inputModel?.input = $0 })
     }
 
-    var inputModel: AurotroneChatViewModel? {
+    var inputModel: MaxChatViewModel? {
         // Resolve synchronous input at delivery time, including callbacks from the previous render.
         if let resolveInputModel {
             return resolveInputModel()
@@ -1399,7 +1399,7 @@ extension AurotroneChatComposer {
                     ProgressView().controlSize(.mini)
                 } else {
                     Image(systemName: "stop.fill")
-                        .font(.system(size: AurotroneChatTypography.scaled(17), weight: .semibold))
+                        .font(.system(size: MaxChatTypography.scaled(17), weight: .semibold))
                 }
             }
             .buttonStyle(.plain)
@@ -1425,7 +1425,7 @@ extension AurotroneChatComposer {
                     ProgressView().controlSize(.mini)
                 } else {
                     Image(systemName: "arrow.up")
-                        .font(.system(size: AurotroneChatTypography.scaled(18), weight: .semibold))
+                        .font(.system(size: MaxChatTypography.scaled(18), weight: .semibold))
                 }
             }
             .buttonStyle(.plain)
@@ -1452,10 +1452,10 @@ extension AurotroneChatComposer {
                             switch mode {
                             case .steer:
                                 Label("Steer Now", systemImage: "arrow.turn.up.right")
-                                    .font(AurotroneChatTypography.body)
+                                    .font(MaxChatTypography.body)
                             case .followup:
                                 Label("Queue Next", systemImage: "clock")
-                                    .font(AurotroneChatTypography.body)
+                                    .font(MaxChatTypography.body)
                             }
                         }
                     }
@@ -1478,13 +1478,13 @@ extension AurotroneChatComposer {
         Self.padding(style: self.style, chrome: self.composerChrome)
     }
 
-    private static func padding(style: AurotroneChatView.Style, chrome: AurotroneChatView.ComposerChrome) -> CGFloat {
+    private static func padding(style: MaxChatView.Style, chrome: MaxChatView.ComposerChrome) -> CGFloat {
         style == .onboarding ? 5 : (chrome == .clean ? 4 : 6)
     }
 
     /// How far the visible composer sits inside its frame, so a card stacked on it can share its edges.
     /// The clean surface is drawn inside the padding; the full background is drawn around it.
-    static func surfaceInset(style: AurotroneChatView.Style, chrome: AurotroneChatView.ComposerChrome) -> CGFloat {
+    static func surfaceInset(style: MaxChatView.Style, chrome: MaxChatView.ComposerChrome) -> CGFloat {
         chrome == .clean ? self.padding(style: style, chrome: chrome) : 0
     }
 
@@ -1517,7 +1517,7 @@ extension AurotroneChatComposer {
         self.addSheetDidDismiss()
     }
 
-    private func canRestoreBranchFocus(for owner: AurotroneChatComposerPresentationOwner) -> Bool {
+    private func canRestoreBranchFocus(for owner: MaxChatComposerPresentationOwner) -> Bool {
         let current = self.presentationOwner
         return !self.viewModel.isTransportDetached && current.viewModelID == owner.viewModelID &&
             (current.session == owner.session || self.viewModel.didRecoverBranch(from: owner.session))
@@ -1658,8 +1658,8 @@ extension AurotroneChatComposer {
         panel.title = "Select attachments"
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
-        panel.allowedContentTypes = AurotroneChatPickerAttachmentMetadata.allowedFileContentTypes
-        let owner = AurotroneChatAttachmentCaptureOwner(viewModel: viewModel)
+        panel.allowedContentTypes = MaxChatPickerAttachmentMetadata.allowedFileContentTypes
+        let owner = MaxChatAttachmentCaptureOwner(viewModel: viewModel)
         panel.begin { resp in
             guard resp == .OK else { return }
             owner.addAttachments(urls: panel.urls)
@@ -1670,7 +1670,7 @@ extension AurotroneChatComposer {
         guard self.isAttachmentInputEnabled else { return false }
         let fileProviders = providers.filter { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }
         guard !fileProviders.isEmpty else { return false }
-        let owner = AurotroneChatAttachmentCaptureOwner(viewModel: viewModel)
+        let owner = MaxChatAttachmentCaptureOwner(viewModel: viewModel)
         for item in fileProviders {
             item.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
                 guard let data = item as? Data,
@@ -1686,7 +1686,7 @@ extension AurotroneChatComposer {
     #else
     private func handleFileImport(
         _ result: Result<[URL], Error>,
-        owner: AurotroneChatAttachmentCaptureOwner?)
+        owner: MaxChatAttachmentCaptureOwner?)
     {
         guard self.isAttachmentInputEnabled else { return }
         guard let owner,
@@ -1704,14 +1704,14 @@ extension AurotroneChatComposer {
     }
 
     #if canImport(UIKit)
-    private func addCameraImage(_ image: UIImage, owner: AurotroneChatAttachmentCaptureOwner) {
+    private func addCameraImage(_ image: UIImage, owner: MaxChatAttachmentCaptureOwner) {
         guard self.isAttachmentInputEnabled else { return }
         guard self.viewModel === owner.viewModel,
               owner.viewModel.isCurrentSession(owner.session)
         else { return }
         self.cancelActiveCameraEncoding()
-        let sendableImage = AurotroneSendableCameraImage(value: image)
-        let fileName = "\(AurotroneChatGeneratedAttachmentName.picked(.camera)).jpg"
+        let sendableImage = MaxSendableCameraImage(value: image)
+        let fileName = "\(MaxChatGeneratedAttachmentName.picked(.camera)).jpg"
         let viewModel = owner.viewModel
         let session = owner.session
         // The photo is already in hand, so its tile shows it dimmed under the spinner while it encodes.
@@ -1732,7 +1732,7 @@ extension AurotroneChatComposer {
             else { return }
             guard let data else {
                 viewModel.reportAttachmentFailure(
-                    AurotroneChatViewModel.couldNotAttachMessage(fileName, preparation: preparation),
+                    MaxChatViewModel.couldNotAttachMessage(fileName, preparation: preparation),
                     preparation: preparation)
                 return
             }
@@ -1770,7 +1770,7 @@ extension AurotroneChatComposer {
 
     private func stagePhotosPickerItems(
         _ items: [PhotosPickerItem],
-        owner: AurotroneChatAttachmentCaptureOwner?)
+        owner: MaxChatAttachmentCaptureOwner?)
     {
         guard self.isAttachmentInputEnabled,
               let owner,
@@ -1786,12 +1786,12 @@ extension AurotroneChatComposer {
             let type = item.supportedContentTypes.first(where: {
                 $0.conforms(to: .movie) || $0.conforms(to: .image)
             }) ?? item.supportedContentTypes.first ?? .image
-            let metadata = AurotroneChatPickerAttachmentMetadata.resolve(contentType: type)
-            let baseName = AurotroneChatGeneratedAttachmentName.picked(type.conforms(to: .movie) ? .video : .photo)
+            let metadata = MaxChatPickerAttachmentMetadata.resolve(contentType: type)
+            let baseName = MaxChatGeneratedAttachmentName.picked(type.conforms(to: .movie) ? .video : .photo)
             let preparation = viewModel.beginAttachmentPreparation(
                 fileName: "\(baseName).\(metadata.fileExtension)",
                 mimeType: metadata.mimeType)
-            let pick = AurotronePhotosPick(item: item, type: type, baseName: baseName, preparation: preparation)
+            let pick = MaxPhotosPick(item: item, type: type, baseName: baseName, preparation: preparation)
             owner.setReload(preparation, pick.load)
             return pick
         }
@@ -1806,7 +1806,7 @@ extension AurotroneChatComposer {
     }
     #endif
 
-    func sendDraftIfEnabled(queueMode: AurotroneChatQueueMode? = nil) {
+    func sendDraftIfEnabled(queueMode: MaxChatQueueMode? = nil) {
         guard self.canSendMessage else { return }
         ChatBehaviorProbe.mark("send")
         #if os(iOS)
@@ -1828,7 +1828,7 @@ private struct ChatSlashCommandDescription: View {
     var body: some View {
         let overflows = self.textWidth > self.roomWidth + 0.5
         Text(verbatim: self.text)
-            .font(AurotroneChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
+            .font(MaxChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .fixedSize()

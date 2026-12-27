@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 struct NativeExecPolicySnapshot: Decodable, Sendable {
     let path: String
@@ -82,7 +82,7 @@ enum NativeExecPolicyOwner {
         let detail: String
         var errorDescription: String? {
             "Exec policy unavailable: \(self.detail). " +
-                "Update Aurotrone or inspect the local Gateway and selected database."
+                "Update Max or inspect the local Gateway and selected database."
         }
     }
 
@@ -179,11 +179,11 @@ enum NativeExecPolicyOwner {
                 projectRoot: projectRoot,
                 profile: profile)
         }
-        environment["AUROTRONE_STATE_DIR"] = stateDirectory.path
-        if environment["AUROTRONE_CONFIG_PATH"]?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
-            environment["AUROTRONE_CONFIG_PATH"] = stateDirectory.appendingPathComponent("aurotrone.json").path
+        environment["MAX_STATE_DIR"] = stateDirectory.path
+        if environment["MAX_CONFIG_PATH"]?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
+            environment["MAX_CONFIG_PATH"] = stateDirectory.appendingPathComponent("max.json").path
         }
-        environment["AUROTRONE_NO_BANNER"] = "1"
+        environment["MAX_NO_BANNER"] = "1"
         return MacNodeHostWorkerLaunch(command: command, environment: environment)
     }
 

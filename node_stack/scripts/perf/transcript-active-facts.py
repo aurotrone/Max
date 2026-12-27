@@ -85,7 +85,7 @@ def payload_pool(mode):
             navigation = {"type": kind, "id": "synthetic", "parentId": "synthetic-parent"}
             if kind == "custom":
                 navigation.update(
-                    customType="aurotrone.background-result-placement",
+                    customType="max.background-result-placement",
                     data={"afterEntryId": None, "resultEntryIds": ["synthetic-result"]},
                 )
             else:

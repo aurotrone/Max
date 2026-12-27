@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ControlChannelStateDebouncerTests {
     @Test func `terminal states apply immediately`() {
@@ -170,7 +170,7 @@ struct ControlChannelGatewayMessageTests {
                 expectedProtocol: 3),
             appVersion: "2026.8.1"))
 
-        #expect(issue.message.contains("Aurotrone app: 2026.8.1"))
+        #expect(issue.message.contains("Max app: 2026.8.1"))
         #expect(issue.message.contains("did not report its release version"))
     }
 
@@ -197,7 +197,7 @@ struct ControlChannelGatewayMessageTests {
 
         #expect(message.contains("App protocol: 4"))
         #expect(message.contains("Gateway protocol: \(expectedProtocol)"))
-        #expect(message.contains(expectedProtocol < 4 ? "aurotrone update" : "Update app"))
+        #expect(message.contains(expectedProtocol < 4 ? "max update" : "Update app"))
     }
 
     @Test func `published gateway mismatch without detail code is actionable`() {
@@ -212,7 +212,7 @@ struct ControlChannelGatewayMessageTests {
 
         #expect(message.contains("App protocol: 4"))
         #expect(message.contains("Gateway protocol: 3"))
-        #expect(message.contains("aurotrone update"))
+        #expect(message.contains("max update"))
     }
 
     @Test(arguments: [
@@ -360,7 +360,7 @@ struct ControlChannelGatewayMessageTests {
         if ["file", "store", "exec"].contains(source) {
             #expect(message == ControlChannel.storedGatewayTokenMessage)
         } else {
-            #expect(message.contains("aurotrone gateway auth-token --show"))
+            #expect(message.contains("max gateway auth-token --show"))
         }
     }
 
@@ -378,6 +378,6 @@ struct ControlChannelGatewayMessageTests {
             password: "fixture")
         #expect(!GatewayEndpointStore.localTokenIsUnreadableSecretRef(root: root, env: [:], launchdSnapshot: service))
         #expect(GatewayEndpointStore.localTokenIsUnreadableSecretRef(
-            root: root, env: ["AUROTRONE_CONFIG_PATH": "/fixture/alternate.json"], launchdSnapshot: service))
+            root: root, env: ["MAX_CONFIG_PATH": "/fixture/alternate.json"], launchdSnapshot: service))
     }
 }

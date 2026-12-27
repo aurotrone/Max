@@ -1,20 +1,20 @@
 #if os(macOS)
 import Foundation
 import Observation
-import AurotroneProtocol
+import MaxProtocol
 import SwiftUI
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 private actor SidebarTreeRequests {
     struct Child: Sendable {
         let key: String
         let agentID: String?
-        let reply: CheckedContinuation<AurotroneChatChildSessionsResult, any Error>
+        let reply: CheckedContinuation<MaxChatChildSessionsResult, any Error>
     }
 
     struct Request: Sendable {
-        let request: AurotroneChatGatewayRequest
+        let request: MaxChatGatewayRequest
         let reply: CheckedContinuation<Data, any Error>
     }
 
@@ -30,7 +30,7 @@ private actor SidebarTreeRequests {
         self.replyImmediately = true
     }
 
-    func list(_ key: String, agentID: String?) async throws -> AurotroneChatChildSessionsResult {
+    func list(_ key: String, agentID: String?) async throws -> MaxChatChildSessionsResult {
         self.childCount += 1
         if self.replyImmediately { return .init(rows: [], isComplete: true) }
         return try await withCheckedThrowingContinuation { reply in
@@ -42,7 +42,7 @@ private actor SidebarTreeRequests {
         }
     }
 
-    func send(_ request: AurotroneChatGatewayRequest) async throws -> Data {
+    func send(_ request: MaxChatGatewayRequest) async throws -> Data {
         self.requestCount += 1
         if self.replyImmediately { return Data(#"{"session":null}"#.utf8) }
         return try await withCheckedThrowingContinuation { reply in
@@ -65,7 +65,7 @@ private actor SidebarTreeRequests {
     }
 }
 
-private struct SidebarTreeTransport: AurotroneChatSidebarTransport, CancellingChatTransportStub {
+private struct SidebarTreeTransport: MaxChatSidebarTransport, CancellingChatTransportStub {
     func loadSidebarAgentAvatar(_: String) async -> Data? {
         nil
     }
@@ -73,15 +73,15 @@ private struct SidebarTreeTransport: AurotroneChatSidebarTransport, CancellingCh
     let requests: SidebarTreeRequests
     var agentID: String?
 
-    func scoped(toAgentID agentID: String) -> (any AurotroneChatTransport)? {
+    func scoped(toAgentID agentID: String) -> (any MaxChatTransport)? {
         Self(requests: self.requests, agentID: agentID)
     }
 
-    func acquireSwarmRouteLease() async -> AurotroneChatSwarmRouteLease? {
+    func acquireSwarmRouteLease() async -> MaxChatSwarmRouteLease? {
         .init(isEnabled: { _ in true }, listChildSessions: { try await self.requests.list($0, agentID: self.agentID) })
     }
 
-    func acquireSidebarRequest() async throws -> @Sendable (AurotroneChatGatewayRequest) async throws -> Data {
+    func acquireSidebarRequest() async throws -> @Sendable (MaxChatGatewayRequest) async throws -> Data {
         { try await self.requests.send($0) }
     }
 }
@@ -108,8 +108,8 @@ struct ChatSessionSidebarTreeTests {
     func `tree ancestry normalizes routing words without folding opaque identifiers`(
         rootKey: String, parentKey: String, linked: Bool)
     {
-        let root = AurotroneChatSessionEntry(key: rootKey)
-        var child = AurotroneChatSessionEntry(key: "agent:main:chat-child")
+        let root = MaxChatSessionEntry(key: rootKey)
+        var child = MaxChatSessionEntry(key: "agent:main:chat-child")
         child.parentSessionKey = parentKey
         let tree = ChatSessionSidebarModel.sidebarTree(
             roots: [root],
@@ -123,8 +123,8 @@ struct ChatSessionSidebarTreeTests {
         #expect(tree.first?.children.map(\.id) == (linked ? ["agent:main:chat-child"] : []))
     }
 
-    private func rows(_ json: String) throws -> [AurotroneChatSessionEntry] {
-        try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data("[\(json)]".utf8))
+    private func rows(_ json: String) throws -> [MaxChatSessionEntry] {
+        try JSONDecoder().decode([MaxChatSessionEntry].self, from: Data("[\(json)]".utf8))
     }
 
     private func withModel(
@@ -132,13 +132,13 @@ struct ChatSessionSidebarTreeTests {
         agentID: String = "main",
         rows: String? = nil,
         routingContract: String? = nil,
-        body: (AurotroneChatViewModel, AurotroneChatSessionSidebarData, SidebarTreeRequests) async throws -> Void)
+        body: (MaxChatViewModel, MaxChatSessionSidebarData, SidebarTreeRequests) async throws -> Void)
         async throws
     {
         let suite = "ChatSessionSidebarTreeTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         let requests = SidebarTreeRequests()
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: key,
             transport: SidebarTreeTransport(requests: requests),
             activeAgentId: agentID,
@@ -156,7 +156,7 @@ struct ChatSessionSidebarTreeTests {
     }
 
     private func refresh(
-        _ owner: AurotroneChatSessionSidebarData, _ requests: SidebarTreeRequests, rows: String) async
+        _ owner: MaxChatSessionSidebarData, _ requests: SidebarTreeRequests, rows: String) async
     {
         let task = Task { await owner.load() }
         let call = await requests.nextRequest()
@@ -167,8 +167,8 @@ struct ChatSessionSidebarTreeTests {
 
     private func projected(
         _ store: ChatSessionSidebarChildren,
-        _ model: AurotroneChatViewModel,
-        _ owner: AurotroneChatSessionSidebarData,
+        _ model: MaxChatViewModel,
+        _ owner: MaxChatSessionSidebarData,
         excludesMain: Bool = false) -> [ChatSessionSidebarModel.Node]
     {
         ChatSessionSidebarModel.sections(
@@ -448,7 +448,7 @@ struct ChatSessionSidebarTreeTests {
             let failure = await requests.nextRequest()
             failure.reply.resume(throwing: NSError(domain: "SidebarTreeFixture", code: 1))
             await initial.value
-            var selected = AurotroneChatSessionEntry(key: "leaf")
+            var selected = MaxChatSessionEntry(key: "leaf")
             selected.agentId = "research"
             #expect(store.lineageError != nil)
             let retry = Task { await store.retry(parent: selected, model: model) }
@@ -579,7 +579,7 @@ struct ChatSessionSidebarTreeTests {
         try await self
             .withModel(key: "agent:research:thread", agentID: "research", rows: row) { model, owner, requests in
                 let store = ChatSessionSidebarChildren()
-                var home = AurotroneChatSessionEntry(key: "main")
+                var home = MaxChatSessionEntry(key: "main")
                 home.agentId = "research"
                 let task = Task { await store.synchronize(model: model, requiredParents: [home]) }
                 let first = await requests.nextChild()
@@ -716,7 +716,7 @@ struct ChatSessionSidebarTreeTests {
         """#
         try await self.withModel(rows: initial) { model, owner, requests in
             @MainActor func request(
-                _ selected: AurotroneChatSessionEntry, _ parents: [AurotroneChatSessionEntry])
+                _ selected: MaxChatSessionEntry, _ parents: [MaxChatSessionEntry])
                 -> ChatSessionSidebar.HydrationRequest
             {
                 .init(

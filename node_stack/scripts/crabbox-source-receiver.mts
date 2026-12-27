@@ -130,13 +130,13 @@ function gitFailure(phase, result) {
 try {
   if (!preserveGit && process.argv[2] && (cwd === syncRoot || cwd.startsWith(syncRoot + path.sep) || syncRoot.startsWith(cwd + path.sep)))
     fail("Testbox execution and sync workspaces overlap; stop this lease and warm a fresh one");
-  const capsule = path.join(syncRoot, ".aurotrone-crabbox-changed-gate.bundle");
+  const capsule = path.join(syncRoot, ".max-crabbox-changed-gate.bundle");
   if (!stat(capsule)?.isFile() || hashFile(capsule, "sha256") !== expected.digest)
     fail("missing or mismatched source capsule; rerun from the local candidate");
   // Native cleanup owns only syncRoot. Source application and the payload share
   // the prepared workspace, so ignored runtime never enters the native delete walk.
   process.chdir(cwd);
-  temporary = fs.mkdtempSync(path.join(cwd, ".aurotrone-source-"));
+  temporary = fs.mkdtempSync(path.join(cwd, ".max-source-"));
   const bundle = path.join(temporary, "source.bundle");
   fs.copyFileSync(capsule, bundle);
   if (hashFile(bundle, "sha256") !== expected.digest) fail("source capsule changed during import");
@@ -161,7 +161,7 @@ try {
   // Keep transport bookkeeping out of the payload's source-status checks.
   fs.mkdirSync(path.join(gitDir, "info"), { recursive: true });
   fs.appendFileSync(path.join(gitDir, "info", "exclude"), "\n/" + path.basename(temporary) + "/\n");
-  git(["remote", "add", "origin", "https://github.com/aurotrone/aurotrone.git"]);
+  git(["remote", "add", "origin", "https://github.com/max/Max.git"]);
   const preparedGit = path.join(cwd, ".git");
   const preparedEnv = { ...env, GIT_DIR: preparedGit,
     GIT_INDEX_FILE: path.join(preparedGit, "index") };
@@ -186,12 +186,12 @@ try {
     expected.baseSha + ":refs/remotes/origin/main"], { phase: "base-fetch" });
   if (git(["rev-parse", "refs/remotes/origin/main"]).trim() !== expected.baseSha)
     fail("source base mismatch");
-  git(["fetch", "-q", bundle, "refs/aurotrone/source-capsule:refs/heads/aurotrone-source"],
+  git(["fetch", "-q", bundle, "refs/max/source-capsule:refs/heads/max-source"],
     { phase: "capsule-fetch" });
   for (const [ref, value] of [
-    ["refs/heads/aurotrone-source", expected.carrier],
-    ["refs/heads/aurotrone-source^{tree}", expected.tree],
-    ["refs/heads/aurotrone-source^", expected.baseSha],
+    ["refs/heads/max-source", expected.carrier],
+    ["refs/heads/max-source^{tree}", expected.tree],
+    ["refs/heads/max-source^", expected.baseSha],
   ]) if (git(["rev-parse", ref]).trim() !== value) fail("source capsule identity mismatch");
   function entries(tree, directory = gitDir) {
     const output = git(["ls-tree", "-r", "-z", tree], { encoding: "buffer",
@@ -341,7 +341,7 @@ try {
     if (mismatch) fail(mismatch + ": " + entry.file);
   }
   if (expected.alias) git(["update-ref", expected.alias, expected.baseSha]);
-  git(["symbolic-ref", "HEAD", "refs/heads/aurotrone-source"]);
+  git(["symbolic-ref", "HEAD", "refs/heads/max-source"]);
   const sourceIndex = git(["ls-files", "--stage", "-v", "-z"], { encoding: "buffer" });
   const sourceGit = stat(env.GIT_DIR);
   // The payload consumes Git identity as well as bytes. Lifecycle hooks may refresh
@@ -354,7 +354,7 @@ try {
     if (refreshIndex) {
       // Warm read-tree's stat cache without filter callbacks or attribute-file
       // writes. Command-only overrides leave template and installer metadata intact.
-      const refreshEnv = { ...env, AUROTRONE_SOURCE_FILTER_COMMAND: "", AUROTRONE_SOURCE_FILTER_REQUIRED: "false" };
+      const refreshEnv = { ...env, MAX_SOURCE_FILTER_COMMAND: "", MAX_SOURCE_FILTER_REQUIRED: "false" };
       // The config subcommand alone treats GIT_CONFIG as a file selector.
       delete refreshEnv.GIT_CONFIG;
       const configured = spawnSync("git", ["config", "--null", "--name-only", "--get-regexp", "^filter\\..*\\.(clean|process|required)$"],
@@ -366,9 +366,9 @@ try {
         .map(key => key.slice(0, key.lastIndexOf("."))))];
       // --config-env preserves equals signs inside valid driver names.
       const overrides = drivers.flatMap(driver => [
-        "--config-env=" + driver + ".clean=AUROTRONE_SOURCE_FILTER_COMMAND",
-        "--config-env=" + driver + ".process=AUROTRONE_SOURCE_FILTER_COMMAND",
-        "--config-env=" + driver + ".required=AUROTRONE_SOURCE_FILTER_REQUIRED",
+        "--config-env=" + driver + ".clean=MAX_SOURCE_FILTER_COMMAND",
+        "--config-env=" + driver + ".process=MAX_SOURCE_FILTER_COMMAND",
+        "--config-env=" + driver + ".required=MAX_SOURCE_FILTER_REQUIRED",
       ]);
       const result = spawnSync("git", ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", ...overrides, "update-index", "--refresh"],
         { cwd, env: refreshEnv, maxBuffer: 64 * 1024 * 1024 });
@@ -382,7 +382,7 @@ try {
     }
     if (!git(["ls-files", "--stage", "-v", "-z"], { encoding: "buffer" }).equals(sourceIndex))
       fail("source index mismatch");
-    if (git(["symbolic-ref", "HEAD"]).trim() !== "refs/heads/aurotrone-source")
+    if (git(["symbolic-ref", "HEAD"]).trim() !== "refs/heads/max-source")
       fail("source HEAD mismatch");
     for (const [ref, value] of [
       ["HEAD", expected.carrier], ["refs/remotes/origin/main", expected.baseSha],
@@ -439,7 +439,7 @@ try {
         ? await runChild(file, args, { ...process.env, CI: "true" })
         : await runChild("bash", [file, ...args], { ...process.env, CI: "true" });
     } else {
-      result = await runChild("bash", ["-c", expected.payload, "aurotrone-source-payload", ...process.argv.slice(2)], process.env);
+      result = await runChild("bash", ["-c", expected.payload, "max-source-payload", ...process.argv.slice(2)], process.env);
     }
     process.exitCode = signal ? 128 + constants.signals[signal] : result.status ?? 128 + constants.signals[result.signal];
   }
@@ -484,7 +484,7 @@ export function remoteSourceBootstrap(
     return payload === undefined ? command : `exec ${command} "$@"`;
   }
   return [
-    'aurotrone_source_root="$(cd ./.git/crabbox-artifact-root && pwd -P)" || { echo "[crabbox] missing prepared Testbox execution workspace; stop this lease and warm a fresh one" >&2; exit 2; };',
-    `${command} "$aurotrone_source_root" && cd "$aurotrone_source_root"`,
+    'max_source_root="$(cd ./.git/crabbox-artifact-root && pwd -P)" || { echo "[crabbox] missing prepared Testbox execution workspace; stop this lease and warm a fresh one" >&2; exit 2; };',
+    `${command} "$max_source_root" && cd "$max_source_root"`,
   ].join(" ");
 }

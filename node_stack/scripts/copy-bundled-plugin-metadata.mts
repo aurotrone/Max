@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { openRootFileSync, readFileDescriptorBoundedSync } from "@aurotrone/fs-safe/advanced";
+import { openRootFileSync, readFileDescriptorBoundedSync } from "@max/fs-safe/advanced";
 import { SESSION_ICON_SVG_MAX_BYTES } from "../packages/gateway-protocol/src/session-agent-status.ts";
 import { MAX_THEME_DEFINITION_BYTES } from "../packages/gateway-protocol/src/theme.ts";
 import { loadPluginControlUiDeclaration } from "../src/plugins/control-ui-build-manifest.ts";
@@ -19,7 +19,7 @@ import {
   mapPluginCatalogEntries,
 } from "./lib/bundled-plugin-build-entries.mjs";
 import { linkSourcePluginDependencies } from "./lib/bundled-plugin-dependency-links.mjs";
-import { ensureAurotroneExtensionAlias } from "./lib/bundled-plugin-sdk-alias.mjs";
+import { ensureMaxExtensionAlias } from "./lib/bundled-plugin-sdk-alias.mjs";
 import { assertRealOutputRoot } from "./lib/output-root-guard.mjs";
 import {
   mergeGeneratedChannelConfigs,
@@ -311,7 +311,7 @@ function copyMetadata(params: CopyMetadataParams): void {
   }
   assertRealOutputRoot(path.join(repoRoot, "dist"));
   assertRealOutputRoot(distExtensionsRoot);
-  ensureAurotroneExtensionAlias({ repoRoot, distExtensionsRoot });
+  ensureMaxExtensionAlias({ repoRoot, distExtensionsRoot });
 
   const buildEntries = new Map(
     collectSourceCheckoutPluginBuildEntries({ cwd: repoRoot, env }).map((entry) => [
@@ -327,7 +327,7 @@ function copyMetadata(params: CopyMetadataParams): void {
     }
 
     const pluginDir = path.join(extensionsRoot, dirent.name);
-    const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+    const manifestPath = path.join(pluginDir, "max.plugin.json");
     const distPluginDir = path.join(distExtensionsRoot, dirent.name);
     assertRealOutputRoot(distPluginDir);
     const packageJsonPath = path.join(pluginDir, "package.json");
@@ -346,7 +346,7 @@ function copyMetadata(params: CopyMetadataParams): void {
     sourcePluginDirs.add(dirent.name);
     copyPresentationAsset(pluginDir, distPluginDir, "README.md");
 
-    const distManifestPath = path.join(distPluginDir, "aurotrone.plugin.json");
+    const distManifestPath = path.join(distPluginDir, "max.plugin.json");
     const distPackageJsonPath = path.join(distPluginDir, "package.json");
     assertRealOutputRoot(distManifestPath);
     assertRealOutputRoot(distPackageJsonPath);
@@ -439,19 +439,19 @@ function copyMetadata(params: CopyMetadataParams): void {
       removeFileIfExists(distPackageJsonPath);
       continue;
     }
-    if (packageJson && isRecord(packageJson.aurotrone)) {
+    if (packageJson && isRecord(packageJson.max)) {
       const extension = buildEntry.runtimeExtension;
-      const channel = resolvePluginRuntimeChannelMetadata(packageJson.aurotrone.channel, {
+      const channel = resolvePluginRuntimeChannelMetadata(packageJson.max.channel, {
         pluginDir: dirent.name,
         runtimeBuildOutputs: rewritePackageExtensions(buildEntry.sourceEntries, extension) ?? [],
         runtimeRoot: ".",
       });
-      packageJson.aurotrone = {
-        ...packageJson.aurotrone,
+      packageJson.max = {
+        ...packageJson.max,
         ...(channel ? { channel } : {}),
-        extensions: rewritePackageExtensions(packageJson.aurotrone.extensions, extension),
-        ...(typeof packageJson.aurotrone.setupEntry === "string"
-          ? { setupEntry: rewritePackageEntry(packageJson.aurotrone.setupEntry, extension) }
+        extensions: rewritePackageExtensions(packageJson.max.extensions, extension),
+        ...(typeof packageJson.max.setupEntry === "string"
+          ? { setupEntry: rewritePackageEntry(packageJson.max.setupEntry, extension) }
           : {}),
       };
     }

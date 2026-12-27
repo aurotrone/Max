@@ -1,10 +1,10 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct VoiceWakePreferencesTests {
     @Test func `sanitize trigger words trims and drops empty`() {
-        #expect(VoiceWakePreferences.sanitizeTriggerWords([" aurotrone ", "", " \nclaude\t"]) == ["aurotrone", "claude"])
+        #expect(VoiceWakePreferences.sanitizeTriggerWords([" max ", "", " \nclaude\t"]) == ["max", "claude"])
     }
 
     @Test func `sanitize trigger words falls back to defaults when empty`() {

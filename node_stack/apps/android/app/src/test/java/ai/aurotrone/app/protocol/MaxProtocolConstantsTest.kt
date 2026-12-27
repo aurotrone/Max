@@ -1,12 +1,12 @@
-package ai.aurotrone.app.protocol
+package ai.max.app.protocol
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class AurotroneProtocolConstantsTest {
+class MaxProtocolConstantsTest {
   @Test
   fun generatedCapabilitiesAreUniqueProtocolIds() {
-    val values = AurotroneCapability.entries.map { it.rawValue }
+    val values = MaxCapability.entries.map { it.rawValue }
 
     assertTrue(values.isNotEmpty())
     assertTrue(values.all { it.isNotBlank() && "." !in it })
@@ -17,18 +17,18 @@ class AurotroneProtocolConstantsTest {
   fun generatedCommandGroupsMatchTheirNamespaces() {
     val groups =
       listOf(
-        AurotroneCameraCommand.NamespacePrefix to AurotroneCameraCommand.entries.map { it.rawValue },
-        AurotroneSmsCommand.NamespacePrefix to AurotroneSmsCommand.entries.map { it.rawValue },
-        AurotroneTalkCommand.NamespacePrefix to AurotroneTalkCommand.entries.map { it.rawValue },
-        AurotroneLocationCommand.NamespacePrefix to AurotroneLocationCommand.entries.map { it.rawValue },
-        AurotroneDeviceCommand.NamespacePrefix to AurotroneDeviceCommand.entries.map { it.rawValue },
-        AurotroneNotificationsCommand.NamespacePrefix to AurotroneNotificationsCommand.entries.map { it.rawValue },
-        AurotroneSystemCommand.NamespacePrefix to AurotroneSystemCommand.entries.map { it.rawValue },
-        AurotronePhotosCommand.NamespacePrefix to AurotronePhotosCommand.entries.map { it.rawValue },
-        AurotroneContactsCommand.NamespacePrefix to AurotroneContactsCommand.entries.map { it.rawValue },
-        AurotroneCalendarCommand.NamespacePrefix to AurotroneCalendarCommand.entries.map { it.rawValue },
-        AurotroneMotionCommand.NamespacePrefix to AurotroneMotionCommand.entries.map { it.rawValue },
-        AurotroneCallLogCommand.NamespacePrefix to AurotroneCallLogCommand.entries.map { it.rawValue },
+        MaxCameraCommand.NamespacePrefix to MaxCameraCommand.entries.map { it.rawValue },
+        MaxSmsCommand.NamespacePrefix to MaxSmsCommand.entries.map { it.rawValue },
+        MaxTalkCommand.NamespacePrefix to MaxTalkCommand.entries.map { it.rawValue },
+        MaxLocationCommand.NamespacePrefix to MaxLocationCommand.entries.map { it.rawValue },
+        MaxDeviceCommand.NamespacePrefix to MaxDeviceCommand.entries.map { it.rawValue },
+        MaxNotificationsCommand.NamespacePrefix to MaxNotificationsCommand.entries.map { it.rawValue },
+        MaxSystemCommand.NamespacePrefix to MaxSystemCommand.entries.map { it.rawValue },
+        MaxPhotosCommand.NamespacePrefix to MaxPhotosCommand.entries.map { it.rawValue },
+        MaxContactsCommand.NamespacePrefix to MaxContactsCommand.entries.map { it.rawValue },
+        MaxCalendarCommand.NamespacePrefix to MaxCalendarCommand.entries.map { it.rawValue },
+        MaxMotionCommand.NamespacePrefix to MaxMotionCommand.entries.map { it.rawValue },
+        MaxCallLogCommand.NamespacePrefix to MaxCallLogCommand.entries.map { it.rawValue },
       )
 
     val commands = groups.flatMap { (prefix, values) -> values.onEach { assertTrue(it.startsWith(prefix)) } }

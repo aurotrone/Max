@@ -1,6 +1,6 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.VoiceCaptureMode
+import ai.max.app.VoiceCaptureMode
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

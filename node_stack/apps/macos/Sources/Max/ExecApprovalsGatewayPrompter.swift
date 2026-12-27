@@ -1,14 +1,14 @@
 import CoreGraphics
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import OSLog
 
 @MainActor
 final class ExecApprovalsGatewayPrompter {
     static let shared = ExecApprovalsGatewayPrompter()
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "exec-approvals.gateway")
+    private let logger = Logger(subsystem: "ai.max", category: "exec-approvals.gateway")
     private let gateway: GatewayConnection
     private var task: Task<Void, Never>?
     private var promptTasks: [PromptKey: PromptTask] = [:]
@@ -76,7 +76,7 @@ final class ExecApprovalsGatewayPrompter {
         switch evt.event {
         case "exec.approval.requested", "exec.approval.resolved":
             kind = .exec
-        case "aurotrone.approval.requested", "aurotrone.approval.resolved":
+        case "max.approval.requested", "max.approval.resolved":
             kind = .systemAgent
         default:
             return

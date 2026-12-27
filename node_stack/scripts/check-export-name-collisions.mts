@@ -507,8 +507,8 @@ export function collectModuleExportNames(
       ![
         "src/shared/lazy-runtime.js",
         "src/plugin-sdk/lazy-runtime.js",
-        "aurotrone/plugin-sdk/lazy-runtime",
-        "@aurotrone/plugin-sdk/lazy-runtime",
+        "max/plugin-sdk/lazy-runtime",
+        "@max/plugin-sdk/lazy-runtime",
       ].includes(source)
     ) {
       continue;
@@ -695,11 +695,11 @@ const workerProtocolModules = new Map<string, ReadonlySet<string>>([
   ],
   [
     "createSqliteWorkerBackend",
-    new Set(["src/state/aurotrone-state.worker.ts", "src/state/aurotrone-agent-execution.worker.ts"]),
+    new Set(["src/state/max-state.worker.ts", "src/state/max-agent-execution.worker.ts"]),
   ],
   [
     "openExistingSqliteWorkerBackend",
-    new Set(["src/state/aurotrone-state.worker.ts", "src/state/aurotrone-agent-execution.worker.ts"]),
+    new Set(["src/state/max-state.worker.ts", "src/state/max-agent-execution.worker.ts"]),
   ],
   [
     "bindSqliteWorkerBackend",
@@ -727,7 +727,7 @@ const workerProtocolModules = new Map<string, ReadonlySet<string>>([
       "src/agents/plugin-model-catalog-read.worker.ts",
       "src/config/sessions/session-transcript.worker.ts",
       "src/infra/sqlite-store.worker.ts",
-      "src/state/aurotrone-state-read.worker.ts",
+      "src/state/max-state-read.worker.ts",
     ]),
   ],
 ]);

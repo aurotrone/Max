@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
 import UserNotifications
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 private final class MockNotificationCenter: NotificationCentering, @unchecked Sendable {
     var authorization: NotificationAuthorizationStatus = .authorized
@@ -38,7 +38,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
         let prompt = ApprovalNotificationBridge.parsePrompt(
             actionIdentifier: UNNotificationDefaultActionIdentifier,
             userInfo: [
-                "aurotrone": [
+                "max": [
                     "kind": ApprovalNotificationBridge.exec.requestedKind,
                     "approvalId": "approval-123",
                     "gatewayDeviceId": "gateway-a",
@@ -54,7 +54,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
         let prompt = ApprovalNotificationBridge.parsePrompt(
             actionIdentifier: ApprovalNotificationBridge.exec.reviewActionIdentifier,
             userInfo: [
-                "aurotrone": [
+                "max": [
                     "kind": ApprovalNotificationBridge.exec.requestedKind,
                     "approvalId": "approval-456",
                     "gatewayDeviceId": "gateway-b",
@@ -68,9 +68,9 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
 
     @Test func `parse prompt ignores unexpected action identifiers`() {
         let prompt = ApprovalNotificationBridge.parsePrompt(
-            actionIdentifier: "aurotrone.exec-approval.allow-once",
+            actionIdentifier: "max.exec-approval.allow-once",
             userInfo: [
-                "aurotrone": [
+                "max": [
                     "kind": ApprovalNotificationBridge.exec.requestedKind,
                     "approvalId": "approval-789",
                 ],
@@ -85,7 +85,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
             NotificationSnapshot(
                 identifier: "remote-approval-1",
                 userInfo: [
-                    "aurotrone": [
+                    "max": [
                         "kind": ApprovalNotificationBridge.exec.requestedKind,
                         "approvalId": "approval-123",
                         "gatewayDeviceId": "gateway-a",
@@ -94,7 +94,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
             NotificationSnapshot(
                 identifier: "remote-other",
                 userInfo: [
-                    "aurotrone": [
+                    "max": [
                         "kind": ApprovalNotificationBridge.exec.requestedKind,
                         "approvalId": "approval-123",
                         "gatewayDeviceId": "gateway-b",
@@ -125,7 +125,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
             "approval\u{FEFF}",
         ] {
             let prompt = try #require(ApprovalNotificationBridge.parseRequestedPush(userInfo: [
-                "aurotrone": [
+                "max": [
                     "kind": ApprovalNotificationBridge.exec.requestedKind,
                     "approvalId": approvalID,
                 ],
@@ -135,7 +135,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
 
         for approvalID in ["", ".", ".."] {
             #expect(ApprovalNotificationBridge.parseRequestedPush(userInfo: [
-                "aurotrone": [
+                "max": [
                     "kind": ApprovalNotificationBridge.exec.requestedKind,
                     "approvalId": approvalID,
                 ],
@@ -146,7 +146,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
     @Test func `gateway device owners preserve all nonempty exact bytes`() throws {
         for exactOwner in ["\u{0085}gateway-e\u{0301}\u{0085}", " gateway", "gateway\u{FEFF}"] {
             let prompt = try #require(ApprovalNotificationBridge.parseRequestedPush(userInfo: [
-                "aurotrone": [
+                "max": [
                     "kind": ApprovalNotificationBridge.exec.requestedKind,
                     "approvalId": "approval-owner-exact",
                     "gatewayDeviceId": exactOwner,
@@ -157,7 +157,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
 
         for invalidOwner in [""] {
             #expect(ApprovalNotificationBridge.parseRequestedPush(userInfo: [
-                "aurotrone": [
+                "max": [
                     "kind": ApprovalNotificationBridge.exec.requestedKind,
                     "approvalId": "approval-owner-invalid",
                     "gatewayDeviceId": invalidOwner,
@@ -184,7 +184,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
             NotificationSnapshot(
                 identifier: "composed-request",
                 userInfo: [
-                    "aurotrone": [
+                    "max": [
                         "kind": ApprovalNotificationBridge.exec.requestedKind,
                         "approvalId": composedID,
                         "gatewayDeviceId": "gateway-a",
@@ -193,7 +193,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
             NotificationSnapshot(
                 identifier: "decomposed-request",
                 userInfo: [
-                    "aurotrone": [
+                    "max": [
                         "kind": ApprovalNotificationBridge.exec.requestedKind,
                         "approvalId": decomposedID,
                         "gatewayDeviceId": "gateway-a",
@@ -258,7 +258,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
 
     @Test func `legacy ownerless approval pushes remain parseable for authenticated route validation`() {
         let userInfo: [AnyHashable: Any] = [
-            "aurotrone": [
+            "max": [
                 "kind": ApprovalNotificationBridge.exec.requestedKind,
                 "approvalId": "approval-ownerless",
             ],
@@ -277,7 +277,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
             NotificationSnapshot(
                 identifier: "legacy-ownerless",
                 userInfo: [
-                    "aurotrone": [
+                    "max": [
                         "kind": ApprovalNotificationBridge.exec.requestedKind,
                         "approvalId": "approval-shared",
                     ],
@@ -285,7 +285,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
             NotificationSnapshot(
                 identifier: "other-owner",
                 userInfo: [
-                    "aurotrone": [
+                    "max": [
                         "kind": ApprovalNotificationBridge.exec.requestedKind,
                         "approvalId": "approval-shared",
                         "gatewayDeviceId": "gateway-b",
@@ -314,14 +314,14 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
 @Suite(.serialized) struct PluginApprovalNotificationBridgeTests {
     @Test func `parses requested and resolved plugin pushes with kind tag`() throws {
         let requested = try #require(ApprovalNotificationBridge.parseRequestedPush(userInfo: [
-            "aurotrone": [
+            "max": [
                 "kind": ApprovalNotificationBridge.plugin.requestedKind,
                 "approvalId": "plugin-approval-1",
                 "gatewayDeviceId": "gateway-a",
             ],
         ], kind: .plugin))
         let resolved = try #require(ApprovalNotificationBridge.parseResolvedPush(userInfo: [
-            "aurotrone": [
+            "max": [
                 "kind": ApprovalNotificationBridge.plugin.resolvedKind,
                 "approvalId": "plugin-approval-1",
                 "gatewayDeviceId": "gateway-a",
@@ -337,7 +337,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
 
     @Test func `routes default tap and plugin review action`() {
         let userInfo: [AnyHashable: Any] = [
-            "aurotrone": [
+            "max": [
                 "kind": ApprovalNotificationBridge.plugin.requestedKind,
                 "approvalId": "plugin-approval-2",
             ],
@@ -353,13 +353,13 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
 
     @Test func `exec and plugin bridges do not cross match`() {
         let execUserInfo: [AnyHashable: Any] = [
-            "aurotrone": [
+            "max": [
                 "kind": ApprovalNotificationBridge.exec.requestedKind,
                 "approvalId": "shared-approval-id",
             ],
         ]
         let pluginUserInfo: [AnyHashable: Any] = [
-            "aurotrone": [
+            "max": [
                 "kind": ApprovalNotificationBridge.plugin.requestedKind,
                 "approvalId": "shared-approval-id",
             ],
@@ -381,7 +381,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
             NotificationSnapshot(
                 identifier: "plugin-request",
                 userInfo: [
-                    "aurotrone": [
+                    "max": [
                         "kind": ApprovalNotificationBridge.plugin.requestedKind,
                         "approvalId": "shared-approval-id",
                         "gatewayDeviceId": "gateway-a",
@@ -390,7 +390,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
             NotificationSnapshot(
                 identifier: "exec-request",
                 userInfo: [
-                    "aurotrone": [
+                    "max": [
                         "kind": ApprovalNotificationBridge.exec.requestedKind,
                         "approvalId": "shared-approval-id",
                         "gatewayDeviceId": "gateway-a",

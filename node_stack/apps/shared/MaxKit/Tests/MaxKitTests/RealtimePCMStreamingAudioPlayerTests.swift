@@ -1,7 +1,7 @@
 #if Talk && canImport(ElevenLabsKit) && (os(iOS) || os(macOS))
 import Foundation
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 private struct RealtimePCMPlaybackWaitTimeout: Error {
     let label: String

@@ -8,12 +8,12 @@ import {
 
 type PluginRuntimeAssetPlan = {
   packageDir: string;
-  packageJson: Record<string, unknown> & { aurotrone?: { assetScripts?: { build?: unknown } } };
+  packageJson: Record<string, unknown> & { max?: { assetScripts?: { build?: unknown } } };
   pluginDir: string;
 };
 
 function resolvePackageAssetBuildCommand(packageJson: PluginRuntimeAssetPlan["packageJson"]) {
-  const command = packageJson?.aurotrone?.assetScripts?.build;
+  const command = packageJson?.max?.assetScripts?.build;
   return typeof command === "string" && command.trim() ? command.trim() : null;
 }
 

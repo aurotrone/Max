@@ -14,8 +14,8 @@ struct DeepLinkAgentPromptAlert: ViewModifier {
     func body(content: Content) -> some View {
         content.alert(item: self.promptBinding) { prompt in
             Alert(
-                title: Text("Run Aurotrone agent?")
-                    .font(AurotroneType.headline),
+                title: Text("Run Max agent?")
+                    .font(MaxType.headline),
                 message: Text(verbatim: String(
                     format: String(localized: """
                     Message:
@@ -26,16 +26,16 @@ struct DeepLinkAgentPromptAlert: ViewModifier {
                     """),
                     prompt.messagePreview,
                     prompt.urlPreview))
-                    .font(AurotroneType.subhead),
+                    .font(MaxType.subhead),
                 primaryButton: .cancel(
                     Text("Cancel")
-                        .font(AurotroneType.subheadSemiBold))
+                        .font(MaxType.subheadSemiBold))
                 {
                     self.appModel.declinePendingAgentDeepLinkPrompt()
                 },
                 secondaryButton: .default(
                     Text("Run")
-                        .font(AurotroneType.subheadSemiBold))
+                        .font(MaxType.subheadSemiBold))
                 {
                     Task { await self.appModel.approvePendingAgentDeepLinkPrompt() }
                 })

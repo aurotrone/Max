@@ -1,13 +1,13 @@
 import SwiftUI
 import UIKit
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 final class ChatWorkingLabelRenderingTests: XCTestCase {
     func testWorkingLabelShimmerStopsWhenAnswerBegins() async throws {
-        let model = AurotroneChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
-        let host = UIHostingController(rootView: AurotroneChatView(
+        let model = MaxChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
+        let host = UIHostingController(rootView: MaxChatView(
             viewModel: model, loadsOnAppear: false, showsAssistantAvatars: false, showsComposer: false))
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive })
@@ -23,7 +23,7 @@ final class ChatWorkingLabelRenderingTests: XCTestCase {
         }
 
         func send(_ json: String) async throws {
-            let event = try JSONDecoder().decode(AurotroneChatEventPayload.self, from: Data(json.utf8))
+            let event = try JSONDecoder().decode(MaxChatEventPayload.self, from: Data(json.utf8))
             await model.handleTransportEvent(.chat(event))?.value
         }
 

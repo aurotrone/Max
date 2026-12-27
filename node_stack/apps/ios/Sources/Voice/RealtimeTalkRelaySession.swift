@@ -1,6 +1,6 @@
 import AVFAudio
 import Foundation
-import AurotroneKit
+import MaxKit
 
 private func makeRealtimeAudioTapBlock(
     inputSampleRate: Double,

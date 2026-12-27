@@ -4,7 +4,7 @@
  * @kind problem
  * @problem.severity error
  * @precision high
- * @id js/aurotrone/raw-socket-callsite-classification
+ * @id js/max/raw-socket-callsite-classification
  * @tags maintainability
  *       security
  *       external/cwe/cwe-441

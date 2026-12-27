@@ -12,7 +12,7 @@ const root = path.resolve(process.argv[2]);
 const fileCount = Number(process.argv[3] ?? 64_000);
 const sampleCount = Number(process.argv[4] ?? 5);
 const mode = process.argv[5] ?? "prepared";
-const trustedAncestors = process.env.AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS;
+const trustedAncestors = process.env.MAX_NODE_TRUSTED_WRITABLE_ANCESTORS;
 assert.ok(
   [
     "prepared",
@@ -29,11 +29,11 @@ const prepareArtifacts = mode === "prepared" || mode === "snapshot" || mode === 
 assert.ok(Number.isSafeInteger(fileCount) && fileCount > 0);
 assert.ok(Number.isSafeInteger(sampleCount) && sampleCount > 0);
 await fs.mkdir(root, { mode: 0o700 });
-process.env.AUROTRONE_STATE_DIR = path.join(root, "gateway-state");
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+process.env.MAX_STATE_DIR = path.join(root, "gateway-state");
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 process.env.GIT_CONFIG_GLOBAL = os.devNull;
 process.env.GIT_CONFIG_NOSYSTEM = "1";
-process.env.AUROTRONE_PREPARED_STARTUP_TRACE = path.join(root, "steps.jsonl");
+process.env.MAX_PREPARED_STARTUP_TRACE = path.join(root, "steps.jsonl");
 const observer = new URL("./prepared-startup-observer.mjs", import.meta.url);
 process.env.NODE_OPTIONS =
   `${process.env.NODE_OPTIONS ?? ""} --import=${fileURLToPath(observer)}`.trim();
@@ -58,7 +58,7 @@ const { withSessionRepositoryPublicationCheckpoint } =
   await import("../../src/gateway/worker-environments/session-repository-checkpoints.js");
 const { getSessionRepositoryWorkspaceStore } =
   await import("../../src/state/session-repository-workspaces.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { captureWorkspaceManifest } =
   await import("../../src/gateway/worker-environments/workspace-manifest-worker.js");
 const { serializeWorkerWorkspaceManifest } =
@@ -143,14 +143,14 @@ try {
     };
     const ownerRoot = path.join(
       nodeHome,
-      ".aurotrone-worker",
+      ".max-worker",
       "prepared",
       identity.gatewayNamespace,
       identity.cacheKey,
     );
     const workspaceDir = path.join(ownerRoot, "workspace");
     const homeDir = path.join(ownerRoot, "home");
-    const manifests = path.join(homeDir, ".aurotrone-worker", "manifests");
+    const manifests = path.join(homeDir, ".max-worker", "manifests");
     await fs.mkdir(workspaceDir, { recursive: true, mode: 0o700 });
     await fs.mkdir(manifests, { recursive: true, mode: 0o700 });
     const git = (...args: string[]) =>
@@ -195,9 +195,9 @@ try {
     }
     const env = {
       ...process.env,
-      ...(trustedAncestors ? { AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS: trustedAncestors } : {}),
+      ...(trustedAncestors ? { MAX_NODE_TRUSTED_WRITABLE_ANCESTORS: trustedAncestors } : {}),
       HOME: nodeHome,
-      AUROTRONE_STATE_DIR: path.join(nodeHome, "state"),
+      MAX_STATE_DIR: path.join(nodeHome, "state"),
     };
     const runtimeOptions = {
       env,
@@ -208,7 +208,7 @@ try {
       for (let pairSample = 0; pairSample < sampleCount; pairSample++) {
         const node = createFreshNode({
           ...env,
-          AUROTRONE_STATE_DIR: path.join(nodeHome, `witness-state-${pairSample}`),
+          MAX_STATE_DIR: path.join(nodeHome, `witness-state-${pairSample}`),
         });
         const registration = {
           action: "register" as const,
@@ -406,7 +406,7 @@ try {
         registration.environmentId = identity.environmentId;
         runtime = createFreshNode({
           ...env,
-          AUROTRONE_STATE_DIR: path.join(nodeHome, "fork-state"),
+          MAX_STATE_DIR: path.join(nodeHome, "fork-state"),
         });
         await timed("forkRegistration", () => runtime.prepare(registration));
       }
@@ -576,7 +576,7 @@ try {
           assert.equal(checkpoint.gitHistory.unavailableReason, undefined);
         },
       );
-      const receiptRaw = await fs.readFile(process.env.AUROTRONE_PREPARED_STARTUP_TRACE, "utf8");
+      const receiptRaw = await fs.readFile(process.env.MAX_PREPARED_STARTUP_TRACE, "utf8");
       const receipts: Array<{ name: string; startMs: number; elapsedMs: number }> = receiptRaw
         .trim()
         .split("\n")
@@ -597,7 +597,7 @@ try {
     }
   }
 } finally {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   trace.close();
 }
 console.log(

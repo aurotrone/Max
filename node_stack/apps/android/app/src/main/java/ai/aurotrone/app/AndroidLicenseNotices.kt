@@ -1,8 +1,8 @@
-package ai.aurotrone.app
+package ai.max.app
 
 import android.content.res.AssetManager
 
-internal const val ANDROID_LICENSE_ASSET_DIRECTORY = "aurotrone/licenses"
+internal const val ANDROID_LICENSE_ASSET_DIRECTORY = "max/licenses"
 
 internal data class AndroidLicenseNotice(
   val title: String,

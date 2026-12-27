@@ -1,14 +1,14 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
-struct AurotroneMascotAnimatorTests {
-    private func makeAnimator(seed: UInt64 = 7, interactive: Bool = false) -> AurotroneMascotAnimator {
-        AurotroneMascotAnimator(seed: seed, hourOfDay: 12, allowsAutoSleep: interactive)
+struct MaxMascotAnimatorTests {
+    private func makeAnimator(seed: UInt64 = 7, interactive: Bool = false) -> MaxMascotAnimator {
+        MaxMascotAnimator(seed: seed, hourOfDay: 12, allowsAutoSleep: interactive)
     }
 
     @Test func `poses stay inside drawable bounds for every mood`() {
-        for mood in AurotroneMascotMood.allCases {
+        for mood in MaxMascotMood.allCases {
             let animator = self.makeAnimator()
             _ = animator.pose(at: 0)
             animator.setMood(mood, at: 0)
@@ -119,7 +119,7 @@ struct AurotroneMascotAnimatorTests {
         #expect(animated.accessory == .nightcap)
         #expect(animated.accessoryAmount == 1)
 
-        let staticPose = AurotroneMascotPose.staticPose(for: .sleepy)
+        let staticPose = MaxMascotPose.staticPose(for: .sleepy)
         #expect(staticPose.accessory == .nightcap)
         #expect(staticPose.accessoryAmount == 1)
     }
@@ -278,21 +278,21 @@ struct AurotroneMascotAnimatorTests {
     }
 
     @Test func `static poses carry the mood signature`() {
-        let sad = AurotroneMascotPose.staticPose(for: .sad)
+        let sad = MaxMascotPose.staticPose(for: .sad)
         #expect(sad.antennaDroop > 0)
         #expect(sad.mouthCurve < 0)
-        let celebrating = AurotroneMascotPose.staticPose(for: .celebrating)
+        let celebrating = MaxMascotPose.staticPose(for: .celebrating)
         #expect(celebrating.leftAuroDegrees > 0)
         #expect(celebrating.mouthCurve > 0)
-        let idle = AurotroneMascotPose.staticPose(for: .idle)
-        #expect(idle == AurotroneMascotPose())
-        let working = AurotroneMascotPose.staticPose(for: .working)
+        let idle = MaxMascotPose.staticPose(for: .idle)
+        #expect(idle == MaxMascotPose())
+        let working = MaxMascotPose.staticPose(for: .working)
         #expect(working.hardHat == 1)
         #expect(working.rightAuroDegrees < 0)
     }
 
     @Test func `clamp channels bounds every channel`() {
-        var pose = AurotroneMascotPose()
+        var pose = MaxMascotPose()
         pose.floatOffset = -100
         pose.bodyStretch = 3
         pose.bodyTilt = -90

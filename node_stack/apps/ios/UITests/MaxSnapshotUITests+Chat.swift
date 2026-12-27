@@ -2,10 +2,10 @@ import UIKit
 import Vision
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func testFirstSendStaysBelowHeaderWhileWaitingForReply() throws {
         self.launchApp(for: Self.chatScreenshotTarget, appearance: "light", additionalArguments: [
-            "--aurotrone-empty-chat-fixture", "--aurotrone-hold-initial-chat-run",
+            "--max-empty-chat-fixture", "--max-hold-initial-chat-run",
         ])
         let app = try XCTUnwrap(self.app)
         try self.startNewChatFromSidebar()
@@ -35,9 +35,9 @@ extension AurotroneSnapshotUITests {
         var gaps: [CGFloat] = []
         for (history, appearance) in [("shared-chat", "dark"), ("empty-chat", "light")] {
             launchApp(for: Self.chatScreenshotTarget, appearance: appearance, additionalArguments: [
-                "--aurotrone-reset-onboarding", "--aurotrone-activity-fixture", "--aurotrone-\(history)-fixture",
-                "--aurotrone-activity-fixture-working", "8",
-                "--aurotrone-hold-initial-chat-run",
+                "--max-reset-onboarding", "--max-activity-fixture", "--max-\(history)-fixture",
+                "--max-activity-fixture-working", "8",
+                "--max-hold-initial-chat-run",
             ])
             let app = try XCTUnwrap(self.app)
             let pills = app.buttons["chat-activity-pill-subagents"]
@@ -84,7 +84,7 @@ extension AurotroneSnapshotUITests {
     func testSlashSuggestionsScrollWithoutMovingChat() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Phone composer")
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-slash-catalog-fixture", "--aurotrone-numbered-prompt-fixture",
+            "--max-slash-catalog-fixture", "--max-numbered-prompt-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -164,7 +164,7 @@ extension AurotroneSnapshotUITests {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Compact landscape chat")
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-chat-switch-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-chat-switch-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(self.agentIdentity(in: app).waitForExistence(timeout: 6))
         let identity = self.agentIdentity(in: app)
@@ -186,14 +186,14 @@ extension AurotroneSnapshotUITests {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-chat-switch-fixture", "--aurotrone-long-project-title-fixture",
+            "--max-chat-switch-fixture", "--max-long-project-title-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         try self.openSidebarWithSlowEdgeDrag()
         let regular = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Launch plan")).firstMatch
         XCTAssertTrue(regular.waitForExistence(timeout: 5))
         regular.tap()
-        XCTAssertTrue(app.staticTexts["AUROTRONE_SWITCH_B_LATEST"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["MAX_SWITCH_B_LATEST"].waitForExistence(timeout: 5))
         let identity = self.agentIdentity(in: app)
         XCTAssertTrue(identity.label.contains("Fieldnotes"))
         for orientation in [UIDeviceOrientation.landscapeLeft, .landscapeRight] {
@@ -216,7 +216,7 @@ extension AurotroneSnapshotUITests {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture",
+            "--max-activity-fixture", "--max-native-child-chat-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         app.buttons["chat-activity-pill-subagents"].tap()
@@ -276,17 +276,17 @@ extension AurotroneSnapshotUITests {
         }
 
         XCUIDevice.shared.orientation = .landscapeLeft
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-chat-switch-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-chat-switch-fixture"])
         let normal = try XCTUnwrap(self.app)
         let normalCutoff = try check(
             normal,
-            first: normal.staticTexts["AUROTRONE_SWITCH_A_FIRST"],
+            first: normal.staticTexts["MAX_SWITCH_A_FIRST"],
             control: normal.buttons["RootTabs.Sidebar.Show"],
             name: "normal")
 
         XCUIDevice.shared.orientation = .portrait
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture",
+            "--max-activity-fixture", "--max-native-child-chat-fixture",
         ])
         let child = try XCTUnwrap(self.app)
         let pill = child.buttons["chat-activity-pill-subagents"]
@@ -312,7 +312,7 @@ extension AurotroneSnapshotUITests {
     func testNewChatFromSidebarFocusesDraft() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Phone drawer")
         self.launchApp(for: Self.chatScreenshotTarget, appearance: "light", additionalArguments: [
-            "--aurotrone-empty-chat-fixture",
+            "--max-empty-chat-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -393,7 +393,7 @@ extension AurotroneSnapshotUITests {
             for: Self.chatScreenshotTarget,
             appearance: "dark",
             screenshotMode: true,
-            additionalArguments: ["--aurotrone-empty-chat-fixture", "--aurotrone-slow-model-catalog-fixture"])
+            additionalArguments: ["--max-empty-chat-fixture", "--max-slow-model-catalog-fixture"])
         self.app = app
         app.launch()
         let input = self.chatMessageInput(in: app)
@@ -445,7 +445,7 @@ extension AurotroneSnapshotUITests {
             for: Self.chatScreenshotTarget,
             appearance: appearance,
             initialSidebarVisible: true,
-            additionalArguments: ["--aurotrone-empty-chat-fixture", "--aurotrone-provider-marks-fixture"] + arguments)
+            additionalArguments: ["--max-empty-chat-fixture", "--max-provider-marks-fixture"] + arguments)
         let app = try XCTUnwrap(self.app)
         try self.startNewChatFromSidebar()
         // A new chat opens with the draft focused; tapping it again would raise the edit menu over the controls.
@@ -472,7 +472,7 @@ extension AurotroneSnapshotUITests {
 
     func testLongModelPreservesComposerControlsAcrossFirstSend() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-empty-chat-fixture", "--aurotrone-composer-model-layout-fixture",
+            "--max-empty-chat-fixture", "--max-composer-model-layout-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         try self.startNewChatFromSidebar()
@@ -538,7 +538,7 @@ extension AurotroneSnapshotUITests {
     func testAddingRecentPhotosFocusesDraft() throws {
         XCUIApplication().resetAuthorizationStatus(for: .photos)
         self.launchApp(for: Self.chatScreenshotTarget, appearance: "light", additionalArguments: [
-            "--aurotrone-empty-chat-fixture",
+            "--max-empty-chat-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(self.chatMessageInput(in: app).waitForExistence(timeout: 8))
@@ -580,7 +580,7 @@ extension AurotroneSnapshotUITests {
 
     func testHoldingAnotherRecentPhotoOpensItsOwnMenu() throws {
         XCUIApplication().resetAuthorizationStatus(for: .photos)
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-empty-chat-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-empty-chat-fixture"])
         let app = try XCTUnwrap(self.app)
         self.openRecentPhotos(in: app)
         let first = app.buttons.matching(identifier: "chat-composer-add-photo-0").firstMatch
@@ -605,7 +605,7 @@ extension AurotroneSnapshotUITests {
             self.launchApp(
                 for: Self.chatScreenshotTarget,
                 appearance: appearance,
-                additionalArguments: ["--aurotrone-add-slow-catalog"])
+                additionalArguments: ["--max-add-slow-catalog"])
             let app = try XCTUnwrap(self.app)
             let add = app.buttons["chat-attachment-picker"]
             let close = app.buttons["chat-composer-add-close"]
@@ -633,7 +633,7 @@ extension AurotroneSnapshotUITests {
             self.launchApp(
                 for: Self.chatScreenshotTarget,
                 appearance: appearance,
-                additionalArguments: ["--aurotrone-add-empty-catalog"])
+                additionalArguments: ["--max-add-empty-catalog"])
             let app = try XCTUnwrap(self.app)
             app.buttons["chat-attachment-picker"].tap()
             XCTAssertTrue(app.buttons["chat-composer-add-files"].waitForExistence(timeout: 4))
@@ -653,7 +653,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testAddSheetCloseRestoresOnlyPriorDraftFocus() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-empty-chat-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-empty-chat-fixture"])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
         let keyboard = app.keyboards.firstMatch
@@ -769,7 +769,7 @@ extension AurotroneSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "chat-stop-guard"),
-            additionalArguments: ["--aurotrone-hold-initial-chat-run"])
+            additionalArguments: ["--max-hold-initial-chat-run"])
 
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -802,7 +802,7 @@ extension AurotroneSnapshotUITests {
 
     func testNotSentMenuReturnsTheMessageToTheComposer() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-hold-initial-chat-run", "--aurotrone-queue-menu-fixture", "--aurotrone-empty-chat-fixture",
+            "--max-hold-initial-chat-run", "--max-queue-menu-fixture", "--max-empty-chat-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -833,9 +833,9 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "chat-send-menu"),
             additionalArguments: [
-                "--aurotrone-hold-initial-chat-run",
-                "--aurotrone-queue-menu-fixture",
-                "--aurotrone-empty-chat-fixture",
+                "--max-hold-initial-chat-run",
+                "--max-queue-menu-fixture",
+                "--max-empty-chat-fixture",
             ])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -878,7 +878,7 @@ extension AurotroneSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "chat-text-draft-stop-active-response"),
-            additionalArguments: ["--aurotrone-hold-initial-chat-run"])
+            additionalArguments: ["--max-hold-initial-chat-run"])
 
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -921,7 +921,7 @@ extension AurotroneSnapshotUITests {
                 name: "chat-voice-note-stop-active-response"),
             // Lab Macs have no audio input, so a real recording can't start in the simulator. The fixture
             // keeps the permission request and records silence.
-            additionalArguments: ["--aurotrone-hold-initial-chat-run", "--aurotrone-voice-note-fixture"])
+            additionalArguments: ["--max-hold-initial-chat-run", "--max-voice-note-fixture"])
 
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -987,7 +987,7 @@ extension AurotroneSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "voice-consult-rows"),
-            additionalArguments: ["--aurotrone-voice-consult-rows-fixture"])
+            additionalArguments: ["--max-voice-consult-rows-fixture"])
         let app = try XCTUnwrap(self.app)
         let latest = app.staticTexts
             .matching(NSPredicate(format: "label BEGINSWITH %@", "VOICE_SPOKEN_AFTER"))
@@ -1007,7 +1007,7 @@ extension AurotroneSnapshotUITests {
     func testTemplatePluginReceipts() throws {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "template-plugin-receipts"),
-            additionalArguments: ["--aurotrone-template-plugin-receipts-fixture", "--aurotrone-no-reactions-fixture"])
+            additionalArguments: ["--max-template-plugin-receipts-fixture", "--max-no-reactions-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Set up the weekly report template."].waitForExistence(timeout: 8))
         self.attachScreenshot(named: "template-plugin-receipts")
@@ -1022,7 +1022,7 @@ extension AurotroneSnapshotUITests {
     func testRestartNotices() throws {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "restart-notices"),
-            additionalArguments: ["--aurotrone-restart-notices-fixture", "--aurotrone-no-reactions-fixture"])
+            additionalArguments: ["--max-restart-notices-fixture", "--max-no-reactions-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Export the review notes when the build finishes."].waitForExistence(timeout: 8))
         self.attachScreenshot(named: "restart-notices")
@@ -1038,7 +1038,7 @@ extension AurotroneSnapshotUITests {
     func testCatalogTruncation() throws {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "catalog-truncation"),
-            additionalArguments: ["--aurotrone-catalog-truncation-fixture", "--aurotrone-no-reactions-fixture"])
+            additionalArguments: ["--max-catalog-truncation-fixture", "--max-no-reactions-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Which tools did that session have?"].waitForExistence(timeout: 8))
         self.attachScreenshot(named: "catalog-truncation")
@@ -1050,7 +1050,7 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: ScreenshotTarget(
                 initialTab: "chat", initialDestination: "chat", name: "system-notices"),
-            additionalArguments: ["--aurotrone-system-notices-fixture", "--aurotrone-no-reactions-fixture"])
+            additionalArguments: ["--max-system-notices-fixture", "--max-no-reactions-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Notice fixture ready."].waitForExistence(timeout: 8))
         self.attachScreenshot(named: "system-notices-collapsed")
@@ -1070,7 +1070,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testRejectedSendKeepsKeyboardAndDraft() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-empty-chat-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-empty-chat-fixture"])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
         XCTAssertTrue(input.waitForExistence(timeout: 8))
@@ -1092,10 +1092,10 @@ extension AurotroneSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "keyboard-follow"),
-            additionalArguments: ["--aurotrone-long-chat-fixture"])
+            additionalArguments: ["--max-long-chat-fixture"])
         let app = try XCTUnwrap(self.app)
 
-        let latestSeededReply = app.staticTexts["AUROTRONE_LONG_CHAT_LATEST"]
+        let latestSeededReply = app.staticTexts["MAX_LONG_CHAT_LATEST"]
         XCTAssertTrue(latestSeededReply.waitForExistence(timeout: 8))
         let transcript = try self.chatTranscript(in: app)
         let work = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Worked")).firstMatch
@@ -1282,7 +1282,7 @@ extension AurotroneSnapshotUITests {
     func testAnthropicWorkChunksKeepNarrationVisibleInOrder() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-anthropic-work-chunks-fixture", "--aurotrone-no-reactions-fixture"])
+            additionalArguments: ["--max-anthropic-work-chunks-fixture", "--max-no-reactions-fixture"])
         let app = try XCTUnwrap(self.app)
         let first = app.staticTexts["I will read the sample file."]
         let second = app.staticTexts["The file looks good. I will run the check."]
@@ -1324,7 +1324,7 @@ extension AurotroneSnapshotUITests {
     func testUnknownOutcomeStepUsesLocalToolTitle() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-step-labels-fixture"])
+            additionalArguments: ["--max-step-labels-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Local readiness checked."].waitForExistence(timeout: 8))
         let work = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Worked")).firstMatch
@@ -1381,7 +1381,7 @@ extension AurotroneSnapshotUITests {
     func testNestedCustomToolsExposeResultsQuietDetailsAndPendingAuthority() throws {
         self.executionTimeAllowance = 90
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-step-labels-fixture", "--aurotrone-nested-tools-fixture",
+            "--max-step-labels-fixture", "--max-nested-tools-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["Local readiness checked."].waitForExistence(timeout: 8))
@@ -1437,9 +1437,9 @@ extension AurotroneSnapshotUITests {
     func testCompletedWorkDisclosureKeepsFinalReplyVisible() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-long-chat-fixture"])
+            additionalArguments: ["--max-long-chat-fixture"])
         let app = try XCTUnwrap(self.app)
-        let latest = app.staticTexts["AUROTRONE_LONG_CHAT_LATEST"]
+        let latest = app.staticTexts["MAX_LONG_CHAT_LATEST"]
         XCTAssertTrue(latest.waitForExistence(timeout: 8))
         self.attachScreenshot(named: "completed-work-initial")
 
@@ -1478,9 +1478,9 @@ extension AurotroneSnapshotUITests {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Compact landscape chat")
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-chat-switch-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-chat-switch-fixture"])
         let app = try XCTUnwrap(self.app)
-        let latest = app.staticTexts["AUROTRONE_SWITCH_A_LATEST"]
+        let latest = app.staticTexts["MAX_SWITCH_A_LATEST"]
         XCTAssertTrue(latest.waitForExistence(timeout: 8))
         let transcript = try self.chatTranscript(in: app)
         let composer = app.otherElements["chat-composer-surface"]
@@ -1504,7 +1504,7 @@ extension AurotroneSnapshotUITests {
             XCUIDevice.shared.orientation = orientation
             self.launchApp(
                 for: Self.chatScreenshotTarget,
-                additionalArguments: ["--aurotrone-long-chat-fixture"])
+                additionalArguments: ["--max-long-chat-fixture"])
             let app = try XCTUnwrap(self.app)
             let composer = app.otherElements["chat-composer-surface"]
             XCTAssertTrue(composer.waitForExistence(timeout: 8))
@@ -1538,10 +1538,10 @@ extension AurotroneSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "existing-session-latest-output"),
-            additionalArguments: ["--aurotrone-long-chat-fixture"])
+            additionalArguments: ["--max-long-chat-fixture"])
         let app = try XCTUnwrap(self.app)
 
-        let latest = app.staticTexts["AUROTRONE_LONG_CHAT_LATEST"]
+        let latest = app.staticTexts["MAX_LONG_CHAT_LATEST"]
         XCTAssertTrue(latest.waitForExistence(timeout: 8))
         let composer = app.otherElements["chat-composer-surface"]
         XCTAssertTrue(composer.waitForExistence(timeout: 3))
@@ -1556,10 +1556,10 @@ extension AurotroneSnapshotUITests {
             for: Self.chatScreenshotTarget,
             appearance: "dark",
             screenshotMode: true,
-            additionalArguments: ["--aurotrone-chat-switch-fixture", "--aurotrone-slow-model-catalog-fixture"])
+            additionalArguments: ["--max-chat-switch-fixture", "--max-slow-model-catalog-fixture"])
         self.app = app
         app.launch()
-        let latest = app.staticTexts["AUROTRONE_SWITCH_A_LATEST"]
+        let latest = app.staticTexts["MAX_SWITCH_A_LATEST"]
         XCTAssertTrue(latest.waitForExistence(timeout: 8))
         XCTAssertTrue(latest.isHittable)
         let transcript = app.collectionViews.firstMatch
@@ -1579,19 +1579,19 @@ extension AurotroneSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "chat-switch-latest"),
-            additionalArguments: ["--aurotrone-chat-switch-fixture", "--aurotrone-slow-model-catalog-fixture"])
+            additionalArguments: ["--max-chat-switch-fixture", "--max-slow-model-catalog-fixture"])
         let app = try XCTUnwrap(self.app)
         let composer = app.otherElements["chat-composer-surface"]
-        XCTAssertTrue(app.staticTexts["AUROTRONE_SWITCH_A_LATEST"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["MAX_SWITCH_A_LATEST"].waitForExistence(timeout: 15))
 
         // The transcript paints while the held model catalog keeps the chat's load running.
         try self.selectSidebarDestination("Launch plan")
-        let latest = app.staticTexts["AUROTRONE_SWITCH_B_LATEST"]
+        let latest = app.staticTexts["MAX_SWITCH_B_LATEST"]
         let landedAtLatest = latest.waitForExistence(timeout: 2)
         self.attachScreenshot(named: "chat-switch-latest")
         XCTAssertTrue(landedAtLatest, "CHAT_SWITCH_LANDED_AWAY_FROM_LATEST")
         XCTAssertLessThanOrEqual(latest.frame.maxY, composer.frame.minY + 1)
-        let first = app.staticTexts["AUROTRONE_SWITCH_B_FIRST"]
+        let first = app.staticTexts["MAX_SWITCH_B_FIRST"]
         XCTAssertFalse(first.exists && first.isHittable)
         let transcript = app.collectionViews.firstMatch
         XCTAssertTrue(transcript.waitForExistence(timeout: 3))
@@ -1607,7 +1607,7 @@ extension AurotroneSnapshotUITests {
     func testTaskListLongPressOffersRefreshDismissAndClear() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-progress-card-fixture"])
+            additionalArguments: ["--max-progress-card-fixture"])
         let app = try XCTUnwrap(self.app)
         let card = app.buttons.matching(NSPredicate(
             format: "label BEGINSWITH %@", "Plan, 1 of 3 steps done")).firstMatch
@@ -1663,7 +1663,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testRewindRequiresConfirmationAndCancelKeepsDraft() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-reaction-tool-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-reaction-tool-fixture"])
         let app = try XCTUnwrap(self.app)
         let message = app.staticTexts["Great"]
         let input = self.chatMessageInput(in: app)
@@ -1712,7 +1712,7 @@ extension AurotroneSnapshotUITests {
         let prompt = "Check the release status and prepare the next steps."
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-no-reactions-fixture"])
+            additionalArguments: ["--max-no-reactions-fixture"])
         try self.sendFixtureChatMessage(prompt)
         let before = try XCTUnwrap(self.app)
         XCTAssertFalse(before.descendants(matching: .any).matching(NSPredicate(
@@ -1783,7 +1783,7 @@ extension AurotroneSnapshotUITests {
             XCTAssertEqual(actual.height, expected.height, accuracy: 0.01, file: file, line: line)
         }
 
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-reaction-tool-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-reaction-tool-fixture"])
         let app = try XCTUnwrap(self.app)
         let message = app.staticTexts["Great"]
         let neighbor = app.staticTexts["React to my message with an emoji"]
@@ -1833,7 +1833,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testFirstAndLastReactionUpdateOnlyTheSelectedReplyPill() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-reaction-tool-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-reaction-tool-fixture"])
         let app = try XCTUnwrap(self.app)
         let promptPill = app.buttons["chat-message-reactions-reaction-prompt"]
         let replyPill = app.buttons["chat-message-reactions-reply"]
@@ -1919,7 +1919,7 @@ extension AurotroneSnapshotUITests {
     func testLongMessageTextSelectionOpensExpanded() throws {
         XCUIDevice.shared.orientation = .portrait
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone sheet detents only")
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-numbered-prompt-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-numbered-prompt-fixture"])
         let app = try XCTUnwrap(self.app)
         let item = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Review item 3 ")).firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: 8))
@@ -2001,7 +2001,7 @@ extension AurotroneSnapshotUITests {
                 initialTab: "chat",
                 initialDestination: "chat",
                 name: "chat-empty-starters"),
-            additionalArguments: ["--aurotrone-empty-chat-fixture"])
+            additionalArguments: ["--max-empty-chat-fixture"])
 
         let starter = try XCTUnwrap(self.app?.buttons["chat-starter-summarize-status"])
         XCTAssertTrue(starter.waitForExistence(timeout: 8))
@@ -2009,7 +2009,7 @@ extension AurotroneSnapshotUITests {
         self.attachScreenshot(named: "chat-empty-starters")
 
         starter.tap()
-        let sentText = "Summarize the current Aurotrone status and tell me what needs attention."
+        let sentText = "Summarize the current Max status and tell me what needs attention."
         let sentRows = self.app?.staticTexts.matching(NSPredicate(format: "label == %@", sentText))
         XCTAssertTrue(sentRows?.firstMatch.waitForExistence(timeout: 5) == true)
         XCTAssertEqual(sentRows?.count, 1)
@@ -2026,7 +2026,7 @@ extension AurotroneSnapshotUITests {
                 initialDestination: "chat",
                 name: "chat-empty-starters-german"),
             additionalArguments: [
-                "--aurotrone-empty-chat-fixture",
+                "--max-empty-chat-fixture",
                 "-AppleLanguages",
                 "(de)",
                 "-AppleLocale",
@@ -2034,12 +2034,12 @@ extension AurotroneSnapshotUITests {
             ])
 
         XCTAssertTrue(self.app?.staticTexts["Woran möchtest du arbeiten?"].waitForExistence(timeout: 8) == true)
-        let starter = try XCTUnwrap(self.app?.buttons["Aurotrone-Status prüfen"])
+        let starter = try XCTUnwrap(self.app?.buttons["Max-Status prüfen"])
         XCTAssertTrue(starter.exists)
         starter.tap()
         XCTAssertTrue(
             self.app?.staticTexts[
-                "Fasse den aktuellen Aurotrone-Status zusammen und sage mir, was Aufmerksamkeit erfordert.",
+                "Fasse den aktuellen Max-Status zusammen und sage mir, was Aufmerksamkeit erfordert.",
             ].waitForExistence(timeout: 5) == true)
         self.attachScreenshot(named: "chat-empty-starters-german")
     }
@@ -2053,7 +2053,7 @@ extension AurotroneSnapshotUITests {
         }
 
         let app = XCUIApplication()
-        app.launchArguments += ["--aurotrone-reset-onboarding"]
+        app.launchArguments += ["--max-reset-onboarding"]
         app.launch()
         self.app = app
 
@@ -2118,9 +2118,9 @@ extension AurotroneSnapshotUITests {
     /// Only the loopback Gateway is synthetic; no production UI state is injected.
     func testManagedDocumentDownloadAndSystemShare() async throws {
         try XCTSkipUnless(
-            ProcessInfo.processInfo.environment["AUROTRONE_IOS_ATTACHMENT_FIXTURE_URL"] != nil,
+            ProcessInfo.processInfo.environment["MAX_IOS_ATTACHMENT_FIXTURE_URL"] != nil,
             "Run through scripts/test-ios-chat-attachments.sh with the owned loopback fixture")
-        let fixtureURL = try XCTUnwrap(ProcessInfo.processInfo.environment["AUROTRONE_IOS_ATTACHMENT_FIXTURE_URL"])
+        let fixtureURL = try XCTUnwrap(ProcessInfo.processInfo.environment["MAX_IOS_ATTACHMENT_FIXTURE_URL"])
         let fixtureBaseURL = try XCTUnwrap(URL(string: fixtureURL))
         let app = try await self.launchPairedLiveGatewayApp(
             initialTab: "chat",
@@ -2133,7 +2133,7 @@ extension AurotroneSnapshotUITests {
         }
         let download = app.buttons["chat-file-download"]
         let available = download.waitForExistence(timeout: 5)
-        let stage = ProcessInfo.processInfo.environment["AUROTRONE_IOS_ATTACHMENT_BASELINE"] == "1"
+        let stage = ProcessInfo.processInfo.environment["MAX_IOS_ATTACHMENT_BASELINE"] == "1"
             ? "before" : "after"
         self.attachScreenshot(named: "document-\(stage)")
         XCTAssertTrue(available, "MANAGED_DOCUMENT_DOWNLOAD_MISSING")
@@ -2199,7 +2199,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testExistingGatewaySharesPhoto() throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["AUROTRONE_IOS_LIVE_GATEWAY"] == "1")
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["MAX_IOS_LIVE_GATEWAY"] == "1")
         // Do not reset onboarding or credentials: this also drives an installed upgrade.
         let app = self.relaunchConnectedLiveGatewayApp(initialTab: "chat", initialDestination: "chat")
         try self.sharePhotoFromPhotos(returningTo: app)
@@ -2207,11 +2207,11 @@ extension AurotroneSnapshotUITests {
 
     private func sharePhotoFromPhotos(returningTo app: XCUIApplication) throws {
         self.attachScreenshot(named: "share-app-paired")
-        let photos = try self.openAurotronePhotoShareSheet()
+        let photos = try self.openMaxPhotoShareSheet()
         let draft = photos.textViews["share-compose.draft"]
         XCTAssertTrue(draft.waitForExistence(timeout: 15), "Share compose card missing")
         XCTAssertTrue(photos.staticTexts["Preparing share…"].waitForNonExistence(timeout: 30))
-        let marker = ProcessInfo.processInfo.environment["AUROTRONE_IOS_SHARE_MARKER"] ?? "AUROTRONE_E2E_SHARE"
+        let marker = ProcessInfo.processInfo.environment["MAX_IOS_SHARE_MARKER"] ?? "MAX_E2E_SHARE"
         draft.tap()
         draft.typeText("Describe this image. \(marker)")
         let send = photos.buttons["share-compose.send"]
@@ -2258,7 +2258,7 @@ extension AurotroneSnapshotUITests {
         let app = try self.launchPairedLiveGatewayApp(initialTab: "chat", initialDestination: "chat")
         XCTAssertEqual(app.state, .runningForeground)
         print("IOS_RELEASE_CHECKPOINT paired")
-        for (stage, marker) in [("first", "AUROTRONE_E2E_FIRST"), ("second", "AUROTRONE_E2E_SECOND")] {
+        for (stage, marker) in [("first", "MAX_E2E_FIRST"), ("second", "MAX_E2E_SECOND")] {
             try self.sendLiveGatewayMessage(
                 "Reply exactly with \(marker) and no other text.",
                 expecting: marker,
@@ -2271,8 +2271,8 @@ extension AurotroneSnapshotUITests {
         let relaunchedApp = self.relaunchConnectedLiveGatewayApp(initialTab: "chat", initialDestination: "chat")
         print("IOS_RELEASE_CHECKPOINT relaunched")
         try self.sendLiveGatewayMessage(
-            "Reply exactly with AUROTRONE_E2E_RELAUNCH and no other text.",
-            expecting: "AUROTRONE_E2E_RELAUNCH",
+            "Reply exactly with MAX_E2E_RELAUNCH and no other text.",
+            expecting: "MAX_E2E_RELAUNCH",
             stage: "relaunch",
             in: relaunchedApp)
         print("IOS_RELEASE_CHECKPOINT relaunch")
@@ -2288,9 +2288,9 @@ extension AurotroneSnapshotUITests {
 
     func testManualAuthRetryUsesEditedToken() throws {
         try XCTSkipUnless(
-            ProcessInfo.processInfo.environment["AUROTRONE_IOS_RETRY_E2E"] == "1",
-            "Set AUROTRONE_IOS_RETRY_E2E=1 with a local token-auth Gateway on port 18920")
-        let token = try XCTUnwrap(ProcessInfo.processInfo.environment["AUROTRONE_IOS_RETRY_TOKEN"])
+            ProcessInfo.processInfo.environment["MAX_IOS_RETRY_E2E"] == "1",
+            "Set MAX_IOS_RETRY_E2E=1 with a local token-auth Gateway on port 18920")
+        let token = try XCTUnwrap(ProcessInfo.processInfo.environment["MAX_IOS_RETRY_TOKEN"])
 
         let app = XCUIApplication()
         addUIInterruptionMonitor(withDescription: "Local network access") { alert in
@@ -2298,7 +2298,7 @@ extension AurotroneSnapshotUITests {
             alert.buttons["Allow"].tap()
             return true
         }
-        app.launchArguments += ["--aurotrone-reset-onboarding"]
+        app.launchArguments += ["--max-reset-onboarding"]
         app.launch()
         self.app = app
 

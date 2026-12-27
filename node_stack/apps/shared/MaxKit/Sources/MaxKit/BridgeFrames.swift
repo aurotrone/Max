@@ -37,7 +37,7 @@ public struct BridgeInvokeResponse: Codable, Sendable {
     public let ok: Bool
     public let payload: AnyCodable?
     public let payloadJSON: String?
-    public let error: AurotroneNodeError?
+    public let error: MaxNodeError?
 
     public init(
         type: String = "invoke-res",
@@ -45,7 +45,7 @@ public struct BridgeInvokeResponse: Codable, Sendable {
         ok: Bool,
         payload: AnyCodable? = nil,
         payloadJSON: String? = nil,
-        error: AurotroneNodeError? = nil)
+        error: MaxNodeError? = nil)
     {
         self.type = type
         self.id = id

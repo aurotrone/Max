@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import OSLog
 
 extension IOSGatewayChatTransport {
@@ -12,10 +12,10 @@ extension IOSGatewayChatTransport {
     func loadComposerCapabilityCatalog(
         sessionKey: String,
         agentID: String?,
-        isLocalDraft: Bool) async -> AurotroneChatComposerCapabilityCatalog
+        isLocalDraft: Bool) async -> MaxChatComposerCapabilityCatalog
     {
         guard let route = await self.currentSessionMutationRoute() else {
-            return AurotroneChatComposerCapabilityCatalog()
+            return MaxChatComposerCapabilityCatalog()
         }
         async let operatorScopes = self.gateway.currentOperatorScopes(ifCurrentRoute: route)
         async let patchMethodAdvertised = self.gateway.supportsServerMethod(
@@ -30,17 +30,17 @@ extension IOSGatewayChatTransport {
         let targetAgentID = Self.composerAgentID(for: target)
 
         async let configRequest = self.composerResponse(
-            AurotroneChatGatewayRequests.composerConfigGet(),
+            MaxChatGatewayRequests.composerConfigGet(),
             as: ComposerConfigSnapshot.self,
             canRead: canRead,
             route: route)
         async let skillsRequest = self.composerResponse(
-            AurotroneChatGatewayRequests.composerSkillsStatus(agentID: targetAgentID),
+            MaxChatGatewayRequests.composerSkillsStatus(agentID: targetAgentID),
             as: SkillsStatusReport.self,
             canRead: canRead,
             route: route)
         async let toolsRequest = self.composerResponse(
-            AurotroneChatGatewayRequests.composerToolsEffective(
+            MaxChatGatewayRequests.composerToolsEffective(
                 sessionKey: target.sessionKey,
                 agentID: target.agentID),
             as: ToolsEffectiveResult.self,
@@ -49,7 +49,7 @@ extension IOSGatewayChatTransport {
         let configSurface = await configRequest
         let configuredServers = configSurface.value?.runtimeConfig.mcp?.servers ?? [:]
         async let authRequest = self.composerResponse(
-            AurotroneChatGatewayRequests.composerMcpAuthStatus(),
+            MaxChatGatewayRequests.composerMcpAuthStatus(),
             as: McpAuthStatusResult.self,
             canRead: canRead && configuredServers.values.contains { $0.auth == "oauth" },
             route: route)
@@ -68,7 +68,7 @@ extension IOSGatewayChatTransport {
         let sessionSettingsAvailable = settingsSupport.settingsContract && patchAdvertised
 
         guard await self.gateway.currentRoute() == route else {
-            return AurotroneChatComposerCapabilityCatalog()
+            return MaxChatComposerCapabilityCatalog()
         }
         let config = configSurface.value
         let skillsReport = skillsSurface.value
@@ -92,7 +92,7 @@ extension IOSGatewayChatTransport {
                 format: String(localized: "Couldn’t load %@. Try again."),
                 failedSurfaces.joined(separator: ", "))
 
-        return AurotroneChatComposerCapabilityCatalog(
+        return MaxChatComposerCapabilityCatalog(
             sessionSettingsAvailable: sessionSettingsAvailable,
             modelMutationAvailable: Self.composerMutationAvailable(
                 methodSupport: patchCapability,
@@ -107,7 +107,7 @@ extension IOSGatewayChatTransport {
             webSearchAvailable: configSurface.loaded,
             skills: (skillsReport?.skills ?? []).map(Self.composerSkill).sorted { $0.name < $1.name },
             connectors: connectorNames.map { name in
-                AurotroneChatComposerConnector(
+                MaxChatComposerConnector(
                     name: name,
                     baseEnabled: configuredServers[name]?.enabled != false,
                     tools: toolsByServer[name] ?? [],
@@ -147,12 +147,12 @@ extension IOSGatewayChatTransport {
         methodSupport == nil || (methodSupport == true && allowedByScope)
     }
 
-    static func composerAgentID(for target: AurotroneChatSessionTarget) -> String? {
-        target.agentID ?? AurotroneChatSessionKey.agentID(from: target.sessionKey)
+    static func composerAgentID(for target: MaxChatSessionTarget) -> String? {
+        target.agentID ?? MaxChatSessionKey.agentID(from: target.sessionKey)
     }
 
     private func composerResponse<T: Decodable & Sendable>(
-        _ request: AurotroneChatGatewayRequest,
+        _ request: MaxChatGatewayRequest,
         as type: T.Type,
         canRead: Bool,
         route: GatewayNodeSessionRoute) async -> ComposerSurface<T>
@@ -171,11 +171,11 @@ extension IOSGatewayChatTransport {
         }
     }
 
-    static func composerSkill(_ skill: SkillStatus) -> AurotroneChatComposerSkill {
+    static func composerSkill(_ skill: SkillStatus) -> MaxChatComposerSkill {
         let missing = skill.missing
         let missingDependencies = !missing.bins.isEmpty || !missing.anyBins.isEmpty ||
             !missing.env.isEmpty || !missing.config.isEmpty || !missing.os.isEmpty
-        return AurotroneChatComposerSkill(
+        return MaxChatComposerSkill(
             key: skill.skillKey,
             name: skill.name,
             description: skill.description,
@@ -186,9 +186,9 @@ extension IOSGatewayChatTransport {
     }
 
     static func composerToolsByServer(
-        _ result: ToolsEffectiveResult?) -> [String: [AurotroneChatComposerTool]]
+        _ result: ToolsEffectiveResult?) -> [String: [MaxChatComposerTool]]
     {
-        var tools: [String: [AurotroneChatComposerTool]] = [:]
+        var tools: [String: [MaxChatComposerTool]] = [:]
         for entry in result?.groups.flatMap(\.tools) ?? [] {
             guard (entry.source.value as? String) == "mcp",
                   let server = entry.mcpserver?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -196,7 +196,7 @@ extension IOSGatewayChatTransport {
                   let name = entry.mcptoolname?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !name.isEmpty
             else { continue }
-            tools[server, default: []].append(AurotroneChatComposerTool(
+            tools[server, default: []].append(MaxChatComposerTool(
                 name: name,
                 label: entry.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                     ? name
@@ -211,7 +211,7 @@ extension IOSGatewayChatTransport {
     }
 
     static func composerConnectorStatus(
-        server: String, catalog: ToolsEffectiveResult?, hasTools: Bool, auth: String?) -> AurotroneChatConnectorStatus?
+        server: String, catalog: ToolsEffectiveResult?, hasTools: Bool, auth: String?) -> MaxChatConnectorStatus?
     {
         // A saved shared grant is not a connection. An absent grant record says nothing about requester OAuth.
         switch auth {
@@ -240,7 +240,7 @@ extension IOSGatewayChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         try await self.sendMessage(
             sessionKey: sessionKey,
@@ -259,11 +259,11 @@ extension IOSGatewayChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         try await self.sendMessage(
             sessionKey: sessionKey,
-            target: AurotroneChatSendTarget(
+            target: MaxChatSendTarget(
                 agentID: agentID,
                 expectedSessionRoutingContract: expectedSessionRoutingContract,
                 expectedSessionSettings: nil),
@@ -275,19 +275,19 @@ extension IOSGatewayChatTransport {
 
     func sendMessage(
         sessionKey: String,
-        target: AurotroneChatSendTarget,
+        target: MaxChatSendTarget,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         if ScreenshotFixtureMode.failsSends { throw ScreenshotFixtureMode.sendTimeoutError }
         guard let route = await self.currentSessionMutationRoute(),
               let supportsRoutingContract = await gateway.supportsServerCapability(
                   .chatSendRoutingContract,
                   ifCurrentRoute: route)
-        else { throw AurotroneChatTransportSendError.notDispatched }
-        let guardedContract = AurotroneChatSessionRoutingContract.expectedValue(
+        else { throw MaxChatTransportSendError.notDispatched }
+        let guardedContract = MaxChatSessionRoutingContract.expectedValue(
             target.expectedSessionRoutingContract,
             serverSupportsGuard: supportsRoutingContract)
         return try await self.sendMessage(
@@ -310,16 +310,16 @@ extension IOSGatewayChatTransport {
         sessionKey: String,
         agentID: String? = nil,
         expectedSessionRoutingContract: String? = nil,
-        expectedSessionSettings: AurotroneChatSessionSettingsExpectation? = nil,
-        queueMode: AurotroneChatQueueMode? = nil,
+        expectedSessionSettings: MaxChatSessionSettingsExpectation? = nil,
+        queueMode: MaxChatQueueMode? = nil,
         message: String,
         thinking: String?,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload],
+        attachments: [MaxChatAttachmentPayload],
         replyToId: String? = nil,
-        mentions: [AurotroneChatHumanMention] = [],
+        mentions: [MaxChatHumanMention] = [],
         ifCurrentRoute expectedRoute: GatewayNodeSessionRoute?,
-        distinguishPreDispatchRouteChange: Bool = false) async throws -> AurotroneChatSendResponse
+        distinguishPreDispatchRouteChange: Bool = false) async throws -> MaxChatSendResponse
     {
         let supportsSettingsCAS = if let expectedRoute {
             await self.gateway.supportsServerCapability(
@@ -329,10 +329,10 @@ extension IOSGatewayChatTransport {
             false
         }
         guard expectedSessionSettings == nil || supportsSettingsCAS else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let request = AurotroneChatGatewayRequests.sendMessage(
+        let request = MaxChatGatewayRequests.sendMessage(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             expectedSessionRoutingContract: expectedSessionRoutingContract,
@@ -351,7 +351,7 @@ extension IOSGatewayChatTransport {
                 ifCurrentRoute: expectedRoute,
                 distinguishPreDispatchRouteChange: distinguishPreDispatchRouteChange,
                 reportSocketLoss: true)
-            let response = try JSONDecoder().decode(AurotroneChatSendResponse.self, from: res)
+            let response = try JSONDecoder().decode(MaxChatSendResponse.self, from: res)
             // Only a newly admitted user send to Home represents a new interaction. Queueing a draft,
             // opening Chat, and replaying an idempotent response must not seed the system suggestions.
             if response.status == "started", let expectedRoute, let outboxGatewayID,
@@ -366,7 +366,7 @@ extension IOSGatewayChatTransport {
         } catch is GatewayNodeSessionRequestError {
             Self.logger.info("chat.send skipped because the captured route changed before dispatch")
             GatewayDiagnostics.log("chat.send skipped before dispatch: route changed")
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         } catch {
             Self.logger.error("chat.send failed \(error.localizedDescription, privacy: .public)")
             GatewayDiagnostics.log("chat.send failed error=\(error.localizedDescription)")

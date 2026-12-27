@@ -1,8 +1,8 @@
 import ConcurrencyExtras
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ComputerControlSettingsTests {
     @MainActor
@@ -51,10 +51,10 @@ struct ComputerControlSettingsTests {
                     commands: [],
                     computerUse: MacNodeModeCoordinator.computerUseDescriptor(
                         provider: .peekaboo,
-                        commands: [AurotroneScreenCommand.snapshot.rawValue, AurotroneComputerCommand.act.rawValue],
+                        commands: [MaxScreenCommand.snapshot.rawValue, MaxComputerCommand.act.rawValue],
                         workerManifest: nil),
                     permissions: [:],
-                    clientId: "aurotrone-macos",
+                    clientId: "max-macos",
                     clientMode: "node",
                     clientDisplayName: name,
                     deviceIdentityProfile: .node,
@@ -116,8 +116,8 @@ struct ComputerControlSettingsTests {
         let suiteName = "ComputerControlElevationHostTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        let interactivePlan = AppLaunchRuntimePlan(arguments: ["Aurotrone"])
-        let elevationPlan = AppLaunchRuntimePlan(arguments: ["Aurotrone", "--elevation-host"])
+        let interactivePlan = AppLaunchRuntimePlan(arguments: ["Max"])
+        let elevationPlan = AppLaunchRuntimePlan(arguments: ["Max", "--elevation-host"])
         defaults.set(true, forKey: computerControlEnabledKey)
         defaults.set(ComputerControlProvider.cua.rawValue, forKey: computerControlProviderKey)
 
@@ -138,7 +138,7 @@ struct ComputerControlSettingsTests {
 
     @Test func `bundled CUA locator accepts only a regular executable and never follows a symlink`() throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-cua-artifact-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-cua-artifact-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let binary = root.appendingPathComponent(CuaDriverArtifact.resourceName)
@@ -156,8 +156,8 @@ struct ComputerControlSettingsTests {
 
     @Test func `CUA worker endpoint uses versioned JSON with escaped paths`() throws {
         let endpoint = CuaDriverWorkerEndpoint(
-            socketPath: #"/tmp/aurotrone-"quoted"/cua.sock"#,
-            binaryPath: #"/Applications/Aurotrone\Test.app/Contents/Resources/cua-driver"#)
+            socketPath: #"/tmp/max-"quoted"/cua.sock"#,
+            binaryPath: #"/Applications/Max\Test.app/Contents/Resources/cua-driver"#)
 
         let value = try endpoint.environmentValue()
         let decoded = try #require(

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { lstat, mkdir, open, readFile, readdir, stat as fsStat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { stripVTControlCharacters } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { desktopGatewayReadiness } from "./desktop-readiness-proof.mts";
 
 export const desktopResizeStages = [
@@ -49,7 +49,7 @@ const failureSourceFiles = [
   "test/e2e/qa-lab/runtime/skill-library-node-process.ts",
   "test/e2e/qa-lab/runtime/skill-library-wire-fixture.ts",
   "test/e2e/qa-lab/runtime/cloud-worker-midturn-loss-fixture.ts",
-  "test/helpers/aurotrone-test-instance.ts",
+  "test/helpers/max-test-instance.ts",
 ];
 
 function reportInteger(value: unknown, maximum: number) {

@@ -1,4 +1,4 @@
-package ai.aurotrone.app.ui.image
+package ai.max.app.ui.image
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

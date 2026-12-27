@@ -1,15 +1,15 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct RootSidebarProjectionTests {
     @Test func `ordinary selections reuse sections without hiding visibility changes`() throws {
         let model = RootSidebarModel()
         let now = Date(timeIntervalSince1970: 1_600_000_000)
-        func row(_ key: String, _ title: String) -> AurotroneChatSessionEntry {
-            var entry = AurotroneChatSessionEntry(key: key)
+        func row(_ key: String, _ title: String) -> MaxChatSessionEntry {
+            var entry = MaxChatSessionEntry(key: key)
             entry.label = title
             entry.updatedAt = 100
             return entry

@@ -1,26 +1,26 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayModelProviderSummary
-import ai.aurotrone.app.GatewayModelSummary
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.i18n.NativeText
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.i18n.resolveNativeText
-import ai.aurotrone.app.i18n.resolveNativeTextResource
-import ai.aurotrone.app.i18n.verbatimText
-import ai.aurotrone.app.ui.design.AuroAvatarMark
-import ai.aurotrone.app.ui.design.AuroEmptyState
-import ai.aurotrone.app.ui.design.AuroIconBadge
-import ai.aurotrone.app.ui.design.AuroIcons
-import ai.aurotrone.app.ui.design.AuroListItem
-import ai.aurotrone.app.ui.design.AuroListPanel
-import ai.aurotrone.app.ui.design.AuroPanel
-import ai.aurotrone.app.ui.design.AuroPlainIconButton
-import ai.aurotrone.app.ui.design.AuroScaffold
-import ai.aurotrone.app.ui.design.AuroTextField
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.GatewayModelProviderSummary
+import ai.max.app.GatewayModelSummary
+import ai.max.app.MainViewModel
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.i18n.NativeText
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.nativeText
+import ai.max.app.i18n.resolveNativeText
+import ai.max.app.i18n.resolveNativeTextResource
+import ai.max.app.i18n.verbatimText
+import ai.max.app.ui.design.AuroAvatarMark
+import ai.max.app.ui.design.AuroEmptyState
+import ai.max.app.ui.design.AuroIconBadge
+import ai.max.app.ui.design.AuroIcons
+import ai.max.app.ui.design.AuroListItem
+import ai.max.app.ui.design.AuroListPanel
+import ai.max.app.ui.design.AuroPanel
+import ai.max.app.ui.design.AuroPlainIconButton
+import ai.max.app.ui.design.AuroScaffold
+import ai.max.app.ui.design.AuroTextField
+import ai.max.app.ui.design.AuroTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -123,7 +123,7 @@ internal fun CommandPalette(
           AuroTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = nativeString("Search Aurotrone"),
+            placeholder = nativeString("Search Max"),
             modifier = Modifier.focusRequester(searchFocusRequester),
           )
         }
@@ -198,7 +198,7 @@ internal fun commandItems(
         }
 
         CommandAction.Voice -> {
-          CommandItem(action, nativeText("Start Voice"), nativeText("Talk or dictate with Aurotrone"), AuroIcons.Mic)
+          CommandItem(action, nativeText("Start Voice"), nativeText("Talk or dictate with Max"), AuroIcons.Mic)
         }
 
         CommandAction.Sessions -> {
@@ -289,7 +289,7 @@ private fun CommandSessionListRow(
       CommandRowIcon(icon = AuroIcons.Chat)
       Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
         Text(text = sessionPresentationTitle(row) { nativeString("Main thread") }, style = AuroTheme.type.body, color = AuroTheme.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(text = sessionListSubtitle(row, fallback = nativeString("Aurotrone thread"), activeRunLabel = nativeString("Assistant working")), style = AuroTheme.type.caption, color = AuroTheme.colors.textSubtle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text = sessionListSubtitle(row, fallback = nativeString("Max thread"), activeRunLabel = nativeString("Assistant working")), style = AuroTheme.type.caption, color = AuroTheme.colors.textSubtle, maxLines = 1, overflow = TextOverflow.Ellipsis)
       }
       Text(text = row.updatedAtMs?.let(::relativeSessionTime) ?: nativeString("now"), style = AuroTheme.type.caption, color = AuroTheme.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
       CommandRowChevron(contentDescription = nativeString("Open thread"))

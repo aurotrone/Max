@@ -2,11 +2,11 @@
 import AppKit
 import Foundation
 import Observation
-import AurotroneWebKitTestSupport
+import MaxWebKitTestSupport
 import SwiftUI
 import Testing
 import WebKit
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatInlineWidgetLifecycleTests {
@@ -34,12 +34,12 @@ struct ChatInlineWidgetLifecycleTests {
 
         // WebKit installs Screen Time after presentation, not when the document title arrives.
         _ = try await original.takeSnapshot(configuration: nil)
-        #expect(AurotroneWebKitTestSupportDidSuppressScreenTime(original))
+        #expect(MaxWebKitTestSupportDidSuppressScreenTime(original))
 
         original.navigationDelegate?.webView?(
             original, didFailProvisionalNavigation: nil, withError: URLError(.cannotLoadFromNetwork))
         #expect(fixture.resolver.requests.count == 1)
-        let updated = AurotroneChatWidgetResource(
+        let updated = MaxChatWidgetResource(
             url: fixture.resource.url,
             tlsFingerprintSHA256: nil,
             surfaceRole: .operatorSurface,
@@ -90,7 +90,7 @@ struct ChatInlineWidgetLifecycleTests {
         switch change {
         case .model: fixture.modelOwner = NSObject()
         case .session:
-            fixture.target = AurotroneChatSessionTarget(sessionKey: "other", agentID: "other-agent")
+            fixture.target = MaxChatSessionTarget(sessionKey: "other", agentID: "other-agent")
         case .generation: fixture.sessionGeneration += 1
         }
         fixture.update()
@@ -139,14 +139,14 @@ enum WidgetScopeChange: Sendable {
 private final class WidgetResolverProbe {
     struct Request {
         let path: String
-        let failedResource: AurotroneChatWidgetResource?
-        var continuation: CheckedContinuation<AurotroneChatWidgetResource?, Never>?
+        let failedResource: MaxChatWidgetResource?
+        var continuation: CheckedContinuation<MaxChatWidgetResource?, Never>?
     }
 
     private(set) var requests: [Request] = []
     private(set) var completedCount = 0
 
-    func resolve(path: String, failedResource: AurotroneChatWidgetResource?) async -> AurotroneChatWidgetResource? {
+    func resolve(path: String, failedResource: MaxChatWidgetResource?) async -> MaxChatWidgetResource? {
         let resource = await withCheckedContinuation { continuation in
             self.requests.append(Request(path: path, failedResource: failedResource, continuation: continuation))
         }
@@ -158,7 +158,7 @@ private final class WidgetResolverProbe {
         await waitForObservedState { self.requests.count >= count }
     }
 
-    func complete(_ index: Int, with resource: AurotroneChatWidgetResource?) {
+    func complete(_ index: Int, with resource: MaxChatWidgetResource?) {
         let continuation = self.requests[index].continuation
         self.requests[index].continuation = nil
         continuation?.resume(returning: resource)
@@ -176,16 +176,16 @@ private final class WidgetResolverProbe {
 private final class WidgetLifecycleFixture {
     var resolver = WidgetResolverProbe()
     var modelOwner = NSObject()
-    var target = AurotroneChatSessionTarget(sessionKey: "main", agentID: nil)
+    var target = MaxChatSessionTarget(sessionKey: "main", agentID: nil)
     var sessionGeneration: UInt64 = 0
     private(set) var webView: WKWebView?
     private(set) var loadedWebView: WKWebView?
     private var renderedReady: Bool?
     private var ready = true
     private let server: GatewayHTTPFixture
-    let resource: AurotroneChatWidgetResource
-    let replacement: AurotroneChatWidgetResource
-    private let message: AurotroneChatMessage
+    let resource: MaxChatWidgetResource
+    let replacement: MaxChatWidgetResource
+    private let message: MaxChatMessage
     private let host = WidgetLifecycleHost(rootView: AnyView(EmptyView()))
     private let window: NSWindow
     @ObservationIgnored private var titleObservation: NSKeyValueObservation?
@@ -213,15 +213,15 @@ private final class WidgetLifecycleFixture {
         self.server = server
         let firstURL = origin.appendingPathComponent("first.html")
         let secondURL = origin.appendingPathComponent("second.html")
-        self.resource = AurotroneChatWidgetResource(url: firstURL)
-        self.replacement = AurotroneChatWidgetResource(url: secondURL)
-        let preview = AurotroneChatCanvasPreview(
+        self.resource = MaxChatWidgetResource(url: firstURL)
+        self.replacement = MaxChatWidgetResource(url: secondURL)
+        let preview = MaxChatCanvasPreview(
             kind: "canvas", surface: "assistant_message", render: "url", title: "Synthetic widget",
-            preferredHeight: 180, url: "/__aurotrone__/canvas/documents/fixture/index.html", viewId: nil,
+            preferredHeight: 180, url: "/__max__/canvas/documents/fixture/index.html", viewId: nil,
             sandbox: "scripts")
-        self.message = AurotroneChatMessage(
+        self.message = MaxChatMessage(
             role: "assistant",
-            content: [AurotroneChatMessageContent(
+            content: [MaxChatMessageContent(
                 type: "canvas", text: nil, mimeType: nil, fileName: nil, content: nil, preview: preview)],
             timestamp: nil)
         self.window = NSWindow(

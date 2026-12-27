@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import UIKit
 import UserNotifications
 import WebKit
@@ -8,7 +8,7 @@ import WebKit
 @MainActor
 final class IOSDeviceSettingsBridge: NSObject, WKScriptMessageHandlerWithReply {
     private typealias RequestIdentity = IOSDeviceSettingsDocument.RequestIdentity
-    static let messageHandlerName = "aurotroneDeviceSettings"
+    static let messageHandlerName = "maxDeviceSettings"
 
     private let appModel: NodeAppModel
     private let appearanceModel: AppAppearanceModel

@@ -1,14 +1,14 @@
 import ConcurrencyExtras
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.testWaitLimit)
 @MainActor
-struct MacAurotroneIDOwnerToolsConnectionTests {
-    private func device() throws -> MacAurotroneIDDevice {
-        try MacAurotroneIDDevice(
+struct MacMaxIDOwnerToolsConnectionTests {
+    private func device() throws -> MacMaxIDDevice {
+        try MacMaxIDDevice(
             hostname: "studio.example.test",
             auroID: "studio",
             discoveryOrigin: #require(URL(string: "https://discovery.example.test")),
@@ -25,7 +25,7 @@ struct MacAurotroneIDOwnerToolsConnectionTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let wire = OwnerToolsWire(loseSocket: loseSocket)
-        let tunnel = try AurotroneIDNodeTunnel(
+        let tunnel = try MaxIDNodeTunnel(
             endpoint: wire,
             relayURL: #require(URL(string: "https://relay.example.test/")),
             clock: .init(),
@@ -43,7 +43,7 @@ struct MacAurotroneIDOwnerToolsConnectionTests {
             try #require(DeviceAuthStore.storeTokenPersisted(
                 deviceId: identity.deviceId, role: "operator", token: "unrelated-fixture-token"))
             let current = LockIsolated(true)
-            try await MacAurotroneIDOwnerToolsConnection.withConnection(
+            try await MacMaxIDOwnerToolsConnection.withConnection(
                 endpoint: endpoint,
                 device: self.device(),
                 checkRoute: { generation, routeTunnel in
@@ -52,8 +52,8 @@ struct MacAurotroneIDOwnerToolsConnectionTests {
                     guard current.value else { throw CancellationError() }
                 },
                 perform: { connection in
-                    let method = "aurotroneId.membership"
-                    await #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) {
+                    let method = "maxId.membership"
+                    await #expect(throws: MaxIDNodeEnrollmentError.notAdmitted) {
                         try await connection.request("health", params: [:])
                     }
                     _ = try await connection.request(method, params: ["action": AnyCodable("list")])
@@ -82,11 +82,11 @@ struct MacAurotroneIDOwnerToolsConnectionTests {
         let name = "OwnerTools.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
-        let store = MacAurotroneIDDeviceStore(
+        let store = MacMaxIDDeviceStore(
             defaults: defaults, databaseURL: FileManager.default.temporaryDirectory.appendingPathComponent(name))
         store.save(member)
-        await #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) {
-            try await MacAurotroneIDOwnerTools.withConnection(device: member, store: store) { _ in
+        await #expect(throws: MaxIDNodeEnrollmentError.notAdmitted) {
+            try await MacMaxIDOwnerTools.withConnection(device: member, store: store) { _ in
                 Issue.record("Unexpected owner connection")
             }
         }
@@ -94,13 +94,13 @@ struct MacAurotroneIDOwnerToolsConnectionTests {
 
     @Test func `settings rejects an unbound or wrong auro endpoint before dialing`() async throws {
         let wire = OwnerToolsWire(loseSocket: false)
-        let tunnel = try AurotroneIDNodeTunnel(
+        let tunnel = try MaxIDNodeTunnel(
             endpoint: wire,
             verifiedServerKey: { "server" },
             relayURL: #require(URL(string: "https://relay.example.test/")))
         let url = try #require(URL(string: "wss://studio.example.test/"))
         let other = try #require(URL(string: "wss://elsewhere.example.test/"))
-        let native = WebSocketSessionBox(session: AurotroneIDNodeWebSocketSession(
+        let native = WebSocketSessionBox(session: MaxIDNodeWebSocketSession(
             tunnel: tunnel, logicalOrigin: url, role: .operator))
         let endpoints: [GatewayConnection.EndpointSnapshot] = [
             .init(config: (url, nil, nil), routeAuthority: 7, revision: 9, openAuroIDTransport: .native(native)),
@@ -110,8 +110,8 @@ struct MacAurotroneIDOwnerToolsConnectionTests {
             .init(config: (url, nil, nil), routeAuthority: 7, openAuroIDTransport: .browser(tunnel)),
         ]
         for endpoint in endpoints {
-            await #expect(throws: AurotroneIDNodeEnrollmentError.wrongHost) {
-                try await MacAurotroneIDOwnerToolsConnection.withConnection(
+            await #expect(throws: MaxIDNodeEnrollmentError.wrongHost) {
+                try await MacMaxIDOwnerToolsConnection.withConnection(
                     endpoint: endpoint,
                     device: self.device(),
                     checkRoute: { _, _ in Issue.record("Unexpected route") },
@@ -125,8 +125,8 @@ struct MacAurotroneIDOwnerToolsConnectionTests {
     }
 }
 
-private actor OwnerToolsWire: AurotroneIDNodeEndpoint, AurotroneIDNodeConnection, AurotroneIDNodeStream {
-    private typealias Codec = AurotroneIDNodeTunnelCodec
+private actor OwnerToolsWire: MaxIDNodeEndpoint, MaxIDNodeConnection, MaxIDNodeStream {
+    private typealias Codec = MaxIDNodeTunnelCodec
     private let incoming = AsyncStream<Data>.makeStream()
     private let loseSocket: Bool
     private var admitted = false
@@ -139,8 +139,8 @@ private actor OwnerToolsWire: AurotroneIDNodeEndpoint, AurotroneIDNodeConnection
         self.loseSocket = loseSocket
     }
 
-    func connect(serverKey _: String, relayURL _: URL, alpn: Data) -> any AurotroneIDNodeConnection {
-        #expect(alpn == Data("aurotrone/tunnel/2".utf8))
+    func connect(serverKey _: String, relayURL _: URL, alpn: Data) -> any MaxIDNodeConnection {
+        #expect(alpn == Data("max/tunnel/2".utf8))
         return self
     }
 
@@ -148,7 +148,7 @@ private actor OwnerToolsWire: AurotroneIDNodeEndpoint, AurotroneIDNodeConnection
         self.admitted = true
     }
 
-    func relayStatus() -> [AurotroneIDNodeRelayStatus] {
+    func relayStatus() -> [MaxIDNodeRelayStatus] {
         []
     }
 
@@ -172,16 +172,16 @@ private actor OwnerToolsWire: AurotroneIDNodeEndpoint, AurotroneIDNodeConnection
         self.shutdown()
     }
 
-    func closed() async throws -> AurotroneIDNodeClose {
+    func closed() async throws -> MaxIDNodeClose {
         try await Task.sleep(for: .seconds(3600))
         throw CancellationError()
     }
 
-    func openBi() throws -> any AurotroneIDNodeStream {
+    func openBi() throws -> any MaxIDNodeStream {
         self.streamCount += 1
         let channelAdmitted = self.admitted
         #expect(channelAdmitted)
-        guard self.streamCount == 1 else { throw AurotroneIDNodeTransportError.closed }
+        guard self.streamCount == 1 else { throw MaxIDNodeTransportError.closed }
         return self
     }
 
@@ -215,7 +215,7 @@ private actor OwnerToolsWire: AurotroneIDNodeEndpoint, AurotroneIDNodeConnection
         let id = try #require(GatewayWebSocketTestSupport.requestID(from: message))
         if let params = GatewayWebSocketTestSupport.connectRequestParams(from: message) {
             let client = try #require(params["client"] as? [String: Any])
-            #expect(client["id"] as? String == "aurotrone-macos")
+            #expect(client["id"] as? String == "max-macos")
             #expect(client["mode"] as? String == "ui")
             #expect(params["role"] as? String == "operator")
             #expect(params["scopes"] as? [String] == ["operator.admin"])
@@ -224,7 +224,7 @@ private actor OwnerToolsWire: AurotroneIDNodeEndpoint, AurotroneIDNodeConnection
             try self.reply(GatewayWebSocketTestSupport.connectOkData(id: id, scopes: ["operator.admin"]))
             return
         }
-        #expect(GatewayWebSocketTestSupport.requestMethod(from: message) == "aurotroneId.membership")
+        #expect(GatewayWebSocketTestSupport.requestMethod(from: message) == "maxId.membership")
         let object = try #require(try JSONSerialization.jsonObject(with: Data(frame.dropFirst())) as? [String: Any])
         let params = try #require(object["params"] as? [String: Any])
         try self.actions.append(#require(params["action"] as? String))

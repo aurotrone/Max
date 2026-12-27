@@ -1,22 +1,22 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.chat.ChatOutboxAttachment
-import ai.aurotrone.app.chat.ChatOutboxItem
-import ai.aurotrone.app.chat.ChatOutboxStatus
-import ai.aurotrone.app.chat.OUTBOX_BRANCH_CHANGED_ERROR
-import ai.aurotrone.app.chat.chatOutboxDisplayError
-import ai.aurotrone.app.chat.imageLoadKey
-import ai.aurotrone.app.chat.normalizeVisibleChatMessageRole
-import ai.aurotrone.app.gateway.GatewayLoadedImage
-import ai.aurotrone.app.gateway.GatewayLoadedMedia
-import ai.aurotrone.app.gateway.GatewayMediaKind
-import ai.aurotrone.app.gateway.isInboundMediaSource
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.nativeStringResource
-import ai.aurotrone.app.ui.design.AuroTheme
-import ai.aurotrone.app.ui.image.RemoteImageResult
-import ai.aurotrone.app.ui.image.safeRemoteImageStore
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatOutboxAttachment
+import ai.max.app.chat.ChatOutboxItem
+import ai.max.app.chat.ChatOutboxStatus
+import ai.max.app.chat.OUTBOX_BRANCH_CHANGED_ERROR
+import ai.max.app.chat.chatOutboxDisplayError
+import ai.max.app.chat.imageLoadKey
+import ai.max.app.chat.normalizeVisibleChatMessageRole
+import ai.max.app.gateway.GatewayLoadedImage
+import ai.max.app.gateway.GatewayLoadedMedia
+import ai.max.app.gateway.GatewayMediaKind
+import ai.max.app.gateway.isInboundMediaSource
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.nativeStringResource
+import ai.max.app.ui.design.AuroTheme
+import ai.max.app.ui.image.RemoteImageResult
+import ai.max.app.ui.image.safeRemoteImageStore
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -331,7 +331,7 @@ fun ChatTypingIndicatorBubble(
   val tokens = outputTokens?.let { localizedChatOutputTokens(it) }
   ChatBubbleContainer(
     user = false,
-    speaker = nativeString("Aurotrone"),
+    speaker = nativeString("Max"),
   ) {
     Row(
       modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = nativeString("Working") },

@@ -1,8 +1,8 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.AurotroneTheme
-import ai.aurotrone.app.ui.RootScreen
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.MaxTheme
+import ai.max.app.ui.RootScreen
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
@@ -75,13 +75,13 @@ class MainActivity : AppCompatActivity() {
 
       val currentViewModel = activeViewModel
       if (currentViewModel == null) {
-        AurotroneTheme {
+        MaxTheme {
           StartupSurface()
         }
       } else {
         val appearanceThemeMode by currentViewModel.appearanceThemeMode.collectAsState()
         val appearanceTextScale by currentViewModel.appearanceTextScale.collectAsState()
-        AurotroneTheme(themeMode = appearanceThemeMode, textScale = appearanceTextScale) {
+        MaxTheme(themeMode = appearanceThemeMode, textScale = appearanceTextScale) {
           RootScreen(viewModel = currentViewModel)
         }
       }
@@ -362,7 +362,7 @@ private fun StartupSurface() {
       contentAlignment = Alignment.Center,
     ) {
       Text(
-        text = "AUROTRONE",
+        text = "MAX",
         fontSize = 22.sp,
         fontWeight = FontWeight.Medium,
       )

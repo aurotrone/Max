@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { requireOptionArgument } from "./lib/arg-utils.mts";
 import {
   assertCompatibleCliStartupMemoryMetrics,
@@ -92,9 +92,9 @@ export function parseArgs(argv: string[]) {
 }
 
 function printHelp() {
-  console.log(`Usage: node --import tsx scripts/aurotrone-performance-source-summary.mts --source-dir <dir> [--baseline-source-dir <dir>] [--output <summary.md>]
+  console.log(`Usage: node --import tsx scripts/max-performance-source-summary.mts --source-dir <dir> [--baseline-source-dir <dir>] [--output <summary.md>]
 
-Summarizes Aurotrone-native performance probe artifacts for CI reports.`);
+Summarizes Max-native performance probe artifacts for CI reports.`);
 }
 
 function readJsonIfExists(filePath: string): JsonValue {
@@ -859,7 +859,7 @@ export function buildMarkdown(sourceDir: string, baselineSourceDir: string | nul
   const memoryDeltaRows = buildMemoryDeltaRows(current, baseline);
 
   const lines = [
-    "# Aurotrone Source Performance",
+    "# Max Source Performance",
     "",
     `Generated: ${new Date().toISOString()}`,
     "",

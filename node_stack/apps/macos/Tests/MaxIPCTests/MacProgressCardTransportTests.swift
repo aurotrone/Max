@@ -1,9 +1,9 @@
 import ConcurrencyExtras
 import Foundation
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private struct ProgressCardGatewayFixture {
     struct Request: Sendable {
@@ -82,7 +82,7 @@ struct MacProgressCardTransportTests {
             transport._testUsesPrimaryAppRuntime = true
             let replacement = GatewayConnection.EndpointSnapshot(
                 config: (url: b.server.url(), token: nil, password: nil), routeAuthority: 2)
-            let configPath = try #require(ProcessInfo.processInfo.environment["AUROTRONE_CONFIG_PATH"])
+            let configPath = try #require(ProcessInfo.processInfo.environment["MAX_CONFIG_PATH"])
             let replace = {
                 try Self.writeConfig(url: b.server.url(), path: configPath)
                 source.setEndpoint(replacement)
@@ -116,7 +116,7 @@ struct MacProgressCardTransportTests {
                 }
                 do {
                     try await TestWait.value(of: request, "card action completion")
-                } catch AurotroneChatTransportSendError.notDispatched {
+                } catch MaxChatTransportSendError.notDispatched {
                     rejectedBeforeDispatch = true
                 }
                 #expect(rejectedBeforeDispatch)
@@ -158,7 +158,7 @@ struct MacProgressCardTransportTests {
     {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withEnvValues(["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withEnvValues(["MAX_CONFIG_PATH": configPath]) {
             let a = try await ProgressCardGatewayFixture.start()
             defer { a.server.stop() }
             let b = try await ProgressCardGatewayFixture.start()

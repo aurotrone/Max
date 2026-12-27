@@ -1,12 +1,12 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatSwarmDot
-import ai.aurotrone.app.chat.ChatSwarmDotStatus
-import ai.aurotrone.app.chat.ChatSwarmGroup
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.resolveNativeTextResource
-import ai.aurotrone.app.i18n.verbatimText
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.chat.ChatSwarmDot
+import ai.max.app.chat.ChatSwarmDotStatus
+import ai.max.app.chat.ChatSwarmGroup
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.resolveNativeTextResource
+import ai.max.app.i18n.verbatimText
+import ai.max.app.ui.design.AuroTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement

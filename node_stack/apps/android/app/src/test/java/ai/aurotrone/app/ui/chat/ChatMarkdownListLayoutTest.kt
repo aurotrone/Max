@@ -1,7 +1,7 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -156,7 +156,7 @@ class ChatMarkdownListLayoutTest {
   }
 
   private fun capture(name: String) {
-    val directory = System.getenv("AUROTRONE_LIST_PROOF_DIR") ?: return
+    val directory = System.getenv("MAX_LIST_PROOF_DIR") ?: return
     val file = File(directory, "$name.png")
     file.parentFile!!.mkdirs()
     file.outputStream().use {

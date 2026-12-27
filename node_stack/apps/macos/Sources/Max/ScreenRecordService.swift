@@ -1,6 +1,6 @@
 import AVFoundation
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 @preconcurrency import ScreenCaptureKit
 
@@ -26,7 +26,7 @@ final class ScreenRecordService {
         }
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "screenRecord")
+    private let logger = Logger(subsystem: "ai.max", category: "screenRecord")
 
     func record(
         screenIndex: Int?,
@@ -42,7 +42,7 @@ final class ScreenRecordService {
         let includeAudio = includeAudio ?? false
 
         let outURL = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-screen-record-\(UUID().uuidString).mp4")
+            .appendingPathComponent("max-screen-record-\(UUID().uuidString).mp4")
         var completed = false
         defer {
             if !completed {
@@ -100,7 +100,7 @@ final class ScreenRecordService {
 }
 
 private final class StreamRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked Sendable {
-    let queue = DispatchQueue(label: "ai.aurotrone.screenRecord.writer")
+    let queue = DispatchQueue(label: "ai.max.screenRecord.writer")
 
     private let logger: Logger
     private let writer: AVAssetWriter

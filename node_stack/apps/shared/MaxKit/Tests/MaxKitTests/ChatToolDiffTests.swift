@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("ChatToolDiff")
 struct ChatToolDiffTests {
@@ -438,9 +438,9 @@ struct ChatToolDiffTests {
 
     @Test func `message details survive coding roundtrip`() throws {
         let data = Data(#"{"role":"toolResult","content":"done","details":{"diff":"+1 added"}}"#.utf8)
-        let decoded = try JSONDecoder().decode(AurotroneChatMessage.self, from: data)
+        let decoded = try JSONDecoder().decode(MaxChatMessage.self, from: data)
         let roundTripped = try JSONDecoder().decode(
-            AurotroneChatMessage.self,
+            MaxChatMessage.self,
             from: JSONEncoder().encode(decoded))
 
         #expect(decoded.details == AnyCodable(["diff": AnyCodable("+1 added")]))
@@ -450,7 +450,7 @@ struct ChatToolDiffTests {
     @Test func `message and content decode snake case errors and encode canonically`() throws {
         let data = Data(#"{"role":"toolResult","is_error":true,"content":[{"type":"tool_result","is_error":true}]}"#
             .utf8)
-        let decoded = try JSONDecoder().decode(AurotroneChatMessage.self, from: data)
+        let decoded = try JSONDecoder().decode(MaxChatMessage.self, from: data)
         let encoded = try JSONEncoder().encode(decoded)
         let object = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
         let content = try #require((object["content"] as? [[String: Any]])?.first)

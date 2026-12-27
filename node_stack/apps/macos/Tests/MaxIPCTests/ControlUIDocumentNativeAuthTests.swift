@@ -3,8 +3,8 @@ import ConcurrencyExtras
 import Foundation
 import Testing
 import WebKit
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @MainActor
 private final class ConversationAuthDocumentReady: NSObject, WKScriptMessageHandler {
@@ -24,11 +24,11 @@ struct ControlUIDocumentNativeAuthTests {
         let server = try await DashboardHTTPFixture.start(
             html: """
             <html><body><script>
-            Object.defineProperty(window, '__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__', {
+            Object.defineProperty(window, '__MAX_NATIVE_CONVERSATION_DOCUMENT__', {
               value: {contract:1, documentId:crypto.randomUUID()}
             });
-            window.webkit.messageHandlers.aurotroneConversation.postMessage({
-              contract:1, documentId:window.__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__.documentId,
+            window.webkit.messageHandlers.maxConversation.postMessage({
+              contract:1, documentId:window.__MAX_NATIVE_CONVERSATION_DOCUMENT__.documentId,
               type:'ready', surface:'conversation', capabilities:[]
             }).then(reply => {
               if (reply.ok) window.webkit.messageHandlers.fixtureReady.postMessage({});
@@ -92,7 +92,7 @@ struct ControlUIDocumentNativeAuthTests {
                 bridge.load(server.url("/control/chat/main"))
                 try await ready.loaded.wait("conversation document bridge readiness")
                 let bootstrap = try #require(try await document.webView.evaluateJavaScript(
-                    "window.__AUROTRONE_NATIVE_CONTROL_AUTH__") as? [String: Any])
+                    "window.__MAX_NATIVE_CONTROL_AUTH__") as? [String: Any])
                 #expect(bootstrap["nativeConnectAuth"] as? Bool == true)
                 #expect(bootstrap["token"] as? String == "accepted-native-token")
                 #expect(document.currentURL.fragment == nil)
@@ -236,7 +236,7 @@ struct ControlUIDocumentNativeAuthTests {
                     try await waitForNativeDashboardDocument(
                         webView: document.webView, dashboardURL: document.currentURL)
                     let revoked = try #require(try await document.webView.evaluateJavaScript(
-                        "window.__AUROTRONE_NATIVE_CONTROL_AUTH__") as? [String: Any])
+                        "window.__MAX_NATIVE_CONTROL_AUTH__") as? [String: Any])
                     #expect(revoked["token"] is NSNull)
                     #expect(revoked["password"] is NSNull)
                     #expect(revoked["nativeConnectAuth"] as? Bool == true)
@@ -444,7 +444,7 @@ struct ControlUIDocumentNativeAuthTests {
     private static func challenge(in webView: WKWebView) async throws -> String {
         let value = try await webView.callAsyncJavaScript("""
         try {
-          return JSON.stringify(await window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage({
+          return JSON.stringify(await window.webkit.messageHandlers.MaxNativeGatewayAuth.postMessage({
             id:'conversation-request', nonce:'conversation-challenge', signedAt:123
           }));
         } catch (error) { return JSON.stringify({error:String(error)}); }

@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 
 struct WatchChatStatusLocalizationTests {
@@ -247,13 +247,13 @@ struct WatchChatStatusLocalizationTests {
     }
 
     @Test func `gateway presentation localizes key and keeps backend override verbatim`() {
-        let localized = AurotroneWatchAppStatus(
+        let localized = MaxWatchAppStatus(
             code: .gatewayProblem,
             localizationKey: "Gateway update required")
-        let backendOverride = AurotroneWatchAppStatus(
+        let backendOverride = MaxWatchAppStatus(
             code: .gatewayProblem,
             verbatim: "Gateway says update channel beta")
-        let localizedTalkFailure = AurotroneWatchAppStatus(
+        let localizedTalkFailure = MaxWatchAppStatus(
             code: .talkFailure,
             localizationKey: "Paused")
 
@@ -270,9 +270,9 @@ struct WatchChatStatusLocalizationTests {
 
     private static func semanticPayload() -> [String: Any] {
         [
-            "type": AurotroneWatchPayloadType.appSnapshot.rawValue,
+            "type": MaxWatchPayloadType.appSnapshot.rawValue,
             "gatewayStatus": [
-                "code": AurotroneWatchAppStatusCode.gatewayProblem.rawValue,
+                "code": MaxWatchAppStatusCode.gatewayProblem.rawValue,
                 "localizationKey": "Gateway update required",
             ],
             "gatewayConnected": false,
@@ -280,14 +280,14 @@ struct WatchChatStatusLocalizationTests {
             "agentAvatarUrl": "https://example.com/avatar.png",
             "sessionKey": "main",
             "talkStatus": [
-                "code": AurotroneWatchAppStatusCode.talkOff.rawValue,
+                "code": MaxWatchAppStatusCode.talkOff.rawValue,
             ],
             "talkEnabled": false,
             "talkListening": false,
             "talkSpeaking": false,
             "pendingApprovalCount": 0,
             "chatStatus": [
-                "code": AurotroneWatchAppStatusCode.chatConnectIPhone.rawValue,
+                "code": MaxWatchAppStatusCode.chatConnectIPhone.rawValue,
             ],
         ]
     }

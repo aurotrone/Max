@@ -1,15 +1,15 @@
 import AppKit
 import Foundation
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
 struct QuickChatControllerTests {
     @Test func `plain accepted send stays open and binds reply view model`() async throws {
-        var createdRoutes: [AurotroneChatSessionTarget] = []
+        var createdRoutes: [MaxChatSessionTarget] = []
         let model = Self.makeModel(rosterAvailable: false)
         let controller = QuickChatController(
             enableUI: false,
@@ -17,7 +17,7 @@ struct QuickChatControllerTests {
             monitoringEnabled: false,
             replyViewModelFactory: { route in
                 createdRoutes.append(route)
-                return AurotroneChatViewModel(sessionKey: route.sessionKey, transport: QuickChatTestTransport())
+                return MaxChatViewModel(sessionKey: route.sessionKey, transport: QuickChatTestTransport())
             })
         controller.present()
         let presentationID = try #require(model.activePresentationID)
@@ -28,7 +28,7 @@ struct QuickChatControllerTests {
         controller.handleSendAcceptedForTesting(openChat: false)
 
         #expect(controller.isVisible)
-        #expect(createdRoutes == [AurotroneChatSessionTarget(sessionKey: "main", agentID: nil)])
+        #expect(createdRoutes == [MaxChatSessionTarget(sessionKey: "main", agentID: nil)])
         #expect(controller.replyBinding.route == createdRoutes.first)
         model.selectSessionOverride(.init(key: "global", displayName: "Global"))
         #expect(controller.replyBinding.viewModel?.sessionKey == "global")
@@ -36,13 +36,13 @@ struct QuickChatControllerTests {
     }
 
     @Test func `reply binding retains same target and rebuilds for a changed target`() throws {
-        var createdRoutes: [AurotroneChatSessionTarget] = []
+        var createdRoutes: [MaxChatSessionTarget] = []
         let binding = QuickChatReplyBinding { route in
             createdRoutes.append(route)
-            return AurotroneChatViewModel(sessionKey: route.sessionKey, transport: QuickChatTestTransport())
+            return MaxChatViewModel(sessionKey: route.sessionKey, transport: QuickChatTestTransport())
         }
-        let firstRoute = AurotroneChatSessionTarget(sessionKey: "agent:main:main", agentID: nil)
-        let secondRoute = AurotroneChatSessionTarget(sessionKey: "global", agentID: "work")
+        let firstRoute = MaxChatSessionTarget(sessionKey: "agent:main:main", agentID: nil)
+        let secondRoute = MaxChatSessionTarget(sessionKey: "global", agentID: "work")
 
         binding.show(route: firstRoute)
         let firstViewModel = try #require(binding.viewModel)
@@ -61,7 +61,7 @@ struct QuickChatControllerTests {
         ("AGENT:WORK:GlObAl", "/chat/work/~key/GlObAl"),
     ])
     func `accepted global route opens the exact Dashboard session`(sessionKey: String, expectedPath: String) async {
-        var openedRoute: AurotroneChatSessionTarget?
+        var openedRoute: MaxChatSessionTarget?
         var openedPath: String?
         let model = QuickChatModel(
             sessionKeyProvider: { "main" },
@@ -88,7 +88,7 @@ struct QuickChatControllerTests {
             monitoringEnabled: false,
             chatOpener: { sessionKey, agentID in
                 guard let sessionKey else { return }
-                openedRoute = AurotroneChatSessionTarget(sessionKey: sessionKey, agentID: agentID)
+                openedRoute = MaxChatSessionTarget(sessionKey: sessionKey, agentID: agentID)
                 openedPath = WebChatRoute.dashboardPath(sessionKey: sessionKey, agentID: agentID)
             })
         let presentationID = model.beginPresentation()
@@ -100,7 +100,7 @@ struct QuickChatControllerTests {
         #expect(await model.send())
         model.selectAgent("main")
         controller.handleSendAcceptedForTesting(openChat: true)
-        #expect(openedRoute == AurotroneChatSessionTarget(
+        #expect(openedRoute == MaxChatSessionTarget(
             sessionKey: sessionKey,
             agentID: sessionKey == "global" ? "work" : nil))
         #expect(openedPath == expectedPath)
@@ -311,12 +311,12 @@ struct QuickChatControllerTests {
     }
 }
 
-private struct QuickChatTestTransport: AurotroneChatTransport {
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+private struct QuickChatTestTransport: MaxChatTransport {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         let json = """
         {"sessionKey":"\(sessionKey)","sessionId":null,"messages":[],"thinkingLevel":"off"}
         """
-        return try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(json.utf8))
+        return try JSONDecoder().decode(MaxChatHistoryPayload.self, from: Data(json.utf8))
     }
 
     func sendMessage(
@@ -324,19 +324,19 @@ private struct QuickChatTestTransport: AurotroneChatTransport {
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         let json = """
         {"runId":"\(UUID().uuidString)","status":"ok"}
         """
-        return try JSONDecoder().decode(AurotroneChatSendResponse.self, from: Data(json.utf8))
+        return try JSONDecoder().decode(MaxChatSendResponse.self, from: Data(json.utf8))
     }
 
     func requestHealth(timeoutMs _: Int) async throws -> Bool {
         true
     }
 
-    func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { continuation in
             continuation.finish()
         }

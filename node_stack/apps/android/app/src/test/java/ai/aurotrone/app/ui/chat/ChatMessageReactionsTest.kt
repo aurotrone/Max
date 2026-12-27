@@ -1,9 +1,9 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.chat.ChatReactionSummary
-import ai.aurotrone.app.gateway.MessageReactionSummaryIdentitiesItem
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatReactionSummary
+import ai.max.app.gateway.MessageReactionSummaryIdentitiesItem
+import ai.max.app.ui.design.AuroDesignTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -91,7 +91,7 @@ class ChatMessageReactionsTest {
       }
     }
     composeRule
-      .onNode(hasContentDescription("Aurotrone") and hasText("diagram.png"))
+      .onNode(hasContentDescription("Max") and hasText("diagram.png"))
       .performSemanticsAction(SemanticsActions.OnLongClick) { it() }
     composeRule.onNodeWithText("Copy").assertDoesNotExist()
     composeRule.onNodeWithText("Add reaction").performClick()
@@ -118,7 +118,7 @@ class ChatMessageReactionsTest {
       }
     }
     composeRule
-      .onNode(hasContentDescription("Aurotrone") and hasText("Saved reply"))
+      .onNode(hasContentDescription("Max") and hasText("Saved reply"))
       .performSemanticsAction(SemanticsActions.OnLongClick) { it() }
     composeRule.onNodeWithText("Add reaction").performClick()
     composeRule.onNodeWithText("More…").performClick()

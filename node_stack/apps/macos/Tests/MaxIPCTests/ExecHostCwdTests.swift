@@ -1,8 +1,8 @@
 import Darwin
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ExecHostCwdTests {
     @Test(.execApprovalsStateIsolated, arguments: ["/tmp", "/private/tmp"])
@@ -32,7 +32,7 @@ struct ExecHostCwdTests {
     }
 
     @Test(.execApprovalsStateIsolated) func `native missing cwd reports a directory error without requesting approval`() async {
-        let cwd = "/tmp/aurotrone-missing-cwd-\(UUID().uuidString)"
+        let cwd = "/tmp/max-missing-cwd-\(UUID().uuidString)"
         let response = await ExecHostExecutor.handle(ExecHostRequest(
             command: ["/bin/pwd"], cwd: cwd, timeoutMs: 2000))
         #expect(!response.ok)
@@ -42,7 +42,7 @@ struct ExecHostCwdTests {
     }
 
     @Test func `cwd snapshot refuses files symlink loops and inaccessible paths`() throws {
-        let root = temporaryDirectoryForTests().appendingPathComponent("aurotrone-cwd-\(UUID().uuidString)")
+        let root = temporaryDirectoryForTests().appendingPathComponent("max-cwd-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         let file = root.appendingPathComponent("file")

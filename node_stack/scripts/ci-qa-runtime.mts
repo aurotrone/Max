@@ -40,7 +40,7 @@ function outputRoots(root: string) {
 }
 
 function identity(root: string, env: NodeJS.ProcessEnv) {
-  if (env.AUROTRONE_BUILD_PRIVATE_QA !== "1") {
+  if (env.MAX_BUILD_PRIVATE_QA !== "1") {
     throw new Error("QA runtime sharing requires the private QA build environment");
   }
   const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" });

@@ -1,5 +1,5 @@
 import AppKit
-import AurotroneIPC
+import MaxIPC
 
 extension CanvasWindowController {
     // MARK: - Window

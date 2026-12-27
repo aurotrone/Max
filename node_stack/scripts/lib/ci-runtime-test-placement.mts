@@ -34,7 +34,7 @@ export function rebalanceRuntimeTestJobs(
     for (const group of donor.groups) {
       if (
         group.pretestBuildMode !== "runtime" ||
-        group.env?.AUROTRONE_VITEST_MAX_WORKERS === undefined
+        group.env?.MAX_VITEST_MAX_WORKERS === undefined
       ) {
         continue;
       }

@@ -43,7 +43,7 @@ try {
     function Ensure-Pnpm { throw 'FIXTURE_BUILD_BOUNDARY' }
     function New-TransactionalGitCheckout { throw 'UNEXPECTED_CLONE' }
     $outcome = 'NO_BOUNDARY_EXCEPTION'
-    try { $null = Install-AurotroneFromGit -RepoDir $repo } catch { $outcome = $_.Exception.Message }
+    try { $null = Install-MaxFromGit -RepoDir $repo } catch { $outcome = $_.Exception.Message }
 
     $gitDir = (Invoke-FixtureGit -C $repo rev-parse --absolute-git-dir).Trim()
     $head = (Invoke-FixtureGit -C $repo rev-parse HEAD).Trim()

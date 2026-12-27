@@ -8,7 +8,7 @@ import { createNativeTypeScriptParser, type NativeTypeScriptSource } from "./nat
 import { getPropertyNameText, unwrapExpression } from "./ts-guard-utils.mts";
 
 export type IconFixture = { file: string; line: number; html: string };
-const dynamic = "aurotrone_unresolved_expression";
+const dynamic = "max_unresolved_expression";
 const htmlVoidTags = new Set([
   "area",
   "base",
@@ -553,7 +553,7 @@ export function collectIconFixtures(
         baseType && ts.isExpressionWithTypeArguments(baseType)
           ? baseType.expression.getText(parsed)
           : undefined;
-      if (base && !["AurotroneLightDomElement", "AurotroneLightDomContentsElement"].includes(base)) {
+      if (base && !["MaxLightDomElement", "MaxLightDomContentsElement"].includes(base)) {
         customRoot = true;
       }
       if (

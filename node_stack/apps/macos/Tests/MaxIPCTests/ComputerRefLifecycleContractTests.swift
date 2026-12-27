@@ -1,9 +1,9 @@
 import CoreGraphics
 import Foundation
-import AurotroneKit
+import MaxKit
 import PeekabooAutomationKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 /// Drives the real `ComputerWindowActionExecutor` reference lifecycle through the same
 /// case table the CUA provider runs in `ref-lifecycle.contract.test.ts`, so the two
@@ -118,7 +118,7 @@ struct ComputerRefLifecycleContractTests {
     private static func performWithRevokedLifecycle(_ service: ComputerWindowActionExecutor) async throws {
         var checks = 0
         _ = try await service.perform(
-            AurotroneComputerActParams(action: .getCursorPosition),
+            MaxComputerActParams(action: .getCursorPosition),
             lifecycleGeneration: 1,
             checkExecutionAllowed: {
                 checks += 1

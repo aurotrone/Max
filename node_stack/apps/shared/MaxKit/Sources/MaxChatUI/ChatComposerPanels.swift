@@ -3,7 +3,7 @@ import SwiftUI
 /// Connects the composer to its floating panels: reports the composer's frame, closes the panels when the
 /// draft is focused or typed into, and gives focus back after a pick. A no-op off the phone.
 struct ChatComposerPanelBridge: ViewModifier {
-    let composer: AurotroneChatComposer
+    let composer: MaxChatComposer
     #if os(iOS)
     @Environment(\.openAuroChatComposerPanels) private var panels
     #endif
@@ -131,14 +131,14 @@ extension EnvironmentValues {
 
 extension View {
     /// Presents the phone composer's model picker sheet and floats its effort bar over this chat.
-    public func openAuroChatComposerPanels(viewModel: AurotroneChatViewModel) -> some View {
+    public func openAuroChatComposerPanels(viewModel: MaxChatViewModel) -> some View {
         self.modifier(ChatComposerPanelHost(viewModel: viewModel))
     }
 }
 
 /// Hosts the composer's panels: the model picker as a system sheet and the effort bar above the composer.
 struct ChatComposerPanelHost: ViewModifier {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
 
     @State private var controller = ChatComposerPanelController()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

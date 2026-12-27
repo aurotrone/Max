@@ -1,9 +1,9 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 private actor DashboardRouteAuthGate {
     private var token: String?
@@ -129,7 +129,7 @@ struct DashboardWindowSmokeTests {
         let server = try await DashboardHTTPFixture.start()
         defer { server.stop() }
         let url = server.url("/control/#token=device-token")
-        let windowAutosaveName = "AurotroneDashboardWindow-Test-\(UUID().uuidString)"
+        let windowAutosaveName = "MaxDashboardWindow-Test-\(UUID().uuidString)"
         defer { NSWindow.removeFrame(usingName: windowAutosaveName) }
         let controller = DashboardWindowController(
             url: url,
@@ -161,7 +161,7 @@ struct DashboardWindowSmokeTests {
         let window = try #require(controller.window)
         let greenButton = try #require(window.standardWindowButton(.zoomButton))
         let readInset = """
-        parseFloat(document.documentElement.style.getPropertyValue('--aurotrone-native-controls-inset')) || 0
+        parseFloat(document.documentElement.style.getPropertyValue('--max-native-controls-inset')) || 0
         """
         try await TestWait.state("native titlebar clearance") {
             try await (controller.webView.evaluateJavaScript(readInset) as? Double ?? 0) > 0
@@ -322,7 +322,7 @@ struct DashboardWindowSmokeTests {
 
         // A terminal failure drops moment-bound intent instead of replaying it
         // after a later recovery reload.
-        controller.showFailure(title: "Aurotrone unavailable", message: "offline")
+        controller.showFailure(title: "Max unavailable", message: "offline")
         #expect(controller._testPendingNativeCommands.isEmpty)
     }
 
@@ -334,7 +334,7 @@ struct DashboardWindowSmokeTests {
             dashboardURL: dashboard,
             isMainFrame: true))
         #expect(try !ControlUIDocumentHost.shouldAllowNavigation(
-            to: #require(URL(string: "https://docs.aurotrone.ai/")),
+            to: #require(URL(string: "https://docs.max.ai/")),
             dashboardURL: dashboard,
             isMainFrame: true))
         #expect(!ControlUIDocumentHost.shouldAllowNavigation(
@@ -617,10 +617,10 @@ struct DashboardWindowSmokeTests {
     @Test func `dashboard parses only bounded native link requests`() throws {
         let request = DashboardWindowController.linkRequest(from: [
             "type": "open-link",
-            "url": "https://docs.aurotrone.ai/platforms/macos",
+            "url": "https://docs.max.ai/platforms/macos",
             "target": "inline",
         ])
-        #expect(try request == #require(URL(string: "https://docs.aurotrone.ai/platforms/macos")))
+        #expect(try request == #require(URL(string: "https://docs.max.ai/platforms/macos")))
 
         #expect(DashboardWindowController.linkRequest(from: [
             "type": "open-link",
@@ -629,12 +629,12 @@ struct DashboardWindowSmokeTests {
         ]) == nil)
         #expect(DashboardWindowController.linkRequest(from: [
             "type": "open-link",
-            "url": "https://docs.aurotrone.ai/",
+            "url": "https://docs.max.ai/",
             "target": "unknown",
         ]) == nil)
         #expect(DashboardWindowController.linkRequest(from: [
             "type": "other",
-            "url": "https://docs.aurotrone.ai/",
+            "url": "https://docs.max.ai/",
             "target": "external",
         ]) == nil)
         #expect(try DashboardWindowController.linkRequest(from: [
@@ -654,10 +654,10 @@ struct DashboardWindowSmokeTests {
         ]) == nil)
         #expect(DashboardWindowController.linkRequest(from: [
             "type": "open-link",
-            "url": "aurotrone://dashboard",
+            "url": "max://dashboard",
             "target": "external",
         ]) == nil)
-        for url in ["aurotrone://unknown", "file:///tmp/private", "other-app://dashboard"] {
+        for url in ["max://unknown", "file:///tmp/private", "other-app://dashboard"] {
             #expect(DashboardWindowController.linkRequest(from: [
                 "type": "open-link", "url": url, "target": "external",
             ]) == nil)
@@ -697,7 +697,7 @@ struct DashboardWindowSmokeTests {
 
 extension DashboardWindowSmokeTests {
     @Test func `external pointer fallback rejects synthetic link activation`() throws {
-        let webURL = try #require(URL(string: "https://docs.aurotrone.ai/"))
+        let webURL = try #require(URL(string: "https://docs.max.ai/"))
         let mailURL = try #require(URL(string: "mailto:hello@example.com"))
         #expect(ControlUIDocumentHost.shouldOpenExternalDashboardNavigation(
             webURL,
@@ -770,14 +770,14 @@ extension DashboardWindowSmokeTests {
         """) as? [String]
         #expect(padding == ["40px", "40px"])
         #expect(try await controller.webView.evaluateJavaScript(
-            "document.documentElement.classList.contains('aurotrone-native-web-chrome')") as? Bool == true)
+            "document.documentElement.classList.contains('max-native-web-chrome')") as? Bool == true)
     }
 
     @Test func `dashboard refresh scopes document-start titlebar chrome to its new endpoint and mount`() async throws {
         let html = """
         <html><head><script>
         window.initialTitlebar = getComputedStyle(document.documentElement)
-          .getPropertyValue('--aurotrone-native-titlebar-height').trim();
+          .getPropertyValue('--max-native-titlebar-height').trim();
         </script></head></html>
         """
         let server = try await DashboardHTTPFixture.start(
@@ -804,7 +804,7 @@ extension DashboardWindowSmokeTests {
 
     @Test func `dashboard advertises web titlebar chrome before document load`() async throws {
         let server = try await DashboardHTTPFixture.start(
-            html: "<html><head><script>window.initialChrome = window.__AUROTRONE_NATIVE_WEB_CHROME__;</script></head></html>",
+            html: "<html><head><script>window.initialChrome = window.__MAX_NATIVE_WEB_CHROME__;</script></head></html>",
             contentSecurityPolicy: "default-src 'none'; script-src 'unsafe-inline'")
         defer { server.stop() }
         let controller = DashboardWindowController(
@@ -825,7 +825,7 @@ extension DashboardWindowSmokeTests {
             message: "Delete 1 session?",
             host: "127.0.0.1")
 
-        #expect(alert.messageText == "Aurotrone")
+        #expect(alert.messageText == "Max")
         #expect(alert.informativeText.contains("127.0.0.1 is asking:"))
         #expect(alert.informativeText.contains("Delete 1 session?"))
         #expect(alert.buttons.map(\.title) == ["OK", "Cancel"])
@@ -848,7 +848,7 @@ extension DashboardWindowSmokeTests {
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.showFailure(
-            title: "Aurotrone unavailable",
+            title: "Max unavailable",
             message: "Remote control tunnel failed",
             detail: "Reset the remote tunnel and try again.")
         #expect(controller.window?.isVisible == true)

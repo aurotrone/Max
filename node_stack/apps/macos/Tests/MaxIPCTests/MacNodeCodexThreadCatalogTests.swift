@@ -1,9 +1,9 @@
 import ConcurrencyExtras
 import Darwin
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 struct MacNodeCodexThreadCatalogTests {
@@ -42,7 +42,7 @@ struct MacNodeCodexThreadCatalogTests {
 
     private func makeFakeCodex(_ script: String) throws -> FakeCodex {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-fake-codex-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-fake-codex-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let executable = directory.appendingPathComponent("codex")
         try script.write(to: executable, atomically: true, encoding: .utf8)
@@ -387,14 +387,14 @@ struct MacNodeCodexThreadCatalogTests {
     }
 
     @Test func `resolves and runs the configured Codex App Server without a shell`() async throws {
-        let clearEnvSentinel = "AUROTRONE_CODEX_CATALOG_CLEAR_ENV_SENTINEL"
+        let clearEnvSentinel = "MAX_CODEX_CATALOG_CLEAR_ENV_SENTINEL"
         _ = setenv(clearEnvSentinel, "present", 1)
         defer { _ = unsetenv(clearEnvSentinel) }
         let fake = try makeAppServer(
             preamble: #"""
             [ "$1" = "custom-app-server" ] || exit 10
             [ "$2" = "--stdio" ] || exit 11
-            [ -z "${AUROTRONE_CODEX_CATALOG_CLEAR_ENV_SENTINEL+x}" ] || exit 12
+            [ -z "${MAX_CODEX_CATALOG_CLEAR_ENV_SENTINEL+x}" ] || exit 12
             """#,
             body: #"""
             IFS= read -r list || exit 4
@@ -451,8 +451,8 @@ struct MacNodeCodexThreadCatalogTests {
         let resolved = try MacNodeCodexThreadCatalog.resolveInvocation(
             root: [:],
             environment: [
-                "AUROTRONE_CODEX_APP_SERVER_BIN": " \(fake.executable.path) ",
-                "AUROTRONE_CODEX_APP_SERVER_ARGS": #"custom-app-server "--listen" 'stdio://'"#,
+                "MAX_CODEX_APP_SERVER_BIN": " \(fake.executable.path) ",
+                "MAX_CODEX_APP_SERVER_ARGS": #"custom-app-server "--listen" 'stdio://'"#,
             ],
             searchPaths: [],
             defaultMacOSChatGPTAppExecutable: chatGPTApp.executable.path,
@@ -489,7 +489,7 @@ struct MacNodeCodexThreadCatalogTests {
 
         let resolved = try MacNodeCodexThreadCatalog.resolveInvocation(
             root: root,
-            environment: ["AUROTRONE_CODEX_APP_SERVER_BIN": fallback.executable.path],
+            environment: ["MAX_CODEX_APP_SERVER_BIN": fallback.executable.path],
             searchPaths: [])
 
         #expect(resolved.executable == fallback.executable.path)
@@ -519,7 +519,7 @@ struct MacNodeCodexThreadCatalogTests {
             #expect(MacNodeCodexThreadCatalog.shouldAdvertise(root: root))
             let invocation = try MacNodeCodexThreadCatalog.resolveInvocation(
                 root: root,
-                environment: ["AUROTRONE_CODEX_APP_SERVER_BIN": "/usr/bin/true"],
+                environment: ["MAX_CODEX_APP_SERVER_BIN": "/usr/bin/true"],
                 searchPaths: [])
             #expect(invocation.executable == "/usr/bin/true")
         }

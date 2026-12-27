@@ -7,19 +7,19 @@ struct AutomationRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: RootTabs.SidebarDestination.cron.systemImage).font(AurotroneType.body)
-                .foregroundStyle(AurotroneBrand.textSecondary).frame(width: 22).accessibilityHidden(true)
+            Image(systemName: RootTabs.SidebarDestination.cron.systemImage).font(MaxType.body)
+                .foregroundStyle(MaxBrand.textSecondary).frame(width: 22).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: self.job.displayName ?? self.job.name).font(AurotroneType.body)
+                Text(verbatim: self.job.displayName ?? self.job.name).font(MaxType.body)
                     .foregroundStyle(Color.primary).lineLimit(2)
                 if let detail = self.detail {
-                    Text(detail).font(AurotroneType.footnote)
+                    Text(detail).font(MaxType.footnote)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                .foregroundStyle(AurotroneBrand.textTertiary).accessibilityHidden(true)
+                .foregroundStyle(MaxBrand.textTertiary).accessibilityHidden(true)
         }
         .contentShape(Rectangle())
     }
@@ -31,12 +31,12 @@ struct AutomationRow: View {
         var line = AttributedString()
         if let timing {
             var part = AttributedString(timing)
-            part.foregroundColor = AurotroneBrand.textSecondary
+            part.foregroundColor = MaxBrand.textSecondary
             line += part
         }
         if let status {
             var part = AttributedString(timing == nil ? status : " · " + status)
-            part.foregroundColor = self.job.lastRunStatus == "error" ? AurotroneBrand.warn : AurotroneBrand.textSecondary
+            part.foregroundColor = self.job.lastRunStatus == "error" ? MaxBrand.warn : MaxBrand.textSecondary
             line += part
         }
         return line

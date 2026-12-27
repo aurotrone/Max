@@ -2,16 +2,16 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { stableStringify } from "../packages/normalization-core/src/stable-stringify.ts";
 import { RELEASE_METADATA_PATHS } from "./changed-lanes.mts";
 import { isReleaseChangelogPath } from "./lib/release-changelog.mjs";
 
 const DEFAULT_GIT_TIMEOUT_MS = 60_000;
 const MAX_GIT_TIMEOUT_MS = 10 * 60_000;
-const GIT_TIMEOUT_ENV = "AUROTRONE_RELEASE_METADATA_GIT_TIMEOUT_MS";
+const GIT_TIMEOUT_ENV = "MAX_RELEASE_METADATA_GIT_TIMEOUT_MS";
 
-const VERSION_ONLY_TEXT_PATHS = new Set(["apps/macos/Sources/Aurotrone/Resources/Info.plist"]);
+const VERSION_ONLY_TEXT_PATHS = new Set(["apps/macos/Sources/Max/Resources/Info.plist"]);
 
 function normalizePath(input: string) {
   return input
@@ -141,8 +141,8 @@ function stripPackageVersion(raw: string) {
 
 function normalizeVersionText(raw: string) {
   return raw
-    .replace(/\b20\d{2}\.\d{1,2}\.\d{1,2}(?:-beta\.\d+|-\d+)?\b/gu, "<AUROTRONE_VERSION>")
-    .replace(/\b20\d{6}(?:\d{2})?\b/gu, "<AUROTRONE_BUILD>");
+    .replace(/\b20\d{2}\.\d{1,2}\.\d{1,2}(?:-beta\.\d+|-\d+)?\b/gu, "<MAX_VERSION>")
+    .replace(/\b20\d{6}(?:\d{2})?\b/gu, "<MAX_BUILD>");
 }
 
 function fail(message: string) {

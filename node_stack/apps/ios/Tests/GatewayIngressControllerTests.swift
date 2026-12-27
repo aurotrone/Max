@@ -2,14 +2,14 @@ import CryptoKit
 import Foundation
 import Network
 import Observation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import os
 import SafariServices
 import Security
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 final class IngressTestBrowser: CloudflareAccessBrowserPresenting {
@@ -193,7 +193,7 @@ final class IngressTestHarness {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "aurotrone-ios",
+                clientId: "max-ios",
                 clientMode: "node",
                 clientDisplayName: "Phone"),
             ingressAuthorization: authorization)
@@ -1187,7 +1187,7 @@ struct GatewayIngressControllerTests {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
         let instanceID = "access-keychain-\(UUID().uuidString)"
-        let state = try TemporaryAurotroneState(instanceID: instanceID)
+        let state = try TemporaryMaxState(instanceID: instanceID)
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         let persistence = CloudflareAccessSessionStore.Persistence.keychain

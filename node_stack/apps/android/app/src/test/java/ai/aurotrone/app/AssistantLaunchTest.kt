@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 import android.content.Intent
 import org.junit.Assert.assertEquals
@@ -51,7 +51,7 @@ class AssistantLaunchTest {
   fun parsesAppActionPrompt() {
     val parsed =
       parseAssistantLaunchIntent(
-        Intent(actionAskAurotrone).putExtra(extraAssistantPrompt, "  summarize my unread texts  "),
+        Intent(actionAskMax).putExtra(extraAssistantPrompt, "  summarize my unread texts  "),
       )
 
     requireNotNull(parsed)

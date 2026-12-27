@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
 @MainActor
-public struct AurotroneSessionMenuConnection {
+public struct MaxSessionMenuConnection {
     #if os(macOS)
     let pinProfile = ChatSidebarPinProfile()
     #endif
@@ -19,21 +19,21 @@ public struct AurotroneSessionMenuConnection {
     }
 
     public let local: Bool
-    public var groupDefaultsBrowser: AurotroneGroupDefaultsBrowser?
+    public var groupDefaultsBrowser: MaxGroupDefaultsBrowser?
     public let selfProfileID: String?
     public let isCurrent: () -> Bool
-    private let sendRequest: (AurotroneChatGatewayRequest) async throws -> Data
-    public let link: (AurotroneChatSessionEntry, Bool) -> URL?
-    public let openWindow: (AurotroneChatSessionEntry) -> Void
+    private let sendRequest: (MaxChatGatewayRequest) async throws -> Data
+    public let link: (MaxChatSessionEntry, Bool) -> URL?
+    public let openWindow: (MaxChatSessionEntry) -> Void
 
     public init(
         hello: HelloOk,
         local: Bool,
         selfProfileID: String? = nil,
         isCurrent: @escaping () -> Bool,
-        request: @escaping (AurotroneChatGatewayRequest) async throws -> Data,
-        link: @escaping (AurotroneChatSessionEntry, Bool) -> URL?,
-        openWindow: @escaping (AurotroneChatSessionEntry) -> Void)
+        request: @escaping (MaxChatGatewayRequest) async throws -> Data,
+        link: @escaping (MaxChatSessionEntry, Bool) -> URL?,
+        openWindow: @escaping (MaxChatSessionEntry) -> Void)
     {
         self.hello = hello
         self.methods = Set((hello.features["methods"]?.value as? [AnyCodable] ?? []).compactMap { $0.value as? String })
@@ -50,7 +50,7 @@ public struct AurotroneSessionMenuConnection {
         methods: Set<String>,
         scopes: Set<String>,
         isCurrent: @escaping () -> Bool,
-        request: @escaping (AurotroneChatGatewayRequest) async throws -> Data)
+        request: @escaping (MaxChatGatewayRequest) async throws -> Data)
     {
         self.hello = HelloOk(
             type: "hello-ok",
@@ -84,7 +84,7 @@ public struct AurotroneSessionMenuConnection {
 
     public func read<T: Decodable>(
         _ method: String,
-        _ params: [String: AurotroneProtocol.AnyCodable] = [:]) async throws -> T
+        _ params: [String: MaxProtocol.AnyCodable] = [:]) async throws -> T
     {
         try await JSONDecoder().decode(
             T.self,
@@ -92,11 +92,11 @@ public struct AurotroneSessionMenuConnection {
     }
 
     @discardableResult
-    public func request(_ request: AurotroneChatGatewayRequest) async throws -> Data {
+    public func request(_ request: MaxChatGatewayRequest) async throws -> Data {
         guard self.isCurrent(), !Task.isCancelled else {
             #if os(macOS)
             // Mac Restore and Undo distinguish a request that was never sent from an unconfirmed one.
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
             #else
             throw CancellationError()
             #endif

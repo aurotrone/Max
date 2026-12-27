@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneMLXTTSProtocol
+import MaxMLXTTSProtocol
 import XCTest
-@testable import AurotroneMLXTTSRuntime
+@testable import MaxMLXTTSRuntime
 
 final class MLXTTSHelperServiceTests: XCTestCase {
     func testReusesModelForMatchingRepoAndReloadsForChange() async {

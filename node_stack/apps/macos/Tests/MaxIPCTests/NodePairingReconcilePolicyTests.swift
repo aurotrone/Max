@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct NodePairingReconcilePolicyTests {
     @Test func `policy polls only while requests are pending`() {

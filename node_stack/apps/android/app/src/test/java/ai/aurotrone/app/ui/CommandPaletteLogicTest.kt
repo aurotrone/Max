@@ -1,19 +1,19 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.AndroidScreenshotScene
-import ai.aurotrone.app.HomeDestination
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.chat.ChatController
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.resolveNativeText
-import ai.aurotrone.app.i18n.verbatimText
-import ai.aurotrone.app.ui.design.assertCompleteText
+import ai.max.app.AndroidScreenshotScene
+import ai.max.app.HomeDestination
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.chat.ChatController
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.resolveNativeText
+import ai.max.app.i18n.verbatimText
+import ai.max.app.ui.design.assertCompleteText
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.activity.OnBackPressedDispatcher
@@ -230,7 +230,7 @@ class CommandPaletteLogicTest {
           .map { it.text },
       )
       licensesRow.performScrollTo().performClick()
-      composeRule.onNodeWithText(nativeString("Aurotrone appreciates its partners in the open-source community.")).assertIsDisplayed()
+      composeRule.onNodeWithText(nativeString("Max appreciates its partners in the open-source community.")).assertIsDisplayed()
       assertRuntimeUnchanged()
     }
   }
@@ -245,7 +245,7 @@ class CommandPaletteLogicTest {
         "Open Chat",
         "Start or continue a conversation",
         "Start Voice",
-        "Talk or dictate with Aurotrone",
+        "Talk or dictate with Max",
         "Browse Threads",
         "Find previous conversations",
         "Providers & Models",
@@ -480,7 +480,7 @@ class CommandPaletteLogicTest {
 
         fun assertResultActivity() {
           val labels =
-            listOf("Activity active" to if (queued) "Waiting for a concurrency slot" else "Assistant working", "Activity idle" to "Aurotrone thread", "Activity finished" to "Aurotrone thread") +
+            listOf("Activity active" to if (queued) "Waiting for a concurrency slot" else "Assistant working", "Activity idle" to "Max thread", "Activity finished" to "Max thread") +
               if (queued) listOf("Activity queued" to "Waiting for a concurrency slot") else emptyList()
           for ((title, subtitle) in labels) {
             composeRule

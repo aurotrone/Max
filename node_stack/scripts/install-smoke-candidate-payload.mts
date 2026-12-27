@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { assembleStandaloneInstaller } from "./lib/standalone-installers.mjs";
 
 const MANIFEST_NAME = "install-smoke-candidate-payload.json";
-const SCHEMA = "aurotrone.install-smoke-candidate-payload/v1";
+const SCHEMA = "max.install-smoke-candidate-payload/v1";
 const PAYLOAD_FILES = [
   { name: "candidate.tgz", role: "package" },
   { name: "candidate-pack.json", role: "package-metadata" },
@@ -231,8 +231,8 @@ export async function sealInstallSmokeCandidatePayload(
   const sourceTarballPath = path.join(options.packageDir, "candidate.tgz");
   await assertRegularFile(sourceTarballPath, "candidate package tarball");
   const packageJson = readPackageJsonFromTarball(sourceTarballPath);
-  if (packageJson.name !== "aurotrone") {
-    throw new Error("candidate package tarball must contain the aurotrone package");
+  if (packageJson.name !== "max") {
+    throw new Error("candidate package tarball must contain the max package");
   }
   const packageVersion = assertVersion(packageJson.version, "candidate package version");
   const packageMetadata = readPackageTarballMetadata(sourceTarballPath);
@@ -252,7 +252,7 @@ export async function sealInstallSmokeCandidatePayload(
         {
           entryCount: packageMetadata.entryCount,
           filename: "candidate.tgz",
-          name: "aurotrone",
+          name: "max",
           size: packageSize,
           unpackedSize: packageMetadata.unpackedSize,
           version: packageVersion,

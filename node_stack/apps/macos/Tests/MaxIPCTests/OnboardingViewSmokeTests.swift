@@ -1,10 +1,10 @@
 import AppKit
 import Foundation
-@testable import AurotroneDiscovery
-import AurotroneIPC
-import AurotroneKit
+@testable import MaxDiscovery
+import MaxIPC
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private struct OnboardingStoredGatewayPreference {
     let stableID: String?
@@ -38,7 +38,7 @@ struct OnboardingViewSmokeTests {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": root.appendingPathComponent("aurotrone.json").path,
+            "MAX_CONFIG_PATH": root.appendingPathComponent("max.json").path,
         ]) {
             let previousPreference = captureOnboardingGatewayPreference()
             defer { restoreOnboardingGatewayPreference(previousPreference) }
@@ -66,7 +66,7 @@ struct OnboardingViewSmokeTests {
                 gatewayPort: 19999,
                 gatewayTls: true,
                 gatewayDirectReachable: true,
-                cliPath: "/untrusted/aurotrone",
+                cliPath: "/untrusted/max",
                 stableID: advertisesSavedID ? "saved-id" : "unknown-id",
                 debugID: UUID().uuidString,
                 isLocal: false)
@@ -140,9 +140,9 @@ struct OnboardingViewSmokeTests {
                 let command = managedAttachment
                     ? [
                         managedNode.appendingPathComponent("bin/node").path,
-                        managedNode.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs").path,
+                        managedNode.appendingPathComponent("lib/node_modules/max/Max.mjs").path,
                     ]
-                    : ["/opt/aurotrone/bin/aurotrone"]
+                    : ["/opt/max/bin/max"]
                 let data = scenario == "unreadable" ? Data("not a plist".utf8) : try PropertyListSerialization.data(
                     fromPropertyList: ["ProgramArguments": command + ["gateway"]], format: .xml, options: 0)
                 try data.write(to: plist)
@@ -168,7 +168,7 @@ struct OnboardingViewSmokeTests {
             let requiresSetup = managedAttachment || ["unreadable", "fresh", "fresh-recommended"].contains(scenario)
 
             #expect(!view.cliInstalled)
-            let reachability = MacAurotroneIDFeature.isEnabled ? [5] : []
+            let reachability = MacMaxIDFeature.isEnabled ? [5] : []
             let expectedOrder = scenario == "remote"
                 ? [0, 4, 3]
                 : (requiresSetup ? [0, 2, 3] : [0, 3]) + reachability
@@ -203,7 +203,7 @@ struct OnboardingViewSmokeTests {
     }
 
     @Test func `foreign local listener is not advertised as attachable`() {
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "p2380"])
+        let profile = AppProfile(environment: ["MAX_PROFILE": "p2380"])
         let foreign = OnboardingView.LocalGatewayProbe(
             port: profile.defaultGatewayPort,
             pid: 1402,
@@ -225,7 +225,7 @@ struct OnboardingViewSmokeTests {
 
         #expect(foreign.subtitle ==
             "Port 55636 already in use (node pid 1402). Choose a different Gateway port for profile p2380.")
-        #expect(managed.subtitle == "Aurotrone is already running here. Setup will use it.")
+        #expect(managed.subtitle == "Max is already running here. Setup will use it.")
         #expect(inactiveUnexpected.subtitle == "Port 18789 already in use (python pid 3301). Will attach.")
     }
 
@@ -305,9 +305,9 @@ struct OnboardingViewSmokeTests {
         #expect(secondaryInvocations == (actions == "dual" ? 1 : 0))
     }
 
-    @Test func `builds with Aurotrone ID keep the local reachability page`() {
+    @Test func `builds with Max ID keep the local reachability page`() {
         // Memory import, permissions, channels and hatch remain Dashboard-owned.
-        // Only the optional Aurotrone ID reachability offer follows AI setup.
+        // Only the optional Max ID reachability offer follows AI setup.
         #expect(OnboardingView.pageOrder(
             for: .local,
             requiresCLIInstall: true,
@@ -318,7 +318,7 @@ struct OnboardingViewSmokeTests {
             openAuroIDEnabled: true) == [0, 3, 5])
     }
 
-    @Test func `builds without Aurotrone ID skip the reachability page`() {
+    @Test func `builds without Max ID skip the reachability page`() {
         #expect(OnboardingView.pageOrder(
             for: .local,
             requiresCLIInstall: true,
@@ -408,7 +408,7 @@ struct OnboardingViewSmokeTests {
                 for: .local,
                 requiresCLIInstall: !outcome.ready,
                 openAuroIDEnabled: true) == [0, 2, 3, 5])
-            #expect(outcome.status == "Aurotrone is paused. Resume it, then retry setup to start the Gateway.")
+            #expect(outcome.status == "Max is paused. Resume it, then retry setup to start the Gateway.")
         }
     }
 
@@ -418,15 +418,15 @@ struct OnboardingViewSmokeTests {
                 .ready,
                 afterFreshInstall: afterFreshInstall)
             #expect(ready.ready)
-            #expect(ready.status == "Aurotrone Gateway is ready.")
+            #expect(ready.status == "Max Gateway is ready.")
 
             let failure = OnboardingView.localGatewayActivationOutcome(
                 .failed(reason: "launchd disabled"),
                 afterFreshInstall: afterFreshInstall)
             #expect(!failure.ready)
             #expect(failure.status == (afterFreshInstall
-                    ? "Aurotrone was installed, but the Gateway did not start. Retry setup. (launchd disabled)"
-                    : "Aurotrone is installed, but the Gateway did not start. Retry setup. (launchd disabled)"))
+                    ? "Max was installed, but the Gateway did not start. Retry setup. (launchd disabled)"
+                    : "Max is installed, but the Gateway did not start. Retry setup. (launchd disabled)"))
         }
     }
 
@@ -543,19 +543,19 @@ struct OnboardingViewSmokeTests {
     @Test func `gateway start failure message retains the concrete reason`() {
         #expect(
             OnboardingView.gatewayStartFailureMessage(
-                prefix: "Aurotrone was installed, but the Gateway did not start. Retry setup.",
+                prefix: "Max was installed, but the Gateway did not start. Retry setup.",
                 reason: "launchd disabled") ==
-                "Aurotrone was installed, but the Gateway did not start. Retry setup. (launchd disabled)")
+                "Max was installed, but the Gateway did not start. Retry setup. (launchd disabled)")
         #expect(
             OnboardingView.gatewayStartFailureMessage(
-                prefix: "Aurotrone was installed, but the Gateway did not start. Retry setup.",
+                prefix: "Max was installed, but the Gateway did not start. Retry setup.",
                 reason: nil) ==
-                "Aurotrone was installed, but the Gateway did not start. Retry setup.")
+                "Max was installed, but the Gateway did not start. Retry setup.")
         #expect(
             OnboardingView.gatewayStartFailureMessage(
-                prefix: "Aurotrone was installed, but the Gateway did not start. Retry setup.",
+                prefix: "Max was installed, but the Gateway did not start. Retry setup.",
                 reason: "") ==
-                "Aurotrone was installed, but the Gateway did not start. Retry setup.")
+                "Max was installed, but the Gateway did not start. Retry setup.")
     }
 
     @Test func `connection mode change restarts full page monitoring`() {
@@ -598,11 +598,11 @@ struct OnboardingViewSmokeTests {
 
     @Test func `unresolved nearby gateway preserves the saved SSH target`() async {
         let override = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-config-\(UUID().uuidString)")
-            .appendingPathComponent("aurotrone.json")
+            .appendingPathComponent("max-config-\(UUID().uuidString)")
+            .appendingPathComponent("max.json")
             .path
 
-        await TestIsolation.withEnvValues(["AUROTRONE_CONFIG_PATH": override]) {
+        await TestIsolation.withEnvValues(["MAX_CONFIG_PATH": override]) {
             let state = AppState(preview: true)
             state.remoteTransport = .ssh
             state.remoteTarget = "user@old-host:2222"
@@ -617,7 +617,7 @@ struct OnboardingViewSmokeTests {
                 tailnetDns: "txt-host.ts.net",
                 sshPort: 22,
                 gatewayPort: 18789,
-                cliPath: "/tmp/aurotrone",
+                cliPath: "/tmp/max",
                 stableID: UUID().uuidString,
                 debugID: UUID().uuidString,
                 isLocal: false)
@@ -629,8 +629,8 @@ struct OnboardingViewSmokeTests {
 
     @Test func `nearby selection preserves current setup and its activation lease`() async throws {
         let override = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-config-\(UUID().uuidString)")
-            .appendingPathComponent("aurotrone.json")
+            .appendingPathComponent("max-config-\(UUID().uuidString)")
+            .appendingPathComponent("max.json")
             .path
         let (defaults, suiteName) = try makeOnboardingResumeDefaults()
         defer {
@@ -640,7 +640,7 @@ struct OnboardingViewSmokeTests {
             routeIdentity: "remote:id:gateway-a",
             defaults: defaults)
 
-        await TestIsolation.withEnvValues(["AUROTRONE_CONFIG_PATH": override]) {
+        await TestIsolation.withEnvValues(["MAX_CONFIG_PATH": override]) {
             let state = AppState(preview: true)
             state.connectionMode = .remote
             let previousGatewayPreference = captureOnboardingGatewayPreference()
@@ -659,7 +659,7 @@ struct OnboardingViewSmokeTests {
                 tailnetDns: "gateway-b.ts.net",
                 sshPort: 22,
                 gatewayPort: 18789,
-                cliPath: "/tmp/aurotrone",
+                cliPath: "/tmp/max",
                 stableID: "gateway-b",
                 debugID: "gateway-b",
                 isLocal: false)
@@ -679,8 +679,8 @@ struct OnboardingViewSmokeTests {
 
     @Test func `same persisted remote selection preserves pending gateway setup state`() async throws {
         let override = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-config-\(UUID().uuidString)")
-            .appendingPathComponent("aurotrone.json")
+            .appendingPathComponent("max-config-\(UUID().uuidString)")
+            .appendingPathComponent("max.json")
             .path
         let (defaults, suiteName) = try makeOnboardingResumeDefaults()
         defer {
@@ -690,7 +690,7 @@ struct OnboardingViewSmokeTests {
             routeIdentity: "remote:id:gateway-a",
             defaults: defaults)
 
-        await TestIsolation.withEnvValues(["AUROTRONE_CONFIG_PATH": override]) {
+        await TestIsolation.withEnvValues(["MAX_CONFIG_PATH": override]) {
             let state = AppState(preview: true)
             state.connectionMode = .remote
             let previousGatewayPreference = captureOnboardingGatewayPreference()
@@ -709,7 +709,7 @@ struct OnboardingViewSmokeTests {
                 tailnetDns: "gateway-a.ts.net",
                 sshPort: 22,
                 gatewayPort: 18789,
-                cliPath: "/tmp/aurotrone",
+                cliPath: "/tmp/max",
                 stableID: "gateway-a",
                 debugID: "gateway-a",
                 isLocal: false)

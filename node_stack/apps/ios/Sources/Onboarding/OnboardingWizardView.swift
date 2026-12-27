@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 import PhotosUI
 import SwiftUI
 import UIKit
@@ -177,11 +177,11 @@ struct OnboardingWizardView: View {
             })) {
                 Button(role: .cancel) {} label: {
                     Text("OK")
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                 }
         } message: {
             Text(self.scannerError ?? "")
-                .font(AurotroneType.subhead)
+                .font(MaxType.subhead)
         }
         .sheet(
             isPresented: self.$showQRScanner,
@@ -197,7 +197,7 @@ struct OnboardingWizardView: View {
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button { self.proxyLoginTarget = nil } label: {
-                                Text("Close").font(AurotroneType.body)
+                                Text("Close").font(MaxType.body)
                             }
                         }
                     }
@@ -306,7 +306,7 @@ struct OnboardingWizardView: View {
                 .toolbar {
                     ToolbarItem(placement: .principal) {
                         Text("Scan Setup Code")
-                            .font(AurotroneType.headline)
+                            .font(MaxType.headline)
                     }
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
@@ -314,14 +314,14 @@ struct OnboardingWizardView: View {
                             self.showQRScanner = false
                         } label: {
                             Text("Cancel")
-                                .font(AurotroneType.subheadSemiBold)
+                                .font(MaxType.subheadSemiBold)
                         }
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         PhotosPicker(selection: self.$selectedPhoto, matching: .images) {
                             Label("Photos", systemImage: "photo")
-                                .font(AurotroneType.subheadSemiBold)
+                                .font(MaxType.subheadSemiBold)
                         }
                     }
                 }
@@ -408,7 +408,7 @@ struct OnboardingWizardView: View {
                 self.dismissKeyboard()
             } label: {
                 Image(systemName: "keyboard.chevron.compact.down")
-                    .font(AurotroneType.headline)
+                    .font(MaxType.headline)
                     .frame(width: 50, height: 44)
                     .contentShape(Capsule(style: .continuous))
             }
@@ -417,7 +417,7 @@ struct OnboardingWizardView: View {
             .background(.ultraThinMaterial, in: Capsule(style: .continuous))
             .overlay {
                 Capsule(style: .continuous)
-                    .stroke(AurotroneBrand.activationNeutralStroke, lineWidth: 0.6)
+                    .stroke(MaxBrand.activationNeutralStroke, lineWidth: 0.6)
             }
             .shadow(color: Color.black.opacity(0.08), radius: 14, x: 0, y: 4)
             .accessibilityLabel("Dismiss Keyboard")
@@ -472,7 +472,7 @@ struct OnboardingWizardView: View {
                 self.onboardingLabeledContent("Discovery", value: self.gatewayController.discoveryStatusText)
             } header: {
                 Text("Status")
-                    .font(AurotroneType.footnoteSemiBold)
+                    .font(MaxType.footnoteSemiBold)
             }
 
             if let stagedLink = self.stagedGatewaySetupLink {
@@ -490,12 +490,12 @@ struct OnboardingWizardView: View {
         } else {
             Section {
                 Text("Choose a mode first.")
-                    .font(AurotroneType.body)
+                    .font(MaxType.body)
                 Button {
                     self.navigate(to: .mode)
                 } label: {
                     Text("Back to Mode Selection")
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                 }
             }
         }
@@ -552,10 +552,10 @@ struct OnboardingWizardView: View {
             self.manualConnectButton
         } header: {
             Text("Developer Local")
-                .font(AurotroneType.footnoteSemiBold)
+                .font(MaxType.footnoteSemiBold)
         } footer: {
             Text("Default host is localhost. Use your Mac LAN IP if simulator networking requires it.")
-                .font(AurotroneType.footnote)
+                .font(MaxType.footnote)
         }
     }
 
@@ -583,20 +583,20 @@ struct OnboardingWizardView: View {
                     })
             } else if self.issue == .unauthorized {
                 Text("Gateway rejected credentials. Scan a fresh setup code or update token/password.")
-                    .font(AurotroneType.footnote)
+                    .font(MaxType.footnote)
                     .foregroundStyle(.secondary)
             } else if self.issue.needsAuthCredentials {
                 Text(verbatim: self.connectMessage ?? self.statusLine)
-                    .font(AurotroneType.footnote)
+                    .font(MaxType.footnote)
                     .foregroundStyle(.secondary)
             } else {
-                Text("Aurotrone is checking gateway and node access.")
-                    .font(AurotroneType.footnote)
+                Text("Max is checking gateway and node access.")
+                    .font(MaxType.footnote)
                     .foregroundStyle(.secondary)
             }
         } header: {
             Text(self.gatewayStatusSectionTitle)
-                .font(AurotroneType.footnoteSemiBold)
+                .font(MaxType.footnoteSemiBold)
         }
 
         if self.issue.needsPairing {
@@ -605,13 +605,13 @@ struct OnboardingWizardView: View {
                     self.resumeAfterPairingApproval()
                 } label: {
                     Label("Resume After Approval", systemImage: "arrow.clockwise")
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                 }
-                .font(AurotroneType.subheadSemiBold)
+                .font(MaxType.subheadSemiBold)
                 .disabled(self.connectingGateway != nil)
             } header: {
                 Text("Pairing Approval")
-                    .font(AurotroneType.footnoteSemiBold)
+                    .font(MaxType.footnoteSemiBold)
             } footer: {
                 let requestLine: String = {
                     if let id = self.currentProblem?.requestId ?? self.issue.requestId, !id.isEmpty {
@@ -619,20 +619,20 @@ struct OnboardingWizardView: View {
                             format: String(localized: "Request ID: %@"),
                             id)
                     }
-                    return String(localized: "Request ID: check `aurotrone devices list`.")
+                    return String(localized: "Request ID: check `max devices list`.")
                 }()
-                let commandLine = self.currentProblem?.actionCommand ?? "aurotrone devices approve <requestId>"
+                let commandLine = self.currentProblem?.actionCommand ?? "max devices approve <requestId>"
                 Text(verbatim: String(
                     format: String(localized: """
                     Approve this device on the gateway.
                     1) `%1$@`
-                    2) `/pair approve` in your Aurotrone chat
+                    2) `/pair approve` in your Max chat
                     %2$@
-                    Aurotrone will also retry automatically when you return to this app.
+                    Max will also retry automatically when you return to this app.
                     """),
                     commandLine,
                     requestLine))
-                    .font(AurotroneType.caption)
+                    .font(MaxType.caption)
             }
         }
 
@@ -641,9 +641,9 @@ struct OnboardingWizardView: View {
                 self.openQRScannerFromOnboarding()
             } label: {
                 Label("Scan Setup Code Again", systemImage: "qrcode.viewfinder")
-                    .font(AurotroneType.subheadSemiBold)
+                    .font(MaxType.subheadSemiBold)
             }
-            .font(AurotroneType.subheadSemiBold)
+            .font(MaxType.subheadSemiBold)
             .disabled(self.connectingGateway != nil)
 
             Button {
@@ -654,10 +654,10 @@ struct OnboardingWizardView: View {
                         .progressViewStyle(.circular)
                 } else {
                     Text("Retry Connection")
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                 }
             }
-            .font(AurotroneType.subheadSemiBold)
+            .font(MaxType.subheadSemiBold)
             .disabled(self.connectingGateway != nil)
         }
     }
@@ -684,10 +684,10 @@ extension OnboardingWizardView {
     private func stepHeading(_ step: OnboardingStep) -> some View {
         VStack(spacing: 2) {
             Text(step.title)
-                .font(AurotroneType.headline)
+                .font(MaxType.headline)
                 .accessibilityAddTraits(.isHeader)
             Text(step.manualProgressTitle)
-                .font(AurotroneType.caption2)
+                .font(MaxType.caption2)
                 .foregroundStyle(.secondary)
         }
     }
@@ -718,7 +718,7 @@ extension OnboardingWizardView {
                             .controlSize(.small)
                     } else {
                         Text("Apply")
-                            .font(AurotroneType.subheadSemiBold)
+                            .font(MaxType.subheadSemiBold)
                     }
                 }
                 .buttonStyle(.bordered)
@@ -731,15 +731,15 @@ extension OnboardingWizardView {
 
             if let setupCodeStatus, !setupCodeStatus.isEmpty {
                 Text(setupCodeStatus)
-                    .font(AurotroneType.footnote)
+                    .font(MaxType.footnote)
                     .foregroundStyle(.secondary)
             }
         } header: {
             Text("Setup Code")
-                .font(AurotroneType.footnoteSemiBold)
+                .font(MaxType.footnoteSemiBold)
         } footer: {
             Text("Use this if you have a setup code instead of scanning.")
-                .font(AurotroneType.footnote)
+                .font(MaxType.footnote)
         }
     }
 
@@ -772,7 +772,7 @@ extension OnboardingWizardView {
             self.manualConnectButton
         } header: {
             Text(title)
-                .font(AurotroneType.footnoteSemiBold)
+                .font(MaxType.footnoteSemiBold)
         }
     }
 
@@ -780,7 +780,7 @@ extension OnboardingWizardView {
     private var manualProxyLoginButton: some View {
         if let destination = self.manualProxyLoginDestination {
             Button { self.proxyLoginTarget = destination } label: {
-                Text("Proxy login").font(AurotroneType.subheadSemiBold)
+                Text("Proxy login").font(MaxType.subheadSemiBold)
             }
             .accessibilityIdentifier("Onboarding.ProxyLogin")
         }
@@ -791,8 +791,8 @@ extension OnboardingWizardView {
         self.onboardingTextField("Host", text: self.manualHostBinding, focusedField: .manualHost)
         if let hostIssue = self.manualHostIssue {
             Text(hostIssue)
-                .font(AurotroneType.footnote)
-                .foregroundStyle(AurotroneBrand.warn)
+                .font(MaxType.footnote)
+                .foregroundStyle(MaxBrand.warn)
         }
     }
 
@@ -815,10 +815,10 @@ extension OnboardingWizardView {
     private func onboardingLabeledContent(_ title: LocalizedStringKey, value: String) -> some View {
         LabeledContent {
             Text(verbatim: value)
-                .font(AurotroneType.body)
+                .font(MaxType.body)
         } label: {
             Text(title)
-                .font(AurotroneType.body)
+                .font(MaxType.body)
         }
     }
 
@@ -831,8 +831,8 @@ extension OnboardingWizardView {
             "",
             text: text,
             prompt: Text(placeholder)
-                .font(AurotroneType.subhead))
-            .font(AurotroneType.subhead)
+                .font(MaxType.subhead))
+            .font(MaxType.subhead)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .focused(self.$focusedField, equals: focusedField)
@@ -847,12 +847,12 @@ extension OnboardingWizardView {
         ZStack(alignment: .leading) {
             if text.wrappedValue.isEmpty {
                 Text(placeholder)
-                    .font(AurotroneType.subhead)
+                    .font(MaxType.subhead)
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
             SecureField("", text: text)
-                .font(AurotroneType.subhead)
+                .font(MaxType.subhead)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .focused(self.$focusedField, equals: focusedField)
@@ -869,14 +869,14 @@ extension OnboardingWizardView {
                     ProgressView()
                         .progressViewStyle(.circular)
                     Text("Connecting…")
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                 }
             } else {
                 Text("Connect")
-                    .font(AurotroneType.subheadSemiBold)
+                    .font(MaxType.subheadSemiBold)
             }
         }
-        .buttonStyle(AurotronePrimaryActionButtonStyle())
+        .buttonStyle(MaxPrimaryActionButtonStyle())
         .disabled(!self.canConnectManual || self.connectingGateway != nil)
     }
 
@@ -1238,7 +1238,7 @@ extension OnboardingWizardView {
                 self.manualTLS = active.useTLS
                 self.manualContextPath = active.contextPath
             } else {
-                self.manualHost = "aurotrone.local"
+                self.manualHost = "max.local"
                 self.manualPort = 18789
                 self.manualTLS = true
             }
@@ -1251,7 +1251,7 @@ extension OnboardingWizardView {
             }
             self.selectedMode = lastMode
         }
-        if self.selectedMode == .developerLocal, self.manualHost == "aurotrone.local" {
+        if self.selectedMode == .developerLocal, self.manualHost == "max.local" {
             self.manualHost = "localhost"
             self.manualTLS = false
         }
@@ -1387,12 +1387,12 @@ extension OnboardingWizardView {
     private func applyModeDefaults(_ mode: OnboardingConnectionMode) {
         self.updateManualTarget {
             let host = self.manualHost.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            let hostIsDefaultLike = host.isEmpty || host == "aurotrone.local" || host == "localhost"
+            let hostIsDefaultLike = host.isEmpty || host == "max.local" || host == "localhost"
             switch mode {
             case .homeNetwork:
-                if hostIsDefaultLike { self.manualHost = "aurotrone.local" }
+                if hostIsDefaultLike { self.manualHost = "max.local" }
             case .remoteDomain:
-                if host == "aurotrone.local" || host == "localhost" { self.manualHost = "" }
+                if host == "max.local" || host == "localhost" { self.manualHost = "" }
             case .developerLocal:
                 if hostIsDefaultLike { self.manualHost = "localhost" }
             }

@@ -16,7 +16,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { buildDeviceAuthPayloadV3 } from "../packages/gateway-client/src/device-auth.ts";
 import { PROTOCOL_VERSION } from "../packages/gateway-protocol/src/version.ts";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import type { CronEvent } from "../src/cron/types.js";
 import { applyMockOpenAiModelConfig } from "./e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "./lib/gateway-bench-child.ts";
@@ -54,7 +54,7 @@ const samples = Number(values.samples);
 assert(Number.isSafeInteger(samples) && samples >= 1 && samples <= 100, "--samples must be 1..100");
 const output = path.resolve(values.out);
 mkdirSync(output, { mode: 0o700 });
-const fixture = mkdtempSync(path.join(tmpdir(), "aurotrone-cron-run-"));
+const fixture = mkdtempSync(path.join(tmpdir(), "max-cron-run-"));
 const children: Array<{ name: string; child: ChildProcess }> = [];
 type ProviderRequestCounts = {
   responses: number;
@@ -193,7 +193,7 @@ try {
   const token = randomUUID();
   const workspace = path.join(fixture, "workspace");
   mkdirSync(workspace);
-  const cfg: AurotroneConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
+  const cfg: MaxConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
   cfg.gateway = { ...cfg.gateway, port, auth: { mode: "token", token } };
   cfg.tools = { codeMode: false };
   applyMockOpenAiModelConfig(cfg, { mockPort, modelRef: "openai/gpt-4.1" });
@@ -210,11 +210,11 @@ try {
   };
   const configPath = writeGatewayBenchConfig(fixture, cfg, {});
   const fixtureEnv = {
-    ...createGatewayBenchEnv(fixture, configPath, { caseEnv: { AUROTRONE_SKIP_CHANNELS: "1" } }),
+    ...createGatewayBenchEnv(fixture, configPath, { caseEnv: { MAX_SKIP_CHANNELS: "1" } }),
     NODE_DISABLE_COMPILE_CACHE: "1",
     OPENAI_API_KEY: "synthetic-cron-provider-config",
     BUN_RUNTIME_TRANSPILER_CACHE_PATH: process.env.BUN_RUNTIME_TRANSPILER_CACHE_PATH,
-    AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: process.env.AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT,
+    MAX_VITEST_FS_MODULE_CACHE_ROOT: process.env.MAX_VITEST_FS_MODULE_CACHE_ROOT,
   };
   const account = spawn(
     process.execPath,

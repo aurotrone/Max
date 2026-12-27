@@ -12,8 +12,8 @@ import (
 const (
 	workflowVersion          = 17
 	promptVersion            = 32
-	envDocsI18nModel         = "AUROTRONE_DOCS_I18N_MODEL"
-	envDocsI18nFallbackModel = "AUROTRONE_DOCS_I18N_FALLBACK_MODEL"
+	envDocsI18nModel         = "MAX_DOCS_I18N_MODEL"
+	envDocsI18nFallbackModel = "MAX_DOCS_I18N_FALLBACK_MODEL"
 	defaultOpenAIModel       = "gpt-5.6"
 )
 
@@ -68,7 +68,7 @@ func splitWhitespace(text string) (string, string, string) {
 
 func validateNoTranslationTranscriptArtifacts(source, translated string) error {
 	sourceLower := strings.ToLower(source)
-	for _, token := range []string{"<aurotrone_docs_i18n_input>", "</aurotrone_docs_i18n_input>"} {
+	for _, token := range []string{"<max_docs_i18n_input>", "</max_docs_i18n_input>"} {
 		if strings.Contains(strings.ToLower(translated), token) && !strings.Contains(sourceLower, token) {
 			return fmt.Errorf("agent transcript artifact leaked into translation: %q", token)
 		}

@@ -87,8 +87,8 @@ enum MacNodeCodexThreadCatalog {
     }
 
     private static let defaultArguments = ["app-server", "--listen", "stdio://"]
-    private static let commandEnvironmentKey = "AUROTRONE_CODEX_APP_SERVER_BIN"
-    private static let argumentsEnvironmentKey = "AUROTRONE_CODEX_APP_SERVER_ARGS"
+    private static let commandEnvironmentKey = "MAX_CODEX_APP_SERVER_BIN"
+    private static let argumentsEnvironmentKey = "MAX_CODEX_APP_SERVER_ARGS"
     static let defaultMacOSChatGPTAppExecutable =
         "/Applications/ChatGPT.app/Contents/Resources/codex"
     static let defaultUserMacOSChatGPTAppExecutable = FileManager.default.homeDirectoryForCurrentUser
@@ -240,8 +240,8 @@ enum MacNodeCodexThreadCatalog {
     }
 
     static func shouldAdvertise(root: [String: Any]? = nil) -> Bool {
-        let root = root ?? AurotroneConfigFile.loadDict()
-        guard AurotroneConfigFile.configuredBundledPluginAllowed(
+        let root = root ?? MaxConfigFile.loadDict()
+        guard MaxConfigFile.configuredBundledPluginAllowed(
             MacNodeCodexThreadCatalogContract.pluginId,
             root: root)
         else { return false }
@@ -357,7 +357,7 @@ extension MacNodeCodexThreadCatalog {
         defaultUserMacOSBetaAppExecutable: String = MacNodeCodexThreadCatalog.defaultUserMacOSBetaAppExecutable) throws
         -> ResolvedInvocation
     {
-        let root = root ?? AurotroneConfigFile.loadDict()
+        let root = root ?? MaxConfigFile.loadDict()
         let appServer = try self.configuredPlugin(root: root)?.appServer
         guard self.supportsConfiguredTransport(appServer) else {
             throw CatalogError.unsupportedAppServerTransport
@@ -415,7 +415,7 @@ extension MacNodeCodexThreadCatalog {
     }
 
     private static func configuredPlugin(root: [String: Any]) throws -> ConfiguredPlugin? {
-        guard let entry = AurotroneConfigFile.pluginEntry(
+        guard let entry = MaxConfigFile.pluginEntry(
             MacNodeCodexThreadCatalogContract.pluginId,
             root: root)
         else { return nil }
@@ -648,7 +648,7 @@ extension MacNodeCodexThreadCatalog {
             canonical = absolute
         }
         // Match the Node catalog identity without exposing the native home path.
-        return SHA256.hash(data: Data(("aurotrone:codex-session-catalog-home:v1\u{0}" + canonical).utf8))
+        return SHA256.hash(data: Data(("max:codex-session-catalog-home:v1\u{0}" + canonical).utf8))
             .map { String(format: "%02x", $0) }.joined()
     }
 

@@ -7,16 +7,16 @@ final class AgentWorkspacePaginationUITests: XCTestCase {
         continueAfterFailure = false
         let environment = ProcessInfo.processInfo.environment
         try XCTSkipUnless(
-            environment["AUROTRONE_IOS_WORKSPACE_PAGINATION_URL"] != nil,
+            environment["MAX_IOS_WORKSPACE_PAGINATION_URL"] != nil,
             "Requires test-ios-shell-gateway.mjs --workspace-pagination")
-        let fixture = try XCTUnwrap(environment["AUROTRONE_IOS_WORKSPACE_PAGINATION_URL"].flatMap(URL.init(string:)))
-        let setupCode = try XCTUnwrap(environment["AUROTRONE_IOS_LIVE_SETUP_CODE"])
+        let fixture = try XCTUnwrap(environment["MAX_IOS_WORKSPACE_PAGINATION_URL"].flatMap(URL.init(string:)))
+        let setupCode = try XCTUnwrap(environment["MAX_IOS_LIVE_SETUP_CODE"])
         let app = XCUIApplication()
         defer { app.terminate() }
         app.launchArguments = [
-            "--aurotrone-reset-onboarding", "--aurotrone-initial-destination", "chat",
-            "--aurotrone-ui-test-readiness", "-sidebar.pinnedPages", "files",
-            "--aurotrone-appearance", "light", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "--max-reset-onboarding", "--max-initial-destination", "chat",
+            "--max-ui-test-readiness", "-sidebar.pinnedPages", "files",
+            "--max-appearance", "light", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }

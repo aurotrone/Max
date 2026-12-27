@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @Suite(.testWaitLimit)
 @MainActor
@@ -10,7 +10,7 @@ struct WebChatWindowLifetimeTests {
     @Test func `a pending primary open cannot outlive its owner`() async throws {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             try JSONSerialization.data(withJSONObject: CronSourceFixture.configuration(revision: 1))
                 .write(to: URL(fileURLWithPath: configPath))
             // Only injected primary connections participate; no child owns a shared fleet connection.
@@ -60,7 +60,7 @@ struct WebChatWindowLifetimeTests {
         do {
             try await withIsolatedWebChatManager(
                 primaryConnection: fixture.gateway,
-                env: ["AUROTRONE_CONFIG_PATH": configPath])
+                env: ["MAX_CONFIG_PATH": configPath])
             { manager in
                 try JSONSerialization.data(withJSONObject: CronSourceFixture.configuration(revision: 1))
                     .write(to: URL(fileURLWithPath: configPath))
@@ -87,7 +87,7 @@ struct WebChatWindowLifetimeTests {
         do {
             try await withIsolatedWebChatManager(
                 primaryConnection: fixture.gateway,
-                env: ["AUROTRONE_CONFIG_PATH": configPath])
+                env: ["MAX_CONFIG_PATH": configPath])
             { manager in
                 try JSONSerialization.data(withJSONObject: CronSourceFixture.configuration(revision: 1))
                     .write(to: URL(fileURLWithPath: configPath))
@@ -149,7 +149,7 @@ struct WebChatWindowLifetimeTests {
             await manager.openGatewayWindow(for: .profile(profile.id), newWindow: true).value
             manager.show(sessionKey: "primary-proof")
             manager.show(sessionKey: "second-primary")
-            let originalGatewayID = GatewayDiscoveryPreferences.deviceAuthGatewayID(root: AurotroneConfigFile.loadDict())
+            let originalGatewayID = GatewayDiscoveryPreferences.deviceAuthGatewayID(root: MaxConfigFile.loadDict())
 
             manager.preparePrimaryGateway(gatewayID: originalGatewayID)
             #expect(manager.openWindowCount(for: .primary) == 2)
@@ -195,7 +195,7 @@ struct WebChatWindowLifetimeTests {
                 .connection(profileID: profile.id)
             weak var retiredConnection = connection
             await manager.openGatewayWindow(for: .profile(profile.id), newWindow: true).value
-            let window = try #require(NSApp.windows.first { $0.isVisible && $0.title == "\(profile.name) — Aurotrone" })
+            let window = try #require(NSApp.windows.first { $0.isVisible && $0.title == "\(profile.name) — Max" })
             // AppKit may keep its previous key window alive after closing it.
             defer { withExtendedLifetime(window) {} }
             if closeAll {
@@ -320,15 +320,15 @@ func withWebChatManagerLifetime(
     if let failure { throw failure }
 }
 
-private final class ClosingWindowChatTransport: @unchecked Sendable, AurotroneChatTransport {
+private final class ClosingWindowChatTransport: @unchecked Sendable, MaxChatTransport {
     let changed = AsyncTestSignal()
     let releaseHistory = AsyncTestGate()
     private let lock = NSLock()
     private var didStartHistory = false
     private var didReturnHistory = false
     private var didTerminateObservation = false
-    private let stream: AsyncStream<AurotroneChatTransportEvent>
-    private let continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation
+    private let stream: AsyncStream<MaxChatTransportEvent>
+    private let continuation: AsyncStream<MaxChatTransportEvent>.Continuation
 
     init() {
         (self.stream, self.continuation) = AsyncStream.makeStream()
@@ -351,14 +351,14 @@ private final class ClosingWindowChatTransport: @unchecked Sendable, AurotroneCh
         self.lock.withLock { self.didTerminateObservation }
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         self.lock.withLock { self.didStartHistory = true }
         self.changed.notify()
         await self.releaseHistory.wait()
         self.lock.withLock { self.didReturnHistory = true }
         self.changed.notify()
         // A response may already have been decoded when its caller is canceled.
-        return try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data("""
+        return try JSONDecoder().decode(MaxChatHistoryPayload.self, from: Data("""
         {"sessionKey":"\(sessionKey)","sessionId":"late-history","thinkingLevel":"off",\
         "messages":[{"role":"assistant","content":[{"type":"text","text":"late Gateway history"}]}]}
         """.utf8))
@@ -369,16 +369,16 @@ private final class ClosingWindowChatTransport: @unchecked Sendable, AurotroneCh
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
-        AurotroneChatSendResponse(runId: idempotencyKey, status: "accepted")
+        MaxChatSendResponse(runId: idempotencyKey, status: "accepted")
     }
 
     func requestHealth(timeoutMs _: Int) async throws -> Bool {
         true
     }
 
-    func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    func events() -> AsyncStream<MaxChatTransportEvent> {
         self.stream
     }
 
@@ -387,23 +387,23 @@ private final class ClosingWindowChatTransport: @unchecked Sendable, AurotroneCh
     }
 }
 
-private actor ClosingWindowTranscriptCache: AurotroneChatTranscriptCache {
-    private(set) var savedTranscripts: [[AurotroneChatMessage]] = []
+private actor ClosingWindowTranscriptCache: MaxChatTranscriptCache {
+    private(set) var savedTranscripts: [[MaxChatMessage]] = []
 
-    func loadSessions() async -> [AurotroneChatSessionEntry] {
+    func loadSessions() async -> [MaxChatSessionEntry] {
         []
     }
 
-    func loadTranscript(sessionKey _: String) async -> [AurotroneChatMessage] {
+    func loadTranscript(sessionKey _: String) async -> [MaxChatMessage] {
         []
     }
 
-    func storeSessions(_: [AurotroneChatSessionEntry]) async {}
+    func storeSessions(_: [MaxChatSessionEntry]) async {}
 
     func storeCanonicalTranscript(
         sessionKey _: String,
         agentID _: String?,
-        messages: [AurotroneChatMessage],
+        messages: [MaxChatMessage],
         canonicalMessageIdempotencyKeys _: Set<String>) async
     {
         self.savedTranscripts.append(messages)

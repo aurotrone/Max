@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ChatInfoEnvironmentTests {
     @Test func `catalog asks only for assistant outputs from the chosen chat`() throws {
@@ -13,7 +13,7 @@ struct ChatInfoEnvironmentTests {
     }
 
     @Test func `the agent profile never offers Archive`() {
-        let row = AurotroneChatSessionEntry(key: "agent:auro:brief", sessionId: "test-chat")
+        let row = MaxChatSessionEntry(key: "agent:auro:brief", sessionId: "test-chat")
         #expect(ChatInfoVisit.offersArchive(isProfile: false, session: row, mainSessionKey: "main"))
         #expect(!ChatInfoVisit.offersArchive(isProfile: true, session: row, mainSessionKey: "main"))
     }
@@ -43,7 +43,7 @@ struct ChatInfoEnvironmentTests {
     }
 
     @Test func `plain workspace is not A project`() {
-        var row = AurotroneChatSessionEntry(key: "chat")
+        var row = MaxChatSessionEntry(key: "chat")
         row.workspaceDir = "/workspaces/auro"
         row.spawnedCwd = "/workspaces/auro"
         #expect(ChatInfoEnvironment(session: row, feedBranch: nil) == nil)
@@ -51,7 +51,7 @@ struct ChatInfoEnvironmentTests {
     }
 
     @Test func `repository and worktree remain distinct`() {
-        var row = AurotroneChatSessionEntry(key: "chat")
+        var row = MaxChatSessionEntry(key: "chat")
         row.repository = ["url": AnyCodable("https://example.test/demo/notes.git"), "branch": AnyCodable("main")]
         #expect(ChatInfoEnvironment(session: row, feedBranch: nil)?.project == "notes")
         #expect(ChatInfoEnvironment(session: row, feedBranch: nil)?.worktree == false)

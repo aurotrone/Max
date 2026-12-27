@@ -1,6 +1,6 @@
-# Aurotrone Installer for Windows
-# Usage: powershell -c "irm https://aurotrone.ai/install.ps1 | iex"
-#        powershell -c "& ([scriptblock]::Create((irm https://aurotrone.ai/install.ps1))) -Tag beta -NoOnboard -DryRun"
+# Max Installer for Windows
+# Usage: powershell -c "irm https://max.ai/install.ps1 | iex"
+#        powershell -c "& ([scriptblock]::Create((irm https://max.ai/install.ps1))) -Tag beta -NoOnboard -DryRun"
 
 [CmdletBinding(PositionalBinding = $false)]
 param(
@@ -29,11 +29,11 @@ if ($Help) {
     @"
 Usage:
   powershell -File install.ps1 [options]
-  & ([scriptblock]::Create((irm https://aurotrone.ai/install.ps1))) [options]
+  & ([scriptblock]::Create((irm https://max.ai/install.ps1))) [options]
 
 Options:
   -InstallMethod npm|git  Install method (default: npm)
-  -Tag <tag|version>      Aurotrone version or dist-tag (default: latest)
+  -Tag <tag|version>      Max version or dist-tag (default: latest)
   -GitDir <path>          Git checkout directory
   -NoOnboard              Skip onboarding
   -NoGitUpdate            Skip git pull
@@ -43,8 +43,8 @@ Options:
   -NodeVersion <version>  Exact private Node.js version for -NodeOnly
   -Help                   Show this help
 
-Support: https://community.aurotrone.ai/
-FAQ: https://docs.aurotrone.ai/help/faq
+Support: https://community.max.ai/
+FAQ: https://docs.max.ai/help/faq
 "@ | Write-Output
     return
 }
@@ -130,12 +130,12 @@ function Complete-Install {
         return
     }
 
-    Write-Host "Support: https://community.aurotrone.ai/"
+    Write-Host "Support: https://community.max.ai/"
     if ($PSCommandPath) {
         exit $script:InstallExitCode
     }
 
-    throw "Aurotrone installation failed with exit code $($script:InstallExitCode)."
+    throw "Max installation failed with exit code $($script:InstallExitCode)."
 }
 
 function Resolve-InstallerTempDirectory {
@@ -223,40 +223,40 @@ if ($PSVersionTable.PSVersion.Major -lt 5) {
 }
 
 if (-not $PSBoundParameters.ContainsKey("InstallMethod")) {
-    if (-not [string]::IsNullOrWhiteSpace($env:AUROTRONE_INSTALL_METHOD)) {
-        $InstallMethod = $env:AUROTRONE_INSTALL_METHOD
+    if (-not [string]::IsNullOrWhiteSpace($env:MAX_INSTALL_METHOD)) {
+        $InstallMethod = $env:MAX_INSTALL_METHOD
     }
 }
 if (-not $PSBoundParameters.ContainsKey("GitDir")) {
-    if (-not [string]::IsNullOrWhiteSpace($env:AUROTRONE_GIT_DIR)) {
-        $GitDir = $env:AUROTRONE_GIT_DIR
+    if (-not [string]::IsNullOrWhiteSpace($env:MAX_GIT_DIR)) {
+        $GitDir = $env:MAX_GIT_DIR
     }
 }
 if (-not $PSBoundParameters.ContainsKey("NoOnboard")) {
-    if ($env:AUROTRONE_NO_ONBOARD -eq "1") {
+    if ($env:MAX_NO_ONBOARD -eq "1") {
         $NoOnboard = $true
     }
 }
 if (-not $PSBoundParameters.ContainsKey("NoGitUpdate")) {
-    if ($env:AUROTRONE_GIT_UPDATE -eq "0") {
+    if ($env:MAX_GIT_UPDATE -eq "0") {
         $NoGitUpdate = $true
     }
 }
 if (-not $PSBoundParameters.ContainsKey("DryRun")) {
-    if ($env:AUROTRONE_DRY_RUN -eq "1") {
+    if ($env:MAX_DRY_RUN -eq "1") {
         $DryRun = $true
     }
 }
 
 if ([string]::IsNullOrWhiteSpace($GitDir)) {
     $userHome = [Environment]::GetFolderPath("UserProfile")
-    $GitDir = (Join-Path $userHome "aurotrone")
+    $GitDir = (Join-Path $userHome "max")
 }
 
 Initialize-InstallerTempDirectory
 
 Write-Host ""
-Write-Host "  Aurotrone Installer" -ForegroundColor Cyan
+Write-Host "  Max Installer" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "[OK] Windows detected" -ForegroundColor Green
 
@@ -267,7 +267,7 @@ function Test-NodeVersionSupported {
     if ([string]::IsNullOrWhiteSpace($Version)) {
         return $false
     }
-    # This standalone installer runs before Aurotrone exists on disk. Mirror the
+    # This standalone installer runs before Max exists on disk. Mirror the
     # release grammar in node-version.mjs; parity cases guard this boundary.
     $versionMatch = [regex]::Match(
         $Version,
@@ -359,7 +359,7 @@ function Resolve-NodePackageEngine {
             $output = @($package.engines.node)
             $global:LASTEXITCODE = 0
         } else {
-            $target = Resolve-NpmAurotroneInstallSpec -PackageName 'aurotrone' -RequestedTag $Tag
+            $target = Resolve-NpmMaxInstallSpec -PackageName 'max' -RequestedTag $Tag
             $output = @(Invoke-NpmCommand -Arguments @('view', $target, 'engines.node', '--fetch-timeout=5000', '--fetch-retries=0') 2>$null)
         }
         if ($LASTEXITCODE -eq 0 -and $output.Count -eq 1) {
@@ -515,7 +515,7 @@ function Get-WindowsPortableArchitecture {
     return "x64"
 }
 
-function Get-AurotroneDepsRoot {
+function Get-MaxDepsRoot {
     $localAppData = $env:LOCALAPPDATA
     if ([string]::IsNullOrWhiteSpace($localAppData)) {
         $localAppData = [Environment]::GetFolderPath("LocalApplicationData")
@@ -523,11 +523,11 @@ function Get-AurotroneDepsRoot {
     if ([string]::IsNullOrWhiteSpace($localAppData)) {
         $localAppData = Join-Path ([Environment]::GetFolderPath("UserProfile")) "AppData\Local"
     }
-    return (Join-Path $localAppData "Aurotrone\deps")
+    return (Join-Path $localAppData "Max\deps")
 }
 
 function Get-PortableNodeRoot {
-    return (Join-Path (Get-AurotroneDepsRoot) "portable-node")
+    return (Join-Path (Get-MaxDepsRoot) "portable-node")
 }
 
 function Get-PortableNodeCommandPath {
@@ -557,7 +557,7 @@ function Ensure-PortableNodeOnUserPath {
 
     $nodeDir = Split-Path -Parent $nodeExe
     if (Add-ToUserPath $nodeDir) {
-        Write-Host "[!] Added $nodeDir to user PATH (restart terminal if node or aurotrone is not found)" -ForegroundColor Yellow
+        Write-Host "[!] Added $nodeDir to user PATH (restart terminal if node or max is not found)" -ForegroundColor Yellow
     }
 }
 
@@ -757,11 +757,11 @@ function Install-PrivateNode {
     param([Parameter(Mandatory = $true)][string]$Prefix, [string]$Version)
 
     $download = Resolve-PortableNodeDownload -Version $Version
-    $temporaryRoot = Join-Path $script:InstallerTempDirectory ("aurotrone-private-node-" + [guid]::NewGuid().ToString("N"))
+    $temporaryRoot = Join-Path $script:InstallerTempDirectory ("max-private-node-" + [guid]::NewGuid().ToString("N"))
     $archive = Join-Path $temporaryRoot $download.Name
     $checksums = Join-Path $temporaryRoot "SHASUMS256.txt"
     $parent = Split-Path -Parent $Prefix
-    $extracted = Join-Path $parent (".aurotrone-node-" + [guid]::NewGuid().ToString("N"))
+    $extracted = Join-Path $parent (".max-node-" + [guid]::NewGuid().ToString("N"))
     $backup = $null
     try {
         New-Item -ItemType Directory -Path $temporaryRoot | Out-Null
@@ -779,13 +779,13 @@ function Install-PrivateNode {
         Expand-PortableNodeArchive -ZipPath $archive -DestinationPath $extracted
         $nodeExe = Join-Path $extracted "node.exe"
         if (-not (Check-Node -NodePath $nodeExe)) {
-            throw "Downloaded Node.js does not satisfy Aurotrone runtime requirements."
+            throw "Downloaded Node.js does not satisfy Max runtime requirements."
         }
 
         # Keep the matching npm/npx alongside node.exe, without touching global packages or PATH.
         # Stage on the destination volume and preserve the previous private runtime until publication.
         if (Test-Path -LiteralPath $Prefix) {
-            $backup = Join-Path $parent (".aurotrone-node-backup-" + [guid]::NewGuid().ToString("N"))
+            $backup = Join-Path $parent (".max-node-backup-" + [guid]::NewGuid().ToString("N"))
             [System.IO.Directory]::Move($Prefix, $backup)
         }
         try {
@@ -894,10 +894,10 @@ function Install-Node {
     return $false
 }
 
-# Check for existing Aurotrone installation
-function Check-ExistingAurotrone {
-    if (Get-AurotroneCommandPath) {
-        Write-Host "[*] Existing Aurotrone installation detected" -ForegroundColor Yellow
+# Check for existing Max installation
+function Check-ExistingMax {
+    if (Get-MaxCommandPath) {
+        Write-Host "[*] Existing Max installation detected" -ForegroundColor Yellow
         return $true
     }
     return $false
@@ -993,7 +993,7 @@ function Add-ToUserPath {
 }
 
 function Get-PortableGitRoot {
-    return (Join-Path (Get-AurotroneDepsRoot) "portable-git")
+    return (Join-Path (Get-MaxDepsRoot) "portable-git")
 }
 
 function Get-PortableGitCommandPath {
@@ -1057,7 +1057,7 @@ function Ensure-PortableGitOnUserPath {
 function Resolve-PortableGitDownload {
     $releaseApi = "https://api.github.com/repos/git-for-windows/git/releases/latest"
     $headers = @{
-        "User-Agent" = "aurotrone-installer"
+        "User-Agent" = "max-installer"
         "Accept" = "application/vnd.github+json"
     }
     $requestTimeouts = Get-WebRequestTimeoutParameters -CommandName "Invoke-RestMethod"
@@ -1103,7 +1103,7 @@ function Install-PortableGit {
     $download = Resolve-PortableGitDownload
     $portableRoot = Get-PortableGitRoot
     $portableParent = Split-Path -Parent $portableRoot
-    $tempName = "aurotrone-portable-git-" + [guid]::NewGuid().ToString("N")
+    $tempName = "max-portable-git-" + [guid]::NewGuid().ToString("N")
     $tmpZip = Join-Path $script:InstallerTempDirectory ($tempName + ".zip")
     $tmpExtract = Join-Path $script:InstallerTempDirectory $tempName
 
@@ -1156,7 +1156,7 @@ function Ensure-Git {
     }
 
     Write-Host ""
-    Write-Host "Error: Git is required to install Aurotrone." -ForegroundColor Red
+    Write-Host "Error: Git is required to install Max." -ForegroundColor Red
     Write-Host "Auto-bootstrap of user-local Git did not succeed." -ForegroundColor Yellow
     Write-Host "Install Git for Windows manually, then re-run this installer:" -ForegroundColor Yellow
     Write-Host "  https://git-scm.com/download/win" -ForegroundColor Cyan
@@ -1172,35 +1172,35 @@ function Test-GitFilterSupport {
     }
 }
 
-function Get-AurotroneCommandPath {
-    $aurotroneCmd = Get-Command aurotrone.cmd -ErrorAction SilentlyContinue
-    if ($aurotroneCmd -and $aurotroneCmd.Source) {
-        return $aurotroneCmd.Source
+function Get-MaxCommandPath {
+    $maxCmd = Get-Command max.cmd -ErrorAction SilentlyContinue
+    if ($maxCmd -and $maxCmd.Source) {
+        return $maxCmd.Source
     }
 
-    $aurotrone = Get-Command aurotrone -ErrorAction SilentlyContinue
-    if ($aurotrone -and $aurotrone.Source) {
-        return $aurotrone.Source
+    $max = Get-Command max -ErrorAction SilentlyContinue
+    if ($max -and $max.Source) {
+        return $max.Source
     }
 
     return $null
 }
 
-function Invoke-AurotroneCommand {
+function Invoke-MaxCommand {
     param(
         [Parameter(ValueFromRemainingArguments = $true)]
         [string[]]$Arguments
     )
 
-    $commandPath = Get-AurotroneCommandPath
+    $commandPath = Get-MaxCommandPath
     if (-not $commandPath) {
-        throw "aurotrone command not found on PATH."
+        throw "max command not found on PATH."
     }
 
     & $commandPath @Arguments
     $exitCode = $LASTEXITCODE
     if ($exitCode -ne 0) {
-        throw "aurotrone $($Arguments -join ' ') failed with exit code $exitCode."
+        throw "max $($Arguments -join ' ') failed with exit code $exitCode."
     }
 }
 
@@ -1216,7 +1216,7 @@ function Get-TrustedWindowsCmdExe {
     return $null
 }
 
-function Write-AurotroneSetupRecovery {
+function Write-MaxSetupRecovery {
     param(
         [Parameter(Mandatory = $true)]
         [string]$CommandPath,
@@ -1230,43 +1230,43 @@ function Write-AurotroneSetupRecovery {
     Write-Host "  $shown" -ForegroundColor Cyan
 }
 
-function Invoke-InteractiveAurotroneCommand {
+function Invoke-InteractiveMaxCommand {
     param(
         [Parameter(ValueFromRemainingArguments = $true)]
         [string[]]$Arguments
     )
 
-    $commandPath = Get-AurotroneCommandPath
+    $commandPath = Get-MaxCommandPath
     if (-not $commandPath) {
-        throw "aurotrone command not found on PATH."
+        throw "max command not found on PATH."
     }
 
     $isBatch = [System.IO.Path]::GetExtension($commandPath) -match '^\.(cmd|bat)$'
-    $previousShimPath = $env:AUROTRONE_INSTALLER_SETUP_SHIM
+    $previousShimPath = $env:MAX_INSTALLER_SETUP_SHIM
     try {
         $launchPath = $commandPath
         $launchArguments = $Arguments
         if ($isBatch) {
             $launchPath = Get-TrustedWindowsCmdExe
             if (-not $launchPath) {
-                throw "aurotrone $($Arguments -join ' ') could not start because cmd.exe was not found."
+                throw "max $($Arguments -join ' ') could not start because cmd.exe was not found."
             }
             # Expand the path once inside quotes, preserving literal %, &, and !.
             # The only caller supplies the fixed onboard command.
-            $env:AUROTRONE_INSTALLER_SETUP_SHIM = $commandPath
-            $launchArguments = '/d /v:off /s /c ""%AUROTRONE_INSTALLER_SETUP_SHIM%" ' + ($Arguments -join ' ') + '"'
+            $env:MAX_INSTALLER_SETUP_SHIM = $commandPath
+            $launchArguments = '/d /v:off /s /c ""%MAX_INSTALLER_SETUP_SHIM%" ' + ($Arguments -join ' ') + '"'
         }
         $process = Start-Process -FilePath $launchPath -ArgumentList $launchArguments -NoNewWindow -Wait -PassThru
     } catch {
-        Write-AurotroneSetupRecovery -CommandPath $commandPath -Arguments $Arguments
+        Write-MaxSetupRecovery -CommandPath $commandPath -Arguments $Arguments
         throw
     } finally {
         if ($isBatch) {
-            $env:AUROTRONE_INSTALLER_SETUP_SHIM = $previousShimPath
+            $env:MAX_INSTALLER_SETUP_SHIM = $previousShimPath
         }
     }
     if ($process.ExitCode -ne 0) {
-        throw "aurotrone $($Arguments -join ' ') failed with exit code $($process.ExitCode)."
+        throw "max $($Arguments -join ' ') failed with exit code $($process.ExitCode)."
     }
 }
 
@@ -1365,8 +1365,8 @@ function Get-NpmGlobalBinCandidates {
     return $candidates | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
 }
 
-function Ensure-AurotroneOnPath {
-    if (Get-AurotroneCommandPath) {
+function Ensure-MaxOnPath {
+    if (Get-MaxCommandPath) {
         return $true
     }
 
@@ -1379,7 +1379,7 @@ function Ensure-AurotroneOnPath {
 
     $npmBins = Get-NpmGlobalBinCandidates -NpmPrefix $npmPrefix
     foreach ($npmBin in $npmBins) {
-        if (-not (Test-Path (Join-Path $npmBin "aurotrone.cmd"))) {
+        if (-not (Test-Path (Join-Path $npmBin "max.cmd"))) {
             continue
         }
 
@@ -1389,7 +1389,7 @@ function Ensure-AurotroneOnPath {
         return $true
     }
 
-    Write-Host "[!] aurotrone is not on PATH yet." -ForegroundColor Yellow
+    Write-Host "[!] max is not on PATH yet." -ForegroundColor Yellow
     Write-Host "Restart PowerShell or add the npm global install folder to PATH." -ForegroundColor Yellow
     if ($npmBins.Count -gt 0) {
         Write-Host "Expected path (one of):" -ForegroundColor Gray
@@ -1502,7 +1502,7 @@ function Ensure-Pnpm {
     return $pnpmCommand
 }
 
-# Install Aurotrone
+# Install Max
 function Resolve-LocalNpmPackagePath {
     param([string]$PackagePath)
 
@@ -1549,7 +1549,7 @@ function Resolve-LocalNpmPackageInstallSpec {
     }
 }
 
-function Resolve-NpmAurotroneInstallSpec {
+function Resolve-NpmMaxInstallSpec {
     param(
         [string]$PackageName,
         [string]$RequestedTag
@@ -1574,7 +1574,7 @@ function Resolve-NpmAurotroneInstallSpec {
     return "$PackageName@$trimmedTag"
 }
 
-function Test-AurotroneSourcePackageInstallSpec {
+function Test-MaxSourcePackageInstallSpec {
     param([string]$RequestedTag)
 
     if ([string]::IsNullOrWhiteSpace($RequestedTag)) {
@@ -1582,14 +1582,14 @@ function Test-AurotroneSourcePackageInstallSpec {
     }
 
     $normalizedTag = $RequestedTag.Trim().ToLowerInvariant()
-    if ($normalizedTag.StartsWith("aurotrone@")) {
-        $normalizedTag = $normalizedTag.Substring("aurotrone@".Length)
+    if ($normalizedTag.StartsWith("max@")) {
+        $normalizedTag = $normalizedTag.Substring("max@".Length)
     }
 
     if ($normalizedTag -eq "main") {
         return $true
     }
-    if ($normalizedTag -match '^github:aurotrone/aurotrone($|[#/])') {
+    if ($normalizedTag -match '^github:max/Max($|[#/])') {
         return $true
     }
 
@@ -1597,10 +1597,10 @@ function Test-AurotroneSourcePackageInstallSpec {
         $normalizedTag = $normalizedTag.Substring("git+".Length)
     }
     return (
-        $normalizedTag -match '^https?://github\.com/aurotrone/aurotrone(\.git)?($|[?#])' -or
-        $normalizedTag -match '^ssh://git@github\.com[:/]aurotrone/aurotrone(\.git)?($|[?#])' -or
-        $normalizedTag -match '^git://github\.com/aurotrone/aurotrone(\.git)?($|[?#])' -or
-        $normalizedTag -match '^git@github\.com:aurotrone/aurotrone(\.git)?($|[?#])'
+        $normalizedTag -match '^https?://github\.com/max/Max(\.git)?($|[?#])' -or
+        $normalizedTag -match '^ssh://git@github\.com[:/]max/Max(\.git)?($|[?#])' -or
+        $normalizedTag -match '^git://github\.com/max/Max(\.git)?($|[?#])' -or
+        $normalizedTag -match '^git@github\.com:max/Max(\.git)?($|[?#])'
     )
 }
 
@@ -1798,9 +1798,9 @@ const fail = (message) => { process.stderr.write(`${message}\n`); process.exit(1
 if (!parsed) fail("Unable to determine npm version; no package changes were made.");
 if (+parsed[1] < 12 && (+parsed[1] !== 11 || +parsed[2] < 16)) process.exit(0);
 const normalized = spec.trim();
-const unaliased = normalized.toLowerCase().startsWith("aurotrone@") ? normalized.slice(9).trim() : normalized;
+const unaliased = normalized.toLowerCase().startsWith("max@") ? normalized.slice(9).trim() : normalized;
 const explicit = (value) => /\.(?:tgz|tar\.gz)$/i.test(value) || value.includes("://") || value.includes("#") || /^(?:file|github|git\+(?:ssh|https|http|file)|npm):/i.test(value);
-let identity = !normalized || explicit(normalized) || explicit(unaliased) || /^\.{1,2}(?:[\\/]|$)/.test(unaliased) || path.isAbsolute(normalized) || path.isAbsolute(unaliased) ? unaliased : "aurotrone";
+let identity = !normalized || explicit(normalized) || explicit(unaliased) || /^\.{1,2}(?:[\\/]|$)/.test(unaliased) || path.isAbsolute(normalized) || path.isAbsolute(unaliased) ? unaliased : "max";
 const alias = /^npm:/i.test(identity);
 if (alias) identity = /^npm:(@[^/]+\/[^@]+|[^@]+?)(?:@.*)?$/i.exec(identity)?.[1] ?? "";
 const filePrefix = /^file:/i.test(identity) ? "file:" : "";
@@ -1852,13 +1852,13 @@ function Test-NpmLifecycleCompleted {
     if ([string]::IsNullOrWhiteSpace($npmRoot)) {
         return $false
     }
-    $entryPath = Join-Path $npmRoot "aurotrone\dist\entry.js"
-    $pendingPath = Join-Path $npmRoot "aurotrone\.aurotrone-lifecycle-pending"
-    $legacyGuardPath = Join-Path $npmRoot "aurotrone\dist\aurotrone-install-guard"
+    $entryPath = Join-Path $npmRoot "max\dist\entry.js"
+    $pendingPath = Join-Path $npmRoot "max\.max-lifecycle-pending"
+    $legacyGuardPath = Join-Path $npmRoot "max\dist\max-install-guard"
     return (Test-Path -LiteralPath $entryPath -PathType Leaf) -and -not (Test-Path -LiteralPath $pendingPath) -and -not (Test-Path -LiteralPath $legacyGuardPath)
 }
 
-function Format-AurotroneGitWrapper {
+function Format-MaxGitWrapper {
     param([string]$EntryPath)
     return "@echo off`r`nnode `"$EntryPath`" %*`r`n"
 }
@@ -1870,7 +1870,7 @@ function Publish-TextFileAtomically {
     )
     $directory = Split-Path -Parent $Path
     New-Item -ItemType Directory -Force -Path $directory | Out-Null
-    $temporaryPath = Join-Path $directory (".aurotrone-wrapper-" + [guid]::NewGuid().ToString("N") + ".cmd")
+    $temporaryPath = Join-Path $directory (".max-wrapper-" + [guid]::NewGuid().ToString("N") + ".cmd")
     $encoding = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($temporaryPath, $Contents, $encoding)
     try {
@@ -1887,12 +1887,12 @@ function Publish-TextFileAtomically {
     }
 }
 
-function Install-Aurotrone {
+function Install-Max {
     if ([string]::IsNullOrWhiteSpace($Tag)) {
         $Tag = "latest"
     }
-    if (Test-AurotroneSourcePackageInstallSpec -RequestedTag $Tag) {
-        Write-Host "Error: npm installs do not support Aurotrone GitHub source targets like '$Tag'." -ForegroundColor Red
+    if (Test-MaxSourcePackageInstallSpec -RequestedTag $Tag) {
+        Write-Host "Error: npm installs do not support Max GitHub source targets like '$Tag'." -ForegroundColor Red
         Write-Host "Use -InstallMethod git -Tag main for the moving main checkout, or use latest, beta, an exact version, or a built .tgz package." -ForegroundColor Yellow
         return $false
     }
@@ -1900,11 +1900,11 @@ function Install-Aurotrone {
         return $false
     }
 
-    $installSpec = Resolve-NpmAurotroneInstallSpec -PackageName "aurotrone" -RequestedTag $Tag
+    $installSpec = Resolve-NpmMaxInstallSpec -PackageName "max" -RequestedTag $Tag
     $npmCommand = Get-NpmCommandPath
     $npmCwd = Get-WindowsCommandSafeDirectory
     $lifecycleArgument = Get-NpmLifecycleAllowArgument -NpmCommand $npmCommand -InstallSpec $installSpec -NpmCwd $npmCwd
-    Write-Host "[*] Installing Aurotrone ($installSpec)..." -ForegroundColor Yellow
+    Write-Host "[*] Installing Max ($installSpec)..." -ForegroundColor Yellow
     $freshnessArgs = @("--min-release-age=0")
     $minReleaseAge = (Invoke-NpmCommand -CommandPath $npmCommand -WorkingDirectory $npmCwd -Arguments @("config", "get", "min-release-age", "--global") 2>$null)
     $minReleaseAgeStatus = $LASTEXITCODE
@@ -1948,13 +1948,13 @@ function Install-Aurotrone {
                 Write-Host "  https://git-scm.com/download/win" -ForegroundColor Cyan
             } else {
                 Write-Host "Re-run with verbose output to see the full error:" -ForegroundColor Yellow
-                Write-Host '  powershell -c "irm https://aurotrone.ai/install.ps1 | iex"' -ForegroundColor Cyan
+                Write-Host '  powershell -c "irm https://max.ai/install.ps1 | iex"' -ForegroundColor Cyan
             }
             Write-NpmInstallFailureDetails -Output $npmOutput -CacheRoots $npmDebugLogRoots
             return $false
         }
         if (-not (Test-NpmLifecycleCompleted -NpmCommand $npmCommand -NpmCwd $npmCwd)) {
-            Write-Host "[!] npm install did not produce a usable Aurotrone package; lifecycle scripts may not have completed." -ForegroundColor Red
+            Write-Host "[!] npm install did not produce a usable Max package; lifecycle scripts may not have completed." -ForegroundColor Red
             return $false
         }
     } finally {
@@ -1965,11 +1965,11 @@ function Install-Aurotrone {
         $env:NPM_CONFIG_BEFORE = $prevBefore
         $env:NPM_CONFIG_MIN_RELEASE_AGE = $prevMinReleaseAge
     }
-    Write-Host "[OK] Aurotrone installed" -ForegroundColor Green
+    Write-Host "[OK] Max installed" -ForegroundColor Green
     return $true
 }
 
-# Install Aurotrone from GitHub
+# Install Max from GitHub
 function Assert-GitCheckoutHasCommit {
     param([string]$RepoDir)
 
@@ -2051,7 +2051,7 @@ function New-TransactionalGitCheckout {
     $preserveRepoDir = (Test-Path -LiteralPath $RepoDir -PathType Container) -and
         @(Get-ChildItem -LiteralPath $RepoDir -Force).Count -eq 0
     $stagingParent = if ($preserveRepoDir) { $RepoDir } else { $parentDir }
-    $stagingDir = Join-Path $stagingParent (".aurotrone-clone-" + [guid]::NewGuid().ToString("N"))
+    $stagingDir = Join-Path $stagingParent (".max-clone-" + [guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Path $stagingDir | Out-Null
     $retainStaging = $false
 
@@ -2159,7 +2159,7 @@ function Update-GitCheckoutBestEffort {
     throw "git pull --rebase failed and the checkout could not be restored: $RepoDir. Run git -C `"$RepoDir`" rebase --abort, inspect git status, then retry."
 }
 
-function Install-AurotroneFromGit {
+function Install-MaxFromGit {
     param(
         [string]$RepoDir,
         [switch]$SkipUpdate
@@ -2169,9 +2169,9 @@ function Install-AurotroneFromGit {
     }
 
     $RepoDir = Resolve-GitCheckoutPath -RepoDir $RepoDir
-    $repoUrl = "https://github.com/aurotrone/aurotrone.git"
-    Write-Host "[*] Installing Aurotrone from GitHub ($repoUrl)..." -ForegroundColor Yellow
-    Write-Host "[i] Git installs compile Aurotrone locally. For a prebuilt installation on a small host, use -InstallMethod npm."
+    $repoUrl = "https://github.com/max/Max.git"
+    Write-Host "[*] Installing Max from GitHub ($repoUrl)..." -ForegroundColor Yellow
+    Write-Host "[i] Git installs compile Max locally. For a prebuilt installation on a small host, use -InstallMethod npm."
 
     Assert-GitCheckoutHasCommit -RepoDir $RepoDir
     if (-not (Test-Path -LiteralPath (Join-Path $RepoDir ".git"))) {
@@ -2210,7 +2210,7 @@ function Install-AurotroneFromGit {
     $prevPnpmVerifyDepsBeforeRun = $env:PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN
     $prevPnpmSideEffectsCache = $env:PNPM_CONFIG_SIDE_EFFECTS_CACHE
     $prevNodeOptions = $env:NODE_OPTIONS
-    $pnpmInstallDirectory = Join-Path $script:InstallerTempDirectory ("aurotrone-pnpm-" + [Guid]::NewGuid().ToString("N"))
+    $pnpmInstallDirectory = Join-Path $script:InstallerTempDirectory ("max-pnpm-" + [Guid]::NewGuid().ToString("N"))
     $previousPnpmContext = foreach ($name in @("PATH", "COREPACK_ENABLE_DOWNLOAD_PROMPT", "NPM_CONFIG_WORKSPACE_DIR", "npm_config_workspace_dir", "PNPM_CONFIG_LOCKFILE_DIR", "pnpm_config_lockfile_dir")) {
         [PSCustomObject]@{ Name = $name; Value = [Environment]::GetEnvironmentVariable($name, "Process") }
     }
@@ -2291,7 +2291,7 @@ function Install-AurotroneFromGit {
 
     $entryPath = Join-Path $RepoDir "dist\entry.js"
     if (-not (Test-Path $entryPath)) {
-        Write-Host "[!] Aurotrone build did not produce $entryPath" -ForegroundColor Red
+        Write-Host "[!] Max build did not produce $entryPath" -ForegroundColor Red
         return $false
     }
 
@@ -2304,16 +2304,16 @@ function Install-AurotroneFromGit {
         Write-Host "[!] Git replacement failed CLI verification" -ForegroundColor Red
         return $false
     }
-    $cmdPath = Join-Path $binDir "aurotrone.cmd"
-    $cmdContents = Format-AurotroneGitWrapper -EntryPath $entryPath
+    $cmdPath = Join-Path $binDir "max.cmd"
+    $cmdContents = Format-MaxGitWrapper -EntryPath $entryPath
     Publish-TextFileAtomically -Path $cmdPath -Contents $cmdContents
 
     if (Add-ToUserPath $binDir) {
         Write-Host "[!] Added $binDir to user PATH (restart terminal if command not found)" -ForegroundColor Yellow
     }
 
-    Write-Host "[OK] Aurotrone wrapper installed to $cmdPath" -ForegroundColor Green
-    Write-Host "[i] Manual builds need the checkout-pinned pnpm launcher; installer bootstrap is temporary: https://docs.aurotrone.ai/install/installer#source-build-toolchain" -ForegroundColor Gray
+    Write-Host "[OK] Max wrapper installed to $cmdPath" -ForegroundColor Green
+    Write-Host "[i] Manual builds need the checkout-pinned pnpm launcher; installer bootstrap is temporary: https://docs.max.ai/install/installer#source-build-toolchain" -ForegroundColor Gray
     return $true
 }
 
@@ -2321,7 +2321,7 @@ function Install-AurotroneFromGit {
 function Run-Doctor {
     Write-Host "[*] Running doctor to migrate settings..." -ForegroundColor Yellow
     try {
-        Invoke-AurotroneCommand doctor --fix --non-interactive
+        Invoke-MaxCommand doctor --fix --non-interactive
         Write-Host "[OK] Migration complete" -ForegroundColor Green
         return $true
     } catch {
@@ -2331,11 +2331,11 @@ function Run-Doctor {
 }
 
 function Refresh-GatewayServiceIfLoaded {
-    if (-not (Get-AurotroneCommandPath)) {
+    if (-not (Get-MaxCommandPath)) {
         return
     }
     try {
-        $status = (Invoke-AurotroneCommand daemon status --json 2>$null) | ConvertFrom-Json
+        $status = (Invoke-MaxCommand daemon status --json 2>$null) | ConvertFrom-Json
     } catch {
         return
     }
@@ -2344,10 +2344,10 @@ function Refresh-GatewayServiceIfLoaded {
     }
 
     if (-not $status.service.command.startupEntryPaths) {
-        $taskName = ([string]$env:AUROTRONE_WINDOWS_TASK_NAME).Trim()
+        $taskName = ([string]$env:MAX_WINDOWS_TASK_NAME).Trim()
         if (-not $taskName) {
-            $taskName = "Aurotrone Gateway"
-            $profile = ([string]$env:AUROTRONE_PROFILE).Trim()
+            $taskName = "Max Gateway"
+            $profile = ([string]$env:MAX_PROFILE).Trim()
             if ($profile -and $profile -ine "default") {
                 $taskName += " ($profile)"
             }
@@ -2374,31 +2374,31 @@ function Refresh-GatewayServiceIfLoaded {
         if ($status.gateway.portSource -eq "service args") {
             $installArgs += @("--port", [string]$status.gateway.port)
         }
-        Invoke-AurotroneCommand @installArgs | Out-Null
+        Invoke-MaxCommand @installArgs | Out-Null
     } catch {
         Write-Host "[!] Gateway service refresh failed; continuing." -ForegroundColor Yellow
         return
     }
 
     try {
-        Invoke-AurotroneCommand gateway start | Out-Null
-        Invoke-AurotroneCommand gateway status --json | Out-Null
+        Invoke-MaxCommand gateway start | Out-Null
+        Invoke-MaxCommand gateway status --json | Out-Null
         Write-Host "[OK] Gateway service refreshed" -ForegroundColor Green
     } catch {
-        Write-Host "[!] Gateway service start failed; continuing. Run: aurotrone gateway start" -ForegroundColor Yellow
+        Write-Host "[!] Gateway service start failed; continuing. Run: max gateway start" -ForegroundColor Yellow
     }
 }
 
 function Test-PreviousGitWrapper {
-    $wrapper = Join-Path (Join-Path $env:USERPROFILE ".local\bin") "aurotrone.cmd"
+    $wrapper = Join-Path (Join-Path $env:USERPROFILE ".local\bin") "max.cmd"
     if (-not (Test-Path -LiteralPath $wrapper -PathType Leaf)) { return $false }
-    # `aurotrone update` points a Git install's wrapper at the release launcher (padded so a running cmd.exe exits cleanly).
-    return ([System.IO.File]::ReadAllText($wrapper) -match '^(@echo off\r?\nnode|@goto run\r?\n@rem x*\r?\n@exit /b %errorlevel%\r?\n:run\r?\n@node) ".+([\\/]dist[\\/]+entry\.js|[\\/]git-install[\\/]aurotrone-launcher\.mjs)" %\*\r?\n?$')
+    # `max update` points a Git install's wrapper at the release launcher (padded so a running cmd.exe exits cleanly).
+    return ([System.IO.File]::ReadAllText($wrapper) -match '^(@echo off\r?\nnode|@goto run\r?\n@rem x*\r?\n@exit /b %errorlevel%\r?\n:run\r?\n@node) ".+([\\/]dist[\\/]+entry\.js|[\\/]git-install[\\/]max-launcher\.mjs)" %\*\r?\n?$')
 }
 
 function Remove-PreviousGitWrapper {
     if (Test-PreviousGitWrapper) {
-        $wrapper = Join-Path (Join-Path $env:USERPROFILE ".local\bin") "aurotrone.cmd"
+        $wrapper = Join-Path (Join-Path $env:USERPROFILE ".local\bin") "max.cmd"
         Remove-Item -LiteralPath $wrapper -Force
         Write-Host "[OK] Previous git wrapper retired" -ForegroundColor Green
     }
@@ -2409,18 +2409,18 @@ function Remove-PreviousNpmOwner {
     $npmCommand = Get-NpmCommandPath
     $rootOutput = @(Invoke-NpmCommand -CommandPath $npmCommand -Arguments @("root", "-g") 2>$null)
     if ($LASTEXITCODE -ne 0 -or $rootOutput.Count -eq 0) { throw "Could not resolve the previous npm owner." }
-    $packageRoot = Join-Path $rootOutput[-1].ToString().Trim() "aurotrone"
+    $packageRoot = Join-Path $rootOutput[-1].ToString().Trim() "max"
     $packageJson = Join-Path $packageRoot "package.json"
     if (-not (Test-Path -LiteralPath $packageJson)) { return }
     $package = Get-Content -LiteralPath $packageJson -Raw | ConvertFrom-Json
-    if ($package.name -ne "aurotrone") { throw "Refusing to retire a package whose identity is not aurotrone." }
+    if ($package.name -ne "max") { throw "Refusing to retire a package whose identity is not max." }
     $prefixOutput = @(Invoke-NpmCommand -CommandPath $npmCommand -Arguments @("config", "get", "prefix") 2>$null)
-    $npmShim = if ($prefixOutput.Count -gt 0) { Join-Path $prefixOutput[-1].ToString().Trim() "aurotrone.cmd" } else { $null }
+    $npmShim = if ($prefixOutput.Count -gt 0) { Join-Path $prefixOutput[-1].ToString().Trim() "max.cmd" } else { $null }
     if ($npmShim -and [System.IO.Path]::GetFullPath($npmShim) -eq [System.IO.Path]::GetFullPath($GitWrapper)) {
         Remove-Item -LiteralPath $packageRoot -Recurse -Force
     } else {
-        Invoke-NpmCommand -CommandPath $npmCommand -Arguments @("uninstall", "-g", "aurotrone") | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "npm could not retire the previous Aurotrone package." }
+        Invoke-NpmCommand -CommandPath $npmCommand -Arguments @("uninstall", "-g", "max") | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "npm could not retire the previous Max package." }
     }
     Write-Host "[OK] Previous npm install retired" -ForegroundColor Green
 }
@@ -2430,12 +2430,12 @@ function Start-NpmShimBackup {
         [string]$Path,
         [string]$ExpectedLauncher
     )
-    $backupPath = Join-Path (Split-Path -Parent $Path) (".aurotrone-shim-backup-" + [guid]::NewGuid().ToString("N"))
+    $backupPath = Join-Path (Split-Path -Parent $Path) (".max-shim-backup-" + [guid]::NewGuid().ToString("N"))
     [System.IO.File]::Move($Path, $backupPath)
     return [pscustomobject]@{ Path = $Path; BackupPath = $backupPath; ExpectedLauncher = $ExpectedLauncher }
 }
 
-function Test-NpmAurotroneCmdShim {
+function Test-NpmMaxCmdShim {
     param(
         [string]$Path,
         [string]$ExpectedLauncher
@@ -2455,7 +2455,7 @@ function Restore-NpmShimBackup {
     param([object]$Backup)
     if (-not $Backup -or -not (Test-Path -LiteralPath $Backup.BackupPath -PathType Leaf)) { return }
     if (Test-Path -LiteralPath $Backup.Path) {
-        if (-not (Test-NpmAurotroneCmdShim -Path $Backup.Path -ExpectedLauncher $Backup.ExpectedLauncher)) {
+        if (-not (Test-NpmMaxCmdShim -Path $Backup.Path -ExpectedLauncher $Backup.ExpectedLauncher)) {
             throw "Refusing to replace an unrelated file while restoring $($Backup.Path)."
         }
         Remove-Item -LiteralPath $Backup.Path -Force
@@ -2526,7 +2526,7 @@ function Main {
     }
 
     # Check for existing installation
-    $isUpgrade = Check-ExistingAurotrone
+    $isUpgrade = Check-ExistingMax
 
     if ($InstallMethod -eq 'npm') {
         Resolve-NodePackageEngine
@@ -2535,10 +2535,10 @@ function Main {
 
     $finalGitDir = $null
 
-    # Step 2: Aurotrone
+    # Step 2: Max
     if ($InstallMethod -eq "git") {
         $finalGitDir = $GitDir
-        $gitInstallResults = @(Install-AurotroneFromGit -RepoDir $GitDir -SkipUpdate:$NoGitUpdate)
+        $gitInstallResults = @(Install-MaxFromGit -RepoDir $GitDir -SkipUpdate:$NoGitUpdate)
         if (-not (Test-BooleanSuccessResult -Results $gitInstallResults)) {
             Fail-Install
             return
@@ -2547,12 +2547,12 @@ function Main {
         try {
             $npmCommand = Get-NpmCommandPath
             if ($npmCommand) {
-                Invoke-NpmCommand -CommandPath $npmCommand -Arguments @("list", "-g", "aurotrone") 2>$null | Out-Null
+                Invoke-NpmCommand -CommandPath $npmCommand -Arguments @("list", "-g", "max") 2>$null | Out-Null
                 $hadNpmOwner = ($LASTEXITCODE -eq 0)
             }
         } catch { }
         if ($hadNpmOwner) {
-            Remove-PreviousNpmOwner -GitWrapper (Join-Path (Join-Path $env:USERPROFILE ".local\bin") "aurotrone.cmd")
+            Remove-PreviousNpmOwner -GitWrapper (Join-Path (Join-Path $env:USERPROFILE ".local\bin") "max.cmd")
         }
     } else {
         $hadGitWrapper = Test-PreviousGitWrapper
@@ -2562,24 +2562,24 @@ function Main {
             $npmCwd = Get-WindowsCommandSafeDirectory
             $prefixOutput = @(Invoke-NpmCommand -CommandPath $npmCommand -WorkingDirectory $npmCwd -Arguments @("config", "get", "prefix") 2>$null)
             $npmPrefix = if ($prefixOutput.Count -gt 0) { $prefixOutput[-1].ToString().Trim() } else { $null }
-            $previousGitWrapper = Join-Path (Join-Path $env:USERPROFILE ".local\bin") "aurotrone.cmd"
+            $previousGitWrapper = Join-Path (Join-Path $env:USERPROFILE ".local\bin") "max.cmd"
             if ($hadGitWrapper) {
                 foreach ($npmBin in (Get-NpmGlobalBinCandidates -NpmPrefix $npmPrefix)) {
-                    $candidate = Join-Path $npmBin "aurotrone.cmd"
+                    $candidate = Join-Path $npmBin "max.cmd"
                     if ([string]::Equals([System.IO.Path]::GetFullPath($candidate), [System.IO.Path]::GetFullPath($previousGitWrapper), [System.StringComparison]::OrdinalIgnoreCase)) {
                         $rootOutput = @(Invoke-NpmCommand -CommandPath $npmCommand -WorkingDirectory $npmCwd -Arguments @("root", "-g") 2>$null)
                         if ($LASTEXITCODE -ne 0 -or $rootOutput.Count -eq 0) {
                             Fail-Install
                             return
                         }
-                        $expectedNpmLauncher = Join-Path $rootOutput[-1].ToString().Trim() "aurotrone\aurotrone.mjs"
+                        $expectedNpmLauncher = Join-Path $rootOutput[-1].ToString().Trim() "max\max.mjs"
                         $npmShimBackup = Start-NpmShimBackup -Path $previousGitWrapper -ExpectedLauncher $expectedNpmLauncher
                         break
                     }
                 }
             }
 
-            $npmInstallResults = @(Install-Aurotrone)
+            $npmInstallResults = @(Install-Max)
             if (-not (Test-BooleanSuccessResult -Results $npmInstallResults)) {
                 Fail-Install
                 return
@@ -2588,7 +2588,7 @@ function Main {
                 $npmCandidate = if ($npmShimBackup) { $npmShimBackup.Path } else {
                     $candidatePath = $null
                     foreach ($npmBin in (Get-NpmGlobalBinCandidates -NpmPrefix $npmPrefix)) {
-                        $candidate = Join-Path $npmBin "aurotrone.cmd"
+                        $candidate = Join-Path $npmBin "max.cmd"
                         if (Test-Path -LiteralPath $candidate -PathType Leaf) { $candidatePath = $candidate; break }
                     }
                     $candidatePath
@@ -2613,9 +2613,9 @@ function Main {
         }
     }
 
-    if (-not (Ensure-AurotroneOnPath)) {
-        Write-Host "Aurotrone was installed, but its command is not on PATH." -ForegroundColor Yellow
-        Write-Host "Open a new terminal, then run: aurotrone doctor" -ForegroundColor Cyan
+    if (-not (Ensure-MaxOnPath)) {
+        Write-Host "Max was installed, but its command is not on PATH." -ForegroundColor Yellow
+        Write-Host "Open a new terminal, then run: max doctor" -ForegroundColor Cyan
         Fail-Install
         return
     }
@@ -2633,15 +2633,15 @@ function Main {
 
     $installedVersion = $null
     try {
-        $installedVersion = (Invoke-AurotroneCommand --version 2>$null).Trim()
+        $installedVersion = (Invoke-MaxCommand --version 2>$null).Trim()
     } catch {
         $installedVersion = $null
     }
     if (-not $installedVersion) {
         try {
             $npmList = Invoke-NpmCommand -Arguments @("list", "-g", "--depth", "0", "--json") 2>$null | ConvertFrom-Json
-            if ($npmList -and $npmList.dependencies -and $npmList.dependencies.aurotrone -and $npmList.dependencies.aurotrone.version) {
-                $installedVersion = $npmList.dependencies.aurotrone.version
+            if ($npmList -and $npmList.dependencies -and $npmList.dependencies.max -and $npmList.dependencies.max.version) {
+                $installedVersion = $npmList.dependencies.max.version
             }
         } catch {
             $installedVersion = $null
@@ -2650,9 +2650,9 @@ function Main {
 
     Write-Host ""
     if ($installedVersion) {
-        Write-Host "Aurotrone installed successfully ($installedVersion)!" -ForegroundColor Green
+        Write-Host "Max installed successfully ($installedVersion)!" -ForegroundColor Green
     } else {
-        Write-Host "Aurotrone installed successfully!" -ForegroundColor Green
+        Write-Host "Max installed successfully!" -ForegroundColor Green
     }
     Write-Host ""
     if ($isUpgrade) {
@@ -2699,7 +2699,7 @@ function Main {
 
     if ($InstallMethod -eq "git") {
         Write-Host "Source checkout: $finalGitDir" -ForegroundColor Cyan
-        Write-Host "Wrapper: $env:USERPROFILE\\.local\\bin\\aurotrone.cmd" -ForegroundColor Cyan
+        Write-Host "Wrapper: $env:USERPROFILE\\.local\\bin\\max.cmd" -ForegroundColor Cyan
         Write-Host ""
     }
 
@@ -2708,12 +2708,12 @@ function Main {
     } else {
         if ($NoOnboard) {
             Write-Host "Skipping onboard (requested). Run " -NoNewline
-            Write-Host "aurotrone onboard" -ForegroundColor Cyan -NoNewline
+            Write-Host "max onboard" -ForegroundColor Cyan -NoNewline
             Write-Host " later."
         } else {
             Write-Host "Starting setup..." -ForegroundColor Cyan
             Write-Host ""
-            Invoke-InteractiveAurotroneCommand onboard
+            Invoke-InteractiveMaxCommand onboard
         }
     }
 

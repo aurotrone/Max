@@ -1,10 +1,10 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.ui.SettingsRoute
+import ai.max.app.ui.SettingsRoute
 import android.content.Intent
 
-const val extraAndroidScreenshotMode = "aurotrone.screenshotMode"
-const val extraAndroidScreenshotScene = "aurotrone.screenshotScene"
+const val extraAndroidScreenshotMode = "max.screenshotMode"
+const val extraAndroidScreenshotScene = "max.screenshotScene"
 
 enum class AndroidScreenshotScene(
   val rawValue: String,
@@ -25,7 +25,7 @@ enum class AndroidScreenshotScene(
   Swarm("swarm", HomeDestination.Chat),
   Settings("settings", HomeDestination.Settings),
   Gateway("gateway", HomeDestination.Settings, SettingsRoute.Gateway),
-  Aurotrone("aurotrone", HomeDestination.Settings, SettingsRoute.SystemAgent),
+  Max("max", HomeDestination.Settings, SettingsRoute.SystemAgent),
   Desktop("desktop", HomeDestination.Settings, SettingsRoute.Desktop),
   VoiceWake("voice-wake", HomeDestination.Settings, SettingsRoute.Voice),
   ;

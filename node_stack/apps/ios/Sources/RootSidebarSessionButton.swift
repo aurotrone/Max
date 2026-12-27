@@ -1,4 +1,4 @@
-import AurotroneChatUI
+import MaxChatUI
 import SwiftUI
 
 private enum SidebarTitleCenter: AlignmentID {
@@ -16,15 +16,15 @@ struct RootSidebarSessionButton: View, Equatable {
     /// Branded fonts are fixed-size fonts resolved when the body runs, and equality skips the body on a
     /// Dynamic Type change from the parent. Reading the size here re-runs the row when the text size changes.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let session: AurotroneChatSessionEntry
+    let session: MaxChatSessionEntry
     let isSelected: Bool
     let mainSessionKey: String
     let categories: [String]
     let isConnected: Bool
     var needsApproval: Bool = false
-    let open: (AurotroneChatSessionEntry) -> Void
+    let open: (MaxChatSessionEntry) -> Void
     let refresh: () async -> Void
-    let fork: (AurotroneChatSessionEntry) -> Void
+    let fork: (MaxChatSessionEntry) -> Void
 
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.session == rhs.session && lhs.isSelected == rhs.isSelected &&
@@ -34,7 +34,7 @@ struct RootSidebarSessionButton: View, Equatable {
 
     /// The phone's second line is what the agent is doing right now, and only while it works: an idle
     /// row is its title alone, and the repository and branch never show. The Mac keeps the shared rule.
-    nonisolated static func activityLine(for session: AurotroneChatSessionEntry, isWorking: Bool) -> String? {
+    nonisolated static func activityLine(for session: MaxChatSessionEntry, isWorking: Bool) -> String? {
         guard isWorking else { return nil }
         return ChatSessionSidebarModel.subtitle(for: session, workSubtitle: nil)
     }
@@ -50,15 +50,15 @@ struct RootSidebarSessionButton: View, Equatable {
             HStack(alignment: .sidebarTitleCenter, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: SessionPresentation.title(session))
-                        .font(AurotroneType.subheadMedium)
-                        .foregroundStyle(AurotroneSidebarPalette.textStrong)
+                        .font(MaxType.subheadMedium)
+                        .foregroundStyle(MaxSidebarPalette.textStrong)
                         .lineLimit(1)
                         .alignmentGuide(.sidebarTitleCenter) { $0[VerticalAlignment.center] }
                         .modifier(RootSidebarApprovalLabel(isVisible: self.needsApproval))
                     if let subtitle = Self.activityLine(for: session, isWorking: mark == .working) {
                         Text(verbatim: subtitle)
-                            .font(AurotroneType.caption2Medium)
-                            .foregroundStyle(AurotroneSidebarPalette.muted)
+                            .font(MaxType.caption2Medium)
+                            .foregroundStyle(MaxSidebarPalette.muted)
                             .lineLimit(1)
                     }
                 }
@@ -70,11 +70,11 @@ struct RootSidebarSessionButton: View, Equatable {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .background(isSelected ? AurotroneSidebarPalette.selection : Color.clear, in: RoundedRectangle(
-            cornerRadius: AurotroneProMetric.controlRadius,
+        .background(isSelected ? MaxSidebarPalette.selection : Color.clear, in: RoundedRectangle(
+            cornerRadius: MaxProMetric.controlRadius,
             style: .continuous))
         .overlay(alignment: .leading) {
-            AurotroneSessionColorStripe(color: session.color)
+            MaxSessionColorStripe(color: session.color)
         }
         .commandSessionActions(
             session: session,
@@ -117,7 +117,7 @@ struct SessionRowActivityIndicator: View {
                     SessionRowWorkingRing()
                 case .unread:
                     Circle()
-                        .fill(AurotroneSidebarPalette.accent)
+                        .fill(MaxSidebarPalette.accent)
                         .frame(width: 7, height: 7)
                 case .none:
                     EmptyView()
@@ -137,8 +137,8 @@ private struct SessionRowWorkingRing: View {
             .frame(width: 12, height: 12)
             .overlay {
                 if self.ringsVisible, self.inViewport {
-                    AurotroneRingSpinner(lineWidth: 1.5)
-                        .foregroundStyle(AurotroneSidebarPalette.muted)
+                    MaxRingSpinner(lineWidth: 1.5)
+                        .foregroundStyle(MaxSidebarPalette.muted)
                 }
             }
             .onScrollVisibilityChange(threshold: 0.01) { self.inViewport = $0 }
@@ -175,13 +175,13 @@ private struct RootSidebarApprovalBadge: View {
     var body: some View {
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(self.dynamicTypeSize))
         Text("Needs approval")
-            .font(AurotroneType.caption2Medium(compatibleWith: traits))
+            .font(MaxType.caption2Medium(compatibleWith: traits))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .padding(.horizontal, self.dynamicTypeSize.isAccessibilitySize ? self.badgeInset : 7)
             .padding(.vertical, 3)
-            .foregroundStyle(AurotroneSidebarPalette.text)
-            .background(AurotroneBrand.warn.opacity(0.16), in: Capsule())
+            .foregroundStyle(MaxSidebarPalette.text)
+            .background(MaxBrand.warn.opacity(0.16), in: Capsule())
             .accessibilityHidden(true)
             .allowsHitTesting(false)
     }
@@ -190,19 +190,19 @@ private struct RootSidebarApprovalBadge: View {
 private struct RootSidebarSessionPreview: View {
     private enum LoadState {
         case loading
-        case ready([AurotroneSessionPreviewItem])
+        case ready([MaxSessionPreviewItem])
         case unavailable
     }
 
-    let session: AurotroneChatSessionEntry
+    let session: MaxChatSessionEntry
     let appModel: NodeAppModel
     @State private var state: LoadState = .loading
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             Text(verbatim: SessionPresentation.title(self.session))
-                .font(AurotroneType.subheadSemiBold)
-                .foregroundStyle(AurotroneBrand.textStrong)
+                .font(MaxType.subheadSemiBold)
+                .foregroundStyle(MaxBrand.textStrong)
                 .lineLimit(2)
 
             switch self.state {
@@ -223,29 +223,29 @@ private struct RootSidebarSessionPreview: View {
         .padding(14)
         .frame(width: 284, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .background(AurotroneBrand.canvas)
+        .background(MaxBrand.canvas)
         .task { await self.load() }
     }
 
     private func previewStatus(_ title: LocalizedStringKey) -> some View {
         Text(title)
-            .font(AurotroneType.footnote)
-            .foregroundStyle(AurotroneBrand.textSecondary)
+            .font(MaxType.footnote)
+            .foregroundStyle(MaxBrand.textSecondary)
     }
 
-    private func snippet(_ item: AurotroneSessionPreviewItem) -> some View {
+    private func snippet(_ item: MaxSessionPreviewItem) -> some View {
         let isUser = item.role == "user"
         let text = (try? AttributedString(
             markdown: item.text,
             options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(item.text)
         return Text(text)
-            .font(AurotroneType.footnote)
-            .foregroundStyle(AurotroneBrand.text)
+            .font(MaxType.footnote)
+            .foregroundStyle(MaxBrand.text)
             .lineLimit(2)
             .multilineTextAlignment(.leading)
             .padding(.horizontal, isUser ? 9 : 0)
             .padding(.vertical, isUser ? 5 : 0)
-            .background(isUser ? AurotroneBrand.accent.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 9))
+            .background(isUser ? MaxBrand.accent.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 9))
             .padding(isUser ? .leading : .trailing, 22)
             .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
     }
@@ -253,7 +253,7 @@ private struct RootSidebarSessionPreview: View {
     private func load() async {
         let owner = self.appModel.chatViewModelOwnerID
         let gateway = self.appModel.operatorSession
-        let target = AurotroneChatSessionTarget.resolve(
+        let target = MaxChatSessionTarget.resolve(
             self.session.key,
             selectedAgentID: self.appModel.chatDeliveryAgentId,
             overrideAgentID: self.session.agentId,
@@ -266,9 +266,9 @@ private struct RootSidebarSessionPreview: View {
         }
         do {
             let data = try await gateway.request(
-                AurotroneChatGatewayRequests.sessionPreview(sessionKey: target.sessionKey),
+                MaxChatGatewayRequests.sessionPreview(sessionKey: target.sessionKey),
                 ifCurrentRoute: route)
-            let payload = try JSONDecoder().decode(AurotroneSessionsPreviewPayload.self, from: data)
+            let payload = try JSONDecoder().decode(MaxSessionsPreviewPayload.self, from: data)
             guard !Task.isCancelled, owner == self.appModel.chatViewModelOwnerID else { return }
             guard let result = payload.previews.first(where: { $0.key == target.sessionKey }),
                   result.status == "ok" || result.status == "empty"

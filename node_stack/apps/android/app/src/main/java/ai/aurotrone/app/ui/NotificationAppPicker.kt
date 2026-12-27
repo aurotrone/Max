@@ -1,6 +1,6 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.node.DeviceNotificationListenerService
+import ai.max.app.node.DeviceNotificationListenerService
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -50,7 +50,7 @@ internal fun queryInstalledApps(
     .toList()
 }
 
-/** Merges package sources while excluding Aurotrone from its own forwarding filter. */
+/** Merges package sources while excluding Max from its own forwarding filter. */
 internal fun resolveNotificationCandidatePackages(
   launcherPackages: Set<String>,
   recentPackages: List<String>,

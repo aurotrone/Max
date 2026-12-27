@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 let execApprovalsSocketTimeoutMs = 15000
@@ -90,7 +90,7 @@ struct ExecHostRequest: Codable {
     var sessionKey: String?
     var approvalDecision: ExecApprovalDecision?
     var approvalSource: String?
-    var policySnapshot: AurotroneSystemRunApprovalPolicySnapshot?
+    var policySnapshot: MaxSystemRunApprovalPolicySnapshot?
 }
 
 struct ExecHostRunResult: Codable {
@@ -125,7 +125,7 @@ struct ExecHostError: Codable, Error {
     var code: String
     var message: String
     var reason: String?
-    var details: AurotronePermissionDetails?
+    var details: MaxPermissionDetails?
 }
 
 struct ExecHostResponse: Codable {
@@ -211,7 +211,7 @@ func execHostTimestampIsFresh(
 final class ExecApprovalsPromptServer {
     static let shared = ExecApprovalsPromptServer()
 
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "exec-approvals")
+    private static let logger = Logger(subsystem: "ai.max", category: "exec-approvals")
     private let retryDelay: Duration
     private let maximumRetryDelay: Duration
     private let resolveSocketCredentials: @Sendable () throws -> (socketPath: String, token: String)

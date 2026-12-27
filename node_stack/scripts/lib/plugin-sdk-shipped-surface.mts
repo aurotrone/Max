@@ -2,7 +2,7 @@ import type { PluginCompatRecord } from "../../src/plugins/compat/types.js";
 import { isRecord } from "./record-shared.mjs";
 
 export const shippedSurfacePath = "scripts/lib/plugin-sdk-shipped-surface.json";
-const schema = "aurotrone.plugin-sdk-shipped-surface/v1";
+const schema = "max.plugin-sdk-shipped-surface/v1";
 const stableReleasePattern = /^v(\d+)\.(\d+)\.(\d+)$/u;
 
 export type PluginSdkShippedSurface = {
@@ -100,7 +100,7 @@ export function evaluatePluginSdkShippedSurface(
   now: string,
 ): PluginSdkShippedSurfaceFailure[] {
   if (!isUtcDate(now)) {
-    throw new Error("AUROTRONE_PLUGIN_SDK_SURFACE_NOW must be a valid UTC date (YYYY-MM-DD)");
+    throw new Error("MAX_PLUGIN_SDK_SURFACE_NOW must be a valid UTC date (YYYY-MM-DD)");
   }
   const authorized = new Set(
     records
@@ -115,7 +115,7 @@ export function evaluatePluginSdkShippedSurface(
   );
   const failures: PluginSdkShippedSurfaceFailure[] = [];
   for (const [subpath, names] of Object.entries(inventory.entrypoints)) {
-    const surface = `aurotrone/plugin-sdk/${subpath}`;
+    const surface = `max/plugin-sdk/${subpath}`;
     if (authorized.has(surface)) {
       continue;
     }
@@ -145,7 +145,7 @@ export function formatPluginSdkShippedSurfaceFailures(
     `Unauthorized removals from shipped Plugin SDK ${inventory.release}:`,
     ...failures.map(
       ({ subpath, missingSubpath, names }) =>
-        `aurotrone/plugin-sdk/${subpath}: ${missingSubpath ? "missing typed subpath; " : ""}${names.length} unauthorized missing names` +
+        `max/plugin-sdk/${subpath}: ${missingSubpath ? "missing typed subpath; " : ""}${names.length} unauthorized missing names` +
         (names.length ? ` (${names.slice(0, 8).join(", ")}${names.length > 8 ? ", …" : ""})` : ""),
     ),
     "Restore the shipped surface or cover it with a deprecated or removed record whose removeAfter is before today (UTC). Pending reviews and budgets do not authorize removal.",

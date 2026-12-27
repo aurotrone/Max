@@ -247,8 +247,8 @@ try {
       ...(values["allocation-preload"]
         ? {
             LD_PRELOAD: values["allocation-preload"],
-            AUROTRONE_ALLOC_TARGET: "git",
-            AUROTRONE_ALLOC_LOG: allocationLog,
+            MAX_ALLOC_TARGET: "git",
+            MAX_ALLOC_LOG: allocationLog,
           }
         : {}),
       ...extraEnv,
@@ -309,7 +309,7 @@ try {
         shallowBefore !== (existsSync(shallowFile) ? readFileSync(shallowFile, "utf8") : ""),
       ),
       exitCode: result.status,
-      hint: result.stderr.includes("Aurotrone:"),
+      hint: result.stderr.includes("Max:"),
       newPacks: readdirSync(path.join(metadata, "objects/pack")).filter(
         (name) => name.endsWith(".pack") && !packsBefore.has(name),
       ).length,

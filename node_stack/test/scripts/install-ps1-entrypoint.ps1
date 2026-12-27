@@ -1,8 +1,8 @@
 param([Parameter(Mandatory = $true)][string]$InstallerPath)
 $ErrorActionPreference = 'Stop'
-$env:AUROTRONE_DRY_RUN = '1'
-$env:AUROTRONE_NO_ONBOARD = '1'
-$env:AUROTRONE_INSTALL_METHOD = 'npm'
+$env:MAX_DRY_RUN = '1'
+$env:MAX_NO_ONBOARD = '1'
+$env:MAX_INSTALL_METHOD = 'npm'
 
 # Evaluate the complete script through the documented pipeline, without parameter binding.
 $output = & { Get-Content -LiteralPath $InstallerPath -Raw | Invoke-Expression } 6>&1 | Out-String
@@ -12,7 +12,7 @@ foreach ($expected in @('[OK] Windows detected', '[OK] Dry run', '[OK] Install m
 Write-Output $output
 
 $installer = [scriptblock]::Create((Get-Content -LiteralPath $InstallerPath -Raw))
-$prefix = Join-Path ([System.IO.Path]::GetTempPath()) 'aurotrone-node-dry-run'
+$prefix = Join-Path ([System.IO.Path]::GetTempPath()) 'max-node-dry-run'
 $output = & $installer -NodeOnly -NodePrefix $prefix -NodeVersion '26.12.1' -DryRun 6>&1 | Out-String
 if (-not $output.Contains('[OK] Would install private Node.js')) { throw "Exact Node version rejected:`n$output" }
 

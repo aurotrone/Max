@@ -1,10 +1,10 @@
 import Darwin
 import Foundation
-import AurotroneMLXTTSProtocol
-import AurotroneMLXTTSRuntime
+import MaxMLXTTSProtocol
+import MaxMLXTTSRuntime
 
 @main
-enum AurotroneMLXTTSHelper {
+enum MaxMLXTTSHelper {
     static func main() async {
         do {
             let protocolOutput = try Self.makeProtocolOutput()
@@ -78,7 +78,7 @@ enum AurotroneMLXTTSHelper {
     }
 
     private static func log(_ message: String) {
-        FileHandle.standardError.write(Data("aurotrone-mlx-tts: \(message)\n".utf8))
+        FileHandle.standardError.write(Data("max-mlx-tts: \(message)\n".utf8))
     }
 }
 

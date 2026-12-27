@@ -1,6 +1,6 @@
 import SwiftUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ChatEndPullShortcutTests {
     @Test func `Settings offers Sessions, New chat, Main chat and Chat info, in that order`() {

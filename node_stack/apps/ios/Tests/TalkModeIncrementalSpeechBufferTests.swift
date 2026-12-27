@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct TalkModeIncrementalSpeechBufferTests {
     @Test func `emits soft boundary before terminal punctuation`() {

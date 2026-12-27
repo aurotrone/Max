@@ -1,8 +1,8 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.gatewayRegistryEntry
-import ai.aurotrone.app.manualGatewayEndpoint
+import ai.max.app.SecurePrefs
+import ai.max.app.gatewayRegistryEntry
+import ai.max.app.manualGatewayEndpoint
 import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.serialization.json.Json
@@ -161,7 +161,7 @@ class GatewayRegistryStoreTest {
         host = "gateway.example",
         port = 443,
         tlsEnabled = true,
-        contextPath = "/aurotrone-gw",
+        contextPath = "/max-gw",
       )
     prefs.gatewayRegistry.upsert(
       GatewayRegistryEntry(
@@ -178,7 +178,7 @@ class GatewayRegistryStoreTest {
     val restored = GatewayRegistryStore(SecurePrefs(RuntimeEnvironment.getApplication(), securePrefs))
 
     assertEquals(
-      "/aurotrone-gw",
+      "/max-gw",
       restored.entries.value
         .single()
         .contextPath,
@@ -275,7 +275,7 @@ class GatewayRegistryStoreTest {
   private fun freshPrefs(): Pair<SecurePrefs, android.content.SharedPreferences> {
     val context = RuntimeEnvironment.getApplication()
     context
-      .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
+      .getSharedPreferences("max.node", Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()

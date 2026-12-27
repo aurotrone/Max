@@ -1,22 +1,22 @@
 import Foundation
 import Testing
-@testable import AurotroneNativeState
+@testable import MaxNativeState
 #if canImport(Darwin)
 import Darwin.membership
 #endif
 
-struct AurotroneNativeStateSQLiteTests {
+struct MaxNativeStateSQLiteTests {
     private static let currentSharedSchemaVersion: Int64 = 42
 
-    @Test(arguments: [AurotroneNativeStateCanonicalTable.deviceIdentities, .deviceAuthTokens])
-    func `shared adapter refuses credential creation`(_ table: AurotroneNativeStateCanonicalTable) throws {
+    @Test(arguments: [MaxNativeStateCanonicalTable.deviceIdentities, .deviceAuthTokens])
+    func `shared adapter refuses credential creation`(_ table: MaxNativeStateCanonicalTable) throws {
         try self.withDatabase { database in
             #expect {
                 try database.ensureCanonicalTable(table)
             } throws: { error in
-                guard let error = error as? AurotroneNativeStateError else { return false }
+                guard let error = error as? MaxNativeStateError else { return false }
                 return error.message.contains("local credential owner") &&
-                    error.message.contains("aurotrone doctor --fix")
+                    error.message.contains("max doctor --fix")
             }
             let objectCount = try database
                 .scalarInt64("SELECT COUNT(*) FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'")
@@ -39,25 +39,25 @@ struct AurotroneNativeStateSQLiteTests {
                 """)
             }
             let original = try Data(contentsOf: url)
-            let database = try AurotroneNativeStateSQLite(
+            let database = try MaxNativeStateSQLite(
                 databaseURL: url, createIfMissing: false, readOnly: readOnly)
 
             try database.ensureCanonicalTable(.macosPortGuardianRecords)
             #expect(try database.scalarText("SELECT command FROM macos_port_guardian_records") == "synthetic-command")
-            for table in [AurotroneNativeStateCanonicalTable.deviceIdentities, .deviceAuthTokens] {
+            for table in [MaxNativeStateCanonicalTable.deviceIdentities, .deviceAuthTokens] {
                 #expect {
                     try database.ensureCanonicalTable(table)
                 } throws: { error in
-                    guard let error = error as? AurotroneNativeStateError else { return false }
+                    guard let error = error as? MaxNativeStateError else { return false }
                     return error.message.contains("local credential owner") &&
-                        error.message.contains("aurotrone doctor --fix")
+                        error.message.contains("max doctor --fix")
                 }
             }
             #expect(try database.scalarInt64("""
             SELECT COUNT(*) FROM sqlite_schema WHERE name IN ('device_identities','device_auth_tokens')
             """) == 0)
             if readOnly {
-                #expect(throws: AurotroneNativeStateError.self) {
+                #expect(throws: MaxNativeStateError.self) {
                     try database.execute("UPDATE macos_port_guardian_records SET command = 'changed-command'")
                 }
                 #expect(try Data(contentsOf: url) == original)
@@ -86,12 +86,12 @@ struct AurotroneNativeStateSQLiteTests {
             let original = try Data(contentsOf: url)
 
             #expect {
-                let database = try AurotroneNativeStateSQLite(
+                let database = try MaxNativeStateSQLite(
                     databaseURL: url, createIfMissing: false, readOnly: readOnly)
                 try database.ensureCanonicalTable(.macosPortGuardianRecords)
             } throws: { error in
-                guard let error = error as? AurotroneNativeStateError else { return false }
-                return error.message.contains("newer Aurotrone app")
+                guard let error = error as? MaxNativeStateError else { return false }
+                return error.message.contains("newer Max app")
             }
 
             #expect(try Data(contentsOf: url) == original)
@@ -112,8 +112,8 @@ struct AurotroneNativeStateSQLiteTests {
             try writer.execute(mutation)
             let original = try Data(contentsOf: url)
 
-            #expect(throws: AurotroneNativeStateError.self) {
-                try AurotroneNativeStateSQLite(databaseURL: url, createIfMissing: false, readOnly: true)
+            #expect(throws: MaxNativeStateError.self) {
+                try MaxNativeStateSQLite(databaseURL: url, createIfMissing: false, readOnly: true)
             }
 
             #expect(try Data(contentsOf: url) == original)
@@ -131,7 +131,7 @@ struct AurotroneNativeStateSQLiteTests {
                 try writer.execute("DROP TABLE config_machine_state")
             }
             let original = try Data(contentsOf: url)
-            let reader = try AurotroneNativeStateSQLite(databaseURL: url, createIfMissing: false, readOnly: true)
+            let reader = try MaxNativeStateSQLite(databaseURL: url, createIfMissing: false, readOnly: true)
             #expect(try reader.schemaObjectExists(type: "table", name: "config_machine_state") == hasTable)
             if hasTable {
                 #expect(try reader.scalarText("SELECT value_json FROM config_machine_state") == "retained-pin")
@@ -144,7 +144,7 @@ struct AurotroneNativeStateSQLiteTests {
         try self.withDatabaseURL { writer, url in
             try writer.ensureCanonicalTable(.macosPortGuardianRecords)
             let original = try Data(contentsOf: url)
-            let reader = try AurotroneNativeStateSQLite(databaseURL: url, createIfMissing: false, readOnly: true)
+            let reader = try MaxNativeStateSQLite(databaseURL: url, createIfMissing: false, readOnly: true)
 
             #expect(try reader.scalarInt64("PRAGMA user_version") == 0)
             #expect(try Data(contentsOf: url) == original)
@@ -154,11 +154,11 @@ struct AurotroneNativeStateSQLiteTests {
 
     @Test func `read-only config opens checkpointed WAL without sidecars`() throws {
         let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
-            .appendingPathComponent("aurotrone-native-wal-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-native-wal-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let url = directory.appendingPathComponent("aurotrone.sqlite")
+        let url = directory.appendingPathComponent("max.sqlite")
         do {
-            let writer = try AurotroneNativeStateSQLite(databaseURL: url)
+            let writer = try MaxNativeStateSQLite(databaseURL: url)
             try self.createConfigMachineState(writer)
             try writer.execute("PRAGMA journal_mode=WAL")
             try writer.execute("INSERT INTO config_machine_state VALUES ('fixture', 'retained-pin', 10)")
@@ -175,16 +175,16 @@ struct AurotroneNativeStateSQLiteTests {
             try #require(!FileManager.default.fileExists(atPath: url.path + suffix))
         }
         let original = try Data(contentsOf: url)
-        let reader = try AurotroneNativeStateSQLite(databaseURL: url, createIfMissing: false, readOnly: true)
+        let reader = try MaxNativeStateSQLite(databaseURL: url, createIfMissing: false, readOnly: true)
 
         #expect(try reader.scalarText("SELECT value_json FROM config_machine_state") == "retained-pin")
-        #expect(throws: AurotroneNativeStateError.self) {
+        #expect(throws: MaxNativeStateError.self) {
             try reader.execute("UPDATE config_machine_state SET value_json = 'unexpected'")
         }
         #expect(try Data(contentsOf: url) == original)
     }
 
-    private func createConfigMachineState(_ database: AurotroneNativeStateSQLite) throws {
+    private func createConfigMachineState(_ database: MaxNativeStateSQLite) throws {
         try database.execute("""
         PRAGMA user_version = 1;
         CREATE TABLE schema_meta (meta_key TEXT PRIMARY KEY, role TEXT, schema_version INTEGER);
@@ -225,7 +225,7 @@ struct AurotroneNativeStateSQLiteTests {
             ) STRICT
             """)
 
-            #expect(throws: AurotroneNativeStateError.self) {
+            #expect(throws: MaxNativeStateError.self) {
                 try database.ensureCanonicalTable(.macosPortGuardianRecords)
             }
         }
@@ -245,7 +245,7 @@ struct AurotroneNativeStateSQLiteTests {
             PRAGMA user_version = 3;
             """)
 
-            #expect(throws: AurotroneNativeStateError.self) {
+            #expect(throws: MaxNativeStateError.self) {
                 try database.ensureCanonicalTable(.deviceIdentities)
             }
             #expect(try database.schemaObjectExists(type: "table", name: "device_identities") == false)
@@ -277,10 +277,10 @@ struct AurotroneNativeStateSQLiteTests {
         NSError(domain: NSPOSIXErrorDomain, code: Int(POSIXErrorCode.ENOENT.rawValue)),
     ])
     func `vanished transient sidecar does not fail committed write cleanup`(missing: NSError) throws {
-        let databaseURL = URL(fileURLWithPath: "/tmp/aurotrone-native-state.sqlite")
+        let databaseURL = URL(fileURLWithPath: "/tmp/max-native-state.sqlite")
         var attemptedPaths: [String] = []
 
-        try AurotroneNativeStateSQLite.secureDatabaseFiles(
+        try MaxNativeStateSQLite.secureDatabaseFiles(
             databaseURL,
             fileExists: { _ in true },
             setAttributes: { _, path in
@@ -312,8 +312,8 @@ struct AurotroneNativeStateSQLiteTests {
         let siblingACL = try self.aclText(at: sibling)
 
         let parent = ancestor.appendingPathComponent("state")
-        let databaseURL = parent.appendingPathComponent("aurotrone.sqlite")
-        let database = try AurotroneNativeStateSQLite(databaseURL: databaseURL)
+        let databaseURL = parent.appendingPathComponent("max.sqlite")
+        let database = try MaxNativeStateSQLite(databaseURL: databaseURL)
         try database.execute("PRAGMA journal_mode=WAL")
         try database.withImmediateTransaction {
             try database.ensureCanonicalTable(.macosPortGuardianRecords)
@@ -335,9 +335,9 @@ struct AurotroneNativeStateSQLiteTests {
         let parent = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
             .appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: parent) }
-        let databaseURL = parent.appendingPathComponent("aurotrone.sqlite")
+        let databaseURL = parent.appendingPathComponent("max.sqlite")
         do {
-            let database = try AurotroneNativeStateSQLite(databaseURL: databaseURL)
+            let database = try MaxNativeStateSQLite(databaseURL: databaseURL)
             try database.withImmediateTransaction {
                 try database.execute("""
                 CREATE TABLE device_identities (
@@ -362,7 +362,7 @@ struct AurotroneNativeStateSQLiteTests {
         try FileManager.default.setAttributes([.posixPermissions: 0o750], ofItemAtPath: parent.path)
         let parentACL = try self.aclText(at: parent)
 
-        let database = try AurotroneNativeStateSQLite(databaseURL: databaseURL, createIfMissing: createIfMissing)
+        let database = try MaxNativeStateSQLite(databaseURL: databaseURL, createIfMissing: createIfMissing)
         try self.expectPrivateMetadata(at: databaseURL, mode: 0o600)
         try database.execute("PRAGMA journal_mode=\(journalMode)")
         try database.withImmediateTransaction {
@@ -410,7 +410,7 @@ struct AurotroneNativeStateSQLiteTests {
             let originalACL = try self.aclText(at: databaseURL)
             let originalBytes = try Data(contentsOf: databaseURL)
 
-            try AurotroneNativeStateSQLite.secureDatabaseFiles(databaseURL)
+            try MaxNativeStateSQLite.secureDatabaseFiles(databaseURL)
 
             #expect(try self.aclText(at: databaseURL) == originalACL)
             #expect(try Data(contentsOf: databaseURL) == originalBytes)
@@ -430,7 +430,7 @@ struct AurotroneNativeStateSQLiteTests {
             try self.installACL(at: databaseURL, flag: flag)
             let originalACL = try self.aclText(at: databaseURL)
 
-            try AurotroneNativeStateSQLite.secureDatabaseFiles(databaseURL)
+            try MaxNativeStateSQLite.secureDatabaseFiles(databaseURL)
 
             #expect(try self.aclText(at: databaseURL) == originalACL)
             guard let acl = acl_get_file(databaseURL.path, ACL_TYPE_EXTENDED) else { throw self.aclError() }
@@ -543,12 +543,12 @@ struct AurotroneNativeStateSQLiteTests {
 
     @Test
     func `missing database or nonmissing sidecar failure remains fatal`() {
-        let databaseURL = URL(fileURLWithPath: "/tmp/aurotrone-native-state.sqlite")
+        let databaseURL = URL(fileURLWithPath: "/tmp/max-native-state.sqlite")
         let missing = NSError(domain: NSPOSIXErrorDomain, code: Int(POSIXErrorCode.ENOENT.rawValue))
         let denied = NSError(domain: NSPOSIXErrorDomain, code: Int(POSIXErrorCode.EACCES.rawValue))
 
         #expect(throws: NSError.self) {
-            try AurotroneNativeStateSQLite.secureDatabaseFiles(
+            try MaxNativeStateSQLite.secureDatabaseFiles(
                 databaseURL,
                 fileExists: { _ in true },
                 setAttributes: { _, path in
@@ -556,7 +556,7 @@ struct AurotroneNativeStateSQLiteTests {
                 })
         }
         #expect(throws: NSError.self) {
-            try AurotroneNativeStateSQLite.secureDatabaseFiles(
+            try MaxNativeStateSQLite.secureDatabaseFiles(
                 databaseURL,
                 fileExists: { _ in true },
                 setAttributes: { _, path in
@@ -570,19 +570,19 @@ struct AurotroneNativeStateSQLiteTests {
     }
 
     private func withDatabase(
-        body: (AurotroneNativeStateSQLite) throws -> Void) throws
+        body: (MaxNativeStateSQLite) throws -> Void) throws
     {
         try self.withDatabaseURL { database, _ in try body(database) }
     }
 
     private func withDatabaseURL(
-        body: (AurotroneNativeStateSQLite, URL) throws -> Void) throws
+        body: (MaxNativeStateSQLite, URL) throws -> Void) throws
     {
         let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databaseURL = directory.appendingPathComponent("aurotrone.sqlite", isDirectory: false)
-        let database = try AurotroneNativeStateSQLite(databaseURL: databaseURL)
+        let databaseURL = directory.appendingPathComponent("max.sqlite", isDirectory: false)
+        let database = try MaxNativeStateSQLite(databaseURL: databaseURL)
         try body(database, databaseURL)
     }
 }

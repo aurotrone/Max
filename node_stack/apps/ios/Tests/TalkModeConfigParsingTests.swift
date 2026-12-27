@@ -1,11 +1,11 @@
 import AVFoundation
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import os
 import Testing
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 private final class TalkEndpointURLProtocol: URLProtocol, @unchecked Sendable {
     static let requests = OSAllocatedUnfairLock(initialState: [URL]())
@@ -777,7 +777,7 @@ struct TalkModeManagerTests {
         #expect(manager.phase == .connecting)
         #expect(manager.watchPresentation == .phase)
 
-        for status in ["Asking Aurotrone", "Still asking Aurotrone", "Updating Aurotrone"] {
+        for status in ["Asking Max", "Still asking Max", "Updating Max"] {
             manager._test_handleRealtimeRelayStatus(status)
             #expect(manager.phase == .thinking)
             #expect(manager.watchPresentation == .phase)
@@ -1032,7 +1032,7 @@ struct TalkModeManagerTests {
             "talk": [
                 "providers": [
                     "elevenlabs": [
-                        "apiKey": "__AUROTRONE_REDACTED__",
+                        "apiKey": "__MAX_REDACTED__",
                         "voiceId": "bIHbv24MWmeRgasZH58o",
                     ],
                 ],
@@ -1053,7 +1053,7 @@ struct TalkModeManagerTests {
                 "resolved": [
                     "provider": "elevenlabs",
                     "config": [
-                        "apiKey": "__AUROTRONE_REDACTED__",
+                        "apiKey": "__MAX_REDACTED__",
                         "voiceId": "bIHbv24MWmeRgasZH58o",
                     ],
                 ],
@@ -1067,7 +1067,7 @@ struct TalkModeManagerTests {
         #expect(parsed.snapshot.realtime.provider == "openai")
         #expect(parsed.realtimeModelId == "gpt-realtime-2")
         #expect(parsed.snapshot.realtime.voice == "cedar")
-        #expect(parsed.rawConfigApiKey == "__AUROTRONE_REDACTED__")
+        #expect(parsed.rawConfigApiKey == "__MAX_REDACTED__")
     }
 
     @Test func `leaves native mode for managed room realtime transport`() {

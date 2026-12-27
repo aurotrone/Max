@@ -2,7 +2,7 @@ import Foundation
 
 /// The PRs a chat's working branch has on GitHub, as `controlUi.sessionPullRequests` pushes them
 /// (src/gateway/control-ui-contract.ts). The Mac's hover cards and the phone's activity row read the same shape.
-public struct AurotroneSessionPullRequestSnapshot: Codable, Sendable, Hashable {
+public struct MaxSessionPullRequestSnapshot: Codable, Sendable, Hashable {
     public struct Repository: Codable, Sendable, Hashable {
         public let owner: String
         public let repo: String
@@ -163,10 +163,10 @@ public struct AurotroneSessionPullRequestSnapshot: Codable, Sendable, Hashable {
 }
 
 /// `controlUi.sessionPullRequests.changed`: snapshots for the sessions this connection watches, by key.
-public struct AurotroneSessionPullRequestsChangedEvent: Codable, Sendable {
-    public let sessions: [String: AurotroneSessionPullRequestSnapshot]
+public struct MaxSessionPullRequestsChangedEvent: Codable, Sendable {
+    public let sessions: [String: MaxSessionPullRequestSnapshot]
 
-    public init(sessions: [String: AurotroneSessionPullRequestSnapshot]) {
+    public init(sessions: [String: MaxSessionPullRequestSnapshot]) {
         self.sessions = sessions
     }
 }

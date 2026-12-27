@@ -64,9 +64,9 @@ export function parseMode(argv: string[] = process.argv.slice(2)) {
   return mode;
 }
 export function resolveBoundaryRootShimsTimeoutMs(env: NodeJS.ProcessEnv = process.env) {
-  const raw = env.AUROTRONE_PLUGIN_SDK_BOUNDARY_ROOT_SHIMS_TIMEOUT_MS?.trim();
+  const raw = env.MAX_PLUGIN_SDK_BOUNDARY_ROOT_SHIMS_TIMEOUT_MS?.trim();
   return raw
-    ? parsePositiveInt(raw, "AUROTRONE_PLUGIN_SDK_BOUNDARY_ROOT_SHIMS_TIMEOUT_MS")
+    ? parsePositiveInt(raw, "MAX_PLUGIN_SDK_BOUNDARY_ROOT_SHIMS_TIMEOUT_MS")
     : 300_000;
 }
 export function createPrefixedOutputWriter(
@@ -218,8 +218,8 @@ function readDeclarationHost(): DeclarationHost {
 function ownsCiHost(env: NodeJS.ProcessEnv) {
   return (
     (env.CI === "true" || env.GITHUB_ACTIONS === "true") &&
-    !env.AUROTRONE_LOCAL_CHECK?.trim() &&
-    !env.AUROTRONE_LOCAL_CHECK_MODE?.trim()
+    !env.MAX_LOCAL_CHECK?.trim() &&
+    !env.MAX_LOCAL_CHECK_MODE?.trim()
   );
 }
 
@@ -233,7 +233,7 @@ export function resolveDeclarationCompilerEnv(
 ) {
   const paired = canPairCiDeclarations(env, host);
   const memoryCapacityBytes = resolveCheckMemoryCapacityBytes(host);
-  let policyEnv = paired ? { ...env, AUROTRONE_LOCAL_CHECK: "0" } : env;
+  let policyEnv = paired ? { ...env, MAX_LOCAL_CHECK: "0" } : env;
   if (ownsCiHost(env) && isConstrainedCiCheckHost(host) && memoryCapacityBytes > 0) {
     policyEnv = {
       ...env,
@@ -274,7 +274,7 @@ async function prepareExtensionPackageBoundaryArtifacts(argv: string[], signal: 
   await ensureKyselyTypes(repoRoot);
   signal.throwIfAborted();
   const selectedArgument = argv.find((arg) => arg.startsWith("--extensions="));
-  const sharedSdk = process.env.AUROTRONE_CI_SHARED_SDK === "1";
+  const sharedSdk = process.env.MAX_CI_SHARED_SDK === "1";
   let selected: string[] | undefined;
   let discoverPreparation: typeof resolveExtensionBoundaryPreparation | undefined;
   let preparation: Awaited<ReturnType<typeof resolveExtensionBoundaryPreparation>> | undefined;

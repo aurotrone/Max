@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 struct NativeChatSettingsScreen: View {
@@ -10,7 +10,7 @@ struct NativeChatSettingsScreen: View {
     @AppStorage(ChatPreferences.keepsCommentaryKey) private var keepsCommentary = true
     @AppStorage(ChatPreferences.wrapCodeLinesKey) private var wrapsCodeLines = false
     @AppStorage(ChatPreferences.followUpModeKey) private var followUpMode = ""
-    @AppStorage(AurotroneChatTaskProgress.showKey) private var showsTaskProgress = true
+    @AppStorage(MaxChatTaskProgress.showKey) private var showsTaskProgress = true
     @AppStorage(ChatEndPullShortcut.storageKey) private var endPullShortcut = ChatEndPullShortcut.sessions.rawValue
     @AppStorage(ChatEndPullShortcut.enabledKey) private var endPullEnabled = false
     /// Read once per visit; a change through UserDefaults would skip the closing animation.
@@ -72,31 +72,31 @@ struct NativeChatSettingsScreen: View {
                     Text("Reasoning")
                         .font(SettingsType.label)
                 }
-                .tint(AurotroneBrand.switchOn)
+                .tint(MaxBrand.switchOn)
                 .accessibilityIdentifier("chat-show-reasoning-toggle")
                 Toggle(isOn: self.binding(ChatPreferences.showsToolCallsKey)) {
                     Text("Tool calls")
                         .font(SettingsType.label)
                 }
-                .tint(AurotroneBrand.switchOn)
+                .tint(MaxBrand.switchOn)
                 .accessibilityIdentifier("chat-show-tool-calls-toggle")
                 Toggle(isOn: self.binding(ChatPreferences.keepsCommentaryKey)) {
                     Text("Keep commentary")
                         .font(SettingsType.label)
                 }
-                .tint(AurotroneBrand.switchOn)
+                .tint(MaxBrand.switchOn)
                 .accessibilityIdentifier("chat-keep-commentary-toggle")
                 Toggle(isOn: self.$wrapsCodeLines) {
                     Text("Wrap code lines")
                         .font(SettingsType.label)
                 }
-                .tint(AurotroneBrand.switchOn)
+                .tint(MaxBrand.switchOn)
                 .accessibilityIdentifier("chat-wrap-code-lines")
                 Toggle(isOn: self.$showsTaskProgress) {
                     Text("Task progress")
                         .font(SettingsType.label)
                 }
-                .tint(AurotroneBrand.switchOn)
+                .tint(MaxBrand.switchOn)
                 .accessibilityIdentifier("chat-show-task-progress")
             } header: {
                 SettingsSectionTitle("Display")
@@ -104,9 +104,9 @@ struct NativeChatSettingsScreen: View {
 
             Section {
                 Picker(selection: self.$followUpMode) {
-                    Text("Automatic").font(AurotroneType.body).tag("")
-                    Text("Wait for reply").font(AurotroneType.body).tag("followup")
-                    Text("Send now").font(AurotroneType.body).tag("steer")
+                    Text("Automatic").font(MaxType.body).tag("")
+                    Text("Wait for reply").font(MaxType.body).tag("followup")
+                    Text("Send now").font(MaxType.body).tag("steer")
                 } label: {
                     Text("Follow-ups").font(SettingsType.label)
                 }
@@ -119,9 +119,9 @@ struct NativeChatSettingsScreen: View {
             Section {
                 if self.snapshot != nil {
                     Picker(selection: self.$verbosity) {
-                        Text("Off").font(AurotroneType.body).tag("off")
-                        Text("On").font(AurotroneType.body).tag("on")
-                        Text("Full").font(AurotroneType.body).tag("full")
+                        Text("Off").font(MaxType.body).tag("off")
+                        Text("On").font(MaxType.body).tag("on")
+                        Text("Full").font(MaxType.body).tag("full")
                     } label: {
                         Text("Verbosity").font(SettingsType.label)
                     }
@@ -156,7 +156,7 @@ struct NativeChatSettingsScreen: View {
                     }
                 }
             } header: {
-                SettingsSectionTitle("Aurotrone")
+                SettingsSectionTitle("Max")
             } footer: {
                 if let status {
                     SettingsFootnote(verbatim: status)
@@ -178,7 +178,7 @@ struct NativeChatSettingsScreen: View {
                     isEnabled: self.endPullEnabled,
                     avatar: self.appModel.agentAvatarImage(for: self.appModel.chatAgentId),
                     userAccent: ColorHexSupport.color(fromHex: self.appModel.gatewayAccentColorHex) ??
-                        AurotroneBrand.accent)
+                        MaxBrand.accent)
                     .overlay(alignment: .topTrailing) {
                         SettingsFeaturePreviewCloseButton {
                             ChatEndPullShortcut.dismissPreview()
@@ -193,13 +193,13 @@ struct NativeChatSettingsScreen: View {
             Toggle(isOn: self.$endPullEnabled.animation()) {
                 Text("Swipe up shortcut").font(SettingsType.label)
             }
-            .tint(AurotroneBrand.switchOn)
+            .tint(MaxBrand.switchOn)
             .accessibilityIdentifier("chat-end-pull-enabled")
             .accessibilityFocused(self.$endPullToggleFocused)
             if self.endPullEnabled {
                 Picker(selection: self.endPullShortcutBinding) {
                     ForEach(ChatEndPullShortcut.allCases) { shortcut in
-                        Text(verbatim: shortcut.title).font(AurotroneType.body).tag(shortcut)
+                        Text(verbatim: shortcut.title).font(MaxType.body).tag(shortcut)
                     }
                 } label: {
                     Text("Opens").font(SettingsType.label)
@@ -223,7 +223,7 @@ struct NativeChatSettingsScreen: View {
         self.snapshot = nil
         self.status = nil
         guard self.appModel.isOperatorGatewayConnected else {
-            self.status = "Connect to Aurotrone to change verbosity."
+            self.status = "Connect to Max to change verbosity."
             return
         }
         guard self.appModel.hasOperatorAdminScope else {
@@ -247,7 +247,7 @@ struct NativeChatSettingsScreen: View {
                 self.status = "Couldn’t read the current verbosity setting. Try again."
                 return
             }
-            // The desktop's switches win where Aurotrone has them, so both read the same.
+            // The desktop's switches win where Max has them, so both read the same.
             if let prefs = config.config.ui?.prefs {
                 if let value = prefs.chatShowThinking { self.showsReasoning = value }
                 if let value = prefs.chatShowToolCalls { self.showsToolCalls = value }
@@ -255,7 +255,7 @@ struct NativeChatSettingsScreen: View {
             }
             let value = config.config.agents?.defaults?.verboseDefault ?? "off"
             guard ["off", "on", "full"].contains(value) else {
-                self.status = "Aurotrone uses an unsupported verbosity setting."
+                self.status = "Max uses an unsupported verbosity setting."
                 return
             }
             self.snapshot = VerbositySnapshot(route: route, authority: authority, hash: hash, value: value)
@@ -285,7 +285,7 @@ struct NativeChatSettingsScreen: View {
         }
     }
 
-    /// The phone's switch takes effect at once; Aurotrone keeps the same value for the desktop when this
+    /// The phone's switch takes effect at once; Max keeps the same value for the desktop when this
     /// connection may change its settings. Without that access the phone keeps its own.
     private func syncDisplayPref(_ key: String, _ value: Bool) async {
         guard let pref = ChatPreferences.syncedPrefKeys[key], let snapshot,

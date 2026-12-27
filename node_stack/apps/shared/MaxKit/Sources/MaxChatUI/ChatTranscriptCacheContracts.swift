@@ -6,39 +6,39 @@ import Foundation
 /// reads always come from the gateway and replace cached content wholesale.
 /// Implementations must scope every row by gateway and agent identity so one
 /// shared installation database can safely serve all paired gateways.
-public protocol AurotroneChatTranscriptCache: Sendable {
-    func loadSessions() async -> [AurotroneChatSessionEntry]
-    func loadSessions(agentID: String?) async -> [AurotroneChatSessionEntry]
-    func loadTranscript(sessionKey: String) async -> [AurotroneChatMessage]
-    func loadTranscript(sessionKey: String, agentID: String?) async -> [AurotroneChatMessage]
-    func storeSessions(_ sessions: [AurotroneChatSessionEntry]) async
-    func storeSessions(_ sessions: [AurotroneChatSessionEntry], agentID: String?) async
+public protocol MaxChatTranscriptCache: Sendable {
+    func loadSessions() async -> [MaxChatSessionEntry]
+    func loadSessions(agentID: String?) async -> [MaxChatSessionEntry]
+    func loadTranscript(sessionKey: String) async -> [MaxChatMessage]
+    func loadTranscript(sessionKey: String, agentID: String?) async -> [MaxChatMessage]
+    func storeSessions(_ sessions: [MaxChatSessionEntry]) async
+    func storeSessions(_ sessions: [MaxChatSessionEntry], agentID: String?) async
     /// Canonical gateway rows can prove that an ambiguously delivered local
     /// command landed after cancellation and must override local suppression.
     func storeCanonicalTranscript(
         sessionKey: String,
         agentID: String?,
-        messages: [AurotroneChatMessage],
+        messages: [MaxChatMessage],
         canonicalMessageIdempotencyKeys: Set<String>) async
     /// Synchronous observation closes the session.message -> cancellation
     /// race before asynchronous SQLite confirmation starts.
     func observeCanonicalMessageIdempotencyKeys(_ keys: Set<String>)
 }
 
-extension AurotroneChatTranscriptCache {
-    public func loadSessions(agentID: String?) async -> [AurotroneChatSessionEntry] {
+extension MaxChatTranscriptCache {
+    public func loadSessions(agentID: String?) async -> [MaxChatSessionEntry] {
         // Legacy conformers have no agent partition. Scoped access must fail
         // closed or an ownerless roster can cross an agent switch.
         guard agentID == nil else { return [] }
         return await self.loadSessions()
     }
 
-    public func storeSessions(_ sessions: [AurotroneChatSessionEntry], agentID: String?) async {
+    public func storeSessions(_ sessions: [MaxChatSessionEntry], agentID: String?) async {
         guard agentID == nil else { return }
         await self.storeSessions(sessions)
     }
 
-    public func loadTranscript(sessionKey: String, agentID: String?) async -> [AurotroneChatMessage] {
+    public func loadTranscript(sessionKey: String, agentID: String?) async -> [MaxChatMessage] {
         guard agentID == nil else { return [] }
         return await self.loadTranscript(sessionKey: sessionKey)
     }
@@ -47,7 +47,7 @@ extension AurotroneChatTranscriptCache {
 }
 
 /// Durable branch ownership is scoped exactly like outbox delivery routing.
-public struct AurotroneChatOutboxScope: Hashable, Sendable {
+public struct MaxChatOutboxScope: Hashable, Sendable {
     public let sessionKey: String
     public let agentID: String?
 
@@ -58,7 +58,7 @@ public struct AurotroneChatOutboxScope: Hashable, Sendable {
 }
 
 /// Persisted branch ownership captured before bootstrap can advance the transcript tip.
-public struct AurotroneChatOutboxBranchState: Equatable, Sendable {
+public struct MaxChatOutboxBranchState: Equatable, Sendable {
     public let epoch: Int
     public let lastActiveLeafEntryID: String?
     public let hadPendingCommands: Bool
@@ -83,7 +83,7 @@ public struct AurotroneChatOutboxBranchState: Equatable, Sendable {
     }
 }
 
-public struct AurotroneChatOutboxRetryExpectation: Equatable, Sendable {
+public struct MaxChatOutboxRetryExpectation: Equatable, Sendable {
     public let attemptVersion: Int
     public let retryCount: Int
     public let lastError: String?
@@ -96,7 +96,7 @@ public struct AurotroneChatOutboxRetryExpectation: Equatable, Sendable {
 }
 
 /// One attachment captured with a durable chat command.
-public struct AurotroneChatOutboxAttachment: Codable, Hashable, Sendable {
+public struct MaxChatOutboxAttachment: Codable, Hashable, Sendable {
     public let type: String
     public let mimeType: String
     public let fileName: String
@@ -124,7 +124,7 @@ public struct AurotroneChatOutboxAttachment: Codable, Hashable, Sendable {
 ///
 /// Naming mirrors the watch-side `QueuedCommand` shape (WatchChatCoordinator)
 /// so the two queues can merge into one owner later.
-public struct AurotroneChatOutboxCommand: Hashable, Sendable, Identifiable {
+public struct MaxChatOutboxCommand: Hashable, Sendable, Identifiable {
     static let legacyUnboundRoutingContract = "legacy-unbound"
 
     public enum Status: String, Sendable {
@@ -153,17 +153,17 @@ public struct AurotroneChatOutboxCommand: Hashable, Sendable, Identifiable {
     public let text: String
     /// Attachment bytes remain owned by SQLite until canonical history proves
     /// delivery or the user explicitly deletes the command.
-    public let attachments: [AurotroneChatOutboxAttachment]
+    public let attachments: [MaxChatOutboxAttachment]
     /// Thinking level captured when the command was queued, so a later flush
     /// never borrows the setting of whichever session is visible then.
     public let thinking: String
     /// A per-message choice; nil leaves the Gateway's session queue mode in charge.
-    public let queueMode: AurotroneChatQueueMode?
+    public let queueMode: MaxChatQueueMode?
     /// The recorded message this one replies to, sent as `chat.send` `replyToId`.
     public let replyToId: String?
     /// Permission and tool state captured with this command. Durable replay
     /// must use this command-owned fence, never the currently visible session.
-    public let expectedSessionSettings: AurotroneChatSessionSettingsExpectation?
+    public let expectedSessionSettings: MaxChatSessionSettingsExpectation?
     /// Seconds since 1970; flush order is strictly ascending `createdAt`.
     public let createdAt: Double
     public var status: Status
@@ -182,11 +182,11 @@ public struct AurotroneChatOutboxCommand: Hashable, Sendable, Identifiable {
         branchEpoch: Int = 0,
         scopeBranchEpoch: Int? = nil,
         text: String,
-        attachments: [AurotroneChatOutboxAttachment] = [],
+        attachments: [MaxChatOutboxAttachment] = [],
         thinking: String,
-        queueMode: AurotroneChatQueueMode? = nil,
+        queueMode: MaxChatQueueMode? = nil,
         replyToId: String? = nil,
-        expectedSessionSettings: AurotroneChatSessionSettingsExpectation? = nil,
+        expectedSessionSettings: MaxChatSessionSettingsExpectation? = nil,
         createdAt: Double,
         status: Status,
         attemptVersion: Int = 1,
@@ -214,7 +214,7 @@ public struct AurotroneChatOutboxCommand: Hashable, Sendable, Identifiable {
     }
 }
 
-public enum AurotroneChatOutboxUpdateResult: Equatable, Sendable {
+public enum MaxChatOutboxUpdateResult: Equatable, Sendable {
     case updated
     case confirmed
     case missing
@@ -222,10 +222,10 @@ public enum AurotroneChatOutboxUpdateResult: Equatable, Sendable {
     case unavailable
 }
 
-public enum AurotroneChatOutboxChange: Equatable, Sendable {
+public enum MaxChatOutboxChange: Equatable, Sendable {
     case canceled(gatewayID: String, id: String)
     case confirmed(gatewayID: String, id: String)
-    case invalidated(gatewayID: String, scope: AurotroneChatOutboxScope)
+    case invalidated(gatewayID: String, scope: MaxChatOutboxScope)
 
     var gatewayID: String {
         switch self {
@@ -238,19 +238,19 @@ public enum AurotroneChatOutboxChange: Equatable, Sendable {
 /// Durable offline outbox for chat commands. Implementations expose one
 /// gateway-scoped facade over installation-wide client state so queued sends
 /// survive app restarts and flush on reconnect.
-public protocol AurotroneChatCommandOutbox: Sendable {
+public protocol MaxChatCommandOutbox: Sendable {
     /// Returns false when the row or attachment-byte budget is full, or
     /// storage is unavailable; callers surface that instead of dropping text.
-    func enqueueCommand(_ command: AurotroneChatOutboxCommand) async -> Bool
+    func enqueueCommand(_ command: MaxChatOutboxCommand) async -> Bool
     /// Gateway-scoped rows in `createdAt` order. Applies the staleness gate:
     /// old queued or unconfirmed rows become failed so reconnect never sends
     /// stale or ambiguously delivered commands silently.
-    func loadCommands() async -> [AurotroneChatOutboxCommand]
+    func loadCommands() async -> [MaxChatOutboxCommand]
     /// Availability-aware read used by the FIFO restoration gate. Nil means
     /// storage was not readable, not that the queue was empty.
-    func loadCommandsIfAvailable() async -> [AurotroneChatOutboxCommand]?
+    func loadCommandsIfAvailable() async -> [MaxChatOutboxCommand]?
     /// Payload-free observation with the same staleness and availability semantics.
-    func loadCommandStatusesIfAvailable() async -> [(id: String, status: AurotroneChatOutboxCommand.Status)]?
+    func loadCommandStatusesIfAvailable() async -> [(id: String, status: MaxChatOutboxCommand.Status)]?
     /// Crash safety: rows stuck in 'sending' from a previous process become
     /// failed once per store lifetime. Delivery is ambiguous after a crash,
     /// so only explicit user retry may replay them; acknowledged rows stay
@@ -260,88 +260,88 @@ public protocol AurotroneChatCommandOutbox: Sendable {
     func recoverInterruptedSends() async -> Bool
     /// Atomically claims the oldest queued row when no other row is sending.
     /// Nil means another flusher owns the queue or no deliverable row remains.
-    func claimNextCommand() async -> AurotroneChatOutboxCommand?
+    func claimNextCommand() async -> MaxChatOutboxCommand?
     /// Safe automatic retry: only the completing attempt may requeue the row,
     /// and a successful requeue mints the next attempt version atomically.
     func markCommandQueued(
         id: String,
         attemptVersion: Int,
         retryCount: Int,
-        lastError: String?) async -> AurotroneChatOutboxUpdateResult
+        lastError: String?) async -> MaxChatOutboxUpdateResult
     func markCommandAwaitingConfirmation(
         id: String,
-        attemptVersion: Int) async -> AurotroneChatOutboxUpdateResult
+        attemptVersion: Int) async -> MaxChatOutboxUpdateResult
     /// Result-bearing terminal transition for callers that must stop their
     /// FIFO when durable storage is unavailable.
     func markCommandFailedIfPresent(
         id: String,
         attemptVersion: Int,
         retryCount: Int,
-        lastError: String?) async -> AurotroneChatOutboxUpdateResult
+        lastError: String?) async -> MaxChatOutboxUpdateResult
     /// Captures the persisted scope state before bootstrap history can advance its tip.
-    func branchState(for scope: AurotroneChatOutboxScope) async -> AurotroneChatOutboxBranchState?
+    func branchState(for scope: MaxChatOutboxScope) async -> MaxChatOutboxBranchState?
     /// Installs the cross-view-model transcript-mutation barrier only when no
     /// delivery is already unresolved for the scope.
-    func beginBranchSwitch(_ scope: AurotroneChatOutboxScope) async -> Bool
+    func beginBranchSwitch(_ scope: MaxChatOutboxScope) async -> Bool
     /// Rolls back a barrier when the server rejected the switch.
-    func cancelBranchSwitch(_ scope: AurotroneChatOutboxScope) async -> Bool
+    func cancelBranchSwitch(_ scope: MaxChatOutboxScope) async -> Bool
     /// The server changed the branch but local refresh failed; block replay
     /// until reconciliation establishes the active leaf.
-    func demoteBranchSwitchToReconcile(_ scope: AurotroneChatOutboxScope) async -> Bool
+    func demoteBranchSwitchToReconcile(_ scope: MaxChatOutboxScope) async -> Bool
     /// Reconciles a bootstrap branch snapshot before automatic replay is enabled.
     /// A nil active leaf represents a successfully listed empty transcript.
     func reconcileBranchScope(
-        _ scope: AurotroneChatOutboxScope,
-        previousState: AurotroneChatOutboxBranchState,
+        _ scope: MaxChatOutboxScope,
+        previousState: MaxChatOutboxBranchState,
         activeLeafEntryID: String?,
         branchLeafEntryIDs: Set<String>,
         activeTranscriptEntryIDs: Set<String>,
-        lastError: String) async -> [AurotroneChatOutboxCommand]?
+        lastError: String) async -> [MaxChatOutboxCommand]?
     /// Atomically records a confirmed server-side branch change and parks rows
     /// stamped with the superseded generation.
     func confirmBranchChange(
-        _ scope: AurotroneChatOutboxScope,
+        _ scope: MaxChatOutboxScope,
         activeLeafEntryID: String,
-        lastError: String) async -> [AurotroneChatOutboxCommand]?
+        lastError: String) async -> [MaxChatOutboxCommand]?
     /// Advances the observed transcript tip only while branch ownership still
     /// matches the epoch captured by the caller.
     func updateLastActiveLeafEntryID(
         _ leafEntryID: String,
         expectedEpoch: Int,
-        for scope: AurotroneChatOutboxScope) async -> Bool
+        for scope: MaxChatOutboxScope) async -> Bool
     /// Retry only if the failed row still matches the version shown to the user.
     /// The default fails closed so a store cannot bypass branch-change parking.
     func markCommandRetriedIfPresent(
         id: String,
-        expectation: AurotroneChatOutboxRetryExpectation,
+        expectation: MaxChatOutboxRetryExpectation,
         agentID: String?,
         deliverySessionKey: String,
         routingContract: String,
-        expectedSessionSettings: AurotroneChatSessionSettingsExpectation,
-        replacementID: String?) async -> AurotroneChatOutboxUpdateResult
+        expectedSessionSettings: MaxChatSessionSettingsExpectation,
+        replacementID: String?) async -> MaxChatOutboxUpdateResult
     /// Persistently parks automatic replay after a failed settings mutation.
     func parkQueuedCommands(
-        in scope: AurotroneChatOutboxScope,
+        in scope: MaxChatOutboxScope,
         lastError: String) async -> Bool
     /// User cancellation succeeds only before a sender claims the row. The
     /// status predicate is the cross-view-model cancellation boundary.
-    func cancelCommand(id: String) async -> AurotroneChatOutboxUpdateResult
+    func cancelCommand(id: String) async -> MaxChatOutboxUpdateResult
     /// Canonical gateway history may complete the matching attempt, including
     /// a sending row whose request ACK was lost.
-    func confirmCommand(id: String, attemptVersion: Int) async -> AurotroneChatOutboxUpdateResult
+    func confirmCommand(id: String, attemptVersion: Int) async -> MaxChatOutboxUpdateResult
     /// The Gateway cancelled this exact input. Remove its local echo in every observing view.
-    func confirmCancellation(id: String, attemptVersion: Int) async -> AurotroneChatOutboxUpdateResult
+    func confirmCancellation(id: String, attemptVersion: Int) async -> MaxChatOutboxUpdateResult
     /// Cross-view-model invalidation.
-    func changes() -> AsyncStream<AurotroneChatOutboxChange>
+    func changes() -> AsyncStream<MaxChatOutboxChange>
 }
 
-extension AurotroneChatCommandOutbox {
-    public func confirmCancellation(id _: String, attemptVersion _: Int) async -> AurotroneChatOutboxUpdateResult {
+extension MaxChatCommandOutbox {
+    public func confirmCancellation(id _: String, attemptVersion _: Int) async -> MaxChatOutboxUpdateResult {
         .unavailable
     }
 
     public func parkQueuedCommands(
-        in _: AurotroneChatOutboxScope,
+        in _: MaxChatOutboxScope,
         lastError _: String) async -> Bool
     {
         false
@@ -351,14 +351,14 @@ extension AurotroneChatCommandOutbox {
         id _: String,
         attemptVersion _: Int,
         retryCount _: Int,
-        lastError _: String?) async -> AurotroneChatOutboxUpdateResult
+        lastError _: String?) async -> MaxChatOutboxUpdateResult
     {
         .unavailable
     }
 
     public func markCommandAwaitingConfirmation(
         id _: String,
-        attemptVersion _: Int) async -> AurotroneChatOutboxUpdateResult
+        attemptVersion _: Int) async -> MaxChatOutboxUpdateResult
     {
         .unavailable
     }
@@ -367,49 +367,49 @@ extension AurotroneChatCommandOutbox {
         id _: String,
         attemptVersion _: Int,
         retryCount _: Int,
-        lastError _: String?) async -> AurotroneChatOutboxUpdateResult
+        lastError _: String?) async -> MaxChatOutboxUpdateResult
     {
         .unavailable
     }
 
     public func confirmCommand(
         id _: String,
-        attemptVersion _: Int) async -> AurotroneChatOutboxUpdateResult
+        attemptVersion _: Int) async -> MaxChatOutboxUpdateResult
     {
         .unavailable
     }
 
-    public func branchState(for _: AurotroneChatOutboxScope) async -> AurotroneChatOutboxBranchState? {
+    public func branchState(for _: MaxChatOutboxScope) async -> MaxChatOutboxBranchState? {
         nil
     }
 
-    public func beginBranchSwitch(_: AurotroneChatOutboxScope) async -> Bool {
+    public func beginBranchSwitch(_: MaxChatOutboxScope) async -> Bool {
         false
     }
 
-    public func cancelBranchSwitch(_: AurotroneChatOutboxScope) async -> Bool {
+    public func cancelBranchSwitch(_: MaxChatOutboxScope) async -> Bool {
         false
     }
 
-    public func demoteBranchSwitchToReconcile(_: AurotroneChatOutboxScope) async -> Bool {
+    public func demoteBranchSwitchToReconcile(_: MaxChatOutboxScope) async -> Bool {
         false
     }
 
     public func reconcileBranchScope(
-        _: AurotroneChatOutboxScope,
-        previousState _: AurotroneChatOutboxBranchState,
+        _: MaxChatOutboxScope,
+        previousState _: MaxChatOutboxBranchState,
         activeLeafEntryID _: String?,
         branchLeafEntryIDs _: Set<String>,
         activeTranscriptEntryIDs _: Set<String>,
-        lastError _: String) async -> [AurotroneChatOutboxCommand]?
+        lastError _: String) async -> [MaxChatOutboxCommand]?
     {
         nil
     }
 
     public func confirmBranchChange(
-        _: AurotroneChatOutboxScope,
+        _: MaxChatOutboxScope,
         activeLeafEntryID _: String,
-        lastError _: String) async -> [AurotroneChatOutboxCommand]?
+        lastError _: String) async -> [MaxChatOutboxCommand]?
     {
         nil
     }
@@ -417,7 +417,7 @@ extension AurotroneChatCommandOutbox {
     public func updateLastActiveLeafEntryID(
         _: String,
         expectedEpoch _: Int,
-        for _: AurotroneChatOutboxScope) async -> Bool
+        for _: MaxChatOutboxScope) async -> Bool
     {
         false
     }
@@ -425,12 +425,12 @@ extension AurotroneChatCommandOutbox {
     // periphery:ignore - protocol-typed callers require this forwarding convenience overload.
     public func markCommandRetriedIfPresent(
         id _: String,
-        expectation _: AurotroneChatOutboxRetryExpectation,
+        expectation _: MaxChatOutboxRetryExpectation,
         agentID _: String?,
         deliverySessionKey _: String,
         routingContract _: String,
-        expectedSessionSettings _: AurotroneChatSessionSettingsExpectation,
-        replacementID _: String? = nil) async -> AurotroneChatOutboxUpdateResult
+        expectedSessionSettings _: MaxChatSessionSettingsExpectation,
+        replacementID _: String? = nil) async -> MaxChatOutboxUpdateResult
     {
         .unavailable
     }
@@ -438,7 +438,7 @@ extension AurotroneChatCommandOutbox {
 
 /// The last known look of one agent on one Gateway, so a cold start can draw the agent's name
 /// and avatar before `agents.list` and `agent.identity.get` answer.
-public struct AurotroneChatCachedAgentIdentity: Equatable, Sendable {
+public struct MaxChatCachedAgentIdentity: Equatable, Sendable {
     public let agentID: String
     public let rosterName: String?
     public let identityName: String?
@@ -463,14 +463,14 @@ public struct AurotroneChatCachedAgentIdentity: Equatable, Sendable {
     }
 }
 
-public struct AurotroneChatSessionRoutingIdentity: Equatable, Sendable {
+public struct MaxChatSessionRoutingIdentity: Equatable, Sendable {
     public let scope: String
     public let mainSessionKey: String
     public let defaultAgentID: String
     public let contract: String
 
     public init?(contract: String?) {
-        guard let components = AurotroneChatSessionRoutingContract.parse(contract) else { return nil }
+        guard let components = MaxChatSessionRoutingContract.parse(contract) else { return nil }
         self.scope = components.scope
         self.mainSessionKey = components.mainKey
         self.defaultAgentID = components.defaultAgentID
@@ -478,7 +478,7 @@ public struct AurotroneChatSessionRoutingIdentity: Equatable, Sendable {
     }
 
     public init?(scope: String?, mainSessionKey: String?, defaultAgentID: String?) {
-        guard let contract = AurotroneChatSessionRoutingContract.make(
+        guard let contract = MaxChatSessionRoutingContract.make(
             scope: scope,
             mainKey: mainSessionKey,
             defaultAgentID: defaultAgentID)

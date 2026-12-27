@@ -13,12 +13,12 @@ import {
 const MAX_BYTES = 8 * 1024 * 1024;
 const semanticEnv = [
   "NODE_OPTIONS",
-  "AUROTRONE_CI_TEST_RUNTIME_POLICY",
-  "AUROTRONE_VITEST_RUNTIME",
-  "AUROTRONE_VITEST_MAX_WORKERS",
-  "AUROTRONE_TEST_PROJECTS_PARALLEL",
-  "AUROTRONE_E2E_USE_PREBUILT_DIST",
-  "AUROTRONE_TEST_USE_BUILD",
+  "MAX_CI_TEST_RUNTIME_POLICY",
+  "MAX_VITEST_RUNTIME",
+  "MAX_VITEST_MAX_WORKERS",
+  "MAX_TEST_PROJECTS_PARALLEL",
+  "MAX_E2E_USE_PREBUILT_DIST",
+  "MAX_TEST_USE_BUILD",
 ];
 
 function readBounded(file: string) {
@@ -130,7 +130,7 @@ function graphInputs(root: string, configuration: GraphConfiguration, env: NodeJ
           ...semanticEnv,
           "CI",
           "GITHUB_ACTIONS",
-          "AUROTRONE_TEST_WORKERS",
+          "MAX_TEST_WORKERS",
           "NODE_ENV",
           "TZ",
           "LANG",
@@ -156,12 +156,12 @@ export function createCiTestObservationCapture(options: {
   env?: NodeJS.ProcessEnv;
 }) {
   const env = { ...(options.env ?? process.env) };
-  const directory = env.AUROTRONE_VITEST_OBSERVATION_DIR;
+  const directory = env.MAX_VITEST_OBSERVATION_DIR;
   if (!directory) {
     return undefined;
   }
-  const auditOnly = env.AUROTRONE_VITEST_OBSERVATION_AUDIT_ONLY === "1";
-  const auditConfig = env.AUROTRONE_VITEST_OBSERVATION_AUDIT_CONFIG;
+  const auditOnly = env.MAX_VITEST_OBSERVATION_AUDIT_ONLY === "1";
+  const auditConfig = env.MAX_VITEST_OBSERVATION_AUDIT_CONFIG;
   if (
     auditOnly &&
     auditConfig &&
@@ -219,11 +219,11 @@ export function createCiTestObservationCapture(options: {
             .toSorted()
             .map((file) => [path.relative(root, file), readBounded(file)]);
           const includes = [
-            "AUROTRONE_VITEST_INCLUDE_FILE",
-            "AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE",
+            "MAX_VITEST_INCLUDE_FILE",
+            "MAX_VITEST_POST_SHARD_INCLUDE_FILE",
           ].map((key) => [key, env[key] ? readBounded(env[key]) : null]);
           const context = {
-            repository: env.GITHUB_REPOSITORY ?? "aurotrone/aurotrone",
+            repository: env.GITHUB_REPOSITORY ?? "max/Max",
             revision: git("HEAD"),
             tree: git("HEAD^{tree}"),
             configDigest: digest([configFiles, options.configuration]),
@@ -290,7 +290,7 @@ export function createCiTestObservationCapture(options: {
             runId: env.GITHUB_RUN_ID ?? null,
             runAttempt: env.GITHUB_RUN_ATTEMPT ?? null,
             job: env.GITHUB_JOB ?? null,
-            shard: env.AUROTRONE_VITEST_SHARD_NAME ?? null,
+            shard: env.MAX_VITEST_SHARD_NAME ?? null,
             event: env.GITHUB_EVENT_NAME ?? null,
             startedAt,
             exportedAt: new Date().toISOString(),

@@ -165,7 +165,7 @@ struct ChatTurnRecapSessionRow: Equatable, Sendable {
         self.outputTokens = outputTokens
     }
 
-    init(_ entry: AurotroneChatSessionEntry) {
+    init(_ entry: MaxChatSessionEntry) {
         self.init(
             status: entry.status,
             endedAt: entry.endedAt,

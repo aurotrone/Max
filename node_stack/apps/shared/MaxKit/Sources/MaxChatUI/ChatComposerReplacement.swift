@@ -7,7 +7,7 @@ struct ChatComposerReplacement {
     static let stripID = "composer-replacement"
 
     /// Whether the composer gives its place to the line: an archived chat, or a workspace that isn't ready.
-    static func replacesComposer(_ row: AurotroneChatSessionEntry?) -> Bool {
+    static func replacesComposer(_ row: MaxChatSessionEntry?) -> Bool {
         guard let row else { return false }
         if row.isArchived { return true }
         guard let state = row.worktreeState else { return false }
@@ -18,24 +18,24 @@ struct ChatComposerReplacement {
     /// the workspace, nil while it is unknown.
     @MainActor
     static func status(
-        row: AurotroneChatSessionEntry?,
+        row: MaxChatSessionEntry?,
         phase: ChatWorktreeRestorePhase,
         canUnarchive: Bool,
         canRestore: Bool?,
         fresh: Bool,
         unarchive: @escaping @MainActor @Sendable () async -> Void,
-        restore: @escaping @MainActor @Sendable () async -> Void) -> AurotroneChatStatus?
+        restore: @escaping @MainActor @Sendable () async -> Void) -> MaxChatStatus?
     {
         guard let row, self.replacesComposer(row) else { return nil }
         func status(
             _ text: String,
-            tone: AurotroneChatStatus.Tone,
+            tone: MaxChatStatus.Tone,
             systemImage: String? = nil,
-            action: AurotroneChatStatus.Action? = nil) -> AurotroneChatStatus
+            action: MaxChatStatus.Action? = nil) -> MaxChatStatus
         {
-            AurotroneChatStatus(
+            MaxChatStatus(
                 id: self.stripID,
-                priority: AurotroneChatStatusPriority.composerReplacement,
+                priority: MaxChatStatusPriority.composerReplacement,
                 text: text,
                 tone: tone,
                 systemImage: systemImage,
@@ -49,7 +49,7 @@ struct ChatComposerReplacement {
                 tone: .info,
                 systemImage: "archivebox",
                 action: canUnarchive
-                    ? AurotroneChatStatus.Action(title: String(localized: "Unarchive"), perform: unarchive)
+                    ? MaxChatStatus.Action(title: String(localized: "Unarchive"), perform: unarchive)
                     : nil)
         }
         if phase == .restoring(sessionKey: row.key) {
@@ -60,7 +60,7 @@ struct ChatComposerReplacement {
                 String(localized: "Workspace not restored"),
                 tone: .error,
                 systemImage: "exclamationmark.circle",
-                action: AurotroneChatStatus.Action(title: String(localized: "Try again"), perform: restore))
+                action: MaxChatStatus.Action(title: String(localized: "Try again"), perform: restore))
         }
         // Unavailable can't be restored automatically, and only the creator or an administrator can restore.
         if row.worktreeState == "unavailable" || canRestore == false {
@@ -74,6 +74,6 @@ struct ChatComposerReplacement {
             String(localized: "Workspace removed"),
             tone: .info,
             systemImage: "folder.badge.minus",
-            action: canRestore == true ? AurotroneChatStatus.Action(title: restoreTitle, perform: restore) : nil)
+            action: canRestore == true ? MaxChatStatus.Action(title: restoreTitle, perform: restore) : nil)
     }
 }

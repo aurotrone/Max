@@ -1,7 +1,7 @@
-import AurotroneKit
+import MaxKit
 
-public enum AurotroneChatEventText {
-    public static func assistantText(from event: AurotroneChatEventPayload) -> String? {
+public enum MaxChatEventText {
+    public static func assistantText(from event: MaxChatEventPayload) -> String? {
         self.assistantText(fromMessage: event.message)
     }
 

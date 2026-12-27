@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import OSLog
 
 enum VoiceWakeForwarder {
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "voicewake.forward")
+    private static let logger = Logger(subsystem: "ai.max", category: "voicewake.forward")
 
     static func prefixedTranscript(_ transcript: String, machineName: String? = nil) -> String {
         let resolvedMachine = machineName?.nonEmpty
@@ -71,9 +71,9 @@ enum VoiceWakeForwarder {
         routeEntries: [SessionRouteEntry] = [],
         voiceWakeTrigger: String? = nil) -> GatewayAgentInvocation
     {
-        let comparisonKey = AurotroneChatSessionKey.comparisonKey(sessionKey)
+        let comparisonKey = MaxChatSessionKey.comparisonKey(sessionKey)
         let routeEntry = routeEntries.first {
-            AurotroneChatSessionKey.comparisonKey($0.key) == comparisonKey
+            MaxChatSessionKey.comparisonKey($0.key) == comparisonKey
         }
         let parsedRoute = self.parseSessionKeyRoute(sessionKey)
         let channelRaw = self.firstNonEmpty(
@@ -119,7 +119,7 @@ enum VoiceWakeForwarder {
 
     private static func loadSessionRouteEntries() async -> [SessionRouteEntry] {
         do {
-            let request = AurotroneChatGatewayRequests.sessionsList(
+            let request = MaxChatGatewayRequests.sessionsList(
                 limit: 500,
                 search: nil,
                 archived: false,

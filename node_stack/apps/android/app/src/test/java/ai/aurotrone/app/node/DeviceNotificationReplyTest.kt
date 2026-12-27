@@ -1,4 +1,4 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
 import android.app.Notification
 import android.app.NotificationManager

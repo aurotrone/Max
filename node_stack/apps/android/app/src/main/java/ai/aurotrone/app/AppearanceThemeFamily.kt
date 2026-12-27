@@ -1,6 +1,6 @@
-package ai.aurotrone.app
+package ai.max.app
 
-/** Profile-synced Aurotrone theme families supported by the official Web UI. */
+/** Profile-synced Max theme families supported by the official Web UI. */
 enum class AppearanceThemeFamily(
   val rawValue: String,
   val displayLabel: String,

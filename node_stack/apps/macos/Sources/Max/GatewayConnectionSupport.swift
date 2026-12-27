@@ -32,15 +32,15 @@ struct GatewayRouteChangedAfterDispatchError: LocalizedError, Sendable {
 }
 
 enum GatewayActivationBindingKeyStore {
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "gateway.connection")
+    private static let logger = Logger(subsystem: "ai.max", category: "gateway.connection")
     // Dev builds carry a different code signature; creating the release item
     // would poison its Keychain ACL and make the shipped app demand the login
     // keychain password on every read. DEBUG is a config heuristic, not a
     // signing check — same accepted tradeoff as MacGatewayProfileStore.service.
     #if DEBUG
-    private static let baseService = "ai.aurotrone.onboarding-route-binding.debug"
+    private static let baseService = "ai.max.onboarding-route-binding.debug"
     #else
-    private static let baseService = "ai.aurotrone.onboarding-route-binding"
+    private static let baseService = "ai.max.onboarding-route-binding"
     #endif
     static var service: String {
         AppProfile.current.keychainService(base: self.baseService)

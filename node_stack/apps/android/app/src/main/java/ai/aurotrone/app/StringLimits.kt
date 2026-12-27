@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 internal fun String.takeCodePoints(limit: Int): String {
   if (codePointCount(0, length) <= limit) return this

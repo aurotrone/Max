@@ -1,18 +1,18 @@
 #if os(macOS)
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor struct ChatSessionHoverInteractionTests {
     private let now = Date(timeIntervalSinceReferenceDate: 0)
 
     @Test func `hover routing uses the row key before the selected agent`() throws {
         let row = try JSONDecoder().decode(
-            AurotroneChatSessionEntry.self,
+            MaxChatSessionEntry.self,
             from: Data(#"{"key":"agent:ops:release-plan"}"#.utf8))
         #expect(ChatHoverPresentation.agentID(for: row, selected: "research") == "ops")
         let global = try JSONDecoder().decode(
-            AurotroneChatSessionEntry.self,
+            MaxChatSessionEntry.self,
             from: Data(#"{"key":"global"}"#.utf8))
         #expect(ChatHoverPresentation.agentID(for: global, selected: "ops") == "ops")
     }

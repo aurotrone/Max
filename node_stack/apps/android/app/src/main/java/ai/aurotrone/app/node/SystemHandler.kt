@@ -1,8 +1,8 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.gateway.InvokeResult
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.mainActivityPendingIntent
+import ai.max.app.gateway.InvokeResult
+import ai.max.app.i18n.nativeString
+import ai.max.app.mainActivityPendingIntent
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
-private const val NOTIFICATION_CHANNEL_BASE_ID = "aurotrone.system.notify"
+private const val NOTIFICATION_CHANNEL_BASE_ID = "max.system.notify"
 private const val NOTIFICATION_CONTENT_REQUEST_CODE = 3
 
 internal data class SystemNotifyRequest(
@@ -56,19 +56,19 @@ private class AndroidSystemNotificationPoster(
     val (suffix, importance, name) =
       when (normalizedPriority) {
         "passive" -> {
-          Triple("passive", NotificationManager.IMPORTANCE_LOW, nativeString("Aurotrone Passive"))
+          Triple("passive", NotificationManager.IMPORTANCE_LOW, nativeString("Max Passive"))
         }
 
         "timesensitive" -> {
           Triple(
             "timesensitive",
             NotificationManager.IMPORTANCE_HIGH,
-            nativeString("Aurotrone Time Sensitive"),
+            nativeString("Max Time Sensitive"),
           )
         }
 
         else -> {
-          Triple("active", NotificationManager.IMPORTANCE_DEFAULT, nativeString("Aurotrone Active"))
+          Triple("active", NotificationManager.IMPORTANCE_DEFAULT, nativeString("Max Active"))
         }
       }
     val channelId = "$NOTIFICATION_CHANNEL_BASE_ID.$suffix"
@@ -123,7 +123,7 @@ class SystemHandler internal constructor(
       poster.post(params)
       InvokeResult.ok(null)
     } catch (_: SecurityException) {
-      nodeInvokeError("NOT_AUTHORIZED", "enable Aurotrone notifications and the selected priority in Android Settings")
+      nodeInvokeError("NOT_AUTHORIZED", "enable Max notifications and the selected priority in Android Settings")
     } catch (err: Throwable) {
       InvokeResult.error(
         code = "UNAVAILABLE",

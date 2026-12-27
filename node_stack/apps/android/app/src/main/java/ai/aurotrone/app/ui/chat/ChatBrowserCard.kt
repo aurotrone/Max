@@ -1,11 +1,11 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.chat.ChatBrowserTab
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.ControlUiWebView
-import ai.aurotrone.app.ui.design.AuroPlainIconButton
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.NodeRuntime
+import ai.max.app.chat.ChatBrowserTab
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.ControlUiWebView
+import ai.max.app.ui.design.AuroPlainIconButton
+import ai.max.app.ui.design.AuroTheme
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable

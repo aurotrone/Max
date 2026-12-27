@@ -1,10 +1,10 @@
-package ai.aurotrone.app.ui.design
+package ai.max.app.ui.design
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 
 @Preview(
-  name = "Aurotrone Design System",
+  name = "Max Design System",
   showBackground = true,
   backgroundColor = 0xFF030303,
 )

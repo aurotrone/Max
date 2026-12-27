@@ -1,5 +1,5 @@
 #if os(iOS)
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 enum ChatToolSheetSelection: Identifiable {
@@ -17,7 +17,7 @@ enum ChatToolSheetSelection: Identifiable {
 }
 
 extension ChatTranscriptPresentation {
-    func toolItems(in messages: some Sequence<AurotroneChatMessage>, live: [AurotroneChatPendingToolCall])
+    func toolItems(in messages: some Sequence<MaxChatMessage>, live: [MaxChatPendingToolCall])
         -> [ChatToolActivityItem]
     {
         let liveByRun = Dictionary(grouping: live, by: \.runID)
@@ -29,7 +29,7 @@ extension ChatTranscriptPresentation {
         }.filter { $0.isVisible && seen.insert($0.id).inserted }
     }
 
-    func toolItems(for run: String, live: [AurotroneChatPendingToolCall]) -> [ChatToolActivityItem] {
+    func toolItems(for run: String, live: [MaxChatPendingToolCall]) -> [ChatToolActivityItem] {
         let start = self.activeTurnStart.flatMap { $0.run == run ? $0 : nil }
         var joined = self.narratedStretch.flatMap { $0.run == run ? $0.messages : nil } ?? []
         // An open live sheet follows its stretch when history replaces it with a settled disclosure.
@@ -53,8 +53,8 @@ extension EnvironmentValues {
 struct ChatToolGroupPresentation: View {
     let selection: ChatToolSheetSelection
     let transcript: ChatTranscriptPresentation
-    let viewModel: AurotroneChatViewModel
-    let displayOptions: AurotroneChatDisplayOptions
+    let viewModel: MaxChatViewModel
+    let displayOptions: MaxChatDisplayOptions
     let openChat: (String) -> Void
 
     var body: some View {
@@ -150,13 +150,13 @@ extension ChatTranscriptRow {
 
 struct ChatToolGroupRow: View {
     let work: ChatTranscriptRow.CompletedWork
-    let liveTools: [AurotroneChatPendingToolCall]
+    let liveTools: [MaxChatPendingToolCall]
     let open: () -> Void
     var body: some View {
         Button(action: self.open) {
             ChatToolRowLabel(symbol: "rectangle.stack", disclosure: .zero) {
                 Text(verbatim: ChatCompletedWorkSummary.label(work: self.work, liveTools: self.liveTools))
-                    .font(AurotroneChatTypography.callout)
+                    .font(MaxChatTypography.callout)
             }
             // Keep the settled label on the working line’s baseline without moving the answer below it.
             .padding(.bottom, ChatTypingIndicatorBubble.inspectionPadding)
@@ -171,12 +171,12 @@ struct ChatToolGroupRow: View {
 
 struct ChatToolGroupSheet: View {
     let selection: ChatToolSheetSelection
-    let liveTools: [AurotroneChatPendingToolCall]
-    let displayOptions: AurotroneChatDisplayOptions
+    let liveTools: [MaxChatPendingToolCall]
+    let displayOptions: MaxChatDisplayOptions
     let openChat: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openAuroToolRepeats) private var repeats
-    @Environment(AurotroneChatViewModel.self) private var chatModel: AurotroneChatViewModel?
+    @Environment(MaxChatViewModel.self) private var chatModel: MaxChatViewModel?
     @State private var detent: PresentationDetent = .medium
     let focusedCallID: String?
     @State private var path: [String]
@@ -185,8 +185,8 @@ struct ChatToolGroupSheet: View {
     init(
         selection: ChatToolSheetSelection,
         focusedCallID: String?,
-        liveTools: [AurotroneChatPendingToolCall],
-        displayOptions: AurotroneChatDisplayOptions,
+        liveTools: [MaxChatPendingToolCall],
+        displayOptions: MaxChatDisplayOptions,
         openChat: @escaping (String) -> Void)
     {
         self.selection = selection
@@ -252,7 +252,7 @@ struct ChatToolGroupSheet: View {
             if steps.count == 1, let focusedCallID, case let .tool(id, tool) = steps[0], id == focusedCallID {
                 NavigationStack {
                     ChatToolStepDetail(step: tool, openChat: self.openChat)
-                        .toolbar { AurotroneSheetCloseItem(identifier: "chat-tool-sheet-close") { self.dismiss() } }
+                        .toolbar { MaxSheetCloseItem(identifier: "chat-tool-sheet-close") { self.dismiss() } }
                 }
             } else {
                 NavigationStack(path: self.$path) {
@@ -294,7 +294,7 @@ struct ChatToolGroupSheet: View {
                     }
                     .navigationTitle(Text(verbatim: self.title))
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar { AurotroneSheetCloseItem(identifier: "chat-tool-sheet-close") { self.dismiss() } }
+                    .toolbar { MaxSheetCloseItem(identifier: "chat-tool-sheet-close") { self.dismiss() } }
                     .navigationDestination(for: String.self) { id in
                         if let step = steps.first(where: { $0.id == id }), case let .tool(_, tool) = step {
                             ChatToolStepDetail(step: tool, openChat: self.openChat)
@@ -335,7 +335,7 @@ struct ChatToolGroupSheet: View {
             HStack(alignment: .center, spacing: 12) {
                 self.marker(symbol: "text.bubble", first: first, last: last)
                 Text(verbatim: text)
-                    .font(AurotroneChatTypography.footnote)
+                    .font(MaxChatTypography.footnote)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
                     .padding(.vertical, 12)
@@ -348,12 +348,12 @@ struct ChatToolGroupSheet: View {
             self.marker(symbol: step.symbol, first: first, last: last)
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: step.title)
-                    .font(AurotroneChatTypography.settingsBody)
+                    .font(MaxChatTypography.settingsBody)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 if let subtitle = step.subtitle {
                     Text(verbatim: subtitle)
-                        .font(AurotroneChatTypography.footnote)
+                        .font(MaxChatTypography.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -362,7 +362,7 @@ struct ChatToolGroupSheet: View {
             Spacer(minLength: 0)
             if step.item.isError {
                 Text(step.item.statusTitle)
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize()
             }
@@ -475,16 +475,16 @@ private struct ChatToolStepDetail: View {
             VStack(alignment: .leading, spacing: 20) {
                 let status = self.step.item.reviewStatus
                 if let status {
-                    Text(status.outcome ?? status.title).font(AurotroneChatTypography.body)
+                    Text(status.outcome ?? status.title).font(MaxChatTypography.body)
                 } else {
-                    Text(verbatim: self.step.title).font(AurotroneChatTypography.body)
+                    Text(verbatim: self.step.title).font(MaxChatTypography.body)
                 }
                 if let purpose = self.step.item.commandPurpose, purpose != self.step.title {
-                    Text(verbatim: purpose).font(AurotroneChatTypography.footnote).foregroundStyle(.secondary)
+                    Text(verbatim: purpose).font(MaxChatTypography.footnote).foregroundStyle(.secondary)
                 }
                 if self.step.item.isError, status == nil || status == .approved {
                     Label { Text(self.step.item.statusTitle) } icon: { Image(systemName: "exclamationmark.circle") }
-                        .font(AurotroneChatTypography.footnote)
+                        .font(MaxChatTypography.footnote)
                         .foregroundStyle(.secondary)
                 }
                 if let input = self.step.input {
@@ -499,7 +499,7 @@ private struct ChatToolStepDetail: View {
                     if self.step.item.isCatalogTruncated { ChatCatalogCutoffLabel() }
                 }
                 if let launch = self.step.item.sessionLaunch, launch.phase == .succeeded, let key = launch.childKey {
-                    Button { self.openChat(key) } label: { Text("Open chat").font(AurotroneChatTypography.body) }
+                    Button { self.openChat(key) } label: { Text("Open chat").font(MaxChatTypography.body) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -514,7 +514,7 @@ private struct ChatToolStepDetail: View {
             ChatCopyButton(text: text, label: copyLabel, symbolSize: 15).padding(.trailing, -14)
         } content: {
             Text(verbatim: text)
-                .font(AurotroneChatTypography.mono(size: 14, relativeTo: .footnote))
+                .font(MaxChatTypography.mono(size: 14, relativeTo: .footnote))
                 .textSelection(.enabled)
                 .chatReadingText()
                 .chatSectionSurface()

@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 import Observation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import OSLog
 
 enum NodePairingReconcilePolicy {
@@ -32,7 +32,7 @@ final class NodePairingApprovalPrompter {
 
     static let shared = NodePairingApprovalPrompter()
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "node-pairing")
+    private let logger = Logger(subsystem: "ai.max", category: "node-pairing")
     private let gateway: GatewayConnection
     private let center: PairingApprovalCenter
     private var source: PairingPromptSupport.Source?

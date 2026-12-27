@@ -1,10 +1,10 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.BuildConfig
-import ai.aurotrone.app.gateway.DeviceIdentityStore
-import ai.aurotrone.app.gateway.InvokeResult
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.takeUtf16Safe
+import ai.max.app.BuildConfig
+import ai.max.app.gateway.DeviceIdentityStore
+import ai.max.app.gateway.InvokeResult
+import ai.max.app.i18n.nativeString
+import ai.max.app.takeUtf16Safe
 import android.content.Context
 import kotlinx.serialization.json.JsonPrimitive
 

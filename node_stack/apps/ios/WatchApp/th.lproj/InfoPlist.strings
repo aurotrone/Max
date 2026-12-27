@@ -1,4 +1,4 @@
-/* Aurotrone source: "Aurotrone connects this Apple Watch directly to your Gateway on trusted local networks." */
-"NSLocalNetworkUsageDescription" = "Aurotrone เชื่อมต่อ Apple Watch เครื่องนี้กับ Gateway ของคุณโดยตรงผ่านเครือข่ายภายในที่เชื่อถือได้";
-/* Aurotrone source: "Aurotrone uses the microphone for voice conversations you start on Apple Watch." */
-"NSMicrophoneUsageDescription" = "Aurotrone ใช้ไมโครโฟนสำหรับการสนทนาด้วยเสียงที่คุณเริ่มบน Apple Watch";
+/* Max source: "Max connects this Apple Watch directly to your Gateway on trusted local networks." */
+"NSLocalNetworkUsageDescription" = "Max เชื่อมต่อ Apple Watch เครื่องนี้กับ Gateway ของคุณโดยตรงผ่านเครือข่ายภายในที่เชื่อถือได้";
+/* Max source: "Max uses the microphone for voice conversations you start on Apple Watch." */
+"NSMicrophoneUsageDescription" = "Max ใช้ไมโครโฟนสำหรับการสนทนาด้วยเสียงที่คุณเริ่มบน Apple Watch";

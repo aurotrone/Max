@@ -1,22 +1,22 @@
 import SwiftUI
 
-/// First-run help for people who installed the app without an Aurotrone Gateway yet.
+/// First-run help for people who installed the app without an Max Gateway yet.
 /// Onboarding offers it only while no Gateway has ever been saved on this device.
 struct OnboardingNewUserGuideSheet: View {
-    static let setupGuideURL = URL(string: "https://docs.aurotrone.ai/start/getting-started#pair-your-iphone-or-ipad")!
-    static let connectionHelpURL = URL(string: "https://docs.aurotrone.ai/platforms/ios#quick-start-pair-+-connect")!
+    static let setupGuideURL = URL(string: "https://docs.max.ai/start/getting-started#pair-your-iphone-or-ipad")!
+    static let connectionHelpURL = URL(string: "https://docs.max.ai/platforms/ios#quick-start-pair-+-connect")!
 
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("First, set up Aurotrone on a computer")
-                    .font(AurotroneType.title2)
+                Text("First, set up Max on a computer")
+                    .font(MaxType.title2)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text("Aurotrone runs on a Mac, Windows or Linux computer you own. This app connects to it.")
-                    .font(AurotroneType.body)
+                Text("Max runs on a Mac, Windows or Linux computer you own. This app connects to it.")
+                    .font(MaxType.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 10)
@@ -24,7 +24,7 @@ struct OnboardingNewUserGuideSheet: View {
                 VStack(alignment: .leading, spacing: 20) {
                     OnboardingNewUserGuideStep(
                         number: 1,
-                        title: "Install Aurotrone",
+                        title: "Install Max",
                         detail: "The setup guide walks you through it.")
                     OnboardingNewUserGuideStep(
                         number: 2,
@@ -44,7 +44,7 @@ struct OnboardingNewUserGuideSheet: View {
                     self.openURL(Self.connectionHelpURL)
                 } label: {
                     Text("Connection help")
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                         .foregroundStyle(.primary)
                 }
                 .buttonStyle(.plain)
@@ -53,17 +53,17 @@ struct OnboardingNewUserGuideSheet: View {
                 VStack(spacing: 10) {
                     ShareLink(item: Self.setupGuideURL) {
                         Text("Send setup guide to my computer")
-                            .font(AurotroneType.subheadSemiBold)
+                            .font(MaxType.subheadSemiBold)
                     }
-                    .buttonStyle(AurotronePrimaryActionButtonStyle())
+                    .buttonStyle(MaxPrimaryActionButtonStyle())
 
                     Button {
                         self.openURL(Self.setupGuideURL)
                     } label: {
                         Text("Open setup guide")
-                            .font(AurotroneType.subheadSemiBold)
+                            .font(MaxType.subheadSemiBold)
                     }
-                    .buttonStyle(AurotroneSecondaryActionButtonStyle(height: 54))
+                    .buttonStyle(MaxSecondaryActionButtonStyle(height: 54))
                 }
                 .padding(.top, 36)
             }
@@ -83,24 +83,24 @@ private struct OnboardingNewUserGuideStep: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Text(verbatim: "\(self.number)")
-                .font(AurotroneType.subheadSemiBold)
+                .font(MaxType.subheadSemiBold)
                 .foregroundStyle(.primary)
                 .frame(width: 30, height: 30)
                 .background {
                     Circle()
-                        .fill(AurotroneBrand.activationNeutralInsetSurface)
+                        .fill(MaxBrand.activationNeutralInsetSurface)
                 }
                 .overlay {
                     Circle()
-                        .stroke(AurotroneBrand.activationNeutralStroke, lineWidth: 0.6)
+                        .stroke(MaxBrand.activationNeutralStroke, lineWidth: 0.6)
                 }
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(self.title)
-                    .font(AurotroneType.subheadSemiBold)
+                    .font(MaxType.subheadSemiBold)
                 Text(self.detail)
-                    .font(AurotroneType.footnote)
+                    .font(MaxType.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

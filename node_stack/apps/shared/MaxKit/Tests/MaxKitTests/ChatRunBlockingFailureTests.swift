@@ -1,13 +1,13 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatRunBlockingFailureTests {
-    private func event(_ fields: String) throws -> AurotroneChatEventPayload {
+    private func event(_ fields: String) throws -> MaxChatEventPayload {
         try JSONDecoder().decode(
-            AurotroneChatEventPayload.self,
+            MaxChatEventPayload.self,
             from: Data(#"{"runId":"r-1","sessionKey":"main","state":"error",\#(fields)}"#.utf8))
     }
 
@@ -23,7 +23,7 @@ struct ChatRunBlockingFailureTests {
     }
 
     @Test func `ChatGPT usage limits tell a personal plan from a workspace`() throws {
-        func chat(_ code: String, provider: String = "openai", status: Int = 429) throws -> AurotroneChatEventPayload {
+        func chat(_ code: String, provider: String = "openai", status: Int = 429) throws -> MaxChatEventPayload {
             try self.event(
                 #""errorDetail":{"provider":"\#(provider)","httpStatus":\#(status),"providerErrorCode":"\#(code)","#
                     + #""model":"gpt-5"}"#)
@@ -44,7 +44,7 @@ struct ChatRunBlockingFailureTests {
         let timeout = try self.event(#""errorKind":"timeout","errorMessage":"Timed out""#)
         #expect(ChatRunBlockingFailure(timeout) == nil)
         let final = try JSONDecoder().decode(
-            AurotroneChatEventPayload.self,
+            MaxChatEventPayload.self,
             from: Data(#"{"runId":"r-1","sessionKey":"main","state":"final","errorKind":"state_contention"}"#.utf8))
         #expect(ChatRunBlockingFailure(final) == nil)
     }
@@ -67,16 +67,16 @@ struct ChatRunBlockingFailureTests {
             #expect(status.id == ChatRunBlockingFailure.stripID)
             #expect(status.isWide)
             #expect(status.clearing == .onSend)
-            #expect(status.priority < AurotroneChatStatusPriority.reconnecting)
+            #expect(status.priority < MaxChatStatusPriority.reconnecting)
         }
     }
 
     @Test func `a chat error that arrives after its lifecycle failure still names the cause`() throws {
-        let viewModel = AurotroneChatViewModel(
+        let viewModel = MaxChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         viewModel.pendingRuns.insert("r-1")
-        viewModel.handleTransportEvent(.agent(AurotroneAgentEventPayload(
+        viewModel.handleTransportEvent(.agent(MaxAgentEventPayload(
             runId: "r-1",
             seq: nil,
             stream: "lifecycle",
@@ -95,7 +95,7 @@ struct ChatRunBlockingFailureTests {
     }
 
     @Test func `another client's chat error is not taken for this client's failed run`() throws {
-        let viewModel = AurotroneChatViewModel(
+        let viewModel = MaxChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         let chat = try self.event(#""errorKind":"state_contention","errorMessage":"Session is busy""#)

@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 #if canImport(Darwin)
 import Darwin
@@ -68,7 +68,7 @@ struct RemotePortTunnelTests {
         // Both processes read the alias. The Gateway process already holds its LocalForward, so the
         // sandbox process's copy always fails to bind; only the sandbox's own -L may decide its fate.
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-ssh-alias-\(UUID().uuidString)")
+            .appendingPathComponent("max-ssh-alias-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let config = directory.appendingPathComponent("config")
@@ -156,11 +156,11 @@ struct RemotePortTunnelTests {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager().removeItem(atPath: configPath) }
         try await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath, "AUROTRONE_GATEWAY_PORT": nil],
+            env: ["MAX_CONFIG_PATH": configPath, "MAX_GATEWAY_PORT": nil],
             defaults: ["gatewayPort": nil, hostsLocalGatewayWithRemotePrimaryKey: nil])
         {
             // Hosting repair separates gateway.port from the tunnel port; turning hosting off keeps it.
-            try #require(AurotroneConfigFile.saveDict(["gateway": [
+            try #require(MaxConfigFile.saveDict(["gateway": [
                 "mode": "remote", "port": ports.gateway,
                 "remote": [
                     "transport": "ssh", "sshTarget": "operator@gateway.example",
@@ -246,7 +246,7 @@ struct RemotePortTunnelTests {
         ]]
         let ports = RemotePortTunnel.ports(
             root: root, sshHost: "gateway.example", legacyPort: 19789,
-            environment: override.map { ["AUROTRONE_GATEWAY_PORT": $0] } ?? [:])
+            environment: override.map { ["MAX_GATEWAY_PORT": $0] } ?? [:])
         #expect(ports.local == expectedLocalPort)
         #expect(ports.remote == 19789)
     }

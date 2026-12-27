@@ -27,7 +27,7 @@ enum AppTerminationTiming {
 final class TerminationSignalWatcher {
     static let shared = TerminationSignalWatcher()
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "lifecycle")
+    private let logger = Logger(subsystem: "ai.max", category: "lifecycle")
     private var sources: [DispatchSourceSignal] = []
     private var terminationRequested = false
 

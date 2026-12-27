@@ -14,7 +14,7 @@ extension ChatSessionSidebarModel {
         var showSystem = false
         var grouping: Grouping = .category
         var emptyGroups: EmptyGroups = .filtering
-        var status: AurotroneChatSidebarStatus = .active
+        var status: MaxChatSidebarStatus = .active
         var ownerFilter = ""
         var showMessagePreview = false
         var selectedAgentID: String?
@@ -49,12 +49,12 @@ extension ChatSessionSidebarModel {
             self = Self(grouping: grouping)
         }
 
-        func includes(_ session: AurotroneChatSessionEntry) -> Bool {
-            if AurotroneChatSessionListVisibility.isCronSessionDisplayKey(session.key) {
+        func includes(_ session: MaxChatSessionEntry) -> Bool {
+            if MaxChatSessionListVisibility.isCronSessionDisplayKey(session.key) {
                 return self.showAutomation
             }
             return self.showSystem
-                || !AurotroneChatSessionListVisibility.isSystemCreatedSessionRow(session)
+                || !MaxChatSessionListVisibility.isSystemCreatedSessionRow(session)
         }
     }
 
@@ -82,13 +82,13 @@ extension ChatSessionSidebarModel {
         }
 
         func sortedByCreation(
-            _ sessions: [AurotroneChatSessionEntry],
-            owners: [AurotroneChatSessionEntry.CreatedActor]? = nil,
-            identity: (AurotroneChatSessionEntry) -> String = { $0.key }) -> [AurotroneChatSessionEntry]
+            _ sessions: [MaxChatSessionEntry],
+            owners: [MaxChatSessionEntry.CreatedActor]? = nil,
+            identity: (MaxChatSessionEntry) -> String = { $0.key }) -> [MaxChatSessionEntry]
         {
             /// ui/src/components/app-sidebar-session-navigation-logic.ts:
             /// valid creation dates first, descending; then first observation and key.
-            func date(_ session: AurotroneChatSessionEntry) -> Double? {
+            func date(_ session: MaxChatSessionEntry) -> Double? {
                 session.createdAt.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
             }
             let labels = Dictionary((owners ?? []).compactMap { actor in

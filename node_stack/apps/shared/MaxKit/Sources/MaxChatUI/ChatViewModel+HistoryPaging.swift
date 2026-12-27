@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 /// Older history pages, ported from web `ui/src/pages/chat/chat-pane-history.ts:383-567`.
 /// The newest page owns the first `olderCursor`; each older page owns the next one.
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     private enum OlderHistoryPage {
         case prepended
         /// The page only overlapped loaded rows; its boundary still moved.
@@ -60,7 +60,7 @@ extension AurotroneChatViewModel {
     private func loadOlderHistoryPage(cursor: String, session: SessionSnapshot) async -> OlderHistoryPage {
         let cursorGeneration = self.historyCursorGeneration
         let depth = self.olderHistoryDepth
-        let pageCache = self.transcriptCache as? AurotroneChatSQLiteTranscriptCache
+        let pageCache = self.transcriptCache as? MaxChatSQLiteTranscriptCache
         let agentID = Self.transcriptCacheAgentID(sessionKey: session.key, agentID: session.deliveryAgentID)
         do {
             let payload = try await self.requestOlderHistoryPage(
@@ -138,8 +138,8 @@ extension AurotroneChatViewModel {
     private func requestOlderHistoryPage(
         cursor: String,
         session: SessionSnapshot,
-        cache: AurotroneChatSQLiteTranscriptCache?,
-        agentID: String?) async throws -> AurotroneChatHistoryPayload
+        cache: MaxChatSQLiteTranscriptCache?,
+        agentID: String?) async throws -> MaxChatHistoryPayload
     {
         let showCachedPage = { @MainActor @Sendable in
             guard !Task.isCancelled, self.provisionalOlderHistoryIDs.isEmpty,
@@ -168,7 +168,7 @@ extension AurotroneChatViewModel {
         return false
     }
 
-    private func replaceProvisionalOlderHistory(with older: [AurotroneChatMessage], finishing: Bool = false) -> Bool {
+    private func replaceProvisionalOlderHistory(with older: [MaxChatMessage], finishing: Bool = false) -> Bool {
         let ids = self.provisionalOlderHistoryIDs
         guard !ids.isEmpty else { return false }
         self.provisionalOlderHistoryIDs = []
@@ -204,7 +204,7 @@ extension AurotroneChatViewModel {
         return finishing || !canonical.isEmpty
     }
 
-    func invalidateChangedFullMessages(provisional: [AurotroneChatMessage], canonical: [AurotroneChatMessage]) {
+    func invalidateChangedFullMessages(provisional: [MaxChatMessage], canonical: [MaxChatMessage]) {
         let confirmed = Dictionary(canonical.compactMap { message in
             ChatPayloadDecoding.trimmedNonEmptyString(message.transcriptMessageID).map { ($0, message) }
         }, uniquingKeysWith: { first, _ in first })
@@ -223,9 +223,9 @@ extension AurotroneChatViewModel {
         self.isCurrentSession(session) && self.historyOlderCursor == cursor
     }
 
-    /// Prepends rows not already loaded, matched by `__aurotrone.id`, else `__aurotrone.seq`
+    /// Prepends rows not already loaded, matched by `__max.id`, else `__max.seq`
     /// (web `lib/chat/history-message-identity.ts:57-127`).
-    private func unloadedOlderHistory(_ older: [AurotroneChatMessage]) -> [AurotroneChatMessage] {
+    private func unloadedOlderHistory(_ older: [MaxChatMessage]) -> [MaxChatMessage] {
         guard !older.isEmpty else { return [] }
         if self.olderHistorySourceCounts == nil {
             var counts: [String: Int] = [:]
@@ -244,7 +244,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    private func prependOlderHistory(_ unique: [AurotroneChatMessage], reconcilingLocalSends: Bool = true) -> Bool {
+    private func prependOlderHistory(_ unique: [MaxChatMessage], reconcilingLocalSends: Bool = true) -> Bool {
         guard !unique.isEmpty else { return false }
         // A local send has no transcript ID until its canonical page arrives. Move that same
         // bubble into transcript order; equal text from another send is not a match.
@@ -275,7 +275,7 @@ extension AurotroneChatViewModel {
         return true
     }
 
-    nonisolated static func historySourceIdentity(for message: AurotroneChatMessage) -> String? {
+    nonisolated static func historySourceIdentity(for message: MaxChatMessage) -> String? {
         if let id = ChatPayloadDecoding.trimmedNonEmptyString(message.transcriptMessageID) { return "id:\(id)" }
         if let seq = message.sourceMetadata?.seq, seq > 0 { return "seq:\(seq)" }
         return nil
@@ -285,11 +285,11 @@ extension AurotroneChatViewModel {
     /// their boundary while the page still reaches them. Until older rows exist beyond the page,
     /// or once the page has slid past rows nothing can reload, the page owns the boundary.
     func applyOlderHistoryBoundary(
-        _ payload: AurotroneChatHistoryPayload,
-        page: [AurotroneChatMessage],
+        _ payload: MaxChatHistoryPayload,
+        page: [MaxChatMessage],
         isDelta: Bool,
         replacingCanonicalHistory: Bool,
-        to nextMessages: inout [AurotroneChatMessage])
+        to nextMessages: inout [MaxChatMessage])
     {
         guard !isDelta else { return }
         if replacingCanonicalHistory, payload.hasMore == false { self.readerHistoryDeletionRevision &+= 1 }
@@ -307,12 +307,12 @@ extension AurotroneChatViewModel {
     }
 
     private func retainOlderHistory(
-        before page: [AurotroneChatMessage],
-        in nextMessages: inout [AurotroneChatMessage]) -> Bool
+        before page: [MaxChatMessage],
+        in nextMessages: inout [MaxChatMessage]) -> Bool
     {
         let pageIDs = Set(page.map(\.id))
         let pageSources = Set(page.compactMap(Self.historySourceIdentity(for:)))
-        let isOnPage = { (message: AurotroneChatMessage) in
+        let isOnPage = { (message: MaxChatMessage) in
             pageIDs.contains(message.id) ||
                 Self.historySourceIdentity(for: message).map { pageSources.contains($0) } ?? false
         }

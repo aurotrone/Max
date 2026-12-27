@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct CameraCaptureServiceTests {
     @Test func `normalize snap defaults`() {

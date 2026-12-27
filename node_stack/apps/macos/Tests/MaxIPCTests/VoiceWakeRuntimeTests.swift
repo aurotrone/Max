@@ -1,24 +1,24 @@
 import SwabbleKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct VoiceWakeRuntimeTests {
-    @Test(arguments: ["hey aurotrone", "tell me about aurotrone"])
+    @Test(arguments: ["hey max", "tell me about max"])
     func `diagnostic trigger only fallback rejects trailing mentions`(transcript: String) {
         let match = VoiceWakeRecognitionDebugSupport.triggerOnlyFallbackMatch(
             transcript: transcript,
-            triggers: ["aurotrone"],
+            triggers: ["max"],
             trimWake: WakeWordGate.stripWake)
-        if transcript == "hey aurotrone" {
+        if transcript == "hey max" {
             #expect(match?.command == "")
-            #expect(match?.trigger == "aurotrone")
+            #expect(match?.trigger == "max")
         } else {
             #expect(match == nil)
         }
     }
 
     @Test func `trims after trigger keeps post speech`() {
-        let triggers = ["claude", "aurotrone"]
+        let triggers = ["claude", "max"]
         let text = "hey Claude how are you"
         #expect(VoiceWakeRuntime.trimmedAfterTrigger(text, triggers: triggers) == "how are you")
     }
@@ -37,8 +37,8 @@ struct VoiceWakeRuntimeTests {
     }
 
     @Test func `has content after trigger false when only trigger`() {
-        let triggers = ["aurotrone"]
-        let text = "hey aurotrone"
+        let triggers = ["max"]
+        let text = "hey max"
         #expect(VoiceWakeRuntime.trimmedAfterTrigger(text, triggers: triggers).isEmpty)
     }
 
@@ -49,21 +49,21 @@ struct VoiceWakeRuntimeTests {
     }
 
     @Test func `trigger only allows filler before trigger`() {
-        let triggers = ["aurotrone"]
-        let text = "uh aurotrone"
+        let triggers = ["max"]
+        let text = "uh max"
         #expect(VoiceWakeRuntime.isTriggerOnlyText(transcript: text, triggers: triggers))
     }
 
     @Test func `trigger only rejects trailing wake word mentions in ordinary speech`() {
-        let triggers = ["aurotrone"]
-        let text = "tell me about aurotrone"
+        let triggers = ["max"]
+        let text = "tell me about max"
         #expect(!VoiceWakeRuntime.isTriggerOnlyText(transcript: text, triggers: triggers))
     }
 
     @Test func `matched trigger finds trigger not at transcript start`() {
-        let triggers = ["aurotrone"]
-        let text = "uh aurotrone"
-        #expect(VoiceWakeTextUtils.matchedTriggerWord(transcript: text, triggers: triggers) == "aurotrone")
+        let triggers = ["max"]
+        let text = "uh max"
+        #expect(VoiceWakeTextUtils.matchedTriggerWord(transcript: text, triggers: triggers) == "max")
     }
 
     @Test func `matched trigger rejects larger word suffix matches`() {
@@ -73,15 +73,15 @@ struct VoiceWakeRuntimeTests {
     }
 
     @Test func `matched trigger prefers most specific overlapping phrase`() {
-        let triggers = ["aurotrone", "hey aurotrone"]
-        let text = "hey aurotrone"
-        #expect(VoiceWakeTextUtils.matchedTriggerWord(transcript: text, triggers: triggers) == "hey aurotrone")
+        let triggers = ["max", "hey max"]
+        let text = "hey max"
+        #expect(VoiceWakeTextUtils.matchedTriggerWord(transcript: text, triggers: triggers) == "hey max")
     }
 
     @Test func `matched trigger handles width insensitive forms without whitespace tokens`() {
-        let triggers = ["aurotrone"]
+        let triggers = ["max"]
         let text = "ＯｐｅｎＣｌａｗ"
-        #expect(VoiceWakeTextUtils.matchedTriggerWord(transcript: text, triggers: triggers) == "aurotrone")
+        #expect(VoiceWakeTextUtils.matchedTriggerWord(transcript: text, triggers: triggers) == "max")
     }
 
     @Test func `matched trigger handles chinese forms without whitespace tokens`() {
@@ -91,25 +91,25 @@ struct VoiceWakeRuntimeTests {
     }
 
     @Test func `text only fallback populates matched trigger`() {
-        let transcript = "hey aurotrone do thing"
-        let config = WakeWordGateConfig(triggers: ["aurotrone"], minCommandLength: 1)
+        let transcript = "hey max do thing"
+        let config = WakeWordGateConfig(triggers: ["max"], minCommandLength: 1)
         let match = VoiceWakeRecognitionDebugSupport.textOnlyFallbackMatch(
             transcript: transcript,
-            triggers: ["aurotrone"],
+            triggers: ["max"],
             config: config,
             trimWake: VoiceWakeRuntime.trimmedAfterTrigger)
-        #expect(match?.trigger == "aurotrone")
+        #expect(match?.trigger == "max")
     }
 
     @Test func `text only fallback keeps the first trigger phrase when later words match another trigger`() {
-        let transcript = "aurotrone tell me about computer vision"
-        let config = WakeWordGateConfig(triggers: ["aurotrone", "computer"], minCommandLength: 1)
+        let transcript = "max tell me about computer vision"
+        let config = WakeWordGateConfig(triggers: ["max", "computer"], minCommandLength: 1)
         let match = VoiceWakeRecognitionDebugSupport.textOnlyFallbackMatch(
             transcript: transcript,
-            triggers: ["aurotrone", "computer"],
+            triggers: ["max", "computer"],
             config: config,
             trimWake: VoiceWakeRuntime.trimmedAfterTrigger)
-        #expect(match?.trigger == "aurotrone")
+        #expect(match?.trigger == "max")
     }
 
     @Test func `text only fallback rejects filler prefixed larger word suffix matches`() {
@@ -124,13 +124,13 @@ struct VoiceWakeRuntimeTests {
     }
 
     @Test func `trims after chinese trigger keeps post speech`() {
-        let triggers = ["小爪", "aurotrone"]
+        let triggers = ["小爪", "max"]
         let text = "嘿 小爪 帮我打开设置"
         #expect(VoiceWakeRuntime.trimmedAfterTrigger(text, triggers: triggers) == "帮我打开设置")
     }
 
     @Test func `trims after trigger handles width insensitive forms`() {
-        let triggers = ["aurotrone"]
+        let triggers = ["max"]
         let text = "ＯｐｅｎＣｌａｗ 请帮我"
         #expect(VoiceWakeRuntime.trimmedAfterTrigger(text, triggers: triggers) == "请帮我")
     }

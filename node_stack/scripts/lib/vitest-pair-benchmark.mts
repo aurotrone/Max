@@ -249,16 +249,16 @@ export function buildBenchmarkCommandEnv(
           COREPACK_ENABLE_NETWORK: "0",
           npm_config_offline: "true",
           pnpm_config_manage_package_manager_versions: "false",
-          AUROTRONE_VITEST_RUNTIME: "node",
-          AUROTRONE_VITEST_FS_MODULE_CACHE: "0",
-          AUROTRONE_VITEST_WORKER_CACHE: "0",
+          MAX_VITEST_RUNTIME: "node",
+          MAX_VITEST_FS_MODULE_CACHE: "0",
+          MAX_VITEST_WORKER_CACHE: "0",
           ...(treatment.kind === "disabled" ? { NODE_DISABLE_COMPILE_CACHE: "1" } : {}),
         }
       : {}),
     PNPM_HOME: pnpmHome,
-    AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(cacheRoot, "vitest-fs"),
-    AUROTRONE_VITEST_MAX_WORKERS: "1",
-    AUROTRONE_TEST_PROJECTS_PARALLEL: "1",
+    MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(cacheRoot, "vitest-fs"),
+    MAX_VITEST_MAX_WORKERS: "1",
+    MAX_TEST_PROJECTS_PARALLEL: "1",
     PATH: treatment
       ? [path.dirname(packageManager.executable), path.dirname(process.execPath), ambientEnv.PATH]
           .filter(Boolean)

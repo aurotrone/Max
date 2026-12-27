@@ -5,9 +5,9 @@ import http from "node:http";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import {
-  AUROTRONE_CRABLINE_CHANNEL_CAPABILITY_MATRIX_PATH,
-  AUROTRONE_CRABLINE_PROVIDER_READINESS_PATH,
-} from "@aurotrone/crabline";
+  MAX_CRABLINE_CHANNEL_CAPABILITY_MATRIX_PATH,
+  MAX_CRABLINE_PROVIDER_READINESS_PATH,
+} from "@max/crabline";
 import { z } from "zod";
 import { createQaCrablineTransportAdapter } from "../../extensions/qa-lab/src/crabline-transport.ts";
 import { startQaGatewayRpcClient } from "../../extensions/qa-lab/src/gateway-rpc-client.ts";
@@ -32,8 +32,8 @@ const transport = await createQaCrablineTransportAdapter({
   selection: {
     channel: "telegram",
     channelDriver: "crabline",
-    capabilityMatrixPath: AUROTRONE_CRABLINE_CHANNEL_CAPABILITY_MATRIX_PATH,
-    providerReadinessArtifactPath: AUROTRONE_CRABLINE_PROVIDER_READINESS_PATH,
+    capabilityMatrixPath: MAX_CRABLINE_CHANNEL_CAPABILITY_MATRIX_PATH,
+    providerReadinessArtifactPath: MAX_CRABLINE_PROVIDER_READINESS_PATH,
   },
 });
 const channelConfig = transport.createGatewayConfig({ baseUrl: "http://127.0.0.1" });

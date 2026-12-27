@@ -93,7 +93,7 @@ final class ChatScrollFollowState {
         return pinnedHistoryStorage
     }
 
-    func pinHistory(from model: AurotroneChatViewModel, refreshing: Bool = false) {
+    func pinHistory(from model: MaxChatViewModel, refreshing: Bool = false) {
         guard !model.isShowingCachedTranscript else { return }
         let revision = model.readerHistoryDeletionRevision
         guard refreshing || self.pinnedHistoryStorage?.deletionRevision != revision else { return }
@@ -196,7 +196,7 @@ struct ChatJumpToLatestLabel: View {
             .frame(width: 36, height: 36)
             .background(
                 Circle()
-                    .fill(AurotroneChatTheme.subtleCard)
+                    .fill(MaxChatTheme.subtleCard)
                     .shadow(color: .black.opacity(0.16), radius: 8, y: 3))
             // Padding keeps a ~44pt tap target around the compact visual circle.
             .padding(4)
@@ -226,12 +226,12 @@ struct ChatScrollCommand {
         let id = UUID()
         let targetID: UUID
         let anchor: UnitPoint
-        let sessionTarget: AurotroneChatSessionTarget
+        let sessionTarget: MaxChatSessionTarget
     }
 
     private(set) var pending: Request?
 
-    mutating func enqueue(to id: UUID, anchor: UnitPoint, sessionTarget: AurotroneChatSessionTarget) {
+    mutating func enqueue(to id: UUID, anchor: UnitPoint, sessionTarget: MaxChatSessionTarget) {
         self.pending = Request(targetID: id, anchor: anchor, sessionTarget: sessionTarget)
     }
 
@@ -244,7 +244,7 @@ struct ChatScrollCommand {
         self.cancel()
     }
 
-    mutating func take(_ request: Request, sessionTarget: AurotroneChatSessionTarget) -> Request? {
+    mutating func take(_ request: Request, sessionTarget: MaxChatSessionTarget) -> Request? {
         guard self.pending?.id == request.id else { return nil }
         self.pending = nil
         guard request.sessionTarget == sessionTarget else { return nil }
@@ -254,7 +254,7 @@ struct ChatScrollCommand {
 
 struct ChatScrollCommandModifier: ViewModifier {
     @Binding var command: ChatScrollCommand
-    let currentSessionTarget: @MainActor () -> AurotroneChatSessionTarget
+    let currentSessionTarget: @MainActor () -> MaxChatSessionTarget
     var shouldNavigate: @MainActor (UUID) -> Bool = { _ in true }
 
     func body(content: Content) -> some View {

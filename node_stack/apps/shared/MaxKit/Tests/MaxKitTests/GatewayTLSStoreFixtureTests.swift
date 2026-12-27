@@ -1,5 +1,5 @@
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 struct GatewayTLSStoreFixtureTests {
     private struct FixtureFailure: Error {}

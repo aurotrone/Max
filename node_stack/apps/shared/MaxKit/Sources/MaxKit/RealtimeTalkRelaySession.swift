@@ -1,7 +1,7 @@
 #if Talk && canImport(ElevenLabsKit) && (os(iOS) || os(macOS))
 import AVFAudio
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import OSLog
 
 public enum RealtimeTalkRecovery {
@@ -187,7 +187,7 @@ private actor RealtimeAudioSender {
 
 @MainActor
 public final class RealtimeTalkRelaySession {
-    private static let agentControlToolName = "aurotrone_agent_control"
+    private static let agentControlToolName = "max_agent_control"
 
     public struct Options: Sendable {
         public let sessionKey: String
@@ -259,7 +259,7 @@ public final class RealtimeTalkRelaySession {
     private let output: RealtimeTalkOutput
     private var outputEffectsTask: Task<Void, Never>?
     private var outputLevelTask: Task<Void, Never>?
-    private let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "RealtimeTalkRelay")
+    private let logger = Logger(subsystem: "ai.maxfoundation.app", category: "RealtimeTalkRelay")
     private let onStatus: (String) -> Void
     private let onIssue: (RealtimeTalkRelayIssue) -> Void
     private let onTermination: (RealtimeTalkRelayTermination) -> Void
@@ -957,8 +957,8 @@ extension RealtimeTalkRelaySession {
                     stream: completionStream)
                 try await self.ensureCurrentLifecycle(lifecycleGeneration)
                 result = completion.failed
-                    ? ["error": AnyCodable("Aurotrone tool call failed")]
-                    : ["text": AnyCodable(completion.text ?? "Aurotrone finished with no text.")]
+                    ? ["error": AnyCodable("Max tool call failed")]
+                    : ["text": AnyCodable(completion.text ?? "Max finished with no text.")]
             }
             try await self.submitToolResult(
                 callId: callId,

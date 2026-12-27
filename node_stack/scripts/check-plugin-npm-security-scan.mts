@@ -24,7 +24,7 @@ async function packAndScan(toolingRoot: string, outputRoot: string, plugin: Plan
       plugin.packageDir,
     ],
     bin: "bash",
-    env: { ...process.env, AUROTRONE_PLUGIN_NPM_PACK_OUTPUT_DIR: outputDir },
+    env: { ...process.env, MAX_PLUGIN_NPM_PACK_OUTPUT_DIR: outputDir },
     shell: false,
     requireProcessTreeExit: true,
     stdio: ["ignore", "ignore", "inherit"],
@@ -47,7 +47,7 @@ async function packAndScan(toolingRoot: string, outputRoot: string, plugin: Plan
 export async function scanWithPublisherTooling(toolingRoot: string, plan: PlannedPackage[]) {
   const reviewed = reviewedCriticalFindingPackageNames();
   const selected = plan.filter((plugin) => reviewed.has(plugin.packageName));
-  const outputRoot = mkdtempSync(join(tmpdir(), "aurotrone-plugin-npm-publisher-scan-"));
+  const outputRoot = mkdtempSync(join(tmpdir(), "max-plugin-npm-publisher-scan-"));
   const failures: string[] = [];
   try {
     await runTasksWithConcurrency({

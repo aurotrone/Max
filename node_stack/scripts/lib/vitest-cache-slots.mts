@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import type { FileLockHandle } from "@aurotrone/fs-safe/file-lock";
-import type { Root } from "@aurotrone/fs-safe/root";
+import type { FileLockHandle } from "@max/fs-safe/file-lock";
+import type { Root } from "@max/fs-safe/root";
 import {
   loadVitestPerformanceConfig,
   resolveVitestFsModuleCacheRoot,
@@ -31,7 +31,7 @@ function configCacheKey(config: string, cwd = process.cwd()) {
 
 export function resolveVitestCacheRoot(env: NodeJS.ProcessEnv, cwd = process.cwd()) {
   return (
-    env.AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT?.trim() ||
+    env.MAX_VITEST_FS_MODULE_CACHE_ROOT?.trim() ||
     resolveVitestFsModuleCacheRoot(findRepoRoot(cwd) ?? cwd)
   );
 }
@@ -55,7 +55,7 @@ async function withObservationCache<T extends CacheSpec, R extends { groupJoined
     spec.nonRunCommand ||
     !isCiLikeEnv(spec.env) ||
     (configName !== "vitest.unit-fast.config.ts" && configName !== "vitest.markdown.config.ts") ||
-    (spec.recordDependencies && !spec.env.AUROTRONE_VITEST_OBSERVATION_DIR) ||
+    (spec.recordDependencies && !spec.env.MAX_VITEST_OBSERVATION_DIR) ||
     !(spec.fsModuleCache ?? loadVitestPerformanceConfig(spec.env).fsModuleCache)
   ) {
     return run(spec);
@@ -68,7 +68,7 @@ async function withObservationCache<T extends CacheSpec, R extends { groupJoined
   const directory = path.join(repoRoot, relativeDirectory);
   let cache: Root;
   try {
-    const { root } = await import("@aurotrone/fs-safe/root");
+    const { root } = await import("@max/fs-safe/root");
     cache = await root(repoRoot, { symlinks: "reject", mutationSymlinks: "reject" });
     await cache.mkdir(relativeDirectory);
   } catch {
@@ -97,9 +97,9 @@ async function withObservationCache<T extends CacheSpec, R extends { groupJoined
   };
   const assigned = {
     ...spec,
-    env: { ...spec.env, AUROTRONE_VITEST_OBSERVATION_CACHE_DIR: directory },
+    env: { ...spec.env, MAX_VITEST_OBSERVATION_CACHE_DIR: directory },
   };
-  if (!spec.env.AUROTRONE_VITEST_OBSERVATION_DIR) {
+  if (!spec.env.MAX_VITEST_OBSERVATION_DIR) {
     try {
       await nativeRecordPaths();
     } catch {
@@ -114,7 +114,7 @@ async function withObservationCache<T extends CacheSpec, R extends { groupJoined
   };
   let lock: FileLockHandle | undefined;
   try {
-    const { acquireFileLock } = await import("@aurotrone/fs-safe/file-lock");
+    const { acquireFileLock } = await import("@max/fs-safe/file-lock");
     const lockPath = `${directory}.lock`;
     lock = await acquireFileLock(directory, {
       lockPath,
@@ -153,9 +153,9 @@ export function createVitestCacheSlots(platform = process.platform, cwd = proces
     run: (assigned: T) => Promise<R>,
   ): Promise<R> => {
     let spec = input;
-    if (spec.env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR !== undefined) {
+    if (spec.env.MAX_VITEST_OBSERVATION_CACHE_DIR !== undefined) {
       const env = { ...spec.env };
-      delete env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR;
+      delete env.MAX_VITEST_OBSERVATION_CACHE_DIR;
       spec = { ...spec, env };
     }
     if (platform === "win32" || spec.watchMode || spec.cacheAssignment?.kind !== "scheduler") {
@@ -176,7 +176,7 @@ export function createVitestCacheSlots(platform = process.platform, cwd = proces
         cacheAssignment: { ...spec.cacheAssignment, leased: true },
         env: {
           ...spec.env,
-          AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(
+          MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(
             spec.cacheAssignment.root,
             "slots",
             configKey,

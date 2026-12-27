@@ -1,6 +1,6 @@
-import AurotroneChatUI
+import MaxChatUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct GatewayQuickSetupSheetMoodTests {

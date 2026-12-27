@@ -1,7 +1,7 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayRequestRejected
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray

@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 /// Where a sent turn rests, and when its hold gives way to the reply. Viewport 600 pt, no top inset.
 struct ChatReadingSentTurnTests {

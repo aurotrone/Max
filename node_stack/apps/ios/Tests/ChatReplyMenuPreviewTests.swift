@@ -1,5 +1,5 @@
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatReplyMenuPreviewTests {
     @Test func `prose skips fenced blocks and heading marks`() {

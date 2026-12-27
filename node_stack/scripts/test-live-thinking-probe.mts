@@ -29,20 +29,20 @@ if (import.meta.main) {
     throw new Error("the thinking probe spends personal API keys and never runs in CI");
   }
   const { model, routes } = parseThinkingProbeArgs(process.argv.slice(2));
-  const home = mkdtempSync(path.join(os.tmpdir(), "aurotrone-thinking-probe-home-"));
+  const home = mkdtempSync(path.join(os.tmpdir(), "max-thinking-probe-home-"));
   const env = { ...process.env };
-  delete env.AUROTRONE_STATE_DIR;
-  delete env.AUROTRONE_CONFIG_PATH;
+  delete env.MAX_STATE_DIR;
+  delete env.MAX_CONFIG_PATH;
   const runtime = resolveTestRuntime(env);
   try {
     await runTestLive(["--no-quiet", "--", "src/gateway/gateway-thinking-probe.live.test.ts"], {
       ...env,
-      AUROTRONE_VITEST_RUNTIME: runtime,
-      ...(runtime === "bun" ? { AUROTRONE_BUN_PATH: requirePinnedBun(env) } : {}),
+      MAX_VITEST_RUNTIME: runtime,
+      ...(runtime === "bun" ? { MAX_BUN_PATH: requirePinnedBun(env) } : {}),
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_LIVE_THINKING_PROBE_MODEL: model,
-      AUROTRONE_LIVE_THINKING_PROBE_ROUTES: routes,
+      MAX_LIVE_THINKING_PROBE_MODEL: model,
+      MAX_LIVE_THINKING_PROBE_ROUTES: routes,
     });
   } finally {
     rmSync(home, { recursive: true, force: true });

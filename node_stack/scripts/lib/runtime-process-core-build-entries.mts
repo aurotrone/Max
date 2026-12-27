@@ -145,7 +145,7 @@ export function getStandaloneRuntimeProcessBundledDependencies(names: readonly s
       "infra/sqlite-readonly-location.worker",
       "plugins/plugin-generation-preparation.worker",
       "process/supervisor/service-child-group-anchor",
-      "state/aurotrone-state-read.worker",
+      "state/max-state-read.worker",
       "infra/shared-worker-host.worker",
     ].includes(name),
   );
@@ -154,11 +154,11 @@ export function getStandaloneRuntimeProcessBundledDependencies(names: readonly s
     names.some(
       (name) =>
         Object.hasOwn(brokerNativeResourceBuildEntries, name) ||
-        name === "state/aurotrone-state-lease-heartbeat.worker",
+        name === "state/max-state-lease-heartbeat.worker",
     );
   return [
     ...(names.includes("gateway/control-ui-file.worker") ? ["libdeflate"] : []),
-    ...(bundleFsSafe ? ["@aurotrone/fs-safe"] : []),
+    ...(bundleFsSafe ? ["@max/fs-safe"] : []),
     ...(bundleWorkerHelpers ? ["semver", "tslog"] : []),
   ];
 }

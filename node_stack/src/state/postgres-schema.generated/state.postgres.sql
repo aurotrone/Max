@@ -1105,7 +1105,7 @@ CREATE TABLE "worker_environments" (
   "desktop_json" text COLLATE "C",
   "state" text COLLATE "C" NOT NULL,
   "bootstrap_bundle_hash" text COLLATE "C",
-  "bootstrap_aurotrone_version" text COLLATE "C",
+  "bootstrap_max_version" text COLLATE "C",
   "bootstrap_protocol_features_json" text COLLATE "C",
   "bootstrap_install_kind" text COLLATE "C",
   "owner_epoch" bigint NOT NULL DEFAULT 0,

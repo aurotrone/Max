@@ -14,11 +14,11 @@ export function decodeNodeTestGroups(encoded: string): unknown[] {
 }
 
 const volumeResourceEnv = new Set([
-  "AUROTRONE_VITEST_MAX_WORKERS",
-  "AUROTRONE_TEST_WORKERS",
-  "AUROTRONE_TEST_PROJECTS_PARALLEL",
-  "AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS",
-  "AUROTRONE_VITEST_WORKER_CACHE",
+  "MAX_VITEST_MAX_WORKERS",
+  "MAX_TEST_WORKERS",
+  "MAX_TEST_PROJECTS_PARALLEL",
+  "MAX_VITEST_NO_OUTPUT_TIMEOUT_MS",
+  "MAX_VITEST_WORKER_CACHE",
 ]);
 
 export function nodeTestVolumeEnvironment(
@@ -31,7 +31,7 @@ export function nodeTestVolumeEnvironment(
       ([key, value]) =>
         typeof value === "string" &&
         (declared.has(key) ||
-          /^(?:AUROTRONE_(?:TEST|VITEST)_|BUN_)/u.test(key) ||
+          /^(?:MAX_(?:TEST|VITEST)_|BUN_)/u.test(key) ||
           [
             "NODE_OPTIONS",
             "NODE_ENV",
@@ -40,14 +40,14 @@ export function nodeTestVolumeEnvironment(
             "TZ",
             "LANG",
             "LC_ALL",
-            "AUROTRONE_E2E_USE_PREBUILT_DIST",
+            "MAX_E2E_USE_PREBUILT_DIST",
           ].includes(key)) &&
-        !/^(?:AUROTRONE_VITEST_(?:FS_MODULE_CACHE|OBSERVATION)|NODE_COMPILE_CACHE)/u.test(key) &&
+        !/^(?:MAX_VITEST_(?:FS_MODULE_CACHE|OBSERVATION)|NODE_COMPILE_CACHE)/u.test(key) &&
         ![
-          "AUROTRONE_VITEST_SHARD_NAME",
-          "AUROTRONE_VITEST_INCLUDE_FILE",
-          "AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE",
-          "AUROTRONE_VITEST_RUNTIME",
+          "MAX_VITEST_SHARD_NAME",
+          "MAX_VITEST_INCLUDE_FILE",
+          "MAX_VITEST_POST_SHARD_INCLUDE_FILE",
+          "MAX_VITEST_RUNTIME",
         ].includes(key),
     )
     .toSorted(([a], [b]) => a.localeCompare(b));

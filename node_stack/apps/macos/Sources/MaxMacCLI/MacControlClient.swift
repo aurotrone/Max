@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import AurotroneIPC
+import MaxIPC
 
 /// Only emitted by connect, before credentials or request bytes are sent.
 struct MacControlConnectionRefused: Error {}
@@ -154,7 +154,7 @@ struct MacControlClient {
         if bundle.pathExtension == "app", executable.deletingLastPathComponent().lastPathComponent == "MacOS" {
             return bundle
         }
-        return URL(fileURLWithPath: "/Applications/Aurotrone.app")
+        return URL(fileURLWithPath: "/Applications/Max.app")
     }
 
     private func launchApp(deadline: ContinuousClock.Instant) throws {
@@ -165,7 +165,7 @@ struct MacControlClient {
         // A different profile may already own the same bundle id. The app's per-profile lock arbitrates duplicates.
         process.arguments = [
             "-gj", "-n", "-a", bundle.path,
-            "--env", "AUROTRONE_PROFILE=\(self.options.profile.name ?? "default")", "--args", "--background-only",
+            "--env", "MAX_PROFILE=\(self.options.profile.name ?? "default")", "--args", "--background-only",
         ]
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
@@ -189,7 +189,7 @@ struct MacControlClient {
         MacControlError(
             code: "unreachable",
             message: """
-            Aurotrone app is not reachable for this profile. \
+            Max app is not reachable for this profile. \
             Start the app or retry with --launch and a longer --timeout.
             """)
     }

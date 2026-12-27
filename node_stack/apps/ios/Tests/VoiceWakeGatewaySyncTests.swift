@@ -1,12 +1,12 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct VoiceWakeGatewaySyncTests {
     @Test func `decode gateway triggers from JSON sanitizes`() {
-        let payload = #"{"triggers":[" aurotrone  ","", "computer"]}"#
+        let payload = #"{"triggers":[" max  ","", "computer"]}"#
         let triggers = VoiceWakePreferences.decodeGatewayTriggers(from: Data(payload.utf8))
-        #expect(triggers == ["aurotrone", "computer"])
+        #expect(triggers == ["max", "computer"])
     }
 
     @Test func `decode gateway triggers from JSON falls back when empty`() {

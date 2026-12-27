@@ -1,16 +1,16 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.AUTH_TAB_DONE_SCHEME
-import ai.aurotrone.app.ProviderAuthController
-import ai.aurotrone.app.authTabBrowser
-import ai.aurotrone.app.awaitLoopbackRedirect
-import ai.aurotrone.app.bindLoopbackRedirect
-import ai.aurotrone.app.canReportBrowserClose
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.resolveNativeText
-import ai.aurotrone.app.providerDisplayName
-import ai.aurotrone.app.providerLoopbackRedirect
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.AUTH_TAB_DONE_SCHEME
+import ai.max.app.ProviderAuthController
+import ai.max.app.authTabBrowser
+import ai.max.app.awaitLoopbackRedirect
+import ai.max.app.bindLoopbackRedirect
+import ai.max.app.canReportBrowserClose
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.resolveNativeText
+import ai.max.app.providerDisplayName
+import ai.max.app.providerLoopbackRedirect
+import ai.max.app.ui.design.AuroTheme
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -197,7 +197,7 @@ internal fun ProviderSignInDialog(
                           if (intent.canReportBrowserClose(context)) {
                             ordinaryBrowser.launch(intent)
                           } else {
-                            // A separate-task browser has no finish result. Returning to Aurotrone ends this attempt.
+                            // A separate-task browser has no finish result. Returning to Max ends this attempt.
                             closeOnResume = true
                             uriHandler.openUri(url)
                           }

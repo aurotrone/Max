@@ -144,7 +144,7 @@ func TestCodexTranslatorStripsInputWrapperEcho(t *testing.T) {
 		systemPrompt: "Translate from English to German.",
 		thinking:     "high",
 		runPrompt: func(context.Context, codexPromptRequest) (string, error) {
-			return "<aurotrone_docs_i18n_input>\nÜbersetzt\n</aurotrone_docs_i18n_input>", nil
+			return "<max_docs_i18n_input>\nÜbersetzt\n</max_docs_i18n_input>", nil
 		},
 	}
 
@@ -166,7 +166,7 @@ func TestRunCodexExecPromptUsesOutputLastMessage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("EXPECTED_CODEX_HOME_BASE", filepath.Join(cacheDir, "aurotrone-docs-i18n"))
+	t.Setenv("EXPECTED_CODEX_HOME_BASE", filepath.Join(cacheDir, "max-docs-i18n"))
 	fakeCodex := filepath.Join(dir, "codex")
 	if err := os.WriteFile(fakeCodex, []byte(`#!/bin/sh
 set -eu
@@ -209,10 +209,10 @@ case "$input" in
     ;;
 esac
 case "$input" in
-  *'<aurotrone_docs_i18n_input>
+  *'<max_docs_i18n_input>
 Hello
   world
-</aurotrone_docs_i18n_input>') ;;
+</max_docs_i18n_input>') ;;
   *)
     echo "translation input must reach stdin unchanged inside its wrapper" >&2
     exit 1
@@ -282,7 +282,7 @@ printf 'translated from codex\n' > "$out"
 	if got != "translated from codex" {
 		t.Fatalf("unexpected output %q", got)
 	}
-	entries, err := os.ReadDir(filepath.Join(cacheDir, "aurotrone-docs-i18n"))
+	entries, err := os.ReadDir(filepath.Join(cacheDir, "max-docs-i18n"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -417,7 +417,7 @@ printf 'translated\n' > "$out"
 			t.Setenv("TEST_CALLS", callsPath)
 			t.Setenv(envDocsI18nCodexExecutable, fakeCodex)
 			t.Setenv(envDocsI18nModel, "private-primary")
-			t.Setenv("AUROTRONE_DOCS_I18N_FALLBACK_MODEL", "private-fallback")
+			t.Setenv("MAX_DOCS_I18N_FALLBACK_MODEL", "private-fallback")
 			translator := NewCodexTranslator("en", "de", "high")
 			got, err := translator.TranslateRaw(context.Background(), "Hello", "en", "de")
 			if tc.fallback {
@@ -453,7 +453,7 @@ printf 'translated\n' > "$out"
 
 func TestCodexTranslatorRejectsPrivateModelDisclosure(t *testing.T) {
 	t.Setenv(envDocsI18nModel, "private-primary")
-	t.Setenv("AUROTRONE_DOCS_I18N_FALLBACK_MODEL", "private-fallback")
+	t.Setenv("MAX_DOCS_I18N_FALLBACK_MODEL", "private-fallback")
 	for _, model := range []string{"private-primary", "private-fallback"} {
 		translator := NewCodexTranslator("en", "de", "high")
 		translator.runPrompt = func(context.Context, codexPromptRequest) (string, error) { return "Translated by " + model, nil }

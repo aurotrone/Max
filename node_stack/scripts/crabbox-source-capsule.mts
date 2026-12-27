@@ -19,9 +19,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { copyFileDescriptorSync } from "@aurotrone/fs-safe/advanced";
-import { sha256FileSync } from "@aurotrone/fs-safe/durability";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
+import { copyFileDescriptorSync } from "@max/fs-safe/advanced";
+import { sha256FileSync } from "@max/fs-safe/durability";
+import { FsSafeError } from "@max/fs-safe/errors";
 import { z } from "zod";
 import {
   mirrorStatStamp,
@@ -32,8 +32,8 @@ import {
 import { captureSourceWitness } from "./crabbox-staging-witness.mts";
 import { createMirrorStaging, createStaging, type StagingHandle } from "./crabbox-staging.mts";
 
-const bundleFile = ".aurotrone-crabbox-changed-gate.bundle";
-const capsuleRef = "refs/aurotrone/source-capsule";
+const bundleFile = ".max-crabbox-changed-gate.bundle";
+const capsuleRef = "refs/max/source-capsule";
 const syncPlanSchema = z.object({
   candidate: z.object({ files: z.number().int().nonnegative() }),
   topFiles: z.array(z.object({ path: z.string().min(1) })),
@@ -339,10 +339,10 @@ export function prepareCrabboxSourceCapsule(options: {
       GIT_CONFIG_GLOBAL: "/dev/null",
       GIT_CONFIG_NOSYSTEM: "1",
       GIT_CONFIG_COUNT: "0",
-      GIT_AUTHOR_NAME: "Aurotrone",
-      GIT_AUTHOR_EMAIL: "ci@aurotrone.local",
-      GIT_COMMITTER_NAME: "Aurotrone",
-      GIT_COMMITTER_EMAIL: "ci@aurotrone.local",
+      GIT_AUTHOR_NAME: "Max",
+      GIT_AUTHOR_EMAIL: "ci@max.local",
+      GIT_COMMITTER_NAME: "Max",
+      GIT_COMMITTER_EMAIL: "ci@max.local",
     };
     delete privateEnv.GIT_CONFIG_PARAMETERS;
     delete privateEnv.GIT_CONFIG;

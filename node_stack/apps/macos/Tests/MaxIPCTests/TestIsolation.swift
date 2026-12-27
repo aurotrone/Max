@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 actor TestIsolationLock {
     static let shared = TestIsolationLock()
@@ -38,7 +38,7 @@ enum TestIsolation {
         defaults: [String: Any?] = [:],
         _ body: () async throws -> T) async rethrows -> T
     {
-        precondition(!env.keys.contains("AUROTRONE_PROFILE"), "Select the app profile before launching the test process")
+        precondition(!env.keys.contains("MAX_PROFILE"), "Select the app profile before launching the test process")
         // Foundation and WebKit cache user paths for the process lifetime. A
         // per-test HOME can strand those caches in a deleted fixture directory.
         precondition(
@@ -71,17 +71,17 @@ enum TestIsolation {
         var env = env
         // Config reads and writes also persist health/audit state. A config-only
         // fixture must not send those writes to the process-wide state directory.
-        let ownedStateDirectory: URL? = if let configPath = env["AUROTRONE_CONFIG_PATH"] ?? nil,
+        let ownedStateDirectory: URL? = if let configPath = env["MAX_CONFIG_PATH"] ?? nil,
                                            !configPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                                           !env.keys.contains("AUROTRONE_STATE_DIR")
+                                           !env.keys.contains("MAX_STATE_DIR")
         {
             temporaryDirectoryForTests()
-                .appendingPathComponent("aurotrone-config-state-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("max-config-state-\(UUID().uuidString)", isDirectory: true)
         } else {
             nil
         }
         if let ownedStateDirectory {
-            env["AUROTRONE_STATE_DIR"] = ownedStateDirectory.path
+            env["MAX_STATE_DIR"] = ownedStateDirectory.path
         }
         defer {
             if let ownedStateDirectory {
@@ -142,7 +142,7 @@ enum TestIsolation {
 
     nonisolated static func tempConfigPath() -> String {
         temporaryDirectoryForTests()
-            .appendingPathComponent("aurotrone-test-config-\(UUID().uuidString).json")
+            .appendingPathComponent("max-test-config-\(UUID().uuidString).json")
             .path
     }
 }
@@ -154,7 +154,7 @@ struct ExecApprovalsStateIsolationTrait: TestTrait, TestScoping {
         performing function: @Sendable () async throws -> Void) async throws
     {
         let stateDirectory = temporaryDirectoryForTests()
-            .appendingPathComponent("aurotrone-approvals-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-approvals-state-\(UUID().uuidString)", isDirectory: true)
         try FileManager().createDirectory(at: stateDirectory, withIntermediateDirectories: true)
         defer { try? FileManager().removeItem(at: stateDirectory) }
         // Native policy calls also read the process-wide CLI selection and environment.

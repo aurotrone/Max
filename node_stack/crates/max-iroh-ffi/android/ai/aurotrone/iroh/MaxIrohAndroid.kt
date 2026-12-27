@@ -1,10 +1,10 @@
-package ai.aurotrone.iroh
+package ai.max.iroh
 
 import android.content.Context
 
 /** Call from Application.onCreate before any endpoint is bound. */
-object AurotroneIrohAndroid {
-    init { System.loadLibrary("aurotrone_iroh_ffi") }
+object MaxIrohAndroid {
+    init { System.loadLibrary("max_iroh_ffi") }
 
     fun install(context: Context) = installNative(context.applicationContext)
 

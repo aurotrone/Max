@@ -4,7 +4,7 @@ import Observation
 import SwiftUI
 import Synchronization
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatSessionSidebarSelectionTests {
@@ -29,9 +29,9 @@ struct ChatSessionSidebarSelectionTests {
             ],
         ]
         let rows = try JSONDecoder().decode(
-            [AurotroneChatSessionEntry].self,
+            [MaxChatSessionEntry].self,
             from: JSONSerialization.data(withJSONObject: wire))
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: rows[0].key,
             transport: ContextUsageTestTransport(),
             activeAgentId: "selection",
@@ -52,7 +52,7 @@ struct ChatSessionSidebarSelectionTests {
         #expect(section.nodes.count == 2)
         #expect(section.nodes.first { $0.session.key == rows[0].key }?.children.map(\.id) == [rows[2].key])
         let visibleRows = sidebar.visibleInteractionRows([section])
-        let expected = Set(rows.prefix(2).map(AurotroneChatSessionSidebarData.identity))
+        let expected = Set(rows.prefix(2).map(MaxChatSessionSidebarData.identity))
         if multiple { sidebar.batch.selection.keys = expected }
         let context = sidebar.rowContext(now: now, projectedRows: rows, visibleRows: visibleRows)
         let rosterInvalidated = Mutex(false)

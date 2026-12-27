@@ -1,10 +1,10 @@
-package ai.aurotrone.app.systemagent
+package ai.max.app.systemagent
 
-import ai.aurotrone.app.gateway.GatewayMethod
-import ai.aurotrone.app.gateway.GatewayRequestNotEnqueued
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.i18n.nativeString
+import ai.max.app.gateway.GatewayMethod
+import ai.max.app.gateway.GatewayRequestNotEnqueued
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.i18n.nativeString
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -84,10 +84,10 @@ data class SystemAgentChatState(
   val handoff: SystemAgentChatHandoff? = null,
 )
 
-private fun newSystemAgentSessionId(): String = "android-settings-aurotrone-${UUID.randomUUID()}"
+private fun newSystemAgentSessionId(): String = "android-settings-max-${UUID.randomUUID()}"
 
 /**
- * Keeps the settings-only Aurotrone conversation outside ordinary chat/session state.
+ * Keeps the settings-only Max conversation outside ordinary chat/session state.
  * Every request captures a physical Gateway lease, so it cannot retarget a replacement connection.
  */
 internal class SystemAgentChatController(
@@ -294,7 +294,7 @@ internal class SystemAgentChatController(
               ?.message
               ?.trim()
               ?.takeIf(String::isNotEmpty)
-              ?: nativeString("Aurotrone request failed.")
+              ?: nativeString("Max request failed.")
           commitRequestState(requestGeneration, lease) { it.copy(sending = false, errorText = message) }
         }
       }
@@ -389,4 +389,4 @@ private fun SystemAgentGatewayAccess.toChatAccess(): SystemAgentChatAccess =
     else -> SystemAgentChatAccess.Ready
   }
 
-private fun routeChangedMessage(): String = nativeString("The Gateway connection changed. Restart Aurotrone to reconnect.")
+private fun routeChangedMessage(): String = nativeString("The Gateway connection changed. Restart Max to reconnect.")

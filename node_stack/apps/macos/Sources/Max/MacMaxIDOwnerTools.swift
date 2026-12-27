@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 @MainActor
-struct MacAurotroneIDOwnerTools {
+struct MacMaxIDOwnerTools {
     struct Listing: Decodable {
         struct Invite: Decodable {
             struct Pending: Decodable {
@@ -38,16 +38,16 @@ struct MacAurotroneIDOwnerTools {
             guard self.role == "owner", let invite = self.invites.first(where: { $0.inviteId == inviteID }),
                   invite.kind == "node", invite.role == nil, invite.parentPeerKey == parent
             else {
-                throw AurotroneIDNodeEnrollmentError.notAdmitted
+                throw MaxIDNodeEnrollmentError.notAdmitted
             }
             return invite
         }
     }
 
     struct Pending {
-        let owner: MacAurotroneIDDevice
+        let owner: MacMaxIDDevice
         let id: UUID
-        let join: AurotroneIDV2Join
+        let join: MaxIDV2Join
         let commands: String
     }
 
@@ -57,29 +57,29 @@ struct MacAurotroneIDOwnerTools {
     }
 
     private struct Receipt: Decodable { let ok: Bool }
-    private let device: MacAurotroneIDDevice
-    private let store: MacAurotroneIDDeviceStore
-    private let connection: MacAurotroneIDOwnerToolsConnection
-    private let owner: AurotroneIDV2Credential
+    private let device: MacMaxIDDevice
+    private let store: MacMaxIDDeviceStore
+    private let connection: MacMaxIDOwnerToolsConnection
+    private let owner: MaxIDV2Credential
 
     static func withConnection<T>(
-        device: MacAurotroneIDDevice,
-        store: MacAurotroneIDDeviceStore,
+        device: MacMaxIDDevice,
+        store: MacMaxIDDeviceStore,
         perform: @MainActor (Self) async throws -> T) async throws -> T
     {
         guard device.approvedWith == .recoveryV2, device.memberAccountID == nil, device.memberRole == nil,
-              store.load() == device else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+              store.load() == device else { throw MaxIDNodeEnrollmentError.notAdmitted }
         let endpoint = try await GatewayEndpointStore.shared.requireEndpoint()
         let owner = try await Self.credential(device.deviceEnrollmentID, device: device, databaseURL: store.databaseURL)
-        guard owner.matchesOperator(memberAccountID: nil) else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
-        return try await MacAurotroneIDOwnerToolsConnection.withConnection(
+        guard owner.matchesOperator(memberAccountID: nil) else { throw MaxIDNodeEnrollmentError.notAdmitted }
+        return try await MacMaxIDOwnerToolsConnection.withConnection(
             endpoint: endpoint,
             device: device,
             checkRoute: { generation, tunnel in
                 guard store.load() == device, GatewayEndpointStore.shared.routeRevision == endpoint.revision else {
                     throw CancellationError()
                 }
-                try MacAurotroneIDOperatorRoute.shared.requireOwnerToolsRoute(
+                try MacMaxIDOperatorRoute.shared.requireOwnerToolsRoute(
                     enrollmentID: device.deviceEnrollmentID, generation: generation, tunnel: tunnel)
             },
             perform: { connection in
@@ -87,11 +87,11 @@ struct MacAurotroneIDOwnerTools {
             })
     }
 
-    private static func credential(_ id: UUID, device: MacAurotroneIDDevice, databaseURL: URL) async throws
-        -> AurotroneIDV2Credential
+    private static func credential(_ id: UUID, device: MacMaxIDDevice, databaseURL: URL) async throws
+        -> MaxIDV2Credential
     {
-        let trust = AurotroneIDNodeNativeTrustStore(databaseURL: databaseURL, enrollmentID: id, assertCurrent: {})
-        let saved = try await AurotroneIDV2Credential.restore(
+        let trust = MaxIDNodeNativeTrustStore(databaseURL: databaseURL, enrollmentID: id, assertCurrent: {})
+        let saved = try await MaxIDV2Credential.restore(
             enrollmentID: id,
             hostname: device.hostname,
             auroID: device.auroID,
@@ -102,7 +102,7 @@ struct MacAurotroneIDOwnerTools {
     }
 
     private func mutate<T: Decodable>(
-        _ change: AurotroneIDV2Channel.OwnerToolsChange,
+        _ change: MaxIDV2Channel.OwnerToolsChange,
         listing: Listing) async throws -> T
     {
         let data = try await self.owner.channel.mutateOwnerTools(
@@ -111,24 +111,24 @@ struct MacAurotroneIDOwnerTools {
     }
 
     private func list() async throws -> Listing {
-        let data = try await self.connection.request("aurotroneId.membership", params: ["action": AnyCodable("list")])
+        let data = try await self.connection.request("maxId.membership", params: ["action": AnyCodable("list")])
         let listing = try JSONDecoder().decode(Listing.self, from: data)
         guard listing.role == "owner", listing.currentPeerKey == self.owner.identity.peerKey,
               listing.auroId == self.device.auroID, listing.hostname == self.device.hostname,
               self.owner.matchesBinding(
                   digest: listing.bindingDigest, generation: listing.generation, accountID: listing.accountId)
         else {
-            throw AurotroneIDNodeEnrollmentError.notAdmitted
+            throw MaxIDNodeEnrollmentError.notAdmitted
         }
         return listing
     }
 
-    func request(description: AurotroneIDNodeEnrollmentDescription) async throws -> Pending {
+    func request(description: MaxIDNodeEnrollmentDescription) async throws -> Pending {
         let listing = try await self.list()
         let parent = self.owner.identity.peerKey
         if let staged = try self.store.pendingNode(owner: self.device.deviceEnrollmentID) {
             guard staged.join.hostname == self.device.hostname, staged.join.auroID == self.device.auroID,
-                  staged.origin == self.device.discoveryOrigin else { throw AurotroneIDNodeEnrollmentError.wrongHost }
+                  staged.origin == self.device.discoveryOrigin else { throw MaxIDNodeEnrollmentError.wrongHost }
             if listing.invites.contains(where: { $0.inviteId == staged.join.inviteID && $0.parentPeerKey == parent }) ||
                 listing.nodes.contains(where: { $0.peerKey == staged.join.peerKey && $0.parentPeerKey == parent })
             {
@@ -141,20 +141,20 @@ struct MacAurotroneIDOwnerTools {
                 label: String(description.displayName.prefix(64)),
                 expiresAtMs: Int64(Date().addingTimeInterval(1800).timeIntervalSince1970 * 1000)),
             listing: listing)
-        let link = try AurotroneIDV2Invitation(invite.url, kind: .node)
+        let link = try MaxIDV2Invitation(invite.url, kind: .node)
         guard link.auroID == listing.auroId, link.hostname == listing.hostname, link.inviteID == invite.inviteId,
               link.generation == listing.generation, link.bindingDigest == listing.bindingDigest
         else {
-            throw AurotroneIDNodeEnrollmentError.rootMismatch
+            throw MaxIDNodeEnrollmentError.rootMismatch
         }
         _ = try await self.list().accessory(inviteID: link.inviteID, parent: parent)
-        let join = try AurotroneIDV2Join(invitation: link, node: description)
-        let pending = MacAurotroneIDDeviceStore.PendingNode(id: UUID(), origin: self.device.discoveryOrigin, join: join)
+        let join = try MaxIDV2Join(invitation: link, node: description)
+        let pending = MacMaxIDDeviceStore.PendingNode(id: UUID(), origin: self.device.discoveryOrigin, join: join)
         try self.store.stageNode(pending, owner: self.device.deviceEnrollmentID)
         return try await self.submit(pending)
     }
 
-    private func submit(_ staged: MacAurotroneIDDeviceStore.PendingNode) async throws -> Pending {
+    private func submit(_ staged: MacMaxIDDeviceStore.PendingNode) async throws -> Pending {
         var join = staged.join
         if !join.submitted {
             join = try await join.submit(discovery: .init(origin: staged.origin), idToken: nil)
@@ -179,11 +179,11 @@ struct MacAurotroneIDOwnerTools {
             guard let candidate = invite.pending else { return false }
             let result: Receipt = try await self.mutate(
                 .approve(join: pending.join, request: candidate.request, code: candidate.code), listing: listing)
-            guard result.ok else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+            guard result.ok else { throw MaxIDNodeEnrollmentError.notAdmitted }
             listing = try await self.list()
         }
         guard listing.nodes.contains(where: { $0.peerKey == peer && $0.parentPeerKey == parent }) else {
-            throw AurotroneIDNodeEnrollmentError.notAdmitted
+            throw MaxIDNodeEnrollmentError.notAdmitted
         }
         return try await pending.join.finish(
             id: pending.id,
@@ -206,16 +206,16 @@ struct MacAurotroneIDOwnerTools {
         } else {
             return
         }
-        guard receipt.ok else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+        guard receipt.ok else { throw MaxIDNodeEnrollmentError.notAdmitted }
     }
 
     func stop(id: UUID) async throws {
         let node = try await Self.credential(id, device: self.device, databaseURL: self.store.databaseURL)
-        guard node.isNode else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+        guard node.isNode else { throw MaxIDNodeEnrollmentError.notAdmitted }
         let listing = try await self.list()
         guard let row = listing.nodes.first(where: { $0.peerKey == node.identity.peerKey }) else { return }
-        guard row.parentPeerKey == self.owner.identity.peerKey else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+        guard row.parentPeerKey == self.owner.identity.peerKey else { throw MaxIDNodeEnrollmentError.notAdmitted }
         let receipt: Receipt = try await self.mutate(.removeNode(peerKey: node.identity.peerKey), listing: listing)
-        guard receipt.ok else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+        guard receipt.ok else { throw MaxIDNodeEnrollmentError.notAdmitted }
     }
 }

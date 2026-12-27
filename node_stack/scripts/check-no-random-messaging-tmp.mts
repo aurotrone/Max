@@ -81,7 +81,7 @@ export async function main() {
     findCallLines: findMessagingTmpdirCallLines,
     header: "Found os.tmpdir()/tmpdir() usage in messaging/channel runtime sources:",
     footer:
-      "Use resolvePreferredAurotroneTmpDir() or plugin-sdk temp helpers instead of host tmp defaults.",
+      "Use resolvePreferredMaxTmpDir() or plugin-sdk temp helpers instead of host tmp defaults.",
     sortViolations: false,
   });
 }

@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
-// Prefer the AurotroneKit wrapper to keep gateway request payloads consistent.
-typealias AnyCodable = AurotroneKit.AnyCodable
-typealias InstanceIdentity = AurotroneKit.InstanceIdentity
+// Prefer the MaxKit wrapper to keep gateway request payloads consistent.
+typealias AnyCodable = MaxKit.AnyCodable
+typealias InstanceIdentity = MaxKit.InstanceIdentity

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct BundledGatewayPreparationTests {
@@ -29,8 +29,8 @@ struct BundledGatewayPreparationTests {
             self.nodeRoot = state.appendingPathComponent("tools/node-\(id)")
             let node = self.nodeRoot.appendingPathComponent("bin/node")
             let entry = inferredLegacy
-                ? self.nodeRoot.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs")
-                : self.root.appendingPathComponent("aurotrone.mjs")
+                ? self.nodeRoot.appendingPathComponent("lib/node_modules/max/Max.mjs")
+                : self.root.appendingPathComponent("max.mjs")
             self.cli = .init(prefix: [node.path, entry.path], sqliteLibrary: nil)
             self.plist = nodeService
                 ? home.appendingPathComponent("Library/LaunchAgents/\(nodeLaunchdLabel).plist")
@@ -43,7 +43,7 @@ struct BundledGatewayPreparationTests {
             }
             if inferredLegacy {
                 try Data().write(to: entry)
-                try Data(#"{"name":"aurotrone","version":"2026.8.1"}"#.utf8)
+                try Data(#"{"name":"max","version":"2026.8.1"}"#.utf8)
                     .write(to: entry.deletingLastPathComponent().appendingPathComponent("package.json"))
                 try FileManager.default.createSymbolicLink(
                     at: state.appendingPathComponent("tools/node"), withDestinationURL: self.nodeRoot)
@@ -57,20 +57,20 @@ struct BundledGatewayPreparationTests {
             fi
             for argument in "$@"; do
               if [ "$argument" = --version ]; then
-                read -r version < "$AUROTRONE_PREPARATION_FIXTURE_ROOT/version"
-                printf 'Aurotrone %s\n' "$version"
+                read -r version < "$MAX_PREPARATION_FIXTURE_ROOT/version"
+                printf 'Max %s\n' "$version"
                 exit 0
               fi
             done
-            printf '%s\n' "$*" >> "$AUROTRONE_PREPARATION_FIXTURE_ROOT/updates"
-            if [ -f "$AUROTRONE_PREPARATION_FIXTURE_ROOT/advance" ]; then
-              printf '%s\n' '\(updatedVersion)' > "$AUROTRONE_PREPARATION_FIXTURE_ROOT/version"
+            printf '%s\n' "$*" >> "$MAX_PREPARATION_FIXTURE_ROOT/updates"
+            if [ -f "$MAX_PREPARATION_FIXTURE_ROOT/advance" ]; then
+              printf '%s\n' '\(updatedVersion)' > "$MAX_PREPARATION_FIXTURE_ROOT/version"
             fi
-            if [ -f "$AUROTRONE_PREPARATION_FIXTURE_ROOT/fail" ]; then
+            if [ -f "$MAX_PREPARATION_FIXTURE_ROOT/fail" ]; then
               printf '%s\n' '{"status":"error","reason":"fixture offline","steps":[{"name":"package update","exitCode":1,"stderrTail":"registry unavailable: fixture offline"}]}'
               exit 1
             fi
-            printf '%s\n' '\(updatedVersion)' > "$AUROTRONE_PREPARATION_FIXTURE_ROOT/version"
+            printf '%s\n' '\(updatedVersion)' > "$MAX_PREPARATION_FIXTURE_ROOT/version"
             printf '%s' '{"status":"ok","coreUpdate":"completed",'
             printf '%s\n' '"before":{"version":"2026.8.1"},"after":{"version":"\(updatedVersion)"}}'
             """.write(to: node, atomically: true, encoding: .utf8)
@@ -79,7 +79,7 @@ struct BundledGatewayPreparationTests {
                 fromPropertyList: [
                     "ProgramArguments": self.cli.prefix + (nodeService ? ["node", "run"] :
                         ["gateway", "--port", "29873"]),
-                    "EnvironmentVariables": ["AUROTRONE_PREPARATION_FIXTURE_ROOT": self.root.path],
+                    "EnvironmentVariables": ["MAX_PREPARATION_FIXTURE_ROOT": self.root.path],
                 ],
                 format: .xml,
                 options: 0).write(to: self.plist)
@@ -150,11 +150,11 @@ struct BundledGatewayPreparationTests {
     {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let config = home.appendingPathComponent("aurotrone.json")
+        let config = home.appendingPathComponent("max.json")
         try Data(#"{"gateway":{"mode":"local"}}"#.utf8).write(to: config)
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: home,
-            env: ["AUROTRONE_CONFIG_PATH": config.path],
+            env: ["MAX_CONFIG_PATH": config.path],
             defaults: [cliInstallPolicyKey: "exact", postAppUpdateReceiptKey: nil])
         {
             let fixture = try Fixture(home: home)
@@ -204,11 +204,11 @@ struct BundledGatewayPreparationTests {
     {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let config = home.appendingPathComponent("aurotrone.json")
+        let config = home.appendingPathComponent("max.json")
         try Data(#"{"gateway":{"mode":"local"}}"#.utf8).write(to: config)
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: home,
-            env: ["AUROTRONE_CONFIG_PATH": config.path],
+            env: ["MAX_CONFIG_PATH": config.path],
             defaults: [cliInstallPolicyKey: "exact", postAppUpdateReceiptKey: nil])
         {
             let local = try Fixture(home: home)
@@ -307,11 +307,11 @@ struct BundledGatewayPreparationTests {
     func `remote core recovery retains its dispatched owner across runtime retries`(_ scenario: String) async throws {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let config = home.appendingPathComponent("aurotrone.json")
+        let config = home.appendingPathComponent("max.json")
         try Data(#"{"gateway":{"mode":"local"}}"#.utf8).write(to: config)
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: home,
-            env: ["AUROTRONE_CONFIG_PATH": config.path],
+            env: ["MAX_CONFIG_PATH": config.path],
             defaults: [cliInstallPolicyKey: "exact", postAppUpdateReceiptKey: nil])
         {
             let local = try Fixture(home: home)
@@ -422,16 +422,16 @@ struct BundledGatewayPreparationTests {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
         let stateDirectory = AppProfile.current.stateDirectoryURL()
-        let config = home.appendingPathComponent("aurotrone.json")
+        let config = home.appendingPathComponent("max.json")
         try Data(#"{"gateway":{"mode":"local"}}"#.utf8).write(to: config)
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: home,
-            env: ["AUROTRONE_CONFIG_PATH": config.path, "AUROTRONE_STATE_DIR": stateDirectory.path],
+            env: ["MAX_CONFIG_PATH": config.path, "MAX_STATE_DIR": stateDirectory.path],
             defaults: [
                 cliInstallPolicyKey: "exact",
                 postAppUpdateReceiptKey: nil,
                 lastLaunchedAppVersionKey: nil,
-                "aurotrone.lastLaunchedRuntimeBuildID": nil,
+                "max.lastLaunchedRuntimeBuildID": nil,
             ]) {
                 let state = AppStateStore.shared
                 let previousOnboarding = state.onboardingSeen
@@ -629,27 +629,27 @@ struct BundledGatewayPreparationTests {
     {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let config = home.appendingPathComponent("aurotrone.json")
+        let config = home.appendingPathComponent("max.json")
         try Data(#"{"gateway":{"mode":"local"}}"#.utf8).write(to: config)
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: home,
-            env: ["AUROTRONE_CONFIG_PATH": config.path],
+            env: ["MAX_CONFIG_PATH": config.path],
             defaults: [cliInstallPolicyKey: "exact", connectionModeKey: "local", postAppUpdateReceiptKey: nil])
         {
             let fixture = try Fixture(home: home, inferredLegacy: true)
             defer { fixture.remove() }
             try FileManager.default.removeItem(at: fixture.plist)
             var cli = try #require(try GatewayLaunchAgentManager.legacyManagedNodeCLI(homeDirectory: home))
-            cli.environment["AUROTRONE_PREPARATION_FIXTURE_ROOT"] = fixture.root.path
+            cli.environment["MAX_PREPARATION_FIXTURE_ROOT"] = fixture.root.path
             let marker = home.appendingPathComponent("disable-launchagent")
             GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(marker)
             defer { GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(nil) }
-            let wrapper = fixture.state.appendingPathComponent("bin/aurotrone")
+            let wrapper = fixture.state.appendingPathComponent("bin/max")
             try FileManager.default.createDirectory(
                 at: wrapper.deletingLastPathComponent(),
                 withIntermediateDirectories: true)
             let writeOperatorWrapper: @MainActor @Sendable () throws -> Void = {
-                try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: wrapper)
+                try Data("#!/bin/sh\nexec /operator/max \"$@\"\n".utf8).write(to: wrapper)
             }
             var dispatched = false
             let result = await CLIInstaller.updateManaged(
@@ -707,11 +707,11 @@ struct BundledGatewayPreparationTests {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
         let state = home.appendingPathComponent("state")
-        let config = home.appendingPathComponent("aurotrone.json")
+        let config = home.appendingPathComponent("max.json")
         try Data((change == "initial-beta" ? #"{"update":{"channel":"beta"}}"# : "{}").utf8).write(to: config)
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: home,
-            env: ["AUROTRONE_STATE_DIR": state.path, "AUROTRONE_CONFIG_PATH": config.path],
+            env: ["MAX_STATE_DIR": state.path, "MAX_CONFIG_PATH": config.path],
             defaults: [cliInstallPolicyKey: "exact", connectionModeKey: "local", postAppUpdateReceiptKey: nil])
         {
             let fixture = try Fixture(home: home, stateDirectory: state)
@@ -724,7 +724,7 @@ struct BundledGatewayPreparationTests {
             try FileManager.default.createDirectory(at: envDirectory, withIntermediateDirectories: true)
             let environment = envDirectory.appendingPathComponent("\(label).env")
             let wrapper = envDirectory.appendingPathComponent("\(label)-env-wrapper.sh")
-            try "export AUROTRONE_PREPARATION_FIXTURE_ROOT='\(fixture.root.path)'\n"
+            try "export MAX_PREPARATION_FIXTURE_ROOT='\(fixture.root.path)'\n"
                 .write(to: environment, atomically: true, encoding: .utf8)
             try Data("#!/bin/sh\n".utf8).write(to: wrapper)
             let alias = fixture.root.appendingPathComponent("runtime-alias")
@@ -790,11 +790,11 @@ struct BundledGatewayPreparationTests {
                         try FileManager.default.removeItem(at: packageAlias)
                         try FileManager.default.createSymbolicLink(at: packageAlias, withDestinationURL: replacement)
                     case "terminal-wrapper":
-                        let terminal = state.appendingPathComponent("bin/aurotrone")
+                        let terminal = state.appendingPathComponent("bin/max")
                         try FileManager.default.createDirectory(
                             at: terminal.deletingLastPathComponent(),
                             withIntermediateDirectories: true)
-                        try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: terminal)
+                        try Data("#!/bin/sh\nexec /operator/max \"$@\"\n".utf8).write(to: terminal)
                     default: break
                     }
                 },
@@ -872,7 +872,7 @@ struct BundledGatewayPreparationTests {
         defer { try? FileManager.default.removeItem(at: home) }
         let state = home.appendingPathComponent("state")
         try await TestIsolation.withIsolatedState(
-            launchAgentHomeDirectory: home, env: ["AUROTRONE_STATE_DIR": state.path])
+            launchAgentHomeDirectory: home, env: ["MAX_STATE_DIR": state.path])
         {
             let fixture = try Fixture(home: home, stateDirectory: state)
             defer { fixture.remove() }
@@ -934,7 +934,7 @@ struct BundledGatewayPreparationTests {
         defer { try? FileManager.default.removeItem(at: home) }
         try await TestIsolation.withIsolatedState(launchAgentHomeDirectory: home, defaults: [
             cliInstallPolicyKey: "exact", GatewayLaunchAgentManager.resumeCommandKey: nil, postAppUpdateReceiptKey: nil,
-            lastLaunchedAppVersionKey: nil, "aurotrone.lastLaunchedRuntimeBuildID": nil,
+            lastLaunchedAppVersionKey: nil, "max.lastLaunchedRuntimeBuildID": nil,
         ]) {
             let fixture = try Fixture(home: home, runtimeIntentProjection: true)
             defer { fixture.remove() }
@@ -944,7 +944,7 @@ struct BundledGatewayPreparationTests {
             manager.retainedServiceCLI = nil
             if scenario == "paused-retry" {
                 var retained = fixture.cli
-                retained.environment["AUROTRONE_PREPARATION_FIXTURE_ROOT"] = fixture.root.path
+                retained.environment["MAX_PREPARATION_FIXTURE_ROOT"] = fixture.root.path
                 manager.retainedServiceCLI = retained
                 try FileManager.default.removeItem(at: fixture.plist)
             }
@@ -1057,7 +1057,7 @@ struct BundledGatewayPreparationTests {
             manager.retainedServiceCLI = nil
             if change == "retained-pin" {
                 var retained = fixture.cli
-                retained.environment["AUROTRONE_PREPARATION_FIXTURE_ROOT"] = fixture.root.path
+                retained.environment["MAX_PREPARATION_FIXTURE_ROOT"] = fixture.root.path
                 manager.retainedServiceCLI = retained
                 try FileManager.default.removeItem(at: fixture.plist)
             }
@@ -1105,7 +1105,7 @@ struct BundledGatewayPreparationTests {
             let previousRetained = manager.retainedServiceCLI
             defer { manager.retainedServiceCLI = previousRetained }
             var retained = fixture.cli
-            retained.environment["AUROTRONE_PREPARATION_FIXTURE_ROOT"] = fixture.root.path
+            retained.environment["MAX_PREPARATION_FIXTURE_ROOT"] = fixture.root.path
             retained.hadRuntimePin = policy == "pinned"
             manager.retainedServiceCLI = retained
             try FileManager.default.removeItem(at: fixture.plist)
@@ -1128,12 +1128,12 @@ struct BundledGatewayPreparationTests {
     {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let config = home.appendingPathComponent("aurotrone.json")
+        let config = home.appendingPathComponent("max.json")
         try Data((policy == "extended-stable" ? "{\"update\":{\"channel\":\"extended-stable\"}}" : "{}").utf8)
             .write(to: config)
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: home,
-            env: ["AUROTRONE_CONFIG_PATH": config.path, "AUROTRONE_STATE_DIR": home.appendingPathComponent("state").path],
+            env: ["MAX_CONFIG_PATH": config.path, "MAX_STATE_DIR": home.appendingPathComponent("state").path],
             defaults: [
                 cliInstallPolicyKey: policy == "beta" ? "beta" : "exact",
                 GatewayLaunchAgentManager.resumeCommandKey: nil,
@@ -1178,7 +1178,7 @@ struct BundledGatewayPreparationTests {
             let previous = manager.retainedServiceCLI
             defer { manager.retainedServiceCLI = previous }
             var cli = fixture.cli
-            cli.environment["AUROTRONE_PREPARATION_FIXTURE_ROOT"] = fixture.root.path
+            cli.environment["MAX_PREPARATION_FIXTURE_ROOT"] = fixture.root.path
             manager.retainedServiceCLI = cli
             try FileManager.default.removeItem(at: fixture.plist)
             let failure = fixture.root.appendingPathComponent("fail")
@@ -1338,7 +1338,7 @@ struct BundledGatewayPreparationTests {
         try Data("#!/bin/sh\nexit 0\n".utf8).write(to: runtime.bun)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: runtime.bun.path)
         try Data().write(to: runtime.sqliteLibrary)
-        try Data().write(to: runtime.packageRoot.appendingPathComponent("aurotrone.mjs"))
+        try Data().write(to: runtime.packageRoot.appendingPathComponent("max.mjs"))
         try JSONSerialization.data(withJSONObject: [
             "version": "2026.9.1", "commit": "fixture", "builtAt": "fixture", "buildId": runtime.root.lastPathComponent,
         ]).write(to: runtime.packageRoot.appendingPathComponent("dist/build-info.json"))
@@ -1362,15 +1362,15 @@ extension AppStateIsolationTests {
         try #require(AppProfile.current.isActive)
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let config = home.appendingPathComponent("aurotrone.json")
+        let config = home.appendingPathComponent("max.json")
         try Data(#"{"gateway":{"mode":"remote"}}"#.utf8).write(to: config)
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: home,
-            env: ["AUROTRONE_CONFIG_PATH": config.path],
+            env: ["MAX_CONFIG_PATH": config.path],
             defaults: [cliInstallPolicyKey: "exact", connectionModeKey: "remote", postAppUpdateReceiptKey: nil])
         {
             let state = AppProfile.current.stateDirectoryURL()
-            let wrapper = state.appendingPathComponent("bin/aurotrone")
+            let wrapper = state.appendingPathComponent("bin/max")
             let alias = state.appendingPathComponent("tools/node")
             try #require(!FileManager.default.fileExists(atPath: wrapper.path))
             try #require(!FileManager.default.fileExists(atPath: alias.path))
@@ -1381,7 +1381,7 @@ extension AppStateIsolationTests {
                 try? FileManager.default.removeItem(at: alias)
                 fixture.remove()
             }
-            let entry = fixture.nodeRoot.appendingPathComponent("lib/node_modules/aurotrone/dist/entry.js")
+            let entry = fixture.nodeRoot.appendingPathComponent("lib/node_modules/max/dist/entry.js")
             try FileManager.default.createDirectory(
                 at: entry.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data().write(to: entry)
@@ -1408,13 +1408,13 @@ extension AppStateIsolationTests {
                 to: fixture.root.appendingPathComponent("version"), atomically: true, encoding: .utf8)
             if scenario == "core-failure" { try Data().write(to: fixture.root.appendingPathComponent("fail")) }
             let serviceBefore = try Data(contentsOf: fixture.plist)
-            let previousRoot = ProcessInfo.processInfo.environment["AUROTRONE_PREPARATION_FIXTURE_ROOT"]
-            setenv("AUROTRONE_PREPARATION_FIXTURE_ROOT", fixture.root.path, 1)
+            let previousRoot = ProcessInfo.processInfo.environment["MAX_PREPARATION_FIXTURE_ROOT"]
+            setenv("MAX_PREPARATION_FIXTURE_ROOT", fixture.root.path, 1)
             defer {
                 if let previousRoot {
-                    setenv("AUROTRONE_PREPARATION_FIXTURE_ROOT", previousRoot, 1)
+                    setenv("MAX_PREPARATION_FIXTURE_ROOT", previousRoot, 1)
                 } else {
-                    unsetenv("AUROTRONE_PREPARATION_FIXTURE_ROOT")
+                    unsetenv("MAX_PREPARATION_FIXTURE_ROOT")
                 }
             }
             // Exactly the six fields emitted by v2026.9.9; no candidate-only fields.
@@ -1455,7 +1455,7 @@ extension AppStateIsolationTests {
                     if scenario == "foreign-checkpoint" {
                         AppDefaults.standard.set(foreign, forKey: postAppUpdateReceiptKey)
                     } else if scenario == "wrapper-change" {
-                        do { try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: wrapper) }
+                        do { try Data("#!/bin/sh\nexec /operator/max \"$@\"\n".utf8).write(to: wrapper) }
                         catch { Issue.record(error) }
                     } else if scenario == "generation-change" {
                         manager.gatewayStartGeneration &+= 1
@@ -1490,7 +1490,7 @@ extension AppStateIsolationTests {
                         let plist = home.appendingPathComponent("Library/LaunchAgents/\(nodeLaunchdLabel).plist")
                         try PropertyListSerialization.data(fromPropertyList: [
                             "ProgramArguments": fixture.cli.prefix + ["node", "run"],
-                            "EnvironmentVariables": ["AUROTRONE_PREPARATION_FIXTURE_ROOT": fixture.root.path],
+                            "EnvironmentVariables": ["MAX_PREPARATION_FIXTURE_ROOT": fixture.root.path],
                         ], format: .xml, options: 0).write(to: plist)
                         #expect(NodeServiceManager.installedServiceCLI() == nil)
                     }
@@ -1505,7 +1505,7 @@ extension AppStateIsolationTests {
                         hasService: !arguments.isEmpty, installedCLI: cli,
                         ownsManagedRuntime: PostUpdateController.ownsManagedRuntime(
                             connectionMode: mode, programArguments: arguments,
-                            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+                            gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
                             installPolicy: CLIInstallPolicy.storedPolicy(),
                             launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled()))
                     #expect(context.ownsManagedRuntime)
@@ -1585,7 +1585,7 @@ extension AppStateIsolationTests {
                         hasService: !arguments.isEmpty, installedCLI: cli,
                         ownsManagedRuntime: PostUpdateController.ownsManagedRuntime(
                             connectionMode: .remote, programArguments: arguments,
-                            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+                            gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
                             installPolicy: CLIInstallPolicy.storedPolicy(),
                             launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled()))
                     #expect(context.ownsManagedRuntime)
@@ -1671,7 +1671,7 @@ extension AppStateIsolationTests {
                 #expect(command.contains("--no-restart"))
             }
             if scenario == "wrapper-change" {
-                #expect(try String(contentsOf: wrapper, encoding: .utf8).contains("/operator/aurotrone"))
+                #expect(try String(contentsOf: wrapper, encoding: .utf8).contains("/operator/max"))
             }
             if scenario == "retired-success" {
                 #expect(PostAppUpdateReceiptStore.pending(currentVersion: receipt.toVersion)?.coreUpdate == .complete)
@@ -1694,7 +1694,7 @@ extension AppStateIsolationTests {
         try #require(AppProfile.current.isActive)
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let config = home.appendingPathComponent("aurotrone.json")
+        let config = home.appendingPathComponent("max.json")
         let mode: AppState.ConnectionMode = ["remote-no-service", "beta-policy", "extended-stable", "operator-wrapper"]
             .contains(scenario) ? .remote : .local
         var configuration: [String: Any] = ["gateway": ["mode": mode == .remote ? "remote" : "local"]]
@@ -1702,7 +1702,7 @@ extension AppStateIsolationTests {
         try JSONSerialization.data(withJSONObject: configuration).write(to: config)
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: home,
-            env: ["AUROTRONE_CONFIG_PATH": config.path],
+            env: ["MAX_CONFIG_PATH": config.path],
             defaults: [
                 cliInstallPolicyKey: scenario == "nil-policy" ? nil : (scenario == "beta-policy" ? "beta" : "exact"),
                 connectionModeKey: mode == .remote ? "remote" : "local",
@@ -1711,7 +1711,7 @@ extension AppStateIsolationTests {
                 cliValidatedVersionKey: nil,
             ]) {
                 let state = AppProfile.current.stateDirectoryURL()
-                let wrapper = state.appendingPathComponent("bin/aurotrone")
+                let wrapper = state.appendingPathComponent("bin/max")
                 let alias = state.appendingPathComponent("tools/node")
                 try #require(!FileManager.default.fileExists(atPath: wrapper.path))
                 try #require(!FileManager.default.fileExists(atPath: alias.path))
@@ -1724,7 +1724,7 @@ extension AppStateIsolationTests {
                     try? FileManager.default.removeItem(at: replacement)
                     fixture.remove()
                 }
-                let entry = fixture.nodeRoot.appendingPathComponent("lib/node_modules/aurotrone/dist/entry.js")
+                let entry = fixture.nodeRoot.appendingPathComponent("lib/node_modules/max/dist/entry.js")
                 try FileManager.default.createDirectory(
                     at: entry.deletingLastPathComponent(),
                     withIntermediateDirectories: true)
@@ -1741,13 +1741,13 @@ extension AppStateIsolationTests {
                     try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wrapper.path)
                 }
                 if scenario == "operator-wrapper" {
-                    try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: wrapper)
+                    try Data("#!/bin/sh\nexec /operator/max \"$@\"\n".utf8).write(to: wrapper)
                 }
                 if scenario == "external-service" {
                     try PropertyListSerialization.data(
                         fromPropertyList: ["ProgramArguments": [
                             "/operator/node",
-                            "/operator/aurotrone/dist/entry.js",
+                            "/operator/max/dist/entry.js",
                             "gateway",
                         ]],
                         format: .xml, options: 0).write(to: fixture.plist)
@@ -1755,13 +1755,13 @@ extension AppStateIsolationTests {
                 let serviceBefore = try Data(contentsOf: fixture.plist)
                 try "2026.9.1\n".write(
                     to: fixture.root.appendingPathComponent("version"), atomically: true, encoding: .utf8)
-                let previousFixture = ProcessInfo.processInfo.environment["AUROTRONE_PREPARATION_FIXTURE_ROOT"]
-                setenv("AUROTRONE_PREPARATION_FIXTURE_ROOT", fixture.root.path, 1)
+                let previousFixture = ProcessInfo.processInfo.environment["MAX_PREPARATION_FIXTURE_ROOT"]
+                setenv("MAX_PREPARATION_FIXTURE_ROOT", fixture.root.path, 1)
                 defer {
                     if let previousFixture {
-                        setenv("AUROTRONE_PREPARATION_FIXTURE_ROOT", previousFixture, 1)
+                        setenv("MAX_PREPARATION_FIXTURE_ROOT", previousFixture, 1)
                     } else {
-                        unsetenv("AUROTRONE_PREPARATION_FIXTURE_ROOT")
+                        unsetenv("MAX_PREPARATION_FIXTURE_ROOT")
                     }
                 }
                 let published: [String: Any] = [
@@ -1782,7 +1782,7 @@ extension AppStateIsolationTests {
                             receipt: receipt,
                             owner: .legacyCanonical)
                         if scenario == "late-wrapper" {
-                            try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: wrapper)
+                            try Data("#!/bin/sh\nexec /operator/max \"$@\"\n".utf8).write(to: wrapper)
                         } else if scenario == "late-alias" {
                             try FileManager.default.copyItem(at: fixture.nodeRoot, to: replacement)
                             try FileManager.default.removeItem(at: alias)

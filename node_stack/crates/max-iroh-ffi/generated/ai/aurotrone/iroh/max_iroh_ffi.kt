@@ -3,7 +3,7 @@
 
 @file:Suppress("NAME_SHADOWING")
 
-package ai.aurotrone.iroh
+package ai.max.iroh
 
 // Common helper code.
 //
@@ -66,7 +66,7 @@ open class RustBuffer : Structure() {
     companion object {
         internal fun alloc(size: ULong = 0UL) = uniffiRustCall() { status ->
             // Note: need to convert the size to a `Long` value to make this work with JVM.
-            UniffiLib.ffi_aurotrone_iroh_ffi_rustbuffer_alloc(size.toLong(), status)
+            UniffiLib.ffi_max_iroh_ffi_rustbuffer_alloc(size.toLong(), status)
         }.also {
             if(it.data == null) {
                throw RuntimeException("RustBuffer.alloc() returned null data pointer (size=${size})")
@@ -82,7 +82,7 @@ open class RustBuffer : Structure() {
         }
 
         internal fun free(buf: RustBuffer.ByValue) = uniffiRustCall() { status ->
-            UniffiLib.ffi_aurotrone_iroh_ffi_rustbuffer_free(buf, status)
+            UniffiLib.ffi_max_iroh_ffi_rustbuffer_free(buf, status)
         }
     }
 
@@ -362,7 +362,7 @@ private fun findLibraryName(componentName: String): String {
     if (libOverride != null) {
         return libOverride
     }
-    return "aurotrone_iroh_ffi"
+    return "max_iroh_ffi"
 }
 
 // Define FFI callback types
@@ -639,55 +639,55 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 // We now use JNA's "direct mapping" - unclear if same considerations apply exactly.
 internal object IntegrityCheckingUniffiLib {
     init {
-        Native.register(IntegrityCheckingUniffiLib::class.java, findLibraryName(componentName = "aurotrone_iroh_ffi"))
+        Native.register(IntegrityCheckingUniffiLib::class.java, findLibraryName(componentName = "max_iroh_ffi"))
         uniffiCheckContractApiVersion(this)
         uniffiCheckApiChecksums(this)
     }
-    external fun uniffi_aurotrone_iroh_ffi_checksum_func_bind(
+    external fun uniffi_max_iroh_ffi_checksum_func_bind(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_canceltoken_cancel(
+    external fun uniffi_max_iroh_ffi_checksum_method_canceltoken_cancel(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_connection_accept_bi(
+    external fun uniffi_max_iroh_ffi_checksum_method_connection_accept_bi(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_connection_close(
+    external fun uniffi_max_iroh_ffi_checksum_method_connection_close(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_connection_closed(
+    external fun uniffi_max_iroh_ffi_checksum_method_connection_closed(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_connection_open_bi(
+    external fun uniffi_max_iroh_ffi_checksum_method_connection_open_bi(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_connection_remote_id(
+    external fun uniffi_max_iroh_ffi_checksum_method_connection_remote_id(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_connection_set_max_concurrent_bi_streams(
+    external fun uniffi_max_iroh_ffi_checksum_method_connection_set_max_concurrent_bi_streams(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_connection_tls_exporter_binding(
+    external fun uniffi_max_iroh_ffi_checksum_method_connection_tls_exporter_binding(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_accept(
+    external fun uniffi_max_iroh_ffi_checksum_method_endpoint_accept(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_bound_sockets(
+    external fun uniffi_max_iroh_ffi_checksum_method_endpoint_bound_sockets(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_connect(
+    external fun uniffi_max_iroh_ffi_checksum_method_endpoint_connect(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_id(
+    external fun uniffi_max_iroh_ffi_checksum_method_endpoint_id(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_shutdown(
+    external fun uniffi_max_iroh_ffi_checksum_method_endpoint_shutdown(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_watch_home_relay(
+    external fun uniffi_max_iroh_ffi_checksum_method_endpoint_watch_home_relay(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_homerelaywatcher_next(
+    external fun uniffi_max_iroh_ffi_checksum_method_homerelaywatcher_next(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_recvstream_read(
+    external fun uniffi_max_iroh_ffi_checksum_method_recvstream_read(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_recvstream_stop(
+    external fun uniffi_max_iroh_ffi_checksum_method_recvstream_stop(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_sendstream_finish(
+    external fun uniffi_max_iroh_ffi_checksum_method_sendstream_finish(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_sendstream_reset(
+    external fun uniffi_max_iroh_ffi_checksum_method_sendstream_reset(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_method_sendstream_write(
+    external fun uniffi_max_iroh_ffi_checksum_method_sendstream_write(
     ): Int
-    external fun uniffi_aurotrone_iroh_ffi_checksum_constructor_canceltoken_new(
+    external fun uniffi_max_iroh_ffi_checksum_constructor_canceltoken_new(
     ): Int
-    external fun ffi_aurotrone_iroh_ffi_uniffi_contract_version(
+    external fun ffi_max_iroh_ffi_uniffi_contract_version(
     ): Int
 
 
@@ -702,180 +702,180 @@ internal object UniffiLib {
 
 
     init {
-        Native.register(UniffiLib::class.java, findLibraryName(componentName = "aurotrone_iroh_ffi"))
+        Native.register(UniffiLib::class.java, findLibraryName(componentName = "max_iroh_ffi"))
 
     }
-    external fun uniffi_aurotrone_iroh_ffi_fn_clone_canceltoken(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_max_iroh_ffi_fn_clone_canceltoken(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_free_canceltoken(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_free_canceltoken(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Unit
-external fun uniffi_aurotrone_iroh_ffi_fn_constructor_canceltoken_new(uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_constructor_canceltoken_new(uniffi_out_err: UniffiRustCallStatus,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_method_canceltoken_cancel(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_method_canceltoken_cancel(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Unit
-external fun uniffi_aurotrone_iroh_ffi_fn_clone_connection(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_clone_connection(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_free_connection(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_free_connection(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Unit
-external fun uniffi_aurotrone_iroh_ffi_fn_method_connection_accept_bi(`ptr`: Long,`cancel`: RustBuffer.ByValue,
+external fun uniffi_max_iroh_ffi_fn_method_connection_accept_bi(`ptr`: Long,`cancel`: RustBuffer.ByValue,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_method_connection_close(`ptr`: Long,`code`: Long,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_method_connection_close(`ptr`: Long,`code`: Long,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
 ): Unit
-external fun uniffi_aurotrone_iroh_ffi_fn_method_connection_closed(`ptr`: Long,
+external fun uniffi_max_iroh_ffi_fn_method_connection_closed(`ptr`: Long,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_method_connection_open_bi(`ptr`: Long,`cancel`: RustBuffer.ByValue,
+external fun uniffi_max_iroh_ffi_fn_method_connection_open_bi(`ptr`: Long,`cancel`: RustBuffer.ByValue,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_method_connection_remote_id(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_method_connection_remote_id(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): RustBuffer.ByValue
-external fun uniffi_aurotrone_iroh_ffi_fn_method_connection_set_max_concurrent_bi_streams(`ptr`: Long,`count`: Int,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_method_connection_set_max_concurrent_bi_streams(`ptr`: Long,`count`: Int,uniffi_out_err: UniffiRustCallStatus,
 ): Unit
-external fun uniffi_aurotrone_iroh_ffi_fn_method_connection_tls_exporter_binding(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_method_connection_tls_exporter_binding(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): RustBuffer.ByValue
-external fun uniffi_aurotrone_iroh_ffi_fn_clone_endpoint(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_clone_endpoint(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_free_endpoint(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_free_endpoint(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Unit
-external fun uniffi_aurotrone_iroh_ffi_fn_method_endpoint_accept(`ptr`: Long,
+external fun uniffi_max_iroh_ffi_fn_method_endpoint_accept(`ptr`: Long,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_method_endpoint_bound_sockets(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_method_endpoint_bound_sockets(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): RustBuffer.ByValue
-external fun uniffi_aurotrone_iroh_ffi_fn_method_endpoint_connect(`ptr`: Long,`endpointId`: RustBuffer.ByValue,`alpn`: RustBuffer.ByValue,`relayUrl`: RustBuffer.ByValue,`directAddrs`: RustBuffer.ByValue,`cancel`: RustBuffer.ByValue,
+external fun uniffi_max_iroh_ffi_fn_method_endpoint_connect(`ptr`: Long,`endpointId`: RustBuffer.ByValue,`alpn`: RustBuffer.ByValue,`relayUrl`: RustBuffer.ByValue,`directAddrs`: RustBuffer.ByValue,`cancel`: RustBuffer.ByValue,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_method_endpoint_id(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_method_endpoint_id(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): RustBuffer.ByValue
-external fun uniffi_aurotrone_iroh_ffi_fn_method_endpoint_shutdown(`ptr`: Long,
+external fun uniffi_max_iroh_ffi_fn_method_endpoint_shutdown(`ptr`: Long,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_method_endpoint_watch_home_relay(`ptr`: Long,
+external fun uniffi_max_iroh_ffi_fn_method_endpoint_watch_home_relay(`ptr`: Long,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_clone_homerelaywatcher(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_clone_homerelaywatcher(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_free_homerelaywatcher(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_free_homerelaywatcher(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Unit
-external fun uniffi_aurotrone_iroh_ffi_fn_method_homerelaywatcher_next(`ptr`: Long,
+external fun uniffi_max_iroh_ffi_fn_method_homerelaywatcher_next(`ptr`: Long,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_clone_recvstream(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_clone_recvstream(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_free_recvstream(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_free_recvstream(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Unit
-external fun uniffi_aurotrone_iroh_ffi_fn_method_recvstream_read(`ptr`: Long,`max`: Int,
+external fun uniffi_max_iroh_ffi_fn_method_recvstream_read(`ptr`: Long,`max`: Int,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_method_recvstream_stop(`ptr`: Long,`code`: Long,
+external fun uniffi_max_iroh_ffi_fn_method_recvstream_stop(`ptr`: Long,`code`: Long,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_clone_sendstream(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_clone_sendstream(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_free_sendstream(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun uniffi_max_iroh_ffi_fn_free_sendstream(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Unit
-external fun uniffi_aurotrone_iroh_ffi_fn_method_sendstream_finish(`ptr`: Long,
+external fun uniffi_max_iroh_ffi_fn_method_sendstream_finish(`ptr`: Long,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_method_sendstream_reset(`ptr`: Long,`code`: Long,
+external fun uniffi_max_iroh_ffi_fn_method_sendstream_reset(`ptr`: Long,`code`: Long,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_method_sendstream_write(`ptr`: Long,`data`: RustBuffer.ByValue,
+external fun uniffi_max_iroh_ffi_fn_method_sendstream_write(`ptr`: Long,`data`: RustBuffer.ByValue,
 ): Long
-external fun uniffi_aurotrone_iroh_ffi_fn_func_bind(`secretKey`: RustBuffer.ByValue,`relayUrl`: RustBuffer.ByValue,`alpns`: RustBuffer.ByValue,`ipTransports`: Byte,`keepAliveMs`: Int,
+external fun uniffi_max_iroh_ffi_fn_func_bind(`secretKey`: RustBuffer.ByValue,`relayUrl`: RustBuffer.ByValue,`alpns`: RustBuffer.ByValue,`ipTransports`: Byte,`keepAliveMs`: Int,
 ): Long
-external fun ffi_aurotrone_iroh_ffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): RustBuffer.ByValue
-external fun ffi_aurotrone_iroh_ffi_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus,
 ): RustBuffer.ByValue
-external fun ffi_aurotrone_iroh_ffi_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): RustBuffer.ByValue
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_u8(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_u8(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_u8(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_u8(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Int
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_i8(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_i8(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_i8(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_i8(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Byte
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_u16(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_u16(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_u16(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_u16(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Int
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_i16(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_i16(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_i16(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_i16(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Short
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_u32(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_u32(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_u32(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_u32(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Int
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_i32(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_i32(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_i32(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_i32(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Int
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_u64(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_u64(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_u64(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_u64(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Long
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_i64(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_i64(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_i64(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_i64(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Long
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_f32(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_f32(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_f32(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_f32(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Float
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_f64(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_f64(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_f64(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_f64(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Double
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_rust_buffer(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_rust_buffer(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_rust_buffer(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): RustBuffer.ByValue
-external fun ffi_aurotrone_iroh_ffi_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+external fun ffi_max_iroh_ffi_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_cancel_void(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_cancel_void(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_free_void(`handle`: Long,
+external fun ffi_max_iroh_ffi_rust_future_free_void(`handle`: Long,
 ): Unit
-external fun ffi_aurotrone_iroh_ffi_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+external fun ffi_max_iroh_ffi_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
 ): Unit
 
 
@@ -885,77 +885,77 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
     // Get the bindings contract version from our ComponentInterface
     val bindings_contract_version = 30
     // Get the scaffolding contract version by calling the into the dylib
-    val scaffolding_contract_version = lib.ffi_aurotrone_iroh_ffi_uniffi_contract_version()
+    val scaffolding_contract_version = lib.ffi_max_iroh_ffi_uniffi_contract_version()
     if (bindings_contract_version != scaffolding_contract_version) {
         throw RuntimeException("UniFFI contract version mismatch: try cleaning and rebuilding your project")
     }
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_func_bind() != 42850) {
+    if (lib.uniffi_max_iroh_ffi_checksum_func_bind() != 42850) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_canceltoken_cancel() != 43830) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_canceltoken_cancel() != 43830) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_connection_accept_bi() != 34083) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_connection_accept_bi() != 34083) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_connection_close() != 50949) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_connection_close() != 50949) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_connection_closed() != 25800) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_connection_closed() != 25800) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_connection_open_bi() != 13239) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_connection_open_bi() != 13239) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_connection_remote_id() != 34609) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_connection_remote_id() != 34609) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_connection_set_max_concurrent_bi_streams() != 56518) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_connection_set_max_concurrent_bi_streams() != 56518) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_connection_tls_exporter_binding() != 30068) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_connection_tls_exporter_binding() != 30068) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_accept() != 57964) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_endpoint_accept() != 57964) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_bound_sockets() != 41913) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_endpoint_bound_sockets() != 41913) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_connect() != 30078) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_endpoint_connect() != 30078) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_id() != 27641) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_endpoint_id() != 27641) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_shutdown() != 47063) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_endpoint_shutdown() != 47063) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_endpoint_watch_home_relay() != 47564) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_endpoint_watch_home_relay() != 47564) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_homerelaywatcher_next() != 32869) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_homerelaywatcher_next() != 32869) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_recvstream_read() != 45479) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_recvstream_read() != 45479) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_recvstream_stop() != 28272) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_recvstream_stop() != 28272) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_sendstream_finish() != 60452) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_sendstream_finish() != 60452) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_sendstream_reset() != 60998) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_sendstream_reset() != 60998) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_method_sendstream_write() != 38839) {
+    if (lib.uniffi_max_iroh_ffi_checksum_method_sendstream_write() != 38839) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_aurotrone_iroh_ffi_checksum_constructor_canceltoken_new() != 38268) {
+    if (lib.uniffi_max_iroh_ffi_checksum_constructor_canceltoken_new() != 38268) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -1444,7 +1444,7 @@ open class CancelToken: Disposable, AutoCloseable, CancelTokenInterface
     constructor() :
         this(UniffiWithHandle,
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_aurotrone_iroh_ffi_fn_constructor_canceltoken_new(
+    UniffiLib.uniffi_max_iroh_ffi_fn_constructor_canceltoken_new(
 
         _status)
 }
@@ -1504,7 +1504,7 @@ open class CancelToken: Disposable, AutoCloseable, CancelTokenInterface
                 return;
             }
             uniffiRustCall { status ->
-                UniffiLib.uniffi_aurotrone_iroh_ffi_fn_free_canceltoken(handle, status)
+                UniffiLib.uniffi_max_iroh_ffi_fn_free_canceltoken(handle, status)
             }
         }
     }
@@ -1517,7 +1517,7 @@ open class CancelToken: Disposable, AutoCloseable, CancelTokenInterface
             throw InternalException("uniffiCloneHandle() called on NoHandle object");
         }
         return uniffiRustCall() { status ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_clone_canceltoken(handle, status)
+            UniffiLib.uniffi_max_iroh_ffi_fn_clone_canceltoken(handle, status)
         }
     }
 
@@ -1525,7 +1525,7 @@ open class CancelToken: Disposable, AutoCloseable, CancelTokenInterface
         =
     callWithHandle {
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_canceltoken_cancel(
+    UniffiLib.uniffi_max_iroh_ffi_fn_method_canceltoken_cancel(
         it,
         _status)
 }
@@ -1771,7 +1771,7 @@ open class Connection: Disposable, AutoCloseable, ConnectionInterface
                 return;
             }
             uniffiRustCall { status ->
-                UniffiLib.uniffi_aurotrone_iroh_ffi_fn_free_connection(handle, status)
+                UniffiLib.uniffi_max_iroh_ffi_fn_free_connection(handle, status)
             }
         }
     }
@@ -1784,7 +1784,7 @@ open class Connection: Disposable, AutoCloseable, ConnectionInterface
             throw InternalException("uniffiCloneHandle() called on NoHandle object");
         }
         return uniffiRustCall() { status ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_clone_connection(handle, status)
+            UniffiLib.uniffi_max_iroh_ffi_fn_clone_connection(handle, status)
         }
     }
 
@@ -1797,14 +1797,14 @@ open class Connection: Disposable, AutoCloseable, ConnectionInterface
     override suspend fun `acceptBi`(`cancel`: CancelToken?) : BiStream {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_connection_accept_bi(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_connection_accept_bi(
                 uniffiHandle,
                 FfiConverterOptionalTypeCancelToken.lower(`cancel`),
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_rust_buffer(future) },
         // lift function
         { FfiConverterTypeBiStream.lift(it) },
         // Error FFI converter
@@ -1817,7 +1817,7 @@ open class Connection: Disposable, AutoCloseable, ConnectionInterface
         =
     callWithHandle {
     uniffiRustCallWithError(IrohException) { _status ->
-    UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_connection_close(
+    UniffiLib.uniffi_max_iroh_ffi_fn_method_connection_close(
         it,
         FfiConverterLong.lower(`code`),FfiConverterByteArray.lower(`reason`),_status)
 }
@@ -1830,14 +1830,14 @@ open class Connection: Disposable, AutoCloseable, ConnectionInterface
     override suspend fun `closed`() : CloseInfo {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_connection_closed(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_connection_closed(
                 uniffiHandle,
 
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_rust_buffer(future) },
         // lift function
         { FfiConverterTypeCloseInfo.lift(it) },
         // Error FFI converter
@@ -1854,14 +1854,14 @@ open class Connection: Disposable, AutoCloseable, ConnectionInterface
     override suspend fun `openBi`(`cancel`: CancelToken?) : BiStream {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_connection_open_bi(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_connection_open_bi(
                 uniffiHandle,
                 FfiConverterOptionalTypeCancelToken.lower(`cancel`),
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_rust_buffer(future) },
         // lift function
         { FfiConverterTypeBiStream.lift(it) },
         // Error FFI converter
@@ -1873,7 +1873,7 @@ open class Connection: Disposable, AutoCloseable, ConnectionInterface
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_connection_remote_id(
+    UniffiLib.uniffi_max_iroh_ffi_fn_method_connection_remote_id(
         it,
         _status)
 }
@@ -1886,7 +1886,7 @@ open class Connection: Disposable, AutoCloseable, ConnectionInterface
         =
     callWithHandle {
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_connection_set_max_concurrent_bi_streams(
+    UniffiLib.uniffi_max_iroh_ffi_fn_method_connection_set_max_concurrent_bi_streams(
         it,
         FfiConverterUInt.lower(`count`),_status)
 }
@@ -1899,7 +1899,7 @@ open class Connection: Disposable, AutoCloseable, ConnectionInterface
             return FfiConverterByteArray.lift(
     callWithHandle {
     uniffiRustCallWithError(IrohException) { _status ->
-    UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_connection_tls_exporter_binding(
+    UniffiLib.uniffi_max_iroh_ffi_fn_method_connection_tls_exporter_binding(
         it,
         _status)
 }
@@ -2141,7 +2141,7 @@ open class Endpoint: Disposable, AutoCloseable, EndpointInterface
                 return;
             }
             uniffiRustCall { status ->
-                UniffiLib.uniffi_aurotrone_iroh_ffi_fn_free_endpoint(handle, status)
+                UniffiLib.uniffi_max_iroh_ffi_fn_free_endpoint(handle, status)
             }
         }
     }
@@ -2154,7 +2154,7 @@ open class Endpoint: Disposable, AutoCloseable, EndpointInterface
             throw InternalException("uniffiCloneHandle() called on NoHandle object");
         }
         return uniffiRustCall() { status ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_clone_endpoint(handle, status)
+            UniffiLib.uniffi_max_iroh_ffi_fn_clone_endpoint(handle, status)
         }
     }
 
@@ -2164,14 +2164,14 @@ open class Endpoint: Disposable, AutoCloseable, EndpointInterface
     override suspend fun `accept`() : Connection? {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_endpoint_accept(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_endpoint_accept(
                 uniffiHandle,
 
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_rust_buffer(future) },
         // lift function
         { FfiConverterOptionalTypeConnection.lift(it) },
         // Error FFI converter
@@ -2183,7 +2183,7 @@ open class Endpoint: Disposable, AutoCloseable, EndpointInterface
             return FfiConverterSequenceString.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_endpoint_bound_sockets(
+    UniffiLib.uniffi_max_iroh_ffi_fn_method_endpoint_bound_sockets(
         it,
         _status)
 }
@@ -2201,14 +2201,14 @@ open class Endpoint: Disposable, AutoCloseable, EndpointInterface
     override suspend fun `connect`(`endpointId`: kotlin.String, `alpn`: kotlin.ByteArray, `relayUrl`: kotlin.String?, `directAddrs`: List<kotlin.String>, `cancel`: CancelToken?) : Connection {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_endpoint_connect(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_endpoint_connect(
                 uniffiHandle,
                 FfiConverterString.lower(`endpointId`),FfiConverterByteArray.lower(`alpn`),FfiConverterOptionalString.lower(`relayUrl`),FfiConverterSequenceString.lower(`directAddrs`),FfiConverterOptionalTypeCancelToken.lower(`cancel`),
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_u64(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_u64(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_u64(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_u64(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_u64(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_u64(future) },
         // lift function
         { FfiConverterTypeConnection.lift(it) },
         // Error FFI converter
@@ -2220,7 +2220,7 @@ open class Endpoint: Disposable, AutoCloseable, EndpointInterface
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_endpoint_id(
+    UniffiLib.uniffi_max_iroh_ffi_fn_method_endpoint_id(
         it,
         _status)
 }
@@ -2234,14 +2234,14 @@ open class Endpoint: Disposable, AutoCloseable, EndpointInterface
     override suspend fun `shutdown`() {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_endpoint_shutdown(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_endpoint_shutdown(
                 uniffiHandle,
 
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_void(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_void(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_void(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_void(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_void(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_void(future) },
         // lift function
         { Unit },
 
@@ -2255,14 +2255,14 @@ open class Endpoint: Disposable, AutoCloseable, EndpointInterface
     override suspend fun `watchHomeRelay`() : HomeRelayWatcher {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_endpoint_watch_home_relay(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_endpoint_watch_home_relay(
                 uniffiHandle,
 
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_u64(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_u64(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_u64(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_u64(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_u64(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_u64(future) },
         // lift function
         { FfiConverterTypeHomeRelayWatcher.lift(it) },
         // Error FFI converter
@@ -2490,7 +2490,7 @@ open class HomeRelayWatcher: Disposable, AutoCloseable, HomeRelayWatcherInterfac
                 return;
             }
             uniffiRustCall { status ->
-                UniffiLib.uniffi_aurotrone_iroh_ffi_fn_free_homerelaywatcher(handle, status)
+                UniffiLib.uniffi_max_iroh_ffi_fn_free_homerelaywatcher(handle, status)
             }
         }
     }
@@ -2503,7 +2503,7 @@ open class HomeRelayWatcher: Disposable, AutoCloseable, HomeRelayWatcherInterfac
             throw InternalException("uniffiCloneHandle() called on NoHandle object");
         }
         return uniffiRustCall() { status ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_clone_homerelaywatcher(handle, status)
+            UniffiLib.uniffi_max_iroh_ffi_fn_clone_homerelaywatcher(handle, status)
         }
     }
 
@@ -2512,14 +2512,14 @@ open class HomeRelayWatcher: Disposable, AutoCloseable, HomeRelayWatcherInterfac
     override suspend fun `next`() : List<HomeRelayStatus>? {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_homerelaywatcher_next(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_homerelaywatcher_next(
                 uniffiHandle,
 
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_rust_buffer(future) },
         // lift function
         { FfiConverterOptionalSequenceTypeHomeRelayStatus.lift(it) },
         // Error FFI converter
@@ -2749,7 +2749,7 @@ open class RecvStream: Disposable, AutoCloseable, RecvStreamInterface
                 return;
             }
             uniffiRustCall { status ->
-                UniffiLib.uniffi_aurotrone_iroh_ffi_fn_free_recvstream(handle, status)
+                UniffiLib.uniffi_max_iroh_ffi_fn_free_recvstream(handle, status)
             }
         }
     }
@@ -2762,7 +2762,7 @@ open class RecvStream: Disposable, AutoCloseable, RecvStreamInterface
             throw InternalException("uniffiCloneHandle() called on NoHandle object");
         }
         return uniffiRustCall() { status ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_clone_recvstream(handle, status)
+            UniffiLib.uniffi_max_iroh_ffi_fn_clone_recvstream(handle, status)
         }
     }
 
@@ -2772,14 +2772,14 @@ open class RecvStream: Disposable, AutoCloseable, RecvStreamInterface
     override suspend fun `read`(`max`: kotlin.UInt) : kotlin.ByteArray? {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_recvstream_read(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_recvstream_read(
                 uniffiHandle,
                 FfiConverterUInt.lower(`max`),
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_rust_buffer(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_rust_buffer(future) },
         // lift function
         { FfiConverterOptionalByteArray.lift(it) },
         // Error FFI converter
@@ -2793,14 +2793,14 @@ open class RecvStream: Disposable, AutoCloseable, RecvStreamInterface
     override suspend fun `stop`(`code`: kotlin.Long) {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_recvstream_stop(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_recvstream_stop(
                 uniffiHandle,
                 FfiConverterLong.lower(`code`),
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_void(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_void(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_void(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_void(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_void(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_void(future) },
         // lift function
         { Unit },
 
@@ -3033,7 +3033,7 @@ open class SendStream: Disposable, AutoCloseable, SendStreamInterface
                 return;
             }
             uniffiRustCall { status ->
-                UniffiLib.uniffi_aurotrone_iroh_ffi_fn_free_sendstream(handle, status)
+                UniffiLib.uniffi_max_iroh_ffi_fn_free_sendstream(handle, status)
             }
         }
     }
@@ -3046,7 +3046,7 @@ open class SendStream: Disposable, AutoCloseable, SendStreamInterface
             throw InternalException("uniffiCloneHandle() called on NoHandle object");
         }
         return uniffiRustCall() { status ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_clone_sendstream(handle, status)
+            UniffiLib.uniffi_max_iroh_ffi_fn_clone_sendstream(handle, status)
         }
     }
 
@@ -3056,14 +3056,14 @@ open class SendStream: Disposable, AutoCloseable, SendStreamInterface
     override suspend fun `finish`() {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_sendstream_finish(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_sendstream_finish(
                 uniffiHandle,
 
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_void(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_void(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_void(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_void(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_void(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_void(future) },
         // lift function
         { Unit },
 
@@ -3078,14 +3078,14 @@ open class SendStream: Disposable, AutoCloseable, SendStreamInterface
     override suspend fun `reset`(`code`: kotlin.Long) {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_sendstream_reset(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_sendstream_reset(
                 uniffiHandle,
                 FfiConverterLong.lower(`code`),
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_void(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_void(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_void(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_void(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_void(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_void(future) },
         // lift function
         { Unit },
 
@@ -3100,14 +3100,14 @@ open class SendStream: Disposable, AutoCloseable, SendStreamInterface
     override suspend fun `write`(`data`: kotlin.ByteArray) {
         return uniffiRustCallAsync(
         callWithHandle { uniffiHandle ->
-            UniffiLib.uniffi_aurotrone_iroh_ffi_fn_method_sendstream_write(
+            UniffiLib.uniffi_max_iroh_ffi_fn_method_sendstream_write(
                 uniffiHandle,
                 FfiConverterByteArray.lower(`data`),
             )
         },
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_void(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_void(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_void(future) },
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_void(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_void(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_void(future) },
         // lift function
         { Unit },
 
@@ -3771,10 +3771,10 @@ public object FfiConverterSequenceTypeHomeRelayStatus: FfiConverterRustBuffer<Li
     @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
      suspend fun `bind`(`secretKey`: kotlin.ByteArray, `relayUrl`: kotlin.String?, `alpns`: List<kotlin.ByteArray>, `ipTransports`: kotlin.Boolean, `keepAliveMs`: kotlin.UInt) : Endpoint {
         return uniffiRustCallAsync(
-        UniffiLib.uniffi_aurotrone_iroh_ffi_fn_func_bind(FfiConverterByteArray.lower(`secretKey`),FfiConverterOptionalString.lower(`relayUrl`),FfiConverterSequenceByteArray.lower(`alpns`),FfiConverterBoolean.lower(`ipTransports`),FfiConverterUInt.lower(`keepAliveMs`),),
-        { future, callback, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_poll_u64(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_complete_u64(future, continuation) },
-        { future -> UniffiLib.ffi_aurotrone_iroh_ffi_rust_future_free_u64(future) },
+        UniffiLib.uniffi_max_iroh_ffi_fn_func_bind(FfiConverterByteArray.lower(`secretKey`),FfiConverterOptionalString.lower(`relayUrl`),FfiConverterSequenceByteArray.lower(`alpns`),FfiConverterBoolean.lower(`ipTransports`),FfiConverterUInt.lower(`keepAliveMs`),),
+        { future, callback, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_poll_u64(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_max_iroh_ffi_rust_future_complete_u64(future, continuation) },
+        { future -> UniffiLib.ffi_max_iroh_ffi_rust_future_free_u64(future) },
         // lift function
         { FfiConverterTypeEndpoint.lift(it) },
         // Error FFI converter

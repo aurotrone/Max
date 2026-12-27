@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 import java.time.Instant
 import java.time.ZoneId

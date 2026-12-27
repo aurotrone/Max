@@ -1,5 +1,5 @@
 import AppKit
-import AurotroneChatUI
+import MaxChatUI
 import SwiftUI
 
 struct PostUpdateView: View {
@@ -7,7 +7,7 @@ struct PostUpdateView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            GlowingAurotroneIcon(size: 150, mood: self.model.mood)
+            GlowingMaxIcon(size: 150, mood: self.model.mood)
                 .frame(height: 205)
 
             VStack(spacing: 18) {

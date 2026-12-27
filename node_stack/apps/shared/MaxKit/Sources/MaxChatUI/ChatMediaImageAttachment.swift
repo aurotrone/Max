@@ -12,7 +12,7 @@ enum ChatMediaImageDecoder {
     static let maximumThumbnailPixels = 2048
     static let composerPreviewShortSidePixels = 56 * 3
 
-    static func decode(_ data: Data, maxPixelSize: Int = maximumThumbnailPixels) -> AurotronePlatformImage? {
+    static func decode(_ data: Data, maxPixelSize: Int = maximumThumbnailPixels) -> MaxPlatformImage? {
         self.decodePixels(data, maxPixelSize: maxPixelSize).map(self.platformImage)
     }
 
@@ -23,7 +23,7 @@ enum ChatMediaImageDecoder {
         return self.decode(source, maxPixelSize: maxPixelSize)
     }
 
-    static func decodeComposerPreview(_ data: Data) -> AurotronePlatformImage? {
+    static func decodeComposerPreview(_ data: Data) -> MaxPlatformImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let width = properties[kCGImagePropertyPixelWidth] as? Int,
@@ -46,7 +46,7 @@ enum ChatMediaImageDecoder {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
-    private static func platformImage(_ cgImage: CGImage) -> AurotronePlatformImage {
+    private static func platformImage(_ cgImage: CGImage) -> MaxPlatformImage {
         #if canImport(AppKit)
         return NSImage(cgImage: cgImage, size: .zero)
         #elseif canImport(UIKit)
@@ -129,7 +129,7 @@ struct ChatImageLoadFailure: View {
     var body: some View {
         VStack(spacing: 6) {
             Image(systemName: "photo.badge.exclamationmark")
-                .font(self.fullScreen ? .system(size: 36) : AurotroneChatTypography.footnote)
+                .font(self.fullScreen ? .system(size: 36) : MaxChatTypography.footnote)
                 .padding(.bottom, self.fullScreen ? 6 : 0)
                 .accessibilityHidden(true)
             Text(String(localized: "Couldn’t load image."))
@@ -146,7 +146,7 @@ struct ChatImageLoadFailure: View {
             .buttonStyle(.plain)
             .foregroundStyle(.primary)
         }
-        .font(self.fullScreen ? AurotroneChatTypography.body : AurotroneChatTypography.footnote)
+        .font(self.fullScreen ? MaxChatTypography.body : MaxChatTypography.footnote)
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
         .padding(8)
@@ -160,39 +160,39 @@ struct ChatImageLoadFailure: View {
 struct ChatUserImageSource {
     let loadID: String
     let memoryAlias: String?
-    let local: AurotroneChatMediaData?
+    let local: MaxChatMediaData?
 
-    static func isRenderable(_ att: AurotroneChatMessageContent) -> Bool {
+    static func isRenderable(_ att: MaxChatMessageContent) -> Bool {
         self.pageID(att) != nil
     }
 
     /// The photo's key in the memory cache and the viewer: its upload source once history names
     /// it, else the alias of the bytes the phone holds.
-    static func pageID(_ att: AurotroneChatMessageContent) -> String? {
+    static func pageID(_ att: MaxChatMessageContent) -> String? {
         guard att.mediaKind == .image else { return nil }
-        if let source = AurotroneChatInboundMedia.canonicalSource(att.url) {
+        if let source = MaxChatInboundMedia.canonicalSource(att.url) {
             return att.localImageData == nil ? source : "sent:\(source)"
         }
         return att.hasInlineImagePayload ? self.alias(att) : nil
     }
 
-    private static func alias(_ att: AurotroneChatMessageContent) -> String {
+    private static func alias(_ att: MaxChatMessageContent) -> String {
         "sent:\(att.fileName ?? ""):\(att.sizeBytes ?? -1)"
     }
 
     @MainActor
-    init?(_ att: AurotroneChatMessageContent) {
+    init?(_ att: MaxChatMessageContent) {
         guard let id = Self.pageID(att) else { return nil }
         self.loadID = id
         if let data = att.localImageData {
             self.memoryAlias = nil
-            self.local = AurotroneChatMediaData(data: data, mimeType: att.mimeType ?? "image/jpeg")
+            self.local = MaxChatMediaData(data: data, mimeType: att.mimeType ?? "image/jpeg")
             // The box takes its size before the first frame, from the header alone.
             if ChatMediaImageMemory.size(for: id) == nil, let size = Self.pixelSize(data) {
                 ChatMediaImageMemory.storeSize(size, for: id)
             }
         } else {
-            guard AurotroneChatInboundMedia.canonicalSource(att.url) != nil else { return nil }
+            guard MaxChatInboundMedia.canonicalSource(att.url) != nil else { return nil }
             self.memoryAlias = Self.alias(att)
             self.local = nil
         }
@@ -251,7 +251,7 @@ struct ChatImageBox: Layout {
 struct ChatMediaImageAttachment: View {
     private enum LoadState {
         case loading
-        case loaded(AurotronePlatformImage)
+        case loaded(MaxPlatformImage)
         case removed
         case unavailable
     }
@@ -261,7 +261,7 @@ struct ChatMediaImageAttachment: View {
     let resolverReady: Bool
     /// The message's images, so the viewer can page through them. Empty means just this one.
     let gallery: [ChatImageViewerItem]
-    let load: @MainActor @Sendable (String) async throws -> AurotroneChatLoadedMedia?
+    let load: @MainActor @Sendable (String) async throws -> MaxChatLoadedMedia?
     #if os(iOS)
     /// The source's pixel size, when the Gateway sends it.
     let gatewaySize: CGSize?
@@ -272,7 +272,7 @@ struct ChatMediaImageAttachment: View {
     /// What VoiceOver reads while the bytes load, when the label alone would not say so.
     let loadingLabel: String?
     /// The viewer's loader, when the transcript's reads a smaller rendition than the original.
-    let viewerLoad: (@MainActor @Sendable (String) async throws -> AurotroneChatLoadedMedia?)?
+    let viewerLoad: (@MainActor @Sendable (String) async throws -> MaxChatLoadedMedia?)?
     /// Keeps the last known size while an evicted image reloads.
     @State private var rememberedSize: CGSize?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -298,8 +298,8 @@ struct ChatMediaImageAttachment: View {
         loadingLabel: String? = nil,
         resolverReady: Bool,
         gallery: [ChatImageViewerItem] = [],
-        load: @escaping @MainActor @Sendable (String) async throws -> AurotroneChatLoadedMedia?,
-        viewerLoad: (@MainActor @Sendable (String) async throws -> AurotroneChatLoadedMedia?)? = nil)
+        load: @escaping @MainActor @Sendable (String) async throws -> MaxChatLoadedMedia?,
+        viewerLoad: (@MainActor @Sendable (String) async throws -> MaxChatLoadedMedia?)? = nil)
     {
         self.artifactId = artifactId
         self.label = label
@@ -352,7 +352,7 @@ struct ChatMediaImageAttachment: View {
             ?? ChatImageBox(pixelSize: self.pixelSize, maxWidth: self.maxWidth)
         return box {
             ZStack {
-                shape.fill(AurotroneChatTheme.assistantText.opacity(0.07))
+                shape.fill(MaxChatTheme.assistantText.opacity(0.07))
                 switch self.state {
                 case .loading:
                     ChatImageLoadingSurface(animates: self.resolverReady && !self.reduceMotion)
@@ -390,7 +390,7 @@ struct ChatMediaImageAttachment: View {
                     .accessibilityHint(String(localized: "Opens the image full screen."))
                 case .removed:
                     Text(String(localized: "Image removed."))
-                        .font(AurotroneChatTypography.footnote)
+                        .font(MaxChatTypography.footnote)
                         .foregroundStyle(.secondary)
                 case .unavailable:
                     ChatImageLoadFailure {
@@ -440,7 +440,7 @@ struct ChatMediaImageAttachment: View {
                 HStack(spacing: 8) {
                     ProgressView()
                     Text(String(localized: "Loading image…"))
-                        .font(AurotroneChatTypography.footnote)
+                        .font(MaxChatTypography.footnote)
                         .foregroundStyle(.secondary)
                 }
                 .frame(minHeight: 88)
@@ -449,7 +449,7 @@ struct ChatMediaImageAttachment: View {
                 Button {
                     self.showsFullImage = true
                 } label: {
-                    AurotronePlatformImageFactory.image(image)
+                    MaxPlatformImageFactory.image(image)
                         .resizable()
                         .scaledToFit()
                         .frame(maxHeight: 320)

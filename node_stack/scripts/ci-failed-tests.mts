@@ -36,7 +36,7 @@ type Failure = {
 };
 const CONTROL_JOBS = new Set([
   "pr-failure-report",
-  "aurotrone/ci-gate",
+  "max/ci-gate",
   "Seal full release child evidence",
 ]);
 const usage =
@@ -45,7 +45,7 @@ const usage =
 export function parseArgs(argv: string[]) {
   const options = {
     target: "",
-    repo: "aurotrone/aurotrone",
+    repo: "max/Max",
     includePreExisting: false,
     run: false,
     json: false,
@@ -340,7 +340,7 @@ async function main() {
   if (options.run && command) {
     const child = spawnSync("pnpm", args, {
       stdio: options.json ? ["inherit", 2, 2] : "inherit",
-      env: { ...process.env, AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1" },
+      env: { ...process.env, MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1" },
     });
     if (child.error) {
       throw child.error;

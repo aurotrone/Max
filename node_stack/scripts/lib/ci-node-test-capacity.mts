@@ -36,7 +36,7 @@ function canUseSerialTooling16Runner(job: CompactNodeTestShard, runnerBackend?: 
         group.minTotalMemoryBytes === undefined &&
         !group.requiresDist &&
         !group.pretestBuildMode &&
-        group.env?.AUROTRONE_VITEST_MAX_WORKERS === "2" &&
+        group.env?.MAX_VITEST_MAX_WORKERS === "2" &&
         group.includePatterns &&
         group.includePatterns.length > 0 &&
         group.includePatterns.every((file) => !TOOLING_LARGE_CAPACITY_TEST_FILES.has(file)),
@@ -73,7 +73,7 @@ export function resolveSelectedNodeTestRunner(
         group.configs[0] === "test/vitest/vitest.gateway-database-workers.config.ts" &&
         group.includePatterns?.length === 1 &&
         group.includePatterns[0] === "src/gateway/board-store.test.ts" &&
-        group.env?.AUROTRONE_VITEST_MAX_WORKERS === "2" &&
+        group.env?.MAX_VITEST_MAX_WORKERS === "2" &&
         group.fallbackMaxWorkers === 2 &&
         group.minTotalMemoryBytes === 28 * 1024 ** 3;
       return (
@@ -92,9 +92,9 @@ export function resolveSelectedNodeTestRunner(
               (group.configs[0] === "test/vitest/vitest.agents-core.config.ts" &&
                 group.includePatterns[0] === "src/agents/cli-runner.helpers.test.ts")))) &&
         [BUNDLED_NODE_TEST_RUNNER, DEFAULT_NODE_TEST_RUNNER].includes(group.runner) &&
-        (group.env?.AUROTRONE_VITEST_MAX_WORKERS === "2" ||
-          (group.env?.AUROTRONE_VITEST_MAX_WORKERS === undefined &&
-            (job.env?.AUROTRONE_VITEST_MAX_WORKERS === "2" || group.fallbackMaxWorkers === 2))) &&
+        (group.env?.MAX_VITEST_MAX_WORKERS === "2" ||
+          (group.env?.MAX_VITEST_MAX_WORKERS === undefined &&
+            (job.env?.MAX_VITEST_MAX_WORKERS === "2" || group.fallbackMaxWorkers === 2))) &&
         (group.minTotalMemoryBytes === undefined || isQualifiedBoardStore) &&
         !group.requiresDist &&
         !group.pretestBuildMode &&
@@ -237,8 +237,8 @@ export function routeBoatNodeTestJobs<
       planConcurrency: 1,
       env: {
         ...job.env,
-        AUROTRONE_VITEST_MAX_WORKERS: String(
-          Math.min(2, Number(job.env?.AUROTRONE_VITEST_MAX_WORKERS ?? 2)),
+        MAX_VITEST_MAX_WORKERS: String(
+          Math.min(2, Number(job.env?.MAX_VITEST_MAX_WORKERS ?? 2)),
         ),
       },
       predictedSeconds: undefined,

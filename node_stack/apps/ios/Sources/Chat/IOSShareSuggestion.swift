@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 import Intents
-import AurotroneKit
+import MaxKit
 import OSLog
 
 /// Siri stores an opaque conversation ID, never an endpoint, session key, or message body.
@@ -17,7 +17,7 @@ struct IOSShareSuggestion {
     }
 
     static func group(for gateway: String) -> String {
-        "aurotrone.share." + Data(SHA256.hash(data: Data(gateway.utf8))).base64EncodedString()
+        "max.share." + Data(SHA256.hash(data: Data(gateway.utf8))).base64EncodedString()
     }
 
     var identifier: String {
@@ -68,5 +68,5 @@ struct IOSShareSuggestion {
         }
     }
 
-    private static let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "ShareSuggestions")
+    private static let logger = Logger(subsystem: "ai.maxfoundation.app", category: "ShareSuggestions")
 }

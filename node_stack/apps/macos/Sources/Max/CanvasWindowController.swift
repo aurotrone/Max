@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 import WebKit
 
 @MainActor

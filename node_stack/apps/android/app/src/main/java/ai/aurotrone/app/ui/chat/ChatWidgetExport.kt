@@ -1,7 +1,7 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.takeCodePoints
-import ai.aurotrone.app.takeUtf8Bytes
+import ai.max.app.takeCodePoints
+import ai.max.app.takeUtf8Bytes
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentValues

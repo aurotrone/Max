@@ -2,14 +2,14 @@ import Foundation
 import GRDB
 import OSLog
 
-private let draftLogger = Logger(subsystem: "ai.aurotrone", category: "AurotroneChatComposerDrafts")
+private let draftLogger = Logger(subsystem: "ai.max", category: "MaxChatComposerDrafts")
 
 /// One session's durable composer draft. `revision` is the composer edit
 /// counter at the last text save.
-public struct AurotroneChatComposerDraft: Equatable, Sendable {
+public struct MaxChatComposerDraft: Equatable, Sendable {
     struct Attachment: Equatable, Sendable {
         let position: Int
-        let attachment: AurotroneChatOutboxAttachment
+        let attachment: MaxChatOutboxAttachment
     }
 
     static let empty = Self(text: "", revision: 0, attachments: [])
@@ -24,7 +24,7 @@ public struct AurotroneChatComposerDraft: Equatable, Sendable {
     let attachments: [Attachment]
 }
 
-enum AurotroneChatComposerDraftAttachmentResult: Equatable, Sendable {
+enum MaxChatComposerDraftAttachmentResult: Equatable, Sendable {
     case inserted(position: Int)
     /// The draft would exceed the per-draft attachment budget.
     case draftFull
@@ -32,10 +32,10 @@ enum AurotroneChatComposerDraftAttachmentResult: Equatable, Sendable {
 }
 
 /// What moving an outbox row into a draft did.
-enum AurotroneChatOutboxMoveResult: Equatable, Sendable {
+enum MaxChatOutboxMoveResult: Equatable, Sendable {
     /// The row left the outbox; `attachments` are the rows appended to the
     /// draft, in the command's order.
-    case moved(attachments: [AurotroneChatComposerDraft.Attachment])
+    case moved(attachments: [MaxChatComposerDraft.Attachment])
     /// Canonical history proves delivery; the draft is untouched.
     case confirmed
     /// Claimed, possibly accepted, already removed, or no longer the proven failure.
@@ -47,7 +47,7 @@ enum AurotroneChatOutboxMoveResult: Equatable, Sendable {
 
 /// What a send took from its draft: text saved at or before `revision` and
 /// the stored attachments it carried.
-struct AurotroneChatComposerDraftConsumption: Equatable, Sendable {
+struct MaxChatComposerDraftConsumption: Equatable, Sendable {
     let draftKey: String
     let revision: UInt64?
     let attachmentPositions: [Int]
@@ -74,12 +74,12 @@ final class ComposerDraftWriteChain: @unchecked Sendable {
     }
 }
 
-extension AurotroneChatSQLiteTranscriptCache {
+extension MaxChatSQLiteTranscriptCache {
     // MARK: - Client-state composer drafts
 
     /// Quick Chat edits text independently of the full composer's text and attachments.
     /// Both use the same gateway-scoped draft table and ordered writes.
-    private nonisolated static func quickChatDraftKey(_ target: AurotroneChatSessionTarget?) -> String {
+    private nonisolated static func quickChatDraftKey(_ target: MaxChatSessionTarget?) -> String {
         guard let target else { return "quick-chat\u{0}" }
         return "quick-chat\u{0}\(target.agentID ?? "")\u{0}\(target.sessionKey)"
     }
@@ -88,14 +88,14 @@ extension AurotroneChatSQLiteTranscriptCache {
         await self.databases.composerDraftWrites.tail?.value
     }
 
-    public nonisolated func quickChatDraft(for target: AurotroneChatSessionTarget?) async -> String? {
+    public nonisolated func quickChatDraft(for target: MaxChatSessionTarget?) async -> String? {
         await self.flushComposerDraftWrites()
         return await self.loadComposerDraft(key: Self.quickChatDraftKey(target))?.text
     }
 
     public nonisolated func saveQuickChatDraft(
         _ text: String,
-        for target: AurotroneChatSessionTarget?,
+        for target: MaxChatSessionTarget?,
         resolvingDefault: Bool = false,
         completion: @escaping @MainActor @Sendable (Bool) -> Void)
     {
@@ -123,7 +123,7 @@ extension AurotroneChatSQLiteTranscriptCache {
     static let maxComposerDraftsAttachmentBytes = 50_000_000
 
     /// Nil means storage was unreadable, not that the draft is empty.
-    func loadComposerDraft(key: String) async -> AurotroneChatComposerDraft? {
+    func loadComposerDraft(key: String) async -> MaxChatComposerDraft? {
         guard !self.isRetired else { return nil }
         let gatewayID = self.gatewayID
         do {
@@ -141,9 +141,9 @@ extension AurotroneChatSQLiteTranscriptCache {
                     WHERE gateway_id = ? AND draft_key = ? ORDER BY position
                     """,
                     arguments: [gatewayID, key]).map { attachment in
-                    AurotroneChatComposerDraft.Attachment(
+                    MaxChatComposerDraft.Attachment(
                         position: attachment["position"],
-                        attachment: AurotroneChatOutboxAttachment(
+                        attachment: MaxChatOutboxAttachment(
                             type: attachment["type"],
                             mimeType: attachment["mime_type"],
                             fileName: attachment["file_name"],
@@ -151,7 +151,7 @@ extension AurotroneChatSQLiteTranscriptCache {
                             durationSeconds: attachment["duration_seconds"]))
                 }
                 let revision: Int64 = row["revision"]
-                return AurotroneChatComposerDraft(
+                return MaxChatComposerDraft(
                     text: row["text"],
                     revision: UInt64(bitPattern: revision),
                     attachments: attachments)
@@ -213,8 +213,8 @@ extension AurotroneChatSQLiteTranscriptCache {
     /// least recently updated other drafts. The edited draft is never evicted.
     func insertComposerDraftAttachment(
         key: String,
-        attachment: AurotroneChatOutboxAttachment,
-        revision: UInt64) async -> AurotroneChatComposerDraftAttachmentResult
+        attachment: MaxChatOutboxAttachment,
+        revision: UInt64) async -> MaxChatComposerDraftAttachmentResult
     {
         guard !self.isRetired else { return .unavailable }
         let bytes = attachment.data.count
@@ -269,13 +269,13 @@ extension AurotroneChatSQLiteTranscriptCache {
         id: String,
         moveToDraftKey key: String,
         revision: UInt64,
-        restoring failure: AurotroneChatOutboxRetryExpectation? = nil) async -> AurotroneChatOutboxMoveResult
+        restoring failure: MaxChatOutboxRetryExpectation? = nil) async -> MaxChatOutboxMoveResult
     {
         guard !self.isRetired else { return .unavailable }
         let gatewayID = self.gatewayID
         do {
             let (result, isProven) = try await self.decideAgainstCanonicalProof(commandID: id) { db, isProven
-                -> AurotroneChatOutboxMoveResult in
+                -> MaxChatOutboxMoveResult in
                 if isProven {
                     // Same as cancel: the delivered row leaves as confirmed.
                     return try Self.deleteRemovableCommand(db, gatewayID: gatewayID, id: id) ? .confirmed : .missing
@@ -331,7 +331,7 @@ extension AurotroneChatSQLiteTranscriptCache {
                     WHERE gateway_id = ? AND command_id = ? ORDER BY position
                     """,
                     arguments: [gatewayID, id]).map { row in
-                    AurotroneChatOutboxAttachment(
+                    MaxChatOutboxAttachment(
                         type: row["type"],
                         mimeType: row["mime_type"],
                         fileName: row["file_name"],
@@ -342,7 +342,7 @@ extension AurotroneChatSQLiteTranscriptCache {
                     db,
                     sql: "SELECT text FROM composer_drafts WHERE gateway_id = ? AND draft_key = ?",
                     arguments: [gatewayID, key]) ?? ""
-                let merged = AurotroneChatComposerDraft.appending(text, to: stored)
+                let merged = MaxChatComposerDraft.appending(text, to: stored)
                 try db.execute(
                     sql: """
                     INSERT INTO composer_drafts(gateway_id, draft_key, text, revision, updated_at)
@@ -379,7 +379,7 @@ extension AurotroneChatSQLiteTranscriptCache {
 
     /// Clears what a send took, inside the enqueue transaction. Text from a later save survives.
     nonisolated static func consumeComposerDraft(
-        _ consumption: AurotroneChatComposerDraftConsumption,
+        _ consumption: MaxChatComposerDraftConsumption,
         in db: Database,
         gatewayID: String) throws
     {
@@ -470,10 +470,10 @@ extension AurotroneChatSQLiteTranscriptCache {
 
     /// Appends after the draft's last position, keeping the given order.
     private nonisolated static func appendComposerDraftAttachments(
-        _ attachments: [AurotroneChatOutboxAttachment],
+        _ attachments: [MaxChatOutboxAttachment],
         _ db: Database,
         gatewayID: String,
-        key: String) throws -> [AurotroneChatComposerDraft.Attachment]
+        key: String) throws -> [MaxChatComposerDraft.Attachment]
     {
         let firstPosition = try Int.fetchOne(
             db,
@@ -500,7 +500,7 @@ extension AurotroneChatSQLiteTranscriptCache {
                     attachment.data,
                     attachment.durationSeconds,
                 ])
-            return AurotroneChatComposerDraft.Attachment(position: position, attachment: attachment)
+            return MaxChatComposerDraft.Attachment(position: position, attachment: attachment)
         }
     }
 

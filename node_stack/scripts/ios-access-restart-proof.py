@@ -39,34 +39,34 @@ def bundle_identity(bundle):
 
 def selected_target(document):
     if document.get("__xctestrun_metadata__", {}).get("FormatVersion", 1) == 1:
-        return document["AurotroneTests"]
+        return document["MaxTests"]
     return document["TestConfigurations"][0]["TestTargets"][0]
 
 
 def selected_run(products):
     candidates = []
-    for path in products.glob("Aurotrone_*.xctestrun"):
+    for path in products.glob("Max_*.xctestrun"):
         document = read_plist(path)
         version = document.get("__xctestrun_metadata__", {}).get("FormatVersion", 1)
         require(version in (1, 2), "Unsupported generated test run format")
         if version == 1:
-            if isinstance(document.get("AurotroneTests"), dict):
+            if isinstance(document.get("MaxTests"), dict):
                 candidates.append({
                     key: copy.deepcopy(value) for key, value in document.items()
-                    if key == "AurotroneTests" or key.startswith("__")
+                    if key == "MaxTests" or key.startswith("__")
                 })
             continue
         for configuration in document.get("TestConfigurations", []):
             if not configuration.get("IsEnabled", True):
                 continue
             for target in configuration.get("TestTargets", []):
-                if target.get("BlueprintName") == "AurotroneTests":
+                if target.get("BlueprintName") == "MaxTests":
                     selected = copy.deepcopy(document)
                     selected_configuration = copy.deepcopy(configuration)
                     selected_configuration["TestTargets"] = [copy.deepcopy(target)]
                     selected["TestConfigurations"] = [selected_configuration]
                     candidates.append(selected)
-    require(len(candidates) == 1, "Expected one generated AurotroneTests run configuration")
+    require(len(candidates) == 1, "Expected one generated MaxTests run configuration")
     selected = candidates[0]
     target = selected_target(selected)
     require(isinstance(target.get("TestingEnvironmentVariables"), dict), "Missing test host environment")
@@ -97,7 +97,7 @@ def verify_result(result, simulator):
                 yield from nodes(child)
 
     bundles = [node for node in nodes(tree.get("testNodes", [])) if node.get("nodeType") == "Unit test bundle"]
-    require(len(bundles) == 1 and bundles[0].get("name") == "AurotroneTests", "Wrong restart test bundle")
+    require(len(bundles) == 1 and bundles[0].get("name") == "MaxTests", "Wrong restart test bundle")
     cases = [node for node in nodes(tree.get("testNodes", [])) if node.get("nodeType") == "Test Case"]
     require(len(cases) == 1 and cases[0] in list(nodes(bundles[0])), "Missing or duplicate restart test case")
     identifier = "GatewayAccessRestartTests/testAcknowledgedSignOutSurvivesProcessRestart()"
@@ -164,13 +164,13 @@ def main(simulator):
     require(len(source) == 40 and all(c in "0123456789abcdef" for c in source), "Missing source identity")
     nonce = str(uuid.uuid4())
     destination = f"platform=iOS Simulator,id={simulator}"
-    build = ["xcodebuild", "-project", "apps/ios/Aurotrone.xcodeproj", "-scheme", "Aurotrone",
+    build = ["xcodebuild", "-project", "apps/ios/Max.xcodeproj", "-scheme", "Max",
              "-configuration", "Debug", "-destination", destination]
     if os.environ.get("IOS_TEST_BUILD_PREPARED") != "true":
         run(build + ["-parallel-testing-enabled", "NO", "build-for-testing"])
     settings = json.loads(run(build + ["-showBuildSettings", "-json"], capture=True))
-    hosts = [row["buildSettings"] for row in settings if row.get("target") == "Aurotrone"]
-    require(len(hosts) == 1, "Expected one Aurotrone build target")
+    hosts = [row["buildSettings"] for row in settings if row.get("target") == "Max"]
+    require(len(hosts) == 1, "Expected one Max build target")
     products = Path(hosts[0]["BUILD_DIR"])
     built_app = Path(hosts[0]["TARGET_BUILD_DIR"]) / hosts[0]["FULL_PRODUCT_NAME"]
     require(products.is_absolute() and built_app.is_absolute(), "Build products must be absolute")
@@ -179,16 +179,16 @@ def main(simulator):
     results = Path("apps/ios/build/LifecycleTestResults")
     results.mkdir(parents=True, exist_ok=True)
 
-    run_file = products / "AurotroneAccessRestart.xctestrun"
+    run_file = products / "MaxAccessRestart.xctestrun"
     with run_file.open("wb") as handle:
         plistlib.dump(document, handle)
     result = results / f"AccessRestart-{nonce}.xcresult"
     environment = dict(os.environ)
     for key, value in {"NONCE": nonce, "SOURCE": source, "DEVICE": simulator}.items():
-        environment[f"TEST_RUNNER_AUROTRONE_ACCESS_RESTART_{key}"] = value
+        environment[f"TEST_RUNNER_MAX_ACCESS_RESTART_{key}"] = value
     run(["xcodebuild", "-xctestrun", str(run_file), "-destination", destination,
          "-parallel-testing-enabled", "NO", "-test-iterations", "2", "-test-repetition-relaunch-enabled", "YES",
-         "-only-testing:AurotroneTests/GatewayAccessRestartTests/testAcknowledgedSignOutSurvivesProcessRestart", "-resultBundlePath", str(result),
+         "-only-testing:MaxTests/GatewayAccessRestartTests/testAcknowledgedSignOutSurvivesProcessRestart", "-resultBundlePath", str(result),
          "test-without-building"], env=environment)
     verify_result(result, simulator)
     run(["xcrun", "simctl", "bootstatus", simulator, "-b"], timeout=120)
@@ -198,7 +198,7 @@ def main(simulator):
 
     app, data = container("app"), container("data")
     require(bundle_identity(app) == (bundle_id, built_digest), "Installed app differs from the build")
-    test_bundles = list((app / "PlugIns").glob("AurotroneTests.xctest"))
+    test_bundles = list((app / "PlugIns").glob("MaxTests.xctest"))
     require(len(test_bundles) == 1, "Expected one installed hosted test bundle")
     receipt_file = data / "Library/Application Support" / f"access-restart-{nonce}.plist"
     receipt = read_plist(receipt_file)

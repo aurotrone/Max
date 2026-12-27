@@ -1,4 +1,4 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
 internal data class WearReplyTarget(
   val phoneNodeId: String,

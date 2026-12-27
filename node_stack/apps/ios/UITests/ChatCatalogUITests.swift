@@ -5,9 +5,9 @@ import XCTest
 final class ChatCatalogUITests: XCTestCase {
     func testLiveCatalogControlsMatchPublishedModel() throws {
         let environment = ProcessInfo.processInfo.environment
-        try XCTSkipUnless(environment["AUROTRONE_IOS_CATALOG_PROOF"] == "1", "Requires an isolated fixture Gateway")
-        let setupCode = try XCTUnwrap(environment["AUROTRONE_IOS_LIVE_SETUP_CODE"])
-        let catalogData = try XCTUnwrap(environment["AUROTRONE_IOS_CATALOG_ROW"]?.data(using: .utf8))
+        try XCTSkipUnless(environment["MAX_IOS_CATALOG_PROOF"] == "1", "Requires an isolated fixture Gateway")
+        let setupCode = try XCTUnwrap(environment["MAX_IOS_LIVE_SETUP_CODE"])
+        let catalogData = try XCTUnwrap(environment["MAX_IOS_CATALOG_ROW"]?.data(using: .utf8))
         let model = try JSONDecoder().decode(CatalogModel.self, from: catalogData)
         XCTAssertFalse(
             model.supportsFastMode,
@@ -91,11 +91,11 @@ final class ChatCatalogUITests: XCTestCase {
     func testGuestModelPolicyRetiresOpenChoices() async throws {
         let environment = ProcessInfo.processInfo.environment
         try XCTSkipUnless(
-            environment["AUROTRONE_IOS_GUEST_MODEL_POLICY_PROOF"] == "1",
+            environment["MAX_IOS_GUEST_MODEL_POLICY_PROOF"] == "1",
             "Requires the isolated shell Gateway with --guest-model-policy")
-        let setupCode = try XCTUnwrap(environment["AUROTRONE_IOS_LIVE_SETUP_CODE"])
+        let setupCode = try XCTUnwrap(environment["MAX_IOS_LIVE_SETUP_CODE"])
         let fixtureURL = try XCTUnwrap(
-            environment["AUROTRONE_IOS_MODEL_POLICY_FIXTURE_URL"].flatMap(URL.init(string:)))
+            environment["MAX_IOS_MODEL_POLICY_FIXTURE_URL"].flatMap(URL.init(string:)))
         guard fixtureURL.scheme == "http", fixtureURL.host == "127.0.0.1" else {
             XCTFail("Guest model proof requires the owned loopback fixture")
             return
@@ -201,8 +201,8 @@ final class ChatCatalogUITests: XCTestCase {
 
     private func launchCatalogApp(_ app: XCUIApplication, setupCode: String) {
         app.launchArguments = [
-            "--aurotrone-reset-onboarding", "--aurotrone-initial-tab", "chat",
-            "--aurotrone-initial-destination", "chat", "-AppleLanguages", "(en)",
+            "--max-reset-onboarding", "--max-initial-tab", "chat",
+            "--max-initial-destination", "chat", "-AppleLanguages", "(en)",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }

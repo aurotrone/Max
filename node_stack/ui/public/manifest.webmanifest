@@ -1,6 +1,6 @@
 {
-  "name": "Aurotrone Control",
-  "short_name": "Aurotrone",
+  "name": "Max Control",
+  "short_name": "Max",
   "description": "Multi-channel AI gateway control panel",
   "start_url": "./",
   "display": "standalone",

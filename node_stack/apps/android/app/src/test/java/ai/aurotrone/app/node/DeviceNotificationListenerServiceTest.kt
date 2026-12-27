@@ -1,9 +1,9 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.NotificationBurstLimiter
-import ai.aurotrone.app.NotificationForwardingPolicy
-import ai.aurotrone.app.NotificationPackageFilterMode
-import ai.aurotrone.app.isWithinQuietHours
+import ai.max.app.NotificationBurstLimiter
+import ai.max.app.NotificationForwardingPolicy
+import ai.max.app.NotificationPackageFilterMode
+import ai.max.app.isWithinQuietHours
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -53,7 +53,7 @@ class DeviceNotificationListenerServiceTest {
 
   @Test
   fun recentPackages_trimsDedupesAndPreservesRecencyOrder() {
-    val prefs = context.getSharedPreferences("aurotrone.secure", Context.MODE_PRIVATE)
+    val prefs = context.getSharedPreferences("max.secure", Context.MODE_PRIVATE)
     prefs
       .edit()
       .clear()
@@ -250,7 +250,7 @@ class DeviceNotificationListenerServiceTest {
 
   private companion object {
     const val thirdPartyPackage = "com.example.thirdparty"
-    const val ownOpenAction = "ai.aurotrone.app.test.OWN_OPEN"
-    const val thirdPartyOpenAction = "ai.aurotrone.app.test.THIRD_PARTY_OPEN"
+    const val ownOpenAction = "ai.max.app.test.OWN_OPEN"
+    const val thirdPartyOpenAction = "ai.max.app.test.THIRD_PARTY_OPEN"
   }
 }

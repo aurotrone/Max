@@ -25,10 +25,10 @@ const NATIVE_HOOK_RELAY_FORBIDDEN_STATIC_MARKERS = [
   "requestDeferredPluginToolApproval",
   "runBeforeToolCallHook",
 ];
-const NATIVE_HOOK_RELAY_ALLOWED_EXTERNAL_IMPORTS = ["kysely", "@aurotrone/fs-safe"];
+const NATIVE_HOOK_RELAY_ALLOWED_EXTERNAL_IMPORTS = ["kysely", "@max/fs-safe"];
 const NATIVE_HOOK_RELAY_ALLOWED_EXTERNAL_SUBPATHS = new Set([
-  "@aurotrone/proc-safe/errors",
-  "@aurotrone/proc-safe/identity",
+  "@max/proc-safe/errors",
+  "@max/proc-safe/identity",
 ]);
 const WORKER_DEPLOY_ENTRYPOINTS = WORKER_BUNDLE_ARTIFACT_PATHS.map(
   (entry) => `dist/worker/${entry}`,
@@ -540,7 +540,7 @@ export function checkCliBootstrapExternalImports(params: CliBootstrapCheckParams
     ...collectCliBootstrapExternalImportErrors(params),
     ...collectGatewayRunChunkBudgetErrors(params),
     ...collectNativeHookRelayBundleErrors(params),
-    ...(process.env.AUROTRONE_BUILD_WORKER_DEPLOY_BUNDLE === "0" &&
+    ...(process.env.MAX_BUILD_WORKER_DEPLOY_BUNDLE === "0" &&
     !fs.existsSync(
       path.resolve(params.rootDir ?? process.cwd(), "dist/worker", WORKER_BUNDLE_ENTRY_PATH),
     )

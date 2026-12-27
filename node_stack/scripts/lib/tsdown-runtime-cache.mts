@@ -15,13 +15,13 @@ import {
 } from "./build-artifact-cache.mts";
 import { BUNDLED_PLUGIN_BUILD_ENV_NAMES } from "./bundled-plugin-build-entries.mjs";
 
-export const TSDOWN_CACHE_PENDING_ENV = "AUROTRONE_TSDOWN_CACHE_PENDING";
-export const TSDOWN_CACHE_GROUPS_ENV = "AUROTRONE_TSDOWN_CACHE_GROUPS";
+export const TSDOWN_CACHE_PENDING_ENV = "MAX_TSDOWN_CACHE_PENDING";
+export const TSDOWN_CACHE_GROUPS_ENV = "MAX_TSDOWN_CACHE_GROUPS";
 type PendingCache = { step: BuildCacheStep; state: BuildCacheState };
 
 export function cacheTsdownRuntimeConfigs(configs: UserConfig[]): UserConfig[] {
   const pendingRoot = process.env[TSDOWN_CACHE_PENDING_ENV];
-  if (!pendingRoot || process.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD !== "1") {
+  if (!pendingRoot || process.env.MAX_RUN_NODE_SKIP_DTS_BUILD !== "1") {
     return configs;
   }
   const rootDir = process.cwd();
@@ -138,7 +138,7 @@ export function cacheTsdownRuntimeConfigs(configs: UserConfig[]): UserConfig[] {
       config.plugins = [
         config.plugins,
         {
-          name: "aurotrone-runtime-cache-inputs",
+          name: "max-runtime-cache-inputs",
           buildEnd(error) {
             if (error) {
               return;

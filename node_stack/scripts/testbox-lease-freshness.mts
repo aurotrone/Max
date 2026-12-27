@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { resolve } from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
 const STATE_VERSION = 2;
 const ENVIRONMENT_INPUTS = [
@@ -188,7 +188,7 @@ export function prepareTestboxLeaseFreshness({
   if (provider !== "blacksmith-testbox" || !["run", "warmup"].includes(operation)) {
     return null;
   }
-  const configuredStateDir = env.AUROTRONE_TESTBOX_LEASE_STATE_DIR?.trim();
+  const configuredStateDir = env.MAX_TESTBOX_LEASE_STATE_DIR?.trim();
   if (env.VITEST && !configuredStateDir) {
     return null;
   }

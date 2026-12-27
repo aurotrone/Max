@@ -62,7 +62,7 @@ const OXLINT_BOUNDARY_FREE_TS_CONFIGS = new Set([
   "test/tsconfig/tsconfig.test.root.e2e.json",
   "tsconfig.ui.json",
 ]);
-const AUROTRONE_FOCUSED_CONFIG_FLAG = "--aurotrone-focused-config";
+const MAX_FOCUSED_CONFIG_FLAG = "--max-focused-config";
 const LIMIT_RULES = new Set(["max-statements", "max-depth", "complexity"]);
 
 type OxlintDiagnostic = {
@@ -155,9 +155,9 @@ async function runWithAdvisoryLimits(
   const writesOutput = args.some((arg) =>
     /^(?:--output-file|--fix(?:-suggestions|-dangerously)?)(?:=|$)/u.test(arg),
   );
-  const evidenceId = env.AUROTRONE_CI_STATIC_EVIDENCE_ID;
+  const evidenceId = env.MAX_CI_STATIC_EVIDENCE_ID;
   const evidenceEnabled =
-    env.AUROTRONE_CI_STATIC_EVIDENCE === "1" &&
+    env.MAX_CI_STATIC_EVIDENCE === "1" &&
     typeof evidenceId === "string" &&
     /^[\w:-]{1,160}$/u.test(evidenceId) &&
     !writesOutput;
@@ -165,7 +165,7 @@ async function runWithAdvisoryLimits(
   const parity =
     isCiEnvironment(env) &&
     !writesOutput &&
-    (process.platform !== "win32" || Boolean(env.AUROTRONE_BUN_PATH?.trim()));
+    (process.platform !== "win32" || Boolean(env.MAX_BUN_PATH?.trim()));
   if (
     (!githubAdvisory && !evidenceEnabled && !parity) ||
     args.some((arg) => OXLINT_PREPARE_SKIP_FLAGS.has(arg.replace(/[=][\s\S]*$/u, ""))) ||
@@ -409,7 +409,7 @@ async function runWithAdvisoryLimits(
 
 export function shouldPrepareOxlintArtifacts(args: readonly string[]) {
   return (
-    !args.includes(AUROTRONE_FOCUSED_CONFIG_FLAG) &&
+    !args.includes(MAX_FOCUSED_CONFIG_FLAG) &&
     !args.some((arg) => OXLINT_PREPARE_SKIP_FLAGS.has(arg))
   );
 }
@@ -599,8 +599,8 @@ export async function runOxlint(
   argv: string[] = process.argv.slice(2),
   runtimeEnv: NodeJS.ProcessEnv = process.env,
 ): Promise<OxlintRunResult> {
-  const focusedConfig = argv.includes(AUROTRONE_FOCUSED_CONFIG_FLAG);
-  const oxlintArgs = argv.filter((arg) => arg !== AUROTRONE_FOCUSED_CONFIG_FLAG);
+  const focusedConfig = argv.includes(MAX_FOCUSED_CONFIG_FLAG);
+  const oxlintArgs = argv.filter((arg) => arg !== MAX_FOCUSED_CONFIG_FLAG);
   const localEnv = resolveLocalCheckEnv(runtimeEnv);
   const memory = focusedConfig ? null : readProcessMemoryCapacity({});
   const { args: policyArgs, env } = focusedConfig
@@ -616,16 +616,16 @@ export async function runOxlint(
   const sparseTargets = filterSparseMissingOxlintTargets(policyArgs);
   const tool = resolveDevTool(
     "lint",
-    isCiEnvironment(env) ? { ...env, AUROTRONE_LINT_TOOL: "oxlint" } : env,
+    isCiEnvironment(env) ? { ...env, MAX_LINT_TOOL: "oxlint" } : env,
   );
   const finalArgs = [...tool.args, ...sparseTargets.args];
   const oxlintPath = tool.command;
   const needsArtifactPreparation =
     !focusedConfig &&
-    env.AUROTRONE_OXLINT_SKIP_PREPARE !== "1" &&
+    env.MAX_OXLINT_SKIP_PREPARE !== "1" &&
     shouldPrepareExtensionPackageBoundaryArtifacts(finalArgs);
   if (sparseTargets.skippedTargets.length > 0) {
-    delete env.AUROTRONE_CI_STATIC_EVIDENCE;
+    delete env.MAX_CI_STATIC_EVIDENCE;
     console.error(
       `[oxlint] sparse checkout is missing tracked target(s); skipping ${sparseTargets.skippedTargets.join(", ")}`,
     );
@@ -642,7 +642,7 @@ export async function runOxlint(
   }
 
   const run = async (ownedDirectory?: string) => {
-    if (shouldPrepareOxlintArtifacts(argv) && env.AUROTRONE_OXLINT_SKIP_PREPARE !== "1") {
+    if (shouldPrepareOxlintArtifacts(argv) && env.MAX_OXLINT_SKIP_PREPARE !== "1") {
       await ensureKyselyTypes(process.cwd(), false, { allowPartialCheckout: true });
     }
     if (needsArtifactPreparation) {

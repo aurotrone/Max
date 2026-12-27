@@ -1,7 +1,7 @@
 import AVFoundation
 import CoreMedia
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct CameraDeviceResolverTests {
     @Test func `external portrait photos select the transposed format with the same encoding`() throws {

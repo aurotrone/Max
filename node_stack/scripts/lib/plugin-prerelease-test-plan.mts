@@ -140,7 +140,7 @@ export async function resolvePluginPrereleaseExtensionRuntime({
   test_runtime_policy: "node" | "bun-all" | "dual-all";
   requires_bun: boolean;
 }> {
-  const explicitPolicy = env.AUROTRONE_CI_TEST_RUNTIME_POLICY?.trim();
+  const explicitPolicy = env.MAX_CI_TEST_RUNTIME_POLICY?.trim();
   const policy = explicitPolicy
     ? (await import("./ci-test-runtime.mts")).resolveCiTestRuntimePolicy(env)
     : fullReleaseValidation

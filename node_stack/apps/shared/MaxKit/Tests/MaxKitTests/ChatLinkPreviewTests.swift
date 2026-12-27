@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 import Testing
 import UniformTypeIdentifiers
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatLinkPreviewExtractionTests {
     @Test func `extracts first bare web URL`() {

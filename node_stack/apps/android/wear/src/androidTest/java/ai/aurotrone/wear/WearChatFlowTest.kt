@@ -1,12 +1,12 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearDecodeResult
-import ai.aurotrone.wear.shared.WearEventType
-import ai.aurotrone.wear.shared.WearMessage
-import ai.aurotrone.wear.shared.WearProtocol
-import ai.aurotrone.wear.shared.WearProtocolCodec
-import ai.aurotrone.wear.shared.WearReplyText
-import ai.aurotrone.wear.shared.WearRpcMethod
+import ai.max.wear.shared.WearDecodeResult
+import ai.max.wear.shared.WearEventType
+import ai.max.wear.shared.WearMessage
+import ai.max.wear.shared.WearProtocol
+import ai.max.wear.shared.WearProtocolCodec
+import ai.max.wear.shared.WearReplyText
+import ai.max.wear.shared.WearRpcMethod
 import android.app.Activity
 import android.app.Instrumentation
 import android.app.RemoteInput

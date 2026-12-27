@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 struct GatewayChannelDashboardAuthContext {
     let binding: GatewayAuthBinding
@@ -66,7 +66,7 @@ enum GatewayChannelDashboardAuth {
         context: GatewayChannelDashboardAuthContext,
         scopes: [String],
         nonce: String,
-        signedAtMs: Int64) throws -> [String: AurotroneProtocol.AnyCodable]
+        signedAtMs: Int64) throws -> [String: MaxProtocol.AnyCodable]
     {
         let binding = context.binding
         let options = context.options
@@ -113,13 +113,13 @@ enum GatewayChannelDashboardAuth {
         else { throw CancellationError() }
 
         return [
-            "client": AurotroneProtocol.AnyCodable(GatewayConnectPayload.makeClient(
+            "client": MaxProtocol.AnyCodable(GatewayConnectPayload.makeClient(
                 options: options,
                 displayName: options.clientDisplayName ?? InstanceIdentity.displayName,
                 platform: InstanceIdentity.platformString)),
-            "scopes": AurotroneProtocol.AnyCodable(scopes),
-            "auth": AurotroneProtocol.AnyCodable(credential.auth),
-            "device": AurotroneProtocol.AnyCodable(device),
+            "scopes": MaxProtocol.AnyCodable(scopes),
+            "auth": MaxProtocol.AnyCodable(credential.auth),
+            "device": MaxProtocol.AnyCodable(device),
         ]
     }
 }

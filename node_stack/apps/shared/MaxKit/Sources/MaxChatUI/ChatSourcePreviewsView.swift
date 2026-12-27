@@ -18,7 +18,7 @@ struct ChatSourcePreviewsView: View {
                     .font(.system(size: self.labelSize * 0.6, weight: .semibold))
                     .accessibilityHidden(true)
             }
-            .font(AurotroneChatTypography.footnote)
+            .font(MaxChatTypography.footnote)
             .foregroundStyle(.secondary)
             .frame(minHeight: 32)
             .contentShape(Rectangle())
@@ -41,7 +41,7 @@ struct ChatSourcePreviewsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(String(localized: "Sources"))
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
                 .foregroundStyle(.secondary)
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: 8) {
@@ -76,14 +76,14 @@ struct ChatSourcePreviewsView: View {
     private func card(_ source: ChatSourcePreview) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: source.title)
-                .font(AurotroneChatTypography.footnoteSemiBold)
+                .font(MaxChatTypography.footnoteSemiBold)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 5) {
                 ChatSourceFavicon(host: source.domain)
                 Text(verbatim: source.domain)
-                    .font(AurotroneChatTypography.caption2)
+                    .font(MaxChatTypography.caption2)
                     .lineLimit(1)
             }
             .foregroundStyle(.secondary)
@@ -117,9 +117,9 @@ private struct ChatSourcesSheet: View {
                     HStack(spacing: 10) {
                         ChatSourceFavicon(host: source.domain)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(verbatim: source.title).font(AurotroneChatTypography.body)
+                            Text(verbatim: source.title).font(MaxChatTypography.body)
                             Text(verbatim: source.domain)
-                                .font(AurotroneChatTypography.footnote)
+                                .font(MaxChatTypography.footnote)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -150,11 +150,11 @@ private struct ChatSourcesSheet: View {
             if let excerpt = source.excerpt, !excerpt.isEmpty {
                 Section {
                     Text(verbatim: excerpt)
-                        .font(AurotroneChatTypography.callout)
+                        .font(MaxChatTypography.callout)
                         .textSelection(.enabled)
                 } header: {
                     Text(source.excerptKind == .page ? "Page excerpt" : "Search snippet")
-                        .font(AurotroneChatTypography.footnoteSemiBold)
+                        .font(MaxChatTypography.footnoteSemiBold)
                 }
             }
         }
@@ -164,7 +164,7 @@ private struct ChatSourcesSheet: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, alignment: .trailing) {
             Link(destination: source.url) {
-                AurotroneFloatingActionLabel("Open source", systemImage: "arrow.up.right")
+                MaxFloatingActionLabel("Open source", systemImage: "arrow.up.right")
             }
             .openAuroFloatingAction(prominent: true)
             .padding(.horizontal, 16)
@@ -194,7 +194,7 @@ private struct ChatSourcePreviewDetail: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text(verbatim: self.source.domain)
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button(action: self.dismiss) {
@@ -207,27 +207,27 @@ private struct ChatSourcePreviewDetail: View {
                 .accessibilityLabel(String(localized: "Close source preview"))
             }
             Text(verbatim: self.source.title)
-                .font(AurotroneChatTypography.headline)
+                .font(MaxChatTypography.headline)
                 .fixedSize(horizontal: false, vertical: true)
             if let excerpt = self.source.excerpt {
                 Text(self.source.excerptKind == .page
                     ? String(localized: "Page excerpt")
                     : String(localized: "Search snippet"))
-                    .font(AurotroneChatTypography.captionSemiBold)
+                    .font(MaxChatTypography.captionSemiBold)
                     .foregroundStyle(.secondary)
                 Text(verbatim: excerpt)
-                    .font(AurotroneChatTypography.callout)
+                    .font(MaxChatTypography.callout)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             } else {
                 Text(String(localized: "No recorded excerpt available."))
-                    .font(AurotroneChatTypography.callout)
+                    .font(MaxChatTypography.callout)
                     .foregroundStyle(.secondary)
             }
             Link(destination: self.source.url) {
                 Label {
                     Text(String(localized: "Open source"))
-                        .font(AurotroneChatTypography.footnoteSemiBold)
+                        .font(MaxChatTypography.footnoteSemiBold)
                 } icon: {
                     Image(systemName: "arrow.up.right")
                 }
@@ -251,7 +251,7 @@ private struct ChatSourceFavicon: View {
 
     private struct RequestIdentity: Hashable {
         let host: String
-        let context: AurotroneChatSourceContext?
+        let context: MaxChatSourceContext?
     }
 
     var body: some View {

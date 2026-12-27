@@ -3,7 +3,7 @@ import CoreLocation
 import CoreMotion
 import EventKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import ReplayKit
 import UIKit
 
@@ -145,7 +145,7 @@ extension GatewayConnectionController {
             caps: caps,
             commands: Self.commands(for: caps),
             permissions: permissions,
-            clientId: "aurotrone-ios",
+            clientId: "max-ios",
             clientMode: "node",
             clientDisplayName: displayName,
             allowStoredDeviceAuth: allowStoredDeviceAuth,
@@ -167,36 +167,36 @@ extension GatewayConnectionController {
     }
 
     private func currentCaps() -> [String] {
-        var caps = [AurotroneCapability.screen.rawValue]
+        var caps = [MaxCapability.screen.rawValue]
 
         // Default-on: if the key doesn't exist yet, treat it as enabled.
         let cameraEnabled =
             UserDefaults.standard.object(forKey: "camera.enabled") == nil
                 ? true
                 : UserDefaults.standard.bool(forKey: "camera.enabled")
-        if cameraEnabled { caps.append(AurotroneCapability.camera.rawValue) }
+        if cameraEnabled { caps.append(MaxCapability.camera.rawValue) }
 
         let voiceWakeEnabled = UserDefaults.standard.bool(forKey: VoiceWakePreferences.enabledKey)
-        if voiceWakeEnabled { caps.append(AurotroneCapability.voiceWake.rawValue) }
+        if voiceWakeEnabled { caps.append(MaxCapability.voiceWake.rawValue) }
 
         let locationModeRaw = UserDefaults.standard.string(forKey: "location.enabledMode") ?? "off"
-        let locationMode = AurotroneLocationMode(rawValue: locationModeRaw) ?? .off
-        if locationMode != .off { caps.append(AurotroneCapability.location.rawValue) }
+        let locationMode = MaxLocationMode(rawValue: locationModeRaw) ?? .off
+        if locationMode != .off { caps.append(MaxCapability.location.rawValue) }
 
-        caps.append(AurotroneCapability.device.rawValue)
-        caps.append(AurotroneCapability.talk.rawValue)
+        caps.append(MaxCapability.device.rawValue)
+        caps.append(MaxCapability.talk.rawValue)
         if WatchMessagingService.isSupportedOnDevice() {
-            caps.append(AurotroneCapability.watch.rawValue)
+            caps.append(MaxCapability.watch.rawValue)
         }
-        caps.append(AurotroneCapability.photos.rawValue)
-        caps.append(AurotroneCapability.contacts.rawValue)
-        caps.append(AurotroneCapability.calendar.rawValue)
-        caps.append(AurotroneCapability.reminders.rawValue)
+        caps.append(MaxCapability.photos.rawValue)
+        caps.append(MaxCapability.contacts.rawValue)
+        caps.append(MaxCapability.calendar.rawValue)
+        caps.append(MaxCapability.reminders.rawValue)
         if Self.motionAvailable() {
-            caps.append(AurotroneCapability.motion.rawValue)
+            caps.append(MaxCapability.motion.rawValue)
         }
         if HealthAuthorization.isEnabled {
-            caps.append(AurotroneCapability.health.rawValue)
+            caps.append(MaxCapability.health.rawValue)
         }
 
         return caps
@@ -204,39 +204,39 @@ extension GatewayConnectionController {
 
     private static func commands(for caps: [String]) -> [String] {
         [
-            AurotroneScreenCommand.record.rawValue,
-            AurotroneSystemCommand.notify.rawValue,
-            AurotroneChatCommand.push.rawValue,
-            AurotroneTalkCommand.pttStart.rawValue,
-            AurotroneTalkCommand.pttStop.rawValue,
-            AurotroneTalkCommand.pttCancel.rawValue,
-            AurotroneTalkCommand.pttOnce.rawValue,
+            MaxScreenCommand.record.rawValue,
+            MaxSystemCommand.notify.rawValue,
+            MaxChatCommand.push.rawValue,
+            MaxTalkCommand.pttStart.rawValue,
+            MaxTalkCommand.pttStop.rawValue,
+            MaxTalkCommand.pttCancel.rawValue,
+            MaxTalkCommand.pttOnce.rawValue,
         ] + caps.flatMap { capability -> [String] in
             switch capability {
-            case AurotroneCapability.camera.rawValue:
+            case MaxCapability.camera.rawValue:
                 [
-                    AurotroneCameraCommand.list.rawValue,
-                    AurotroneCameraCommand.snap.rawValue,
-                    AurotroneCameraCommand.clip.rawValue,
+                    MaxCameraCommand.list.rawValue,
+                    MaxCameraCommand.snap.rawValue,
+                    MaxCameraCommand.clip.rawValue,
                 ]
-            case AurotroneCapability.location.rawValue:
-                [AurotroneLocationCommand.get.rawValue]
-            case AurotroneCapability.device.rawValue:
-                [AurotroneDeviceCommand.status.rawValue, AurotroneDeviceCommand.info.rawValue]
-            case AurotroneCapability.watch.rawValue:
-                [AurotroneWatchCommand.status.rawValue, AurotroneWatchCommand.notify.rawValue]
-            case AurotroneCapability.photos.rawValue:
-                [AurotronePhotosCommand.latest.rawValue]
-            case AurotroneCapability.contacts.rawValue:
-                [AurotroneContactsCommand.search.rawValue, AurotroneContactsCommand.add.rawValue]
-            case AurotroneCapability.calendar.rawValue:
-                [AurotroneCalendarCommand.events.rawValue, AurotroneCalendarCommand.add.rawValue]
-            case AurotroneCapability.reminders.rawValue:
-                [AurotroneRemindersCommand.list.rawValue, AurotroneRemindersCommand.add.rawValue]
-            case AurotroneCapability.motion.rawValue:
-                [AurotroneMotionCommand.activity.rawValue, AurotroneMotionCommand.pedometer.rawValue]
-            case AurotroneCapability.health.rawValue:
-                [AurotroneHealthCommand.summary.rawValue]
+            case MaxCapability.location.rawValue:
+                [MaxLocationCommand.get.rawValue]
+            case MaxCapability.device.rawValue:
+                [MaxDeviceCommand.status.rawValue, MaxDeviceCommand.info.rawValue]
+            case MaxCapability.watch.rawValue:
+                [MaxWatchCommand.status.rawValue, MaxWatchCommand.notify.rawValue]
+            case MaxCapability.photos.rawValue:
+                [MaxPhotosCommand.latest.rawValue]
+            case MaxCapability.contacts.rawValue:
+                [MaxContactsCommand.search.rawValue, MaxContactsCommand.add.rawValue]
+            case MaxCapability.calendar.rawValue:
+                [MaxCalendarCommand.events.rawValue, MaxCalendarCommand.add.rawValue]
+            case MaxCapability.reminders.rawValue:
+                [MaxRemindersCommand.list.rawValue, MaxRemindersCommand.add.rawValue]
+            case MaxCapability.motion.rawValue:
+                [MaxMotionCommand.activity.rawValue, MaxMotionCommand.pedometer.rawValue]
+            case MaxCapability.health.rawValue:
+                [MaxHealthCommand.summary.rawValue]
             default:
                 []
             }

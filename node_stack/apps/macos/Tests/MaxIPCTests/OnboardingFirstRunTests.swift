@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct OnboardingFirstRunTests {
@@ -47,7 +47,7 @@ struct OnboardingFirstRunTests {
     }
 
     @Test func `joined auro finishes an unfinished first run into its dashboard`() {
-        // Regression: a Mac joined over Aurotrone ID reopened setup on the AI page, whose
+        // Regression: a Mac joined over Max ID reopened setup on the AI page, whose
         // admin-only Gateway check its member key cannot pass, and Next stayed disabled.
         for seen in [false, true] {
             var events: [String] = []
@@ -63,13 +63,13 @@ struct OnboardingFirstRunTests {
         }
     }
 
-    @Test func `joined auro is only the remote primary the Aurotrone ID route serves`() {
+    @Test func `joined auro is only the remote primary the Max ID route serves`() {
         let serves: (URL) -> Bool = { $0.host == "auro.example" }
-        #expect(MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
+        #expect(MacMaxIDJoinCompletion.primaryIsJoinedAuro(
             mode: .remote, remoteUrl: "wss://auro.example", serves: serves))
-        #expect(!MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
+        #expect(!MacMaxIDJoinCompletion.primaryIsJoinedAuro(
             mode: .remote, remoteUrl: "wss://other.example", serves: serves))
-        #expect(!MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
+        #expect(!MacMaxIDJoinCompletion.primaryIsJoinedAuro(
             mode: .local, remoteUrl: "wss://auro.example", serves: serves))
     }
 
@@ -80,13 +80,13 @@ struct OnboardingFirstRunTests {
         #expect(OnboardingView.pageOrder(for: .remote, requiresCLIInstall: false).contains(aiSetup))
     }
 
-    @Test func `superseded dashboard open reads as reconnecting with Aurotrone ID guidance`() {
+    @Test func `superseded dashboard open reads as reconnecting with Max ID guidance`() {
         // Regression: a joined Mac showed "Swift.CancellationError error 1" and SSH tunnel advice.
         let superseded = DashboardManager.failureCopy(error: CancellationError(), joinedAuro: true)
         #expect(superseded.title == "Reconnecting to the Gateway")
         #expect(!superseded.message.contains("CancellationError"))
         #expect(superseded.detail?.contains("Reset Remote Tunnel") == false)
-        #expect(superseded.detail?.contains("Aurotrone ID") == true)
+        #expect(superseded.detail?.contains("Max ID") == true)
         let failed = DashboardManager.failureCopy(error: URLError(.timedOut), joinedAuro: false)
         #expect(failed.title == "Dashboard unavailable")
         #expect(failed.detail?.contains("Reset Remote Tunnel") == true)
@@ -95,7 +95,7 @@ struct OnboardingFirstRunTests {
     @Test func `joining a auro commits the primary before completing setup and opening the dashboard`() async throws {
         var events: [String] = []
         try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
-            do { try MacAurotroneIDJoinCompletion.finish(
+            do { try MacMaxIDJoinCompletion.finish(
                 auro: "auro.example",
                 markOnboardingComplete: { events.append("complete") },
                 closeOnboarding: { events.append("close") },
@@ -112,7 +112,7 @@ struct OnboardingFirstRunTests {
     @Test func `failed migration preserves credentials and leaves join incomplete`() async throws {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             let original: [String: Any] = ["gateway": ["mode": "remote", "remote": [
                 "url": "wss://previous.example", "token": "existing-token", "password": "existing-password",
             ]]]
@@ -125,11 +125,11 @@ struct OnboardingFirstRunTests {
             state._testEnableGatewayConfigSync()
             var effects: [String] = []
             #expect(throws: PrimaryGatewayControlError.persistenceFailed) {
-                try MacAurotroneIDJoinCompletion.finish(
+                try MacMaxIDJoinCompletion.finish(
                     auro: "auro.example",
                     markOnboardingComplete: { effects.append("complete") },
                     closeOnboarding: { effects.append("close") },
-                    selectPrimary: { try MacAurotroneIDJoinCompletion.selectPrimary($0, state: state) },
+                    selectPrimary: { try MacMaxIDJoinCompletion.selectPrimary($0, state: state) },
                     refreshEndpoint: { effects.append("refresh") },
                     openDashboard: { effects.append("dashboard") })
             }
@@ -138,7 +138,7 @@ struct OnboardingFirstRunTests {
             #expect(effects.isEmpty)
             #expect(state.remoteToken == "existing-token")
             #expect(state.remoteUrl == "wss://previous.example")
-            let remote = (AurotroneConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"] as? [String: Any]
+            let remote = (MaxConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"] as? [String: Any]
             #expect(remote?["token"] as? String == "existing-token")
             #expect(remote?["password"] as? String == "existing-password")
         }

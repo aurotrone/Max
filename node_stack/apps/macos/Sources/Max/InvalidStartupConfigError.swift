@@ -16,10 +16,10 @@ struct InvalidStartupConfigError: LocalizedError {
     }
 
     var errorDescription: String? {
-        "Aurotrone could not read the configuration at \(self.detail)\n\n" +
-            "If a newer Gateway wrote this configuration, install a compatible Aurotrone app " +
-            "and keep those settings. Otherwise, quit Aurotrone, run aurotrone doctor --fix " +
-            "with the matching CLI, then reopen Aurotrone. " +
+        "Max could not read the configuration at \(self.detail)\n\n" +
+            "If a newer Gateway wrote this configuration, install a compatible Max app " +
+            "and keep those settings. Otherwise, quit Max, run max doctor --fix " +
+            "with the matching CLI, then reopen Max. " +
             "Do not delete your data or credentials."
     }
 }

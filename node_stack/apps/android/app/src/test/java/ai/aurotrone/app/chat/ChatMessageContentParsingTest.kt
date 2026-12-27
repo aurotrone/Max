@@ -1,9 +1,9 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.gateway.GatewayCanvasHostRoute
-import ai.aurotrone.app.gateway.GatewayTlsParams
-import ai.aurotrone.app.ui.chat.completedToolDisplayName
-import ai.aurotrone.app.ui.chat.readBoundedWidgetDocument
+import ai.max.app.gateway.GatewayCanvasHostRoute
+import ai.max.app.gateway.GatewayTlsParams
+import ai.max.app.ui.chat.completedToolDisplayName
+import ai.max.app.ui.chat.readBoundedWidgetDocument
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -20,21 +20,21 @@ class ChatMessageContentParsingTest {
       listOf(
         Triple("web_search", "web_search", "Web Search"),
         Triple("mcp:github:search_issues", "search_issues", "Search Issues"),
-        Triple(" aurotrone:core:web_search ", "web_search", "Web Search"),
+        Triple(" max:core:web_search ", "web_search", "Web Search"),
         Triple("client:client:exec", "exec", "Exec"),
         Triple("custom:tool", "custom:tool", "Custom:tool"),
       )
     for ((id, name, title) in cases) {
       val content =
         Json.parseToJsonElement(
-          """{"type":"toolCall","id":"call-1","name":" TOOL_CALL ","arguments":{"id":"$id","query":"outer query","args":{"query":"Aurotrone release notes October 2026","token":"hidden"}}}""",
+          """{"type":"toolCall","id":"call-1","name":" TOOL_CALL ","arguments":{"id":"$id","query":"outer query","args":{"query":"Max release notes October 2026","token":"hidden"}}}""",
         )
       val tool = checkNotNull(parseChatMessageContent(content)?.toolActivity)
       assertEquals("call-1", tool.toolCallId)
       assertEquals(name, tool.name)
       assertEquals(title, completedToolDisplayName(tool.name))
-      assertEquals("query: Aurotrone release notes October 2026", tool.detail)
-      assertEquals(Json.parseToJsonElement("""{"query":"Aurotrone release notes October 2026"}"""), tool.arguments)
+      assertEquals("query: Max release notes October 2026", tool.detail)
+      assertEquals(Json.parseToJsonElement("""{"query":"Max release notes October 2026"}"""), tool.arguments)
     }
   }
 
@@ -115,7 +115,7 @@ class ChatMessageContentParsingTest {
 
   @Test
   fun browserPresentationRequiresSuccessfulBrowserResultAndCompleteRoute() {
-    val host = """{"target":"host","profile":"aurotrone","targetId":"t1","title":"Travel checklist","url":"https://example.test/travel"}"""
+    val host = """{"target":"host","profile":"max","targetId":"t1","title":"Travel checklist","url":"https://example.test/travel"}"""
     val node = """{"target":"node","node":"workstation","profile":"work","targetId":"t2"}"""
 
     fun parse(
@@ -127,7 +127,7 @@ class ChatMessageContentParsingTest {
       Json.parseToJsonElement("""{"type":"$type","toolName":"$name","toolCallId":"browser-1","isError":$error,"details":{"browserTab":$tab},"content":"https://example.test/travel"}"""),
     )?.toolActivity?.browserTab
 
-    assertEquals(ChatBrowserTab("host", null, "aurotrone", "t1", "https://example.test/travel", "Travel checklist"), parse(host))
+    assertEquals(ChatBrowserTab("host", null, "max", "t1", "https://example.test/travel", "Travel checklist"), parse(host))
     assertEquals(ChatBrowserTab("node", "workstation", "work", "t2", null, null), parse(node))
     for (invalid in listOf(
       """{"target":"host","targetId":"t1"}""",
@@ -230,7 +230,7 @@ class ChatMessageContentParsingTest {
   fun parsesCapabilityGatedCanvasWidgets() {
     val content =
       Json.parseToJsonElement(
-        """{"type":"canvas","preview":{"kind":"canvas","surface":"assistant_message","render":"url","title":"Status","preferredHeight":240,"url":"/__aurotrone__/canvas/documents/widget-1/index.html","sandbox":"scripts"}}""",
+        """{"type":"canvas","preview":{"kind":"canvas","surface":"assistant_message","render":"url","title":"Status","preferredHeight":240,"url":"/__max__/canvas/documents/widget-1/index.html","sandbox":"scripts"}}""",
       )
 
     assertEquals(
@@ -239,7 +239,7 @@ class ChatMessageContentParsingTest {
         widget =
           ChatWidgetPreview(
             title = "Status",
-            path = "/__aurotrone__/canvas/documents/widget-1/index.html",
+            path = "/__max__/canvas/documents/widget-1/index.html",
             preferredHeight = 240,
             sandbox = "scripts",
           ),
@@ -252,7 +252,7 @@ class ChatMessageContentParsingTest {
   fun dropsCanvasBlocksWithoutWidgetSandbox() {
     val content =
       Json.parseToJsonElement(
-        """{"type":"canvas","preview":{"kind":"canvas","surface":"assistant_message","render":"url","url":"/__aurotrone__/canvas/documents/widget-1/index.html"}}""",
+        """{"type":"canvas","preview":{"kind":"canvas","surface":"assistant_message","render":"url","url":"/__max__/canvas/documents/widget-1/index.html"}}""",
       )
 
     assertNull(parseChatMessageContent(content))
@@ -270,29 +270,29 @@ class ChatMessageContentParsingTest {
 
   @Test
   fun resolvesOnlyCapabilityScopedWidgetDocuments() {
-    val surface = "https://gateway.example/__aurotrone__/cap/token"
+    val surface = "https://gateway.example/__max__/cap/token"
 
     assertEquals(
-      "https://gateway.example/__aurotrone__/cap/token/__aurotrone__/canvas/documents/widget-1/index.html",
-      ChatWidgetUrlResolver.resolve(surface, "/__aurotrone__/canvas/documents/widget-1/index.html"),
+      "https://gateway.example/__max__/cap/token/__max__/canvas/documents/widget-1/index.html",
+      ChatWidgetUrlResolver.resolve(surface, "/__max__/canvas/documents/widget-1/index.html"),
     )
     assertEquals(
-      "https://gateway.example/__aurotrone__/cap/token/__aurotrone__/canvas/documents/widget-1/index.html",
+      "https://gateway.example/__max__/cap/token/__max__/canvas/documents/widget-1/index.html",
       ChatWidgetUrlResolver.resolve(
-        "HTTPS://gateway.example/__aurotrone__/cap/token",
-        "/__aurotrone__/canvas/documents/widget-1/index.html",
+        "HTTPS://gateway.example/__max__/cap/token",
+        "/__max__/canvas/documents/widget-1/index.html",
       ),
     )
-    assertNull(ChatWidgetUrlResolver.resolve("https://gateway.example", "/__aurotrone__/canvas/documents/widget-1/index.html"))
+    assertNull(ChatWidgetUrlResolver.resolve("https://gateway.example", "/__max__/canvas/documents/widget-1/index.html"))
     assertNull(ChatWidgetUrlResolver.resolve(surface, "https://attacker.example/widget.html"))
-    assertNull(ChatWidgetUrlResolver.resolve(surface, "/__aurotrone__/a2ui/index.html"))
-    assertNull(ChatWidgetUrlResolver.resolve(surface, "/__aurotrone__/canvas/documents/%252e%252e/index.html"))
+    assertNull(ChatWidgetUrlResolver.resolve(surface, "/__max__/a2ui/index.html"))
+    assertNull(ChatWidgetUrlResolver.resolve(surface, "/__max__/canvas/documents/%252e%252e/index.html"))
   }
 
   @Test
   fun initialResolutionUsesOperatorFallbackWhenNodeUnavailable() {
-    val target = "/__aurotrone__/canvas/documents/widget-1/index.html"
-    val fallbackSurface = "https://operator.example/__aurotrone__/cap/fallback"
+    val target = "/__max__/canvas/documents/widget-1/index.html"
+    val fallbackSurface = "https://operator.example/__max__/cap/fallback"
     val surfaces =
       ChatWidgetSurfaceUrls(
         node = null,
@@ -307,9 +307,9 @@ class ChatMessageContentParsingTest {
   @Test
   fun usesReplacementRouteAfterCapabilityRefreshLosesItsLease() =
     runTest {
-      val target = "/__aurotrone__/canvas/documents/widget-1/index.html"
-      val oldSurface = "https://gateway.example/__aurotrone__/cap/old"
-      val newSurface = "https://gateway.example/__aurotrone__/cap/new"
+      val target = "/__max__/canvas/documents/widget-1/index.html"
+      val oldSurface = "https://gateway.example/__max__/cap/old"
+      val newSurface = "https://gateway.example/__max__/cap/new"
       val oldPin = "aa".repeat(32)
       val newPin = "bb".repeat(32)
       val failedUrl = ChatWidgetUrlResolver.resolve(oldSurface, target)
@@ -343,8 +343,8 @@ class ChatMessageContentParsingTest {
   @Test
   fun acceptsSameUrlReplacementWhenTlsPinChanged() =
     runTest {
-      val target = "/__aurotrone__/canvas/documents/widget-1/index.html"
-      val surface = "https://gateway.example/__aurotrone__/cap/token"
+      val target = "/__max__/canvas/documents/widget-1/index.html"
+      val surface = "https://gateway.example/__max__/cap/token"
       val oldPin = "aa".repeat(32)
       val newPin = "bb".repeat(32)
       val url = requireNotNull(ChatWidgetUrlResolver.resolve(surface, target))
@@ -378,10 +378,10 @@ class ChatMessageContentParsingTest {
   @Test
   fun refreshesNodeOnceBeforeTryingOperatorFallback() =
     runTest {
-      val target = "/__aurotrone__/canvas/documents/widget-1/index.html"
-      val oldSurface = "https://gateway.example/__aurotrone__/cap/old"
-      val newSurface = "https://gateway.example/__aurotrone__/cap/new"
-      val fallbackSurface = "https://operator.example/__aurotrone__/cap/fallback"
+      val target = "/__max__/canvas/documents/widget-1/index.html"
+      val oldSurface = "https://gateway.example/__max__/cap/old"
+      val newSurface = "https://gateway.example/__max__/cap/new"
+      val fallbackSurface = "https://operator.example/__max__/cap/fallback"
       var refreshCount = 0
       var current =
         ChatWidgetSurfaceUrls(
@@ -424,9 +424,9 @@ class ChatMessageContentParsingTest {
   @Test
   fun refreshesOperatorCapabilityWhenNodeUnavailable() =
     runTest {
-      val target = "/__aurotrone__/canvas/documents/widget-1/index.html"
-      val oldSurface = "https://operator.example/__aurotrone__/cap/old"
-      val newSurface = "https://operator.example/__aurotrone__/cap/new"
+      val target = "/__max__/canvas/documents/widget-1/index.html"
+      val oldSurface = "https://operator.example/__max__/cap/old"
+      val newSurface = "https://operator.example/__max__/cap/new"
       val failedResource =
         ChatWidgetResource(
           url = requireNotNull(ChatWidgetUrlResolver.resolve(oldSurface, target)),
@@ -575,7 +575,7 @@ class ChatMessageContentParsingTest {
   fun preservesNestedGatewayDocumentAttachment() {
     val attachment =
       Json.parseToJsonElement(
-        """{"type":"attachment","attachment":{"kind":"document","label":"pasted-note.txt","mimeType":"text/plain","sizeBytes":48,"url":"/__aurotrone__/pasted-note.txt"}}""",
+        """{"type":"attachment","attachment":{"kind":"document","label":"pasted-note.txt","mimeType":"text/plain","sizeBytes":48,"url":"/__max__/pasted-note.txt"}}""",
       )
 
     assertEquals(
@@ -583,7 +583,7 @@ class ChatMessageContentParsingTest {
         type = "file",
         mimeType = "text/plain",
         fileName = "pasted-note.txt",
-        url = "/__aurotrone__/pasted-note.txt",
+        url = "/__max__/pasted-note.txt",
         sizeBytes = 48,
       ),
       parseChatMessageContent(attachment),
@@ -689,7 +689,7 @@ class ChatMessageContentParsingTest {
     val message =
       Json
         .parseToJsonElement(
-          """{"content":"See attached.","__aurotrone":{"media":[
+          """{"content":"See attached.","__max":{"media":[
         {"url":"$source","kind":"image","contentType":"image/jpeg","fileName":"photo.jpg"},
         {"path":"$pathSource","kind":"image","contentType":"image/png","fileName":"path-photo.jpg"},
         {"url":"media://inbound/..","kind":"image","contentType":"image/png"},
@@ -716,7 +716,7 @@ class ChatMessageContentParsingTest {
     val message =
       Json
         .parseToJsonElement(
-          """{"role":"user","content":"hi","MediaPaths":["/tmp/voice.m4a"],"MediaTypes":["audio/mp4"],"__aurotrone":{"media":[
+          """{"role":"user","content":"hi","MediaPaths":["/tmp/voice.m4a"],"MediaTypes":["audio/mp4"],"__max":{"media":[
             {"url":"media://inbound/voice.m4a","contentType":"audio/mp4","kind":"audio","fileName":"voice.m4a","durationMs":76000,"sizeBytes":4096,"transcribed":true}
           ]}}""",
         ).jsonObject
@@ -738,7 +738,7 @@ class ChatMessageContentParsingTest {
           """{"role":"user","content":[
             {"type":"text","text":"📝 \"actual spoken words\""},
             {"type":"audio","mimeType":"audio/mp4","fileName":"voice.m4a","url":"media://inbound/voice.m4a"}
-          ],"__aurotrone":{"media":[
+          ],"__max":{"media":[
             {"kind":"audio","contentType":"audio/mp4","fileName":"voice.m4a","durationMs":76000,"sizeBytes":4096,"transcribed":true}
           ]}}""",
         ).jsonObject
@@ -783,7 +783,7 @@ class ChatMessageContentParsingTest {
     val message =
       Json
         .parseToJsonElement(
-          """{"role":"user","content":"hi","__aurotrone":{"media":[
+          """{"role":"user","content":"hi","__max":{"media":[
             {"kind":"audio","fileName":"voice.m4a","durationMs":76000},
             {"kind":"audio","contentType":"image/jpeg","fileName":"not-audio.jpg"}
           ]}}""",
@@ -804,7 +804,7 @@ class ChatMessageContentParsingTest {
     val message =
       Json
         .parseToJsonElement(
-          """{"role":"user","content":"hi","__aurotrone":{"media":[{"kind":"audio","durationMs":76000}]}}""",
+          """{"role":"user","content":"hi","__max":{"media":[{"kind":"audio","durationMs":76000}]}}""",
         ).jsonObject
 
     assertEquals(
@@ -821,7 +821,7 @@ class ChatMessageContentParsingTest {
     val message =
       Json
         .parseToJsonElement(
-          """{"role":"user","content":"See attached.\n📝 \"A synthetic voice note.\"","__aurotrone":{"media":[
+          """{"role":"user","content":"See attached.\n📝 \"A synthetic voice note.\"","__max":{"media":[
           {"url":"media://inbound/photo.jpg","contentType":"image/jpeg","kind":"image","fileName":"photo.jpg"},
           {"url":"media://inbound/voice.m4a","contentType":"audio/mp4","kind":"audio","fileName":"voice.m4a","durationMs":5000,"transcribed":true}
         ]}}""",

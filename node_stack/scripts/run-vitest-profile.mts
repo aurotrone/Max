@@ -22,7 +22,7 @@ function readOutputDirValue(argv: string[], index: number): string {
 
 export function parseArgs(argv: string[]) {
   let mode = "";
-  let outputDir = process.env.AUROTRONE_VITEST_PROFILE_DIR?.trim() || "";
+  let outputDir = process.env.MAX_VITEST_PROFILE_DIR?.trim() || "";
   let vitestArgs: string[] = [];
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -62,7 +62,7 @@ export function resolveVitestProfileDir({ mode, outputDir }: VitestProfileOption
     return path.resolve(outputDir);
   }
 
-  return fs.mkdtempSync(path.join(os.tmpdir(), `aurotrone-vitest-${mode}-profile-`));
+  return fs.mkdtempSync(path.join(os.tmpdir(), `max-vitest-${mode}-profile-`));
 }
 
 export function buildVitestProfileCommandWithArgs({
@@ -97,7 +97,7 @@ async function main(parsed: ReturnType<typeof parseArgs>) {
   const vitestArgs = ["run", ...parsed.vitestArgs];
   let delegatedArgs: string[] | null = null;
   if (
-    !process.env.AUROTRONE_VITEST_INCLUDE_FILE?.trim() &&
+    !process.env.MAX_VITEST_INCLUDE_FILE?.trim() &&
     !vitestArgs.includes("--") &&
     parsed.vitestArgs.some((arg) => !arg.startsWith("-"))
   ) {

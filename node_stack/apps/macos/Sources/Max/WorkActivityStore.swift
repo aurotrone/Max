@@ -1,7 +1,7 @@
 import Foundation
 import Observation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import SwiftUI
 
 @MainActor
@@ -65,7 +65,7 @@ final class WorkActivityStore {
         phase: String,
         name: String?,
         meta: String?,
-        args: [String: AurotroneProtocol.AnyCodable]?)
+        args: [String: MaxProtocol.AnyCodable]?)
     {
         let displayCall = ToolDisplayRegistry.displayCall(name: name, args: args.map { AnyCodable($0) })
         let toolKind = Self.mapToolKind(displayCall.name)
@@ -196,9 +196,9 @@ final class WorkActivityStore {
     private static func buildLabel(
         name: String?,
         meta: String?,
-        args: [String: AurotroneProtocol.AnyCodable]?) -> String
+        args: [String: MaxProtocol.AnyCodable]?) -> String
     {
-        let wrappedArgs = args.map { AurotroneKit.AnyCodable($0.mapValues(\.foundationValue)) }
+        let wrappedArgs = args.map { MaxKit.AnyCodable($0.mapValues(\.foundationValue)) }
         let display = ToolDisplayRegistry.resolve(name: name ?? "tool", args: wrappedArgs, meta: meta)
         if let detail = display.detailLine, !detail.isEmpty {
             return "\(display.label): \(detail)"

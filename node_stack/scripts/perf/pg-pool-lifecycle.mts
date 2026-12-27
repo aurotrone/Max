@@ -308,7 +308,7 @@ if (child?.kind === "transfer") {
   const mode = values.mode;
   if (mode === "transfer") {
     await withDatabaseEngineSelection(selection, () =>
-      preparePostgresPoolForUpdate("aurotrone doctor --fix"),
+      preparePostgresPoolForUpdate("max doctor --fix"),
     );
     const first = open();
     try {
@@ -326,7 +326,7 @@ if (child?.kind === "transfer") {
     }
   } else if (mode === "crash") {
     await withDatabaseEngineSelection(selection, () =>
-      preparePostgresPoolForUpdate("aurotrone update repair"),
+      preparePostgresPoolForUpdate("max update repair"),
     );
     const current = open();
     const control = new SharedArrayBuffer(8);
@@ -345,7 +345,7 @@ if (child?.kind === "transfer") {
     try {
       assert.ok(failure instanceof Error);
       assert.match(failure.message, /outcome unknown/);
-      assert.match(failure.message, /aurotrone update repair/);
+      assert.match(failure.message, /max update repair/);
       assert.equal(Atomics.load(counters, 1), 1);
       assert.ok(
         milliseconds < 120_000,
@@ -393,7 +393,7 @@ if (child?.kind === "transfer") {
       syncBuiltinESMExports();
     }
     await withDatabaseEngineSelection(selection, () =>
-      preparePostgresPoolForUpdate("aurotrone doctor --fix"),
+      preparePostgresPoolForUpdate("max doctor --fix"),
     );
     const current = open("public", { statementTimeoutMs: 0 });
     let failure: unknown;
@@ -411,7 +411,7 @@ if (child?.kind === "transfer") {
     try {
       assert.ok(failure instanceof Error);
       assert.match(failure.message, /outcome unknown/);
-      assert.match(failure.message, /aurotrone doctor --fix/);
+      assert.match(failure.message, /max doctor --fix/);
       assert.ok(
         milliseconds >= 119_000 && milliseconds < 121_000,
         "Unanswered query must use the existing 120s deadline",
@@ -437,25 +437,25 @@ if (child?.kind === "transfer") {
     const index = process.env.PGFOOTPRINT_INDEX;
     assert.ok(anchorPath && index);
     await withDatabaseEngineSelection(selection, () =>
-      preparePostgresPoolForUpdate("aurotrone doctor --fix"),
+      preparePostgresPoolForUpdate("max doctor --fix"),
     );
     const fault =
       process.env.PGFOOTPRINT_KILL === "1" ? await faultWorker(0, { index }) : undefined;
     try {
       if (fault) {
-        await assert.rejects(openVersion(anchorPath, true, index, true), /aurotrone doctor --fix/);
+        await assert.rejects(openVersion(anchorPath, true, index, true), /max doctor --fix/);
         for (let i = 0; i < 3; i++) {
           const surviving = open();
           check(surviving.db);
           surviving.close();
         }
-        assert.throws(open, /unavailable.*aurotrone doctor --fix/);
+        assert.throws(open, /unavailable.*max doctor --fix/);
         report({ migrationInterrupted: true, nextStep: true, noCrashReplacement: true });
       } else {
         const migrated = await openVersion(anchorPath, true, index);
         try {
           assert.equal(
-            migrated.db.prepare("SELECT version FROM aurotrone_schema_meta").get()?.version,
+            migrated.db.prepare("SELECT version FROM max_schema_meta").get()?.version,
             2,
           );
         } finally {
@@ -490,7 +490,7 @@ if (child?.kind === "transfer") {
         PGFOOTPRINT_KILL: "1",
       });
       assert.equal(result.migrationInterrupted, true);
-      const version = await client.query(`SELECT version FROM "${namespace}".aurotrone_schema_meta`);
+      const version = await client.query(`SELECT version FROM "${namespace}".max_schema_meta`);
       assert.equal(Number(version.rows[0].version), 1);
       const row = await client.query(`SELECT schema_version FROM "${namespace}".schema_meta`);
       assert.equal(Number(row.rows[0].schema_version), 1);
@@ -582,7 +582,7 @@ if (child?.kind === "transfer") {
           },
           {
             ...(selected ? { databaseEngineSelection: selected } : {}),
-            environment: { AUROTRONE_STATE_DIR: fixtureRoot },
+            environment: { MAX_STATE_DIR: fixtureRoot },
           },
           undefined,
           { carrierClass: "shared-state" },

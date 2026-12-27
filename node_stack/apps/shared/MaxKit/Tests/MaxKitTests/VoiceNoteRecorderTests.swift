@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 private final class FakeVoiceNoteAudioCapture: VoiceNoteAudioCapture {
@@ -54,7 +54,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
     @MainActor
     func testStartAndFinishProduceRecordingWithDuration() async throws {
         let capture = FakeVoiceNoteAudioCapture()
-        let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+        let recorder = MaxVoiceNoteRecorder(capture: capture)
         var activeChanges: [Bool] = []
         recorder.onRecordingActiveChanged = { activeChanges.append($0) }
         capture.onStart = { XCTAssertEqual(activeChanges, [true]) }
@@ -77,7 +77,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
     @MainActor
     func testCompletedRecordingHasOneStagingOwner() async throws {
         let capture = FakeVoiceNoteAudioCapture()
-        let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+        let recorder = MaxVoiceNoteRecorder(capture: capture)
 
         let started = await recorder.start()
         XCTAssertTrue(started)
@@ -97,7 +97,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
     @MainActor
     func testCancelReturnsToIdleAndDeletesTemporaryFile() async throws {
         let capture = FakeVoiceNoteAudioCapture()
-        let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+        let recorder = MaxVoiceNoteRecorder(capture: capture)
 
         let started = await recorder.start()
         XCTAssertTrue(started)
@@ -114,7 +114,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
     @MainActor
     func testSuccessiveRecordingsUseUniqueTemporaryFiles() async throws {
         let capture = FakeVoiceNoteAudioCapture()
-        let recorder = AurotroneVoiceNoteRecorder(
+        let recorder = MaxVoiceNoteRecorder(
             capture: capture,
             now: { Date(timeIntervalSince1970: 0) })
 
@@ -134,7 +134,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
     func testDurationCapAutoFinishes() async throws {
         let capture = FakeVoiceNoteAudioCapture()
         capture.duration = 0.25
-        let recorder = AurotroneVoiceNoteRecorder(
+        let recorder = MaxVoiceNoteRecorder(
             capture: capture,
             durationLimit: 0,
             timerIntervalNanoseconds: 1_000_000)
@@ -153,7 +153,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
     func testPermissionDeniedBecomesUserVisibleFailure() async {
         let capture = FakeVoiceNoteAudioCapture()
         capture.permissionGranted = false
-        let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+        let recorder = MaxVoiceNoteRecorder(capture: capture)
 
         let started = await recorder.start()
         XCTAssertFalse(started)
@@ -169,7 +169,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
         for restart in [false, true] {
             for granted in [false, true] {
                 let capture = FakeVoiceNoteAudioCapture()
-                let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+                let recorder = MaxVoiceNoteRecorder(capture: capture)
                 defer { recorder.cancel() }
                 var activeChanges: [Bool] = []
                 recorder.onRecordingActiveChanged = { activeChanges.append($0) }
@@ -213,7 +213,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
     func testCaptureStartFailureReleasesRecordingActivity() async {
         let capture = FakeVoiceNoteAudioCapture()
         capture.startError = NSError(domain: "VoiceNoteRecorderTests", code: 1)
-        let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+        let recorder = MaxVoiceNoteRecorder(capture: capture)
         var activeChanges: [Bool] = []
         recorder.onRecordingActiveChanged = { activeChanges.append($0) }
 
@@ -229,7 +229,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
     @MainActor
     func testCaptureInterruptionFailsAndDeletesTemporaryFile() async throws {
         let capture = FakeVoiceNoteAudioCapture()
-        let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+        let recorder = MaxVoiceNoteRecorder(capture: capture)
         var activeChanges: [Bool] = []
         recorder.onRecordingActiveChanged = { activeChanges.append($0) }
 
@@ -251,7 +251,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
     @MainActor
     func testStartIsRefusedWhileAlreadyRecording() async {
         let capture = FakeVoiceNoteAudioCapture()
-        let recorder = AurotroneVoiceNoteRecorder(capture: capture)
+        let recorder = MaxVoiceNoteRecorder(capture: capture)
 
         let firstStart = await recorder.start()
         let secondStart = await recorder.start()
@@ -269,14 +269,14 @@ final class VoiceNoteRecorderTests: XCTestCase {
     }
 
     func testUnifiedMicKeepsVoiceNoteAvailableWithoutDictation() {
-        XCTAssertFalse(AurotroneChatMicButton.dictationActionEnabled(
+        XCTAssertFalse(MaxChatMicButton.dictationActionEnabled(
             isComposerEnabled: true,
             isAvailable: false,
             isPending: false,
             isActive: false,
             isTalkActive: false,
             isVoiceNoteCaptureActive: false))
-        XCTAssertTrue(AurotroneChatMicButton.voiceNoteRecordingEnabled(
+        XCTAssertTrue(MaxChatMicButton.voiceNoteRecordingEnabled(
             isComposerEnabled: true,
             isAttachmentInputEnabled: true,
             isDictationActive: false,
@@ -287,7 +287,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
     }
 
     func testUnifiedMicPreventsCompetingVoiceCapture() {
-        XCTAssertFalse(AurotroneChatMicButton.voiceNoteRecordingEnabled(
+        XCTAssertFalse(MaxChatMicButton.voiceNoteRecordingEnabled(
             isComposerEnabled: true,
             isAttachmentInputEnabled: true,
             isDictationActive: true,
@@ -295,7 +295,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
             isTalkActive: false,
             isRecording: false,
             isRequestingPermission: false))
-        XCTAssertFalse(AurotroneChatMicButton.voiceNoteRecordingEnabled(
+        XCTAssertFalse(MaxChatMicButton.voiceNoteRecordingEnabled(
             isComposerEnabled: true,
             isAttachmentInputEnabled: true,
             isDictationActive: false,
@@ -303,7 +303,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
             isTalkActive: false,
             isRecording: false,
             isRequestingPermission: false))
-        XCTAssertFalse(AurotroneChatMicButton.voiceNoteRecordingEnabled(
+        XCTAssertFalse(MaxChatMicButton.voiceNoteRecordingEnabled(
             isComposerEnabled: true,
             isAttachmentInputEnabled: true,
             isDictationActive: false,
@@ -311,7 +311,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
             isTalkActive: true,
             isRecording: false,
             isRequestingPermission: false))
-        XCTAssertFalse(AurotroneChatMicButton.voiceNoteRecordingEnabled(
+        XCTAssertFalse(MaxChatMicButton.voiceNoteRecordingEnabled(
             isComposerEnabled: true,
             isAttachmentInputEnabled: true,
             isDictationActive: false,
@@ -319,28 +319,28 @@ final class VoiceNoteRecorderTests: XCTestCase {
             isTalkActive: false,
             isRecording: true,
             isRequestingPermission: false))
-        XCTAssertFalse(AurotroneChatMicButton.dictationActionEnabled(
+        XCTAssertFalse(MaxChatMicButton.dictationActionEnabled(
             isComposerEnabled: true,
             isAvailable: true,
             isPending: false,
             isActive: false,
             isTalkActive: true,
             isVoiceNoteCaptureActive: false))
-        XCTAssertFalse(AurotroneChatMicButton.dictationActionEnabled(
+        XCTAssertFalse(MaxChatMicButton.dictationActionEnabled(
             isComposerEnabled: true,
             isAvailable: true,
             isPending: false,
             isActive: false,
             isTalkActive: false,
             isVoiceNoteCaptureActive: true))
-        XCTAssertTrue(AurotroneChatMicButton.dictationActionEnabled(
+        XCTAssertTrue(MaxChatMicButton.dictationActionEnabled(
             isComposerEnabled: false,
             isAvailable: false,
             isPending: false,
             isActive: true,
             isTalkActive: true,
             isVoiceNoteCaptureActive: true))
-        XCTAssertFalse(AurotroneChatMicButton.dictationActionEnabled(
+        XCTAssertFalse(MaxChatMicButton.dictationActionEnabled(
             isComposerEnabled: false,
             isAvailable: true,
             isPending: false,
@@ -350,16 +350,16 @@ final class VoiceNoteRecorderTests: XCTestCase {
     }
 
     func testUnifiedMicCancelsPendingDictationStart() {
-        XCTAssertEqual(AurotroneChatMicButton.dictationPrimaryAction(
+        XCTAssertEqual(MaxChatMicButton.dictationPrimaryAction(
             isPending: true,
             isActive: false), .cancel)
-        XCTAssertEqual(AurotroneChatMicButton.dictationPrimaryAction(
+        XCTAssertEqual(MaxChatMicButton.dictationPrimaryAction(
             isPending: true,
             isActive: true), .finish)
-        XCTAssertEqual(AurotroneChatMicButton.dictationPrimaryAction(
+        XCTAssertEqual(MaxChatMicButton.dictationPrimaryAction(
             isPending: false,
             isActive: false), .start)
-        XCTAssertTrue(AurotroneChatMicButton.dictationActionEnabled(
+        XCTAssertTrue(MaxChatMicButton.dictationActionEnabled(
             isComposerEnabled: false,
             isAvailable: false,
             isPending: true,
@@ -369,51 +369,51 @@ final class VoiceNoteRecorderTests: XCTestCase {
     }
 
     func testCompactTalkControlYieldsToLocalVoiceCapture() {
-        XCTAssertTrue(AurotroneChatComposer.showsCompactTalkControl(
+        XCTAssertTrue(MaxChatComposer.showsCompactTalkControl(
             hasDraftToSend: false,
             hasBlockingRunActivity: false,
             isLocalVoiceCaptureActive: false))
-        XCTAssertFalse(AurotroneChatComposer.showsCompactTalkControl(
+        XCTAssertFalse(MaxChatComposer.showsCompactTalkControl(
             hasDraftToSend: false,
             hasBlockingRunActivity: false,
             isLocalVoiceCaptureActive: true))
-        XCTAssertFalse(AurotroneChatComposer.showsCompactTalkControl(
+        XCTAssertFalse(MaxChatComposer.showsCompactTalkControl(
             hasDraftToSend: true,
             hasBlockingRunActivity: false,
             isLocalVoiceCaptureActive: false))
-        XCTAssertFalse(AurotroneChatComposer.showsCompactTalkControl(
+        XCTAssertFalse(MaxChatComposer.showsCompactTalkControl(
             hasDraftToSend: false,
             hasBlockingRunActivity: true,
             isLocalVoiceCaptureActive: false))
 
         // A run that continues after End Talk leaves Talk startable again beside Stop.
-        XCTAssertTrue(AurotroneChatComposer.showsSeparateActiveTalkControl(
+        XCTAssertTrue(MaxChatComposer.showsSeparateActiveTalkControl(
             isTalkEnabled: false,
             hasDraftToSend: false,
             hasBlockingRunActivity: true,
             isLocalVoiceCaptureActive: false))
         // Local capture owns the microphone, and a draft keeps Send as the only neighbour.
-        XCTAssertFalse(AurotroneChatComposer.showsSeparateActiveTalkControl(
+        XCTAssertFalse(MaxChatComposer.showsSeparateActiveTalkControl(
             isTalkEnabled: false,
             hasDraftToSend: false,
             hasBlockingRunActivity: true,
             isLocalVoiceCaptureActive: true))
-        XCTAssertFalse(AurotroneChatComposer.showsSeparateActiveTalkControl(
+        XCTAssertFalse(MaxChatComposer.showsSeparateActiveTalkControl(
             isTalkEnabled: false,
             hasDraftToSend: true,
             hasBlockingRunActivity: true,
             isLocalVoiceCaptureActive: false))
-        XCTAssertFalse(AurotroneChatComposer.showsSeparateActiveTalkControl(
+        XCTAssertFalse(MaxChatComposer.showsSeparateActiveTalkControl(
             isTalkEnabled: true,
             hasDraftToSend: false,
             hasBlockingRunActivity: false,
             isLocalVoiceCaptureActive: false))
-        XCTAssertTrue(AurotroneChatComposer.showsSeparateActiveTalkControl(
+        XCTAssertTrue(MaxChatComposer.showsSeparateActiveTalkControl(
             isTalkEnabled: true,
             hasDraftToSend: false,
             hasBlockingRunActivity: true,
             isLocalVoiceCaptureActive: false))
-        XCTAssertTrue(AurotroneChatComposer.showsSeparateActiveTalkControl(
+        XCTAssertTrue(MaxChatComposer.showsSeparateActiveTalkControl(
             isTalkEnabled: true,
             hasDraftToSend: true,
             hasBlockingRunActivity: false,
@@ -424,7 +424,7 @@ final class VoiceNoteRecorderTests: XCTestCase {
     func testRecordingPublishesCaptureLevelsAndResetsOnFinish() async throws {
         let capture = FakeVoiceNoteAudioCapture()
         capture.meterLevel = 0.8
-        let recorder = AurotroneVoiceNoteRecorder(
+        let recorder = MaxVoiceNoteRecorder(
             capture: capture,
             timerIntervalNanoseconds: 2_000_000)
         defer { recorder.cancel() }
@@ -444,9 +444,9 @@ final class VoiceNoteRecorderTests: XCTestCase {
 
     @MainActor
     func testRecordButtonRequiresAttachmentInput() {
-        let recorder = AurotroneVoiceNoteRecorder(capture: FakeVoiceNoteAudioCapture())
-        let control = AurotroneChatVoiceNoteControl(recorder: recorder, isTalkActive: false)
-        let button = AurotroneVoiceNoteButton(
+        let recorder = MaxVoiceNoteRecorder(capture: FakeVoiceNoteAudioCapture())
+        let control = MaxChatVoiceNoteControl(recorder: recorder, isTalkActive: false)
+        let button = MaxVoiceNoteButton(
             control: control,
             isComposerEnabled: true,
             isAttachmentInputEnabled: false)

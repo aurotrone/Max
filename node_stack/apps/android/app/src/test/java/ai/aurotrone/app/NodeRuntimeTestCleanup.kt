@@ -1,6 +1,6 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.chat.AndroidClientDatabases
+import ai.max.app.chat.AndroidClientDatabases
 import android.os.Handler
 import android.os.Looper
 import kotlinx.coroutines.CoroutineScope

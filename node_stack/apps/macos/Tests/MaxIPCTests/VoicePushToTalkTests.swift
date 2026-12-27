@@ -1,7 +1,7 @@
 import AppKit
 import AVFoundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct VoicePushToTalkTests {
     @Test func `speech normalizer passes through mono buffers`() throws {

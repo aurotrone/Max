@@ -1,9 +1,9 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import Synchronization
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("Chat source previews")
 struct ChatSourcePreviewTests {
@@ -52,7 +52,7 @@ struct ChatSourcePreviewTests {
     @Test func `failures mismatched tool identity and unproven payloads are excluded`() throws {
         let answer = self.answer("[source](\(self.first))")
         let payload = self.searchPayload([self.row(self.first)])
-        let cases: [[AurotroneChatMessage]] = [
+        let cases: [[MaxChatMessage]] = [
             [self.tool(payload, name: "web_search", error: true)],
             [self.tool(payload, name: "exec")],
             [self.call("web_fetch"), self.tool(payload, name: "web_search")],
@@ -65,7 +65,7 @@ struct ChatSourcePreviewTests {
             #expect((projector.project(messages + [answer])[answer.id] ?? []).isEmpty)
         }
         let raw: [String: Any] = [
-            "role": "assistant", "__aurotrone": ["runId": self.runID],
+            "role": "assistant", "__max": ["runId": self.runID],
             "content": [[
                 "type": "tool_result",
                 "tool_use_id": "call",
@@ -75,12 +75,12 @@ struct ChatSourcePreviewTests {
             ]],
         ]
         let contradictory = try JSONDecoder().decode(
-            AurotroneChatMessage.self, from: JSONSerialization.data(withJSONObject: raw))
+            MaxChatMessage.self, from: JSONSerialization.data(withJSONObject: raw))
         var projector = ChatSourcePreviewProjector()
         #expect((projector.project([self.call("web_search"), contradictory, answer])[answer.id] ?? []).isEmpty)
         #expect(contradictory.content.first?.id == "call")
         let roundTrip = try JSONDecoder().decode(
-            AurotroneChatMessage.self, from: JSONEncoder().encode(contradictory))
+            MaxChatMessage.self, from: JSONEncoder().encode(contradictory))
         #expect(roundTrip.content.first?.runId == "other-run")
     }
 
@@ -132,7 +132,7 @@ struct ChatSourcePreviewTests {
     }
 
     @Test func `session links and redirect targets are excluded only at the configured origins before the limit`() throws {
-        let context = try AurotroneChatSourceContext(
+        let context = try MaxChatSourceContext(
             gatewayURL: #require(URL(string: "https://gateway.example.com/control/")),
             basePath: "/control",
             publicOrigin: URL(string: "https://public.example.com"))
@@ -173,7 +173,7 @@ struct ChatSourcePreviewTests {
         ])
         let gatewayURL = try #require(URL(string: "wss://gateway.example.com/socket"))
         let controlPageURL = try #require(URL(string: origin + mount.native))
-        let resources = AurotroneChatSourceResources(
+        let resources = MaxChatSourceResources(
             gatewayURL: gatewayURL,
             nativeControlPageURL: controlPageURL,
             request: { _, _ in
@@ -264,19 +264,19 @@ struct ChatSourcePreviewTests {
         let fetch = self.fetch(self.second, final: self.second, title: "Fetched")
         let answer = self.answer("[a](\(self.first)) [b](\(self.second)) [c](\(session))")
         let otherSearch = self.search([self.row(self.first, title: "Other run")], run: "other-run")
-        let otherAnswer = AurotroneChatMessage(
+        let otherAnswer = MaxChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "[a](\(self.first))", mimeType: nil, fileName: nil, content: nil)],
             timestamp: 3, transcriptRunID: "other-run", stopReason: "stop", phase: "final_answer")
         let thirdSearch = self.search([self.row(self.second, title: "Third run")], run: "third-run")
-        let thirdAnswer = AurotroneChatMessage(
+        let thirdAnswer = MaxChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "[b](\(self.second))", mimeType: nil, fileName: nil, content: nil)],
             timestamp: 4, transcriptRunID: "third-run", stopReason: "stop", phase: "final_answer")
-        let context = try AurotroneChatSourceContext(
+        let context = try MaxChatSourceContext(
             gatewayURL: #require(URL(string: "https://gateway.example.com/")), basePath: "", publicOrigin: nil)
         let original = [search("Original"), fetch, answer, otherSearch, otherAnswer]
-        let steps: [(messages: [AurotroneChatMessage], context: AurotroneChatSourceContext?)] = [
+        let steps: [(messages: [MaxChatMessage], context: MaxChatSourceContext?)] = [
             (original, nil),
             (original + [self.call("read")], nil),
             ([search("Edited"), fetch, answer, otherSearch, otherAnswer], nil),
@@ -315,16 +315,16 @@ struct ChatSourcePreviewTests {
         let payload = self.searchPayload([self.row(self.first, snippet: "The <think> tag is literal source content.")])
         let answer = self.answer("[source](\(self.first))")
         let raw: [String: Any] = [
-            "role": "assistant", "runId": "ignored-transport-run", "__aurotrone": ["runId": self.runID],
+            "role": "assistant", "runId": "ignored-transport-run", "__max": ["runId": self.runID],
             "content": [
                 ["type": "toolCall", "id": "call", "name": "web_search", "arguments": [:]],
                 ["type": "tool_result", "tool_use_id": "call", "details": payload],
             ],
         ]
         let inline = try JSONDecoder().decode(
-            AurotroneChatMessage.self, from: JSONSerialization.data(withJSONObject: raw))
+            MaxChatMessage.self, from: JSONSerialization.data(withJSONObject: raw))
         let jsonText = try String(decoding: JSONSerialization.data(withJSONObject: payload), as: UTF8.self)
-        let textResult = AurotroneChatMessage(
+        let textResult = MaxChatMessage(
             role: "toolResult",
             content: [.init(type: "text", text: jsonText, mimeType: nil, fileName: nil, content: nil)],
             timestamp: 2, transcriptRunID: self.runID, toolName: "web_search")
@@ -335,7 +335,7 @@ struct ChatSourcePreviewTests {
     }
 
     @Test func `unfinished replies never become previews and unframed or whole-framed fields are read`() throws {
-        let commentary = AurotroneChatMessage(
+        let commentary = MaxChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "[source](\(self.first))", mimeType: nil, fileName: nil, content: nil)],
             timestamp: 3, transcriptRunID: self.runID, phase: "commentary")
@@ -349,7 +349,7 @@ struct ChatSourcePreviewTests {
         #expect(previews[answer.id]?.first?.excerpt == "Unwrapped snippet")
         let jsonText = try String(
             decoding: JSONSerialization.data(withJSONObject: self.searchPayload(rows)), as: UTF8.self)
-        let framedText = AurotroneChatMessage(
+        let framedText = MaxChatMessage(
             role: "toolResult",
             content: [.init(
                 type: "text", text: self.wrap(jsonText, name: "web_search"), mimeType: nil, fileName: nil,
@@ -384,7 +384,7 @@ struct ChatSourcePreviewTests {
     }
 
     @Test @MainActor func `Markdown citations across work preserve the intact envelope`() {
-        let source = AurotroneChatMessage(role: "assistant", content: [
+        let source = MaxChatMessage(role: "assistant", content: [
             .init(type: "text", text: "[First](\(self.first))"),
             .init(type: "toolCall", id: "call", name: "read"),
             .init(type: "tool_result", text: "Recorded", id: "call"),
@@ -399,7 +399,7 @@ struct ChatSourcePreviewTests {
     }
 
     @Test @MainActor func `only messages with sources observe changes to live runs`() {
-        let model = AurotroneChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
+        let model = MaxChatViewModel(sessionKey: "main", transport: TestChatTransport(historyResponses: []))
         defer { model.detachTransport() }
         let answer = self.answer("[Source](\(self.first))")
         let changes = Mutex(0)
@@ -422,7 +422,7 @@ struct ChatSourcePreviewTests {
     }
 
     @Test @MainActor func `split presentation scopes cards to its own citations`() {
-        let source = AurotroneChatMessage(role: "assistant", content: [
+        let source = MaxChatMessage(role: "assistant", content: [
             .init(type: "toolCall", id: "first-call", name: "read"),
             .init(type: "tool_result", text: "Recorded first", id: "first-call"),
             .init(type: "text", text: "Read \(self.first) and \(self.second)."),
@@ -440,8 +440,8 @@ struct ChatSourcePreviewTests {
     }
 
     @Test @MainActor func `split row cards follow each row's visible text across repeated renders`() {
-        func split(_ text: String, id: UUID = UUID(), run: String? = nil) -> AurotroneChatMessage {
-            AurotroneChatMessage(id: id, role: "assistant", content: [
+        func split(_ text: String, id: UUID = UUID(), run: String? = nil) -> MaxChatMessage {
+            MaxChatMessage(id: id, role: "assistant", content: [
                 .init(type: "toolCall", id: "call", name: "read"),
                 .init(type: "tool_result", text: "Recorded", id: "call"),
                 .init(type: "text", text: text),
@@ -452,7 +452,7 @@ struct ChatSourcePreviewTests {
         let uncited = split("Read \(self.first).", run: "other-run")
         let search = self.search([self.row(self.first), self.row(self.second)])
         state.update([search, cited, uncited])
-        let render = { (messages: [AurotroneChatMessage]) in
+        let render = { (messages: [MaxChatMessage]) in
             messages.flatMap(\.workPresentationParts).map { state.previews(for: $0).map(\.url.absoluteString) }
         }
         for _ in 0..<3 {
@@ -465,15 +465,15 @@ struct ChatSourcePreviewTests {
         #expect(render([revised]) == [[], [self.second]])
 
         // Same row and content; each step changes one footer input of the visible text from the step before.
-        func footer(_ stopReason: String?, cites url: String? = nil, ownsFooter: Bool = true) -> AurotroneChatMessage {
-            var part = AurotroneChatMessage(
+        func footer(_ stopReason: String?, cites url: String? = nil, ownsFooter: Bool = true) -> MaxChatMessage {
+            var part = MaxChatMessage(
                 id: cited.id, role: "assistant", content: [.init(type: "text", text: "")], timestamp: 3,
                 transcriptRunID: self.runID, stopReason: stopReason, errorMessage: "See \(url ?? self.second).")
             part.presentationBlockIndex = 5
             part.presentationOwnsFooter = ownsFooter
             return part
         }
-        let cards = { (part: AurotroneChatMessage) in state.previews(for: part).map(\.url.absoluteString) }
+        let cards = { (part: MaxChatMessage) in state.previews(for: part).map(\.url.absoluteString) }
         #expect(cards(footer(nil)).isEmpty)
         #expect(cards(footer("error")) == [self.second])
         #expect(cards(footer("error", cites: self.first)).isEmpty)
@@ -484,7 +484,7 @@ struct ChatSourcePreviewTests {
     @Test @MainActor func `refresh keeps the current context and lands only a changed one`() async throws {
         let state = ChatSourcePreviewState()
         let gateway = try #require(URL(string: "https://gateway.example.com"))
-        let current = AurotroneChatSourceContext(gatewayURL: gateway, basePath: "", automaticallyFetchFavicons: true)
+        let current = MaxChatSourceContext(gatewayURL: gateway, basePath: "", automaticallyFetchFavicons: true)
         state.refresh { current }
         await waitForObservedState { state.context == current }
 
@@ -508,19 +508,19 @@ struct ChatSourcePreviewTests {
         #expect(state.context == current)
         #expect(!didNotify)
 
-        let changed = AurotroneChatSourceContext(gatewayURL: gateway, basePath: "", automaticallyFetchFavicons: false)
+        let changed = MaxChatSourceContext(gatewayURL: gateway, basePath: "", automaticallyFetchFavicons: false)
         state.refresh { changed }
         await waitForObservedState { state.context == changed }
     }
 
-    private func answer(_ text: String) -> AurotroneChatMessage {
-        AurotroneChatMessage(
+    private func answer(_ text: String) -> MaxChatMessage {
+        MaxChatMessage(
             role: "assistant", content: [.init(type: "text", text: text, mimeType: nil, fileName: nil, content: nil)],
             timestamp: 3, transcriptRunID: self.runID, stopReason: "stop", phase: "final_answer")
     }
 
-    private func call(_ name: String) -> AurotroneChatMessage {
-        AurotroneChatMessage(
+    private func call(_ name: String) -> MaxChatMessage {
+        MaxChatMessage(
             role: "assistant", content: [.init(
                 type: "toolCall", text: nil, mimeType: nil, fileName: nil, content: nil,
                 id: "call", name: name, arguments: AnyCodable([:]))],
@@ -529,14 +529,14 @@ struct ChatSourcePreviewTests {
 
     private func tool(
         _ payload: [String: Any], name: String, error: Bool = false,
-        run: String? = nil, id: UUID = UUID()) -> AurotroneChatMessage
+        run: String? = nil, id: UUID = UUID()) -> MaxChatMessage
     {
-        AurotroneChatMessage(
+        MaxChatMessage(
             id: id, role: "toolResult", content: [], timestamp: 2, transcriptRunID: run ?? self.runID,
             toolCallId: "call", toolName: name, details: AnyCodable(payload), isError: error)
     }
 
-    private func search(_ rows: [[String: Any]], run: String? = nil) -> AurotroneChatMessage {
+    private func search(_ rows: [[String: Any]], run: String? = nil) -> MaxChatMessage {
         self.tool(self.searchPayload(rows), name: "web_search", run: run)
     }
 
@@ -554,7 +554,7 @@ struct ChatSourcePreviewTests {
 
     private func fetch(
         _ url: String, final: String, status: Int = 200, title: String = "Page title",
-        text: String = "") -> AurotroneChatMessage
+        text: String = "") -> MaxChatMessage
     {
         self.tool([
             "url": url, "finalUrl": final, "status": status, "externalContent": self.external("web_fetch"),

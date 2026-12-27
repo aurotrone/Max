@@ -1,3 +1,3 @@
-import AurotroneProtocol
+import MaxProtocol
 
-public typealias AnyCodable = AurotroneProtocol.AnyCodable
+public typealias AnyCodable = MaxProtocol.AnyCodable

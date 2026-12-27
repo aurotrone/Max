@@ -1,11 +1,11 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import Synchronization
 import Testing
 @preconcurrency import WatchConnectivity
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 struct WatchSessionActivationGateTests {
     @Test func `reachable delivery requires an accepted acknowledgment`() throws {
@@ -139,8 +139,8 @@ struct WatchSessionActivationGateTests {
     #if targetEnvironment(simulator)
     @Test(
         .enabled(
-            if: ProcessInfo.processInfo.environment["AUROTRONE_LIVE_TEST"] == "1",
-            "Requires an isolated, unpaired iPhone Simulator; run with AUROTRONE_LIVE_TEST=1."),
+            if: ProcessInfo.processInfo.environment["MAX_LIVE_TEST"] == "1",
+            "Requires an isolated, unpaired iPhone Simulator; run with MAX_LIVE_TEST=1."),
         .serialized,
         arguments: [false, true])
     func `native watch snapshot cancellation fences a contended context lock`(
@@ -149,7 +149,7 @@ struct WatchSessionActivationGateTests {
         let session = WCSession.default
         try #require(!session.isPaired, "Do not probe a paired Watch session")
         try #require(!session.isReachable, "Do not probe a reachable Watch session")
-        let marker = "aurotrone.test.cancelled-snapshot-admission"
+        let marker = "max.test.cancelled-snapshot-admission"
         let originalContext = session.applicationContext
         defer {
             if session.applicationContext["type"] as? String == marker {
@@ -165,7 +165,7 @@ struct WatchSessionActivationGateTests {
         let holderEntered = XCTestExpectation(description: "snapshot lock held")
         let holderFinished = XCTestExpectation(description: "snapshot lock released")
         let holderWasSignalled = Mutex<Bool?>(nil)
-        DispatchQueue(label: "aurotrone.test.snapshot-lock-holder").async {
+        DispatchQueue(label: "max.test.snapshot-lock-holder").async {
             snapshotLock.withLock {
                 holderEntered.fulfill()
                 let signalled = releaseLock.wait(timeout: .now() + 15) == .success
@@ -227,8 +227,8 @@ struct WatchSessionActivationGateTests {
 
     @Test(
         .enabled(
-            if: ProcessInfo.processInfo.environment["AUROTRONE_LIVE_TEST"] == "1",
-            "Requires an isolated, unpaired iPhone Simulator; run with AUROTRONE_LIVE_TEST=1."),
+            if: ProcessInfo.processInfo.environment["MAX_LIVE_TEST"] == "1",
+            "Requires an isolated, unpaired iPhone Simulator; run with MAX_LIVE_TEST=1."),
         arguments: [false, true])
     @MainActor
     func `native watch sender rejects cancellation before SDK admission`(cancelBeforeStart: Bool) async throws {
@@ -241,7 +241,7 @@ struct WatchSessionActivationGateTests {
             #expect(Task.isCancelled == cancelBeforeStart)
             do {
                 try await sendReachableWatchMessage(
-                    ["type": "aurotrone.test.cancelled-delivery-admission"],
+                    ["type": "max.test.cancelled-delivery-admission"],
                     with: session)
                 return .success(())
             } catch {
@@ -373,7 +373,7 @@ struct WatchMessagingInboundTransportTests {
         let service = WatchMessagingService(transport: transport)
         let requestID = await withCheckedContinuation { continuation in
             transport.session(WCSession.default, didReceiveMessage: [
-                "type": AurotroneWatchPayloadType.appSnapshotRequest.rawValue,
+                "type": MaxWatchPayloadType.appSnapshotRequest.rawValue,
                 "requestId": "during-registration",
             ])
             service.setExecApprovalResolveHandler { _ in Issue.record("Unexpected approval resolution") }
@@ -440,23 +440,23 @@ struct WatchMessagingInboundTransportTests {
         let opaqueApprovalID = "approval.e\u{301}/opaque"
         let cases: [([String: Any], String, String)] = [
             ([
-                "type": AurotroneWatchPayloadType.execApprovalResolve.rawValue,
+                "type": MaxWatchPayloadType.execApprovalResolve.rawValue,
                 "replyId": "resolve/opaque",
                 "approvalId": opaqueApprovalID,
-                "decision": AurotroneWatchExecApprovalDecision.allowOnce.rawValue,
+                "decision": MaxWatchExecApprovalDecision.allowOnce.rawValue,
             ], "resolve", opaqueApprovalID),
             ([
-                "type": AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue,
+                "type": MaxWatchPayloadType.execApprovalSnapshotRequest.rawValue,
                 "requestId": "approval-snapshot/opaque",
                 "heldApprovals": [],
             ], "approvalSnapshot", "approval-snapshot/opaque"),
             ([
-                "type": AurotroneWatchPayloadType.appSnapshotRequest.rawValue,
+                "type": MaxWatchPayloadType.appSnapshotRequest.rawValue,
                 "requestId": "app-snapshot/opaque",
             ], "appSnapshot", "app-snapshot/opaque"),
             ([
-                "type": AurotroneWatchPayloadType.appCommand.rawValue,
-                "command": AurotroneWatchAppCommand.refresh.rawValue,
+                "type": MaxWatchPayloadType.appCommand.rawValue,
+                "command": MaxWatchAppCommand.refresh.rawValue,
                 "commandId": "app-command/opaque",
             ], "appCommand", "app-command/opaque"),
         ]
@@ -515,8 +515,8 @@ struct WatchMessagingInboundTransportTests {
         #expect(events.snapshot().count == countBeforeInvalid + 1)
     }
 
-    @Test(arguments: [AurotroneWatchChatDeliveryKind.chat, .quickReply])
-    func `interactive chat transfer ACK follows SQLite admission`(kind: AurotroneWatchChatDeliveryKind) async throws {
+    @Test(arguments: [MaxWatchChatDeliveryKind.chat, .quickReply])
+    func `interactive chat transfer ACK follows SQLite admission`(kind: MaxWatchChatDeliveryKind) async throws {
         let fixture = try await WatchDeliveryFixture()
         do {
             let transport = WatchConnectivityTransport()
@@ -531,10 +531,10 @@ struct WatchMessagingInboundTransportTests {
                 _ = try await journal.admit(command, nowMs: WatchMessagingPayloadCodec.nowMs())
                 order.append("committed")
             }
-            let body: AurotroneWatchChatDeliveryBody = kind == .chat ? .chat(text: "Keep this chat")
+            let body: MaxWatchChatDeliveryBody = kind == .chat ? .chat(text: "Keep this chat")
                 : .quickReply(promptId: "prompt", actionId: "done", actionLabel: nil, note: nil)
             let command = fixture.command(body: body)
-            let payload = try AurotroneWatchChatDeliveryCodec.encode(command)
+            let payload = try MaxWatchChatDeliveryCodec.encode(command)
             transport.session(WCSession.default, didReceiveMessage: payload, replyHandler: { receipt in
                 order.append(receipt["ok"] as? Bool == true ? "ok" : "rejected")
             })
@@ -564,9 +564,9 @@ struct WatchMessagingInboundTransportTests {
         service.setChatDeliveryHandler { _ in Issue.record("legacy payload entered new admission") }
         service.setAppCommandHandler { _ in Issue.record("legacy chat entered ephemeral commands") }
         for payload: [String: Any] in [
-            ["type": AurotroneWatchPayloadType.reply.rawValue, "actionId": "done"],
-            ["type": AurotroneWatchPayloadType.appCommand.rawValue, "command": "send-chat"],
-            ["type": AurotroneWatchPayloadType.appCommand.rawValue, "command": " send-chat "],
+            ["type": MaxWatchPayloadType.reply.rawValue, "actionId": "done"],
+            ["type": MaxWatchPayloadType.appCommand.rawValue, "command": "send-chat"],
+            ["type": MaxWatchPayloadType.appCommand.rawValue, "command": " send-chat "],
         ] {
             let before = failures.snapshot().count
             transport.session(WCSession.default, didReceiveMessage: payload)
@@ -594,7 +594,7 @@ struct WatchMessagingInboundTransportTests {
             let replies = Recorder()
             try transport.session(
                 WCSession.default,
-                didReceiveMessage: AurotroneWatchChatDeliveryCodec.encode(command),
+                didReceiveMessage: MaxWatchChatDeliveryCodec.encode(command),
                 replyHandler: { reply in
                     #expect(reply["ok"] as? Bool == false)
                     #expect(reply["error"] as? String == "stale_route")

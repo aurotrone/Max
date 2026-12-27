@@ -67,7 +67,7 @@ const { values } = parseArgs({
       type: "string",
       default: path.join(
         repoRoot,
-        "apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/Aurotrone.app",
+        "apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/Max.app",
       ),
     },
   },
@@ -124,8 +124,8 @@ function run(command: string, args: string[], options: { allowFailure?: boolean 
   return { ok: result.status === 0, stdout: result.stdout ?? "" };
 }
 
-const aurotrone = (args: string[]) =>
-  run("node", ["aurotrone.mjs", "--profile", profile, ...args]).stdout.trim();
+const max = (args: string[]) =>
+  run("node", ["max.mjs", "--profile", profile, ...args]).stdout.trim();
 
 if (values.setup) {
   const dir = mkdtempSync(path.join(tmpdir(), "ios-behavior-"));
@@ -169,7 +169,7 @@ if (values.setup) {
       ]),
       { mode: 0o600 },
     );
-    aurotrone(["config", "set", "--batch-file", batch]);
+    max(["config", "set", "--batch-file", batch]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -198,7 +198,7 @@ if (sim) {
   sim = run("xcrun", [
     "simctl",
     "create",
-    `aurotrone-behavior-${Date.now()}`,
+    `max-behavior-${Date.now()}`,
     "iPhone 17",
   ]).stdout.trim();
   owned.simulator = sim;
@@ -331,8 +331,8 @@ function launch(session: string) {
     "--terminate-running-process",
     sim,
     bundleId,
-    "--aurotrone-behavior-probe",
-    "--aurotrone-chat-session",
+    "--max-behavior-probe",
+    "--max-chat-session",
     session,
     "-AppleLanguages",
     "(en)",
@@ -397,7 +397,7 @@ function runAsync(command: string, args: string[]) {
 
 const agentTurn = (session: string, message: string) =>
   runAsync("node", [
-    "aurotrone.mjs",
+    "max.mjs",
     "--profile",
     profile,
     "agent",

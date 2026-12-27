@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 /// Full-screen search over the sidebar: the field sits on the keyboard, tabs appear with results.
@@ -41,8 +41,8 @@ struct RootSearchScreen: View {
         .safeAreaBar(edge: .bottom, spacing: 0) {
             self.fieldRow
         }
-        .background(AurotroneSidebarPalette.background.ignoresSafeArea())
-        .foregroundStyle(AurotroneSidebarPalette.text)
+        .background(MaxSidebarPalette.background.ignoresSafeArea())
+        .foregroundStyle(MaxSidebarPalette.text)
         .onAppear { self.isFieldFocused = true }
         .onChange(of: self.appModel.isOperatorGatewayConnected, initial: true) { _, connected in
             self.model.setOffline(!connected)
@@ -75,9 +75,9 @@ struct RootSearchScreen: View {
 
     struct Results {
         var pages: [RootSearchPage] = []
-        var liveSessionsByKey: [String: AurotroneChatSessionEntry] = [:]
-        var sessions: [AurotroneChatSessionEntry] = []
-        var archived: [AurotroneChatSessionEntry] = []
+        var liveSessionsByKey: [String: MaxChatSessionEntry] = [:]
+        var sessions: [MaxChatSessionEntry] = []
+        var archived: [MaxChatSessionEntry] = []
         var messages: [RootSearchMessage] = []
         var sessionsLoading = false
         var messagePhase: RootSearchModel.Phase = .idle
@@ -166,16 +166,16 @@ struct RootSearchScreen: View {
         self.model.sessionKeys = retained + matches.lazy.map(\.key).filter { !retained.contains($0) }.prefix(slots)
     }
 
-    private var searchableSessions: [AurotroneChatSessionEntry] {
+    private var searchableSessions: [MaxChatSessionEntry] {
         self.sidebarModel.sessions.filter {
             !$0.isArchived && !ChatSessionSidebarModel.isHiddenInternalSession($0.key)
         }
     }
 
-    private var recentSessions: [AurotroneChatSessionEntry] {
+    private var recentSessions: [MaxChatSessionEntry] {
         let now = self.sidebarModel.now
         return Array(self.searchableSessions
-            .filter { !$0.isSnoozed(at: now) && !AurotroneChatSessionListVisibility.isAutomationSession($0) }
+            .filter { !$0.isSnoozed(at: now) && !MaxChatSessionListVisibility.isAutomationSession($0) }
             .sorted { ($0.updatedAt ?? 0) > ($1.updatedAt ?? 0) }
             .prefix(3))
     }
@@ -254,8 +254,8 @@ struct RootSearchScreen: View {
             let recent = self.sidebarModel.recentSearchSessions(keys: self.model.sessionKeys)
             if !recent.isEmpty {
                 Text(String(localized: "Recent"))
-                    .font(AurotroneType.headlineBold)
-                    .foregroundStyle(AurotroneSidebarPalette.textStrong)
+                    .font(MaxType.headlineBold)
+                    .foregroundStyle(MaxSidebarPalette.textStrong)
                     .padding(.horizontal, 10)
                     .padding(.bottom, 4)
                     .accessibilityAddTraits(.isHeader)
@@ -325,8 +325,8 @@ struct RootSearchScreen: View {
                 self.rowLabel(systemImage: page.systemImage, title: page.title, query: query, quiet: false) {
                     if let kind = page.kind.label {
                         Text(verbatim: kind)
-                            .font(AurotroneType.footnote)
-                            .foregroundStyle(AurotroneSidebarPalette.muted)
+                            .font(MaxType.footnote)
+                            .foregroundStyle(MaxSidebarPalette.muted)
                             .lineLimit(1)
                             .fixedSize()
                     }
@@ -357,15 +357,15 @@ struct RootSearchScreen: View {
         case .failed:
             HStack(spacing: 8) {
                 Text(String(localized: "Couldn’t search messages."))
-                    .font(AurotroneType.subhead)
-                    .foregroundStyle(AurotroneSidebarPalette.muted)
+                    .font(MaxType.subhead)
+                    .foregroundStyle(MaxSidebarPalette.muted)
                 Spacer(minLength: 8)
                 Button {
                     self.model.retryMessages()
                 } label: {
                     Text(String(localized: "Try again"))
-                        .font(AurotroneType.subheadSemiBold)
-                        .foregroundStyle(AurotroneSidebarPalette.textStrong)
+                        .font(MaxType.subheadSemiBold)
+                        .foregroundStyle(MaxSidebarPalette.textStrong)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -383,7 +383,7 @@ struct RootSearchScreen: View {
 
     private func messageRow(
         _ match: RootSearchMessage,
-        liveSessions: [String: AurotroneChatSessionEntry],
+        liveSessions: [String: MaxChatSessionEntry],
         query: String) -> some View
     {
         let session = liveSessions[match.id] ?? match.session
@@ -394,7 +394,7 @@ struct RootSearchScreen: View {
 
     // MARK: Rows
 
-    private func sessionRow(_ session: AurotroneChatSessionEntry, query: String, quiet: Bool) -> some View {
+    private func sessionRow(_ session: MaxChatSessionEntry, query: String, quiet: Bool) -> some View {
         let title = SessionPresentation.title(session)
         return self.resultButton(target: .session(session), title: title) {
             self.rowLabel(systemImage: RootSidebarIcon.sessionSymbol, title: title, query: query, quiet: quiet) {
@@ -413,8 +413,8 @@ struct RootSearchScreen: View {
         HStack(spacing: 10) {
             RootSidebarIcon.listMark(systemName: systemImage)
             Text(Self.highlighted(title, query: query))
-                .font(AurotroneType.subhead)
-                .foregroundStyle(quiet ? AurotroneSidebarPalette.muted : AurotroneSidebarPalette.textStrong)
+                .font(MaxType.subhead)
+                .foregroundStyle(quiet ? MaxSidebarPalette.muted : MaxSidebarPalette.textStrong)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -431,12 +431,12 @@ struct RootSearchScreen: View {
                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: SessionPresentation.title(message.session))
-                    .font(AurotroneType.subhead)
-                    .foregroundStyle(AurotroneSidebarPalette.textStrong)
+                    .font(MaxType.subhead)
+                    .foregroundStyle(MaxSidebarPalette.textStrong)
                     .lineLimit(1)
                 Text(Self.highlighted(message.snippet, query: query))
-                    .font(AurotroneType.footnote)
-                    .foregroundStyle(AurotroneSidebarPalette.muted)
+                    .font(MaxType.footnote)
+                    .foregroundStyle(MaxSidebarPalette.muted)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -470,16 +470,16 @@ struct RootSearchScreen: View {
               let lower = AttributedString.Index(range.lowerBound, within: attributed),
               let upper = AttributedString.Index(range.upperBound, within: attributed)
         else { return attributed }
-        attributed[lower..<upper].backgroundColor = AurotroneSidebarPalette.selection
-        attributed[lower..<upper].foregroundColor = AurotroneSidebarPalette.textStrong
+        attributed[lower..<upper].backgroundColor = MaxSidebarPalette.selection
+        attributed[lower..<upper].foregroundColor = MaxSidebarPalette.textStrong
         return attributed
     }
 
     private func sectionHeader(_ title: String, more: RootSearchTab? = nil) -> some View {
         HStack {
             Text(verbatim: title)
-                .font(AurotroneType.subheadSemiBold)
-                .foregroundStyle(AurotroneSidebarPalette.textStrong)
+                .font(MaxType.subheadSemiBold)
+                .foregroundStyle(MaxSidebarPalette.textStrong)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             if let more {
@@ -487,8 +487,8 @@ struct RootSearchScreen: View {
                     self.tab = more
                 } label: {
                     Text(String(localized: "Show more"))
-                        .font(AurotroneType.footnoteSemiBold)
-                        .foregroundStyle(AurotroneSidebarPalette.text)
+                        .font(MaxType.footnoteSemiBold)
+                        .foregroundStyle(MaxSidebarPalette.text)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -503,10 +503,10 @@ struct RootSearchScreen: View {
         HStack(spacing: 9) {
             ProgressView()
                 .controlSize(.small)
-                .tint(AurotroneSidebarPalette.muted)
+                .tint(MaxSidebarPalette.muted)
             Text(verbatim: text)
-                .font(AurotroneType.subhead)
-                .foregroundStyle(AurotroneSidebarPalette.muted)
+                .font(MaxType.subhead)
+                .foregroundStyle(MaxSidebarPalette.muted)
         }
         .frame(minHeight: 44)
         .padding(.horizontal, 10)
@@ -515,12 +515,12 @@ struct RootSearchScreen: View {
     private func notice(_ text: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "wifi.slash")
-                .font(AurotroneType.footnote)
+                .font(MaxType.footnote)
                 .accessibilityHidden(true)
             Text(verbatim: text)
-                .font(AurotroneType.footnote)
+                .font(MaxType.footnote)
         }
-        .foregroundStyle(AurotroneSidebarPalette.muted)
+        .foregroundStyle(MaxSidebarPalette.muted)
         .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
         .padding(.horizontal, 10)
     }
@@ -528,16 +528,16 @@ struct RootSearchScreen: View {
     private func noResults(_ query: String) -> some View {
         VStack(spacing: 12) {
             Text(String(format: String(localized: "No results for “%@”"), query))
-                .font(AurotroneType.subheadSemiBold)
-                .foregroundStyle(AurotroneSidebarPalette.textStrong)
+                .font(MaxType.subheadSemiBold)
+                .foregroundStyle(MaxSidebarPalette.textStrong)
                 .multilineTextAlignment(.center)
             Button {
                 self.model.query = ""
                 self.isFieldFocused = true
             } label: {
                 Text(String(localized: "Clear search"))
-                    .font(AurotroneType.subheadSemiBold)
-                    .foregroundStyle(AurotroneSidebarPalette.textStrong)
+                    .font(MaxType.subheadSemiBold)
+                    .foregroundStyle(MaxSidebarPalette.textStrong)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 44)
                     .contentShape(Capsule())
@@ -587,20 +587,20 @@ struct RootSearchScreen: View {
                 // The semibold width is always reserved, so selecting a tab never nudges its neighbors.
                 ZStack {
                     Text(verbatim: tab.title)
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                         .hidden()
                         .accessibilityHidden(true)
                     Text(verbatim: tab.title)
-                        .font(isSelected ? AurotroneType.subheadSemiBold : AurotroneType.subheadMedium)
+                        .font(isSelected ? MaxType.subheadSemiBold : MaxType.subheadMedium)
                 }
                 if let number {
                     Text(verbatim: "\(number)")
-                        .font(AurotroneType.subhead)
+                        .font(MaxType.subhead)
                         .monospacedDigit()
-                        .foregroundStyle(AurotroneSidebarPalette.muted)
+                        .foregroundStyle(MaxSidebarPalette.muted)
                 }
             }
-            .foregroundStyle(isSelected ? AurotroneSidebarPalette.textStrong : AurotroneSidebarPalette.text)
+            .foregroundStyle(isSelected ? MaxSidebarPalette.textStrong : MaxSidebarPalette.text)
             .padding(.horizontal, 12)
             .frame(minHeight: 40)
             .background {
@@ -608,7 +608,7 @@ struct RootSearchScreen: View {
                 // sidebar selection color reads as a hole in dark glass.
                 if isSelected {
                     Capsule()
-                        .fill(AurotroneSidebarPalette.textStrong.opacity(0.1))
+                        .fill(MaxSidebarPalette.textStrong.opacity(0.1))
                         .matchedGeometryEffect(id: "selection", in: self.tabSelection)
                 }
             }
@@ -629,30 +629,30 @@ struct RootSearchScreen: View {
             HStack(spacing: 8) {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
-                        .font(AurotroneType.subhead)
-                        .foregroundStyle(AurotroneSidebarPalette.muted)
+                        .font(MaxType.subhead)
+                        .foregroundStyle(MaxSidebarPalette.muted)
                         .accessibilityHidden(true)
                     TextField(
                         "",
                         text: self.$model.query,
-                        prompt: Text(String(localized: "Search Aurotrone"))
-                            .font(AurotroneType.body)
-                            .foregroundStyle(AurotroneSidebarPalette.muted))
-                        .font(AurotroneType.body)
-                        .foregroundStyle(AurotroneSidebarPalette.textStrong)
+                        prompt: Text(String(localized: "Search Max"))
+                            .font(MaxType.body)
+                            .foregroundStyle(MaxSidebarPalette.muted))
+                        .font(MaxType.body)
+                        .foregroundStyle(MaxSidebarPalette.textStrong)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(.search)
                         .focused(self.$isFieldFocused)
-                        .accessibilityLabel(String(localized: "Search Aurotrone"))
+                        .accessibilityLabel(String(localized: "Search Max"))
                         .accessibilityIdentifier("Search.Field")
                     if !self.model.query.isEmpty {
                         Button {
                             self.model.query = ""
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .font(AurotroneType.body)
-                                .foregroundStyle(AurotroneSidebarPalette.muted)
+                                .font(MaxType.body)
+                                .foregroundStyle(MaxSidebarPalette.muted)
                                 .frame(width: 32, height: 44)
                                 .contentShape(Rectangle())
                         }
@@ -668,7 +668,7 @@ struct RootSearchScreen: View {
                 Button(action: self.close) {
                     Image(systemName: "xmark")
                         .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(AurotroneSidebarPalette.textStrong)
+                        .foregroundStyle(MaxSidebarPalette.textStrong)
                         .frame(width: 48, height: 48)
                         .contentShape(Circle())
                 }

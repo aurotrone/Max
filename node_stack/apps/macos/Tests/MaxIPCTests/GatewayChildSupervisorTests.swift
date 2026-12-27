@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 import Synchronization
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private final class FakeGatewayChild: Sendable {
     let pid: Int32
@@ -52,9 +52,9 @@ struct GatewayChildSupervisorTests {
         trap 'exit 0' TERM
         printf 'stdout\\n'
         printf 'stderr\\n' >&2
-        printf R > "$AUROTRONE_TEST_READY_FIFO"
+        printf R > "$MAX_TEST_READY_FIFO"
         IFS= read -r value
-        """.write(to: directory.appendingPathComponent("aurotrone.mjs"), atomically: true, encoding: .utf8)
+        """.write(to: directory.appendingPathComponent("max.mjs"), atomically: true, encoding: .utf8)
         let logURL = directory.appendingPathComponent("gateway.log")
         try "previous\n".write(to: logURL, atomically: true, encoding: .utf8)
         let supervisor = GatewayChildSupervisor()
@@ -62,7 +62,7 @@ struct GatewayChildSupervisorTests {
             let pid = try await supervisor.start(configuration: .init(
                 bun: URL(fileURLWithPath: "/bin/sh"),
                 packageRoot: directory,
-                environment: ["AUROTRONE_TEST_READY_FIFO": readyURL.path],
+                environment: ["MAX_TEST_READY_FIFO": readyURL.path],
                 logPath: logURL.path,
                 port: 19487,
                 allowUnconfigured: false))
@@ -93,7 +93,7 @@ struct GatewayChildSupervisorTests {
     private func configuration(logPath: String = "/unused/gateway.log") -> GatewayChildSupervisor.Configuration {
         .init(
             bun: URL(fileURLWithPath: "/fixture/runtime/current/bin/bun"),
-            packageRoot: URL(fileURLWithPath: "/fixture/runtime/current/lib/node_modules/aurotrone"),
+            packageRoot: URL(fileURLWithPath: "/fixture/runtime/current/lib/node_modules/max"),
             environment: [:],
             logPath: logPath,
             port: 19487,
@@ -103,28 +103,28 @@ struct GatewayChildSupervisorTests {
     @Test func `child keeps profile and SQLite while dropping inherited service ownership`() {
         let configuration = GatewayChildSupervisor.Configuration(
             bun: URL(fileURLWithPath: "/fixture/runtime/current/bin/bun"),
-            packageRoot: URL(fileURLWithPath: "/fixture/runtime/current/lib/node_modules/aurotrone"),
+            packageRoot: URL(fileURLWithPath: "/fixture/runtime/current/lib/node_modules/max"),
             environment: [
-                "PATH": "/usr/bin:/bin", "AUROTRONE_PROFILE": "test-hosted",
-                "AUROTRONE_SQLITE_LIBRARY": "/fixture/runtime/current/lib/libsqlite3.dylib",
-                "AUROTRONE_LAUNCHD_LABEL": "ai.aurotrone.gateway", "LAUNCH_JOB_LABEL": "ai.aurotrone.gateway",
-                "LAUNCH_JOB_NAME": "ai.aurotrone.gateway", "LAUNCH_JOB_EXTRA": "inherited",
-                "XPC_SERVICE_NAME": "ai.aurotrone.gateway", "AUROTRONE_SUPERVISOR_MODE": "external",
-                "AUROTRONE_SERVICE_KIND": "gateway", "AUROTRONE_SERVICE_MARKER": "aurotrone",
-                "AUROTRONE_GATEWAY_HOST_LIFELINE": "inherited",
+                "PATH": "/usr/bin:/bin", "MAX_PROFILE": "test-hosted",
+                "MAX_SQLITE_LIBRARY": "/fixture/runtime/current/lib/libsqlite3.dylib",
+                "MAX_LAUNCHD_LABEL": "ai.max.gateway", "LAUNCH_JOB_LABEL": "ai.max.gateway",
+                "LAUNCH_JOB_NAME": "ai.max.gateway", "LAUNCH_JOB_EXTRA": "inherited",
+                "XPC_SERVICE_NAME": "ai.max.gateway", "MAX_SUPERVISOR_MODE": "external",
+                "MAX_SERVICE_KIND": "gateway", "MAX_SERVICE_MARKER": "max",
+                "MAX_GATEWAY_HOST_LIFELINE": "inherited",
             ],
             logPath: "/unused/gateway.log",
             port: 19487,
             allowUnconfigured: true)
 
         #expect(configuration.arguments == [
-            "/fixture/runtime/current/lib/node_modules/aurotrone/aurotrone.mjs",
+            "/fixture/runtime/current/lib/node_modules/max/Max.mjs",
             "gateway", "run", "--port", "19487", "--allow-unconfigured",
         ])
         #expect(configuration.childEnvironment == [
-            "PATH": "/usr/bin:/bin", "AUROTRONE_PROFILE": "test-hosted",
-            "AUROTRONE_SQLITE_LIBRARY": "/fixture/runtime/current/lib/libsqlite3.dylib",
-            "AUROTRONE_GATEWAY_HOST_LIFELINE": "stdin",
+            "PATH": "/usr/bin:/bin", "MAX_PROFILE": "test-hosted",
+            "MAX_SQLITE_LIBRARY": "/fixture/runtime/current/lib/libsqlite3.dylib",
+            "MAX_GATEWAY_HOST_LIFELINE": "stdin",
         ])
     }
 

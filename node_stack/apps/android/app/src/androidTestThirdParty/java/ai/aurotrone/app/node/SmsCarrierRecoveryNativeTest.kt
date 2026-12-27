@@ -1,6 +1,6 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.BuildConfig
+import ai.max.app.BuildConfig
 import android.Manifest
 import android.content.pm.PackageManager
 import android.database.ContentObserver

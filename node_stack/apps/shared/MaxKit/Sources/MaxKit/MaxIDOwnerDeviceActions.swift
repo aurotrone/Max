@@ -1,15 +1,15 @@
 import Foundation
 
-public struct AurotroneIDOwnerDeviceActions: Sendable {
-    private let tunnel: AurotroneIDNodeTunnel
+public struct MaxIDOwnerDeviceActions: Sendable {
+    private let tunnel: MaxIDNodeTunnel
     private let hostname: String
-    private let device: AurotroneIDNodeIdentity
+    private let device: MaxIDNodeIdentity
     private let now: @Sendable () -> Int64
 
     public init(
-        tunnel: AurotroneIDNodeTunnel,
+        tunnel: MaxIDNodeTunnel,
         hostname: String,
-        device: AurotroneIDNodeIdentity,
+        device: MaxIDNodeIdentity,
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) })
     {
         self.tunnel = tunnel
@@ -20,7 +20,7 @@ public struct AurotroneIDOwnerDeviceActions: Sendable {
 
     public func removeNode(peerKey: String) async throws {
         let view = try await self.membership()
-        try await self.submit(AurotroneIDStatement.sign(
+        try await self.submit(MaxIDStatement.sign(
             "MembershipChange",
             body: .object([
                 "auro_id": .string(view.auroID),
@@ -33,12 +33,12 @@ public struct AurotroneIDOwnerDeviceActions: Sendable {
 
     public func addNode(
         peer: String,
-        node: AurotroneIDNodeIdentity,
+        node: MaxIDNodeIdentity,
         label: String,
-        description: AurotroneIDNodeEnrollmentDescription) async throws
+        description: MaxIDNodeEnrollmentDescription) async throws
     {
         let view = try await self.membership()
-        let cert = try AurotroneIDStatement.sign(
+        let cert = try MaxIDStatement.sign(
             "OwnerDeviceCert",
             body: .object([
                 "device_pub": .string(self.device.signingKey),
@@ -51,9 +51,9 @@ public struct AurotroneIDOwnerDeviceActions: Sendable {
                 "root_epoch": .integer(1),
             ]),
             signer: self.device)
-        try await self.submit(AurotroneIDStatement.sign(
+        try await self.submit(MaxIDStatement.sign(
             "MembershipChange",
-            body: AurotroneIDOwnerEnrollmentClient
+            body: MaxIDOwnerEnrollmentClient
                 .addOwnerDevice(
                     auroID: view.auroID,
                     seq: view.seq + 1,
@@ -71,15 +71,15 @@ public struct AurotroneIDOwnerDeviceActions: Sendable {
             auroID: view.auroID, seq: view.seq, device: self.device, issuedAt: self.now()))
     }
 
-    static func revocation(auroID: String, seq: Int64, device: AurotroneIDNodeIdentity, issuedAt: Int64) throws
-        -> AurotroneIDCanonicalJSON
+    static func revocation(auroID: String, seq: Int64, device: MaxIDNodeIdentity, issuedAt: Int64) throws
+        -> MaxIDCanonicalJSON
     {
-        try AurotroneIDStatement.sign(
+        try MaxIDStatement.sign(
             "Revocation",
             body: .object([
                 "auro_id": .string(auroID),
                 "seq": .integer(seq),
-                "target_fp": .string(AurotroneIDStatement.fingerprint(device.signingKey)),
+                "target_fp": .string(MaxIDStatement.fingerprint(device.signingKey)),
                 "target_kind": .string("owner_device"),
                 "reason": .string("removed from this Mac"),
                 "root_epoch": .integer(1),
@@ -93,22 +93,22 @@ public struct AurotroneIDOwnerDeviceActions: Sendable {
         guard status == 200, let view = try JSONSerialization.jsonObject(with: body) as? [String: Any],
               let auroID = view["auro_id"] as? String, let seq = (view["seq"] as? NSNumber)?.int64Value,
               let owners = view["owner_devices"] as? [[String: Any]]
-        else { throw AurotroneIDOwnerDeviceActionError(status: status, code: Self.errorCode(body)) }
+        else { throw MaxIDOwnerDeviceActionError(status: status, code: Self.errorCode(body)) }
         let own = owners.first { owner in
             ((owner["cert"] as? [String: Any])?["body"] as? [String: Any])?["device_pub"] as? String ==
                 self.device.signingKey
         }
         guard let caps = own?["caps"] as? [String] else {
-            throw AurotroneIDOwnerDeviceActionError(status: 403, code: "not_owner")
+            throw MaxIDOwnerDeviceActionError(status: 403, code: "not_owner")
         }
         return (auroID, seq, caps)
     }
 
-    private func submit(_ statement: AurotroneIDCanonicalJSON) async throws {
+    private func submit(_ statement: MaxIDCanonicalJSON) async throws {
         let (status, body) = try await self.request(
-            "POST", "statements", body: AurotroneIDCanonicalJSON.object(["statement": statement]).encoded)
+            "POST", "statements", body: MaxIDCanonicalJSON.object(["statement": statement]).encoded)
         guard status == 200 else {
-            throw AurotroneIDOwnerDeviceActionError(status: status, code: Self.errorCode(body))
+            throw MaxIDOwnerDeviceActionError(status: status, code: Self.errorCode(body))
         }
     }
 
@@ -117,8 +117,8 @@ public struct AurotroneIDOwnerDeviceActions: Sendable {
         if let body {
             headers += [["content-type", "application/json"], ["content-length", String(body.count)]]
         }
-        let stream = try await AurotroneIDNodeHTTPStream.open(
-            tunnel: self.tunnel, method: method, path: "/_aurotrone-id/v1/\(name)", headers: headers)
+        let stream = try await MaxIDNodeHTTPStream.open(
+            tunnel: self.tunnel, method: method, path: "/_max-id/v1/\(name)", headers: headers)
         do {
             if let body { try await stream.writeBody(body) }
             try await stream.finishBody()
@@ -126,7 +126,7 @@ public struct AurotroneIDOwnerDeviceActions: Sendable {
             var response = Data()
             while let chunk = try await stream.nextBody() {
                 response.append(chunk)
-                guard response.count <= 1_048_576 else { throw AurotroneIDNodeEnrollmentError.responseTooLarge }
+                guard response.count <= 1_048_576 else { throw MaxIDNodeEnrollmentError.responseTooLarge }
             }
             await stream.cancel()
             return (status, response)
@@ -142,7 +142,7 @@ public struct AurotroneIDOwnerDeviceActions: Sendable {
     }
 }
 
-public struct AurotroneIDOwnerDeviceActionError: Error, Sendable, Equatable {
+public struct MaxIDOwnerDeviceActionError: Error, Sendable, Equatable {
     public let status: Int
     public let code: String?
 }

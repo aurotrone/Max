@@ -1,7 +1,7 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatComposerOwner
-import ai.aurotrone.app.chat.SessionEditorAttachment
+import ai.max.app.chat.ChatComposerOwner
+import ai.max.app.chat.SessionEditorAttachment
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

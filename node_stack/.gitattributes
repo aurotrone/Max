@@ -9,7 +9,7 @@ apps/android/app/src/main/res/values-*/strings.xml linguist-generated
 apps/android/app/src/main/res/values-*/assistant.xml linguist-generated
 apps/android/app/src/thirdParty/res/values-*/accessibility_strings.xml linguist-generated
 apps/android/wear/src/main/res/values-*/strings.xml linguist-generated
-apps/android/app/src/main/java/ai/aurotrone/app/i18n/NativeStringResources.kt linguist-generated
+apps/android/app/src/main/java/ai/max/app/i18n/NativeStringResources.kt linguist-generated
 apps/ios/Resources/Localizable.xcstrings linguist-generated
-apps/macos/Sources/Aurotrone/Resources/Localizable.xcstrings linguist-generated
+apps/macos/Sources/Max/Resources/Localizable.xcstrings linguist-generated
 apps/ios/**/*.lproj/InfoPlist.strings linguist-generated

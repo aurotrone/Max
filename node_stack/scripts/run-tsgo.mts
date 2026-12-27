@@ -41,11 +41,11 @@ const SERIAL_TEST_CONFIGS = [
 const MAX_TIMER_TIMEOUT_MS = 2_147_000_000;
 
 export function resolveTsgoTimeoutMs(env: NodeJS.ProcessEnv): number | undefined {
-  if (!env.AUROTRONE_TSGO_TIMEOUT_MS?.trim()) {
+  if (!env.MAX_TSGO_TIMEOUT_MS?.trim()) {
     return undefined;
   }
   return Math.min(
-    readPositiveEnvInt("AUROTRONE_TSGO_TIMEOUT_MS", env, MAX_TIMER_TIMEOUT_MS),
+    readPositiveEnvInt("MAX_TSGO_TIMEOUT_MS", env, MAX_TIMER_TIMEOUT_MS),
     MAX_TIMER_TIMEOUT_MS,
   );
 }
@@ -60,7 +60,7 @@ export async function prepareTsgoCommand(
   if (sparseGuardError) {
     if (shouldSkipSparseTsgoGuardError(baseEnv)) {
       console.error(sparseGuardError);
-      console.error("[tsgo] skipping sparse-missing project because AUROTRONE_TSGO_SPARSE_SKIP=1");
+      console.error("[tsgo] skipping sparse-missing project because MAX_TSGO_SPARSE_SKIP=1");
       return null;
     }
     throw new Error(sparseGuardError);
@@ -104,7 +104,7 @@ export async function prepareTsgoCommand(
     timeoutMs = resolveTsgoTimeoutMs(env);
   } catch {
     throw new Error(
-      `[tsgo] AUROTRONE_TSGO_TIMEOUT_MS must be plain decimal digits with no leading zero, sign, exponent, or decimal point, between 1 and ${Number.MAX_SAFE_INTEGER}; got ${env.AUROTRONE_TSGO_TIMEOUT_MS}. Unset it to disable the watchdog.`,
+      `[tsgo] MAX_TSGO_TIMEOUT_MS must be plain decimal digits with no leading zero, sign, exponent, or decimal point, between 1 and ${Number.MAX_SAFE_INTEGER}; got ${env.MAX_TSGO_TIMEOUT_MS}. Unset it to disable the watchdog.`,
     );
   }
   return {
@@ -131,7 +131,7 @@ export async function runPreparedTsgoCommand(
     }
     const config = readFlagValue(command.args, "-p") ?? readFlagValue(command.args, "--project");
     const capture =
-      command.env.AUROTRONE_CI_STATIC_EVIDENCE === "1" &&
+      command.env.MAX_CI_STATIC_EVIDENCE === "1" &&
       process.platform !== "win32" &&
       evidence.evidenceId !== undefined &&
       config !== undefined;
@@ -176,7 +176,7 @@ export async function runPreparedTsgoCommand(
           }
         : {}),
     };
-    const metricsDir = command.env.AUROTRONE_TSGO_METRICS_DIR?.trim();
+    const metricsDir = command.env.MAX_TSGO_METRICS_DIR?.trim();
     const code = metricsDir
       ? await (
           await import("./lib/tsgo-performance.mts")
@@ -205,7 +205,7 @@ export async function runPreparedTsgoCommand(
       throw error;
     }
     console.error(
-      `[tsgo] no completion after ${command.timeoutMs}ms; killed the tsgo process tree. Raise AUROTRONE_TSGO_TIMEOUT_MS for intentionally longer builds, or unset it to disable the watchdog.`,
+      `[tsgo] no completion after ${command.timeoutMs}ms; killed the tsgo process tree. Raise MAX_TSGO_TIMEOUT_MS for intentionally longer builds, or unset it to disable the watchdog.`,
     );
     return 124;
   }

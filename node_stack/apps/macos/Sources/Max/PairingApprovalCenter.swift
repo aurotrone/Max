@@ -73,7 +73,7 @@ final class PairingApprovalCenter {
 
     private(set) var decisionsInFlight: Set<Card.ID> = []
     private var handlersByKind: [Kind: DecisionHandler] = [:]
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "pairing-decisions")
+    private let logger = Logger(subsystem: "ai.max", category: "pairing-decisions")
     private var panel: PairingApprovalPanelController?
     /// Request ids visible when the user chose "Not Now"; the panel reopens
     /// automatically only when a request they have not seen yet arrives.
@@ -298,7 +298,7 @@ final class PairingApprovalPanelController {
             styleMask: [.titled, .fullSizeContentView],
             backing: .buffered,
             defer: false)
-        panel.title = String(localized: "Aurotrone Pairing Approval")
+        panel.title = String(localized: "Max Pairing Approval")
         panel.sharingType = .none
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true

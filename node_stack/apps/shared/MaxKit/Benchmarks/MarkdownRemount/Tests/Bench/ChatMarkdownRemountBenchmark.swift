@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 /// From this directory: swift test -c release -Xswiftc -enable-testing
 /// Acceptance: eight serial AB/BA pairs of five alternating passes over 200 distinct messages.

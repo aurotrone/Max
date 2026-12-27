@@ -1,8 +1,8 @@
 import AppKit
-import AurotroneKit
+import MaxKit
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -23,7 +23,7 @@ struct ExecApprovalPromptLayoutTests {
 
         do {
             _ = try await service.perform(
-                AurotroneComputerActParams(action: .leftMouseUp),
+                MaxComputerActParams(action: .leftMouseUp),
                 lifecycleGeneration: 0,
                 inputScopeId: sameScope ? owner : UUID())
             Issue.record("Expected approval refusal")
@@ -74,10 +74,10 @@ struct ExecApprovalPromptLayoutTests {
             let reservation = try #require(ExecApprovalsPromptPresenter.reservePromptForTesting())
             defer { ExecApprovalsPromptPresenter.releasePromptForTesting(id: reservation) }
 
-            for action in [AurotroneComputerAction.leftClick, .key, .setValue] {
+            for action in [MaxComputerAction.leftClick, .key, .setValue] {
                 do {
                     _ = try await ComputerActionService().perform(
-                        AurotroneComputerActParams(action: action), lifecycleGeneration: 0)
+                        MaxComputerActParams(action: action), lifecycleGeneration: 0)
                     Issue.record("Expected human approval to refuse computer input")
                 } catch let ComputerActionService.ComputerActionError.refused(message) {
                     #expect(message == "A human approval prompt is open on this Mac; wait for the user to answer it")
@@ -223,7 +223,7 @@ struct ExecApprovalPromptLayoutTests {
         let decisions = ExecApprovalsPromptPresenter.allowedPromptDecisions(
             ExecApprovalPromptRequest(
                 command: "/bin/sh -lc pwd",
-                cwd: "/Users/example/projects/aurotrone",
+                cwd: "/Users/example/projects/max",
                 host: "node",
                 security: "full",
                 ask: "on-miss",
@@ -239,7 +239,7 @@ struct ExecApprovalPromptLayoutTests {
         let decisions = ExecApprovalsPromptPresenter.allowedPromptDecisions(
             ExecApprovalPromptRequest(
                 command: "/bin/sh -lc pwd",
-                cwd: "/Users/example/projects/aurotrone",
+                cwd: "/Users/example/projects/max",
                 host: "node",
                 security: "full",
                 ask: "always",
@@ -254,7 +254,7 @@ struct ExecApprovalPromptLayoutTests {
         let decisions = ExecApprovalsPromptPresenter.allowedPromptDecisions(
             ExecApprovalPromptRequest(
                 command: "/bin/sh -lc pwd",
-                cwd: "/Users/example/projects/aurotrone",
+                cwd: "/Users/example/projects/max",
                 host: "node",
                 security: "full",
                 ask: "on-miss",
@@ -321,7 +321,7 @@ struct ExecApprovalPromptLayoutTests {
         let decisions = ExecApprovalsPromptPresenter.allowedPromptDecisions(
             ExecApprovalPromptRequest(
                 command: "/bin/sh -lc pwd",
-                cwd: "/Users/example/projects/aurotrone",
+                cwd: "/Users/example/projects/max",
                 host: "node",
                 security: "full",
                 agentId: "main",
@@ -335,7 +335,7 @@ struct ExecApprovalPromptLayoutTests {
         let decisions = ExecApprovalsPromptPresenter.allowedPromptDecisions(
             ExecApprovalPromptRequest(
                 command: "/bin/sh -lc pwd",
-                cwd: "/Users/example/projects/aurotrone",
+                cwd: "/Users/example/projects/max",
                 host: "node",
                 security: "full",
                 ask: "unexpected",

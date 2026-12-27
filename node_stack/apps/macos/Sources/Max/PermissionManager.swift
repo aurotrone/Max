@@ -3,14 +3,14 @@ import ApplicationServices
 import AVFoundation
 import CoreLocation
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 import PeekabooAutomationKit
 import Speech
 import UserNotifications
 
 extension Notification.Name {
-    static let aurotronePermissionsChanged = Notification.Name("aurotrone.permissions.changed")
+    static let maxPermissionsChanged = Notification.Name("max.permissions.changed")
 }
 
 enum CapabilityAuthorizationStatus: Equatable, Sendable {
@@ -24,7 +24,7 @@ enum PermissionManager {
     @MainActor static let screenRecordingState = ScreenRecordingPermissionState()
     @MainActor private(set) static var accessibilityRequestAttempted = false
     @MainActor private(set) static var eventPostingRequestAttempted = false
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "permissions")
+    private static let logger = Logger(subsystem: "ai.max", category: "permissions")
 
     static func reportDeferredRequest() {
         self.logger.warning(
@@ -105,7 +105,7 @@ enum PermissionManager {
             }
         }
         if interactive {
-            NotificationCenter.default.post(name: .aurotronePermissionsChanged, object: nil)
+            NotificationCenter.default.post(name: .maxPermissionsChanged, object: nil)
         }
         return results
     }
@@ -204,7 +204,7 @@ enum PermissionManager {
     private static func ensureLocation(
         interactive: Bool, isCurrent: @escaping @MainActor () -> Bool) async -> Bool
     {
-        let requireAlways = AppDefaults.standard.string(forKey: locationModeKey) == AurotroneLocationMode.always.rawValue
+        let requireAlways = AppDefaults.standard.string(forKey: locationModeKey) == MaxLocationMode.always.rawValue
         let status = LocationPermissionRequester.shared.authorizationStatus
         if self.isLocationAuthorized(status: status, requireAlways: requireAlways) { return true }
         switch status {

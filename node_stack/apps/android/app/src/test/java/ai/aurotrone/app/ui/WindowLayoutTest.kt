@@ -1,4 +1,4 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
 import android.graphics.Rect
 import androidx.compose.ui.unit.IntRect

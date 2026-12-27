@@ -28,8 +28,8 @@ p{color:#aab4c6;line-height:1.6}button{font:inherit;padding:10px 15px;margin:6px
 border-radius:8px;border:1px solid #3b465a;background:#242e3e;color:#f4f5f7}
 #selection{color:#6ee7b7}#marker{display:block;color:#aab4c6;margin-top:20px}
 </style><script>
-window.dispatchEvent(new Event('aurotrone:native-window-chrome-available'));
-</script></head><body><header id="header">AUROTRONE · SYNTHETIC GATEWAY PROOF</header>
+window.dispatchEvent(new Event('max:native-window-chrome-available'));
+</script></head><body><header id="header">MAX · SYNTHETIC GATEWAY PROOF</header>
 <main><h1>__NAME__</h1><p>Local fixture data. This dashboard exercises the real desktop
 Gateway selection adapter and native windows.</p><p id="selection">Waiting for native Gateway selection…</p>
 <div id="controls"></div><p id="marker">Independent dashboard state: 0</p>
@@ -39,20 +39,20 @@ const instance = crypto.randomUUID();
 // dashboard must retain it across app restarts to stay paired.
 const device = (() => {
   try {
-    const stored = localStorage.getItem('aurotrone-fixture-device');
+    const stored = localStorage.getItem('max-fixture-device');
     if (stored) return stored;
-    localStorage.setItem('aurotrone-fixture-device', instance);
+    localStorage.setItem('max-fixture-device', instance);
     return instance;
   } catch { return null; }
 })();
 const page = __PAGE__;
 let clicks = 0;
-const send = message => window.webkit.messageHandlers.aurotroneGateways.postMessage(message);
+const send = message => window.webkit.messageHandlers.maxGateways.postMessage(message);
 const report = () => fetch('/fixture/report', {method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({page,instance,device,clicks,path:location.pathname,current:window.__AUROTRONE_NATIVE_GATEWAYS__?.currentId,
-    tokenMatches:page==='secondary' ? window.__AUROTRONE_NATIVE_CONTROL_AUTH__?.token==='synthetic-gateway-token' : true})});
+  body:JSON.stringify({page,instance,device,clicks,path:location.pathname,current:window.__MAX_NATIVE_GATEWAYS__?.currentId,
+    tokenMatches:page==='secondary' ? window.__MAX_NATIVE_CONTROL_AUTH__?.token==='synthetic-gateway-token' : true})});
 function render() {
-  const state = window.__AUROTRONE_NATIVE_GATEWAYS__;
+  const state = window.__MAX_NATIVE_GATEWAYS__;
   if (!state) return;
   document.getElementById('selection').textContent = 'Selected: ' +
     (state.gateways.find(g => g.id === state.currentId)?.name ?? state.currentId);
@@ -71,8 +71,8 @@ document.getElementById('advance').onclick = () => {
   void report();
 };
 document.getElementById('header').onmousedown = () =>
-  window.webkit.messageHandlers.aurotroneWindowDrag?.postMessage({type:'window-drag'});
-window.addEventListener('aurotrone:native-gateways-changed', render);
+  window.webkit.messageHandlers.maxWindowDrag?.postMessage({type:'window-drag'});
+window.addEventListener('max:native-gateways-changed', render);
 render();
 </script></body></html>"""
 
@@ -148,7 +148,7 @@ class GatewaySwitchFixture(GatewayFixture):
 
     @staticmethod
     def primary_hash():
-        return hashlib.sha256((Path.home() / ".aurotrone/aurotrone.json").read_bytes()).hexdigest()
+        return hashlib.sha256((Path.home() / ".max/Max.json").read_bytes()).hexdigest()
 
     def windows(self, app):
         return {
@@ -277,7 +277,7 @@ class GatewaySwitchFixture(GatewayFixture):
             if Atspi.Text.get_text(entry.get_text_iface(), 0, -1) != f"ws://127.0.0.1:{self.server_port}/fixture/":
                 raise RuntimeError("Connection Settings did not describe Primary while Studio was selected")
             self.capture("primary-settings-" + ("cancel" if action == "Back" else "save"))
-            config_path = Path.home() / ".aurotrone/aurotrone.json"
+            config_path = Path.home() / ".max/Max.json"
             before_settings = json.loads(config_path.read_text())
             click(action)
             wait("Studio Gateway", "heading")
@@ -296,7 +296,7 @@ class GatewaySwitchFixture(GatewayFixture):
         if not studio or not studio[-1]["device"]:
             raise RuntimeError("Saved Gateway dashboard could not use origin storage")
         before_restart = set(self.reports)
-        app = restart("aurotrone://dashboard")
+        app = restart("max://dashboard")
         wait("Studio Gateway", "heading")
         wait("Selected: Studio Gateway")
         main = self.chrome.until(lambda: next(iter(self.windows(app)), None), "restored main window")
@@ -309,9 +309,9 @@ class GatewaySwitchFixture(GatewayFixture):
             raise RuntimeError("Restarting the app discarded the saved Gateway dashboard's origin storage")
         record("saved Gateway dashboard keeps its origin storage across restart")
 
-        cli = Path.home() / ".aurotrone/bin/aurotrone"
-        disabled_cli = cli.with_name("aurotrone-disabled")
-        primary_config = Path.home() / ".aurotrone/aurotrone.json"
+        cli = Path.home() / ".max/bin/max"
+        disabled_cli = cli.with_name("max-disabled")
+        primary_config = Path.home() / ".max/Max.json"
         saved_config = primary_config.read_bytes()
         cli.rename(disabled_cli)
         primary_config.write_text(json.dumps({"gateway": {"mode": "local"}}))
@@ -467,7 +467,7 @@ class GatewaySwitchFixture(GatewayFixture):
         if "/secondary/" in self.websocket_paths:
             raise RuntimeError("Window selection retargeted the Primary Gateway RPC client")
         record("Primary RPC client never connects to a secondary Gateway", {"paths": sorted(set(self.websocket_paths))})
-        storage = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "ai.aurotrone.linux/gateway-profiles"
+        storage = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "ai.max.linux/gateway-profiles"
 
         def stored():
             return {path for scope in storage.iterdir() for path in scope.iterdir()} if storage.is_dir() else set()
@@ -529,7 +529,7 @@ class OnboardingHandler(SwitchHandler):
         parsed = urlsplit(self.path)
         if not self.headers.get("Upgrade") and parsed.path == "/fixture/setup":
             unavailable = "unavailable" in parse_qs(parsed.query)
-            self.server.setup_requests.append({"method": "aurotrone.setup.auto", "unavailable": unavailable})
+            self.server.setup_requests.append({"method": "max.setup.auto", "unavailable": unavailable})
             payload = {
                 "status": "unavailable" if unavailable else "configured",
                 "alternatives": [], "attempts": [], "installedPlugins": [],
@@ -572,8 +572,8 @@ class GatewayOnboardingFixture(GatewaySwitchFixture):
             raise RuntimeError("Build the native setup-card fixture with vite.onboarding.config.ts before this proof")
         super().start()
         # The app must enter its real missing-CLI installation flow.
-        (Path.home() / ".aurotrone/bin/aurotrone").rename(Path.home() / "fixture-cli.py")
-        (Path.home() / ".aurotrone/aurotrone.json").unlink()
+        (Path.home() / ".max/bin/max").rename(Path.home() / "fixture-cli.py")
+        (Path.home() / ".max/Max.json").unlink()
         self.config_hash = None
         if self.install_error:
             Path("fixture-install-failure").write_text(self.install_error)
@@ -619,11 +619,11 @@ class GatewayOnboardingFixture(GatewaySwitchFixture):
             click("On another computer", prefix=True)
             wait("Gateway URL", "entry")
             click("On this computer", prefix=True)
-            click("Install bundled Aurotrone")
-            wait("Aurotrone needs attention", "heading")
+            click("Install bundled Max")
+            wait("Max needs attention", "heading")
             expect_install_error()
             wait("Bundled with app v", prefix=True)
-            wait("Installs this app's bundled Aurotrone runtime in ~/.aurotrone. Update the desktop app to change versions.")
+            wait("Installs this app's bundled Max runtime in ~/.max. Update the desktop app to change versions.")
             attempts = Path("fixture-runtime-install-attempts").read_text().splitlines()
             if len(attempts) != 2:
                 raise RuntimeError(f"Expected automatic and manual installation attempts: {attempts!r}")
@@ -639,7 +639,7 @@ class GatewayOnboardingFixture(GatewaySwitchFixture):
             "name": "This computer", "kind": "local",
         } for r in self.reports.values()), "shell setup capability installed before the real card boots")
         installed = json.loads(Path("fixture-runtime-installed.json").read_text())
-        if not installed["entry"].endswith("/package/node_modules/aurotrone/aurotrone.mjs"):
+        if not installed["entry"].endswith("/package/node_modules/max/Max.mjs"):
             raise RuntimeError("The native installer did not select the staged CLI")
         if not self.document_requests or self.document_requests[0] != {
             "path": "/fixture/custodian", "query": {"onboarding": ["1"]},

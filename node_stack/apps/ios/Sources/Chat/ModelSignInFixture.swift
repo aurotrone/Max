@@ -1,10 +1,10 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 
 /// A local stand-in for the server's provider sign-in, for screenshots and UI tests. Launch with
-/// `--aurotrone-model-sign-in-fixture <scenario>`:
+/// `--max-model-sign-in-fixture <scenario>`:
 /// - `ordinary`, `read-only`, `empty`: five providers, one in each state, and a login of each step kind.
 /// - `signed-in`: the same five, all signed in.
 /// - `no-accounts`: nothing to sign in to. `old-server`: no native sign-in. `load-failed`: status fails.
@@ -47,8 +47,8 @@ final class ModelSignInFixture {
         ["xai"].filter { !self.signedIn.contains($0) }
     }
 
-    func context(agentID: String) -> AurotroneChatModelSignInContext {
-        AurotroneChatModelSignInContext(
+    func context(agentID: String) -> MaxChatModelSignInContext {
+        MaxChatModelSignInContext(
             agentID: agentID,
             canRemoveSignIn: self.isProviderDetail,
             canSetAPIKey: self.isProviderDetail,
@@ -233,14 +233,14 @@ final class ModelSignInFixture {
             WizardStep(
                 id: "openrouter-confirm",
                 type: AnyCodable("confirm"),
-                message: "Use this OpenRouter account for Aurotrone?",
+                message: "Use this OpenRouter account for Max?",
                 initialvalue: AnyCodable(true),
                 executor: AnyCodable("client"))
         case (.openRouterDevice, _):
             WizardStep(
                 id: "openrouter-route",
                 type: AnyCodable("select"),
-                message: "Which models should Aurotrone reach through OpenRouter?",
+                message: "Which models should Max reach through OpenRouter?",
                 options: [
                     ["value": AnyCodable("all"), "label": AnyCodable("All models")],
                     ["value": AnyCodable("free"), "label": AnyCodable("Free models only")],

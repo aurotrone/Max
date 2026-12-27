@@ -12,33 +12,33 @@ import uuid
 
 
 INPUT_TREES = (
-    "apps/macos/Sources", "apps/macos/Tests", "apps/shared/AurotroneKit/Sources",
-    "apps/shared/AurotroneMLXTTSProtocol/Sources",
+    "apps/macos/Sources", "apps/macos/Tests", "apps/shared/MaxKit/Sources",
+    "apps/shared/MaxMLXTTSProtocol/Sources",
     "apps/swabble/Sources", "apps/macos/.build/checkouts",
 )
 INPUT_FILES = (
     "apps/macos/Package.swift", "apps/macos/Package.resolved",
-    "apps/shared/AurotroneKit/Package.swift", "apps/swabble/Package.swift",
-    "apps/shared/AurotroneMLXTTSProtocol/Package.swift",
-    "apps/shared/AurotroneKit/Tests/AurotroneKitTests/GatewayTLSStoreFixture.swift",
-    "apps/shared/AurotroneKit/Tests/AurotroneKitTests/NativeGatewayWebSocketFixture.swift",
+    "apps/shared/MaxKit/Package.swift", "apps/swabble/Package.swift",
+    "apps/shared/MaxMLXTTSProtocol/Package.swift",
+    "apps/shared/MaxKit/Tests/MaxKitTests/GatewayTLSStoreFixture.swift",
+    "apps/shared/MaxKit/Tests/MaxKitTests/NativeGatewayWebSocketFixture.swift",
 )
 CACHE_DIRECTORY = "apps/macos/.build"
 IOS_INPUT_TREES = (
     "apps/ios/Sources", "apps/ios/Tests", "apps/ios/ShareExtension",
     "apps/ios/ActivityWidget", "apps/ios/WatchApp/Sources",
-    "apps/shared/AurotroneKit/Sources", "apps/shared/AurotroneKit/Plugins", "apps/swabble/Sources",
+    "apps/shared/MaxKit/Sources", "apps/shared/MaxKit/Plugins", "apps/swabble/Sources",
 )
 IOS_INPUT_FILES = (
-    "apps/shared/AurotroneKit/Package.swift", "apps/swabble/Package.swift",
-    "apps/macos/Tests/AurotroneIPCTests/AsyncTestGate.swift",
-    "apps/macos/Tests/AurotroneIPCTests/DashboardHTTPFixture.swift",
-    "apps/macos/Tests/AurotroneIPCTests/GatewayWebSocketTestSupport.swift",
-    "apps/macos/Tests/AurotroneIPCTests/TestWait.swift",
-    "apps/shared/AurotroneKit/Tests/AurotroneKitTests/NativeGatewayWebSocketFixture.swift",
-    "apps/shared/AurotroneKit/Tests/AurotroneKitTests/ChatMermaidRenderModelTests.swift",
-    "apps/shared/AurotroneKit/Tests/AurotroneKitTests/ChatSelectableTextViewTests.swift",
-    "apps/shared/AurotroneKit/Tests/AurotroneKitTests/ChatPasteboardTests.swift",
+    "apps/shared/MaxKit/Package.swift", "apps/swabble/Package.swift",
+    "apps/macos/Tests/MaxIPCTests/AsyncTestGate.swift",
+    "apps/macos/Tests/MaxIPCTests/DashboardHTTPFixture.swift",
+    "apps/macos/Tests/MaxIPCTests/GatewayWebSocketTestSupport.swift",
+    "apps/macos/Tests/MaxIPCTests/TestWait.swift",
+    "apps/shared/MaxKit/Tests/MaxKitTests/NativeGatewayWebSocketFixture.swift",
+    "apps/shared/MaxKit/Tests/MaxKitTests/ChatMermaidRenderModelTests.swift",
+    "apps/shared/MaxKit/Tests/MaxKitTests/ChatSelectableTextViewTests.swift",
+    "apps/shared/MaxKit/Tests/MaxKitTests/ChatPasteboardTests.swift",
 )
 METADATA_NAME = "ci-input-metadata.json"
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW

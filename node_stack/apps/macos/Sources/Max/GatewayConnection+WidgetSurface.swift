@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import OSLog
 
-private let gatewayWidgetSurfaceLogger = Logger(subsystem: "ai.aurotrone", category: "gateway.widget-surface")
+private let gatewayWidgetSurfaceLogger = Logger(subsystem: "ai.max", category: "gateway.widget-surface")
 
 private struct PluginSurfaceRefreshResponse: Decodable {
     let pluginSurfaceUrls: [String: AnyCodable]?

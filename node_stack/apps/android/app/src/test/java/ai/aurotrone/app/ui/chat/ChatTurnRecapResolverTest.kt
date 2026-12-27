@@ -1,7 +1,7 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.chat.ChatTranscriptAnchorState
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.chat.ChatTranscriptAnchorState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

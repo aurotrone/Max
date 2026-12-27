@@ -62,7 +62,7 @@ export function selectAffectedBoundaryPackages(
     }
     const entry = /^src\/plugin-sdk\/([^/]+)\.ts$/u.exec(file)?.[1];
     if (entry && entries.has(entry)) {
-      changedEntries.add(`aurotrone/plugin-sdk/${entry}`);
+      changedEntries.add(`max/plugin-sdk/${entry}`);
     }
     if (
       ((/^(?:src|packages)\//u.test(file) ||
@@ -156,10 +156,10 @@ export function resolveExtensionBoundarySelection(
   if (env.GITHUB_EVENT_NAME !== "pull_request") {
     return fullSelection(extensionIds, "full check outside pull_request");
   }
-  if (["1", "true", "full"].includes(env.AUROTRONE_CI_EXTENSION_BOUNDARY_FULL?.trim() ?? "")) {
-    return fullSelection(extensionIds, "AUROTRONE_CI_EXTENSION_BOUNDARY_FULL kill switch");
+  if (["1", "true", "full"].includes(env.MAX_CI_EXTENSION_BOUNDARY_FULL?.trim() ?? "")) {
+    return fullSelection(extensionIds, "MAX_CI_EXTENSION_BOUNDARY_FULL kill switch");
   }
-  const revision = env.AUROTRONE_CI_EXTENSION_BOUNDARY_BASE ?? "";
+  const revision = env.MAX_CI_EXTENSION_BOUNDARY_BASE ?? "";
   if (!/^[a-f0-9]{40}$/u.test(revision)) {
     return fullSelection(extensionIds, "missing pinned PR comparison base");
   }

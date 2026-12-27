@@ -1,8 +1,8 @@
 import CryptoKit
 import Darwin
 import Foundation
-import AurotroneKit
-import AurotroneNativeState
+import MaxKit
+import MaxNativeState
 import OSLog
 import Security
 
@@ -10,7 +10,7 @@ enum ExecApprovalsStore {
     // Test stores are task-scoped so parallel suites cannot redirect unrelated
     // shared-state consumers through the process environment.
     @TaskLocal private static var scopedStateDirectoryURL: URL?
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "exec-approvals")
+    private static let logger = Logger(subsystem: "ai.max", category: "exec-approvals")
     private static let defaultAgentId = "main"
     // Keep omitted-file behavior aligned with the TypeScript gateway/CLI contract.
     private static let defaultSecurity: ExecSecurity = .full
@@ -56,11 +56,11 @@ enum ExecApprovalsStore {
             .prefix(8)
             .map { String(format: "%02x", $0) }
             .joined()
-        return "/tmp/aurotrone-\(geteuid())/exec-approvals-\(digest).sock"
+        return "/tmp/max-\(geteuid())/exec-approvals-\(digest).sock"
     }
 
     private static func homeURL() -> URL {
-        guard let configured = AurotroneEnv.path("AUROTRONE_HOME") else {
+        guard let configured = MaxEnv.path("MAX_HOME") else {
             return FileManager().homeDirectoryForCurrentUser
         }
         return URL(
@@ -72,7 +72,7 @@ enum ExecApprovalsStore {
         if let scopedStateDirectoryURL {
             return scopedStateDirectoryURL
         }
-        guard let configured = AurotroneEnv.path("AUROTRONE_STATE_DIR") else {
+        guard let configured = MaxEnv.path("MAX_STATE_DIR") else {
             return AppProfile.current.stateDirectoryURL(homeDirectory: self.homeURL())
         }
         return URL(fileURLWithPath: self.expandPath(configured), isDirectory: true).standardizedFileURL
@@ -98,7 +98,7 @@ enum ExecApprovalsStore {
             updatedAtMs: Int64(Date().timeIntervalSince1970 * 1000))
         let result = try DeviceCredentialAccess.execute(root: self.stateDirURL(), operation: operation)
         guard let socket = result.socket, let path = socket.path, let token = socket.token else {
-            throw AurotroneNativeStateError("Could not acquire local execution socket credentials")
+            throw MaxNativeStateError("Could not acquire local execution socket credentials")
         }
         return (self.expandPath(path), token)
     }

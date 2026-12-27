@@ -76,7 +76,7 @@ export async function buildWorkspacePackage(packageName: string) {
       cleanTsdownOutputRoots({
         cwd: root,
         roots: [output],
-        env: { ...process.env, AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0" },
+        env: { ...process.env, MAX_RUN_NODE_SKIP_DTS_BUILD: "0" },
       });
       const { build } = await import("tsdown");
       const { bundles } = await build({ ...config, cwd: root });

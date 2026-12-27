@@ -82,9 +82,9 @@ for (const name of ["home", "state", "cache"]) {
 }
 Object.assign(process.env, {
   HOME: path.join(scratch, "home"),
-  AUROTRONE_HOME: path.join(scratch, "home"),
-  AUROTRONE_STATE_DIR: path.join(scratch, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(scratch, "aurotrone.json"),
+  MAX_HOME: path.join(scratch, "home"),
+  MAX_STATE_DIR: path.join(scratch, "state"),
+  MAX_CONFIG_PATH: path.join(scratch, "max.json"),
   XDG_CONFIG_HOME: path.join(scratch, "home"),
   XDG_DATA_HOME: path.join(scratch, "state"),
   XDG_CACHE_HOME: path.join(scratch, "cache"),
@@ -150,22 +150,22 @@ cp.spawn = function(command, args, options) {
     (args.includes('doctor') && (args.includes('--fix') || args.includes('--repair')));
   if (env.DOCTOR_BENCH_RETAINED_WAL === '1' &&
       runsDoctor) {
-    const filename = path.join(env.AUROTRONE_STATE_DIR, 'state', 'aurotrone.sqlite');
+    const filename = path.join(env.MAX_STATE_DIR, 'state', 'max.sqlite');
     record({ type: 'doctor-wal-input',
       walBytes: fs.existsSync(filename + '-wal') ? fs.statSync(filename + '-wal').size : 0,
       shmExists: fs.existsSync(filename + '-shm') });
   }
-  if (env.AUROTRONE_UPDATE_POST_CORE_CONVERGENCE === '1' &&
+  if (env.MAX_UPDATE_POST_CORE_CONVERGENCE === '1' &&
       runsDoctor) {
     // Retain the first Doctor's receipt before the second replaces it with completion.
     const { DatabaseSync } = require('node:sqlite');
-    const db = new DatabaseSync(path.join(env.AUROTRONE_STATE_DIR, 'state', 'aurotrone.sqlite'), { readOnly: true });
+    const db = new DatabaseSync(path.join(env.MAX_STATE_DIR, 'state', 'max.sqlite'), { readOnly: true });
     try {
-      const row = db.prepare('SELECT steps_json FROM update_runs WHERE run_id = ?').get(env.AUROTRONE_UPDATE_RUN_ID);
+      const row = db.prepare('SELECT steps_json FROM update_runs WHERE run_id = ?').get(env.MAX_UPDATE_RUN_ID);
       const receipt = JSON.parse(row.steps_json).find(step =>
         step.step === 'finalize:doctor:model-retirement' && step.status === 'skipped');
       require('node:assert/strict').ok(receipt, 'First Doctor must record genuine deferred model retirement');
-      fs.writeFileSync(path.join(root, 'retirement-deferred-' + env.AUROTRONE_UPDATE_RUN_ID + '.json'), JSON.stringify(receipt));
+      fs.writeFileSync(path.join(root, 'retirement-deferred-' + env.MAX_UPDATE_RUN_ID + '.json'), JSON.stringify(receipt));
       record({ type: 'retirement-boundary', statementCount: 1 });
     } finally {
       db.close();
@@ -361,8 +361,8 @@ try {
   const wsUrl = `ws://127.0.0.1:${port}`;
   const workspaceDir = path.join(scratch, "workspace");
   const stateDir = path.join(scratch, "state");
-  const configPath = path.join(scratch, "aurotrone.json");
-  const authConfigPath = path.join(stateDir, "qa-auth-bootstrap", "aurotrone.json");
+  const configPath = path.join(scratch, "max.json");
+  const authConfigPath = path.join(stateDir, "qa-auth-bootstrap", "max.json");
   const token = `qa-suite-${randomUUID()}`;
   await seedQaAgentWorkspace({ workspaceDir, repoRoot });
   const cfg = applyQaMockAuthProfileConfig({
@@ -408,11 +408,11 @@ try {
         name: id,
         version: "0.0.0",
         type: "module",
-        aurotrone: { extensions: ["./index.js"], setupEntry: "./setup.js" },
+        max: { extensions: ["./index.js"], setupEntry: "./setup.js" },
       }),
     );
     fs.writeFileSync(
-      path.join(pluginRoot, "aurotrone.plugin.json"),
+      path.join(pluginRoot, "max.plugin.json"),
       JSON.stringify({
         id,
         channels: [id],
@@ -440,7 +440,7 @@ try {
     );
     fs.writeFileSync(
       path.join(pluginRoot, "channel.js"),
-      `import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
+      `import { resolvePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
 const id = "postpass-advisory";
 const account = () => ({ accountId: "default", enabled: true, configured: true });
 export const plugin = {
@@ -494,33 +494,33 @@ export default { id: "postpass-advisory", register(api) { api.registerChannel({ 
     {
       ...process.env,
       HOME: path.join(scratch, "home"),
-      AUROTRONE_HOME: path.join(scratch, "home"),
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_OAUTH_DIR: path.join(stateDir, "credentials"),
-      AUROTRONE_GATEWAY_TOKEN: token,
-      AUROTRONE_GATEWAY_PORT: String(port),
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: "1",
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_TEST_FAST: "1",
-      AUROTRONE_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS: "2000",
-      AUROTRONE_QA_TEMP_ROOT: scratch,
-      AUROTRONE_QA_ALLOW_LOCAL_IMAGE_PROVIDER: "1",
-      AUROTRONE_ALLOW_SLOW_REPLY_TESTS: "1",
+      MAX_HOME: path.join(scratch, "home"),
+      MAX_CONFIG_PATH: configPath,
+      MAX_STATE_DIR: stateDir,
+      MAX_OAUTH_DIR: path.join(stateDir, "credentials"),
+      MAX_GATEWAY_TOKEN: token,
+      MAX_GATEWAY_PORT: String(port),
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_STARTUP_MODEL_PREWARM: "1",
+      MAX_NO_RESPAWN: "1",
+      MAX_TEST_FAST: "1",
+      MAX_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS: "2000",
+      MAX_QA_TEMP_ROOT: scratch,
+      MAX_QA_ALLOW_LOCAL_IMAGE_PROVIDER: "1",
+      MAX_ALLOW_SLOW_REPLY_TESTS: "1",
       XDG_CONFIG_HOME: path.join(scratch, "home"),
       XDG_DATA_HOME: stateDir,
       XDG_CACHE_HOME: path.join(scratch, "cache"),
       TMPDIR: scratch,
       TMP: scratch,
       TEMP: scratch,
-      AUROTRONE_PROFILE: `qa-${createHash("sha256").update(scratch).digest("hex").slice(0, 24)}`,
-      AUROTRONE_CLI: "1",
+      MAX_PROFILE: `qa-${createHash("sha256").update(scratch).digest("hex").slice(0, 24)}`,
+      MAX_CLI: "1",
       NODE_DISABLE_COMPILE_CACHE: "1",
-      AUROTRONE_VITEST_RUNTIME: "node",
-      AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
+      MAX_VITEST_RUNTIME: "node",
+      MAX_GATEWAY_STARTUP_TRACE: "1",
       DOCTOR_BENCH_OUTPUT: output,
       DOCTOR_BENCH_MODE: mode,
       DOCTOR_BENCH_OBSERVER: observer,
@@ -538,23 +538,23 @@ export default { id: "postpass-advisory", register(api) { api.registerChannel({ 
     "BASHOPTS",
     "ENV",
     "SHELLOPTS",
-    "AUROTRONE_QA_CODEX_API_KEY_HANDOFF",
-    "AUROTRONE_QA_CONVEX_SECRET_CI",
-    "AUROTRONE_QA_CONVEX_SECRET_MAINTAINER",
-    "AUROTRONE_QA_SUT_FORBIDDEN_SENTINEL",
-    "AUROTRONE_QA_TELEGRAM_GROUP_ID",
-    "AUROTRONE_QA_TELEGRAM_DRIVER_BOT_TOKEN",
-    "AUROTRONE_QA_TELEGRAM_SUT_BOT_TOKEN",
-    "AUROTRONE_SKIP_CHANNELS",
-    "AUROTRONE_SKIP_PROVIDERS",
-    "AUROTRONE_SKIP_CRON",
-    "AUROTRONE_DEV_SOURCE_ROOT",
-    "AUROTRONE_BUNDLED_PLUGINS_DIR",
-    "AUROTRONE_QA_STAGED_RUNTIME_ROOT",
-    "AUROTRONE_COMPATIBILITY_HOST_VERSION",
-    "AUROTRONE_BUILD_PRIVATE_QA",
-    "AUROTRONE_ENABLE_PRIVATE_QA_CLI",
-    "AUROTRONE_GATEWAY_HOST_LIFELINE",
+    "MAX_QA_CODEX_API_KEY_HANDOFF",
+    "MAX_QA_CONVEX_SECRET_CI",
+    "MAX_QA_CONVEX_SECRET_MAINTAINER",
+    "MAX_QA_SUT_FORBIDDEN_SENTINEL",
+    "MAX_QA_TELEGRAM_GROUP_ID",
+    "MAX_QA_TELEGRAM_DRIVER_BOT_TOKEN",
+    "MAX_QA_TELEGRAM_SUT_BOT_TOKEN",
+    "MAX_SKIP_CHANNELS",
+    "MAX_SKIP_PROVIDERS",
+    "MAX_SKIP_CRON",
+    "MAX_DEV_SOURCE_ROOT",
+    "MAX_BUNDLED_PLUGINS_DIR",
+    "MAX_QA_STAGED_RUNTIME_ROOT",
+    "MAX_COMPATIBILITY_HOST_VERSION",
+    "MAX_BUILD_PRIVATE_QA",
+    "MAX_ENABLE_PRIVATE_QA_CLI",
+    "MAX_GATEWAY_HOST_LIFELINE",
     "NODE_OPTIONS",
   ];
   for (const key of Object.keys(env)) {
@@ -587,7 +587,7 @@ export default { id: "postpass-advisory", register(api) { api.registerChannel({ 
     row.runtimeRoot = runtimeRoot;
     const child = spawn(
       process.execPath,
-      [...prefix, path.join(runtimeRoot, "aurotrone.mjs"), ...args],
+      [...prefix, path.join(runtimeRoot, "max.mjs"), ...args],
       {
         cwd: runtimeRoot,
         env: commandEnv,
@@ -678,7 +678,7 @@ export default { id: "postpass-advisory", register(api) { api.registerChannel({ 
         "--profile-id",
         buildQaMockProfileId(provider),
       ],
-      { ...env, AUROTRONE_CONFIG_PATH: authConfigPath },
+      { ...env, MAX_CONFIG_PATH: authConfigPath },
       `sk-qa-mock-doctorperf-${provider}-not-a-real-key\n`,
     );
   }
@@ -689,7 +689,7 @@ export default { id: "postpass-advisory", register(api) { api.registerChannel({ 
   );
   await closeQaRuntimeStores(scratch);
   function retainCommittedWal() {
-    const filename = path.join(stateDir, "state", "aurotrone.sqlite");
+    const filename = path.join(stateDir, "state", "max.sqlite");
     assert.ok(fs.existsSync(filename), "Retained WAL requires the initialized shared database");
     const saved = fs.mkdtempSync(path.join(scratch, "retained-wal-"));
     const database = new DatabaseSync(filename);
@@ -756,7 +756,7 @@ export default { id: "postpass-advisory", register(api) { api.registerChannel({ 
           updateArgs,
           {
             ...env,
-            AUROTRONE_BUILD_PRIVATE_QA: "1",
+            MAX_BUILD_PRIVATE_QA: "1",
             PNPM_CONFIG_STORE_DIR: pnpmStore,
             npm_config_store_dir: pnpmStore,
             PNPM_CONFIG_FROZEN_LOCKFILE: "true",
@@ -832,9 +832,9 @@ export default { id: "postpass-advisory", register(api) { api.registerChannel({ 
   async function launchGateway(label: string, runtimeRoot: string) {
     const gatewayEnv = {
       ...env,
-      AUROTRONE_BUILD_PRIVATE_QA: "1",
-      AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1",
-      AUROTRONE_GATEWAY_HOST_LIFELINE: "stdin",
+      MAX_BUILD_PRIVATE_QA: "1",
+      MAX_ENABLE_PRIVATE_QA_CLI: "1",
+      MAX_GATEWAY_HOST_LIFELINE: "stdin",
     };
     const owned = start(
       label,

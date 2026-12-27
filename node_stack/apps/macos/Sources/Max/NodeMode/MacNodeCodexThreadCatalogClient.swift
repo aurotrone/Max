@@ -8,7 +8,7 @@ final class MacNodeCodexThreadCatalogClient: @unchecked Sendable {
 
     init(
         idleTimeoutSeconds: Double = MacNodeCodexThreadCatalog.defaultIdleTimeoutSeconds,
-        loadRoot: @escaping () -> [String: Any] = { AurotroneConfigFile.loadDict() })
+        loadRoot: @escaping () -> [String: Any] = { MaxConfigFile.loadDict() })
     {
         self.loadRoot = loadRoot
         self.appServerClient = CodexAppServerThreadClient(
@@ -103,7 +103,7 @@ final class CodexAppServerThreadClient: @unchecked Sendable {
     private static let gracefulShutdownTimeout: Duration = .seconds(
         AppTerminationTiming.cleanupDeadlineSeconds * 0.75)
 
-    private let queue = DispatchQueue(label: "ai.aurotrone.codex-thread-catalog")
+    private let queue = DispatchQueue(label: "ai.max.codex-thread-catalog")
     private let idleTimeoutSeconds: Double
     private let idleReadLimit: Int
     private var nextRequestID = 1
@@ -576,8 +576,8 @@ final class CodexAppServerThreadClient: @unchecked Sendable {
             "method": "initialize",
             "params": [
                 "clientInfo": [
-                    "name": "aurotrone_macos",
-                    "title": "Aurotrone macOS Node",
+                    "name": "max_macos",
+                    "title": "Max macOS Node",
                     "version": GatewayEnvironment.appVersionString() ?? "unknown",
                 ],
                 "capabilities": ["experimentalApi": true],

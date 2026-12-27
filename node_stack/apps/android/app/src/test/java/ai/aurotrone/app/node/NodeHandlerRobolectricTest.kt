@@ -1,4 +1,4 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
 import android.content.Context
 import org.junit.runner.RunWith

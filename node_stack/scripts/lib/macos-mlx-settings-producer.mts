@@ -105,7 +105,7 @@ export async function runMlxSettingsProducer(options: {
       bin: process.execPath,
       args: options.args,
       cwd: options.cwd,
-      env: { ...options.env, AUROTRONE_MLX_SETTINGS_PRODUCER_TOKEN: token },
+      env: { ...options.env, MAX_MLX_SETTINGS_PRODUCER_TOKEN: token },
       stdio: ["ignore", "inherit", "inherit", "ipc"],
       requireProcessTreeExit: true,
       signal: controller.signal,

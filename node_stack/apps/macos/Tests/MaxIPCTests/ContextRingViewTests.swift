@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ContextRingViewTests {
     @Test(arguments: [0.0, 0.42, 0.84])

@@ -1,7 +1,7 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayErrorDetails
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayErrorDetails
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject

@@ -21,7 +21,7 @@ struct ChatToolRowLabel<Label: View>: View {
     var disclosure: Angle?
     @ViewBuilder let label: Label
     private var iconColumn = ChatTranscriptIconColumn()
-    @ScaledMetric(relativeTo: .body) private var bodySize = AurotroneChatTypography.transcriptBodySize
+    @ScaledMetric(relativeTo: .body) private var bodySize = MaxChatTypography.transcriptBodySize
 
     init(
         asset: String? = nil,
@@ -43,7 +43,7 @@ struct ChatToolRowLabel<Label: View>: View {
     }
 
     var body: some View {
-        let halfCap = AurotroneChatTypography.bodyUIFont.withSize(self.bodySize).capHeight / 2
+        let halfCap = MaxChatTypography.bodyUIFont.withSize(self.bodySize).capHeight / 2
         HStack(alignment: .firstTextBaseline, spacing: self.iconColumn.spacing) {
             if let icon {
                 icon.renderingMode(.template)
@@ -56,7 +56,7 @@ struct ChatToolRowLabel<Label: View>: View {
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 self.label
-                    .font(AurotroneChatTypography.transcriptBody)
+                    .font(MaxChatTypography.transcriptBody)
                     .fixedSize(horizontal: false, vertical: true)
                 if let disclosure {
                     Image(systemName: "chevron.right")

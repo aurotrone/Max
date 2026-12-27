@@ -1,10 +1,10 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
 /// The form owns a captured operator route. Never resolve it again when Save is tapped.
 struct AutomationGateway {
-    typealias Params = [String: AurotroneProtocol.AnyCodable]
+    typealias Params = [String: MaxProtocol.AnyCodable]
     let request: @MainActor (String, Params) async throws -> Data
     let canManage: Bool
     let drafts: OperatorDrafts

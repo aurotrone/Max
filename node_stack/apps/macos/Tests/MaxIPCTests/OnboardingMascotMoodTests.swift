@@ -1,14 +1,14 @@
-import AurotroneChatUI
+import MaxChatUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct OnboardingMascotMoodTests {
-    private func mood(_ snapshot: OnboardingView.MascotMoodSnapshot) -> AurotroneMascotMood {
+    private func mood(_ snapshot: OnboardingView.MascotMoodSnapshot) -> MaxMascotMood {
         OnboardingView.mascotMood(for: snapshot)
     }
 
-    private func accessory(_ page: OnboardingView.MascotPage) -> AurotroneMascotAccessory {
+    private func accessory(_ page: OnboardingView.MascotPage) -> MaxMascotAccessory {
         OnboardingView.mascotAccessory(for: page)
     }
 

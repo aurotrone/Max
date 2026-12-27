@@ -81,7 +81,7 @@ struct StaleGatewayServiceReplacement {
         let app = AppStateStore.shared
         let hostsLocalGateway = app.hostsLocalGatewayWithRemotePrimary
         let state = profile.stateDirectoryURL()
-        guard let buildID = bundle.infoDictionary?["AurotroneRuntimeBuildID"] as? String,
+        guard let buildID = bundle.infoDictionary?["MaxRuntimeBuildID"] as? String,
               let previous
         else { return nil }
         let appManaged = previous.usesAppManagedCLI
@@ -90,7 +90,7 @@ struct StaleGatewayServiceReplacement {
             hostsLocalGateway: hostsLocalGateway,
             isPaused: app.isPaused,
             launchAgentUsesManagedCLI: appManaged,
-            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+            gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
             installPolicy: CLIInstallPolicy.storedPolicy(),
             launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled()),
             GatewayLaunchAgentManager.bundledRuntimeReplacementError(
@@ -112,7 +112,7 @@ struct StaleGatewayServiceReplacement {
         guard previous.matchesBundledRuntime(runtime) else { return true }
         if !previous.selectsRelease {
             guard let trial = Trial.read(in: state.appendingPathComponent("git-install/releases")) else { return false }
-            return trial.target == "releases/\(buildID)/aurotrone" && trial.phase != "rolled-back"
+            return trial.target == "releases/\(buildID)/max" && trial.phase != "rolled-back"
         }
         guard let authority = previous.serviceAuthority else { return false }
         let target = "gui/\(getuid())/\(authority.plist.deletingPathExtension().lastPathComponent)"
@@ -166,8 +166,8 @@ struct StaleGatewayServiceReplacement {
                     throw GatewayHostingError(message: error)
                 }
                 let repairFailure = Failure(
-                    message: String(localized: "Aurotrone couldn’t repair your saved startup settings."),
-                    helpURL: URL(string: "https://docs.aurotrone.ai/platforms/mac/bundled-gateway#manual-recovery"))
+                    message: String(localized: "Max couldn’t repair your saved startup settings."),
+                    helpURL: URL(string: "https://docs.max.ai/platforms/mac/bundled-gateway#manual-recovery"))
                 do {
                     _ = try await run([
                         "gateway", "install", "--stage-only", "--force", "--runtime", "bun", "--runtime-path", bun,
@@ -200,12 +200,12 @@ struct StaleGatewayServiceReplacement {
             case "committed": return
             case "rolled-back":
                 throw Failure(message: String(localized:
-                    "The updated Gateway couldn’t start, so Aurotrone switched back to the previous version. Quit and reopen Aurotrone to try again."))
+                    "The updated Gateway couldn’t start, so Max switched back to the previous version. Quit and reopen Max to try again."))
             case "pending" where restartError != nil && Date().timeIntervalSince(started) > startGrace:
                 throw Failure(message: restartError ?? "")
             default: try await waitForNextPoll()
             }
         }
-        throw Failure(message: "The updated Gateway did not report a result in time. Reopen Aurotrone to check again.")
+        throw Failure(message: "The updated Gateway did not report a result in time. Reopen Max to check again.")
     }
 }

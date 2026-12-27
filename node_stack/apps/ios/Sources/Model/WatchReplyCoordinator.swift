@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 
 /// Three recovery sources represent the same gateway-owned approval readback.
 /// Preserve their source so cached cards, migration rows, and held Watch actions
@@ -26,7 +26,7 @@ enum WatchMessageLegacyDefaults {
     }
 
     struct Snapshot {
-        let legacyImport: AurotroneWatchMessageLegacyImport
+        let legacyImport: MaxWatchMessageLegacyImport
         let queueData: Data?
         fileprivate let metadataData: Data?
     }
@@ -42,7 +42,7 @@ enum WatchMessageLegacyDefaults {
         let metadataData = try self.data(self.metadataKey, defaults: defaults)
         let queued = try queueData.map { try JSONDecoder().decode([Queued].self, from: $0) } ?? []
         let metadata = try metadataData.map { try JSONDecoder().decode(Metadata.self, from: $0) }
-        let legacyImport = AurotroneWatchMessageLegacyImport(
+        let legacyImport = MaxWatchMessageLegacyImport(
             messages: queued.map {
                 .init(
                     id: $0.event.commandId,
@@ -85,7 +85,7 @@ enum WatchMessageLegacyDefaults {
 @MainActor
 final class WatchReplyCoordinator {
     private struct CommandKey: Hashable {
-        let context: AurotroneWatchChatDeliveryContext
+        let context: MaxWatchChatDeliveryContext
         let id: ExactOpaqueIdentifierKey
     }
 
@@ -94,7 +94,7 @@ final class WatchReplyCoordinator {
         let receiptID: ExactOpaqueIdentifierKey?
     }
 
-    private let journal: AurotroneWatchMessageJournal
+    private let journal: MaxWatchMessageJournal
     private let gateway: GatewayNodeSession
     private let messaging: any WatchMessagingServicing
     private let reportStorageWarning: @MainActor (String?) -> Void
@@ -106,7 +106,7 @@ final class WatchReplyCoordinator {
     private var stopped = false
 
     init(
-        journal: AurotroneWatchMessageJournal,
+        journal: MaxWatchMessageJournal,
         gateway: GatewayNodeSession,
         messaging: any WatchMessagingServicing,
         reportStorageWarning: @escaping @MainActor (String?) -> Void)
@@ -119,8 +119,8 @@ final class WatchReplyCoordinator {
 
     @discardableResult
     func admit(
-        _ command: AurotroneWatchChatDeliveryCommand,
-        destination: AurotroneWatchMessageReceiptDestination = .watch) async throws -> AurotroneWatchMessageEntry
+        _ command: MaxWatchChatDeliveryCommand,
+        destination: MaxWatchMessageReceiptDestination = .watch) async throws -> MaxWatchMessageEntry
     {
         guard !self.stopped else { throw WatchMessagingError.admissionUnavailable }
         try await self.journal.recoverInterruptedWork(nowMs: WatchMessagingPayloadCodec.nowMs())
@@ -135,11 +135,11 @@ final class WatchReplyCoordinator {
         return entry
     }
 
-    func acknowledge(_ acknowledgment: AurotroneWatchChatDeliveryReceiptAck) async throws {
+    func acknowledge(_ acknowledgment: MaxWatchChatDeliveryReceiptAck) async throws {
         guard !self.stopped else { throw WatchMessagingError.admissionUnavailable }
         let result = try await self.journal.acknowledge(acknowledgment)
         guard result == .applied else {
-            throw AurotroneWatchChatDeliveryError(code: "receipt_mismatch", message: "Watch receipt was not accepted.")
+            throw MaxWatchChatDeliveryError(code: "receipt_mismatch", message: "Watch receipt was not accepted.")
         }
         self.updateStorageWarning(nil)
     }
@@ -197,7 +197,7 @@ final class WatchReplyCoordinator {
         }
     }
 
-    private func start(_ entry: AurotroneWatchMessageEntry) {
+    private func start(_ entry: MaxWatchMessageEntry) {
         guard [.queued, .accepted].contains(entry.phase), let command = entry.command else { return }
         self.start(CommandKey(context: command.context, id: ExactOpaqueIdentifierKey(command.commandId)))
     }
@@ -234,7 +234,7 @@ final class WatchReplyCoordinator {
         }
     }
 
-    private func process(_ entry: AurotroneWatchMessageEntry) async -> Bool {
+    private func process(_ entry: MaxWatchMessageEntry) async -> Bool {
         guard let command = entry.command, let owner = entry.owner, !Task.isCancelled else { return false }
         let transport = IOSGatewayChatTransport(
             gateway: self.gateway,
@@ -258,7 +258,7 @@ final class WatchReplyCoordinator {
                     message: String(localized: "The Gateway delivery target changed. Review this message on iPhone.")))
                 return false
             }
-            let response: AurotroneChatSendResponse
+            let response: MaxChatSendResponse
             do {
                 response = try await lease.sendMessage(
                     sessionKey: command.context.deliverySessionKey,
@@ -268,7 +268,7 @@ final class WatchReplyCoordinator {
                     thinking: NodeAppModel.watchThinkingOverride(for: command.kind) ?? "",
                     idempotencyKey: command.commandId,
                     attachments: [])
-            } catch AurotroneChatTransportSendError.notDispatched {
+            } catch MaxChatTransportSendError.notDispatched {
                 return try await self.journal.releaseNotDispatched(claim) == .applied
             } catch {
                 // The Gateway's native dedupe is not a durable 48-hour replay contract.
@@ -297,7 +297,7 @@ final class WatchReplyCoordinator {
         return false
     }
 
-    private func observe(_ entry: AurotroneWatchMessageEntry, transport: IOSGatewayChatTransport) async {
+    private func observe(_ entry: MaxWatchMessageEntry, transport: IOSGatewayChatTransport) async {
         guard let command = entry.command, let runID = entry.acceptedRunID else { return }
         // Persisted acceptance completes quick replies, including recovery without assistant history.
         if command.kind == .quickReply {
@@ -319,7 +319,7 @@ final class WatchReplyCoordinator {
                 ifCurrentRoute: route)
             guard await canObserve() else { return }
             if let side = result?.sideReply(for: runID) {
-                let text = AurotroneWatchChatDeliveryCodec.boundedReplyText(side.text)
+                let text = MaxWatchChatDeliveryCodec.boundedReplyText(side.text)
                 await self.finish(
                     entry,
                     outcome: side.isError
@@ -332,7 +332,7 @@ final class WatchReplyCoordinator {
             if case let .terminal(.failed(message)) = observation {
                 await self.finish(entry, outcome: .failed(
                     code: "gateway_run_failed",
-                    message: AurotroneWatchChatDeliveryCodec.boundedReplyText(message)))
+                    message: MaxWatchChatDeliveryCodec.boundedReplyText(message)))
                 return
             }
             repeat {
@@ -342,14 +342,14 @@ final class WatchReplyCoordinator {
                         agentID: command.context.agentId,
                         inputRunIDs: inputRunIDs,
                         ifCurrentRoute: route)
-                    if let text = AurotroneChatHistoryPresentation.replyText(
+                    if let text = MaxChatHistoryPresentation.replyText(
                         from: history.messages ?? [],
                         runID: runID,
                         inputConsumptions: history.inputConsumptions)
                     {
                         await self.finish(
                             entry,
-                            outcome: .reply(text: AurotroneWatchChatDeliveryCodec.boundedReplyText(text)))
+                            outcome: .reply(text: MaxWatchChatDeliveryCodec.boundedReplyText(text)))
                         return
                     }
                 } catch is CancellationError {
@@ -369,8 +369,8 @@ final class WatchReplyCoordinator {
     }
 
     private func finish(
-        _ entry: AurotroneWatchMessageEntry,
-        outcome: AurotroneWatchChatDeliveryOutcome,
+        _ entry: MaxWatchMessageEntry,
+        outcome: MaxWatchChatDeliveryOutcome,
         isSideAnswer: Bool = false) async
     {
         do {
@@ -392,14 +392,14 @@ final class WatchReplyCoordinator {
         try await self.sendPendingReceipts(self.journal.pendingReceipts())
     }
 
-    private func sendPendingReceipts(_ entries: [AurotroneWatchMessageEntry]) {
+    private func sendPendingReceipts(_ entries: [MaxWatchMessageEntry]) {
         self.updateStorageWarning(nil)
         for entry in entries {
             self.sendReceipt(entry)
         }
     }
 
-    private func sendReceipt(_ entry: AurotroneWatchMessageEntry) {
+    private func sendReceipt(_ entry: MaxWatchMessageEntry) {
         guard !self.stopped, entry.destination == .watch, let receipt = entry.receipt else {
             return
         }

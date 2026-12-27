@@ -1,9 +1,9 @@
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import SwiftUI
 import Testing
 import UIKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct RootSidebarStabilityTests {
@@ -12,8 +12,8 @@ struct RootSidebarStabilityTests {
         let gatewayController = GatewayConnectionController(appModel: appModel, startDiscovery: false)
         let model = RootSidebarModel()
         // 40 pinned rows, then 23 recent rows of which the sidebar shows the newest 15.
-        func row(_ index: Int) -> AurotroneChatSessionEntry {
-            AurotroneChatSessionEntry(
+        func row(_ index: Int) -> MaxChatSessionEntry {
+            MaxChatSessionEntry(
                 key: "agent:main:work-\(index)",
                 kind: "direct",
                 updatedAt: Double(index),

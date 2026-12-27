@@ -1,10 +1,10 @@
 import Foundation
 
-public enum AurotroneBonjour {
-    public static let gatewayServiceType = "_aurotrone-gw._tcp"
+public enum MaxBonjour {
+    public static let gatewayServiceType = "_max-gw._tcp"
     public static let gatewayServiceDomain = "local."
     public static var wideAreaGatewayServiceDomain: String? {
-        let normalized = self.normalizeServiceDomain(ProcessInfo.processInfo.environment["AUROTRONE_WIDE_AREA_DOMAIN"])
+        let normalized = self.normalizeServiceDomain(ProcessInfo.processInfo.environment["MAX_WIDE_AREA_DOMAIN"])
         return normalized == self.gatewayServiceDomain ? nil : normalized
     }
 

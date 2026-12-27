@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,16 +83,16 @@ class NotificationForwardingPolicyTest {
       NotificationForwardingPolicy(
         enabled = true,
         mode = NotificationPackageFilterMode.Allowlist,
-        packages = setOf("ai.aurotrone.app", "com.other.app"),
+        packages = setOf("ai.max.app", "com.other.app"),
         quietHoursEnabled = false,
         quietStart = "22:00",
         quietEnd = "07:00",
         maxEventsPerMinute = 20,
         sessionKey = null,
-        selfPackageName = "ai.aurotrone.app",
+        selfPackageName = "ai.max.app",
       )
 
-    assertFalse(policy.allowsPackage("ai.aurotrone.app"))
+    assertFalse(policy.allowsPackage("ai.max.app"))
     assertTrue(policy.allowsPackage("com.other.app"))
   }
 

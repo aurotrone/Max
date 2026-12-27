@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct GatewayHostingChangeTests {
@@ -58,35 +58,35 @@ struct GatewayHostingChangeTests {
     @Test(arguments: ["default", "work"], [true, false])
     func `isolated app hosting uses the selected paths and credentials`(name: String, explicitConfig: Bool) {
         let directory = "/fixture/isolated"
-        var process = ["AUROTRONE_PROFILE": name]
+        var process = ["MAX_PROFILE": name]
         if explicitConfig {
-            process["AUROTRONE_CONFIG_PATH"] = "/fixture/postgres.json"
+            process["MAX_CONFIG_PATH"] = "/fixture/postgres.json"
         } else {
-            process["AUROTRONE_STATE_DIR"] = directory
+            process["MAX_STATE_DIR"] = directory
         }
         let profile = AppProfile(environment: process)
         let child = GatewayProcessManager.bundledGatewayEnvironment(
             runtime: BundledRuntime(root: URL(fileURLWithPath: "/fixture/runtime")), hosting: .app,
             profile: profile, processEnvironment: process,
-            retainedEnvironment: ["AUROTRONE_GATEWAY_TOKEN": "retained"], searchPaths: [],
-            capturedServiceEnvironment: ["AUROTRONE_GATEWAY_PASSWORD": "captured"])
-        #expect(child["AUROTRONE_CONFIG_PATH"] ==
-            (explicitConfig ? "/fixture/postgres.json" : directory + "/aurotrone.json"))
-        #expect(child["AUROTRONE_STATE_DIR"] == (explicitConfig ? profile.stateDirectoryURL().path : directory))
-        #expect(child["AUROTRONE_GATEWAY_TOKEN"] == nil)
-        #expect(child["AUROTRONE_GATEWAY_PASSWORD"] == nil)
+            retainedEnvironment: ["MAX_GATEWAY_TOKEN": "retained"], searchPaths: [],
+            capturedServiceEnvironment: ["MAX_GATEWAY_PASSWORD": "captured"])
+        #expect(child["MAX_CONFIG_PATH"] ==
+            (explicitConfig ? "/fixture/postgres.json" : directory + "/max.json"))
+        #expect(child["MAX_STATE_DIR"] == (explicitConfig ? profile.stateDirectoryURL().path : directory))
+        #expect(child["MAX_GATEWAY_TOKEN"] == nil)
+        #expect(child["MAX_GATEWAY_PASSWORD"] == nil)
     }
 
     @Test func `bundled repair retains inline service settings with selected runtime facts`() {
         let runtime = BundledRuntime(root: URL(fileURLWithPath: "/fixture/new-runtime"))
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "repair-proof"])
+        let profile = AppProfile(environment: ["MAX_PROFILE": "repair-proof"])
         let environment = GatewayProcessManager.bundledGatewayEnvironment(
             runtime: runtime, hosting: .service, profile: profile,
             processEnvironment: [
                 "FIXTURE_SETTING": "process-value",
-                "AUROTRONE_PROFILE": "repair-proof",
-                "AUROTRONE_CONFIG_PATH": "/fixture/app/postgres.json",
-                "AUROTRONE_STATE_DIR": "/fixture/app",
+                "MAX_PROFILE": "repair-proof",
+                "MAX_CONFIG_PATH": "/fixture/app/postgres.json",
+                "MAX_STATE_DIR": "/fixture/app",
             ],
             retainedEnvironment: ["FIXTURE_SETTING": "retained-value"],
             searchPaths: ["/usr/bin"],
@@ -95,17 +95,17 @@ struct GatewayHostingChangeTests {
                 "FIXTURE_API_KEY": "synthetic-service-key",
                 "HTTPS_PROXY": "http://fixture.invalid:8080",
                 "PATH": "/fixture/service/bin",
-                "AUROTRONE_SQLITE_LIBRARY": "/fixture/old/libsqlite3.dylib",
-                "AUROTRONE_STATE_DIR": "/fixture/old-state",
+                "MAX_SQLITE_LIBRARY": "/fixture/old/libsqlite3.dylib",
+                "MAX_STATE_DIR": "/fixture/old-state",
             ])
         #expect(environment["FIXTURE_SETTING"] == "service-value")
         #expect(environment["FIXTURE_API_KEY"] == "synthetic-service-key")
         #expect(environment["HTTPS_PROXY"] == "http://fixture.invalid:8080")
         #expect(environment["PATH"]?.contains("/fixture/service/bin") == true)
-        #expect(environment["AUROTRONE_SQLITE_LIBRARY"] == runtime.sqliteLibrary.path)
-        #expect(environment["AUROTRONE_STATE_DIR"] == profile.stateDirectoryURL().path)
-        #expect(environment["AUROTRONE_CONFIG_PATH"] == profile.stateDirectoryURL()
-            .appendingPathComponent("aurotrone.json").path)
+        #expect(environment["MAX_SQLITE_LIBRARY"] == runtime.sqliteLibrary.path)
+        #expect(environment["MAX_STATE_DIR"] == profile.stateDirectoryURL().path)
+        #expect(environment["MAX_CONFIG_PATH"] == profile.stateDirectoryURL()
+            .appendingPathComponent("max.json").path)
     }
 
     @Test(arguments: [true, false])
@@ -155,7 +155,7 @@ struct GatewayHostingChangeTests {
 
     @Test(arguments: [
         (
-            #"{"status":"error","failureFacts":[{"check":"aurotrone doctor","code":"doctor-processes-unsettled","message":"Keep the Gateway stopped"}]}"#,
+            #"{"status":"error","failureFacts":[{"check":"max doctor","code":"doctor-processes-unsettled","message":"Keep the Gateway stopped"}]}"#,
             true),
         (#"{"status":"error","failureFacts":[{"check":"doctor","code":"doctor-processes-unsettled"}]}"#, true),
         ("invalid classified result", true),
@@ -168,7 +168,7 @@ struct GatewayHostingChangeTests {
         operations.replace = { admit in
             _ = try await replace(admit)
             let response = ShellExecutor.ShellResult(
-                stdout: "AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH=\(payload)\n",
+                stdout: "MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH=\(payload)\n",
                 stderr: "", exitCode: 1, timedOut: false, success: false,
                 errorMessage: nil, preflightError: nil)
             _ = try CLIInstaller.bundledDoctorDiagnostics(response)
@@ -215,7 +215,7 @@ struct GatewayHostingChangeTests {
     @Test func `retained service environment reaches child relaunch and service install without supervisor markers`() throws {
         let directory = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "hosting-environment"])
+        let profile = AppProfile(environment: ["MAX_PROFILE": "hosting-environment"])
         let artifacts = GatewayLaunchAgentManager.generatedEnvironmentArtifacts(
             directory: directory.appendingPathComponent("service-env"), profile: profile)
         #expect(try GatewayLaunchAgentManager.retainedServiceEnvironment(
@@ -227,15 +227,15 @@ struct GatewayHostingChangeTests {
             try GatewayLaunchAgentManager.retainedServiceEnvironment(stateDirectory: directory, profile: profile)
         }
         try """
-        # Generated by Aurotrone. Do not edit while the gateway service is installed.
+        # Generated by Max. Do not edit while the gateway service is installed.
         export FIXTURE_CHANNEL_SETTING='service-value'
         export PATH='/fixture/custom/bin:/usr/bin'
-        export AUROTRONE_SQLITE_LIBRARY='/fixture/old/libsqlite3.dylib'
-        export AUROTRONE_PROFILE='old-profile'
-        export AUROTRONE_STATE_DIR='/fixture/old-state'
-        export AUROTRONE_LAUNCHD_LABEL='ai.aurotrone.fixture'
-        export XPC_SERVICE_NAME='ai.aurotrone.fixture'
-        export LAUNCH_JOB_LABEL='ai.aurotrone.fixture'
+        export MAX_SQLITE_LIBRARY='/fixture/old/libsqlite3.dylib'
+        export MAX_PROFILE='old-profile'
+        export MAX_STATE_DIR='/fixture/old-state'
+        export MAX_LAUNCHD_LABEL='ai.max.fixture'
+        export XPC_SERVICE_NAME='ai.max.fixture'
+        export LAUNCH_JOB_LABEL='ai.max.fixture'
 
         """.write(to: artifacts.environment, atomically: false, encoding: .utf8)
         let runtime = BundledRuntime(root: directory.appendingPathComponent("runtime/new-build"))
@@ -254,13 +254,13 @@ struct GatewayHostingChangeTests {
                 .childEnvironment
             #expect(child["FIXTURE_CHANNEL_SETTING"] == "service-value")
             #expect(child["PATH"] == "\(runtime.bun.deletingLastPathComponent().path):/fixture/custom/bin:/usr/bin")
-            #expect(child["AUROTRONE_SQLITE_LIBRARY"] == runtime.sqliteLibrary.path)
-            #expect(child["AUROTRONE_PROFILE"] == "hosting-environment")
-            #expect(child["AUROTRONE_STATE_DIR"] == profile.stateDirectoryURL().path)
-            #expect(child["AUROTRONE_LAUNCHD_LABEL"] == nil)
+            #expect(child["MAX_SQLITE_LIBRARY"] == runtime.sqliteLibrary.path)
+            #expect(child["MAX_PROFILE"] == "hosting-environment")
+            #expect(child["MAX_STATE_DIR"] == profile.stateDirectoryURL().path)
+            #expect(child["MAX_LAUNCHD_LABEL"] == nil)
             #expect(child["XPC_SERVICE_NAME"] == nil)
             #expect(child["LAUNCH_JOB_LABEL"] == nil)
-            #expect(child["AUROTRONE_GATEWAY_HOST_LIFELINE"] == "stdin")
+            #expect(child["MAX_GATEWAY_HOST_LIFELINE"] == "stdin")
             let installer = GatewayLaunchAgentManager.daemonEnvironment(
                 runtime: runtime,
                 installedCLI: .init(
@@ -268,7 +268,7 @@ struct GatewayHostingChangeTests {
                 environment: [:], profile: profile, searchPaths: ["/usr/bin"])
             #expect(installer["FIXTURE_CHANNEL_SETTING"] == "service-value")
             #expect(installer["PATH"]?.contains("/fixture/custom/bin") == true)
-            #expect(installer["AUROTRONE_GATEWAY_HOST_LIFELINE"] == nil)
+            #expect(installer["MAX_GATEWAY_HOST_LIFELINE"] == nil)
         }
         try FileManager.default.removeItem(at: artifacts.wrapper)
         #expect(throws: GatewayHostingError.self) {
@@ -290,7 +290,7 @@ struct GatewayHostingChangeTests {
     @Test func `uninstalled service custody still rejects environment and wrapper replacement`() async throws {
         let directory = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "custody-" + UUID().uuidString.lowercased()])
+        let profile = AppProfile(environment: ["MAX_PROFILE": "custody-" + UUID().uuidString.lowercased()])
         try #require(profile.isActive)
         let state = profile.stateDirectoryURL()
         defer { try? FileManager.default.removeItem(at: state) }

@@ -1,31 +1,31 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayAgentSummary
-import ai.aurotrone.app.GatewayConnectionDisplay
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.PersonalSessionPinAccess
-import ai.aurotrone.app.R
-import ai.aurotrone.app.SessionCatalog
-import ai.aurotrone.app.SessionCatalogEntry
-import ai.aurotrone.app.SessionCatalogState
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.chat.ChatSessionPatch
-import ai.aurotrone.app.chat.SIDEBAR_SESSION_PAGE_SIZE
-import ai.aurotrone.app.chat.SIDEBAR_SESSION_SEE_LESS_THRESHOLD
-import ai.aurotrone.app.chat.SessionSnooze
-import ai.aurotrone.app.chat.isSessionRunActive
-import ai.aurotrone.app.chat.normalizeSidebarSectionOrder
-import ai.aurotrone.app.defaultSidebarPageOrder
-import ai.aurotrone.app.defaultSidebarVisiblePages
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.resolveNativeText
-import ai.aurotrone.app.operatorScopesAllowWrite
-import ai.aurotrone.app.sanitizeSidebarPageOrder
-import ai.aurotrone.app.ui.design.AuroColors
-import ai.aurotrone.app.ui.design.AuroIcons
-import ai.aurotrone.app.ui.design.AuroTheme
-import ai.aurotrone.app.ui.design.AurotroneMascot
-import ai.aurotrone.app.ui.design.ProviderBrandIcon
+import ai.max.app.GatewayAgentSummary
+import ai.max.app.GatewayConnectionDisplay
+import ai.max.app.MainViewModel
+import ai.max.app.PersonalSessionPinAccess
+import ai.max.app.R
+import ai.max.app.SessionCatalog
+import ai.max.app.SessionCatalogEntry
+import ai.max.app.SessionCatalogState
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.chat.ChatSessionPatch
+import ai.max.app.chat.SIDEBAR_SESSION_PAGE_SIZE
+import ai.max.app.chat.SIDEBAR_SESSION_SEE_LESS_THRESHOLD
+import ai.max.app.chat.SessionSnooze
+import ai.max.app.chat.isSessionRunActive
+import ai.max.app.chat.normalizeSidebarSectionOrder
+import ai.max.app.defaultSidebarPageOrder
+import ai.max.app.defaultSidebarVisiblePages
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.resolveNativeText
+import ai.max.app.operatorScopesAllowWrite
+import ai.max.app.sanitizeSidebarPageOrder
+import ai.max.app.ui.design.AuroColors
+import ai.max.app.ui.design.AuroIcons
+import ai.max.app.ui.design.AuroTheme
+import ai.max.app.ui.design.MaxMascot
+import ai.max.app.ui.design.ProviderBrandIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -561,7 +561,7 @@ internal fun sidebarSectionWindow(
 }
 
 @Composable
-internal fun AurotroneSidebar(
+internal fun MaxSidebar(
   viewModel: MainViewModel,
   agents: List<GatewayAgentSummary>,
   selectedAgentId: String?,
@@ -870,9 +870,9 @@ internal fun AurotroneSidebar(
           modifier = Modifier.weight(1f),
         )
       } else {
-        AurotroneMascot(modifier = Modifier.size(28.dp))
+        MaxMascot(modifier = Modifier.size(28.dp))
         Text(
-          text = "Aurotrone",
+          text = "Max",
           modifier = Modifier.weight(1f),
           style = AuroTheme.type.title,
           color = palette.text,

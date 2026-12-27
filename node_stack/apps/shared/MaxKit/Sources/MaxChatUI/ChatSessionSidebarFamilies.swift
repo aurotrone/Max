@@ -2,11 +2,11 @@ import Foundation
 
 extension ChatSessionSidebarModel {
     public static func familyTree(
-        from sessions: [AurotroneChatSessionEntry],
+        from sessions: [MaxChatSessionEntry],
         homeKeys: Set<String>) -> [Node]
     {
         func normalized(_ key: String) -> String {
-            AurotroneChatSessionKey.comparisonKey(key).lowercased()
+            MaxChatSessionKey.comparisonKey(key).lowercased()
         }
         let homes = Set(homeKeys.map(normalized))
         func isHome(_ key: String) -> Bool {
@@ -14,11 +14,11 @@ extension ChatSessionSidebarModel {
             let parts = key.split(separator: ":", omittingEmptySubsequences: false)
             return parts.count == 3 && parts[0] == "agent" && parts[2] == "main"
         }
-        func ownsPlacement(_ session: AurotroneChatSessionEntry) -> Bool {
+        func ownsPlacement(_ session: MaxChatSessionEntry) -> Bool {
             session.pinned == true || ChatPayloadDecoding.trimmedNonEmptyString(session.category) != nil
         }
 
-        func ownParent(_ session: AurotroneChatSessionEntry) -> String? {
+        func ownParent(_ session: MaxChatSessionEntry) -> String? {
             ChatPayloadDecoding.trimmedNonEmptyString(session.parentSessionKey) ??
                 ChatPayloadDecoding.trimmedNonEmptyString(session.spawnedBy)
         }
@@ -82,9 +82,9 @@ extension ChatSessionSidebarModel {
     }
 
     static func familySections(
-        _ sessions: [AurotroneChatSessionEntry],
+        _ sessions: [MaxChatSessionEntry],
         homeKeys: Set<String>,
-        groups: [AurotroneChatSessionGroup],
+        groups: [MaxChatSessionGroup],
         pinnedOrder: [String: Int]?,
         includeEmptyGroups: Bool) -> [Section]
     {
@@ -124,7 +124,7 @@ extension ChatSessionSidebarModel {
         return result
     }
 
-    static func familyActivityComesBefore(_ lhs: AurotroneChatSessionEntry, _ rhs: AurotroneChatSessionEntry) -> Bool {
+    static func familyActivityComesBefore(_ lhs: MaxChatSessionEntry, _ rhs: MaxChatSessionEntry) -> Bool {
         let left = self.activityTimestamp(for: lhs) ?? lhs.updatedAt ?? 0
         let right = self.activityTimestamp(for: rhs) ?? rhs.updatedAt ?? 0
         return left == right ? lhs.key < rhs.key : left > right

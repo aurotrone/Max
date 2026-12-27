@@ -67,13 +67,13 @@ export function resolveUiBuildEnvironment(
     now: sources.now,
     readGitCommit: sources.readGitCommit ?? (() => readCurrentGitCommit(repoRoot)),
   });
-  if (env.AUROTRONE_BUILD_TIMESTAMP?.trim() || env.AUROTRONE_CONTROL_UI_BUILD_ID?.trim()) {
+  if (env.MAX_BUILD_TIMESTAMP?.trim() || env.MAX_CONTROL_UI_BUILD_ID?.trim()) {
     return buildEnv;
   }
 
   const existing = normalizeControlUiBuildInfo((sources.readBuildInfo ?? readExistingBuildInfo)());
   const version = (sources.readPackageVersion ?? readCurrentPackageVersion)();
-  const release = env.AUROTRONE_CONTROL_UI_RELEASE_BUILD?.trim() === "1";
+  const release = env.MAX_CONTROL_UI_RELEASE_BUILD?.trim() === "1";
   if (
     existing.buildId === "dev" ||
     !existing.builtAt ||
@@ -85,8 +85,8 @@ export function resolveUiBuildEnvironment(
   }
   return {
     ...buildEnv,
-    AUROTRONE_BUILD_TIMESTAMP: existing.builtAt,
-    AUROTRONE_CONTROL_UI_BUILD_ID: existing.buildId,
+    MAX_BUILD_TIMESTAMP: existing.builtAt,
+    MAX_CONTROL_UI_BUILD_ID: existing.buildId,
   };
 }
 
@@ -422,7 +422,7 @@ async function buildAndPublishUi(
         cwd: repoRoot,
       });
     const cache =
-      env.AUROTRONE_BUILD_CACHE !== "0" && toolCall.args.length === 2 && toolCall.args[1] === "build"
+      env.MAX_BUILD_CACHE !== "0" && toolCall.args.length === 2 && toolCall.args[1] === "build"
         ? await import("./lib/build-artifact-cache.mts")
         : undefined;
     const buildInputs = cache
@@ -471,7 +471,7 @@ async function buildAndPublishUi(
           ...toolCall.options,
           env: {
             ...toolCall.options.env,
-            AUROTRONE_CONTROL_UI_PREPARED_SETTINGS_ROOT: repoRoot,
+            MAX_CONTROL_UI_PREPARED_SETTINGS_ROOT: repoRoot,
           },
         },
         args: [...toolCall.args, "--outDir", staging],
@@ -481,7 +481,7 @@ async function buildAndPublishUi(
       }
     }
     const validators = [validator("check-control-ui-precompressed-assets.mts", staging)];
-    if (env.AUROTRONE_CONTROL_UI_ENFORCE_BUDGETS === "1") {
+    if (env.MAX_CONTROL_UI_ENFORCE_BUDGETS === "1") {
       validators.push(validator("check-control-ui-performance.mts", "--dist", staging));
     }
     for (const call of validators) {
@@ -585,7 +585,7 @@ export async function runUiCli(argv: string[] = process.argv.slice(2)): Promise<
     return;
   }
 
-  const noPnpmBuild = action === "build" && process.env.AUROTRONE_BUILD_ALL_NO_PNPM === "1";
+  const noPnpmBuild = action === "build" && process.env.MAX_BUILD_ALL_NO_PNPM === "1";
   if (!noPnpmBuild && !depsInstalled(action === "test" ? "test" : "build")) {
     exitForSpawnResult(runSpawnCallSync(resolvePnpmSpawnCall(["install"]), "pnpm"));
   }

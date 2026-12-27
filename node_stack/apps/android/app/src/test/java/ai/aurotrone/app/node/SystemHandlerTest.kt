@@ -1,6 +1,6 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.MainActivity
+import ai.max.app.MainActivity
 import android.Manifest
 import android.app.Application
 import android.app.NotificationChannel
@@ -35,7 +35,7 @@ class SystemHandlerTest {
       }
       Shadows.shadowOf(manager).setNotificationsEnabled(!permissionGranted)
 
-      val result = handler.handleSystemNotify("""{"title":"Aurotrone","body":"hi"}""")
+      val result = handler.handleSystemNotify("""{"title":"Max","body":"hi"}""")
 
       assertFalse(result.ok)
       assertEquals("NOT_AUTHORIZED", result.error?.code)
@@ -58,7 +58,7 @@ class SystemHandlerTest {
   fun handleSystemNotify_rejectsInvalidRequestObject() {
     val handler = SystemHandler(poster = FakePoster())
 
-    val result = handler.handleSystemNotify("""{"title":"Aurotrone"}""")
+    val result = handler.handleSystemNotify("""{"title":"Max"}""")
 
     assertFalse(result.ok)
     assertEquals("INVALID_REQUEST", result.error?.code)
@@ -69,7 +69,7 @@ class SystemHandlerTest {
     val poster = FakePoster()
     val handler = SystemHandler(poster = poster)
 
-    val result = handler.handleSystemNotify("""{"title":"Aurotrone","body":"done","priority":"active"}""")
+    val result = handler.handleSystemNotify("""{"title":"Max","body":"done","priority":"active"}""")
 
     assertTrue(result.ok)
     assertEquals(1, poster.posts)
@@ -85,11 +85,11 @@ class SystemHandlerTest {
 
     val priorities = listOf(null to "active", "active" to "active", "passive" to "passive", "timeSensitive" to "timesensitive")
     for ((priority, suffix) in priorities) {
-      val channelId = "aurotrone.system.notify.$suffix"
+      val channelId = "max.system.notify.$suffix"
       manager.createNotificationChannel(NotificationChannel(channelId, "Blocked", NotificationManager.IMPORTANCE_NONE))
       val priorityField = priority?.let { ",\"priority\":\"$it\"" }.orEmpty()
 
-      val result = handler.handleSystemNotify("""{"title":"Aurotrone","body":"blocked"$priorityField}""")
+      val result = handler.handleSystemNotify("""{"title":"Max","body":"blocked"$priorityField}""")
 
       assertFalse("priority=$priority must not report a blocked post as successful", result.ok)
       assertEquals("NOT_AUTHORIZED", result.error?.code)
@@ -103,16 +103,16 @@ class SystemHandlerTest {
     Shadows.shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
     val manager = context.getSystemService(NotificationManager::class.java)
     manager.createNotificationChannel(
-      NotificationChannel("aurotrone.system.notify.active", "Blocked", NotificationManager.IMPORTANCE_NONE),
+      NotificationChannel("max.system.notify.active", "Blocked", NotificationManager.IMPORTANCE_NONE),
     )
     val handler = SystemHandler(context)
 
-    val result = handler.handleSystemNotify("""{"title":"Aurotrone","body":"allowed","priority":"passive"}""")
+    val result = handler.handleSystemNotify("""{"title":"Max","body":"allowed","priority":"passive"}""")
 
     assertTrue(result.ok)
-    assertEquals(NotificationManager.IMPORTANCE_LOW, manager.getNotificationChannel("aurotrone.system.notify.passive").importance)
+    assertEquals(NotificationManager.IMPORTANCE_LOW, manager.getNotificationChannel("max.system.notify.passive").importance)
     val notification = manager.activeNotifications.single().notification
-    assertEquals("aurotrone.system.notify.passive", notification.channelId)
+    assertEquals("max.system.notify.passive", notification.channelId)
     assertEquals("allowed", notification.extras.getCharSequence("android.text"))
   }
 
@@ -129,10 +129,10 @@ class SystemHandlerTest {
       "passive" to NotificationManager.IMPORTANCE_LOW,
       "timeSensitive" to NotificationManager.IMPORTANCE_HIGH,
     )) {
-      val result = handler.handleSystemNotify("""{"title":"Aurotrone","body":"done","priority":"$priority"}""")
+      val result = handler.handleSystemNotify("""{"title":"Max","body":"done","priority":"$priority"}""")
 
       assertTrue(result.ok)
-      val channelId = "aurotrone.system.notify.${priority.lowercase()}"
+      val channelId = "max.system.notify.${priority.lowercase()}"
       assertEquals(importance, manager.getNotificationChannel(channelId).importance)
       assertTrue(manager.activeNotifications.any { it.notification.channelId == channelId })
     }
@@ -145,11 +145,11 @@ class SystemHandlerTest {
 
     val result =
       handler.handleSystemNotify(
-        """{"title":" Aurotrone ","body":" done ","priority":" passive ","sound":" silent "}""",
+        """{"title":" Max ","body":" done ","priority":" passive ","sound":" silent "}""",
       )
 
     assertTrue(result.ok)
-    assertEquals("Aurotrone", poster.lastRequest?.title)
+    assertEquals("Max", poster.lastRequest?.title)
     assertEquals("done", poster.lastRequest?.body)
     assertEquals("passive", poster.lastRequest?.priority)
     assertEquals("silent", poster.lastRequest?.sound)
@@ -162,7 +162,7 @@ class SystemHandlerTest {
       buildSystemNotification(
         appContext = context,
         channelId = "test",
-        request = SystemNotifyRequest("Aurotrone", "done", sound = null, priority = null),
+        request = SystemNotifyRequest("Max", "done", sound = null, priority = null),
       )
 
     val pendingIntent = notification.contentIntent
@@ -179,7 +179,7 @@ class SystemHandlerTest {
   fun handleSystemNotify_returnsUnauthorizedWhenPostFailsPermission() {
     val handler = SystemHandler(poster = ThrowingPoster(error = SecurityException("denied")))
 
-    val result = handler.handleSystemNotify("""{"title":"Aurotrone","body":"done"}""")
+    val result = handler.handleSystemNotify("""{"title":"Max","body":"done"}""")
 
     assertFalse(result.ok)
     assertEquals("NOT_AUTHORIZED", result.error?.code)
@@ -189,7 +189,7 @@ class SystemHandlerTest {
   fun handleSystemNotify_returnsUnavailableWhenPostFailsUnexpectedly() {
     val handler = SystemHandler(poster = ThrowingPoster(error = IllegalStateException("boom")))
 
-    val result = handler.handleSystemNotify("""{"title":"Aurotrone","body":"done"}""")
+    val result = handler.handleSystemNotify("""{"title":"Max","body":"done"}""")
 
     assertFalse(result.ok)
     assertEquals("UNAVAILABLE", result.error?.code)

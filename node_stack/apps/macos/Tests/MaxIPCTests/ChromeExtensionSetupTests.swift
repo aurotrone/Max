@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct ChromeExtensionSetupTests {
@@ -34,15 +34,15 @@ struct ChromeExtensionSetupTests {
         defer { setup.stop() }
         let center = NotificationCenter()
         setup.start(
-            plan: AppLaunchRuntimePlan(arguments: ["Aurotrone"]),
+            plan: AppLaunchRuntimePlan(arguments: ["Max"]),
             profile: AppProfile(environment: [:]),
             center: center)
-        center.post(name: .aurotroneCLIInstalled, object: nil)
+        center.post(name: .maxCLIInstalled, object: nil)
         _ = try await setup.run(action: .inspect) { true }
         #expect(actions == [.inspect])
     }
 
-    @Test(arguments: [["Aurotrone"], ["Aurotrone", "--background-only"]])
+    @Test(arguments: [["Max"], ["Max", "--background-only"]])
     func `CLI updates after explicit setup serialize with manual retry`(arguments: [String]) async throws {
         let center = NotificationCenter()
         let events = AsyncStream<Void>.makeStream()
@@ -79,7 +79,7 @@ struct ChromeExtensionSetupTests {
         release?.resume()
         #expect(try await initial.value == self.prepared)
         #expect(calls == 1)
-        center.post(name: .aurotroneCLIInstalled, object: nil)
+        center.post(name: .maxCLIInstalled, object: nil)
         let manual = Task { try await setup.run(action: .install) { true } }
         await iterator.next()
         await iterator.next()
@@ -96,8 +96,8 @@ struct ChromeExtensionSetupTests {
         }
         defer { setup.stop() }
         let center = NotificationCenter()
-        setup.start(plan: AppLaunchRuntimePlan(arguments: ["Aurotrone", "--elevation-host"]), center: center)
-        center.post(name: .aurotroneCLIInstalled, object: nil)
+        setup.start(plan: AppLaunchRuntimePlan(arguments: ["Max", "--elevation-host"]), center: center)
+        center.post(name: .maxCLIInstalled, object: nil)
         // A manual operation drains the same queue, proving neither startup nor the notification enqueued work.
         #expect(try await setup.run(action: .install) { true } == self.prepared)
         #expect(calls == 1)
@@ -114,7 +114,7 @@ struct ChromeExtensionSetupTests {
         }
         defer { setup.stop() }
         setup.start(
-            plan: AppLaunchRuntimePlan(arguments: ["Aurotrone"]),
+            plan: AppLaunchRuntimePlan(arguments: ["Max"]),
             profile: AppProfile(environment: [:]),
             center: NotificationCenter())
         await #expect(throws: ChromeExtensionSetup.SetupError.self) {
@@ -141,7 +141,7 @@ struct ChromeExtensionSetupTests {
             try await setup.run(action: .install) { current }
         }
         setup.start(
-            plan: AppLaunchRuntimePlan(arguments: ["Aurotrone"]),
+            plan: AppLaunchRuntimePlan(arguments: ["Max"]),
             profile: AppProfile(environment: [:]),
             center: NotificationCenter())
         // The inspect request drains maintenance queued by the app-owned observer.
@@ -169,7 +169,7 @@ struct ChromeExtensionSetupTests {
             started.continuation.finish()
         }
         setup.start(
-            plan: AppLaunchRuntimePlan(arguments: ["Aurotrone"]),
+            plan: AppLaunchRuntimePlan(arguments: ["Max"]),
             profile: AppProfile(environment: [:]),
             center: NotificationCenter())
         let initial = Task { try await setup.run(action: .inspect) { true } }
@@ -205,10 +205,10 @@ struct ChromeExtensionSetupTests {
         defer { setup.stop() }
         let center = NotificationCenter()
         setup.start(
-            plan: AppLaunchRuntimePlan(arguments: ["Aurotrone"]),
-            profile: AppProfile(environment: ["AUROTRONE_PROFILE": "fixture"]),
+            plan: AppLaunchRuntimePlan(arguments: ["Max"]),
+            profile: AppProfile(environment: ["MAX_PROFILE": "fixture"]),
             center: center)
-        center.post(name: .aurotroneCLIInstalled, object: nil)
+        center.post(name: .maxCLIInstalled, object: nil)
         #expect(try await setup.run(action: .install) { true } == self.prepared)
         #expect(calls == 1)
     }

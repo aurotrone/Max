@@ -1,4 +1,4 @@
-package ai.aurotrone.releasevalidation
+package ai.max.releasevalidation
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Instrumentation
@@ -192,7 +192,7 @@ internal class ReleaseValidationUi(
   }
 
   fun ready(phase: String) {
-    instrumentation.sendStatus(0, Bundle().apply { putString("stream", "AUROTRONE_ANDROID_PHASE_READY $phase\n") })
+    instrumentation.sendStatus(0, Bundle().apply { putString("stream", "MAX_ANDROID_PHASE_READY $phase\n") })
   }
 
   fun phoneSend(marker: String) {
@@ -569,7 +569,7 @@ internal class ReleaseValidationUi(
       .firstOrNull()
 
   companion object {
-    fun marker(name: String): String = "AUROTRONE_E2E_ANDROID_$name"
+    fun marker(name: String): String = "MAX_E2E_ANDROID_$name"
 
     fun prompt(marker: String): String = "This is Android release validation. Reply with exactly: $marker"
   }

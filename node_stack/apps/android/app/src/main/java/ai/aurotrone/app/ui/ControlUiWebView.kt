@@ -1,11 +1,11 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.R
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroPlainIconButton
-import ai.aurotrone.app.ui.design.AuroScaffold
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.NodeRuntime
+import ai.max.app.R
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.design.AuroPlainIconButton
+import ai.max.app.ui.design.AuroScaffold
+import ai.max.app.ui.design.AuroTheme
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
@@ -237,10 +237,10 @@ private fun controlUiWebViewContext(
   configuration.uiMode = (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
   // WebView derives prefers-color-scheme from the host theme's isLightTheme value.
   // Reapplying the app's DayNight theme to this resolved configuration keeps that value authoritative.
-  return ContextThemeWrapper(context.createConfigurationContext(configuration), R.style.Theme_AurotroneNode)
+  return ContextThemeWrapper(context.createConfigurationContext(configuration), R.style.Theme_MaxNode)
 }
 
-private const val NATIVE_GATEWAY_AUTH_BRIDGE = "AurotroneNativeGatewayAuth"
+private const val NATIVE_GATEWAY_AUTH_BRIDGE = "MaxNativeGatewayAuth"
 
 internal fun controlUiFocusUrlBuilder(
   baseUrl: String,
@@ -375,7 +375,7 @@ private class ControlUiWebViewClient(
               const base = ${JsonPrimitive(root)};
               if (new RegExp(${JsonPrimitive(controlUiDotSegmentPattern.pattern)}, "i").test(location.pathname)) return;
               if (base && location.pathname !== base && !location.pathname.startsWith(base + "/")) return;
-              Object.defineProperty(window, "__AUROTRONE_NATIVE_CONTROL_AUTH__", {
+              Object.defineProperty(window, "__MAX_NATIVE_CONTROL_AUTH__", {
                 value: $payload,
                 configurable: true,
               });
@@ -437,7 +437,7 @@ private class ControlUiWebViewClient(
     )
     val payload =
       buildJsonObject {
-        put("type", "aurotrone.native-control-auth")
+        put("type", "max.native-control-auth")
         put("gatewayUrl", gatewayUrl)
       }
     // Page scripts have installed their listener by onPageFinished. The platform

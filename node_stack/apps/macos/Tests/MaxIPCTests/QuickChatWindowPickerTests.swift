@@ -1,7 +1,7 @@
 import CoreGraphics
 import PeekabooAutomationKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -17,7 +17,7 @@ struct QuickChatWindowPickerTests {
         let candidates = QuickChatWindowPickerLogic.filterCandidates(
             inputs,
             ownProcessID: 100,
-            ownBundleIdentifier: "ai.aurotrone",
+            ownBundleIdentifier: "ai.max",
             excludedWindowIDs: [99])
 
         #expect(candidates.map(\.windowID) == [3])

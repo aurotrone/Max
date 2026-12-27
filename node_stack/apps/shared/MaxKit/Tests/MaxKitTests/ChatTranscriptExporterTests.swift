@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("ChatTranscriptExporter")
 struct ChatTranscriptExporterTests {
@@ -35,23 +35,23 @@ struct ChatTranscriptExporterTests {
             "role": "system",
             "content": [],
             "timestamp": 1000,
-            "__aurotrone": {"kind": "compaction", "id": "compact-1", "tokensBefore": 25000, "tokensAfter": 12500}
+            "__max": {"kind": "compaction", "id": "compact-1", "tokensBefore": 25000, "tokensAfter": 12500}
           },
           {
             "role": "system",
             "content": [],
             "timestamp": 2000,
-            "__aurotrone": {"kind": "reset", "id": "reset-1"}
+            "__max": {"kind": "reset", "id": "reset-1"}
           },
           {
             "role": "system",
             "content": [{"type": "text", "text": "Unknown marker body"}],
             "timestamp": 3000,
-            "__aurotrone": {"kind": "future-marker", "id": "future-1"}
+            "__max": {"kind": "future-marker", "id": "future-1"}
           }
         ]
         """#.utf8)
-        let messages = try JSONDecoder().decode([AurotroneChatMessage].self, from: wire)
+        let messages = try JSONDecoder().decode([MaxChatMessage].self, from: wire)
 
         let markdown = ChatTranscriptExporter.markdown(
             sessionTitle: "System events",
@@ -75,9 +75,9 @@ struct ChatTranscriptExporterTests {
     @Test(arguments: ["\r\n", "\n"]) func `omits protected runtime context from exported text`(lineEnding: String) {
         let text = [
             "Before the runtime context.",
-            "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+            "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
             "Synthetic internal text.",
-            "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+            "<<<END_MAX_INTERNAL_CONTEXT>>>",
             "After the runtime context.",
         ].joined(separator: lineEnding)
         let markdown = ChatTranscriptExporter.markdown(
@@ -88,7 +88,7 @@ struct ChatTranscriptExporterTests {
         #expect(markdown.contains("Before the runtime context."))
         #expect(markdown.contains("After the runtime context."))
         #expect(!markdown.contains("Synthetic internal text."))
-        #expect(!markdown.contains("AUROTRONE_INTERNAL_CONTEXT"))
+        #expect(!markdown.contains("MAX_INTERNAL_CONTEXT"))
     }
 
     @Test func `formats visible messages and attachments`() {
@@ -109,10 +109,10 @@ struct ChatTranscriptExporterTests {
                 </final>
                 """,
                 timestamp: 1000),
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "user",
                 content: [
-                    AurotroneChatMessageContent(type: "attachment", mimeType: "text/plain", fileName: "résumé.txt"),
+                    MaxChatMessageContent(type: "attachment", mimeType: "text/plain", fileName: "résumé.txt"),
                 ],
                 timestamp: 2000),
             self.message(role: "assistant", text: "   ", timestamp: 3000),
@@ -152,20 +152,20 @@ struct ChatTranscriptExporterTests {
         "FILE", "ATTACHMENT", "IMAGE", "AuDiO", "ViDeO",
     ])
     func `classifies gateway media and historical file attachments consistently`(type: String) {
-        let content = AurotroneChatMessageContent(type: type)
+        let content = MaxChatMessageContent(type: type)
 
         #expect(content.isInlineAttachment)
     }
 
     @Test(arguments: ["text", "canvas", "toolCall", "tool_result"])
     func `does not classify unrelated content as an attachment`(type: String) {
-        let content = AurotroneChatMessageContent(type: type, mimeType: "image/png", fileName: "not-an-attachment.png")
+        let content = MaxChatMessageContent(type: type, mimeType: "image/png", fileName: "not-an-attachment.png")
 
         #expect(!content.isInlineAttachment)
     }
 
     @Test func `does not classify content without a type as an attachment`() {
-        let content = AurotroneChatMessageContent(type: nil, mimeType: "image/png", fileName: "not-an-attachment.png")
+        let content = MaxChatMessageContent(type: nil, mimeType: "image/png", fileName: "not-an-attachment.png")
 
         #expect(!content.isInlineAttachment)
     }
@@ -175,10 +175,10 @@ struct ChatTranscriptExporterTests {
         let isAudio = type.lowercased() == "audio"
         let isVideo = type.lowercased() == "video"
         let filename = isAudio ? "voice-note.m4a" : isVideo ? "clip.mp4" : "photo.png"
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: role,
             content: [
-                AurotroneChatMessageContent(
+                MaxChatMessageContent(
                     type: type,
                     mimeType: isAudio ? "audio/mp4" : isVideo ? "video/mp4" : "image/png",
                     fileName: filename),
@@ -204,11 +204,11 @@ struct ChatTranscriptExporterTests {
     func `preserves canonical media alongside message text`(type: String) {
         let isAudio = type.lowercased() == "audio"
         let filename = isAudio ? "voice-note.m4a" : "photo.png"
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "user",
             content: [
-                AurotroneChatMessageContent(type: "text", text: "Here is the attachment."),
-                AurotroneChatMessageContent(
+                MaxChatMessageContent(type: "text", text: "Here is the attachment."),
+                MaxChatMessageContent(
                     type: type,
                     mimeType: isAudio ? "audio/mp4" : "image/png",
                     fileName: filename),
@@ -234,10 +234,10 @@ struct ChatTranscriptExporterTests {
 
     @Test(arguments: ["canvas", "toolCall", "tool_result"])
     func `does not export non-attachment content as media`(type: String) {
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "assistant",
             content: [
-                AurotroneChatMessageContent(type: type, mimeType: "image/png", fileName: "not-an-attachment.png"),
+                MaxChatMessageContent(type: type, mimeType: "image/png", fileName: "not-an-attachment.png"),
             ],
             timestamp: 0)
 
@@ -249,20 +249,20 @@ struct ChatTranscriptExporterTests {
 
     @MainActor
     @Test func `exports the selected session title for the main alias`() {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: TestChatTransport(historyResponses: []))
         defer { model.detachTransport() }
         model.messages = [self.message(role: "user", text: "Keep this line.", timestamp: 0)]
         let body = "\n\n### User — 1970-01-01T00:00:00Z\n\nKeep this line.\n"
 
-        model.sessions = [AurotroneChatSessionEntry(key: "agent:main:main", displayName: "A")]
+        model.sessions = [MaxChatSessionEntry(key: "agent:main:main", displayName: "A")]
         #expect(model.exportTranscriptMarkdown() == "# A" + body)
 
-        model.sessions.append(AurotroneChatSessionEntry(key: "main", displayName: "Review / Friday"))
+        model.sessions.append(MaxChatSessionEntry(key: "main", displayName: "Review / Friday"))
         #expect(model.exportTranscriptMarkdown() == "# Review / Friday" + body)
 
-        model.sessions = [AurotroneChatSessionEntry(key: "agent:other:other", displayName: "Unrelated")]
+        model.sessions = [MaxChatSessionEntry(key: "agent:other:other", displayName: "Unrelated")]
         #expect(model.exportTranscriptMarkdown() == "# main" + body)
     }
 
@@ -299,7 +299,7 @@ struct ChatTranscriptExporterTests {
                 messages: []) == "# agent:main\n")
     }
 
-    private func message(role: String, text: String, timestamp: Double) -> AurotroneChatMessage {
+    private func message(role: String, text: String, timestamp: Double) -> MaxChatMessage {
         testChatText(role: role, text: text, at: timestamp)
     }
 }

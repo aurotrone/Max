@@ -1,7 +1,7 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.gateway.GatewayLoadedImage
-import ai.aurotrone.app.gateway.GatewaySession
+import ai.max.app.gateway.GatewayLoadedImage
+import ai.max.app.gateway.GatewaySession
 import androidx.room3.Room
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -274,7 +274,7 @@ internal fun historyResponse(
               put("idempotencyKey", JsonPrimitive(message.idempotencyKey))
             }
             if (message.entryId != null) {
-              put("__aurotrone", buildJsonObject { put("id", JsonPrimitive(message.entryId)) })
+              put("__max", buildJsonObject { put("id", JsonPrimitive(message.entryId)) })
             }
           }
         },

@@ -120,9 +120,9 @@ mod tests {
             (ReviewKind::Template, "templates"),
         ] {
             let url =
-                Url::parse(&format!("aurotrone://{family}/install?name=example-tool")).unwrap();
+                Url::parse(&format!("max://{family}/install?name=example-tool")).unwrap();
             assert_eq!(
-                route(&url, "aurotrone"),
+                route(&url, "max"),
                 DeepLinkRoute::Review(AuroHubReview {
                     kind,
                     name: "example-tool".into(),
@@ -141,8 +141,8 @@ mod tests {
             ("templates", "templates/packages/%40owner%2Ftool"),
         ] {
             let url =
-                Url::parse(&format!("aurotrone://{family}/install?name=%40owner%2Ftool")).unwrap();
-            let DeepLinkRoute::Review(review) = route(&url, "aurotrone") else {
+                Url::parse(&format!("max://{family}/install?name=%40owner%2Ftool")).unwrap();
+            let DeepLinkRoute::Review(review) = route(&url, "max") else {
                 panic!("expected a review route for {family}");
             };
             assert_eq!(
@@ -150,10 +150,10 @@ mod tests {
                 format!("https://gateway.example/control/{suffix}#token=trusted-fixture")
             );
             let external_auth = Url::parse(&format!(
-                "aurotrone://{family}/install?name=%40owner%2Ftool#token=external-fixture"
+                "max://{family}/install?name=%40owner%2Ftool#token=external-fixture"
             ))
             .unwrap();
-            assert_eq!(route(&external_auth, "aurotrone"), DeepLinkRoute::FocusOnly);
+            assert_eq!(route(&external_auth, "max"), DeepLinkRoute::FocusOnly);
         }
     }
 
@@ -176,16 +176,16 @@ mod tests {
                 "/%69nstall?name=tool",
                 ":443/install?name=tool",
             ] {
-                let input = format!("aurotrone://{family}{tail}");
+                let input = format!("max://{family}{tail}");
                 assert_eq!(
-                    route(&Url::parse(&input).unwrap(), "aurotrone"),
+                    route(&Url::parse(&input).unwrap(), "max"),
                     DeepLinkRoute::FocusOnly,
                     "{input}"
                 );
             }
             for authority in [format!("user@{family}"), format!("user:secret@{family}")] {
-                let url = Url::parse(&format!("aurotrone://{authority}/install?name=tool")).unwrap();
-                assert_eq!(route(&url, "aurotrone"), DeepLinkRoute::FocusOnly);
+                let url = Url::parse(&format!("max://{authority}/install?name=tool")).unwrap();
+                assert_eq!(route(&url, "max"), DeepLinkRoute::FocusOnly);
             }
             for name in [
                 "Tool",
@@ -212,9 +212,9 @@ mod tests {
                 "caf%C3%A9",
                 "tool%26enable%3Dtrue",
             ] {
-                let input = format!("aurotrone://{family}/install?name={name}");
+                let input = format!("max://{family}/install?name={name}");
                 assert_eq!(
-                    route(&Url::parse(&input).unwrap(), "aurotrone"),
+                    route(&Url::parse(&input).unwrap(), "max"),
                     DeepLinkRoute::FocusOnly,
                     "{input}"
                 );
@@ -230,23 +230,23 @@ mod tests {
             "@owner.name/tool_1.2-3".into(),
             "0".into(),
         ] {
-            let url = Url::parse(&format!("aurotrone://skills/install?name={name}")).unwrap();
-            let DeepLinkRoute::Review(review) = route(&url, "aurotrone") else {
+            let url = Url::parse(&format!("max://skills/install?name={name}")).unwrap();
+            let DeepLinkRoute::Review(review) = route(&url, "max") else {
                 panic!("valid name rejected");
             };
             assert_eq!(review.name, name);
         }
         for name in ["a".repeat(215), format!("@a/{}", "b".repeat(212))] {
-            let url = Url::parse(&format!("aurotrone://skills/install?name={name}")).unwrap();
-            assert_eq!(route(&url, "aurotrone"), DeepLinkRoute::FocusOnly);
+            let url = Url::parse(&format!("max://skills/install?name={name}")).unwrap();
+            assert_eq!(route(&url, "max"), DeepLinkRoute::FocusOnly);
         }
     }
 
     #[test]
     fn review_urls_support_loopback_and_base_paths_without_switching_gateway() {
         let DeepLinkRoute::Review(review) = route(
-            &Url::parse("aurotrone://skills/install?name=tool_1.2-3").unwrap(),
-            "aurotrone",
+            &Url::parse("max://skills/install?name=tool_1.2-3").unwrap(),
+            "max",
         ) else {
             panic!("review");
         };
@@ -271,43 +271,43 @@ mod tests {
     fn dashboard_focus_and_isolated_profile_semantics_are_unchanged() {
         for (input, scheme, expected) in [
             (
-                "aurotrone://dashboard/ignored?source=test",
-                "aurotrone",
+                "max://dashboard/ignored?source=test",
+                "max",
                 DeepLinkRoute::Dashboard,
             ),
             (
-                "aurotrone://settings/dashboard",
-                "aurotrone",
+                "max://settings/dashboard",
+                "max",
                 DeepLinkRoute::FocusOnly,
             ),
-            ("https://dashboard/", "aurotrone", DeepLinkRoute::FocusOnly),
+            ("https://dashboard/", "max", DeepLinkRoute::FocusOnly),
             (
                 "https://plugins/install?name=tool",
-                "aurotrone",
+                "max",
                 DeepLinkRoute::FocusOnly,
             ),
             (
-                "aurotrone://dashboard",
-                "aurotrone-aot",
+                "max://dashboard",
+                "max-aot",
                 DeepLinkRoute::FocusOnly,
             ),
             (
-                "aurotrone-aot://dashboard",
-                "aurotrone-aot",
+                "max-aot://dashboard",
+                "max-aot",
                 DeepLinkRoute::Dashboard,
             ),
         ] {
             assert_eq!(route(&Url::parse(input).unwrap(), scheme), expected);
         }
-        let url = Url::parse("aurotrone-aot://plugins/install?name=tool").unwrap();
+        let url = Url::parse("max-aot://plugins/install?name=tool").unwrap();
         assert!(matches!(
-            route(&url, "aurotrone-aot"),
+            route(&url, "max-aot"),
             DeepLinkRoute::Review(_)
         ));
-        assert_eq!(route(&url, "aurotrone"), DeepLinkRoute::FocusOnly);
-        let mixed_case = Url::parse("AUROTRONE://Skills/install?name=tool").unwrap();
+        assert_eq!(route(&url, "max"), DeepLinkRoute::FocusOnly);
+        let mixed_case = Url::parse("MAX://Skills/install?name=tool").unwrap();
         assert!(matches!(
-            route(&mixed_case, "aurotrone"),
+            route(&mixed_case, "max"),
             DeepLinkRoute::Review(_)
         ));
     }

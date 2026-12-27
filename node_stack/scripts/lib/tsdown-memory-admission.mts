@@ -7,8 +7,8 @@ import {
 } from "./tsdown-heap-budget.mts";
 
 const DEFAULT_WINDOWS_TSDOWN_MAX_OLD_SPACE_MB = 8192;
-const DOCKER_BUILD_ENV = "AUROTRONE_INTERNAL_DOCKER_BUILD";
-const DOCKER_TSDOWN_MAX_OLD_SPACE_MB_ENV = "AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB";
+const DOCKER_BUILD_ENV = "MAX_INTERNAL_DOCKER_BUILD";
+const DOCKER_TSDOWN_MAX_OLD_SPACE_MB_ENV = "MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB";
 const TSDOWN_CGROUP_MEMORY_HEADROOM_MB = 768;
 
 type TsdownMemoryBudget = {
@@ -91,8 +91,8 @@ export function describeInsufficientTsdownHeap(
     fatal,
     message: [
       budget.unresolvedCgroupMemory
-        ? "[tsdown-build] The process memory limit is not visible through this cgroup mount namespace, so Aurotrone cannot choose a safe default heap."
-        : `[tsdown-build] The resolved Aurotrone build heap is ${maxOldSpaceMb}MB, ` +
+        ? "[tsdown-build] The process memory limit is not visible through this cgroup mount namespace, so Max cannot choose a safe default heap."
+        : `[tsdown-build] The resolved Max build heap is ${maxOldSpaceMb}MB, ` +
           `and a full build needs ${MEASURED_MIN_TSDOWN_HEAP_MB}MB of Node heap. ` +
           "Runtime bundling alone has peaked near 4.7GB including native allocations. Other build stages can require more memory.",
       ...outcome,

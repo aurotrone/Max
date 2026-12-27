@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct GatewayHostingTests {
     @MainActor
@@ -22,7 +22,7 @@ struct GatewayHostingTests {
         ]) {
             let manager = GatewayProcessManager()
             manager.retainedServiceCLI = .init(
-                prefix: ["/profile/runtime/build/bin/bun", "/profile/runtime/build/lib/aurotrone.mjs"],
+                prefix: ["/profile/runtime/build/bin/bun", "/profile/runtime/build/lib/max.mjs"],
                 sqliteLibrary: nil)
             manager.storeHosting(.app)
             #expect(manager.retainedServiceCLI == nil)
@@ -34,11 +34,11 @@ struct GatewayHostingTests {
     @Test func `paused owned Bun permits hosting changes while retained external and Node runtimes do not`() {
         let state = URL(fileURLWithPath: "/profile")
         for (runtime, entrypoint, available) in [
-            ("/profile/runtime/build/bin/bun", "/profile/runtime/build/lib/aurotrone.mjs", true),
-            ("/profile/runtime/build/bin/bun", "/profile/lib/node_modules/aurotrone/aurotrone.mjs", false),
-            ("/operator/bun", "/profile/runtime/build/lib/aurotrone.mjs", false),
-            ("/operator/node", "/profile/lib/node_modules/aurotrone/aurotrone.mjs", false),
-            ("/profile/tools/node/bin/node", "/profile/lib/node_modules/aurotrone/aurotrone.mjs", false),
+            ("/profile/runtime/build/bin/bun", "/profile/runtime/build/lib/max.mjs", true),
+            ("/profile/runtime/build/bin/bun", "/profile/lib/node_modules/max/Max.mjs", false),
+            ("/operator/bun", "/profile/runtime/build/lib/max.mjs", false),
+            ("/operator/node", "/profile/lib/node_modules/max/Max.mjs", false),
+            ("/profile/tools/node/bin/node", "/profile/lib/node_modules/max/Max.mjs", false),
         ] {
             let cli = GatewayLaunchAgentManager.InstalledServiceCLI(
                 prefix: [runtime, entrypoint], sqliteLibrary: nil)

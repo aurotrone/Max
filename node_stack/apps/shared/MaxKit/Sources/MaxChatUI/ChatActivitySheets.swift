@@ -1,12 +1,12 @@
 #if os(iOS)
-import AurotroneProtocol
+import MaxProtocol
 import SwiftUI
 import UIKit
 
 /// The sheet behind each activity pill. Same family as the model and "+" sheets: a system sheet with a
 /// grabber, an inset grouped list under an inline title, and Close on the leading side.
 struct ChatActivitySheetView: View {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     let sheet: ChatActivitySheet
     let onOpenChild: (String, String) -> Void
     let onHideProgress: () -> Void
@@ -16,7 +16,7 @@ struct ChatActivitySheetView: View {
     @State private var fittedHeight: CGFloat?
 
     init(
-        viewModel: AurotroneChatViewModel,
+        viewModel: MaxChatViewModel,
         sheet: ChatActivitySheet,
         onOpenChild: @escaping (String, String) -> Void,
         onHideProgress: @escaping () -> Void)
@@ -61,7 +61,7 @@ struct ChatActivitySheetView: View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    AurotroneSheetCloseItem(identifier: "chat-activity-sheet-close") { self.dismiss() }
+                    MaxSheetCloseItem(identifier: "chat-activity-sheet-close") { self.dismiss() }
                 }
         }
         .tint(.primary)
@@ -160,11 +160,11 @@ enum ChatActivitySheetMetrics {
 // MARK: - Goal
 
 private struct ChatActivityGoalPage: View {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var controls = (update: false, clear: false)
     @State private var confirmsDelete = false
-    @State private var editingGoal: AurotroneChatSessionGoal?
+    @State private var editingGoal: MaxChatSessionGoal?
     @State private var draft = ""
     @State private var error: String?
     @State private var retrying = false
@@ -175,7 +175,7 @@ private struct ChatActivityGoalPage: View {
     @State private var bottomHeight: CGFloat = 64
     @State private var progressHeight: CGFloat = 44
 
-    private var current: AurotroneChatSessionGoal? {
+    private var current: MaxChatSessionGoal? {
         self.viewModel.currentSessionEntry()?.goal
     }
 
@@ -240,7 +240,7 @@ private struct ChatActivityGoalPage: View {
                             Text("Latest note").fontWeight(.semibold)
                             Text(verbatim: note).textSelection(.enabled)
                         }
-                        .font(AurotroneChatTypography.settingsFootnote)
+                        .font(MaxChatTypography.settingsFootnote)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 18)
@@ -273,15 +273,15 @@ private struct ChatActivityGoalPage: View {
         .presentationBackground(Color(uiColor: .systemGray6))
         .task(id: self.viewModel.healthOK ? self.viewModel.sessionMetadataGeneration : nil) {
             guard self.viewModel.healthOK,
-                  let transport = self.viewModel.transport as? any AurotroneChatGoalTransport else { return }
+                  let transport = self.viewModel.transport as? any MaxChatGoalTransport else { return }
             self.controls = await transport.goalControls()
         }
     }
 
-    private func header(goal: AurotroneChatSessionGoal?, budget: ChatGoalBudget?, retry: Bool) -> some View {
+    private func header(goal: MaxChatSessionGoal?, budget: ChatGoalBudget?, retry: Bool) -> some View {
         ZStack {
             VStack(spacing: 1) {
-                Text("Goal").font(AurotroneChatTypography.body(size: 17, weight: .semibold, relativeTo: .headline))
+                Text("Goal").font(MaxChatTypography.body(size: 17, weight: .semibold, relativeTo: .headline))
                 if let goal {
                     let status = self.viewModel.goalOperationLabel(for: goal) ?? Self.statusName(goal.status)
                     Group {
@@ -291,7 +291,7 @@ private struct ChatActivityGoalPage: View {
                             Text(verbatim: status)
                         }
                     }
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("chat-goal-status")
                 }
@@ -306,7 +306,7 @@ private struct ChatActivityGoalPage: View {
                         self.dismiss()
                     }
                 } label: {
-                    AurotroneFloatingActionSymbol(systemName: "xmark")
+                    MaxFloatingActionSymbol(systemName: "xmark")
                 }
                 .openAuroFloatingAction(.circle)
                 .accessibilityLabel(self.editing ? Text("Cancel") : Text("Close"))
@@ -314,7 +314,7 @@ private struct ChatActivityGoalPage: View {
                 Spacer(minLength: 0)
                 if let goal, self.editing {
                     Button { self.perform(.edit(self.objective), goal: goal) } label: {
-                        AurotroneFloatingActionSymbol(systemName: "checkmark")
+                        MaxFloatingActionSymbol(systemName: "checkmark")
                             .opacity(self.pending ? 0 : 1)
                             .overlay { if self.pending { ProgressView().controlSize(.small) } }
                     }
@@ -336,10 +336,10 @@ private struct ChatActivityGoalPage: View {
         }
     }
 
-    private func progress(_ budget: ChatGoalBudget, for goal: AurotroneChatSessionGoal) -> some View {
+    private func progress(_ budget: ChatGoalBudget, for goal: MaxChatSessionGoal) -> some View {
         VStack(spacing: 9) {
             ProgressView(value: budget.fraction)
-                .tint(goal.status == .paused ? .secondary : AurotroneChatTheme.assistantText)
+                .tint(goal.status == .paused ? .secondary : MaxChatTheme.assistantText)
                 .accessibilityHidden(true)
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: budget.label)
@@ -348,7 +348,7 @@ private struct ChatActivityGoalPage: View {
                     ChatActivityElapsed(since: created, until: goal.statusChangedAt)
                 }
             }
-            .font(AurotroneChatTypography.settingsFootnote)
+            .font(MaxChatTypography.settingsFootnote)
             .foregroundStyle(.secondary)
             .monospacedDigit()
         }
@@ -358,8 +358,8 @@ private struct ChatActivityGoalPage: View {
     }
 
     private func bottom(
-        goal: AurotroneChatSessionGoal,
-        operation: AurotroneChatGoalMutation?,
+        goal: MaxChatSessionGoal,
+        operation: MaxChatGoalMutation?,
         retry: Bool) -> some View
     {
         let resumeBusy = self.viewModel.goalResumeBusy(goal.status)
@@ -376,7 +376,7 @@ private struct ChatActivityGoalPage: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .font(AurotroneChatTypography.settingsFootnote)
+                .font(MaxChatTypography.settingsFootnote)
                 .padding(.horizontal, 4)
                 .padding(.top, 20)
             }
@@ -384,7 +384,7 @@ private struct ChatActivityGoalPage: View {
                 HStack {
                     if self.controls.clear, !retry {
                         Button { self.confirmsDelete = true } label: {
-                            AurotroneFloatingActionSymbol(systemName: "trash")
+                            MaxFloatingActionSymbol(systemName: "trash")
                                 .foregroundStyle(Color(uiColor: .systemRed))
                                 .opacity(self.pending && operation?.action == .clear ? 0 : 1)
                                 .overlay { if self.pending,
@@ -415,7 +415,7 @@ private struct ChatActivityGoalPage: View {
                         let active = goal.status == .active
                         let busy = self.pending && (operation?.action == .pause || operation?.action == .resume)
                         Button { self.perform(active ? .pause : .resume, goal: goal) } label: {
-                            AurotroneFloatingActionLabel(
+                            MaxFloatingActionLabel(
                                 active ? "Pause" : "Resume",
                                 systemImage: active ? "pause.fill" : "play.fill")
                                 .opacity(busy ? 0 : 1)
@@ -433,7 +433,7 @@ private struct ChatActivityGoalPage: View {
         }
     }
 
-    private func footer(goal: AurotroneChatSessionGoal, retry: Bool, resumeBusy: Bool) -> String? {
+    private func footer(goal: MaxChatSessionGoal, retry: Bool, resumeBusy: Bool) -> String? {
         if let error { return error }
         if self.editing {
             if self.changed(goal) { return String(localized: "The goal changed. Cancel to review it.") }
@@ -448,7 +448,7 @@ private struct ChatActivityGoalPage: View {
         return nil
     }
 
-    private static func statusName(_ status: AurotroneChatSessionGoal.Status?) -> String {
+    private static func statusName(_ status: MaxChatSessionGoal.Status?) -> String {
         switch status {
         case .active, nil: String(localized: "Active")
         case .paused: String(localized: "Paused")
@@ -459,7 +459,7 @@ private struct ChatActivityGoalPage: View {
         }
     }
 
-    private func changed(_ goal: AurotroneChatSessionGoal) -> Bool {
+    private func changed(_ goal: MaxChatSessionGoal) -> Bool {
         self.current?.id != goal.id || self.current?.objective != goal.objective || self.current?.status == .complete
     }
 
@@ -468,7 +468,7 @@ private struct ChatActivityGoalPage: View {
         self.error = nil
     }
 
-    private func perform(_ action: AurotroneChatGoalMutation.Action, goal: AurotroneChatSessionGoal) {
+    private func perform(_ action: MaxChatGoalMutation.Action, goal: MaxChatSessionGoal) {
         guard let id = goal.id else { return }
         self.error = nil
         Task {
@@ -528,7 +528,7 @@ private struct ChatGoalDraftField: UIViewRepresentable {
         let field = Field()
         field.delegate = context.coordinator
         field.backgroundColor = .clear
-        field.font = AurotroneChatTypography.bodyUIFont
+        field.font = MaxChatTypography.bodyUIFont
         field.adjustsFontForContentSizeCategory = true
         field.textContainerInset = .zero
         field.textContainer.lineFragmentPadding = 0
@@ -553,7 +553,7 @@ struct ChatGoalBudget {
     let label: String
     let fraction: Double
 
-    init?(_ goal: AurotroneChatSessionGoal) {
+    init?(_ goal: MaxChatSessionGoal) {
         guard let total = goal.tokenBudget, total.isFinite, total > 0 else { return nil }
         let used = goal.tokensUsed ?? 0
         self.fraction = min(max(used / total, 0), 1)
@@ -652,11 +652,11 @@ private struct ChatActivityElapsed: View {
 // MARK: - Task progress
 
 private struct ChatActivityProgressPage: View {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     let onHide: () -> Void
     let onTurnOff: () -> Void
     @State private var confirmsClear = false
-    @AppStorage(AurotroneChatTaskProgress.showKey) private var showsTaskProgress = true
+    @AppStorage(MaxChatTaskProgress.showKey) private var showsTaskProgress = true
 
     var body: some View {
         let card = self.viewModel.progressCard
@@ -689,11 +689,11 @@ private struct ChatActivityProgressPage: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 if let label = bar.label {
                                     Text(verbatim: label)
-                                        .font(AurotroneChatTypography.settingsFootnote)
+                                        .font(MaxChatTypography.settingsFootnote)
                                         .foregroundStyle(.secondary)
                                 }
                                 ProgressView(value: bar.value, total: bar.total)
-                                    .tint(AurotroneChatTheme.assistantText)
+                                    .tint(MaxChatTheme.assistantText)
                             }
                             .accessibilityElement(children: .combine)
                         }
@@ -702,7 +702,7 @@ private struct ChatActivityProgressPage: View {
                                 text: parsed.text,
                                 context: .assistant,
                                 variant: .compact,
-                                textColor: AurotroneChatTheme.assistantText)
+                                textColor: MaxChatTheme.assistantText)
                         }
                     }
                 }
@@ -710,7 +710,7 @@ private struct ChatActivityProgressPage: View {
                 ContentUnavailableView {
                     Label {
                         Text(verbatim: String(localized: "No plan"))
-                            .font(AurotroneChatTypography.settingsBody)
+                            .font(MaxChatTypography.settingsBody)
                     } icon: {
                         Image(systemName: "checklist")
                     }
@@ -755,7 +755,7 @@ private struct ChatActivityProgressPage: View {
             HStack(spacing: 10) {
                 if self.viewModel.progressCardStoreAvailable == true {
                     Button { self.confirmsClear = true } label: {
-                        AurotroneFloatingActionSymbol(systemName: "trash").foregroundStyle(Color(uiColor: .systemRed))
+                        MaxFloatingActionSymbol(systemName: "trash").foregroundStyle(Color(uiColor: .systemRed))
                     }
                     .openAuroFloatingAction(.circle)
                     .accessibilityLabel(Text("Clear saved plan for everyone"))
@@ -779,10 +779,10 @@ private struct ChatActivityProgressPage: View {
                         self.viewModel.requestProgressCardRefresh()
                     } label: {
                         // Busy keeps the button's size: a spinner takes the label's place.
-                        AurotroneFloatingActionLabel("Refresh", systemImage: "arrow.clockwise")
+                        MaxFloatingActionLabel("Refresh", systemImage: "arrow.clockwise")
                             .opacity(plan.refreshPending ? 0 : 1)
                             .overlay { if plan.refreshPending {
-                                AurotroneRingSpinner(lineWidth: 1.75).frame(width: 16, height: 16)
+                                MaxRingSpinner(lineWidth: 1.75).frame(width: 16, height: 16)
                             } }
                     }
                     .openAuroFloatingAction()
@@ -791,7 +791,7 @@ private struct ChatActivityProgressPage: View {
                     .accessibilityIdentifier("chat-activity-progress-refresh")
                 }
                 Button(action: self.onHide) {
-                    AurotroneFloatingActionLabel("Hide", systemImage: "eye.slash")
+                    MaxFloatingActionLabel("Hide", systemImage: "eye.slash")
                 }
                 .openAuroFloatingAction()
                 .accessibilityLabel(Text("Hide plan"))
@@ -811,7 +811,7 @@ private struct ChatActivityProgressPage: View {
                 ChatActivityStatusMark(badge: ended, size: 14)
                 Text(verbatim: ended.label)
             }
-            .font(AurotroneChatTypography.settingsFootnote)
+            .font(MaxChatTypography.settingsFootnote)
             .foregroundStyle(ChatActivityStatusMark.ink(ended.tone))
             .textCase(nil)
             .accessibilityElement(children: .combine)
@@ -843,7 +843,7 @@ private struct ChatActivityStepRow: View {
             self.mark
                 .frame(width: 22)
             Text(verbatim: self.step.step)
-                .font(AurotroneChatTypography.settingsBody)
+                .font(MaxChatTypography.settingsBody)
                 .fontWeight(self.isCurrent ? .semibold : .regular)
                 .foregroundStyle(self.step.status == .completed ? .secondary : .primary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -858,8 +858,8 @@ private struct ChatActivityStepRow: View {
         case .completed:
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.secondary)
         case .inProgress where self.isRunning:
-            AurotroneRingSpinner(lineWidth: 1.75)
-                .foregroundStyle(AurotroneChatTheme.assistantText)
+            MaxRingSpinner(lineWidth: 1.75)
+                .foregroundStyle(MaxChatTheme.assistantText)
                 .frame(width: 16, height: 16)
                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
         case .inProgress:
@@ -885,7 +885,7 @@ private struct ChatActivitySubagentsPage: View {
     let onOpen: (String, String) -> Void
     private enum Tab { case running, finished }
 
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     @State private var tab: Tab?
     @State private var listWidth: CGFloat = 0
 
@@ -919,7 +919,7 @@ private struct ChatActivitySubagentsPage: View {
                     Label {
                         Text(selected == .running ? LocalizedStringKey("No subagents running") :
                             LocalizedStringKey("No finished subagents"))
-                            .font(AurotroneChatTypography.settingsBody)
+                            .font(MaxChatTypography.settingsBody)
                     } icon: {
                         Image(systemName: selected == .running ? "checkmark.circle" : "clock")
                     }
@@ -983,27 +983,27 @@ private struct ChatActivityTabsBar<Tabs: View>: ViewModifier {
 
 private struct ChatActivityChildRow: View {
     let child: ChatActivityChild
-    let modelChoice: AurotroneChatModelChoice?
+    let modelChoice: MaxChatModelChoice?
     let showsSeparator: Bool
-    let viewModel: AurotroneChatViewModel
-    let row: AurotroneChatSessionEntry?
+    let viewModel: MaxChatViewModel
+    let row: MaxChatSessionEntry?
     let onOpen: (String, String) -> Void
     @Environment(\.colorScheme) private var colorScheme
     /// One point under the line's text, like the composer's model control beside its name.
     @ScaledMetric(relativeTo: .footnote) private var markSize: CGFloat = 12
     @ScaledMetric(relativeTo: .footnote) private var markGap: CGFloat = 4
-    @State private var action: AurotroneChildStopAction?
+    @State private var action: MaxChildStopAction?
     @State private var pending = false
     @State private var stopError: String?
 
     var body: some View {
-        let target = self.viewModel.healthOK ? self.row.flatMap(AurotroneChildStopTarget.init) : nil
+        let target = self.viewModel.healthOK ? self.row.flatMap(MaxChildStopTarget.init) : nil
         let stop = self.action?.target == target ? self.action : nil
         Button { self.onOpen(self.child.key, self.child.name) } label: {
             HStack(spacing: 12) {
-                AurotroneSubagentAvatar(key: self.child.key)
+                MaxSubagentAvatar(key: self.child.key)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: self.child.name).font(AurotroneChatTypography.settingsBody)
+                    Text(verbatim: self.child.name).font(MaxChatTypography.settingsBody)
                         .foregroundStyle(.primary).lineLimit(2)
                     self.rowMetadata
                 }
@@ -1047,7 +1047,7 @@ private struct ChatActivityChildRow: View {
             self.action = nil
             self.pending = false
             guard let target,
-                  let transport = self.viewModel.transport as? any AurotroneChildStopTransport else { return }
+                  let transport = self.viewModel.transport as? any MaxChildStopTransport else { return }
             let action = await transport.prepareChildStop(target)
             if !Task.isCancelled { self.action = action }
         }
@@ -1058,8 +1058,8 @@ private struct ChatActivityChildRow: View {
             .listRowSeparator(.hidden)
     }
 
-    private func stop(_ stop: AurotroneChildStopAction) {
-        guard !self.pending, let row, AurotroneChildStopTarget(row) == stop.target else { return }
+    private func stop(_ stop: MaxChildStopAction) {
+        guard !self.pending, let row, MaxChildStopTarget(row) == stop.target else { return }
         self.pending = true
         Task {
             do {
@@ -1116,13 +1116,13 @@ private struct ChatActivityChildRow: View {
             Text(verbatim: facts).lineLimit(1).truncationMode(.tail).layoutPriority(-1)
         }
         .lineLimit(1)
-        .font(AurotroneChatTypography.settingsFootnote)
+        .font(MaxChatTypography.settingsFootnote)
         .foregroundStyle(.secondary)
         .monospacedDigit()
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     /// Only exceptions get a secondary line in the child chat's header.
     public func subagentChatStatus(for key: String) -> String? {
         guard let row = self.sessions.first(where: { $0.key == key }),
@@ -1173,7 +1173,7 @@ private struct ChatActivityEmptyRow: View {
 
     var body: some View {
         Text(verbatim: self.text)
-            .font(AurotroneChatTypography.settingsBody)
+            .font(MaxChatTypography.settingsBody)
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
@@ -1187,7 +1187,7 @@ private struct ChatActivityFailedRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(verbatim: self.text)
-                .font(AurotroneChatTypography.settingsBody)
+                .font(MaxChatTypography.settingsBody)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
@@ -1195,7 +1195,7 @@ private struct ChatActivityFailedRow: View {
                 Text("Try again").fontWeight(.semibold)
             }
             .buttonStyle(.borderless)
-            .font(AurotroneChatTypography.settingsBody)
+            .font(MaxChatTypography.settingsBody)
             .accessibilityIdentifier("chat-activity-try-again")
         }
         .frame(minHeight: 44)

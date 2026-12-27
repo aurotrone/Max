@@ -1,10 +1,10 @@
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import SwiftUI
 import Testing
 import UIKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct RootTabsPresentationTests {
@@ -77,7 +77,7 @@ struct RootTabsPresentationTests {
     @Test func `dashboard deep link requests root navigation`() async throws {
         let appModel = NodeAppModel()
         let initialRequestID = appModel.dashboardNavigationRequestID
-        let url = try #require(URL(string: "aurotrone://dashboard"))
+        let url = try #require(URL(string: "max://dashboard"))
 
         await appModel.handleDeepLink(url: url)
 
@@ -113,7 +113,7 @@ struct RootTabsPresentationTests {
             offsets.append(offset)
             let page = Array(entries.dropFirst(offset).prefix(200))
             let nextOffset = offset + page.count
-            return AurotroneChatSessionsListResponse(
+            return MaxChatSessionsListResponse(
                 ts: nil,
                 path: nil,
                 count: page.count,
@@ -139,7 +139,7 @@ struct RootTabsPresentationTests {
             requestCount += 1
             guard requestCount <= 51 else { throw URLError(.networkConnectionLost) }
             let sessions = (offset..<(offset + 200)).map { Self.sessionEntry(key: "session-\($0)") }
-            return AurotroneChatSessionsListResponse(
+            return MaxChatSessionsListResponse(
                 ts: nil,
                 path: nil,
                 count: sessions.count,
@@ -162,7 +162,7 @@ struct RootTabsPresentationTests {
 
         let snapshot = try await ChatSessionRosterSnapshot.collect { offset in
             guard offset == 0 else { throw URLError(.networkConnectionLost) }
-            return AurotroneChatSessionsListResponse(
+            return MaxChatSessionsListResponse(
                 ts: nil,
                 path: nil,
                 count: firstPage.count,
@@ -200,7 +200,7 @@ struct RootTabsPresentationTests {
 
         let snapshot = try await ChatSessionRosterSnapshot.collect { offset in
             requestCount += 1
-            return AurotroneChatSessionsListResponse(
+            return MaxChatSessionsListResponse(
                 ts: nil,
                 path: nil,
                 count: 1,
@@ -221,7 +221,7 @@ struct RootTabsPresentationTests {
         await #expect(throws: CancellationError.self) {
             _ = try await ChatSessionRosterSnapshot.collect { offset in
                 guard offset == 0 else { throw CancellationError() }
-                return AurotroneChatSessionsListResponse(
+                return MaxChatSessionsListResponse(
                     ts: nil,
                     path: nil,
                     count: 1,
@@ -369,37 +369,37 @@ struct RootTabsPresentationTests {
     }
 
     @Test func `app launch defaults to chat destination`() {
-        #expect(RootTabs.initialDestination(arguments: ["Aurotrone"]) == .chat)
-        #expect(RootTabs.initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-tab"]) == .chat)
-        #expect(RootTabs.initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-tab", "unknown"]) == .chat)
+        #expect(RootTabs.initialDestination(arguments: ["Max"]) == .chat)
+        #expect(RootTabs.initialDestination(arguments: ["Max", "--max-initial-tab"]) == .chat)
+        #expect(RootTabs.initialDestination(arguments: ["Max", "--max-initial-tab", "unknown"]) == .chat)
     }
 
     @Test func `app launch uses requested destination before chat fallback`() {
         #expect(RootTabs
-            .initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-destination", "overview"]) == .chat)
-        #expect(RootTabs.initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-destination", "chat"]) == .chat)
+            .initialDestination(arguments: ["Max", "--max-initial-destination", "overview"]) == .chat)
+        #expect(RootTabs.initialDestination(arguments: ["Max", "--max-initial-destination", "chat"]) == .chat)
         #expect(RootTabs
-            .initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-destination", "agents"]) == .chat)
+            .initialDestination(arguments: ["Max", "--max-initial-destination", "agents"]) == .chat)
         #expect(RootTabs
-            .initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-destination", "gateway"]) == .gateway)
+            .initialDestination(arguments: ["Max", "--max-initial-destination", "gateway"]) == .gateway)
         #expect(
             RootTabs.initialDestination(arguments: [
-                "Aurotrone",
-                "--aurotrone-initial-tab",
+                "Max",
+                "--max-initial-tab",
                 "unknown",
-                "--aurotrone-initial-destination",
+                "--max-initial-destination",
                 "activity",
             ]) == .activity)
     }
 
     @Test func `legacy initial tab aliases map directly to sidebar destinations`() {
-        #expect(RootTabs.initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-tab", "control"]) == .chat)
-        #expect(RootTabs.initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-tab", "overview"]) == .chat)
-        #expect(RootTabs.initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-tab", "chat"]) == .chat)
-        #expect(RootTabs.initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-tab", "talk"]) == .chat)
-        #expect(RootTabs.initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-tab", "voice"]) == .chat)
-        #expect(RootTabs.initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-tab", "agents"]) == .chat)
-        #expect(RootTabs.initialDestination(arguments: ["Aurotrone", "--aurotrone-initial-tab", "settings"]) == .settings)
+        #expect(RootTabs.initialDestination(arguments: ["Max", "--max-initial-tab", "control"]) == .chat)
+        #expect(RootTabs.initialDestination(arguments: ["Max", "--max-initial-tab", "overview"]) == .chat)
+        #expect(RootTabs.initialDestination(arguments: ["Max", "--max-initial-tab", "chat"]) == .chat)
+        #expect(RootTabs.initialDestination(arguments: ["Max", "--max-initial-tab", "talk"]) == .chat)
+        #expect(RootTabs.initialDestination(arguments: ["Max", "--max-initial-tab", "voice"]) == .chat)
+        #expect(RootTabs.initialDestination(arguments: ["Max", "--max-initial-tab", "agents"]) == .chat)
+        #expect(RootTabs.initialDestination(arguments: ["Max", "--max-initial-tab", "settings"]) == .settings)
     }
 
     @Test func `chat transport identity distinguishes unresolved and resolved agents`() {
@@ -530,20 +530,20 @@ struct RootTabsPresentationTests {
     @Test func `initial sidebar visibility parses launch argument`() {
         #expect(
             RootTabs.requestedInitialSidebarVisibility(arguments: [
-                "Aurotrone",
-                "--aurotrone-sidebar-visibility",
+                "Max",
+                "--max-sidebar-visibility",
                 "hidden",
             ]) == false)
         #expect(
             RootTabs.requestedInitialSidebarVisibility(arguments: [
-                "Aurotrone",
-                "--aurotrone-sidebar-visibility",
+                "Max",
+                "--max-sidebar-visibility",
                 "visible",
             ]) == true)
         #expect(
             RootTabs.requestedInitialSidebarVisibility(arguments: [
-                "Aurotrone",
-                "--aurotrone-sidebar-visibility",
+                "Max",
+                "--max-sidebar-visibility",
                 "unknown",
             ]) == nil)
     }
@@ -630,7 +630,7 @@ struct RootTabsPresentationTests {
     func `pinned automations stay discoverable through selection and search`(
         query: String, selected: String, archived: Bool, showsAutomation: Bool) throws
     {
-        let entries = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data("""
+        let entries = try JSONDecoder().decode([MaxChatSessionEntry].self, from: Data("""
         [
           {"key":"agent:main:cron:daily","label":"Scheduled task","pinned":true,"archived":\(archived)},
           {"key":"conversation"}
@@ -656,21 +656,21 @@ struct RootTabsPresentationTests {
     }
 
     @Test func `session work subtitle mirrors the web repo and branch line`() {
-        func entry(repoRoot: String?, branch: String?) -> AurotroneChatSessionEntry {
+        func entry(repoRoot: String?, branch: String?) -> MaxChatSessionEntry {
             Self.sessionEntry(
                 key: "agent:main:w1",
-                worktree: AurotroneChatSessionWorktree(id: "w1", branch: branch, repoRoot: repoRoot))
+                worktree: MaxChatSessionWorktree(id: "w1", branch: branch, repoRoot: repoRoot))
         }
         #expect(ChatSessionSidebarModel.workSubtitle(
-            for: entry(repoRoot: "/Users/dev/aurotrone", branch: "aurotrone/fix-thing")) == "aurotrone \u{2387} fix-thing")
+            for: entry(repoRoot: "/Users/dev/max", branch: "max/fix-thing")) == "max \u{2387} fix-thing")
         #expect(ChatSessionSidebarModel.workSubtitle(
-            for: entry(repoRoot: "/Users/dev/aurotrone", branch: nil)) == "aurotrone")
+            for: entry(repoRoot: "/Users/dev/max", branch: nil)) == "max")
         #expect(ChatSessionSidebarModel.workSubtitle(for: entry(repoRoot: nil, branch: "main")) == nil)
         #expect(ChatSessionSidebarModel.workSubtitle(for: Self.sessionEntry(key: "plain")) == nil)
     }
 
     @Test func `sidebar subtitle keeps an unread final observer digest above work metadata`() {
-        let digest = AurotroneChatSessionObserverDigest(
+        let digest = MaxChatSessionObserverDigest(
             revision: 4,
             updatedAt: 2000,
             headline: "Finished with warnings",
@@ -686,10 +686,10 @@ struct RootTabsPresentationTests {
 
         #expect(ChatSessionSidebarModel.subtitle(
             for: unread,
-            workSubtitle: "aurotrone \u{2387} observer") == "Finished with warnings")
+            workSubtitle: "max \u{2387} observer") == "Finished with warnings")
         #expect(ChatSessionSidebarModel.subtitle(
             for: read,
-            workSubtitle: "aurotrone \u{2387} observer") == "aurotrone \u{2387} observer")
+            workSubtitle: "max \u{2387} observer") == "max \u{2387} observer")
     }
 
     @Test func `sidebar registers event stream before subscription request`() async {
@@ -755,7 +755,7 @@ struct RootTabsPresentationTests {
                 }
             },
             onEvent: { frame in
-                guard case let .sessionsChanged(change) = AurotroneChatGatewayPayloadCodec.event(from: frame)
+                guard case let .sessionsChanged(change) = MaxChatGatewayPayloadCodec.event(from: frame)
                 else { return false }
                 events.append(change.reason)
                 return false
@@ -930,10 +930,10 @@ struct RootTabsPresentationTests {
         totalTokensFresh: Bool? = nil,
         contextTokens: Int? = nil,
         lastReadAt: Double? = nil,
-        observerDigest: AurotroneChatSessionObserverDigest? = nil,
-        worktree: AurotroneChatSessionWorktree? = nil) -> AurotroneChatSessionEntry
+        observerDigest: MaxChatSessionObserverDigest? = nil,
+        worktree: MaxChatSessionWorktree? = nil) -> MaxChatSessionEntry
     {
-        AurotroneChatSessionEntry(
+        MaxChatSessionEntry(
             key: key,
             kind: nil,
             displayName: nil,

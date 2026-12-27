@@ -1,7 +1,7 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct WatchReplyCoordinatorRecoveryTests {
     @MainActor
@@ -15,7 +15,7 @@ struct WatchReplyCoordinatorRecoveryTests {
             let now = WatchMessagingPayloadCodec.nowMs()
             _ = try await fixture.journal.admit(queuedPhone, nowMs: now, destination: .phone)
             for (command, destination) in [
-                (terminalPhone, AurotroneWatchMessageReceiptDestination.phone),
+                (terminalPhone, MaxWatchMessageReceiptDestination.phone),
                 (terminalWatch, .watch),
                 (acknowledgedWatch, .watch),
             ] {

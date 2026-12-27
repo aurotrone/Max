@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 /// The signed bundle owns the payload; the profile's seeded copy hosts its CLI and Gateway.
 struct BundledRuntime: Sendable {
@@ -13,7 +13,7 @@ struct BundledRuntime: Sendable {
     }
 
     var cliCommand: [String] {
-        [self.bun.path, self.packageRoot.appendingPathComponent("aurotrone.mjs").path]
+        [self.bun.path, self.packageRoot.appendingPathComponent("max.mjs").path]
     }
 
     /// macOS keys a bare executable's Automation grant by its real path, so a per-build Bun loses
@@ -25,7 +25,7 @@ struct BundledRuntime: Sendable {
 
     /// A service command names the stable Bun, so its build comes from the package entrypoint.
     init?(serviceEntrypoint: String) {
-        let marker = "/lib/node_modules/aurotrone/"
+        let marker = "/lib/node_modules/max/"
         guard let range = serviceEntrypoint.range(of: marker, options: .backwards),
               range.lowerBound > serviceEntrypoint.startIndex
         else { return nil }
@@ -35,7 +35,7 @@ struct BundledRuntime: Sendable {
     var environment: [String: String] {
         [
             "PATH": self.bun.deletingLastPathComponent().path,
-            "AUROTRONE_SQLITE_LIBRARY": self.sqliteLibrary.path,
+            "MAX_SQLITE_LIBRARY": self.sqliteLibrary.path,
         ]
     }
 
@@ -70,7 +70,7 @@ struct BundledRuntime: Sendable {
     {
         let runtime = try resolve(bundle: bundle)
         var environment = runtime.environment
-        environment["AUROTRONE_PROFILE"] = profile.name ?? "default"
+        environment["MAX_PROFILE"] = profile.name ?? "default"
         return try MacNodeHostWorkerLaunch(
             command: runtime.command(entry: "extensions/browser/setup-entry.js") + [
                 "--action", action.rawValue, "--wait-ms", "1000",
@@ -88,9 +88,9 @@ struct BundledRuntime: Sendable {
         let runtime = try self.resolve(bundle: .main)
         let command = try runtime.command(entry: "mac-remote-credentials.js")
         var env = ProcessInfo.processInfo.environment
-        env["AUROTRONE_SQLITE_LIBRARY"] = runtime.sqliteLibrary.path
-        env["AUROTRONE_STATE_DIR"] = AurotronePaths.stateDirURL.path
-        env["AUROTRONE_CONFIG_PATH"] = AurotronePaths.configURL.path
+        env["MAX_SQLITE_LIBRARY"] = runtime.sqliteLibrary.path
+        env["MAX_STATE_DIR"] = MaxPaths.stateDirURL.path
+        env["MAX_CONFIG_PATH"] = MaxPaths.configURL.path
         let result = try await BoundedProcess.run(
             path: runtime.bun.path,
             arguments: Array(command.dropFirst()),
@@ -119,7 +119,7 @@ struct BundledRuntime: Sendable {
             guard build.version == appBuild.version,
                   build.commit == appBuild.gitCommit,
                   build.builtAt == appBuild.buildTimestamp,
-                  build.buildId == info["AurotroneRuntimeBuildID"] as? String,
+                  build.buildId == info["MaxRuntimeBuildID"] as? String,
                   FileManager.default.isExecutableFile(atPath: runtime.bun.path),
                   FileManager.default.isReadableFile(atPath: runtime.sqliteLibrary.path)
             else {
@@ -127,7 +127,7 @@ struct BundledRuntime: Sendable {
             }
         } catch {
             throw MacNodeHostWorker.WorkerError.unavailable(
-                reason: "The bundled runtime is missing or incompatible. Rebuild or reinstall Aurotrone.app.",
+                reason: "The bundled runtime is missing or incompatible. Rebuild or reinstall Max.app.",
                 diagnostic: error.localizedDescription)
         }
         return runtime
@@ -136,7 +136,7 @@ struct BundledRuntime: Sendable {
     init(root: URL) {
         self.root = root
         self.bun = root.appendingPathComponent("bin/bun")
-        self.packageRoot = root.appendingPathComponent("lib/node_modules/aurotrone")
+        self.packageRoot = root.appendingPathComponent("lib/node_modules/max")
         self.sqliteLibrary = root.appendingPathComponent("lib/libsqlite3.dylib")
     }
 
@@ -144,7 +144,7 @@ struct BundledRuntime: Sendable {
         let entry = self.packageRoot.appendingPathComponent("dist/\(entry)")
         guard FileManager.default.isReadableFile(atPath: entry.path) else {
             throw MacNodeHostWorker.WorkerError.unavailable(
-                reason: "The bundled runtime entry point is missing. Rebuild or reinstall Aurotrone.app.")
+                reason: "The bundled runtime entry point is missing. Rebuild or reinstall Max.app.")
         }
         return [self.bun.path, entry.path]
     }

@@ -5,7 +5,7 @@ enum NodeServiceManager {
     static let runtimeInspectionFailure =
         "Could not read the node service runtime. Check the node LaunchAgent and retry."
 
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "node.service")
+    private static let logger = Logger(subsystem: "ai.max", category: "node.service")
     private static let lifecycleQueue = LifecycleQueue()
     private static var launchdPlistURL: URL {
         LaunchAgentPlist.homeDirectoryURL
@@ -35,7 +35,7 @@ enum NodeServiceManager {
         profile: AppProfile = .current) -> GatewayLaunchAgentManager.InstalledServiceCLI?
     {
         guard !self.skipUnderProfile(profile, action: "inspect") else { return nil }
-        let directory = AurotronePaths.stateDirURL.appendingPathComponent("service-env", isDirectory: true)
+        let directory = MaxPaths.stateDirURL.appendingPathComponent("service-env", isDirectory: true)
         let environmentFile = directory.appendingPathComponent("\(nodeLaunchdLabel).env")
         let wrapper = directory.appendingPathComponent("\(nodeLaunchdLabel)-env-wrapper.sh")
         guard let cli = GatewayLaunchAgentManager.captureServiceCLI(

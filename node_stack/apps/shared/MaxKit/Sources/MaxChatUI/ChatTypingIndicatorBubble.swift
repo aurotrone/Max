@@ -82,12 +82,12 @@ struct ChatTypingIndicatorBubble: View {
                         .truncationMode(.tail)
                 }
                 // One style in every state, the transcript's reading size, as the tool rows beside it.
-                .font(AurotroneChatTypography.transcriptBody)
+                .font(MaxChatTypography.transcriptBody)
                 .modifier(ChatTextShimmer(
                     active: !self.reduceMotion && self.hold.shown != nil,
                     base: Color(uiColor: .secondaryLabel),
-                    highlight: self.hold.shown == nil ? AurotroneChatTheme.muted
-                        : self.reduceMotion ? Color(uiColor: .secondaryLabel) : AurotroneChatTheme.assistantText))
+                    highlight: self.hold.shown == nil ? MaxChatTheme.muted
+                        : self.reduceMotion ? Color(uiColor: .secondaryLabel) : MaxChatTheme.assistantText))
                 .opacity(self.opacity)
                 #else
                 ChatWorkingAuroView().frame(width: self.column.width)

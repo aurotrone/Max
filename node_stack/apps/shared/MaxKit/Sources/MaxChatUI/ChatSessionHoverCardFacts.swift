@@ -1,19 +1,19 @@
 #if os(macOS)
 import Foundation
 import Observation
-import struct AurotroneKit.GatewayResponseError
-import AurotroneProtocol
+import struct MaxKit.GatewayResponseError
+import MaxProtocol
 
-@MainActor public protocol AurotroneChatSidebarHoverTransport {
-    var sidebarHoverFacts: AurotroneChatSidebarHoverFacts { get }
-    func sidebarHoverChannelAvatar(session: AurotroneChatSessionEntry, sessionAgentID: String?) async -> Data?
+@MainActor public protocol MaxChatSidebarHoverTransport {
+    var sidebarHoverFacts: MaxChatSidebarHoverFacts { get }
+    func sidebarHoverChannelAvatar(session: MaxChatSessionEntry, sessionAgentID: String?) async -> Data?
     func sidebarHoverAgentAvatar(
-        session: AurotroneChatSessionEntry, sessionAgentID: String?, agentID: String, advertised: String) async -> Data?
+        session: MaxChatSessionEntry, sessionAgentID: String?, agentID: String, advertised: String) async -> Data?
 }
 
-@MainActor @Observable public final class AurotroneChatSidebarHoverFacts {
-    private typealias Target = AurotroneChatSessionTarget
-    public typealias Request = @Sendable (AurotroneChatGatewayRequest) async throws -> Data
+@MainActor @Observable public final class MaxChatSidebarHoverFacts {
+    private typealias Target = MaxChatSessionTarget
+    public typealias Request = @Sendable (MaxChatGatewayRequest) async throws -> Data
     public enum AvatarResult: Sendable { case image(Data), notFound, unavailable }
     public enum AvatarResource: Hashable, Sendable { case channel, agent(String) }
     private struct Avatar {
@@ -23,7 +23,7 @@ import AurotroneProtocol
     }
 
     private var avatars: [Target: [AvatarResource: Avatar]] = [:]
-    private var pulls: [String: AurotroneSessionPullRequestSnapshot] = [:]
+    private var pulls: [String: MaxSessionPullRequestSnapshot] = [:]
     private var cards: [Target: ProgressCard] = [:]
     private var progressNeedsReload: Set<Target> = []
     private var owners: [UUID: Target] = [:]
@@ -65,12 +65,12 @@ import AurotroneProtocol
             policy: .scopeBareKeysToSelectedAgent)
         return Target(
             sessionKey: target.sessionKey,
-            agentID: target.agentID == AurotroneChatSessionKey.agentID(from: target.sessionKey)?
+            agentID: target.agentID == MaxChatSessionKey.agentID(from: target.sessionKey)?
                 .lowercased() ? nil : target.agentID)
     }
 
     private static func wireKey(_ target: Target) -> String {
-        guard AurotroneChatSessionKey.agentID(from: target.sessionKey) == nil,
+        guard MaxChatSessionKey.agentID(from: target.sessionKey) == nil,
               let agent = target.agentID else { return target.sessionKey }
         return "agent:\(agent):\(target.sessionKey)"
     }
@@ -83,7 +83,7 @@ import AurotroneProtocol
         Set(self.owners.values)
     }
 
-    public func pullRequests(sessionKey: String, agentID: String?) -> AurotroneSessionPullRequestSnapshot? {
+    public func pullRequests(sessionKey: String, agentID: String?) -> MaxSessionPullRequestSnapshot? {
         self.pulls[Self.wireKey(Self.target(sessionKey: sessionKey, agentID: agentID))]
     }
 
@@ -210,7 +210,7 @@ import AurotroneProtocol
                 } catch {
                     guard generation == self.generation else { return }
                     for key in keys where self.wireKeys.contains(key) {
-                        self.pulls[key] = AurotroneSessionPullRequestSnapshot(
+                        self.pulls[key] = MaxSessionPullRequestSnapshot(
                             pullRequests: [], rateLimited: false, status: "unavailable").retaining(self.pulls[key])
                     }
                     self.scheduleRetry(refresh: refreshKeys)
@@ -237,7 +237,7 @@ import AurotroneProtocol
             while !Task.isCancelled, self.dirty.remove(target) != nil {
                 let outcome: Result<Data, Error>
                 do {
-                    outcome = try await .success(request(AurotroneChatGatewayRequests.progressCardGet(
+                    outcome = try await .success(request(MaxChatGatewayRequests.progressCardGet(
                         sessionKey: target.sessionKey, agentID: target.agentID)))
                 } catch { outcome = .failure(error) }
                 guard !Task.isCancelled else { return }
@@ -254,7 +254,7 @@ import AurotroneProtocol
                     if result.card.value is NSNull {
                         self.cards[target] = nil
                         self.progressNeedsReload.remove(target)
-                    } else if let card = try? AurotroneChatGatewayPayloadCodec.decodeProgressCard(data, agentID: nil),
+                    } else if let card = try? MaxChatGatewayPayloadCodec.decodeProgressCard(data, agentID: nil),
                               card.sessionkey == Self.wireKey(target)
                     {
                         self.cards[target] = card
@@ -299,7 +299,7 @@ import AurotroneProtocol
     public func receive(event: String, payload: Data) {
         guard self.request != nil else { return }
         if event == "controlUi.sessionPullRequests.changed" {
-            struct Changed: Decodable { let sessions: [String: AurotroneSessionPullRequestSnapshot] }
+            struct Changed: Decodable { let sessions: [String: MaxSessionPullRequestSnapshot] }
             guard let changed = try? JSONDecoder().decode(Changed.self, from: payload) else { return }
             let watched = self.wireKeys
             for (key, snapshot) in changed.sessions where watched.contains(key) {

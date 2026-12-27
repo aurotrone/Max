@@ -2,7 +2,7 @@ import Foundation
 import OSLog
 import WebKit
 
-private let canvasLogger = Logger(subsystem: "ai.aurotrone", category: "Canvas")
+private let canvasLogger = Logger(subsystem: "ai.max", category: "Canvas")
 
 final class CanvasSchemeHandler: NSObject, WKURLSchemeHandler {
     private let root: URL

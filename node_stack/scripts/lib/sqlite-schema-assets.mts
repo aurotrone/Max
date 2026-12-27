@@ -21,7 +21,7 @@ export function createSqliteSchemaAssetsPlugin(
 ): TsdownPlugin {
   const directory = fs.realpathSync(path.resolve(rootDir, schemaAssetDirectory));
   return {
-    name: "aurotrone:sqlite-schema-assets",
+    name: "max:sqlite-schema-assets",
     transform: {
       filter: directoryIdFilter(directory, /sqlite-[a-z-]+-catalogs\.ts/u),
       handler(code, id) {

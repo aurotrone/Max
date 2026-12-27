@@ -1,6 +1,6 @@
 /// Replaces the transcript's "Disconnected / Refresh" card for a host that has never had a
 /// connection to restore, so the action sets one up instead of retrying a missing one.
-public struct AurotroneChatFirstConnectionNotice {
+public struct MaxChatFirstConnectionNotice {
     public var title: String
     public var message: String
     public var actionTitle: String
@@ -14,7 +14,7 @@ public struct AurotroneChatFirstConnectionNotice {
     }
 }
 
-extension AurotroneChatFirstConnectionNotice {
+extension MaxChatFirstConnectionNotice {
     @MainActor var card: ChatNoticeCard {
         ChatNoticeCard(
             systemImage: "wifi.slash",

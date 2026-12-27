@@ -9,7 +9,7 @@ public enum LocationCurrentRequest {
     @MainActor
     public static func resolve(
         manager: CLLocationManager,
-        desiredAccuracy: AurotroneLocationAccuracy,
+        desiredAccuracy: MaxLocationAccuracy,
         maxAgeMs: Int?,
         timeoutMs: Int?,
         request: @escaping @Sendable () async throws -> CLLocation,
@@ -29,7 +29,7 @@ public enum LocationCurrentRequest {
         return try await withTimeout(timeout, request)
     }
 
-    public static func accuracyValue(_ accuracy: AurotroneLocationAccuracy) -> CLLocationAccuracy {
+    public static func accuracyValue(_ accuracy: MaxLocationAccuracy) -> CLLocationAccuracy {
         switch accuracy {
         case .coarse:
             kCLLocationAccuracyKilometer

@@ -40,16 +40,16 @@ final class SystemsNavigationUITests: XCTestCase {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "iPhone sidebar evidence")
         let environment = ProcessInfo.processInfo.environment
         try XCTSkipUnless(
-            environment["AUROTRONE_IOS_LIVE_GATEWAY"] == "1",
+            environment["MAX_IOS_LIVE_GATEWAY"] == "1",
             "Requires an isolated live Gateway")
-        let setupCode = try XCTUnwrap(environment["AUROTRONE_IOS_LIVE_SETUP_CODE"])
+        let setupCode = try XCTUnwrap(environment["MAX_IOS_LIVE_SETUP_CODE"])
 
         let app = XCUIApplication()
         defer { app.terminate() }
         app.launchArguments = [
-            "--aurotrone-reset-onboarding",
-            "--aurotrone-initial-tab", "chat",
-            "--aurotrone-initial-destination", "chat",
+            "--max-reset-onboarding",
+            "--max-initial-tab", "chat",
+            "--max-initial-destination", "chat",
             "-AppleLanguages", "(en)",
             "-sidebar.pinnedPages", "overview,usage,cron,systems",
         ]
@@ -76,11 +76,11 @@ final class SystemsNavigationUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         app.launchArguments = [
-            "--aurotrone-screenshot-mode",
-            "--aurotrone-initial-destination", "chat",
-            "--aurotrone-sidebar-visibility", "visible",
-            "--aurotrone-ui-test-readiness",
-            "--aurotrone-appearance", "light",
+            "--max-screenshot-mode",
+            "--max-initial-destination", "chat",
+            "--max-sidebar-visibility", "visible",
+            "--max-ui-test-readiness",
+            "--max-appearance", "light",
             "-sidebar.pinnedPages", pinnedPages,
             "-AppleLanguages", "(en)",
         ]

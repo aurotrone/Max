@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 public struct SkillsStatusReport: Codable, Sendable {
     public let workspaceDir: String
@@ -122,7 +122,7 @@ public typealias SkillMissing = SkillRequirements
 
 public struct SkillStatusConfigCheck: Codable, Identifiable, Sendable {
     public let path: String
-    public let value: AurotroneProtocol.AnyCodable?
+    public let value: MaxProtocol.AnyCodable?
     public let satisfied: Bool
 
     public var id: String {

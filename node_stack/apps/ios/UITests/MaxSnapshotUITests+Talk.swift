@@ -1,11 +1,11 @@
 import XCTest
 
 /// Talk in the chat composer, on the fixture: no microphone, voice provider or Gateway behind it.
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     private func launchTalkFixture(_ state: String, live: Bool, extra: [String] = []) throws -> XCUIApplication {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "chat-talk-\(state)"),
-            additionalArguments: ["--aurotrone-talk-fixture", state] + (live ? ["--aurotrone-talk-fixture-live"] : []) +
+            additionalArguments: ["--max-talk-fixture", state] + (live ? ["--max-talk-fixture-live"] : []) +
                 extra)
         return try XCTUnwrap(self.app)
     }
@@ -54,8 +54,8 @@ extension AurotroneSnapshotUITests {
             "listening",
             live: false,
             extra: [
-                "--aurotrone-selected-model-auth-failure-fixture",
-                "--aurotrone-model-sign-in-fixture", "ordinary",
+                "--max-selected-model-auth-failure-fixture",
+                "--max-model-sign-in-fixture", "ordinary",
             ])
         let talk = app.buttons["chat-realtime-control"].firstMatch
         XCTAssertTrue(talk.waitForExistence(timeout: 8))
@@ -102,7 +102,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testTalkSeparatesStopFromEndCall() throws {
-        let app = try self.launchTalkFixture("listening", live: true, extra: ["--aurotrone-external-run-fixture"])
+        let app = try self.launchTalkFixture("listening", live: true, extra: ["--max-external-run-fixture"])
         let row = app.otherElements["chat-talk-row"]
         let end = row.buttons["End voice conversation"]
         let stop = row.buttons["chat-stop-response"]
@@ -132,7 +132,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testStopCancelsTheReplyWithoutEndingTalk() throws {
-        let app = try self.launchTalkFixture("listening", live: true, extra: ["--aurotrone-external-run-fixture"])
+        let app = try self.launchTalkFixture("listening", live: true, extra: ["--max-external-run-fixture"])
         let row = app.otherElements["chat-talk-row"]
         let end = row.buttons["chat-end-talk"]
         let stop = row.buttons["chat-stop-response"]
@@ -175,7 +175,7 @@ extension AurotroneSnapshotUITests {
         let app = try self.launchTalkFixture(
             "listening",
             live: false,
-            extra: ["--aurotrone-talk-fixture-start-after", "12"])
+            extra: ["--max-talk-fixture-start-after", "12"])
         let input = self.chatMessageInput(in: app)
         XCTAssertTrue(input.waitForExistence(timeout: 8))
         input.tap()
@@ -194,7 +194,7 @@ extension AurotroneSnapshotUITests {
         let app = try self.launchTalkFixture(
             "listening",
             live: false,
-            extra: ["--aurotrone-resource-tile-fixture", "--aurotrone-talk-fixture-start-after", "14"])
+            extra: ["--max-resource-tile-fixture", "--max-talk-fixture-start-after", "14"])
         let play = app.buttons.matching(NSPredicate(format: "label == %@", "Play"))
         XCTAssertTrue(play.element(boundBy: 1).waitForExistence(timeout: 8))
         play.element(boundBy: 1).tap()

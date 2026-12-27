@@ -1,6 +1,6 @@
 import Foundation
 import Security
-@testable import Aurotrone
+@testable import Max
 
 /// Runtime signing exercises the platform verifier without storing a private signing key in fixtures.
 struct CloudflareAccessTestTokens {

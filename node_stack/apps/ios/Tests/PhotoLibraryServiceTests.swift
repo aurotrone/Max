@@ -1,14 +1,14 @@
-import AurotroneKit
+import MaxKit
 import Photos
 import UIKit
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 final class PhotoLibraryServiceTests: XCTestCase {
     /// Run on a disposable simulator with Photos access; delete the simulator after the run.
     func testLatestReturnsRequestedPhotosBeyondTheOldBatchBudget() async throws {
-        guard ProcessInfo.processInfo.environment["AUROTRONE_IOS_PHOTOS_INTEGRATION"] == "1" else {
+        guard ProcessInfo.processInfo.environment["MAX_IOS_PHOTOS_INTEGRATION"] == "1" else {
             throw XCTSkip("Requires an isolated photo library and Photos permission")
         }
         XCTAssertTrue(PhotoLibraryAccess.canRead(PhotoLibraryAccess.authorizationStatus()))
@@ -24,7 +24,7 @@ final class PhotoLibraryServiceTests: XCTestCase {
         }
         for limit in [2, 20] {
             let payload = try await PhotoLibraryService().latest(
-                params: AurotronePhotosLatestParams(limit: limit, maxWidth: 1600, quality: 0.8))
+                params: MaxPhotosLatestParams(limit: limit, maxWidth: 1600, quality: 0.8))
             XCTAssertEqual(payload.photos.count, limit)
             XCTAssertGreaterThan(payload.photos.reduce(0) { $0 + $1.base64.count }, 340 * 1024)
             XCTAssertLessThan(try JSONEncoder().encode(payload).count, 16 * 1024 * 1024)

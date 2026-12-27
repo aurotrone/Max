@@ -1,3 +1,3 @@
 enum IOSChatPreferences {
-    static let showsAssistantTraceKey = "aurotrone.webchat.showAssistantTrace"
+    static let showsAssistantTraceKey = "max.webchat.showAssistantTrace"
 }

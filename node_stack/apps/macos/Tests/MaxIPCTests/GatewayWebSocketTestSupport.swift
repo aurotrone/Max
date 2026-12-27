@@ -1,6 +1,6 @@
 import Foundation
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 extension WebSocketTasking {
     /// Keep unit-test doubles resilient to protocol additions.
@@ -28,9 +28,9 @@ enum GatewayWebSocketTestSupport {
         caps: [],
         commands: [],
         permissions: [:],
-        clientId: "aurotrone-macos",
+        clientId: "max-macos",
         clientMode: "ui",
-        clientDisplayName: "Aurotrone macOS Test",
+        clientDisplayName: "Max macOS Test",
         includeDeviceIdentity: false)
 
     static func connectChallengeData(

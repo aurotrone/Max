@@ -1,8 +1,8 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.node.ConnectionManager
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.node.ConnectionManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Delay
@@ -203,7 +203,7 @@ internal class NodeRuntimeGatewayTestFixture(
       }
 
       "voicewake.get" -> {
-        """{"triggers":["aurotrone","claude","computer"]}"""
+        """{"triggers":["max","claude","computer"]}"""
       }
 
       else -> {

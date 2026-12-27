@@ -114,7 +114,7 @@ export function watchSwiftTestStall(stream: string, runnerTemp: string): () => P
     );
     const file = path.join(
       runnerTemp,
-      "aurotrone-native-test-logs",
+      "max-native-test-logs",
       `stall-${path.basename(path.dirname(stream))}.log`,
     );
     capture = snapshot(

@@ -1,4 +1,4 @@
-use crate::cli::AurotroneCli;
+use crate::cli::MaxCli;
 use serde::Deserialize;
 use std::collections::HashSet;
 
@@ -22,7 +22,7 @@ impl PendingApproval {
             ApprovalKind::Device => "Device",
         };
         format!(
-            "{kind} pairing request from {} — open Aurotrone to approve",
+            "{kind} pairing request from {} — open Max to approve",
             self.label
         )
     }
@@ -78,7 +78,7 @@ struct DevicePairingList {
     pending: Vec<DevicePendingRequest>,
 }
 
-pub fn fetch(cli: &AurotroneCli) -> Result<Vec<PendingApproval>, String> {
+pub fn fetch(cli: &MaxCli) -> Result<Vec<PendingApproval>, String> {
     let nodes = cli
         .json::<Vec<NodePendingRequest>, _, _>(["nodes", "pending", "--json"])
         .map_err(|error| error.to_string())?;
@@ -153,11 +153,11 @@ mod tests {
     fn notification_copy_names_request_kind_and_source() {
         assert_eq!(
             request(ApprovalKind::Node, "request-1", "Kitchen Mac").notification_body(),
-            "Node pairing request from Kitchen Mac — open Aurotrone to approve"
+            "Node pairing request from Kitchen Mac — open Max to approve"
         );
         assert_eq!(
             request(ApprovalKind::Device, "request-2", "Browser").notification_body(),
-            "Device pairing request from Browser — open Aurotrone to approve"
+            "Device pairing request from Browser — open Max to approve"
         );
     }
 }

@@ -26,7 +26,7 @@ export function collectTrackedBundledPluginSourceCandidates(repoRoot: string) {
     return null;
   }
   const pathspecs = [
-    ":(glob)extensions/*/aurotrone.plugin.json",
+    ":(glob)extensions/*/max.plugin.json",
     ":(glob)extensions/*/package.json",
   ];
   const runGitLsFiles = (args: string[]) =>
@@ -53,7 +53,7 @@ export function collectTrackedBundledPluginSourceCandidates(repoRoot: string) {
     if (deletedPaths.has(line)) {
       continue;
     }
-    const match = /^extensions\/([^/]+)\/(aurotrone\.plugin\.json|package\.json)$/u.exec(line);
+    const match = /^extensions\/([^/]+)\/(max\.plugin\.json|package\.json)$/u.exec(line);
     if (!match?.[1] || !match[2]) {
       continue;
     }
@@ -63,7 +63,7 @@ export function collectTrackedBundledPluginSourceCandidates(repoRoot: string) {
       packageJsonPath: null,
       pluginDir: path.join(repoRoot, "extensions", match[1]),
     };
-    if (match[2] === "aurotrone.plugin.json") {
+    if (match[2] === "max.plugin.json") {
       current.manifestPath = path.join(repoRoot, line);
     } else {
       current.packageJsonPath = path.join(repoRoot, line);
@@ -87,7 +87,7 @@ function collectBundledPluginSourceCandidatesFromDirectory(repoRoot: string) {
     .filter((dirent) => dirent.isDirectory())
     .map((dirent) => {
       const pluginDir = path.join(extensionsRoot, dirent.name);
-      const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+      const manifestPath = path.join(pluginDir, "max.plugin.json");
       const packageJsonPath = path.join(pluginDir, "package.json");
       return {
         dirName: dirent.name,

@@ -20,11 +20,11 @@ def stage_onboarding_runtime(runtime):
     package = runtime / "package"
     if package.exists():
         shutil.rmtree(package)
-    entry = "package/node_modules/aurotrone/aurotrone.mjs"
+    entry = "package/node_modules/max/Max.mjs"
     content = (Path(__file__).parent / "fixtures/onboarding-cli.mjs").read_bytes()
     destination = runtime / entry
     destination.parent.mkdir(parents=True)
-    destination.write_bytes(b"AUROTRONE-BUN-RUNTIME-V1\n" + content)
+    destination.write_bytes(b"MAX-BUN-RUNTIME-V1\n" + content)
     manifest["files"][entry] = hashlib.sha256(content).hexdigest()
     manifest["runtime"]["entry"] = entry
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")

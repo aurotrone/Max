@@ -79,16 +79,16 @@ if (!values.subject) {
     ...process.env,
     HOME: out,
     USERPROFILE: out,
-    AUROTRONE_HOME: out,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_HOME: out,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
     XDG_CACHE_HOME: path.join(out, "cache"),
     TMPDIR: path.join(out, "tmp"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   fs.mkdirSync(env.TMPDIR);
   Object.assign(process.env, env);
-  fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, "{}");
+  fs.writeFileSync(env.MAX_CONFIG_PATH, "{}");
   const module = (file: string) => pathToFileURL(path.join(subject, "src", file)).href;
   const { captureUpdateDatabases, restoreFailedUpdateDatabases } = await import(
     module("cli/update-cli/update-command-database-backup.ts")
@@ -97,18 +97,18 @@ if (!values.subject) {
     module("cli/update-cli/update-command-database-receipts.ts")
   );
   const { beginDoctorMaintenance } = await import(module("commands/doctor-maintenance.ts"));
-  const { closeAurotroneStateDatabaseAsync, prepareAurotroneStateDatabaseSchema } = await import(
-    module("state/aurotrone-state-db.ts")
+  const { closeMaxStateDatabaseAsync, prepareMaxStateDatabaseSchema } = await import(
+    module("state/max-state-db.ts")
   );
   const { createUpdateRun, getUpdateRun } = await import(module("infra/update-run-ledger.ts"));
   const { openNodeSqliteDatabase } = await import(module("infra/node-sqlite.ts"));
-  const { AUROTRONE_STATE_SCHEMA_VERSION } = await import(
-    module("state/aurotrone-state-db-contract.ts")
+  const { MAX_STATE_SCHEMA_VERSION } = await import(
+    module("state/max-state-db-contract.ts")
   );
   const { runClientCredentialOperation } = await import(module("infra/client-credential-store.ts"));
   const run = createUpdateRun({ trigger: "cli" }, { env });
   assert.equal(run.phase, "requested");
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const unexpected = () => {
     throw new Error("Unrelated update orchestration");
   };
@@ -205,7 +205,7 @@ if (!values.subject) {
       assert(maintenance);
       try {
         const outcome = await maintenance.run(() =>
-          prepareAurotroneStateDatabaseSchema({ env }, "doctor"),
+          prepareMaxStateDatabaseSchema({ env }, "doctor"),
         );
         assert.deepEqual(outcome.warnings, []);
         await maintenance.releaseState();
@@ -218,7 +218,7 @@ if (!values.subject) {
         assert.equal(captured.backup.restoreRefusal, undefined);
       } finally {
         await maintenance.release();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
     });
     const identity = () =>
@@ -248,12 +248,12 @@ if (!values.subject) {
         true,
         JSON.stringify(result),
       );
-      using db = openNodeSqliteDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), {
+      using db = openNodeSqliteDatabase(path.join(stateDir, "state", "max.sqlite"), {
         readOnly: true,
       });
       assert.equal(
         db.prepare("PRAGMA user_version").get()?.user_version,
-        AUROTRONE_STATE_SCHEMA_VERSION,
+        MAX_STATE_SCHEMA_VERSION,
       );
       assert.deepEqual(getUpdateRun(run.runId, { env }), run);
     });
@@ -269,7 +269,7 @@ if (!values.subject) {
         }),
     );
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const { cleanupSnapshotOperations } = await import(
       module("infra/sqlite-readonly-location-cleanup.ts")
     );

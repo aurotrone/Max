@@ -6,11 +6,11 @@ RUN apt-get update \
 
 RUN corepack enable
 
-WORKDIR /workspace/aurotrone
+WORKDIR /workspace/max
 COPY . .
 
 # Source tests resolve workspace packages through aliases, outside the root
 # dependency graph. Install their isolated links along with the root tools.
-RUN AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL=1 pnpm install --frozen-lockfile --ignore-scripts
+RUN MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL=1 pnpm install --frozen-lockfile --ignore-scripts
 
 CMD ["bash"]

@@ -28,7 +28,7 @@ type ResumeStepRecord = Partial<Record<"conclusion" | "name", unknown>>;
 type ResumeJobRecord = Partial<Record<"conclusion" | "name" | "steps", unknown>>;
 type NpmPublication = { version: string; tarballSha512: string; document: unknown };
 
-export interface AurotroneNpmResumeValidationInput {
+export interface MaxNpmResumeValidationInput {
   canonicalWorkflowId: unknown;
   compareStatus: unknown;
   jobs: ResumeJobRecord[];
@@ -41,7 +41,7 @@ export interface AurotroneNpmResumeValidationInput {
 
 const SHA_PATTERN = /^[a-f0-9]{40}$/u;
 const RELEASE_PUBLISH_REF_PATTERN = /^release-publish\/([a-f0-9]{12})-([1-9][0-9]*)$/u;
-const WORKFLOW_PATH = ".github/workflows/aurotrone-npm-release.yml";
+const WORKFLOW_PATH = ".github/workflows/max-npm-release.yml";
 const GH_COMMAND_TIMEOUT_MS = 60_000;
 const publicationDocumentSchema = z.object({
   attestations: z.array(
@@ -73,7 +73,7 @@ const publicationStatementSchema = z.object({
 function resolvePublishedNpmRun(repo: string, publication: NpmPublication) {
   const document = publicationDocumentSchema.parse(publication.document);
   if (!/^[a-f0-9]{128}$/u.test(publication.tarballSha512)) {
-    fail("Aurotrone npm resume requires the exact downloaded tarball's SHA-512.");
+    fail("Max npm resume requires the exact downloaded tarball's SHA-512.");
   }
   const publishers = new Map<
     string,
@@ -92,7 +92,7 @@ function resolvePublishedNpmRun(repo: string, publication: NpmPublication) {
     if (
       !statement.subject.some(
         (subject) =>
-          subject.name === `pkg:npm/aurotrone@${publication.version}` &&
+          subject.name === `pkg:npm/max@${publication.version}` &&
           subject.digest.sha512 === publication.tarballSha512,
       )
     ) {
@@ -170,9 +170,9 @@ function resumeJobRecords(value: unknown): ResumeJobRecord[] {
   return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 
-export function isRecoverableAurotroneNpmRegistryReadbackFailure(jobs: unknown): boolean {
+export function isRecoverableMaxNpmRegistryReadbackFailure(jobs: unknown): boolean {
   const records = resumeJobRecords(jobs);
-  const publishJobs = records.filter((job) => job.name === "publish_aurotrone_npm");
+  const publishJobs = records.filter((job) => job.name === "publish_max_npm");
   const [publishJob] = publishJobs;
   if (publishJob?.conclusion !== "failure" || !Array.isArray(publishJob.steps)) {
     return false;
@@ -190,17 +190,17 @@ export function isRecoverableAurotroneNpmRegistryReadbackFailure(jobs: unknown):
   );
 }
 
-function hasAcceptedAurotroneNpmPublication(jobs: unknown): boolean {
+function hasAcceptedMaxNpmPublication(jobs: unknown): boolean {
   const records = resumeJobRecords(jobs);
   return (
-    records.some((job) => job.name === "publish_aurotrone_npm" && job.conclusion === "success") ||
-    isRecoverableAurotroneNpmRegistryReadbackFailure(records)
+    records.some((job) => job.name === "publish_max_npm" && job.conclusion === "success") ||
+    isRecoverableMaxNpmRegistryReadbackFailure(records)
   );
 }
 
 function requiredString(value: unknown, label: string): string {
   if (typeof value !== "string" || value.length === 0) {
-    fail(`Aurotrone npm resume run is missing ${label}.`);
+    fail(`Max npm resume run is missing ${label}.`);
   }
   return value;
 }
@@ -208,12 +208,12 @@ function requiredString(value: unknown, label: string): string {
 function requiredSha(value: unknown, label: string): string {
   const sha = requiredString(value, label);
   if (!SHA_PATTERN.test(sha)) {
-    fail(`Aurotrone npm resume run has invalid ${label}.`);
+    fail(`Max npm resume run has invalid ${label}.`);
   }
   return sha;
 }
 
-export function validateAurotroneNpmResumeRun({
+export function validateMaxNpmResumeRun({
   canonicalWorkflowId,
   compareStatus,
   jobs,
@@ -222,13 +222,13 @@ export function validateAurotroneNpmResumeRun({
   tagRef,
   trustedWorkflowFullRef,
   trustedWorkflowRef,
-}: AurotroneNpmResumeValidationInput) {
+}: MaxNpmResumeValidationInput) {
   const url = requiredString(run?.html_url, "html_url");
   const workflowRef = requiredString(trustedWorkflowRef, "trusted workflow ref");
   const workflowFullRef = requiredString(trustedWorkflowFullRef, "trusted workflow full ref");
   const workflowRefMatch = RELEASE_PUBLISH_REF_PATTERN.exec(workflowRef);
   if (!workflowRefMatch || workflowFullRef !== `refs/tags/${workflowRef}`) {
-    fail(`Aurotrone npm resume run has an untrusted workflow ref: ${url}`);
+    fail(`Max npm resume run has an untrusted workflow ref: ${url}`);
   }
 
   const branch = requiredString(run?.head_branch, "head_branch");
@@ -236,20 +236,20 @@ export function validateAurotroneNpmResumeRun({
   const path = requiredString(run?.path, "path");
   if (
     (run?.conclusion !== "success" &&
-      !(run?.conclusion === "failure" && isRecoverableAurotroneNpmRegistryReadbackFailure(jobs))) ||
+      !(run?.conclusion === "failure" && isRecoverableMaxNpmRegistryReadbackFailure(jobs))) ||
     run?.event !== "workflow_dispatch" ||
     path !== WORKFLOW_PATH ||
     run?.workflow_id !== canonicalWorkflowId ||
     branch !== workflowRef ||
     sha.slice(0, 12) !== workflowRefMatch[1]
   ) {
-    fail(`Aurotrone npm resume run has an untrusted workflow identity: ${url}`);
+    fail(`Max npm resume run has an untrusted workflow identity: ${url}`);
   }
 
   const tagObjectSha = requiredSha(tagRef?.object?.sha, "tooling tag object SHA");
   if (tagRef?.object?.type === "commit") {
     if (tagObjectSha !== sha) {
-      fail(`Aurotrone npm resume run protected tooling tag moved after dispatch: ${url}`);
+      fail(`Max npm resume run protected tooling tag moved after dispatch: ${url}`);
     }
   } else if (tagRef?.object?.type === "tag") {
     const tagCommitSha = requiredSha(tag?.object?.sha, "tooling tag commit SHA");
@@ -260,18 +260,18 @@ export function validateAurotroneNpmResumeRun({
       (compareStatus !== "ahead" && compareStatus !== "identical")
     ) {
       fail(
-        `Aurotrone npm resume run is not bound to a real, main-reachable protected tooling tag: ${url}`,
+        `Max npm resume run is not bound to a real, main-reachable protected tooling tag: ${url}`,
       );
     }
   } else {
-    fail(`Aurotrone npm resume run tooling ref is not a protected tag: ${url}`);
+    fail(`Max npm resume run tooling ref is not a protected tag: ${url}`);
   }
 
   if (
     !Array.isArray(jobs) ||
     !jobs.some((job) => job?.name === "validate_publish_request" && job?.conclusion === "success")
   ) {
-    fail(`Aurotrone npm resume run lacks successful parent release approval validation: ${url}`);
+    fail(`Max npm resume run lacks successful parent release approval validation: ${url}`);
   }
 
   return {
@@ -282,7 +282,7 @@ export function validateAurotroneNpmResumeRun({
   };
 }
 
-export function runAurotroneNpmResumeGh(
+export function runMaxNpmResumeGh(
   args: string[],
   params: {
     execFileSyncImpl?: typeof runGhCommand;
@@ -310,11 +310,11 @@ function runGhCommand(
   return execFileSync(command, args, options);
 }
 
-export function resolveAurotroneNpmResumeRun({
+export function resolveMaxNpmResumeRun({
   repo,
   runId: requestedRunId,
   publication,
-  runGh = runAurotroneNpmResumeGh,
+  runGh = runMaxNpmResumeGh,
 }: {
   repo: string;
   runId: string;
@@ -322,11 +322,11 @@ export function resolveAurotroneNpmResumeRun({
   runGh?: (args: string[]) => string;
 }) {
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u.test(repo)) {
-    fail("Aurotrone npm resume repository must be owner/name.");
+    fail("Max npm resume repository must be owner/name.");
   }
   const publisher = resolvePublishedNpmRun(repo, publication);
   if (requestedRunId && requestedRunId !== publisher.runId) {
-    fail("Aurotrone npm resume run does not match the published package's original publisher.");
+    fail("Max npm resume run does not match the published package's original publisher.");
   }
   const runId = publisher.runId;
   const trustedWorkflowFullRef = publisher.workflowRef;
@@ -337,7 +337,7 @@ export function resolveAurotroneNpmResumeRun({
   const trustedRefMatch = RELEASE_PUBLISH_REF_PATTERN.exec(trustedWorkflowRef);
   if (!trustedRefMatch || trustedWorkflowFullRef !== `refs/tags/${trustedWorkflowRef}`) {
     fail(
-      "Aurotrone npm resume trusted workflow identity must be an exact protected release-publish tag.",
+      "Max npm resume trusted workflow identity must be an exact protected release-publish tag.",
     );
   }
 
@@ -349,7 +349,7 @@ export function resolveAurotroneNpmResumeRun({
     !Number.isSafeInteger(publisher.runAttempt) ||
     run.run_attempt !== publisher.runAttempt
   ) {
-    fail("Aurotrone npm resume run no longer matches the published workflow SHA and attempt.");
+    fail("Max npm resume run no longer matches the published workflow SHA and attempt.");
   }
   const canonicalWorkflow = api(`actions/workflows/${WORKFLOW_PATH.split("/").at(-1)}`);
   const tagRef = resumeTagRecord(api(`git/ref/tags/${trustedWorkflowRef}`));
@@ -376,16 +376,16 @@ export function resolveAurotroneNpmResumeRun({
       "resume run jobs",
     ),
   );
-  if (!hasAcceptedAurotroneNpmPublication(jobs)) {
+  if (!hasAcceptedMaxNpmPublication(jobs)) {
     fail(
-      "Aurotrone npm resume run lacks a successful npm publish job or recoverable registry-readback receipt; preserve the original publication evidence.",
+      "Max npm resume run lacks a successful npm publish job or recoverable registry-readback receipt; preserve the original publication evidence.",
     );
   }
 
   return {
     runId,
     runAttempt: publisher.runAttempt,
-    ...validateAurotroneNpmResumeRun({
+    ...validateMaxNpmResumeRun({
       canonicalWorkflowId: isRecord(canonicalWorkflow) ? canonicalWorkflow.id : undefined,
       compareStatus: isRecord(comparison) ? comparison.status : undefined,
       jobs,
@@ -432,13 +432,13 @@ function parseArgs(argv: string[]) {
   };
 }
 
-export async function verifyAurotroneNpmResumeRun(
-  options: Parameters<typeof resolveAurotroneNpmResumeRun>[0],
+export async function verifyMaxNpmResumeRun(
+  options: Parameters<typeof resolveMaxNpmResumeRun>[0],
 ) {
-  const result = resolveAurotroneNpmResumeRun(options);
-  const { verifyNpmProvenanceAttestation } = await import("./aurotrone-npm-postpublish-verify.ts");
+  const result = resolveMaxNpmResumeRun(options);
+  const { verifyNpmProvenanceAttestation } = await import("./max-npm-postpublish-verify.ts");
   await verifyNpmProvenanceAttestation({
-    packageName: "aurotrone",
+    packageName: "max",
     version: options.publication.version,
     integrity: `sha512-${Buffer.from(options.publication.tarballSha512, "hex").toString("base64")}`,
     attestations: publicationDocumentSchema.parse(options.publication.document).attestations,
@@ -449,7 +449,7 @@ export async function verifyAurotroneNpmResumeRun(
 }
 
 async function main(argv: string[] = process.argv.slice(2)): Promise<void> {
-  const result = await verifyAurotroneNpmResumeRun(parseArgs(argv));
+  const result = await verifyMaxNpmResumeRun(parseArgs(argv));
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }
 

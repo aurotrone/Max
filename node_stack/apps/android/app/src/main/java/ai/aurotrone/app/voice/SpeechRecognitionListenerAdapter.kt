@@ -1,4 +1,4 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
 import android.os.Bundle
 import android.speech.RecognitionListener

@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneIPC
+import MaxIPC
 
 struct MacControlOptions {
     enum SecretSource: Equatable {

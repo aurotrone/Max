@@ -1,7 +1,7 @@
 import Synchronization
 import Testing
 import UserNotifications
-@testable import Aurotrone
+@testable import Max
 
 struct ApprovalNotificationCategoryRegistrationTests {
     enum Drift: CaseIterable, Sendable {
@@ -70,11 +70,11 @@ struct ApprovalNotificationCategoryRegistrationTests {
     }
 
     private static func exec(
-        actionID: String = "aurotrone.exec-approval.review",
+        actionID: String = "max.exec-approval.review",
         actionOptions: UNNotificationActionOptions = [.foreground]) -> UNNotificationCategory
     {
         UNNotificationCategory(
-            identifier: "aurotrone.exec-approval",
+            identifier: "max.exec-approval",
             actions: [UNNotificationAction(identifier: actionID, title: "Review", options: actionOptions)],
             intentIdentifiers: [],
             options: [])
@@ -85,9 +85,9 @@ struct ApprovalNotificationCategoryRegistrationTests {
         categoryOptions: UNNotificationCategoryOptions = []) -> UNNotificationCategory
     {
         UNNotificationCategory(
-            identifier: "aurotrone.plugin-approval",
+            identifier: "max.plugin-approval",
             actions: [UNNotificationAction(
-                identifier: "aurotrone.plugin-approval.review",
+                identifier: "max.plugin-approval.review",
                 title: title,
                 options: [.foreground])],
             intentIdentifiers: [],
@@ -96,7 +96,7 @@ struct ApprovalNotificationCategoryRegistrationTests {
 
     private static func watch() -> UNNotificationCategory {
         UNNotificationCategory(
-            identifier: "aurotrone.watch.prompt.category.r4-fixture",
+            identifier: "max.watch.prompt.category.r4-fixture",
             actions: [UNNotificationAction(identifier: "watch.remove", title: "Remove", options: [.destructive])],
             intentIdentifiers: [],
             options: [])

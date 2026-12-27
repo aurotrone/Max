@@ -1,67 +1,67 @@
 // swift-tools-version: 6.3
-// Package manifest for the Aurotrone macOS companion (menu bar app + IPC library).
+// Package manifest for the Max macOS companion (menu bar app + IPC library).
 
 import PackageDescription
 
 let package = Package(
-    name: "Aurotrone",
+    name: "Max",
     platforms: [
         .macOS("26.2"),
     ],
     products: [
-        .library(name: "AurotroneIPC", targets: ["AurotroneIPC"]),
-        .library(name: "AurotroneDiscovery", targets: ["AurotroneDiscovery"]),
-        .executable(name: "Aurotrone", targets: ["Aurotrone"]),
-        .executable(name: "aurotrone-mac", targets: ["AurotroneMacCLI"]),
+        .library(name: "MaxIPC", targets: ["MaxIPC"]),
+        .library(name: "MaxDiscovery", targets: ["MaxDiscovery"]),
+        .executable(name: "Max", targets: ["Max"]),
+        .executable(name: "max-mac", targets: ["MaxMacCLI"]),
     ],
     dependencies: [
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0"),
         .package(url: "https://github.com/swiftlang/swift-subprocess.git", from: "1.0.0"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.15.1"),
         .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1"),
-        .package(url: "https://github.com/aurotrone/Peekaboo.git", exact: "4.9.6"),
+        .package(url: "https://github.com/max/Peekaboo.git", exact: "4.9.6"),
         .package(url: "https://github.com/pointfreeco/swift-concurrency-extras", from: "1.4.1"),
-        .package(path: "../shared/AurotroneKit"),
-        .package(path: "../shared/AurotroneMLXTTSProtocol"),
-        .package(path: "../shared/AurotroneKit/Tests/AurotroneWebKitTestSupport"),
+        .package(path: "../shared/MaxKit"),
+        .package(path: "../shared/MaxMLXTTSProtocol"),
+        .package(path: "../shared/MaxKit/Tests/MaxWebKitTestSupport"),
         .package(path: "../swabble"),
     ],
     targets: [
         .target(
-            name: "AurotroneCameraPTZNative",
-            path: "Sources/AurotroneCameraPTZNative",
+            name: "MaxCameraPTZNative",
+            path: "Sources/MaxCameraPTZNative",
             publicHeadersPath: "include",
             linkerSettings: [
                 .linkedFramework("CoreFoundation"),
                 .linkedFramework("IOKit"),
             ]),
         .target(
-            name: "AurotroneIPC",
-            dependencies: [.product(name: "AurotroneNativeState", package: "AurotroneKit")],
+            name: "MaxIPC",
+            dependencies: [.product(name: "MaxNativeState", package: "MaxKit")],
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency"),
             ]),
         .target(
-            name: "AurotroneDiscovery",
+            name: "MaxDiscovery",
             dependencies: [
-                .product(name: "AurotroneKit", package: "AurotroneKit"),
+                .product(name: "MaxKit", package: "MaxKit"),
                 .product(name: "Subprocess", package: "swift-subprocess"),
             ],
-            path: "Sources/AurotroneDiscovery",
+            path: "Sources/MaxDiscovery",
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency"),
             ]),
         .executableTarget(
-            name: "Aurotrone",
+            name: "Max",
             dependencies: [
-                "AurotroneIPC",
-                "AurotroneDiscovery",
-                "AurotroneCameraPTZNative",
-                .product(name: "AurotroneNativeState", package: "AurotroneKit"),
-                .product(name: "AurotroneKit", package: "AurotroneKit"),
-                .product(name: "AurotroneChatUI", package: "AurotroneKit"),
-                .product(name: "AurotroneMLXTTSProtocol", package: "AurotroneMLXTTSProtocol"),
-                .product(name: "AurotroneProtocol", package: "AurotroneKit"),
+                "MaxIPC",
+                "MaxDiscovery",
+                "MaxCameraPTZNative",
+                .product(name: "MaxNativeState", package: "MaxKit"),
+                .product(name: "MaxKit", package: "MaxKit"),
+                .product(name: "MaxChatUI", package: "MaxKit"),
+                .product(name: "MaxMLXTTSProtocol", package: "MaxMLXTTSProtocol"),
+                .product(name: "MaxProtocol", package: "MaxKit"),
                 .product(name: "SwabbleKit", package: "swabble"),
                 .product(name: "Subprocess", package: "swift-subprocess"),
                 .product(name: "Logging", package: "swift-log"),
@@ -76,7 +76,7 @@ let package = Package(
                 "Resources/Localizable.xcstrings",
             ],
             resources: [
-                .copy("Resources/Aurotrone.icns"),
+                .copy("Resources/Max.icns"),
                 .copy("Resources/NativeSessionCatalogs.json"),
                 .copy("Resources/AppIcons"),
                 .copy("Resources/DeviceModels"),
@@ -86,31 +86,31 @@ let package = Package(
                 .enableUpcomingFeature("StrictConcurrency"),
             ]),
         .executableTarget(
-            name: "AurotroneMacCLI",
+            name: "MaxMacCLI",
             dependencies: [
-                "AurotroneIPC",
-                "AurotroneDiscovery",
-                .product(name: "AurotroneNativeState", package: "AurotroneKit"),
-                .product(name: "AurotroneKit", package: "AurotroneKit"),
-                .product(name: "AurotroneProtocol", package: "AurotroneKit"),
+                "MaxIPC",
+                "MaxDiscovery",
+                .product(name: "MaxNativeState", package: "MaxKit"),
+                .product(name: "MaxKit", package: "MaxKit"),
+                .product(name: "MaxProtocol", package: "MaxKit"),
             ],
-            path: "Sources/AurotroneMacCLI",
+            path: "Sources/MaxMacCLI",
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency"),
             ]),
         .testTarget(
-            name: "AurotroneIPCTests",
+            name: "MaxIPCTests",
             dependencies: [
-                "AurotroneIPC",
-                .product(name: "AurotroneNativeState", package: "AurotroneKit"),
-                "Aurotrone",
-                "AurotroneMacCLI",
-                "AurotroneDiscovery",
-                .product(name: "AurotroneWebKitTestSupport", package: "AurotroneWebKitTestSupport"),
-                .product(name: "AurotroneChatUI", package: "AurotroneKit"),
-                .product(name: "AurotroneKit", package: "AurotroneKit"),
-                .product(name: "AurotroneMLXTTSProtocol", package: "AurotroneMLXTTSProtocol"),
-                .product(name: "AurotroneProtocol", package: "AurotroneKit"),
+                "MaxIPC",
+                .product(name: "MaxNativeState", package: "MaxKit"),
+                "Max",
+                "MaxMacCLI",
+                "MaxDiscovery",
+                .product(name: "MaxWebKitTestSupport", package: "MaxWebKitTestSupport"),
+                .product(name: "MaxChatUI", package: "MaxKit"),
+                .product(name: "MaxKit", package: "MaxKit"),
+                .product(name: "MaxMLXTTSProtocol", package: "MaxMLXTTSProtocol"),
+                .product(name: "MaxProtocol", package: "MaxKit"),
                 .product(name: "SwabbleKit", package: "swabble"),
             ],
             swiftSettings: [

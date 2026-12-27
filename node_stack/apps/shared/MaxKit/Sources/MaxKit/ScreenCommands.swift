@@ -1,16 +1,16 @@
 import Foundation
 
-public enum AurotroneScreenCommand: String, Codable, Sendable {
+public enum MaxScreenCommand: String, Codable, Sendable {
     case snapshot = "screen.snapshot"
     case record = "screen.record"
 }
 
-public enum AurotroneScreenSnapshotFormat: String, Codable, Sendable {
+public enum MaxScreenSnapshotFormat: String, Codable, Sendable {
     case jpeg
     case png
 }
 
-public struct AurotroneScreenRecordParams: Codable, Sendable, Equatable {
+public struct MaxScreenRecordParams: Codable, Sendable, Equatable {
     public var screenIndex: Int?
     public var durationMs: Int?
     public var fps: Double?

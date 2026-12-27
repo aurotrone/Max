@@ -117,7 +117,7 @@ else:
                     wrapper.chmod(0o755)
                     run_env = dict(env, PATH=f"{bin_dir}:{env['PATH']}", GIT_METRICS_DIR=str(metrics),
                                    GIT_TRACE2_EVENT=str(sample / "trace.jsonl"),
-                                   AUROTRONE_STATE_DIR=str(sample / "state"))
+                                   MAX_STATE_DIR=str(sample / "state"))
                     argv = ["node", "--import", "./scripts/tsx.mjs", "scripts/perf/worktree-size-measure.ts",
                             "--repo", str(clone), "--ref", tip, "--hydrate-objects", str(objects),
                             "--iterations", "1" if args.concurrent else "2"]

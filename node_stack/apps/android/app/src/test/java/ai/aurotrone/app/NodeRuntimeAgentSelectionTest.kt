@@ -1,18 +1,18 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.chat.AndroidClientDatabases
-import ai.aurotrone.app.chat.ChatCacheScope
-import ai.aurotrone.app.chat.ChatController
-import ai.aurotrone.app.chat.ChatSessionDeletion
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.chat.ChatSessionPatch
-import ai.aurotrone.app.chat.selectChatAgentSessionKey
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayHelloSummary
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.voice.TalkModeManager
+import ai.max.app.chat.AndroidClientDatabases
+import ai.max.app.chat.ChatCacheScope
+import ai.max.app.chat.ChatController
+import ai.max.app.chat.ChatSessionDeletion
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.chat.ChatSessionPatch
+import ai.max.app.chat.selectChatAgentSessionKey
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayHelloSummary
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.voice.TalkModeManager
 import android.content.Context
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -844,7 +844,7 @@ class NodeRuntimeAgentSelectionTest {
     val app = RuntimeEnvironment.getApplication()
     val securePrefs =
       app.getSharedPreferences(
-        "aurotrone.node.secure.test.${UUID.randomUUID()}",
+        "max.node.secure.test.${UUID.randomUUID()}",
         Context.MODE_PRIVATE,
       )
     val runtime = NodeRuntime(app, SecurePrefs(app, securePrefsOverride = securePrefs))
@@ -2363,7 +2363,7 @@ class NodeRuntimeAgentSelectionTest {
     val app = RuntimeEnvironment.getApplication()
     val securePrefs =
       app.getSharedPreferences(
-        "aurotrone.node.session.selection.test.${UUID.randomUUID()}",
+        "max.node.session.selection.test.${UUID.randomUUID()}",
         Context.MODE_PRIVATE,
       )
     return NodeRuntime(app, SecurePrefs(app, securePrefsOverride = securePrefs), initialReconnectSuppressed = true)

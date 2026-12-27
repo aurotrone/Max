@@ -1,9 +1,9 @@
 import AppKit
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import SwiftUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct AgentEventStoreTests {
@@ -17,7 +17,7 @@ struct AgentEventStoreTests {
             seq: 1,
             stream: "test",
             ts: 0,
-            data: [:] as [String: AurotroneProtocol.AnyCodable],
+            data: [:] as [String: MaxProtocol.AnyCodable],
             summary: nil))
         #expect(store.events.count == 1)
 
@@ -34,7 +34,7 @@ struct AgentEventStoreTests {
                 seq: i,
                 stream: "test",
                 ts: Double(i),
-                data: [:] as [String: AurotroneProtocol.AnyCodable],
+                data: [:] as [String: MaxProtocol.AnyCodable],
                 summary: nil))
         }
 
@@ -94,7 +94,7 @@ struct AgentEventsWindowRowIdentityTests {
             seq: seq,
             stream: stream,
             ts: Double(seq),
-            data: [:] as [String: AurotroneProtocol.AnyCodable],
+            data: [:] as [String: MaxProtocol.AnyCodable],
             summary: nil)
     }
 

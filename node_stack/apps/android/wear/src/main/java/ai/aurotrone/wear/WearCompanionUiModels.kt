@@ -1,7 +1,7 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
-import ai.aurotrone.wear.shared.WearProxyCapability
-import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
+import ai.max.wear.shared.WearProxyCapability
+import ai.max.wear.shared.WearRealtimeTalkSnapshot
 import androidx.annotation.StringRes
 
 internal enum class WearGatewayState {

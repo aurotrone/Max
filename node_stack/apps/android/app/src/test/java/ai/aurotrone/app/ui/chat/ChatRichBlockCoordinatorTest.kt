@@ -1,4 +1,4 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

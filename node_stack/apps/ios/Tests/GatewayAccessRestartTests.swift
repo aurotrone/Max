@@ -1,9 +1,9 @@
 import CryptoKit
 import Darwin
 import Foundation
-import AurotroneKit
+import MaxKit
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 private final class AccessRestartBundleMarker: NSObject {}
 
@@ -77,7 +77,7 @@ private enum AccessRestartProof {
     }
 
     static func environment(_ key: String) throws -> String {
-        try XCTUnwrap(ProcessInfo.processInfo.environment["AUROTRONE_ACCESS_RESTART_" + key])
+        try XCTUnwrap(ProcessInfo.processInfo.environment["MAX_ACCESS_RESTART_" + key])
     }
 
     static func nonce() throws -> String {
@@ -156,7 +156,7 @@ private enum AccessRestartProof {
 @MainActor
 final class GatewayAccessRestartTests: XCTestCase {
     func testAcknowledgedSignOutSurvivesProcessRestart() async throws {
-        try XCTSkipIf(ProcessInfo.processInfo.environment["AUROTRONE_ACCESS_RESTART_NONCE"] == nil)
+        try XCTSkipIf(ProcessInfo.processInfo.environment["MAX_ACCESS_RESTART_NONCE"] == nil)
         let simulator = try XCTUnwrap(ProcessInfo.processInfo.environment["SIMULATOR_UDID"])
         try AccessRestartProof.require(simulator == AccessRestartProof.environment("DEVICE"))
         let url = try AccessRestartProof.receiptURL()

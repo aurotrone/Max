@@ -24,7 +24,7 @@ actor DiagnosticsFileLog {
             ?? FileManager().homeDirectoryForCurrentUser.appendingPathComponent("Library", isDirectory: true)
         return library
             .appendingPathComponent("Logs", isDirectory: true)
-            .appendingPathComponent("Aurotrone", isDirectory: true)
+            .appendingPathComponent("Max", isDirectory: true)
     }
 
     nonisolated static func logFileURL() -> URL {

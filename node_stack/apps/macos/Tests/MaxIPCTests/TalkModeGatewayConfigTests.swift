@@ -1,6 +1,6 @@
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct TalkModeGatewayConfigTests {
     @Test func `configured ElevenLabs key takes precedence over the environment`() {

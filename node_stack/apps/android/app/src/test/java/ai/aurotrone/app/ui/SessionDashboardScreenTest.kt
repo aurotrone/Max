@@ -1,6 +1,6 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.buildNodeMainSessionKey
+import ai.max.app.buildNodeMainSessionKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -29,7 +29,7 @@ class SessionDashboardScreenTest {
   fun originRuleDropsBasePathAndKeepsPort() {
     assertEquals(
       "https://gateway.example.com:8443",
-      controlUiOriginRule("https://gateway.example.com:8443/aurotrone"),
+      controlUiOriginRule("https://gateway.example.com:8443/max"),
     )
     assertEquals("http://[::1]:18789", controlUiOriginRule("http://[::1]:18789"))
   }
@@ -38,12 +38,12 @@ class SessionDashboardScreenTest {
   fun dashboardUrlKeepsConfiguredControlUiBasePathAndDropsOldQuery() {
     val url =
       sessionDashboardUrl(
-        baseUrl = "https://gateway.example.com:8443/aurotrone?stale=true#old",
+        baseUrl = "https://gateway.example.com:8443/max?stale=true#old",
         sessionKey = "agent:main:qa",
       )
 
     assertEquals(
-      "https://gateway.example.com:8443/aurotrone/dashboard/main/~key/qa",
+      "https://gateway.example.com:8443/max/dashboard/main/~key/qa",
       url,
     )
   }

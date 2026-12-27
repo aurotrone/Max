@@ -1,6 +1,6 @@
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct OnboardingConnectPhaseTests {
     @Test func `previous error remains visible while reconnecting`() {

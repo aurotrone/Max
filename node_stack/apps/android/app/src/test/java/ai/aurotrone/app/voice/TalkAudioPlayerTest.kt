@@ -1,4 +1,4 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
 import android.media.AudioFormat
 import android.media.MediaPlayer

@@ -1,11 +1,11 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatAgentActivity
-import ai.aurotrone.app.chat.ChatMessage
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.chat.ChatMessageProvenance
-import ai.aurotrone.app.chat.ChatToolActivity
-import ai.aurotrone.app.chat.ChatTranscriptMarker
+import ai.max.app.chat.ChatAgentActivity
+import ai.max.app.chat.ChatMessage
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatMessageProvenance
+import ai.max.app.chat.ChatToolActivity
+import ai.max.app.chat.ChatTranscriptMarker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test

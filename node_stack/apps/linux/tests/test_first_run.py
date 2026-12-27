@@ -42,7 +42,7 @@ class FirstRunChoiceTests(unittest.TestCase):
             )
 
         controls = [
-            node("Welcome to Aurotrone", "heading"),
+            node("Welcome to Max", "heading"),
             node("Where should your assistant live?", "heading"),
             node("Get started", "push button"),
             node("On another computer", "toggle button"),
@@ -56,11 +56,11 @@ class FirstRunChoiceTests(unittest.TestCase):
             node("", "text", "Enter a Gateway URL to continue."),
             node("", "text", "Enter an SSH target to continue."),
             node(local_name, "toggle button", local_name),
-            node("Install bundled Aurotrone", "push button"),
+            node("Install bundled Max", "push button"),
             # The discovery panel's separate version text is hidden on the choice screen.
             node("", "text", "Bundled with app v1.2.3", visible=other_bundle_text),
         ]
-        owner = node("Aurotrone", "application", children=controls)
+        owner = node("Max", "application", children=controls)
         desktop = node("", "desktop", children=[owner])
         atspi = SimpleNamespace(
             get_desktop=lambda _index: desktop,
@@ -79,12 +79,12 @@ class FirstRunChoiceTests(unittest.TestCase):
         self.exercise_choices(
             "On this computer Bundled with app v1.2.3 · JIT. Installs and starts automatically. Recommended"
         )
-        self.assertNotIn("Install bundled Aurotrone", self.actions)
+        self.assertNotIn("Install bundled Max", self.actions)
 
     def test_bundle_text_elsewhere_does_not_qualify_the_local_choice(self):
         with self.assertRaisesRegex(RuntimeError, "Timed out waiting"):
             self.exercise_choices("On this computer Private to this computer.", other_bundle_text=True)
-        self.assertNotIn("Install bundled Aurotrone", self.actions)
+        self.assertNotIn("Install bundled Max", self.actions)
 
 
 class GatewayPointerTests(unittest.TestCase):
@@ -92,7 +92,7 @@ class GatewayPointerTests(unittest.TestCase):
         fixture = GatewaySwitchFixture.__new__(GatewaySwitchFixture)
         fixture.chrome = Mock()
         fixture.chrome.until.side_effect = lambda predicate, _label: predicate()
-        fixture.windows = Mock(return_value={"1": "Aurotrone"})
+        fixture.windows = Mock(return_value={"1": "Max"})
         fixture.capture = Mock()
         fixture.open_native_menu = Mock()
         atspi = SimpleNamespace(
@@ -133,7 +133,7 @@ class OnboardingResourcesTests(unittest.TestCase):
     def test_stages_the_compiled_runtime_without_a_parallel_installer(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            binary = root / "source/aurotrone-desktop"
+            binary = root / "source/max-desktop"
             runtime = binary.parent / "desktop-runtime"
             (runtime / "bin").mkdir(parents=True)
             binary.write_bytes(b"synthetic native binary")
@@ -169,12 +169,12 @@ class OnboardingResourcesTests(unittest.TestCase):
                 }))
                 stage_onboarding_runtime(runtime)
                 manifest = json.loads((runtime / "manifest.json").read_text())
-                entry = "package/node_modules/aurotrone/aurotrone.mjs"
+                entry = "package/node_modules/max/Max.mjs"
                 content = (Path(__file__).parent / "fixtures/onboarding-cli.mjs").read_bytes()
                 self.assertEqual(manifest, {"revision": "pinned", "files": {
                     "bin/bun": "runtime-hash", entry: hashlib.sha256(content).hexdigest(),
                 }, "runtime": {"flavor": "jit", "executable": "bin/bun", "entry": entry}})
-                self.assertEqual((runtime / entry).read_bytes(), b"AUROTRONE-BUN-RUNTIME-V1\n" + content)
+                self.assertEqual((runtime / entry).read_bytes(), b"MAX-BUN-RUNTIME-V1\n" + content)
                 self.assertFalse((package / "old.js").exists())
                 self.assertFalse(copied.exists())
 
@@ -192,7 +192,7 @@ class OnboardingResourcesTests(unittest.TestCase):
     def test_missing_runtime_resources_fail_before_launch(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            binary = root / "aurotrone-desktop"
+            binary = root / "max-desktop"
             binary.write_bytes(b"synthetic native binary")
             with patch.dict(os.environ, {"HOME": str(root / "home")}):
                 fixture = GatewayOnboardingFixture.__new__(GatewayOnboardingFixture)
@@ -205,7 +205,7 @@ class OnboardingCliTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.home = Path(temporary.name).resolve()
-        self.launcher = self.home / ".aurotrone/bin/aurotrone"
+        self.launcher = self.home / ".max/bin/max"
         self.launcher.parent.mkdir(parents=True)
         self.launcher.write_text("#!/bin/sh\nexit 0\n")
         self.launcher.chmod(0o755)
@@ -241,8 +241,8 @@ class OnboardingCliTests(unittest.TestCase):
 
     def test_terminal_setup_then_baseline_and_retry_preserve_the_profile(self):
         self.assertEqual(self.succeeds("setup", "--terminal-path", self.launcher), {"ok": True})
-        config = self.home / ".aurotrone/aurotrone.json"
-        for relative in (".aurotrone/aurotrone.json", "fixture-runtime-baseline.json",
+        config = self.home / ".max/Max.json"
+        for relative in (".max/Max.json", "fixture-runtime-baseline.json",
                          "fixture-runtime-installed.json", "fixture-runtime-install-attempts"):
             self.assertFalse((self.home / relative).exists())
         self.assertEqual(self.launcher.read_text(), "#!/bin/sh\nexit 0\n")
@@ -273,8 +273,8 @@ class OnboardingCliTests(unittest.TestCase):
         for args in (
             ("setup", "--terminal-path"),
             ("setup", "--terminal-path", self.launcher, "--json"),
-            ("setup", "--terminal-path", self.home / "foreign/aurotrone"),
-            ("setup", "--terminal-path", self.launcher.parent / "../bin/aurotrone"),
+            ("setup", "--terminal-path", self.home / "foreign/max"),
+            ("setup", "--terminal-path", self.launcher.parent / "../bin/max"),
             ("setup", "--unknown-terminal-flag", self.launcher),
         ):
             with self.subTest(args=args):

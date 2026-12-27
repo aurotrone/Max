@@ -210,7 +210,7 @@ function applyDefaultParallelVitestWorkerBudget(
   env: NodeJS.ProcessEnv,
   concurrency: number,
 ) {
-  if (env.AUROTRONE_VITEST_MAX_WORKERS || env.AUROTRONE_TEST_WORKERS || isCiLikeEnv(env)) {
+  if (env.MAX_VITEST_MAX_WORKERS || env.MAX_TEST_WORKERS || isCiLikeEnv(env)) {
     return specs;
   }
   const { vitestMaxWorkers } = resolveLocalFullSuiteProfile(env);
@@ -218,7 +218,7 @@ function applyDefaultParallelVitestWorkerBudget(
     ...spec,
     env: {
       ...spec.env,
-      AUROTRONE_VITEST_MAX_WORKERS: String(
+      MAX_VITEST_MAX_WORKERS: String(
         isExclusiveCiTestConfig(spec.config) ? concurrency : vitestMaxWorkers,
       ),
     },
@@ -423,7 +423,7 @@ export async function runTestProjects(
           changedTargetArgs,
         });
   const inheritedIncludePatterns = rawRunSpecs.some((spec) => !spec.includeFilePath)
-    ? loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", baseEnv)
+    ? loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", baseEnv)
     : null;
   for (const spec of rawRunSpecs) {
     spec.cliLaunch = cliLaunch;
@@ -653,9 +653,9 @@ export async function runTestProjects(
     const focusedCiShard =
       !isFullSuiteRun &&
       isCiLikeEnv(baseEnv) &&
-      Boolean(baseEnv.AUROTRONE_VITEST_SHARD_NAME?.trim());
+      Boolean(baseEnv.MAX_VITEST_SHARD_NAME?.trim());
     const isExplicitParallelMultiConfigRun =
-      Boolean(baseEnv.AUROTRONE_TEST_PROJECTS_PARALLEL) &&
+      Boolean(baseEnv.MAX_TEST_PROJECTS_PARALLEL) &&
       runSpecs.length > 1 &&
       !runSpecs.some((spec) => spec.watchMode);
     const isParallelShardRun =
@@ -664,8 +664,8 @@ export async function runTestProjects(
       exactTargetRun &&
       runSpecs.length > 1 &&
       isCiLikeEnv(baseEnv) &&
-      !baseEnv.AUROTRONE_TEST_PROJECTS_PARALLEL?.trim() &&
-      baseEnv.AUROTRONE_TEST_PROJECTS_SERIAL !== "1" &&
+      !baseEnv.MAX_TEST_PROJECTS_PARALLEL?.trim() &&
+      baseEnv.MAX_TEST_PROJECTS_SERIAL !== "1" &&
       shouldUseDetachedVitestProcessGroup() &&
       runnable.every(({ execution }) =>
         canParallelizeVitestOutput(execution!.options, reports !== null),

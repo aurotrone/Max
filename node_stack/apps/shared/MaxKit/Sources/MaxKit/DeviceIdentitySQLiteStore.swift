@@ -1,7 +1,7 @@
 import CryptoKit
 import Darwin
 import Foundation
-import AurotroneNativeState
+import MaxNativeState
 
 enum DeviceIdentitySQLiteStore {
     private static let maximumLegacyIdentityBytes = 64 * 1024
@@ -17,7 +17,7 @@ enum DeviceIdentitySQLiteStore {
                 do { return try self.material(row).identity } catch {
                     throw DeviceIdentityStore.storageError(
                         "Local device identity row \"\(profile.rawValue)\" in \(destinationStateDirURL.path): " +
-                            "\(error.localizedDescription). Run aurotrone doctor --fix")
+                            "\(error.localizedDescription). Run max doctor --fix")
                 }
             }
             let material = DeviceIdentityStore.generateMaterial()
@@ -26,7 +26,7 @@ enum DeviceIdentitySQLiteStore {
     }
 
     static func prepareLegacy(
-        owner: AurotroneClientCredentialStore,
+        owner: MaxClientCredentialStore,
         root: URL,
         profile: GatewayDeviceIdentityProfile,
         sources: [DeviceIdentityPaths.LegacyIdentitySource]) throws
@@ -40,7 +40,7 @@ enum DeviceIdentitySQLiteStore {
         for source in sources {
             if FileManager.default.fileExists(atPath: source.identityURL.path + ".doctor-importing") {
                 throw DeviceIdentityStore
-                    .storageError("Device identity Doctor import is pending; run aurotrone doctor --fix")
+                    .storageError("Device identity Doctor import is pending; run max doctor --fix")
             }
             for suffix in ["", ".native-importing"] {
                 let url = URL(fileURLWithPath: source.identityURL.path + suffix)
@@ -86,7 +86,7 @@ enum DeviceIdentitySQLiteStore {
         try DeviceAuthStore.prepareLegacy(owner: owner, profile: profile, stateDirectoryURL: root, fallback: auth)
     }
 
-    private static func row(_ material: DeviceIdentityMaterial, key: String) -> AurotroneClientCredentialStore.Identity {
+    private static func row(_ material: DeviceIdentityMaterial, key: String) -> MaxClientCredentialStore.Identity {
         .init(
             key: key,
             deviceID: material.identity.deviceId,
@@ -96,7 +96,7 @@ enum DeviceIdentitySQLiteStore {
             updatedAtMs: material.identity.createdAtMs)
     }
 
-    private static func material(_ row: AurotroneClientCredentialStore.Identity) throws -> DeviceIdentityMaterial {
+    private static func material(_ row: MaxClientCredentialStore.Identity) throws -> DeviceIdentityMaterial {
         try DeviceIdentityStore.material(
             deviceId: row.deviceID,
             publicKeyPEM: row.publicKeyPEM,
@@ -110,8 +110,8 @@ enum DeviceIdentitySQLiteStore {
             if errno == ENOENT { return nil }
             throw DeviceIdentityStore.storageError("Could not inspect legacy credential source")
         }
-        let rootPath = try AurotroneClientCredentialStore.canonicalPath(root)
-        let canonical = try AurotroneClientCredentialStore.canonicalPath(url)
+        let rootPath = try MaxClientCredentialStore.canonicalPath(root)
+        let canonical = try MaxClientCredentialStore.canonicalPath(url)
         guard before.st_mode & S_IFMT == S_IFREG, before.st_nlink == 1,
               before.st_size <= maximumBytes,
               canonical.hasPrefix(rootPath + "/"),

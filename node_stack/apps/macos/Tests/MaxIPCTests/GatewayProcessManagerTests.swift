@@ -3,9 +3,9 @@ import Foundation
 import Observation
 import Synchronization
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
-@testable import AurotroneNativeState
+@testable import Max
+@testable import MaxKit
+@testable import MaxNativeState
 
 @Suite(.serialized)
 @MainActor
@@ -15,8 +15,8 @@ struct GatewayProcessManagerTests {
     private let manager = GatewayProcessManager()
 
     @Test func `colliding profile ports cannot attach another profile gateway`() {
-        let first = AppProfile(environment: ["AUROTRONE_PROFILE": "p1402"])
-        let second = AppProfile(environment: ["AUROTRONE_PROFILE": "p2380"])
+        let first = AppProfile(environment: ["MAX_PROFILE": "p1402"])
+        let second = AppProfile(environment: ["MAX_PROFILE": "p2380"])
         #expect(first.defaultGatewayPort == 55636)
         #expect(second.defaultGatewayPort == 55636)
         #expect(GatewayProcessManager.profileAllowsExistingGatewayAttachment(
@@ -253,7 +253,7 @@ struct GatewayProcessManagerTests {
                 } else {
                     #expect(error is GatewayHostingError)
                     #expect(error.localizedDescription ==
-                        "This Gateway is no longer hosted by Aurotrone.app. Update it with its installation owner.")
+                        "This Gateway is no longer hosted by Max.app. Update it with its installation owner.")
                 }
             }
             await interruption.value
@@ -406,8 +406,8 @@ struct GatewayProcessManagerTests {
             .write(to: URL(fileURLWithPath: configPath))
         defer { try? FileManager.default.removeItem(atPath: configPath) }
         let environment: [String: String?] = [
-            "AUROTRONE_CONFIG_PATH": configPath,
-            "AUROTRONE_GATEWAY_PORT": nil,
+            "MAX_CONFIG_PATH": configPath,
+            "MAX_GATEWAY_PORT": nil,
         ]
         return try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: isolatedHome,
@@ -432,7 +432,7 @@ struct GatewayProcessManagerTests {
         _ body: () async throws -> T) async throws -> T
     {
         let marker = temporaryDirectoryForTests()
-            .appendingPathComponent("aurotrone-launchagent-marker-\(UUID().uuidString)")
+            .appendingPathComponent("max-launchagent-marker-\(UUID().uuidString)")
         return try await self.withGatewayConfig(mode: mode, port: port, homeDirectory: homeDirectory) {
             GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(marker)
             GatewayLaunchAgentManager.setTestingInterceptDaemonCommands(true) { arguments in
@@ -468,7 +468,7 @@ struct GatewayProcessManagerTests {
             at: plist.deletingLastPathComponent(), withIntermediateDirectories: true)
         let arguments = [
             runtime.appendingPathComponent("bin/bun").path,
-            runtime.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs").path,
+            runtime.appendingPathComponent("lib/node_modules/max/Max.mjs").path,
             "gateway", "--port", String(port),
         ]
         try PropertyListSerialization.data(
@@ -496,8 +496,8 @@ struct GatewayProcessManagerTests {
 
     private func gatewayDescriptor(
         pid: Int32,
-        command: String = "aurotrone-gateway",
-        executablePath: String = "/tmp/aurotrone-gateway") -> PortGuardian.Descriptor
+        command: String = "max-gateway",
+        executablePath: String = "/tmp/max-gateway") -> PortGuardian.Descriptor
     {
         PortGuardian.Descriptor(pid: pid, command: command, executablePath: executablePath)
     }
@@ -583,7 +583,7 @@ struct GatewayProcessManagerTests {
           "loaded":true,
           "runtimeIntent":{"status":"known","stored":false,"revision":"absent"},
           "runtime":{"status":"running","pid":\(pid)},
-          "command":{"programArguments":["aurotrone","gateway","--port","\(port)"]},
+          "command":{"programArguments":["max","gateway","--port","\(port)"]},
           "configAudit":\(configAudit)
         }}
         """
@@ -681,7 +681,7 @@ struct GatewayProcessManagerTests {
             }
             defaults.removeObject(forKey: GatewayLaunchAgentManager.resumeCommandKey)
             defaults.removeObject(forKey: GatewayHosting.defaultsKey)
-            try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: wrapper)
+            try Data("#!/bin/sh\nexec /operator/max \"$@\"\n".utf8).write(to: wrapper)
             let external = GatewayProcessManager()
             try external.initializeGatewayHosting()
             #expect(external.installation == .external)
@@ -692,11 +692,11 @@ struct GatewayProcessManagerTests {
 
     private func makeLegacyNodeInstall(packageOnly: Bool = false) throws -> (URL, URL, URL, URL) {
         let state = AppProfile.current.stateDirectoryURL(homeDirectory: LaunchAgentPlist.homeDirectoryURL)
-        setenv("AUROTRONE_STATE_DIR", state.path, 1)
+        setenv("MAX_STATE_DIR", state.path, 1)
         let node = state.appendingPathComponent("tools/node/bin/node")
-        let package = state.appendingPathComponent("tools/node/lib/node_modules/aurotrone")
+        let package = state.appendingPathComponent("tools/node/lib/node_modules/max")
         let entry = package.appendingPathComponent("dist/entry.js")
-        let wrapper = state.appendingPathComponent("bin/aurotrone")
+        let wrapper = state.appendingPathComponent("bin/max")
         for directory in [
             node.deletingLastPathComponent(),
             entry.deletingLastPathComponent(),
@@ -707,7 +707,7 @@ struct GatewayProcessManagerTests {
         try Data("#!/bin/sh\nexit 91\n".utf8).write(to: node)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: node.path)
         try Data("// legacy package fixture\n".utf8).write(to: entry)
-        try Data(#"{"name":"aurotrone","version":"2026.9.7"}"#.utf8)
+        try Data(#"{"name":"max","version":"2026.9.7"}"#.utf8)
             .write(to: package.appendingPathComponent("package.json"))
         if !packageOnly {
             try Data(("#!/usr/bin/env bash\nset -euo pipefail\nexec \"" + node.path + "\" \"" + entry
@@ -763,7 +763,7 @@ struct GatewayProcessManagerTests {
                                 atPath: alias.path,
                                 withDestinationPath: "node-v26.2.0")
                         } else {
-                            try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: wrapper)
+                            try Data("#!/bin/sh\nexec /operator/max \"$@\"\n".utf8).write(to: wrapper)
                         }
                     } catch { Issue.record(error) }
                 }
@@ -774,7 +774,7 @@ struct GatewayProcessManagerTests {
             if change == "runtime-alias" {
                 #expect(try FileManager.default.destinationOfSymbolicLink(atPath: alias.path) == "node-v26.2.0")
             } else {
-                #expect(try String(contentsOf: wrapper, encoding: .utf8).contains("/operator/aurotrone"))
+                #expect(try String(contentsOf: wrapper, encoding: .utf8).contains("/operator/max"))
             }
         }
     }
@@ -799,12 +799,12 @@ struct GatewayProcessManagerTests {
                 at: plist.deletingLastPathComponent(),
                 withIntermediateDirectories: true)
             let prefix = definition == "unsupported-command"
-                ? [state.appendingPathComponent("bin/aurotrone").path]
+                ? [state.appendingPathComponent("bin/max").path]
                 : [
                     state.appendingPathComponent("tools/node-version/bin/node").path,
                     definition.hasSuffix("runtime-intent")
-                        ? state.appendingPathComponent("tools/node-version/lib/node_modules/aurotrone/aurotrone.mjs").path
-                        : LaunchAgentPlist.homeDirectoryURL.appendingPathComponent("outside-package/aurotrone.mjs").path,
+                        ? state.appendingPathComponent("tools/node-version/lib/node_modules/max/Max.mjs").path
+                        : LaunchAgentPlist.homeDirectoryURL.appendingPathComponent("outside-package/max.mjs").path,
                 ]
             if definition == "unknown-runtime-intent" {
                 GatewayLaunchAgentManager.setTestingDaemonStatusPayload(
@@ -862,7 +862,7 @@ struct GatewayProcessManagerTests {
             defer { manager.retainedServiceCLI = nil }
             let state = AppProfile.current.stateDirectoryURL()
             // This fixture models the app's fixed profile state; the enclosing isolation restores the env.
-            setenv("AUROTRONE_STATE_DIR", state.path, 1)
+            setenv("MAX_STATE_DIR", state.path, 1)
             let executable = switch runtimeLocation {
             case "managed-node", "pinned-managed-node": state.appendingPathComponent("tools/node/bin/node").path
             case "operator-node": "/operator/node"
@@ -870,14 +870,14 @@ struct GatewayProcessManagerTests {
             default: state.appendingPathComponent("runtime/build-one/bin/bun").path
             }
             let package = runtimeLocation.hasSuffix("bun")
-                ? "runtime/build-one/lib/node_modules/aurotrone/aurotrone.mjs"
-                : "lib/node_modules/aurotrone/aurotrone.mjs"
+                ? "runtime/build-one/lib/node_modules/max/Max.mjs"
+                : "lib/node_modules/max/Max.mjs"
             let prefix = [executable, state.appendingPathComponent(package).path]
             let pending = runtimeLocation == "pending-bun"
             let hadRuntimePin = runtimeLocation == "pinned-managed-node"
             if pending {
                 GatewayLaunchAgentManager.setTestingDaemonStatusPayload(
-                    #"{"service":{"runtimeIntent":{"status":"migrationPending","nextStep":"run aurotrone doctor"}}}"#)
+                    #"{"service":{"runtimeIntent":{"status":"migrationPending","nextStep":"run max doctor"}}}"#)
             }
             if hadRuntimePin {
                 GatewayLaunchAgentManager.setTestingDaemonStatusPayload(Self.pinnedStatus(executable: executable))
@@ -889,7 +889,7 @@ struct GatewayProcessManagerTests {
                 at: artifacts.environment.deletingLastPathComponent(),
                 withIntermediateDirectories: true)
             try Data("#!/bin/sh\nexec \"$@\"\n".utf8).write(to: artifacts.wrapper)
-            try Data(("export CHANNEL_FIXTURE='synthetic'\nexport AUROTRONE_SQLITE_LIBRARY='" + sqlite + "'\n").utf8)
+            try Data(("export CHANNEL_FIXTURE='synthetic'\nexport MAX_SQLITE_LIBRARY='" + sqlite + "'\n").utf8)
                 .write(to: artifacts.environment)
             let plist = GatewayLaunchAgentManager.plistURL(
                 homeDirectory: LaunchAgentPlist.homeDirectoryURL,
@@ -955,14 +955,14 @@ struct GatewayProcessManagerTests {
     {
         try await self.withLaunchAgentEnvironment {
             let state = AppProfile.current.stateDirectoryURL()
-            setenv("AUROTRONE_STATE_DIR", state.path, 1)
+            setenv("MAX_STATE_DIR", state.path, 1)
             defer { AppDefaults.standard.removeObject(forKey: GatewayLaunchAgentManager.resumeCommandKey) }
             let old = BundledRuntime(root: state.appendingPathComponent("runtime/previous-build"))
             let replacement = BundledRuntime(root: state.appendingPathComponent("runtime/new-build"))
             let original = GatewayLaunchAgentManager.InstalledServiceCLI(
                 prefix: [operatorRuntime ? "/operator/bun" : old.bun.path, old.cliCommand[1]],
                 sqliteLibrary: old.sqliteLibrary.path,
-                environment: ["FIXTURE_SERVICE": "retained", "AUROTRONE_SQLITE_LIBRARY": old.sqliteLibrary.path],
+                environment: ["FIXTURE_SERVICE": "retained", "MAX_SQLITE_LIBRARY": old.sqliteLibrary.path],
                 usesGeneratedEnvironment: true,
                 hadRuntimePin: true)
             let artifacts = GatewayLaunchAgentManager.generatedEnvironmentArtifacts(
@@ -971,7 +971,7 @@ struct GatewayProcessManagerTests {
                 at: artifacts.environment.deletingLastPathComponent(),
                 withIntermediateDirectories: true)
             try Data("#!/bin/sh\n".utf8).write(to: artifacts.wrapper)
-            try Data(("export FIXTURE_SERVICE='retained'\nexport AUROTRONE_SQLITE_LIBRARY='" + old.sqliteLibrary
+            try Data(("export FIXTURE_SERVICE='retained'\nexport MAX_SQLITE_LIBRARY='" + old.sqliteLibrary
                     .path + "'\n").utf8)
                 .write(to: artifacts.environment)
             try AppDefaults.standard.set(
@@ -1017,7 +1017,7 @@ struct GatewayProcessManagerTests {
             #expect(FileManager.default.contentsEqual(
                 atPath: replacement.serviceBun.path, andPath: replacement.bun.path) == !operatorRuntime)
             #expect(resumed.retainedServiceCLI?.sqliteLibrary == expected.sqliteLibrary)
-            #expect(resumed.retainedServiceCLI?.environment["AUROTRONE_SQLITE_LIBRARY"] == expected.sqliteLibrary)
+            #expect(resumed.retainedServiceCLI?.environment["MAX_SQLITE_LIBRARY"] == expected.sqliteLibrary)
         }
     }
 
@@ -1030,7 +1030,7 @@ struct GatewayProcessManagerTests {
             defer { AppDefaults.standard.removeObject(forKey: GatewayLaunchAgentManager.resumeCommandKey) }
             let data = try JSONSerialization.data(withJSONObject: ["prefix": [
                 "/operator/node",
-                "/operator/aurotrone.mjs",
+                "/operator/max.mjs",
             ]])
             AppDefaults.standard.set(data, forKey: GatewayLaunchAgentManager.resumeCommandKey)
             let error = await self.manager.enableLaunchAgentIfNeeded(port: 29871).error
@@ -1058,7 +1058,7 @@ struct GatewayProcessManagerTests {
     @Test func `pause clears migration failure and resumes through the retained Node install`() async throws {
         try await self.withLaunchAgentEnvironment {
             let manager = self.manager
-            let prefix = ["/fixture/tools/node/bin/node", "/fixture/lib/node_modules/aurotrone/aurotrone.mjs"]
+            let prefix = ["/fixture/tools/node/bin/node", "/fixture/lib/node_modules/max/Max.mjs"]
             manager.retainedServiceCLI = .init(prefix: prefix, sqliteLibrary: nil)
             defer { manager.retainedServiceCLI = nil }
             manager.nodeMigrationFailure = "The core version update is offline."
@@ -1081,7 +1081,7 @@ struct GatewayProcessManagerTests {
             let manager = self.manager
             defer { manager.retainedServiceCLI = nil }
             try "trap 'exit 0' TERM\nIFS= read -r value\n".write(
-                to: root.appendingPathComponent("aurotrone.mjs"), atomically: true, encoding: .utf8)
+                to: root.appendingPathComponent("max.mjs"), atomically: true, encoding: .utf8)
             let pid = try await manager.childSupervisor.start(configuration: .init(
                 bun: URL(fileURLWithPath: "/bin/sh"),
                 packageRoot: root,
@@ -1096,7 +1096,7 @@ struct GatewayProcessManagerTests {
                     at: plist.deletingLastPathComponent(), withIntermediateDirectories: true)
                 let arguments = [
                     runtime.appendingPathComponent("bin/bun").path,
-                    runtime.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs").path,
+                    runtime.appendingPathComponent("lib/node_modules/max/Max.mjs").path,
                     "gateway", "--port", "29871",
                 ]
                 try PropertyListSerialization.data(
@@ -1130,7 +1130,7 @@ struct GatewayProcessManagerTests {
             appState.connectionMode = .local
             defer { appState.connectionMode = previousMode }
             let state = AppProfile.current.stateDirectoryURL()
-            setenv("AUROTRONE_STATE_DIR", state.path, 1)
+            setenv("MAX_STATE_DIR", state.path, 1)
             let serviceEnvironment = state.appendingPathComponent("service-env")
             try #require(!FileManager.default.fileExists(atPath: serviceEnvironment.path))
             defer { try? FileManager.default.removeItem(at: serviceEnvironment) }
@@ -1162,7 +1162,7 @@ struct GatewayProcessManagerTests {
                 Issue.record("loss-prone hosting change was accepted")
             } catch {
                 #expect(error.localizedDescription.contains("Gateway settings exist only in its service definition"))
-                #expect(error.localizedDescription.contains("aurotrone gateway install --force"))
+                #expect(error.localizedDescription.contains("max gateway install --force"))
             }
             #expect(manager.gatewayHosting == .service)
             #expect(try Data(contentsOf: plist) == definition)
@@ -1262,7 +1262,7 @@ struct GatewayProcessManagerTests {
             GatewayLaunchAgentManager.setTestingInterceptDaemonCommands(true, resolveCLI: { _, _ in
                 resolving.open()
                 await finishResolution.wait()
-                return .executable(["aurotrone"])
+                return .executable(["max"])
             })
             let manager = self.manager
             manager.desiredActive = true
@@ -1418,10 +1418,10 @@ struct GatewayProcessManagerTests {
 
     @Test func `a launcher service names its selected release through the slot`() {
         let state = AppProfile.current.stateDirectoryURL()
-        let launcher = state.appendingPathComponent("git-install/aurotrone-launcher.mjs").path
+        let launcher = state.appendingPathComponent("git-install/max-launcher.mjs").path
         #expect(GatewayLaunchAgentManager.launcherSelectedPrefix(["/fixture/bun", "--no-install", launcher]) ==
-            ["/fixture/bun", "--no-install", state.appendingPathComponent("git-install/aurotrone/aurotrone.mjs").path])
-        let direct = ["/fixture/bun", "/fixture/runtime/build/lib/node_modules/aurotrone/dist/index.js"]
+            ["/fixture/bun", "--no-install", state.appendingPathComponent("git-install/max/Max.mjs").path])
+        let direct = ["/fixture/bun", "/fixture/runtime/build/lib/node_modules/max/dist/index.js"]
         #expect(GatewayLaunchAgentManager.launcherSelectedPrefix(direct) == direct)
     }
 
@@ -1455,7 +1455,7 @@ struct GatewayProcessManagerTests {
                 try Data("operator-owned replacement".utf8).write(to: authority.plist)
             }
             let bun = "/fixture/runtime/previous-build/bin/bun"
-            let entrypoint = "/fixture/runtime/previous-build/lib/node_modules/aurotrone/dist/index.js"
+            let entrypoint = "/fixture/runtime/previous-build/lib/node_modules/max/dist/index.js"
             let cli = GatewayLaunchAgentManager.InstalledServiceCLI(
                 prefix: [bun, entrypoint], sqliteLibrary: "/fixture/runtime/previous-build/lib/libsqlite3.dylib",
                 environment: ["CHANNEL_FIXTURE": "synthetic"])
@@ -1492,7 +1492,7 @@ struct GatewayProcessManagerTests {
             #expect(install[pathIndex + 1] == bun)
             #expect(Array(install.suffix(5)) == [
                 "--restore-service-cli",
-                #"{"entrypoint":"/fixture/runtime/previous-build/lib/node_modules/aurotrone/dist/index.js","executable":"/fixture/runtime/previous-build/bin/bun","sqliteLibrary":"/fixture/runtime/previous-build/lib/libsqlite3.dylib"}"#,
+                #"{"entrypoint":"/fixture/runtime/previous-build/lib/node_modules/max/dist/index.js","executable":"/fixture/runtime/previous-build/bin/bun","sqliteLibrary":"/fixture/runtime/previous-build/lib/libsqlite3.dylib"}"#,
                 "--expected-runtime-pin", #"{"definition":null,"revision":"before-restore"}"#, "--json",
             ])
         }
@@ -1625,7 +1625,7 @@ struct GatewayProcessManagerTests {
                     "--runtime-path",
                     previous.bun.path,
                     "--restore-service-cli",
-                    #"{"entrypoint":"/fixture/runtime/previous-build/lib/node_modules/aurotrone/dist/index.js","executable":"/fixture/runtime/previous-build/bin/bun","sqliteLibrary":"/fixture/runtime/previous-build/lib/libsqlite3.dylib"}"#,
+                    #"{"entrypoint":"/fixture/runtime/previous-build/lib/node_modules/max/dist/index.js","executable":"/fixture/runtime/previous-build/bin/bun","sqliteLibrary":"/fixture/runtime/previous-build/lib/libsqlite3.dylib"}"#,
                     "--expected-runtime-pin",
                     #"{"definition":"failed-service","revision":"before-restore"}"#,
                 ],
@@ -1641,7 +1641,7 @@ struct GatewayProcessManagerTests {
             let manager = self.manager
             manager.desiredActive = true
             let cli = GatewayLaunchAgentManager.InstalledServiceCLI(
-                prefix: ["/fixture/runtime/previous/bin/bun", "/fixture/aurotrone.mjs"], sqliteLibrary: nil)
+                prefix: ["/fixture/runtime/previous/bin/bun", "/fixture/max.mjs"], sqliteLibrary: nil)
             let result = await manager.enableLaunchAgentIfNeeded(
                 port: 29871,
                 serviceForRestoration: .init(
@@ -2052,7 +2052,7 @@ struct GatewayProcessManagerTests {
         let inspectedService = Mutex(false)
         let inspection = AsyncTestGate()
         let inspectionError = "launchctl inspection failed"
-        let guidance = "aurotrone gateway status --deep"
+        let guidance = "max gateway status --deep"
         let healthError = "fixture health rejected"
         let statusPayload = """
         {"ok":false,"error":"\(inspectionError)","hints":["\(guidance)"]}
@@ -2366,7 +2366,7 @@ struct GatewayProcessManagerTests {
                   "loaded":true,
                   "runtimeIntent":{"status":"known","stored":false,"revision":"absent"},
                   "runtime":{"status":"stopped"},
-                  "command":{"programArguments":["aurotrone","gateway","--port","\(port)"]},
+                  "command":{"programArguments":["max","gateway","--port","\(port)"]},
                   "configAudit":{"ok":true,"issues":[]}
                 }}
                 """,
@@ -2375,7 +2375,7 @@ struct GatewayProcessManagerTests {
                   "loaded":true,
                   "runtimeIntent":{"status":"known","stored":false,"revision":"absent"},
                   "runtime":{"status":"running","pid":4242},
-                  "command":{"programArguments":["aurotrone","gateway","--port","19084"]},
+                  "command":{"programArguments":["max","gateway","--port","19084"]},
                   "configAudit":{"ok":true,"issues":[]}
                 }}
                 """,
@@ -2384,7 +2384,7 @@ struct GatewayProcessManagerTests {
                   "loaded":true,
                   "runtimeIntent":{"status":"known","stored":false,"revision":"absent"},
                   "runtime":{"status":"running","pid":4242},
-                  "command":{"programArguments":["aurotrone","gateway","--port","\(port)"]},
+                  "command":{"programArguments":["max","gateway","--port","\(port)"]},
                   "configAudit":{"ok":false,"issues":[{"code":"gateway-entrypoint-mismatch"}]}
                 }}
                 """,
@@ -2628,8 +2628,8 @@ struct GatewayProcessManagerTests {
                         guard let id = GatewayWebSocketTestSupport.requestID(from: message) else { return }
                         let replacement = PortGuardian.Descriptor(
                             pid: 4343,
-                            command: "aurotrone-gateway",
-                            executablePath: "/tmp/aurotrone-gateway")
+                            command: "max-gateway",
+                            executablePath: "/tmp/max-gateway")
                         await PortGuardian.shared.setTestingDescriptor(replacement, forPort: port)
                         task.emitReceiveSuccess(.data(GatewayWebSocketTestSupport.okResponseData(id: id)))
                     })
@@ -2649,7 +2649,7 @@ struct GatewayProcessManagerTests {
             }
 
             let stateDir = FileManager.default.temporaryDirectory
-                .appendingPathComponent("aurotrone-gateway-pid-refresh-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("max-gateway-pid-refresh-\(UUID().uuidString)", isDirectory: true)
             defer { try? FileManager.default.removeItem(at: stateDir) }
             let ready = await DeviceIdentityStore.withStateDirectory(stateDir) {
                 await manager.waitForGatewayReady(timeout: 0.5)
@@ -2703,18 +2703,18 @@ struct GatewayProcessManagerTests {
         maintenanceFinishes: Bool) async throws
     {
         let stateDir = temporaryDirectoryForTests()
-            .appendingPathComponent("aurotrone-identity-maintenance-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-identity-maintenance-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: stateDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: stateDir) }
-        let databaseURL = stateDir.appendingPathComponent("state/aurotrone.sqlite")
-        let credentialsURL = AurotroneClientCredentialStore.databaseURL(rootURL: stateDir)
-        let ownerURL = try AurotroneNativeStateAdmission.processOwnerURL(databaseURL: databaseURL, uid: getuid())
+        let databaseURL = stateDir.appendingPathComponent("state/max.sqlite")
+        let credentialsURL = MaxClientCredentialStore.databaseURL(rootURL: stateDir)
+        let ownerURL = try MaxNativeStateAdmission.processOwnerURL(databaseURL: databaseURL, uid: getuid())
         try FileManager.default.createDirectory(
             at: ownerURL.deletingLastPathComponent(),
             withIntermediateDirectories: true)
         try JSONSerialization.data(withJSONObject: [
             "pid": getpid(), "createdAt": "2026-10-16T00:00:00.000Z",
-            "configPath": stateDir.appendingPathComponent("aurotrone.json").path,
+            "configPath": stateDir.appendingPathComponent("max.json").path,
             "role": "sqlite-maintenance", "stateOwnerKind": "schema",
         ]).write(to: ownerURL)
 
@@ -2852,7 +2852,7 @@ struct GatewayProcessManagerTests {
         coreReadyInPayload: Bool) async throws
     {
         let stateDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-gateway-ready-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-gateway-ready-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: stateDir) }
         try await self.withLaunchAgentEnvironment {
             try await DeviceIdentityStore.withStateDirectory(stateDir) {
@@ -3232,7 +3232,7 @@ struct GatewayProcessManagerTests {
         }
         let payload = """
         {"service":{"loaded":true,"runtime":{"status":"stopped"}},
-        "lastError":"Gateway ownership could not be verified. If the recorded holder has stopped, run `aurotrone gateway recover-lock` to inspect it."}
+        "lastError":"Gateway ownership could not be verified. If the recorded holder has stopped, run `max gateway recover-lock` to inspect it."}
         """
         try await self.withLaunchAgentEnvironment(port: port, statusPayload: payload) {
             manager.lastFailureReason = nil
@@ -3255,7 +3255,7 @@ struct GatewayProcessManagerTests {
                 return
             }
             #expect(reason.contains("may be from an earlier run"))
-            #expect(reason.contains("aurotrone gateway recover-lock"))
+            #expect(reason.contains("max gateway recover-lock"))
             #expect(manager.lastFailureReason == reason)
             #expect(!manager._testHasLaunchAgentReadinessFailure())
             #expect(GatewayLaunchAgentManager.testingDaemonCommandCallsSnapshot() == [
@@ -3686,7 +3686,7 @@ struct GatewayProcessManagerTests {
                 let data = try PropertyListSerialization.data(
                     fromPropertyList: ["ProgramArguments": [
                         node.appendingPathComponent("bin/node").path,
-                        node.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs").path,
+                        node.appendingPathComponent("lib/node_modules/max/Max.mjs").path,
                         "gateway",
                     ]], format: .xml, options: 0)
                 try data.write(to: plist)
@@ -3734,7 +3734,7 @@ struct GatewayProcessManagerTests {
             _ = await manager._testAttachExistingGatewayAfterPendingDisable(port: port)
             await connection.shutdown()
 
-            let configPath = try #require(ProcessInfo.processInfo.environment["AUROTRONE_CONFIG_PATH"])
+            let configPath = try #require(ProcessInfo.processInfo.environment["MAX_CONFIG_PATH"])
             try Data(#"{"gateway":{"mode":"remote"}}"#.utf8)
                 .write(to: URL(fileURLWithPath: configPath))
             manager.stop()
@@ -3759,7 +3759,7 @@ struct GatewayProcessManagerTests {
             "[/tmp/author-profile/device.json (deviceId: device-a)]; all sources preserved."
         let reason = try await self.attachFailureReason {
             throw NSError(
-                domain: "ai.aurotrone.device-identity-store",
+                domain: "ai.max.device-identity-store",
                 code: 2,
                 userInfo: [NSLocalizedDescriptionKey: conflict])
         }
@@ -3915,8 +3915,8 @@ struct GatewayProcessManagerTests {
                         }
                         let replacement = PortGuardian.Descriptor(
                             pid: 4343,
-                            command: "aurotrone-gateway",
-                            executablePath: "/tmp/aurotrone-gateway")
+                            command: "max-gateway",
+                            executablePath: "/tmp/max-gateway")
                         await PortGuardian.shared.setTestingDescriptor(replacement, forPort: port)
                         let json = """
                         {
@@ -3959,7 +3959,7 @@ struct GatewayProcessManagerTests {
                 #expect(details.contains("port \(port)"))
                 #expect(details.contains("Telegram linked"))
                 #expect(details.contains("auth 1m"))
-                #expect(details.contains("pid 4343 aurotrone-gateway @ /tmp/aurotrone-gateway"))
+                #expect(details.contains("pid 4343 max-gateway @ /tmp/max-gateway"))
                 #expect(manager._testControlChannelRefreshForces().last == true)
                 await cleanup()
             } catch {

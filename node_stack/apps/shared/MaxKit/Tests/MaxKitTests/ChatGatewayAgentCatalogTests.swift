@@ -1,18 +1,18 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatGatewayAgentCatalogTests {
     @Test func `unnamed roster agents retain their id until an identity arrives`() throws {
         let data = Data(#"{"defaultId":"main","mainKey":"main","scope":"per-sender","agents":[{"id":"main"}]}"#.utf8)
-        let catalog = try AurotroneChatGatewayPayloadCodec.decodeAgentsList(data)
+        let catalog = try MaxChatGatewayPayloadCodec.decodeAgentsList(data)
         #expect(catalog.agents.first?.displayName == "main")
     }
 
     @Test func `identity requests target the listed agent without a session alias`() {
-        let request = AurotroneChatGatewayRequests.agentIdentity(agentID: " research ")
+        let request = MaxChatGatewayRequests.agentIdentity(agentID: " research ")
         #expect(request.method == "agent.identity.get")
         #expect(request.params == ["agentId": AnyCodable("research")])
     }
@@ -25,7 +25,7 @@ struct ChatGatewayAgentCatalogTests {
         (String(repeating: "🦞", count: 26), String(repeating: "🦞", count: 25)),
     ])
     func `names match the web normalization bound`(name: String, expected: String) {
-        #expect(AurotroneChatAgentChoice(id: "main", name: name).displayName == expected)
+        #expect(MaxChatAgentChoice(id: "main", name: name).displayName == expected)
     }
 
     @Test(arguments: [
@@ -46,22 +46,22 @@ struct ChatGatewayAgentCatalogTests {
         avatar: String,
         expected: String?)
     {
-        let agent = AurotroneChatAgentChoice(id: "main", name: "Research", emoji: avatar)
+        let agent = MaxChatAgentChoice(id: "main", name: "Research", emoji: avatar)
         #expect(agent.emoji == expected)
     }
 
     @Test(arguments: [("Research", "Re"), ("👩🏽‍💻🇦🇹🦞", "👩🏽‍💻🇦🇹"), ("🦞", "🦞")])
     func `badges clamp text to two complete graphemes`(avatar: String, expected: String) {
-        let agent = AurotroneChatAgentChoice(id: "main", emoji: avatar)
+        let agent = MaxChatAgentChoice(id: "main", emoji: avatar)
         #expect(agent.emoji == avatar)
         #expect(agent.avatarText == expected)
     }
 
     @Test func `picker is usable before identity responses and updates without resetting selection`() async {
         let options = ChatNewSessionAgentOptions()
-        let lease = AurotroneChatNewSessionRouteLease(
+        let lease = MaxChatNewSessionRouteLease(
             loadAgents: { onUpdate in
-                try await AurotroneChatAgentsListResponse.load(
+                try await MaxChatAgentsListResponse.load(
                     request: { request in
                         if request.method == "agents.list" {
                             return Data(
@@ -105,9 +105,9 @@ struct ChatGatewayAgentCatalogTests {
         }
         let route = Route()
         let options = ChatNewSessionAgentOptions()
-        let lease = AurotroneChatNewSessionRouteLease(
+        let lease = MaxChatNewSessionRouteLease(
             loadAgents: { onUpdate in
-                try await AurotroneChatAgentsListResponse.load(
+                try await MaxChatAgentsListResponse.load(
                     request: { request in
                         if request.method == "agents.list" {
                             return Data(
@@ -133,8 +133,8 @@ struct ChatGatewayAgentCatalogTests {
     }
 
     @Test func `catalog hydration preserves configured identity routing and roster order`() async throws {
-        var updates: [AurotroneChatAgentsListResponse] = []
-        try await AurotroneChatAgentsListResponse.load(
+        var updates: [MaxChatAgentsListResponse] = []
+        try await MaxChatAgentsListResponse.load(
             request: { request in
                 if request.method == "agents.list" {
                     #expect(request.params.isEmpty)
@@ -178,8 +178,8 @@ struct ChatGatewayAgentCatalogTests {
     func `published catalogs preserve image sources without changing text avatars`(
         resolvedAvatar: String, identityAgent: String, expectedAvatar: String) async throws
     {
-        var updates: [AurotroneChatAgentsListResponse] = []
-        try await AurotroneChatAgentsListResponse.load(
+        var updates: [MaxChatAgentsListResponse] = []
+        try await MaxChatAgentsListResponse.load(
             request: { request in
                 if request.method == "agents.list" {
                     return Data(
@@ -210,9 +210,9 @@ struct ChatGatewayAgentCatalogTests {
     }
 
     @Test func `agent image routes stay on the connected Gateway and retain their revision`() throws {
-        let context = try AurotroneChatSourceContext(
+        let context = try MaxChatSourceContext(
             gatewayURL: #require(URL(string: "https://gateway.test/socket")), basePath: "/control")
-        #expect(AurotroneSidebarAgentAvatarSource.resourceURL(
+        #expect(MaxSidebarAgentAvatarSource.resourceURL(
             "/control/avatar/research?v=2#ignored", context: context)?.absoluteString ==
             "https://gateway.test/control/avatar/research?v=2")
         for source in [
@@ -220,21 +220,21 @@ struct ChatGatewayAgentCatalogTests {
             "/control/avatar/research/extra", "/control/avatar/", "/control/avatar/%2e%2e",
             "/control/avatar/%zz", "/control/api/secrets", "/avatar/research", "/control\\avatar/research",
         ] {
-            #expect(AurotroneSidebarAgentAvatarSource.resourceURL(source, context: context) == nil)
+            #expect(MaxSidebarAgentAvatarSource.resourceURL(source, context: context) == nil)
         }
-        #expect(AurotroneSidebarAgentAvatarSource.inlineData("data:image/png;base64,YQ==") == Data([97]))
-        #expect(AurotroneSidebarAgentAvatarSource.inlineData("data:image/svg+xml,%3Csvg%2F%3E") == Data("<svg/>".utf8))
-        #expect(AurotroneSidebarAgentAvatarSource.inlineData("data:image/png,%89PNG") == Data([137, 80, 78, 71]))
-        #expect(AurotroneSidebarAgentAvatarSource.inlineData("data:text/plain;base64,YQ==") == nil)
-        #expect(AurotroneSidebarAgentAvatarSource.inlineData("data:image/png;base64,invalid") == nil)
-        #expect(AurotroneSidebarAgentAvatarSource.inlineData(
+        #expect(MaxSidebarAgentAvatarSource.inlineData("data:image/png;base64,YQ==") == Data([97]))
+        #expect(MaxSidebarAgentAvatarSource.inlineData("data:image/svg+xml,%3Csvg%2F%3E") == Data("<svg/>".utf8))
+        #expect(MaxSidebarAgentAvatarSource.inlineData("data:image/png,%89PNG") == Data([137, 80, 78, 71]))
+        #expect(MaxSidebarAgentAvatarSource.inlineData("data:text/plain;base64,YQ==") == nil)
+        #expect(MaxSidebarAgentAvatarSource.inlineData("data:image/png;base64,invalid") == nil)
+        #expect(MaxSidebarAgentAvatarSource.inlineData(
             "data:image/png;base64," + Data(repeating: 0, count: 2 * 1024 * 1024 + 1).base64EncodedString()) == nil)
     }
 
     @Test func `identity refreshes replace prior names and isolate failed or mismatched identities`() async throws {
         for name in ["First identity", "Updated identity"] {
-            var catalog: AurotroneChatAgentsListResponse?
-            try await AurotroneChatAgentsListResponse.load(
+            var catalog: MaxChatAgentsListResponse?
+            try await MaxChatAgentsListResponse.load(
                 request: { request in
                     if request.method == "agents.list" {
                         return Data(
@@ -261,7 +261,7 @@ struct ChatGatewayAgentCatalogTests {
 
     @Test func `a retired connection cannot publish a partially hydrated catalog`() async {
         await #expect(throws: CancellationError.self) {
-            try await AurotroneChatAgentsListResponse.load(
+            try await MaxChatAgentsListResponse.load(
                 request: { request in
                     if request.method == "agents.list" {
                         return Data(
@@ -277,7 +277,7 @@ struct ChatGatewayAgentCatalogTests {
 
     @Test func `scoped legacy session rows retain their owner without rewriting global keys`() throws {
         let data = Data(#"{"sessions":[{"key":"global"},{"key":"agent:research:global"}]}"#.utf8)
-        let result = try AurotroneChatGatewayPayloadCodec.decodeSessionsList(data, agentID: "main")
+        let result = try MaxChatGatewayPayloadCodec.decodeSessionsList(data, agentID: "main")
         #expect(result.sessions.map(\.key) == ["global", "agent:research:global"])
         #expect(result.sessions.map(\.agentId) == ["main", "research"])
     }
@@ -288,8 +288,8 @@ struct ChatGatewayAgentCatalogTests {
         {"defaultId":"system","mainKey":"main","scope":"per-sender","agents":\(agents)}
         """.utf8)
 
-        #expect(try AurotroneChatGatewayPayloadCodec.decodeAgentsList(data) ==
-            AurotroneChatAgentsListResponse(
+        #expect(try MaxChatGatewayPayloadCodec.decodeAgentsList(data) ==
+            MaxChatAgentsListResponse(
                 defaultId: "system",
                 agents: [],
                 sessionRoutingContract: "per-sender|main|system"))
@@ -303,11 +303,11 @@ struct ChatGatewayAgentCatalogTests {
             """#
                 .utf8)
 
-        let catalog = try AurotroneChatGatewayPayloadCodec.decodeAgentsList(data)
+        let catalog = try MaxChatGatewayPayloadCodec.decodeAgentsList(data)
 
         #expect(catalog.sessionRoutingContract == "global|inbox|ops")
         #expect(catalog.agents == [
-            AurotroneChatAgentChoice(id: "ops", name: "Operations", emoji: "🛠️", workspaceGit: true),
+            MaxChatAgentChoice(id: "ops", name: "Operations", emoji: "🛠️", workspaceGit: true),
         ])
     }
 
@@ -318,7 +318,7 @@ struct ChatGatewayAgentCatalogTests {
     ])
     func `malformed gateway rosters retain protocol decoding failures`(payload: String) {
         #expect(throws: DecodingError.self) {
-            try AurotroneChatGatewayPayloadCodec.decodeAgentsList(Data(payload.utf8))
+            try MaxChatGatewayPayloadCodec.decodeAgentsList(Data(payload.utf8))
         }
     }
 }

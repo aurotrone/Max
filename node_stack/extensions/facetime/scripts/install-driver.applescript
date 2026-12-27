@@ -9,7 +9,7 @@ on run argv
 	set expectedVerifierDigest to "4f402898b1b9c8b230bef1c6c26675a26981d2bbccb8ebe25cf2bb3095470eb3"
 	set expectedTransactionDigest to "ddc19e86c01e66a25672a3494a47e24b2ee6c0609dc4d78e37d492522b7609b3"
 	set protectedCommand to "set -eu; umask 077; " & ¬
-		"work=$(/usr/bin/mktemp -d /private/tmp/aurotrone-driver-install.XXXXXX); " & ¬
+		"work=$(/usr/bin/mktemp -d /private/tmp/max-driver-install.XXXXXX); " & ¬
 		"cleanup() { if test -x /usr/bin/trash; then /usr/bin/trash \"$work\"; else /usr/bin/python3 -I -c 'import os, shutil, sys; p=sys.argv[1]; shutil.rmtree(p) if os.path.isdir(p) and not os.path.islink(p) else (os.unlink(p) if os.path.lexists(p) else None)' \"$work\"; fi; }; " & ¬
 		"trap cleanup EXIT; /bin/chmod 700 \"$work\"; " & ¬
 		"/usr/bin/ditto " & quoted form of sourceInstaller & " \"$work/install-driver-root.sh\"; " & ¬

@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 struct CronJobsListLite: Decodable {
     let jobs: [CronJob]

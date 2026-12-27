@@ -1,7 +1,7 @@
 import UIKit
 import XCTest
 
-/// Drives the real share-sheet path: Photos -> share -> Aurotrone compose card.
+/// Drives the real share-sheet path: Photos -> share -> Max compose card.
 /// The ordinary case expects an unpaired simulator. Integration cases opt in
 /// to manually prepared, task-owned fixtures; see apps/ios/README.md.
 @MainActor
@@ -13,8 +13,8 @@ final class ShareExtensionUITests: XCTestCase {
 
     func testComposeCardStatesInShareSheet() throws {
         try XCTSkipIf(
-            ProcessInfo.processInfo.environment["AUROTRONE_IOS_SHARE_PROOF"] != nil,
-            "Run the unpaired case separately without AUROTRONE_IOS_SHARE_PROOF.")
+            ProcessInfo.processInfo.environment["MAX_IOS_SHARE_PROOF"] != nil,
+            "Run the unpaired case separately without MAX_IOS_SHARE_PROOF.")
         try exerciseShare(mode: nil)
     }
 
@@ -50,16 +50,16 @@ final class ShareExtensionUITests: XCTestCase {
     }
 
     private func requireProofMode(_ expected: ProofMode) throws {
-        guard let value = ProcessInfo.processInfo.environment["AUROTRONE_IOS_SHARE_PROOF"] else {
+        guard let value = ProcessInfo.processInfo.environment["MAX_IOS_SHARE_PROOF"] else {
             throw XCTSkip("Prepare a dedicated simulator and owned Share fixtures, then set " +
-                "TEST_RUNNER_AUROTRONE_IOS_SHARE_PROOF=wire or gateway; see apps/ios/README.md.")
+                "TEST_RUNNER_MAX_IOS_SHARE_PROOF=wire or gateway; see apps/ios/README.md.")
         }
-        let selected = try XCTUnwrap(ProofMode(rawValue: value), "AUROTRONE_IOS_SHARE_PROOF must be wire or gateway.")
-        try XCTSkipUnless(selected == expected, "Requires AUROTRONE_IOS_SHARE_PROOF=" + expected.rawValue)
+        let selected = try XCTUnwrap(ProofMode(rawValue: value), "MAX_IOS_SHARE_PROOF must be wire or gateway.")
+        try XCTSkipUnless(selected == expected, "Requires MAX_IOS_SHARE_PROOF=" + expected.rawValue)
     }
 
     private func exerciseShare(mode: String?) throws {
-        let photos = try openAurotronePhotoShareSheet()
+        let photos = try openMaxPhotoShareSheet()
         let shareButton = photos.buttons["Share"].firstMatch
 
         let draft = photos.textViews["share-compose.draft"]
@@ -130,7 +130,7 @@ final class ShareExtensionUITests: XCTestCase {
             switch mode {
             case "message_too_large", "real_oversized": expected = "The message is too long. Shorten it and try again."
             case "invalid_attachments": expected = "The Gateway could not accept the attachments. Remove them and share again."
-            case "legacy", "malformed", "wrong_event": expected = "Gateway admission could not be confirmed. Check Aurotrone before retrying, and update your Gateway."
+            case "legacy", "malformed", "wrong_event": expected = "Gateway admission could not be confirmed. Check Max before retrying, and update your Gateway."
             default: expected = nil
             }
             if let expected {
@@ -173,7 +173,7 @@ final class ShareExtensionUITests: XCTestCase {
 @MainActor
 extension XCTestCase {
     /// Shared Photos entry point for disconnected compose and paired-delivery proof.
-    func openAurotronePhotoShareSheet() throws -> XCUIApplication {
+    func openMaxPhotoShareSheet() throws -> XCUIApplication {
         let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow")
         addUIInterruptionMonitor(withDescription: "Photos notifications") { alert in
             for title in ["Don’t Allow", "Don't Allow", "Not Now"] where alert.buttons[title].exists {
@@ -204,11 +204,11 @@ extension XCTestCase {
         self.tapShareButton(shareButton, in: photos)
 
         // Target the share-sheet app cell explicitly; label-only matching can hit
-        // other Aurotrone builds installed on the same simulator.
+        // other Max builds installed on the same simulator.
         let openAuroOption = photos.cells.matching(identifier: "shareCell")
-            .matching(NSPredicate(format: "label BEGINSWITH 'Aurotrone'"))
+            .matching(NSPredicate(format: "label BEGINSWITH 'Max'"))
             .firstMatch
-        XCTAssertTrue(openAuroOption.waitForExistence(timeout: 10), "Aurotrone missing from share sheet")
+        XCTAssertTrue(openAuroOption.waitForExistence(timeout: 10), "Max missing from share sheet")
         openAuroOption.tap()
 
         return photos

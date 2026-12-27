@@ -1,7 +1,7 @@
 import AppKit
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 extension DashboardWindowOwnershipTests {
@@ -42,7 +42,7 @@ extension DashboardWindowOwnershipTests {
         }
         let server = try await DashboardHTTPFixture.start()
         defer { server.stop() }
-        let autosaveName = "AurotroneDashboardWindow-Test-\(UUID().uuidString)"
+        let autosaveName = "MaxDashboardWindow-Test-\(UUID().uuidString)"
         defer { NSWindow.removeFrame(usingName: autosaveName) }
         let auth = DashboardWindowAuth.nativeDevice(
             gatewayUrl: server.websocketURL().absoluteString,
@@ -70,7 +70,7 @@ extension DashboardWindowOwnershipTests {
         _ = try await controller.webView.evaluateJavaScript("""
         window.deviceReplies = [];
         function recordDeviceReply(type, request) {
-          window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage(request).then(
+          window.webkit.messageHandlers.maxDeviceSettings.postMessage(request).then(
             value => window.deviceReplies.push({type, value}),
             error => window.deviceReplies.push({type, error: error.message}));
         }
@@ -115,7 +115,7 @@ extension DashboardWindowOwnershipTests {
             second.show(url: server.url(), auth: auth)
             try await Self.waitForDashboardDocument(second)
             _ = try await second.webView.callAsyncJavaScript("""
-            return await window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage({
+            return await window.webkit.messageHandlers.maxDeviceSettings.postMessage({
               type: 'set', key: 'browser.cookieSync.domains', value: []
             });
             """, in: nil, contentWorld: .page)

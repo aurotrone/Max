@@ -74,7 +74,7 @@ const origin = "https://binding-measure.example.invalid";
 const identityName = "binding-measure";
 const scopes = ["operator.read", "operator.write", "operator.admin"];
 const identity = {
-  id: "aurotrone-control-ui",
+  id: "max-control-ui",
   version: "1.0.0",
   platform: process.platform,
   mode: "ui",
@@ -155,22 +155,22 @@ const configPath = writeGatewayBenchConfig(
 const env = createGatewayBenchEnv(fixture, configPath, {
   caseEnv: {
     NODE_DISABLE_COMPILE_CACHE: "1",
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-    AUROTRONE_ACPX_RUNTIME_STARTUP_PROBE: "0",
-    AUROTRONE_SKIP_ACPX_RUNTIME_PROBE: "1",
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(repo, "dist/extensions"),
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_PROVIDERS: "1",
+    MAX_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_TEST_MINIMAL_GATEWAY: "0",
+    MAX_ACPX_RUNTIME_STARTUP_PROBE: "0",
+    MAX_SKIP_ACPX_RUNTIME_PROBE: "1",
+    MAX_BUNDLED_PLUGINS_DIR: path.join(repo, "dist/extensions"),
     SQLMEASURE_OUT: output,
     NODE_OPTIONS: `--require=${observer} --enable-source-maps`,
   },
 });
-assert.ok(env.AUROTRONE_STATE_DIR, "Synthetic state directory was not configured");
-const proofDatabasePath = path.join(env.AUROTRONE_STATE_DIR, "state/aurotrone.sqlite");
+assert.ok(env.MAX_STATE_DIR, "Synthetic state directory was not configured");
+const proofDatabasePath = path.join(env.MAX_STATE_DIR, "state/max.sqlite");
 const entry = path.join(repo, "dist/entry.js");
 const stopPreload = pathToFileURL(path.join(repo, "scripts/lib/gateway-bench-stop-preload.mjs"));
 stopPreload.searchParams.set("parentPid", String(process.pid));

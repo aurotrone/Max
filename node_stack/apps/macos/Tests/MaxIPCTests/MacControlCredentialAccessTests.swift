@@ -1,11 +1,11 @@
 import Darwin
 import Foundation
-import AurotroneIPC
-import AurotroneKit
-import AurotroneNativeState
+import MaxIPC
+import MaxKit
+import MaxNativeState
 import Testing
-@testable import Aurotrone
-@testable import AurotroneMacCLI
+@testable import Max
+@testable import MaxMacCLI
 
 struct MacControlCredentialAccessTests {
     @Test func `abandoned app socket permits one offline credential operation without removing the socket`() throws {

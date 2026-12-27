@@ -1,7 +1,7 @@
 import Foundation
 
 /// Last verified loss of this Mac's owner or member enrollment; display context, never authority.
-struct MacAurotroneIDRemoval: Equatable {
+struct MacMaxIDRemoval: Equatable {
     enum Origin: String { case here, elsewhere }
 
     let hostname: String

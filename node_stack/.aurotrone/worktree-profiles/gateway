@@ -1,10 +1,10 @@
 .agents
 .claude
 .github
-.aurotrone/worktree-profiles
+.max/worktree-profiles
 .vscode
 CHANGELOG
-apps/shared/AurotroneKit/Sources/AurotroneKit/Resources
+apps/shared/MaxKit/Sources/MaxKit/Resources
 config
 custodian-skills
 deploy

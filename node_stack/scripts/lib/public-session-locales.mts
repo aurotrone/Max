@@ -82,7 +82,7 @@ export function createPublicSessionLocalesPlugin(
 ): TsdownPlugin {
   const runtimePath = path.resolve(rootDir, "src/gateway/control-ui-public-session-locales.ts");
   return {
-    name: "aurotrone:public-session-locales",
+    name: "max:public-session-locales",
     transform: {
       filter: exactIdFilter(runtimePath),
       handler(_code, id) {

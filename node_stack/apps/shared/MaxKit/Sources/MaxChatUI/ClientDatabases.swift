@@ -3,7 +3,7 @@ import Foundation
 import GRDB
 import OSLog
 
-private let databaseLogger = Logger(subsystem: "ai.aurotrone", category: "AurotroneClientDatabases")
+private let databaseLogger = Logger(subsystem: "ai.max", category: "MaxClientDatabases")
 
 private struct GatewayCacheFormatMismatch: Error {}
 
@@ -31,7 +31,7 @@ private struct RegisteredGatewayIDs {
 /// Gateway-derived snapshots and client-owned work deliberately live in
 /// separate files. The cache may be rebuilt at any time; client state uses
 /// forward migrations and is never erased as a cache-repair strategy.
-public final class AurotroneClientDatabases: @unchecked Sendable {
+public final class MaxClientDatabases: @unchecked Sendable {
     public static let gatewayCacheFilename = "gateway-cache.sqlite"
     public static let clientStateFilename = "client-state.sqlite"
     static let gatewayCacheFormatVersion = 1
@@ -40,12 +40,12 @@ public final class AurotroneClientDatabases: @unchecked Sendable {
     let cacheQueue: DatabaseQueue
     let cacheDecoder = JSONDecoder()
     let decodedTranscriptMessages = DecodedTranscriptMessages()
-    public let mediaCache: AurotroneChatMediaCache?
+    public let mediaCache: MaxChatMediaCache?
     let historyPageQueue: DatabaseQueue?
     let stateQueue: DatabaseQueue
     let outboxChangeHub = OutboxChangeHub()
     let composerDraftWrites = ComposerDraftWriteChain()
-    public let watchMessages: AurotroneWatchMessageJournal
+    public let watchMessages: MaxWatchMessageJournal
     private let legacyDirectoryURLs: [URL]
     private let requestWatchImportIfNeeded: @Sendable () -> Bool
 
@@ -58,14 +58,14 @@ public final class AurotroneClientDatabases: @unchecked Sendable {
         requestWatchImportIfNeeded: @escaping @Sendable () -> Bool = { false }) throws
     {
         self.directoryURL = directoryURL
-        self.mediaCache = mediaCacheDirectoryURL.map(AurotroneChatMediaCache.init(directoryURL:))
+        self.mediaCache = mediaCacheDirectoryURL.map(MaxChatMediaCache.init(directoryURL:))
         self.legacyDirectoryURLs = legacyDirectoryURLs
         self.requestWatchImportIfNeeded = requestWatchImportIfNeeded
         try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true)
 
         let stateURL = directoryURL.appendingPathComponent(Self.clientStateFilename, isDirectory: false)
         self.stateQueue = try Self.openStateDatabase(at: stateURL)
-        self.watchMessages = AurotroneWatchMessageJournal(
+        self.watchMessages = MaxWatchMessageJournal(
             queue: self.stateQueue,
             isAdmissionPaused: isWatchAdmissionPaused)
         self.cacheQueue = try Self.openRepairableCacheDatabase(
@@ -158,8 +158,8 @@ public final class AurotroneClientDatabases: @unchecked Sendable {
             hasCachedData: hasSessionList || conversations > 0 || hasHistoryPages)
     }
 
-    public func store(gatewayID: String) -> AurotroneChatSQLiteTranscriptCache {
-        AurotroneChatSQLiteTranscriptCache(databases: self, gatewayID: gatewayID)
+    public func store(gatewayID: String) -> MaxChatSQLiteTranscriptCache {
+        MaxChatSQLiteTranscriptCache(databases: self, gatewayID: gatewayID)
     }
 
     /// Retries one-time import and forgotten-gateway cleanup. iOS calls this
@@ -171,7 +171,7 @@ public final class AurotroneClientDatabases: @unchecked Sendable {
     }
 
     public func loadSessionRoutingIdentity(
-        gatewayID: String) -> AurotroneChatSessionRoutingIdentity?
+        gatewayID: String) -> MaxChatSessionRoutingIdentity?
     {
         do {
             return try self.stateQueue.read { db in
@@ -183,7 +183,7 @@ public final class AurotroneClientDatabases: @unchecked Sendable {
                     """,
                     arguments: [gatewayID])
                 else { return nil }
-                return AurotroneChatSessionRoutingIdentity(
+                return MaxChatSessionRoutingIdentity(
                     scope: row["scope"],
                     mainSessionKey: row["main_session_key"],
                     defaultAgentID: row["default_agent_id"])
@@ -570,7 +570,7 @@ public final class AurotroneClientDatabases: @unchecked Sendable {
     }
 }
 
-extension AurotroneClientDatabases {
+extension MaxClientDatabases {
     // MARK: - Schema ownership
 
     private static func configuration(label: String) -> Configuration {
@@ -589,7 +589,7 @@ extension AurotroneClientDatabases {
     private static func openStateDatabase(at url: URL) throws -> DatabaseQueue {
         let queue = try DatabaseQueue(
             path: url.path,
-            configuration: self.configuration(label: "Aurotrone.client-state"))
+            configuration: self.configuration(label: "Max.client-state"))
         var migrator = DatabaseMigrator()
         self.registerClientStateMigrationsV1ThroughV5(&migrator)
         self.registerClientStateMigrationsV6ThroughV8(&migrator)
@@ -605,7 +605,7 @@ extension AurotroneClientDatabases {
         func openCache() throws -> DatabaseQueue {
             let queue = try DatabaseQueue(
                 path: url.path,
-                configuration: self.configuration(label: "Aurotrone.gateway-cache"))
+                configuration: self.configuration(label: "Max.gateway-cache"))
             try self.prepareCacheSchema(queue)
             return queue
         }
@@ -737,7 +737,7 @@ extension AurotroneClientDatabases {
     }
 }
 
-extension AurotroneClientDatabases {
+extension MaxClientDatabases {
     // MARK: - One-time legacy import
 
     private struct LegacySnapshot {
@@ -753,7 +753,7 @@ extension AurotroneClientDatabases {
         var routingContract: String
         var agentID: String
         var text: String
-        var attachments: [AurotroneChatOutboxAttachment]
+        var attachments: [MaxChatOutboxAttachment]
         var thinking: String
         var createdAt: Double
         var status: String
@@ -832,7 +832,7 @@ extension AurotroneClientDatabases {
 
     private static func readLegacySnapshot(at url: URL) throws -> LegacySnapshot? {
         var configuration = Configuration()
-        configuration.label = "Aurotrone.legacy-chat-import"
+        configuration.label = "Max.legacy-chat-import"
         configuration.readonly = true
         configuration.busyMode = .timeout(5)
         let queue = try DatabaseQueue(path: url.path, configuration: configuration)
@@ -859,24 +859,24 @@ extension AurotroneClientDatabases {
                 for row in rows {
                     let attachmentsJSON: String = row["attachments"]
                     let attachments = try JSONDecoder().decode(
-                        [AurotroneChatOutboxAttachment].self,
+                        [MaxChatOutboxAttachment].self,
                         from: Data(attachmentsJSON.utf8))
                     let originalStatus: String = row["status"]
-                    guard AurotroneChatOutboxCommand.Status(rawValue: originalStatus) != nil else {
+                    guard MaxChatOutboxCommand.Status(rawValue: originalStatus) != nil else {
                         throw DatabaseError(message: "unknown legacy outbox status")
                     }
                     let routingContract: String = row["routing_contract"]
                     let originalError: String = row["last_error"]
                     let lacksVerifiedTarget = routingContract.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    let status = lacksVerifiedTarget ? AurotroneChatOutboxCommand.Status.failed.rawValue : originalStatus
+                    let status = lacksVerifiedTarget ? MaxChatOutboxCommand.Status.failed.rawValue : originalStatus
                     let lastError: String = if lacksVerifiedTarget {
-                        if originalStatus == AurotroneChatOutboxCommand.Status.sending.rawValue ||
-                            originalStatus == AurotroneChatOutboxCommand.Status.awaitingConfirmation.rawValue ||
-                            originalError == AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError
+                        if originalStatus == MaxChatOutboxCommand.Status.sending.rawValue ||
+                            originalStatus == MaxChatOutboxCommand.Status.awaitingConfirmation.rawValue ||
+                            originalError == MaxChatSQLiteTranscriptCache.outboxUnconfirmedError
                         {
-                            AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError
+                            MaxChatSQLiteTranscriptCache.outboxUnconfirmedError
                         } else {
-                            AurotroneChatSQLiteTranscriptCache.outboxUnknownTargetError
+                            MaxChatSQLiteTranscriptCache.outboxUnknownTargetError
                         }
                     } else {
                         originalError
@@ -992,7 +992,7 @@ extension AurotroneClientDatabases {
     }
 
     static func insertOutboxAttachments(
-        _ attachments: [AurotroneChatOutboxAttachment],
+        _ attachments: [MaxChatOutboxAttachment],
         in db: Database,
         gatewayID: String,
         commandID: String) throws

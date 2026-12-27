@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import WatchKit
 
@@ -349,7 +349,7 @@ struct WatchInboxView: View {
                     self.directNode.endpointText ?? String(localized: "Enable from iPhone")),
                 subtitle: .localized(
                     self.directNode.isConfigured
-                        ? "Uses Wi-Fi or cellular while Aurotrone is active"
+                        ? "Uses Wi-Fi or cellular while Max is active"
                         : "Open iPhone Settings → Apple Watch"),
                 accessory: .verbatim(self.directNode.isConnected
                     ? String(localized: "Online")
@@ -699,7 +699,7 @@ private struct WatchAuroAvatar: View {
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
         } else {
-            Image("AurotroneIcon")
+            Image("MaxIcon")
                 .resizable()
                 .scaledToFit()
         }
@@ -941,7 +941,7 @@ private struct WatchActionCard: View {
     var body: some View {
         Button(action: self.action) {
             WatchStackCard(
-                label: .localized("Aurotrone"),
+                label: .localized("Max"),
                 title: .verbatim(self.title),
                 subtitle: .verbatim(self.subtitle),
                 badge: nil)
@@ -1098,7 +1098,7 @@ extension WatchChatItem {
         case "system":
             String(localized: "System")
         default:
-            "Aurotrone"
+            "Max"
         }
     }
 }
@@ -1324,7 +1324,7 @@ private struct WatchChatComposer: View {
                 self.onComposeMessage()
             } label: {
                 HStack(spacing: 5) {
-                    Text("Message Aurotrone")
+                    Text("Message Max")
                         .font(WatchAuroType.body(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)

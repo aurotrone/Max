@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 struct ShareGatewayTransportTests {
@@ -10,7 +10,7 @@ struct ShareGatewayTransportTests {
     func `share uses approved TLS and required service headers`(scenario: String) async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryAurotroneState()
+        let state = try TemporaryMaxState()
         defer { state.restore() }
         let server = try await NativeGatewayWebSocketFixture.start(
             issuedDeviceTokens: [], tls: true, requiredWebSocketHeaders: ["x-share-service": "fixture-secret"])
@@ -36,9 +36,9 @@ struct ShareGatewayTransportTests {
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "aurotrone-ios",
+                    clientId: "max-ios",
                     clientMode: "node",
-                    clientDisplayName: "Aurotrone Share",
+                    clientDisplayName: "Max Share",
                     deviceIdentityProfile: .shareExtension,
                     includeDeviceIdentity: true,
                     allowStoredDeviceAuth: false,
@@ -84,7 +84,7 @@ struct ShareGatewayTransportTests {
         let loaded = try #require(ShareGatewayRelaySettings.loadConfig())
         #expect(loaded == config)
         #expect(try ShareGatewayRelaySettings.currentCustomHeaders(for: loaded) == ["X-Service": secret])
-        let defaults = try #require(UserDefaults(suiteName: AurotroneAppGroup.identifier))
+        let defaults = try #require(UserDefaults(suiteName: MaxAppGroup.identifier))
         let metadata = try #require(defaults.data(forKey: "share.gatewayRelay.config.v1"))
         #expect(metadata.range(of: Data(secret.utf8)) == nil)
         let other = ShareGatewayRelayConfig(

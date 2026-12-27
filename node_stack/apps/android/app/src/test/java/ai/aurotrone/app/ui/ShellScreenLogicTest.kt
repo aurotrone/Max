@@ -1,21 +1,21 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.AppearanceThemeMode
-import ai.aurotrone.app.GatewayAgentSummary
-import ai.aurotrone.app.GatewayChannelSummary
-import ai.aurotrone.app.GatewayChannelsSummary
-import ai.aurotrone.app.GatewayConnectionDisplay
-import ai.aurotrone.app.GatewayConnectionProblem
-import ai.aurotrone.app.GatewayNodeCapabilityApproval
-import ai.aurotrone.app.GatewayNodeSummary
-import ai.aurotrone.app.GatewayNodesDevicesSummary
-import ai.aurotrone.app.GatewayPendingDeviceSummary
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.gatewayConnectionDisplay
-import ai.aurotrone.app.i18n.resolveNativeText
-import ai.aurotrone.app.i18n.verbatimText
-import ai.aurotrone.app.normalizeOperatorScopes
-import ai.aurotrone.app.ui.design.AuroStatus
+import ai.max.app.AppearanceThemeMode
+import ai.max.app.GatewayAgentSummary
+import ai.max.app.GatewayChannelSummary
+import ai.max.app.GatewayChannelsSummary
+import ai.max.app.GatewayConnectionDisplay
+import ai.max.app.GatewayConnectionProblem
+import ai.max.app.GatewayNodeCapabilityApproval
+import ai.max.app.GatewayNodeSummary
+import ai.max.app.GatewayNodesDevicesSummary
+import ai.max.app.GatewayPendingDeviceSummary
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.gatewayConnectionDisplay
+import ai.max.app.i18n.resolveNativeText
+import ai.max.app.i18n.verbatimText
+import ai.max.app.normalizeOperatorScopes
+import ai.max.app.ui.design.AuroStatus
 import androidx.compose.runtime.saveable.SaverScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -487,11 +487,11 @@ class ShellScreenLogicTest {
       stableOverviewRecentRows(
         previousRows =
           listOf(
-            RecentSessionListItem(key = "main", title = "Main session", source = "Aurotrone", metadata = "1h"),
+            RecentSessionListItem(key = "main", title = "Main session", source = "Max", metadata = "1h"),
           ),
         candidateRows =
           listOf(
-            RecentSessionListItem(key = "main", title = "Main session", source = "Aurotrone", metadata = ""),
+            RecentSessionListItem(key = "main", title = "Main session", source = "Max", metadata = ""),
           ),
       )
 
@@ -504,12 +504,12 @@ class ShellScreenLogicTest {
       stableOverviewRecentRows(
         previousRows =
           listOf(
-            RecentSessionListItem(key = "main", title = "Main session", source = "Aurotrone", metadata = "1h"),
+            RecentSessionListItem(key = "main", title = "Main session", source = "Max", metadata = "1h"),
             RecentSessionListItem(key = "discord", title = "Discord", source = "Discord", metadata = "2h"),
           ),
         candidateRows =
           listOf(
-            RecentSessionListItem(key = "main", title = "Main session", source = "Aurotrone", metadata = "1h"),
+            RecentSessionListItem(key = "main", title = "Main session", source = "Max", metadata = "1h"),
             RecentSessionListItem(key = "cron", title = "Cron", source = "Cron", metadata = "4h"),
           ),
       )
@@ -597,7 +597,7 @@ class ShellScreenLogicTest {
 
     assertEquals("Scout", overviewAgentName(agents = agents, defaultAgentId = "scout"))
     assertEquals("Main", overviewAgentName(agents = agents, defaultAgentId = null))
-    assertEquals("Aurotrone", overviewAgentName(agents = emptyList(), defaultAgentId = null))
+    assertEquals("Max", overviewAgentName(agents = emptyList(), defaultAgentId = null))
   }
 
   @Test
@@ -684,9 +684,9 @@ class ShellScreenLogicTest {
     assertEquals("Telegram", sessionSourceLabel("agent:main:telegram:direct:584667058"))
     assertEquals("Discord", sessionSourceLabel("agent:main:discord:channel:1001"))
     assertEquals("Slack", sessionSourceLabel("agent:main:slack:channel:C123"))
-    assertEquals("Aurotrone", sessionSourceLabel("agent:main:node-android"))
-    assertEquals("Aurotrone", sessionSourceLabel("agent:main:main"))
-    assertEquals("Aurotrone", sessionSourceLabel("Daily standup"))
+    assertEquals("Max", sessionSourceLabel("agent:main:node-android"))
+    assertEquals("Max", sessionSourceLabel("agent:main:main"))
+    assertEquals("Max", sessionSourceLabel("Daily standup"))
   }
 
   @Test

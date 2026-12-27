@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import XCTest
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @MainActor
 final class TalkRealtimeVoiceSessionCleanupTests: XCTestCase {
@@ -77,13 +77,13 @@ final class TalkRealtimeVoiceSessionCleanupTests: XCTestCase {
                 event: "talk.event",
                 payload: AnyCodable([
                     "relaySessionId": "relay-1", "type": "toolCall", "callId": callID,
-                    "name": "aurotrone_agent_consult", "args": [:],
+                    "name": "max_agent_consult", "args": [:],
                 ])))
         }
         let finished = await XCTWaiter.fulfillment(of: [results], timeout: 5)
         XCTAssertEqual(finished, .completed)
         let observed = await calls.snapshot()
-        XCTAssertEqual(observed, ["second: Second reply", "first: Aurotrone tool call failed"])
+        XCTAssertEqual(observed, ["second: Second reply", "first: Max tool call failed"])
         try await relay.stopAndWait()
         await route.disconnect()
     }

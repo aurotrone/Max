@@ -1,6 +1,6 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.gateway.GATEWAY_FRAME_ATTACHMENT_BUDGET_BYTES
+import ai.max.app.gateway.GATEWAY_FRAME_ATTACHMENT_BUDGET_BYTES
 import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.Entity

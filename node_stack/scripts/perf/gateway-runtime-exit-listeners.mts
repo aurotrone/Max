@@ -18,7 +18,7 @@ import type { SessionsCreateResult } from "../../packages/gateway-protocol/src/s
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import type { AgentRunTerminalReceipt } from "../../src/agents/agent-run-terminal-receipt.js";
 import type { AgentWaitResult } from "../../src/agents/run-wait.types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { configureLiveGatewayBenchmark, LIVE_GATEWAY_MODEL } from "../lib/gateway-bench-live.ts";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
@@ -102,15 +102,15 @@ mkdirSync(output, { recursive: true, mode: 0o700 });
 const root = values["fixture-root"]
   ? path.resolve(values["fixture-root"])
   : path.join(output, "fixture");
-let fixtureEntries: NonNullable<AurotroneConfig["agents"]>["entries"];
+let fixtureEntries: NonNullable<MaxConfig["agents"]>["entries"];
 if (values["fixture-root"]) {
   assert(
     existsSync(path.join(root, "team-boot-fixture.json")),
     "--fixture-root requires a seeded teamBoot fixture",
   );
   const seeded = JSON.parse(
-    readFileSync(path.join(root, "aurotrone.json"), "utf8"),
-  ) as AurotroneConfig;
+    readFileSync(path.join(root, "max.json"), "utf8"),
+  ) as MaxConfig;
   fixtureEntries = seeded.agents?.entries;
   assert(
     fixtureEntries && Object.keys(fixtureEntries).length >= 2,
@@ -120,7 +120,7 @@ if (values["fixture-root"]) {
 const traces = path.join(output, "traces");
 mkdirSync(root, { recursive: true, mode: 0o700 });
 mkdirSync(traces, { recursive: true });
-const config: AurotroneConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
+const config: MaxConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
 configureLiveGatewayBenchmark(config, root, 1);
 assert(config.agents?.defaults && config.models?.providers?.openai);
 const defaults = config.agents.defaults;
@@ -128,7 +128,7 @@ const provider = config.models.providers.openai;
 defaults.skipBootstrap = true;
 defaults.models = {
   [LIVE_GATEWAY_MODEL]: {
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
     params: { transport: "sse", openaiWsWarmup: false, maxTokens: 2048 },
   },
 };
@@ -148,7 +148,7 @@ config.agents.entries[sandboxAgent]!.sandbox = {
   backend: "docker",
   scope: "session",
   workspaceAccess: "rw",
-  docker: { image: "aurotrone-sandbox:trixie-slim" },
+  docker: { image: "max-sandbox:trixie-slim" },
 };
 if (!fixtureEntries) {
   for (const id of [hostAgent, sandboxAgent]) {
@@ -200,9 +200,9 @@ const child = spawn(process.execPath, buildGatewayBenchChildArgs(entry, port), {
     ...createGatewayBenchEnv(root, configPath, {}),
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     NODE_OPTIONS: `--trace-warnings --import=${preload}`,
-    AUROTRONE_EXIT_LISTENER_TRACE_DIR: traces,
-    AUROTRONE_EXIT_LISTENER_TRACE_ENTRY: entry,
-    AUROTRONE_EXIT_LISTENER_PROFILE: values.profile ? "1" : undefined,
+    MAX_EXIT_LISTENER_TRACE_DIR: traces,
+    MAX_EXIT_LISTENER_TRACE_ENTRY: entry,
+    MAX_EXIT_LISTENER_PROFILE: values.profile ? "1" : undefined,
   },
   stdio: ["ignore", "pipe", "pipe", "ipc"],
   detached: true,

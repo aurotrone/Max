@@ -1,10 +1,10 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
-import ai.aurotrone.app.asArrayOrNull
-import ai.aurotrone.app.asJsonStringOrNull
-import ai.aurotrone.app.asObjectOrNull
-import ai.aurotrone.app.asStringOrNull
-import ai.aurotrone.app.i18n.nativeString
+import ai.max.app.asArrayOrNull
+import ai.max.app.asJsonStringOrNull
+import ai.max.app.asObjectOrNull
+import ai.max.app.asStringOrNull
+import ai.max.app.i18n.nativeString
 import android.os.SystemClock
 import android.util.Log
 import kotlinx.coroutines.CancellationException
@@ -719,7 +719,7 @@ class GatewaySession(
       // Voice/audio ownership takeover must cancel before a stale node event dispatches.
       throw err
     } catch (err: Throwable) {
-      if (logFailure) Log.w("AurotroneGateway", "node.event failed: ${err::class.java.simpleName}")
+      if (logFailure) Log.w("MaxGateway", "node.event failed: ${err::class.java.simpleName}")
       NodeEventSendOutcome.FAILED
     }
   }
@@ -742,7 +742,7 @@ class GatewaySession(
     try {
       return conn.request(GatewayMethod.NodeEvent.rawValue, params, timeoutMs = timeoutMs)
     } catch (err: Throwable) {
-      Log.w("AurotroneGateway", "node.event failed: ${err::class.java.simpleName}")
+      Log.w("MaxGateway", "node.event failed: ${err::class.java.simpleName}")
       return RpcResult(
         ok = false,
         payloadJson = null,
@@ -1091,7 +1091,7 @@ class GatewaySession(
     // A null socket is not a completed transport while OkHttp's factory still owns its return.
     private var socketCreationPending = false
     private var transportFinished = false
-    private val loggerTag = "AurotroneGateway"
+    private val loggerTag = "MaxGateway"
     private val incomingLock = Any()
     private var incomingMessageCount = 0
     private var incomingMessageBytes = 0L
@@ -2559,7 +2559,7 @@ class GatewaySession(
     val usesFallbackHost = host.isBlank() || isLoopbackGatewayHost(host)
     val isGatewayAuthority = usesFallbackHost || endpoint.matchesGatewayAuthority(host, port)
     val path = parsed?.rawPath.orEmpty()
-    val capability = path.removePrefix("/__aurotrone__/cap/")
+    val capability = path.removePrefix("/__max__/cap/")
     val isRootCapability = path != capability && capability.isNotEmpty() && !capability.contains('/')
     val hasUriExtras = parsed?.rawUserInfo != null || parsed?.rawQuery != null || parsed?.rawFragment != null
     val isHttpSurface = scheme.equals("http", ignoreCase = true) || scheme.equals("https", ignoreCase = true)

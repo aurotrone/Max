@@ -32,8 +32,8 @@ border-radius:8px;background:#253b50;color:white}#state{color:#82e5b4}
 const instance=crypto.randomUUID();let unsupported=null;let trustedClicks=0;
 let retainedAuthority=false;let staleWriteRejected=null;
 let reportTail=Promise.resolve();
-const snapshot=()=>window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__;
-const post=message=>window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage(message);
+const snapshot=()=>window.__MAX_NATIVE_DEVICE_SETTINGS__;
+const post=message=>window.webkit.messageHandlers.maxDeviceSettings.postMessage(message);
 async function report(error=null){
   const body=JSON.stringify({instance,path:location.pathname,snapshot:snapshot(),unsupported,trustedClicks,retainedAuthority,staleWriteRejected,error});
   // The threaded fixture server must observe native snapshots in their original order.
@@ -65,7 +65,7 @@ document.getElementById('unrelated').onclick=event=>action(event,async()=>{
 });
 document.getElementById('retain-authority').onclick=event=>action(event,async()=>{
   const response=await fetch('/fixture/retained-document',{method:'POST',
-    headers:{'Content-Type':'application/json'},body:JSON.stringify({token:window.__AUROTRONE_NATIVE_BROWSER_TOKEN__})});
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({token:window.__MAX_NATIVE_BROWSER_TOKEN__})});
   if(!response.ok)throw Error('Could not retain the synthetic dashboard authority');
   retainedAuthority=true;
 });
@@ -73,7 +73,7 @@ document.getElementById('stale-write').onclick=event=>action(event,async()=>{
   const response=await fetch('/fixture/retained-document');
   if(!response.ok)throw Error('The prior synthetic dashboard authority is unavailable');
   const {token}=await response.json();
-  if(token===window.__AUROTRONE_NATIVE_BROWSER_TOKEN__)throw Error('Expected a replaced dashboard document');
+  if(token===window.__MAX_NATIVE_BROWSER_TOKEN__)throw Error('Expected a replaced dashboard document');
   staleWriteRejected=false;
   try{
     await window.__TAURI_INTERNALS__.invoke('native_device_settings_request',{
@@ -85,7 +85,7 @@ document.getElementById('stale-write').onclick=event=>action(event,async()=>{
   if(!staleWriteRejected)throw Error('A superseded dashboard changed desktop sharing');
   await post({type:'status'});
 });
-window.addEventListener('aurotrone:native-device-settings-changed',render);
+window.addEventListener('max:native-device-settings-changed',render);
 (async()=>{try{await post({type:'status'});render();}catch(error){await report(String(error));}})();
 </script></body></html>"""
 
@@ -146,14 +146,14 @@ class DesktopSharingFixture(GatewaySwitchFixture):
         self.fixture_credentials = (PRIMARY_TOKEN, SECONDARY_PASSWORD,
                                     "synthetic-stale-token", "synthetic-stale-password",
                                     "synthetic-stale-edge-id", "synthetic-stale-edge-secret")
-        self.canonical = Path.home() / ".aurotrone/canonical-desktop.json"
+        self.canonical = Path.home() / ".max/canonical-desktop.json"
         self.included = self.canonical.parent / "desktop-host.json"
         self.events_file = Path.home() / "desktop-cli-events.jsonl"
         self.binary_sha256 = None
 
     def start(self):
         super().start()
-        config = Path.home() / ".aurotrone/aurotrone.json"
+        config = Path.home() / ".max/Max.json"
         value = json.loads(config.read_text())
         value["gateway"]["remote"]["token"] = PRIMARY_TOKEN
         config.write_text(json.dumps(value))
@@ -163,12 +163,12 @@ class DesktopSharingFixture(GatewaySwitchFixture):
         }))
         self.included.write_text(json.dumps({"enabled": False}))
         self.canonical_hash = hashlib.sha256(self.canonical.read_bytes()).hexdigest()
-        cli = config.parent / "bin/aurotrone"
+        cli = config.parent / "bin/max"
         shutil.copyfile(Path(__file__).with_name("desktop_sharing_cli.py"), cli)
         cli.chmod(0o700)
         # The child must replace inherited auth with the currently selected mode.
-        os.environ["AUROTRONE_GATEWAY_TOKEN"] = "synthetic-stale-token"
-        os.environ["AUROTRONE_GATEWAY_PASSWORD"] = "synthetic-stale-password"
+        os.environ["MAX_GATEWAY_TOKEN"] = "synthetic-stale-token"
+        os.environ["MAX_GATEWAY_PASSWORD"] = "synthetic-stale-password"
         os.environ["CF_ACCESS_CLIENT_ID"] = "synthetic-stale-edge-id"
         os.environ["CF_ACCESS_CLIENT_SECRET"] = "synthetic-stale-edge-secret"
 
@@ -266,7 +266,7 @@ class DesktopSharingFixture(GatewaySwitchFixture):
                 raise RuntimeError("Could not enter synthetic connection settings") from None
 
         def quit_app(run=None):
-            self.open_native_menu(app, "Quit Aurotrone")
+            self.open_native_menu(app, "Quit Max")
             app.wait(timeout=10)
             if app.returncode != 0:
                 raise RuntimeError("The native Quit action did not finish cleanly")
@@ -281,7 +281,7 @@ class DesktopSharingFixture(GatewaySwitchFixture):
         self.capture("before-config-off")
         self.included.write_text("{}")
         quit_app()
-        app = restart("aurotrone://dashboard")
+        app = restart("max://dashboard")
         default = self.wait_snapshot(True, "running", previous_instance=initial["instance"])
         first = self.wait_run(1, "/fixture/")
         self.chrome.record("unset resolved config defaults on after native restart", True)
@@ -292,7 +292,7 @@ class DesktopSharingFixture(GatewaySwitchFixture):
         self.chrome.record("native disable joins the observed CLI and descendant", True)
         self.capture("after-disabled")
         quit_app()
-        app = restart("aurotrone://dashboard")
+        app = restart("max://dashboard")
         self.wait_snapshot(False, "off", previous_instance=default["instance"])
         if len(self.starts()) != 1:
             raise RuntimeError("The persisted native opt-out started another desktop CLI")
@@ -322,7 +322,7 @@ class DesktopSharingFixture(GatewaySwitchFixture):
         self.chrome.record("Primary change joins old descendants and passes only selected password auth", True)
         self.included.write_text(json.dumps({"enabled": False}))
         quit_app(third)
-        app = restart("aurotrone://dashboard")
+        app = restart("max://dashboard")
         self.wait_snapshot(True, "running", previous_instance=replacement["instance"], gateway_path="/secondary/")
         fourth = self.wait_run(4, "/secondary/")
         if fourth["stateDir"] != third["stateDir"]:
@@ -352,7 +352,7 @@ class DesktopSharingFixture(GatewaySwitchFixture):
             raise RuntimeError("The stale dashboard request launched another desktop CLI")
         self.included.write_text("{}")
         quit_app()
-        app = restart("aurotrone://dashboard")
+        app = restart("max://dashboard")
         self.wait_snapshot(False, "off", previous_instance=stale_rejected["instance"], gateway_path="/secondary/")
         if len(self.starts()) != 4:
             raise RuntimeError("The stale dashboard request changed the persisted opt-out")

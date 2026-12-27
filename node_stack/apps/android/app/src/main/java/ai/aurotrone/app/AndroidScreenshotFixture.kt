@@ -1,10 +1,10 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.GatewayLoadedImage
-import ai.aurotrone.app.gateway.GatewaySourcePreviewConfig
-import ai.aurotrone.app.gateway.Question
-import ai.aurotrone.app.gateway.QuestionListResult
-import ai.aurotrone.app.gateway.QuestionRecord
+import ai.max.app.gateway.GatewayLoadedImage
+import ai.max.app.gateway.GatewaySourcePreviewConfig
+import ai.max.app.gateway.Question
+import ai.max.app.gateway.QuestionListResult
+import ai.max.app.gateway.QuestionRecord
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -276,7 +276,7 @@ internal object AndroidScreenshotFixture {
           """{"question":${Json.encodeToString(terminal)}}"""
         }
 
-        "exec.approval.list", "plugin.approval.list", "aurotrone.approval.list" -> {
+        "exec.approval.list", "plugin.approval.list", "max.approval.list" -> {
           val kind = GatewayApprovalKind.entries.first { method == "${it.eventPrefix}.approval.list" }
           JsonArray(
             approvals.get().filter { it.getValue("status") == JsonPrimitive("pending") && it.getValue("presentation").jsonObject.getValue("kind") == JsonPrimitive(kind.wireValue) }.map { approval ->
@@ -315,7 +315,7 @@ internal object AndroidScreenshotFixture {
           cronRuns()
         }
 
-        "aurotrone.chat" -> {
+        "max.chat" -> {
           systemAgentChat(paramsJson)
         }
 
@@ -509,7 +509,7 @@ internal object AndroidScreenshotFixture {
         ?.jsonPrimitive
         ?.contentOrNull
     return buildJsonObject {
-      put("sessionId", JsonPrimitive("android-screenshot-aurotrone"))
+      put("sessionId", JsonPrimitive("android-screenshot-max"))
       put(
         "reply",
         JsonPrimitive(
@@ -524,7 +524,7 @@ internal object AndroidScreenshotFixture {
       if (message == null) {
         putJsonObject("question") {
           put("id", JsonPrimitive("help"))
-          put("header", JsonPrimitive("Aurotrone"))
+          put("header", JsonPrimitive("Max"))
           put("question", JsonPrimitive("What should we look at first?"))
           putJsonArray("options") {
             addJsonObject {
@@ -638,7 +638,7 @@ internal object AndroidScreenshotFixture {
           putJsonObject("details") {
             putJsonObject("browserTab") {
               put("target", JsonPrimitive("host"))
-              put("profile", JsonPrimitive("aurotrone"))
+              put("profile", JsonPrimitive("max"))
               put("targetId", JsonPrimitive(targetId))
               put("url", JsonPrimitive(url))
               put("title", JsonPrimitive(title))
@@ -681,7 +681,7 @@ internal object AndroidScreenshotFixture {
                 Triple("https://parks.example.org/coast", "Coastal trail guide", "A sheltered coastal path with open sea views, gentle grades, and several quiet picnic spots."),
                 Triple("https://trails.example.org/shore", "Shoreline walking notes", "The eastern trailhead is usually quieter. Morning walkers often see herons along the inlet."),
                 Triple("https://gateway.example/chat/main/source-preview", "Research session", "Related research session."),
-                Triple("https://github.com/aurotrone/aurotrone/issues/123", "Tracking issue", "Related tracking issue."),
+                Triple("https://github.com/max/Max/issues/123", "Tracking issue", "Related tracking issue."),
               ).forEach { (url, title, snippet) ->
                 fun wrapped(value: String) = "<<<EXTERNAL_UNTRUSTED_CONTENT id=\"0123456789abcdef\">>>\nSource: Web Search\n---\n$value\n<<<END_EXTERNAL_UNTRUSTED_CONTENT id=\"0123456789abcdef\">>>"
                 addJsonObject {
@@ -699,7 +699,7 @@ internal object AndroidScreenshotFixture {
           put("runId", JsonPrimitive("source-preview-run"))
           put("phase", JsonPrimitive("final_answer"))
           put("timestamp", JsonPrimitive(1_783_555_290_000))
-          put("content", JsonPrimitive("Try the **coastal trail** for a gentle walk with sea views and sheltered picnic spots. Start at the eastern trailhead in the morning for a quieter route.\n\nBring water and a light layer; the exposed sections can be breezy. See the [park guide](https://parks.example.org/coast) and [walking notes](https://trails.example.org/shore).\n\nRelated: [research session](https://gateway.example/chat/main/source-preview) · [tracking issue](https://github.com/aurotrone/aurotrone/issues/123)."))
+          put("content", JsonPrimitive("Try the **coastal trail** for a gentle walk with sea views and sheltered picnic spots. Start at the eastern trailhead in the morning for a quieter route.\n\nBring water and a light layer; the exposed sections can be breezy. See the [park guide](https://parks.example.org/coast) and [walking notes](https://trails.example.org/shore).\n\nRelated: [research session](https://gateway.example/chat/main/source-preview) · [tracking issue](https://github.com/max/Max/issues/123)."))
         }
       }
     }.toString()
@@ -855,7 +855,7 @@ internal object AndroidScreenshotFixture {
           chatMessage(
             "assistant",
             "The release check is ready:\n\n```kotlin\nval ready = lint && tests\n```\n\n" +
-              "Review https://aurotrone.ai before tagging.",
+              "Review https://max.ai before tagging.",
             1_783_555_200_000,
           ),
         )
@@ -963,7 +963,7 @@ internal object AndroidScreenshotFixture {
         put("sourceTool", JsonPrimitive(sourceTool))
       }
     }
-    marker?.let { put("__aurotrone", it) }
+    marker?.let { put("__max", it) }
     provider?.let { put("provider", JsonPrimitive(it)) }
     model?.let { put("model", JsonPrimitive(it)) }
     usage?.let { put("usage", it) }

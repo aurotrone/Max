@@ -1,6 +1,6 @@
 import AppKit
 import Observation
-import AurotroneChatUI
+import MaxChatUI
 import SwiftUI
 
 @MainActor
@@ -37,11 +37,11 @@ struct QuickChatView: View {
     }
 
     private var accent: Color {
-        AurotroneChatTheme.desktopAccent(in: self.colorScheme)
+        MaxChatTheme.desktopAccent(in: self.colorScheme)
     }
 
     private var surface: Color {
-        AurotroneChatTheme.desktopComposer(in: self.colorScheme)
+        MaxChatTheme.desktopComposer(in: self.colorScheme)
     }
 
     private var border: Color {
@@ -80,9 +80,9 @@ struct QuickChatView: View {
         }
         .frame(width: 620)
         .fixedSize(horizontal: false, vertical: true)
-        .foregroundStyle(AurotroneChatTheme.desktopText(in: self.colorScheme, contrast: self.contrast))
+        .foregroundStyle(MaxChatTheme.desktopText(in: self.colorScheme, contrast: self.contrast))
         .tint(self.accent)
-        .background(AurotroneChatTheme.desktopCanvas(in: self.colorScheme), in: .rect(cornerRadius: 20))
+        .background(MaxChatTheme.desktopCanvas(in: self.colorScheme), in: .rect(cornerRadius: 20))
         .clipShape(.rect(cornerRadius: 20))
         .overlay {
             RoundedRectangle(cornerRadius: 20)
@@ -196,7 +196,7 @@ struct QuickChatView: View {
                 self.historyButton
             }
             if let viewModel = self.replyBinding.viewModel, let usage = viewModel.contextUsage {
-                AurotroneChatContextUsageControl(
+                MaxChatContextUsageControl(
                     usage: usage,
                     canCompact: viewModel.canRequestSessionCompact && self.model.sendState != .sending,
                     controlSize: 28,
@@ -302,7 +302,7 @@ struct QuickChatView: View {
             .foregroundStyle(self.model.canSend ? Color.white : Color.secondary)
             .background(
                 self.model.canSend
-                    ? AurotroneChatTheme.desktopPrimary(in: self.colorScheme)
+                    ? MaxChatTheme.desktopPrimary(in: self.colorScheme)
                     : Color.primary.opacity(0.07),
                 in: Circle())
             .contentShape(Circle())
@@ -359,7 +359,7 @@ struct QuickChatView: View {
     }
 
     private var effortControl: some View {
-        AurotroneChatEffortControl(
+        MaxChatEffortControl(
             thinkingOptions: self.model.thinkingOptions,
             thinkingLevel: self.model.displayedThinkingLevel,
             thinkingIsInherited: self.model.selectedThinkingLevel == nil,
@@ -441,9 +441,9 @@ struct QuickChatView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func replyArea(viewModel: AurotroneChatViewModel) -> some View {
+    private func replyArea(viewModel: MaxChatViewModel) -> some View {
         VStack(spacing: 0) {
-            AurotroneChatView(
+            MaxChatView(
                 viewModel: viewModel,
                 drawsBackground: false,
                 showsSessionSwitcher: false,

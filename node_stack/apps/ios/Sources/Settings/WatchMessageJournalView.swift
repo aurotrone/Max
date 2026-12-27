@@ -1,13 +1,13 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 struct WatchMessageJournalView: View {
     var recoveringFor: String?
     @Environment(NodeAppModel.self) private var appModel
-    @State private var journal: AurotroneWatchMessageJournal?
-    @State private var entries: [AurotroneWatchMessageEntry] = []
-    @State private var pendingDiscard: AurotroneWatchMessageEntry?
+    @State private var journal: MaxWatchMessageJournal?
+    @State private var entries: [MaxWatchMessageEntry] = []
+    @State private var pendingDiscard: MaxWatchMessageEntry?
     @State private var isUpdating = false
     @State private var didLoad = false
     @State private var notice: String?
@@ -20,19 +20,19 @@ struct WatchMessageJournalView: View {
             if let warning = self.appModel.watchChatDeliveryWarning {
                 Section {
                     Text(warning)
-                        .font(AurotroneType.body)
-                        .foregroundStyle(AurotroneBrand.warn)
+                        .font(MaxType.body)
+                        .foregroundStyle(MaxBrand.warn)
                 }
             }
             if let notice = self.notice {
                 Section {
                     Text(notice)
-                        .font(AurotroneType.body)
+                        .font(MaxType.body)
                     Button {
                         self.refreshID &+= 1
                     } label: {
                         Text("Try again")
-                            .font(AurotroneType.subheadSemiBold)
+                            .font(MaxType.subheadSemiBold)
                     }
                 }
             }
@@ -49,16 +49,16 @@ struct WatchMessageJournalView: View {
                             self.message(entry, isHeldCopy: true)
                         }
                     } header: {
-                        Text("Older copies to review").font(AurotroneType.subheadSemiBold)
+                        Text("Older copies to review").font(MaxType.subheadSemiBold)
                     } footer: {
                         Text("Check Chat before sending a copy. An older app may already have sent it.")
-                            .font(AurotroneType.footnote)
+                            .font(MaxType.footnote)
                     }
                 } else if self.recoveringFor != nil {
-                    Text("You can forget this connection now.").font(AurotroneType.body)
+                    Text("You can forget this connection now.").font(MaxType.body)
                 } else if self.entries.isEmpty {
                     Text("No saved Watch messages")
-                        .font(AurotroneType.body)
+                        .font(MaxType.body)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -74,7 +74,7 @@ struct WatchMessageJournalView: View {
                         Dismiss hides finished messages; receipts expire after 48 hours. \
                         Messages marked “Needs review” stay until you discard them.
                         """)
-                        .font(AurotroneType.footnote)
+                        .font(MaxType.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -92,49 +92,49 @@ struct WatchMessageJournalView: View {
                 Task { await self.remove(entry) }
             } label: {
                 Text("Discard")
-                    .font(AurotroneType.body)
+                    .font(MaxType.body)
             }
         } message: { _ in
             Text("This deletes the saved copy from this iPhone.")
-                .font(AurotroneType.body)
+                .font(MaxType.body)
         }
     }
 
-    private func message(_ entry: AurotroneWatchMessageEntry, isHeldCopy: Bool = false) -> some View {
+    private func message(_ entry: MaxWatchMessageEntry, isHeldCopy: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             if !isHeldCopy {
-                Text(Self.statusTitle(entry)).font(AurotroneType.subheadSemiBold)
+                Text(Self.statusTitle(entry)).font(MaxType.subheadSemiBold)
             }
             if let text = entry.displayText, !text.isEmpty {
                 Text(verbatim: text)
-                    .font(AurotroneType.body)
+                    .font(MaxType.body)
                     .lineLimit(8)
                     .textSelection(.enabled)
             }
             if let context = entry.command?.context {
                 Text(verbatim: "\(context.agentId) · \(context.sessionKey)")
-                    .font(AurotroneType.caption)
+                    .font(MaxType.caption)
                     .foregroundStyle(.secondary)
             }
             if let gatewayID = entry.owner?.gatewayStableID {
                 Text(verbatim: gatewayID)
-                    .font(AurotroneType.caption)
+                    .font(MaxType.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
             if !isHeldCopy, let explanation = Self.explanation(entry) {
                 Text(explanation)
-                    .font(AurotroneType.caption)
+                    .font(MaxType.caption)
                     .foregroundStyle(.secondary)
             }
             if case let .reply(text) = entry.receipt?.terminal?.outcome {
                 DisclosureGroup {
                     Text(verbatim: text)
-                        .font(AurotroneType.body)
+                        .font(MaxType.body)
                         .textSelection(.enabled)
                 } label: {
                     Text("Reply")
-                        .font(AurotroneType.captionSemiBold)
+                        .font(MaxType.captionSemiBold)
                 }
             }
             HStack {
@@ -143,7 +143,7 @@ struct WatchMessageJournalView: View {
                         UIPasteboard.general.string = text
                     } label: {
                         Label("Copy message", systemImage: "doc.on.doc")
-                            .font(AurotroneType.captionSemiBold)
+                            .font(MaxType.captionSemiBold)
                     }
                 }
                 Spacer()
@@ -152,7 +152,7 @@ struct WatchMessageJournalView: View {
                         self.pendingDiscard = entry
                     } label: {
                         Label("Discard…", systemImage: "trash")
-                            .font(AurotroneType.captionSemiBold)
+                            .font(MaxType.captionSemiBold)
                     }
                     .disabled(self.isUpdating)
                 } else if entry.receipt?.terminal != nil {
@@ -160,7 +160,7 @@ struct WatchMessageJournalView: View {
                         Task { await self.remove(entry) }
                     } label: {
                         Label("Dismiss", systemImage: "xmark")
-                            .font(AurotroneType.captionSemiBold)
+                            .font(MaxType.captionSemiBold)
                     }
                     .disabled(self.isUpdating)
                 }
@@ -170,7 +170,7 @@ struct WatchMessageJournalView: View {
         .padding(.vertical, 4)
     }
 
-    static func statusTitle(_ entry: AurotroneWatchMessageEntry) -> String {
+    static func statusTitle(_ entry: MaxWatchMessageEntry) -> String {
         if let terminal = entry.receipt?.terminal {
             switch terminal.outcome {
             case .reply: return String(localized: "Reply saved")
@@ -192,7 +192,7 @@ struct WatchMessageJournalView: View {
         }
     }
 
-    private static func explanation(_ entry: AurotroneWatchMessageEntry) -> String? {
+    private static func explanation(_ entry: MaxWatchMessageEntry) -> String? {
         if entry.phase == .needsReview {
             return String(
                 localized: "Saved by an older app. Check Chat before sending a copy.")
@@ -218,7 +218,7 @@ struct WatchMessageJournalView: View {
                 self.didLoad = true
                 self.appModel.clearWatchChatStorageWarning(for: journal)
             }
-        } catch let error as AurotroneWatchChatDeliveryError {
+        } catch let error as MaxWatchChatDeliveryError {
             guard !Task.isCancelled else { return }
             self.notice = error.message
         } catch {
@@ -233,7 +233,7 @@ struct WatchMessageJournalView: View {
         }
     }
 
-    private func remove(_ entry: AurotroneWatchMessageEntry) async {
+    private func remove(_ entry: MaxWatchMessageEntry) async {
         guard let journal = self.journal, !self.isUpdating else { return }
         self.isUpdating = true
         defer { self.isUpdating = false }

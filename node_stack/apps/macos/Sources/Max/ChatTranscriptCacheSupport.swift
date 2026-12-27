@@ -1,25 +1,25 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 
 /// Builds the gateway-scoped facade over the two installation-wide databases
-/// shared with iOS through AurotroneKit.
+/// shared with iOS through MaxKit.
 enum MacChatTranscriptCache {
     struct Context {
-        let store: AurotroneChatSQLiteTranscriptCache
-        let routingIdentity: AurotroneChatSessionRoutingIdentity?
+        let store: MaxChatSQLiteTranscriptCache
+        let routingIdentity: MaxChatSessionRoutingIdentity?
     }
 
     /// Every chat window for one gateway must share the same outbox actor.
     /// Otherwise a newly opened window can mistake another live window's
     /// claimed send for crash residue during its first recovery pass.
-    @MainActor private static var databasesByDirectory: [String: AurotroneClientDatabases] = [:]
-    @MainActor private static var storesByKey: [String: AurotroneChatSQLiteTranscriptCache] = [:]
+    @MainActor private static var databasesByDirectory: [String: MaxClientDatabases] = [:]
+    @MainActor private static var storesByKey: [String: MaxChatSQLiteTranscriptCache] = [:]
 
     /// Stable identity of the gateway this app talks to, derivable offline
     /// (the cache pre-paints before any connection is up). Keys must not
     /// collide across gateways:
     /// - local mode keys on the gateway state dir, the store that owns local
-    ///   session data: distinct profiles (distinct `AUROTRONE_STATE_DIR`) never
+    ///   session data: distinct profiles (distinct `MAX_STATE_DIR`) never
     ///   share cached transcripts even when they reuse the same port;
     /// - remote/direct keys on the full canonical remote URL (scheme, host,
     ///   resolved port, path, query), since one origin can route to several
@@ -81,7 +81,7 @@ enum MacChatTranscriptCache {
     /// command outbox, and callers wire both protocol facets from one instance.
     @MainActor
     static func currentGatewayID() -> String? {
-        self.gatewayID(root: AurotroneConfigFile.loadDict())
+        self.gatewayID(root: MaxConfigFile.loadDict())
     }
 
     @MainActor
@@ -98,7 +98,7 @@ enum MacChatTranscriptCache {
         }
         return self.gatewayID(
             mode: mode,
-            localStateDir: AurotronePaths.stateDirURL,
+            localStateDir: MaxPaths.stateDirURL,
             remoteTransport: resolution.transport,
             directURL: resolution.directURL,
             sshTarget: sshTarget,
@@ -122,7 +122,7 @@ enum MacChatTranscriptCache {
         else {
             return nil
         }
-        let root = base.appendingPathComponent("Aurotrone", isDirectory: true)
+        let root = base.appendingPathComponent("Max", isDirectory: true)
         let databaseDirectoryURL = root.appendingPathComponent("databases", isDirectory: true)
         guard let databases = self.databases(
             directoryURL: databaseDirectoryURL,
@@ -134,7 +134,7 @@ enum MacChatTranscriptCache {
     }
 
     @MainActor
-    static func store(databaseDirectoryURL: URL, gatewayID: String) -> AurotroneChatSQLiteTranscriptCache? {
+    static func store(databaseDirectoryURL: URL, gatewayID: String) -> MaxChatSQLiteTranscriptCache? {
         guard let databases = self.databases(
             directoryURL: databaseDirectoryURL,
             legacyDirectoryURL: databaseDirectoryURL)
@@ -144,8 +144,8 @@ enum MacChatTranscriptCache {
 
     @MainActor
     private static func store(
-        databases: AurotroneClientDatabases,
-        gatewayID: String) -> AurotroneChatSQLiteTranscriptCache
+        databases: MaxClientDatabases,
+        gatewayID: String) -> MaxChatSQLiteTranscriptCache
     {
         let key = "\(databases.directoryURL.standardizedFileURL.path)|\(gatewayID)"
         if let store = storesByKey[key] {
@@ -159,7 +159,7 @@ enum MacChatTranscriptCache {
     @MainActor
     private static func databases(
         directoryURL: URL,
-        legacyDirectoryURL: URL) -> AurotroneClientDatabases?
+        legacyDirectoryURL: URL) -> MaxClientDatabases?
     {
         let key = directoryURL.standardizedFileURL.path
         if let databases = databasesByDirectory[key] {
@@ -170,7 +170,7 @@ enum MacChatTranscriptCache {
             databases.retryLegacyImport()
             return databases
         }
-        guard let databases = try? AurotroneClientDatabases(
+        guard let databases = try? MaxClientDatabases(
             directoryURL: directoryURL,
             legacyDirectoryURLs: [legacyDirectoryURL])
         else { return nil }

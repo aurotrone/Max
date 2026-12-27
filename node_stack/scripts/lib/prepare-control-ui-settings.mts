@@ -9,7 +9,7 @@ import {
 export function controlUiPluginBuildInputs(repoRoot: string, env: NodeJS.ProcessEnv) {
   const limited = hasBundledPluginBuildSelection(env);
   const sources =
-    limited || env.AUROTRONE_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS === "1"
+    limited || env.MAX_CONTROL_UI_REQUIRE_PLUGIN_DISTRIBUTIONS === "1"
       ? collectSourceCheckoutPluginBuildEntries({ cwd: repoRoot, env })
       : undefined;
   const selected = limited && sources ? new Set(sources.map(({ id }) => id)) : undefined;

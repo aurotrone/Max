@@ -39,11 +39,11 @@ function skipNamespaceEntry(id: string, name: string, installed: boolean) {
     id === ".ci-harness" ||
     id === ".worktrees" ||
     id === ".tmp" ||
-    id === ".aurotrone/tmp" ||
-    id === ".cache/aurotrone-pnpm-store" ||
+    id === ".max/tmp" ||
+    id === ".cache/max-pnpm-store" ||
     id === ".cache/vitest" ||
-    id === ".cache/aurotrone-vitest-fs-cache" ||
-    id === ".cache/aurotrone-node-compile-cache" ||
+    id === ".cache/max-vitest-fs-cache" ||
+    id === ".cache/max-node-compile-cache" ||
     id === "apps/macos/.build" ||
     id === "apps/macos/.build-local" ||
     id === "apps/macos-mlx-tts/.build" ||

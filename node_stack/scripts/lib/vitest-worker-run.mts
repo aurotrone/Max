@@ -103,7 +103,7 @@ export function createVitestWorkerRun(
         retainArtifacts = (await import("./vitest-worker-cache.mts")).retainVitestWorkerArtifacts;
       }
       compilerJoined = false;
-      const traceDir = env.AUROTRONE_VITEST_COMPILER_TRACE_DIR;
+      const traceDir = env.MAX_VITEST_COMPILER_TRACE_DIR;
       const traceFile =
         traceDir && path.join(traceDir, `vitest-compiler-${path.basename(directory)}.txt`);
       const code = await runManagedCommand({

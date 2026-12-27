@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct PipeReadStreamTests {
     @Test func `cancelled finish still joins reader cleanup`() async throws {

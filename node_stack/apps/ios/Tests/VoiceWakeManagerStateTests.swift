@@ -2,7 +2,7 @@ import Foundation
 import SwabbleKit
 import Testing
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 private actor VoiceWakeCommandBarrier {
     private var entered = false
@@ -81,7 +81,7 @@ private actor VoiceWakeCommandBarrier {
     @Test @MainActor func `command deduplication belongs to one recognition generation`() async throws {
         let manager = VoiceWakeManager._test_withoutRestartDelays()
         defer { manager.stop() }
-        manager.triggerWords = ["aurotrone"]
+        manager.triggerWords = ["max"]
         manager.isEnabled = true
         manager.isListening = true
         let originalGeneration = manager._test_recognitionGeneration()
@@ -99,11 +99,11 @@ private actor VoiceWakeCommandBarrier {
             if first { firstDelivery.fulfill() }
         }
 
-        let transcript = "aurotrone hello"
-        let triggerRange = try #require(transcript.range(of: "aurotrone"))
+        let transcript = "max hello"
+        let triggerRange = try #require(transcript.range(of: "max"))
         let commandRange = try #require(transcript.range(of: "hello"))
         let segments = [
-            WakeWordSegment(text: "aurotrone", start: 0, duration: 0.2, range: triggerRange),
+            WakeWordSegment(text: "max", start: 0, duration: 0.2, range: triggerRange),
             WakeWordSegment(text: "hello", start: 0.8, duration: 0.2, range: commandRange),
         ]
         func receive(generation: UInt64) {
@@ -143,16 +143,16 @@ private actor VoiceWakeCommandBarrier {
     @Test @MainActor func `failed Voice Wake delivery replaces the triggered status`() async throws {
         let appModel = NodeAppModel()
         let manager = appModel.voiceWake
-        manager.triggerWords = ["aurotrone"]
+        manager.triggerWords = ["max"]
         manager.isEnabled = true
 
-        let transcript = "aurotrone hello"
-        let triggerRange = try #require(transcript.range(of: "aurotrone"))
+        let transcript = "max hello"
+        let triggerRange = try #require(transcript.range(of: "max"))
         let commandRange = try #require(transcript.range(of: "hello"))
         manager._test_handleRecognitionCallback(
             transcript: transcript,
             segments: [
-                WakeWordSegment(text: "aurotrone", start: 0, duration: 0.2, range: triggerRange),
+                WakeWordSegment(text: "max", start: 0, duration: 0.2, range: triggerRange),
                 WakeWordSegment(text: "hello", start: 0.8, duration: 0.2, range: commandRange),
             ],
             errorText: nil)
@@ -174,7 +174,7 @@ private actor VoiceWakeCommandBarrier {
             }
         }
         let capture = CaptureBox()
-        manager.triggerWords = ["aurotrone"]
+        manager.triggerWords = ["max"]
         manager.isEnabled = true
         manager.isListening = true
         manager.configure { command in
@@ -187,13 +187,13 @@ private actor VoiceWakeCommandBarrier {
             await capture.set(command)
         }
 
-        let transcript = "aurotrone hello"
-        let triggerRange = try #require(transcript.range(of: "aurotrone"))
+        let transcript = "max hello"
+        let triggerRange = try #require(transcript.range(of: "max"))
         let commandRange = try #require(transcript.range(of: "hello"))
         manager._test_handleRecognitionCallback(
             transcript: transcript,
             segments: [
-                WakeWordSegment(text: "aurotrone", start: 0, duration: 0.2, range: triggerRange),
+                WakeWordSegment(text: "max", start: 0, duration: 0.2, range: triggerRange),
                 WakeWordSegment(text: "hello", start: 0.8, duration: 0.2, range: commandRange),
             ],
             errorText: nil)
@@ -219,7 +219,7 @@ private actor VoiceWakeCommandBarrier {
         defer { isolation.restore() }
         try await withUserDefaults([
             VoiceWakePreferences.enabledKey: false,
-            VoiceWakePreferences.triggerWordsKey: ["aurotrone"],
+            VoiceWakePreferences.triggerWordsKey: ["max"],
             "talk.enabled": false,
             "gateway.autoconnect": false,
             "watch.execApproval.bridge.state.v1": nil,
@@ -264,15 +264,15 @@ private actor VoiceWakeCommandBarrier {
                 if command == "fresh" { fresh.open() }
             }
             @MainActor func receive(_ command: String, generation: UInt64) throws {
-                let transcript = "aurotrone " + command
+                let transcript = "max " + command
                 try manager._test_handleRecognitionCallback(
                     transcript: transcript,
                     segments: [
                         WakeWordSegment(
-                            text: "aurotrone",
+                            text: "max",
                             start: 0,
                             duration: 0.2,
-                            range: #require(transcript.range(of: "aurotrone"))),
+                            range: #require(transcript.range(of: "max"))),
                         WakeWordSegment(
                             text: command,
                             start: 0.8,

@@ -1,5 +1,5 @@
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 final class ChatStreamingListFenceTests: XCTestCase {
     private func nestedCode(_ markdown: String, isComplete: Bool) throws -> ChatCodeBlock {

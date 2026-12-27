@@ -1,17 +1,17 @@
 import Foundation
 
-extension AurotroneChatViewModel {
-    var agentChoices: [AurotroneChatAgentChoice] {
+extension MaxChatViewModel {
+    var agentChoices: [MaxChatAgentChoice] {
         self.agentCatalog?.agents ?? []
     }
 
     var selectedAgentID: String? {
-        self.explicitSessionAgentID ?? AurotroneChatSessionKey.agentID(from: self.sessionKey)?.lowercased() ??
+        self.explicitSessionAgentID ?? MaxChatSessionKey.agentID(from: self.sessionKey)?.lowercased() ??
             self.activeAgentId ?? self.agentCatalog?.defaultId.lowercased() ??
-            AurotroneChatSessionKey.agentID(from: self.resolvedMainSessionKey)?.lowercased()
+            MaxChatSessionKey.agentID(from: self.resolvedMainSessionKey)?.lowercased()
     }
 
-    var selectedAgent: AurotroneChatAgentChoice? {
+    var selectedAgent: MaxChatAgentChoice? {
         self.agentChoices.first { $0.id.lowercased() == self.selectedAgentID }
     }
 
@@ -28,7 +28,7 @@ extension AurotroneChatViewModel {
     }
 
     public func mainSessionKey(forAgent agentID: String) -> String {
-        let routing = AurotroneChatSessionRoutingContract.parse(
+        let routing = MaxChatSessionRoutingContract.parse(
             self.agentCatalog?.sessionRoutingContract ?? self.sessionRoutingContract)
         let mainKey: String
         if let routing {

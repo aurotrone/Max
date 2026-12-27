@@ -16,9 +16,9 @@ struct StatusMenuDescriptor {
         var mainSessionKey = "main"
         var approvals: [ExecApprovalQueueItem] = []
         var gateways: [DashboardGatewayMenuItem] = []
-        var removal: MacAurotroneIDRemoval?
+        var removal: MacMaxIDRemoval?
         var openAuroIDAvailable = false
-        /// This Mac's Aurotrone ID auro needs a new sign-in before it can reconnect.
+        /// This Mac's Max ID auro needs a new sign-in before it can reconnect.
         var openAuroIDSignInEnded = false
         var now = Date()
     }

@@ -63,7 +63,7 @@ struct ChatPRReaderOverview: Decodable {
 final class ChatPRReader {
     struct Entry {
         let overview: ChatPRReaderOverview
-        let details: AurotroneSessionPullRequestSnapshot.PullRequest?
+        let details: MaxSessionPullRequestSnapshot.PullRequest?
         /// The PR as the reader describes it, for a link to a PR the chat doesn't link.
         let pullRequest: ChatActivityPullRequest?
         let received: ContinuousClock.Instant
@@ -81,7 +81,7 @@ final class ChatPRReader {
     /// URLs whose last read failed or returned no overview. A new read clears its URL.
     private(set) var failures: Set<String> = []
     @ObservationIgnored private var reads: [String: (
-        details: AurotroneSessionPullRequestSnapshot.PullRequest?, task: Task<Void, Never>)] = [:]
+        details: MaxSessionPullRequestSnapshot.PullRequest?, task: Task<Void, Never>)] = [:]
 
     @discardableResult
     func load(

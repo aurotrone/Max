@@ -1,8 +1,8 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.ui.usageRefreshVisible
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.ui.usageRefreshVisible
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -38,7 +38,7 @@ class GatewaySummaryRuntimeTest {
   fun clearPlainPrefs() {
     RuntimeEnvironment
       .getApplication()
-      .getSharedPreferences("aurotrone.node", android.content.Context.MODE_PRIVATE)
+      .getSharedPreferences("max.node", android.content.Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()

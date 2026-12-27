@@ -247,7 +247,7 @@ export async function runReleasePrepush(
 
   for (const command of buildReleasePrepushPlan(comparisonBaseSha, headSha, process.cwd(), {
     ...process.env,
-    AUROTRONE_RELEASE_CONTEXT_REF: branch,
+    MAX_RELEASE_CONTEXT_REF: branch,
   })) {
     const status = await dependencies.runCommand(command);
     if (status !== 0) {

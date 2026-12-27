@@ -83,7 +83,7 @@ fn publishes_nested_package_bytes_and_rejects_modified_or_traversing_resources()
     manifest["tag"] = serde_json::json!("signed-runtime-".repeat(4));
     for file in [
         PACKAGE_ENTRY,
-        "package/node_modules/aurotrone/dist/extensions/codex/index.js",
+        "package/node_modules/max/dist/extensions/codex/index.js",
     ] {
         let output = fixture.source.join(file);
         fs::create_dir_all(output.parent().unwrap()).unwrap();
@@ -103,7 +103,7 @@ fn publishes_nested_package_bytes_and_rejects_modified_or_traversing_resources()
     fs::write(fixture.source.join("manifest.json"), &fixture.manifest).unwrap();
     let parsed = serde_json::from_str(&fixture.manifest).unwrap();
     let directory = runtime_directory(
-        Path::new("C:/Users/desktop-user.DESKTOP-1234567/.aurotrone"),
+        Path::new("C:/Users/desktop-user.DESKTOP-1234567/.max"),
         &fixture.manifest,
         &parsed,
     );
@@ -292,7 +292,7 @@ fn running_seed_is_retained_until_the_process_exits() {
         "/d",
         "/q",
         "/c",
-        "set /p aurotrone_input=& echo retention child ready& set /p aurotrone_exit=& exit /b 0",
+        "set /p max_input=& echo retention child ready& set /p max_exit=& exit /b 0",
     ]);
     let mut child = command
         .stdin(std::process::Stdio::piped())
@@ -479,19 +479,19 @@ fn rejects_redirected_install_directory_and_source_file() {
 
 #[cfg(unix)]
 #[test]
-fn seeds_through_an_os_link_above_the_aurotrone_home() {
+fn seeds_through_an_os_link_above_the_max_home() {
     use std::os::unix::fs::symlink;
     let fixture = Fixture::new();
     // Fedora Atomic ships /home -> var/home while passwd keeps the /home spelling.
     let homes = fixture.root.join("var/home");
     fs::create_dir_all(homes.join("user")).unwrap();
     symlink("var/home", fixture.root.join("home")).unwrap();
-    let prefix = fixture.root.join("home/user/.aurotrone");
+    let prefix = fixture.root.join("home/user/.max");
     let runtime = seed_at(&fixture.source, &prefix, &fixture.manifest, &|_, _| Ok(())).unwrap();
     // Runtime admission accepts only canonical paths, so the alias is resolved here.
     assert!(runtime
         .executable
-        .starts_with(homes.join("user/.aurotrone/tools/desktop-runtime")));
+        .starts_with(homes.join("user/.max/tools/desktop-runtime")));
     assert_eq!(
         fs::canonicalize(&runtime.executable).unwrap(),
         runtime.executable
@@ -499,14 +499,14 @@ fn seeds_through_an_os_link_above_the_aurotrone_home() {
     retention::collect(&prefix, &[runtime.executable.clone()], &|_| Ok(vec![])).unwrap();
     assert!(runtime.executable.is_file());
 
-    // A link at the Aurotrone home itself is still a redirect.
+    // A link at the Max home itself is still a redirect.
     let elsewhere = fixture.root.join("elsewhere");
     fs::create_dir_all(homes.join("other")).unwrap();
     fs::create_dir(&elsewhere).unwrap();
-    symlink(&elsewhere, homes.join("other/.aurotrone")).unwrap();
+    symlink(&elsewhere, homes.join("other/.max")).unwrap();
     assert!(seed_at(
         &fixture.source,
-        &fixture.root.join("home/other/.aurotrone"),
+        &fixture.root.join("home/other/.max"),
         &fixture.manifest,
         &|_, _| Ok(())
     )
@@ -551,15 +551,15 @@ fn aot_fixture() -> Fixture {
             .collect::<String>()
     };
     let standalone = serde_json::json!({
-        "schemaVersion": 1, "mode": "aot", "aurotrone": {"version": "2026.10.1"},
+        "schemaVersion": 1, "mode": "aot", "max": {"version": "2026.10.1"},
         "target": {"platform": if cfg!(target_os = "macos") {"darwin"} else {"linux"},
             "arch": if cfg!(target_arch = "aarch64") {"arm64"} else {"x64"}},
-        "executable": {"path": "aurotrone", "sha256": hash(executable)},
+        "executable": {"path": "max", "sha256": hash(executable)},
         "runtime": {"path": "runtime"}
     });
     let standalone_bytes = standalone.to_string();
     let files = [
-        ("standalone/aurotrone", executable.as_slice()),
+        ("standalone/max", executable.as_slice()),
         ("standalone/manifest.json", standalone_bytes.as_bytes()),
         (
             "standalone/runtime/asset.txt",
@@ -578,7 +578,7 @@ fn aot_fixture() -> Fixture {
     }
     let mut manifest: serde_json::Value = serde_json::from_str(&fixture.manifest).unwrap();
     manifest["files"] = serde_json::to_value(inventory).unwrap();
-    manifest["runtime"] = serde_json::json!({"flavor": "aot", "executable": "standalone/aurotrone", "standalone": standalone});
+    manifest["runtime"] = serde_json::json!({"flavor": "aot", "executable": "standalone/max", "standalone": standalone});
     fixture.manifest = manifest.to_string();
     fs::write(fixture.source.join("manifest.json"), &fixture.manifest).unwrap();
     fixture
@@ -591,7 +591,7 @@ fn aot_seed_preserves_sidecar_and_launches_cli_arguments_without_a_bun_entry() {
     let runtime = fixture.seed().unwrap();
     assert_eq!(runtime.flavor, RuntimeFlavor::Aot);
     assert!(runtime.entry.is_none());
-    let mut command = runtime.command(Path::new("/must-not-run/aurotrone.mjs"));
+    let mut command = runtime.command(Path::new("/must-not-run/max.mjs"));
     command.args(["doctor", "--non-interactive", "literal $input"]);
     let output = command.output().unwrap();
     assert!(output.status.success());
@@ -645,7 +645,7 @@ fn jit_to_aot_and_aot_to_aot_seeding_keep_previous_runtime_bytes() {
 #[cfg(all(unix, not(all(target_os = "macos", target_arch = "x86_64"))))]
 #[test]
 fn aot_version_admission_has_private_state_and_removes_its_probe_files() {
-    const CHILD: &str = "AUROTRONE_AOT_VERSION_PROBE_CHILD";
+    const CHILD: &str = "MAX_AOT_VERSION_PROBE_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let output = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", std::thread::current().name().unwrap()])

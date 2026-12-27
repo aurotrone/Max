@@ -1,24 +1,24 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 struct SlashFilterCache {
     let query: String
-    let filter: AurotroneChatCommandFilter
-    let result: [AurotroneChatCommandChoice]
+    let filter: MaxChatCommandFilter
+    let result: [MaxChatCommandChoice]
 }
 
-private let chatSendingLogger = Logger(subsystem: "ai.aurotrone", category: "AurotroneChatUI")
+private let chatSendingLogger = Logger(subsystem: "ai.max", category: "MaxChatUI")
 let localSessionCommands: Set<String> = ["/new", "/reset", "/clear", "/compact"]
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     /// The text older builds sent with an attachment-only message. Attachment-only sends now carry
     /// empty text, as the Control UI does; history from older builds still hides this exact text.
     nonisolated static let legacyAttachmentOnlyMessageText = "See attached."
 
     /// Whether `text` is the legacy attachment-only fallback on a message that has attachments.
-    nonisolated static func isLegacyAttachmentOnlyText(_ text: String, in message: AurotroneChatMessage) -> Bool {
+    nonisolated static func isLegacyAttachmentOnlyText(_ text: String, in message: MaxChatMessage) -> Bool {
         text.trimmingCharacters(in: .whitespacesAndNewlines) == self.legacyAttachmentOnlyMessageText &&
             message.content.contains(where: \.isInlineAttachment)
     }
@@ -47,7 +47,7 @@ extension AurotroneChatViewModel {
             !Self.isSlashCommandDraft(self.input.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
-    var sendModeChoices: [AurotroneChatQueueMode] {
+    var sendModeChoices: [MaxChatQueueMode] {
         guard self.canChooseSendMode else { return [] }
         switch defaultFollowUpMode?.rawValue ?? currentSessionEntry()?.effectiveQueueMode {
         case "steer": return [.followup]
@@ -98,12 +98,12 @@ extension AurotroneChatViewModel {
     }
 
     @discardableResult
-    public func send(queueMode: AurotroneChatQueueMode? = nil) -> Task<Void, Never>? {
+    public func send(queueMode: MaxChatQueueMode? = nil) -> Task<Void, Never>? {
         self.send(queueMode: queueMode, onLocalAcceptance: nil)
     }
 
     @discardableResult
-    func send(queueMode: AurotroneChatQueueMode?, onLocalAcceptance: (@MainActor () -> Void)?) -> Task<Void, Never>? {
+    func send(queueMode: MaxChatQueueMode?, onLocalAcceptance: (@MainActor () -> Void)?) -> Task<Void, Never>? {
         guard !self.usesWebConversation else { return nil }
         if self.usesSuggestionComposer { return self.submitSuggestion() }
         // Reserve the accepted draft before scheduling work so initial route
@@ -123,7 +123,7 @@ extension AurotroneChatViewModel {
     /// The viewer owns this text and attachment. Sending it must never consume or restore the chat composer.
     func sendImageComment(
         _ text: String,
-        attachment: AurotronePendingAttachment,
+        attachment: MaxPendingAttachment,
         replyingTo sourceID: String?,
         in session: SessionSnapshot)
         async -> Bool
@@ -169,7 +169,7 @@ extension AurotroneChatViewModel {
 
     public func slashCommandMatches(
         query: String,
-        filter: AurotroneChatCommandFilter) -> [AurotroneChatCommandChoice]
+        filter: MaxChatCommandFilter) -> [MaxChatCommandChoice]
     {
         if let cache = slashFilterCache, cache.query == query, cache.filter == filter {
             return cache.result
@@ -179,7 +179,7 @@ extension AurotroneChatViewModel {
         return result
     }
 
-    public func applySlashCommandSelection(_ command: AurotroneChatCommandChoice) {
+    public func applySlashCommandSelection(_ command: MaxChatCommandChoice) {
         let invocation = command.preferredInvocation.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !invocation.isEmpty else { return }
         input = command.acceptsArgs ? "\(invocation) " : invocation
@@ -263,7 +263,7 @@ extension AurotroneChatViewModel {
 
     static func knownSlashCommandPrefix(
         in text: Substring,
-        commands: [AurotroneChatCommandChoice]) -> Substring?
+        commands: [MaxChatCommandChoice]) -> Substring?
     {
         let token = text.prefix { !$0.isWhitespace }
         guard let name = self.slashCommandName(from: String(token)), !name.isEmpty else { return nil }
@@ -279,7 +279,7 @@ extension AurotroneChatViewModel {
     }
 
     private static func command(
-        _ command: AurotroneChatCommandChoice,
+        _ command: MaxChatCommandChoice,
         matchesInvocationName name: String) -> Bool
     {
         if command.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == name {
@@ -291,9 +291,9 @@ extension AurotroneChatViewModel {
     }
 
     private static func filteredSlashCommands(
-        _ commands: [AurotroneChatCommandChoice],
+        _ commands: [MaxChatCommandChoice],
         query rawQuery: String,
-        filter: AurotroneChatCommandFilter) -> [AurotroneChatCommandChoice]
+        filter: MaxChatCommandFilter) -> [MaxChatCommandChoice]
     {
         let trimmed = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         let withoutSlash = trimmed.hasPrefix("/") ? String(trimmed.dropFirst()) : trimmed
@@ -302,9 +302,9 @@ extension AurotroneChatViewModel {
         let query = targetsSkills
             ? String(normalized.dropFirst("skill".count)).trimmingCharacters(in: .whitespacesAndNewlines)
             : normalized
-        let effectiveFilter: AurotroneChatCommandFilter = targetsSkills && filter == .all ? .skills : filter
+        let effectiveFilter: MaxChatCommandFilter = targetsSkills && filter == .all ? .skills : filter
         return commands.enumerated()
-            .compactMap { index, command -> (Int, Int, AurotroneChatCommandChoice)? in
+            .compactMap { index, command -> (Int, Int, MaxChatCommandChoice)? in
                 switch effectiveFilter {
                 case .commands where command.source == .skill, .skills where command.source != .skill:
                     return nil
@@ -324,7 +324,7 @@ extension AurotroneChatViewModel {
     }
 
     private static func commandSearchRank(
-        _ command: AurotroneChatCommandChoice,
+        _ command: MaxChatCommandChoice,
         query: String) -> Int?
     {
         guard !query.isEmpty else { return 0 }
@@ -353,12 +353,12 @@ extension AurotroneChatViewModel {
     private struct SendDraft {
         let input: String
         /// Ready at the tap; the tiles in `preparationIDs` join once staged.
-        var attachments: [AurotronePendingAttachment]
+        var attachments: [MaxPendingAttachment]
         var preparationIDs: [UUID]
         let trimmed: String
         let session: SessionSnapshot
-        let replyTarget: AurotroneChatReplyTarget?
-        let queueMode: AurotroneChatQueueMode?
+        let replyTarget: MaxChatReplyTarget?
+        let queueMode: MaxChatQueueMode?
         let composerSessionKey: String
         let composerRevision: UInt64
         /// The send's run or outbox command ID, so the row shown at the tap is the one that is sent.
@@ -374,7 +374,7 @@ extension AurotroneChatViewModel {
         var imageSourceMessageID: String?
         var mentionPicks: [ChatMentionPick] = []
 
-        var outgoingMentions: [AurotroneChatHumanMention] {
+        var outgoingMentions: [MaxChatHumanMention] {
             ChatMentionPick.mentions(in: self.outgoingMessageText, picks: self.mentionPicks)
         }
 
@@ -394,7 +394,7 @@ extension AurotroneChatViewModel {
         let draft: SendDraft
         let runId: String
         let storedThinkingLevel: String
-        let encodedAttachments: [AurotroneChatAttachmentPayload]
+        let encodedAttachments: [MaxChatAttachmentPayload]
         let userMessageTimestamp: Double
         let userMessageID: UUID
         let acceptedComposerRevision: UInt64?
@@ -453,14 +453,14 @@ extension AurotroneChatViewModel {
         // it as pending.
         let pending = draft.preparationIDs.compactMap { id in self.preparingAttachments.first { $0.id == id } }
             .map { tile in
-                AurotroneChatMessageContent(
+                MaxChatMessageContent(
                     type: "file",
                     mimeType: tile.mimeType,
                     fileName: tile.fileName,
                     durationSeconds: tile.durationSeconds)
             }
         self.optimisticSendMessageID = messageID
-        appendMessage(AurotroneChatMessage(
+        appendMessage(MaxChatMessage(
             id: messageID,
             role: "user",
             content: self.optimisticContent(draft) + pending,
@@ -469,7 +469,7 @@ extension AurotroneChatViewModel {
         self.localSendRevision &+= 1
     }
 
-    private func optimisticContent(_ draft: SendDraft) -> [AurotroneChatMessageContent] {
+    private func optimisticContent(_ draft: SendDraft) -> [MaxChatMessageContent] {
         Self.userContent(messageText: draft.outgoingMessageText, attachments: draft.attachments)
     }
 
@@ -526,12 +526,12 @@ extension AurotroneChatViewModel {
         if !draft.isDraftStored, self.visibleComposerKey == draft.composerSessionKey,
            let composer = self.composerDraftSync.replacementComposer?()
         {
-            composer.input = AurotroneChatComposerDraft.appending(composer.input, to: draft.input)
+            composer.input = MaxChatComposerDraft.appending(composer.input, to: draft.input)
             return
         }
         guard self.isCurrentSession(draft.session), self.visibleComposerKey == draft.composerSessionKey else {
             if !draft.isDraftStored {
-                self.draftsBySession[draft.composerSessionKey] = AurotroneChatComposerDraft.appending(
+                self.draftsBySession[draft.composerSessionKey] = MaxChatComposerDraft.appending(
                     self.draftsBySession[draft.composerSessionKey] ?? "",
                     to: draft.input)
             }
@@ -545,13 +545,13 @@ extension AurotroneChatViewModel {
         } else if !draft.input.isEmpty {
             self.editComposerDraft { current in
                 current.utf8.elementsEqual(draft.input.utf8)
-                    ? current : AurotroneChatComposerDraft.appending(current, to: draft.input)
+                    ? current : MaxChatComposerDraft.appending(current, to: draft.input)
             }
         }
     }
 
     private func captureSendDraft(
-        queueMode: AurotroneChatQueueMode?,
+        queueMode: MaxChatQueueMode?,
         onLocalAcceptance: (@MainActor () -> Void)?) -> SendDraft?
     {
         guard !isSubmittingDraft, !isSending else {
@@ -743,7 +743,7 @@ extension AurotroneChatViewModel {
             // A legacy gateway cannot drain the existing durable rows, so keep
             // this new attachment in the composer behind them.
             if let reason { chatSendingLogger.error("attachment send held: \(reason, privacy: .public)") }
-            errorText = AurotroneChatTransportUpgradeMessage.routingContract
+            errorText = MaxChatTransportUpgradeMessage.routingContract
             return .stop
         }
         // Older healthy gateways can send attachments live but cannot safely
@@ -762,7 +762,7 @@ extension AurotroneChatViewModel {
         // preview, and embedded transports may intentionally have no outbox;
         // keep their established live-only attachment path available.
         let encodedAttachments = draft.attachments.map { attachment in
-            AurotroneChatAttachmentPayload(
+            MaxChatAttachmentPayload(
                 type: attachment.type,
                 mimeType: attachment.mimeType,
                 fileName: attachment.fileName,
@@ -780,7 +780,7 @@ extension AurotroneChatViewModel {
         let userMessageID = draft.optimisticMessageID ?? UUID()
         // History requested before this send cannot replace its optimistic row.
         invalidateHistorySnapshots()
-        let userMessage = AurotroneChatMessage(
+        let userMessage = MaxChatMessage(
             id: userMessageID,
             role: "user",
             content: userContent,
@@ -824,11 +824,11 @@ extension AurotroneChatViewModel {
 
     private static func userContent(
         messageText: String,
-        attachments: [AurotronePendingAttachment],
-        encodedAttachments: [AurotroneChatAttachmentPayload]? = nil) -> [AurotroneChatMessageContent]
+        attachments: [MaxPendingAttachment],
+        encodedAttachments: [MaxChatAttachmentPayload]? = nil) -> [MaxChatMessageContent]
     {
-        var content: [AurotroneChatMessageContent] = [
-            AurotroneChatMessageContent(type: "text", text: messageText),
+        var content: [MaxChatMessageContent] = [
+            MaxChatMessageContent(type: "text", text: messageText),
         ]
         content.append(contentsOf: attachments.enumerated().map { index, attachment in
             .sentAttachment(
@@ -844,7 +844,7 @@ extension AurotroneChatViewModel {
 
     private func deliverLiveSend(_ attempt: LiveSendAttempt) async -> Bool {
         let sessionKey = attempt.draft.session.key
-        var preparedDelivery: (settings: AurotroneChatSessionSettingsExpectation, thinking: String)?
+        var preparedDelivery: (settings: MaxChatSessionSettingsExpectation, thinking: String)?
         do {
             if let settingsError = await waitForCapabilitySettingsBarrier(
                 in: sessionKey,
@@ -852,7 +852,7 @@ extension AurotroneChatViewModel {
             {
                 await self.handleLiveSendFailure(
                     NSError(
-                        domain: "AurotroneChatCapabilitySettings",
+                        domain: "MaxChatCapabilitySettings",
                         code: 1,
                         userInfo: [NSLocalizedDescriptionKey: settingsError]),
                     attempt: attempt)
@@ -862,7 +862,7 @@ extension AurotroneChatViewModel {
             let sendSessionSettingsExpectation = self.composerSessionSettingsExpectation()
             let thinkingLevel = effectiveThinkingLevelForSend(attempt.storedThinkingLevel)
             preparedDelivery = (self.durableSessionSettingsExpectation(), thinkingLevel)
-            var target = AurotroneChatSendTarget(
+            var target = MaxChatSendTarget(
                 agentID: attempt.draft.session.deliveryAgentID,
                 expectedSessionRoutingContract: attempt.draft.session.sessionRoutingContract,
                 expectedSessionSettings: sendSessionSettingsExpectation)
@@ -894,7 +894,7 @@ extension AurotroneChatViewModel {
     }
 
     private func handleLiveSendResponse(
-        _ response: AurotroneChatSendResponse,
+        _ response: MaxChatSendResponse,
         attempt: LiveSendAttempt) async
     {
         if response.status != "error", response.status != "timeout" {
@@ -958,7 +958,7 @@ extension AurotroneChatViewModel {
     private func handleLiveSendFailure(
         _ error: Error,
         attempt: LiveSendAttempt,
-        preparedDelivery: (settings: AurotroneChatSessionSettingsExpectation, thinking: String)? = nil) async
+        preparedDelivery: (settings: MaxChatSessionSettingsExpectation, thinking: String)? = nil) async
     {
         let admissionRejected = Self.isRetryableAdmissionRejection(error)
         // Known-unsent work still belongs to its captured session after navigation.
@@ -966,11 +966,11 @@ extension AurotroneChatViewModel {
         if let preparedDelivery,
            attempt.encodedAttachments.isEmpty,
            !(error is GatewayResponseError) || admissionRejected,
-           !(error is AurotroneChatSendOwnershipError)
+           !(error is MaxChatSendOwnershipError)
         {
             runMessageScopesByRunID.removeValue(forKey: attempt.runId)
             clearPendingRun(attempt.runId)
-            let deliveryIsAmbiguous = !(error is AurotroneChatTransportSendError) && !admissionRejected
+            let deliveryIsAmbiguous = !(error is MaxChatTransportSendError) && !admissionRejected
             if admissionRejected {
                 applyTransportHealth(false)
             }
@@ -1012,7 +1012,7 @@ extension AurotroneChatViewModel {
         if !rejected.isEmpty {
             _ = self.cancelInputRecall()
             if !self.input.utf8.elementsEqual(rejected.utf8) {
-                self.input = AurotroneChatComposerDraft.appending(self.input, to: rejected)
+                self.input = MaxChatComposerDraft.appending(self.input, to: rejected)
             }
         }
         if !attempt.encodedAttachments.isEmpty {

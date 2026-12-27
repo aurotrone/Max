@@ -49,7 +49,7 @@ struct ChatCodeBlockView: View {
                         Text(verbatim: Self.showHiddenLines(preview.hiddenLines))
                         Image(systemName: "chevron.down")
                     }
-                    .font(AurotroneChatTypography.footnoteSemiBold)
+                    .font(MaxChatTypography.footnoteSemiBold)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
@@ -118,11 +118,11 @@ struct ChatCodeBlockBody: View {
     private static let topInset: CGFloat = 2
 
     private var codeText: some View {
-        let metrics = AurotroneChatTypography.Reading.codeBlock(isAnswer: self.isAnswer)
-        let size = AurotroneChatTypography.bodySize * self.bodyScale * metrics.scale
+        let metrics = MaxChatTypography.Reading.codeBlock(isAnswer: self.isAnswer)
+        let size = MaxChatTypography.bodySize * self.bodyScale * metrics.scale
         return Text(self.attributedCode)
-            .font(AurotroneChatTypography.mono(size: size, relativeTo: .body))
-            .foregroundStyle(AurotroneChatTheme.assistantText)
+            .font(MaxChatTypography.mono(size: size, relativeTo: .body))
+            .foregroundStyle(MaxChatTheme.assistantText)
             .lineSpacing(size * metrics.lineSpacing)
             .textSelection(.enabled)
     }
@@ -131,8 +131,8 @@ struct ChatCodeBlockBody: View {
 
     private var codeText: some View {
         Text(self.attributedCode)
-            .font(AurotroneChatTypography.mono(size: 13 * self.bodyScale, relativeTo: .footnote))
-            .foregroundStyle(AurotroneChatTheme.assistantText)
+            .font(MaxChatTypography.mono(size: 13 * self.bodyScale, relativeTo: .footnote))
+            .foregroundStyle(MaxChatTheme.assistantText)
             .lineSpacing(2 * self.bodyScale)
             .textSelection(.enabled)
     }
@@ -160,7 +160,7 @@ struct ChatMathBlockView: View {
         self.block = block
         self.textColor = textColor
         self.bodyScale = bodyScale
-        self._fontSize = ScaledMetric(wrappedValue: AurotroneChatTypography.bodySize * bodyScale, relativeTo: .body)
+        self._fontSize = ScaledMetric(wrappedValue: MaxChatTypography.bodySize * bodyScale, relativeTo: .body)
     }
 
     var body: some View {
@@ -369,7 +369,7 @@ struct ChatMarkdownTableView: View {
                 favicon: favicon)
         }, withFavicons: self.fileLabels != nil && attributed.runs[\.link].contains { $0.0 != nil })
             .font(font)
-            .foregroundStyle(AurotroneChatTheme.assistantText)
+            .foregroundStyle(MaxChatTheme.assistantText)
             #if os(iOS)
             .textRenderer(ChatInlineCodeRenderer())
             .lineSpacing(2 * self.typography.bodyScale)
@@ -458,7 +458,7 @@ struct ChatMarkdownListView: View {
 
     private var quietInk: Color {
         #if os(iOS)
-        self.textColor.opacity(AurotroneChatTypography.Reading.quietInkOpacity)
+        self.textColor.opacity(MaxChatTypography.Reading.quietInkOpacity)
         #else
         self.textColor
         #endif

@@ -25,7 +25,7 @@ export const diagnosticPackage = z.object({
   name: z
     .string()
     .max(128)
-    .regex(/^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u),
+    .regex(/^@max\/[a-z0-9][a-z0-9._-]*$/u),
   state: diagnosticStates,
   publication: z.enum(["unknown", "observed"]),
   error: diagnosticError.nullable(),
@@ -48,7 +48,7 @@ export const diagnosticStageNames = [
   "pluginNpmRun",
   "pluginAuroHubRun",
   "pluginAuroHubBootstrap",
-  "aurotroneNpm",
+  "maxNpm",
   "npmTelegram",
   "evidence",
   "binding",
@@ -57,7 +57,7 @@ export const diagnosticStageNames = [
 
 export const diagnosticChildNames = [
   "fullReleaseValidation",
-  "aurotroneNpm",
+  "maxNpm",
   "pluginNpm",
   "pluginAuroHub",
   "pluginAuroHubBootstrap",

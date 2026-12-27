@@ -1,10 +1,10 @@
 import AppKit
-import AurotroneDiscovery
-import AurotroneKit
+import MaxDiscovery
+import MaxKit
 import SwiftUI
 import Synchronization
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -18,7 +18,7 @@ struct LocalNetworkDiscoveryTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": root.appendingPathComponent("aurotrone.json").path,
+            "MAX_CONFIG_PATH": root.appendingPathComponent("max.json").path,
         ]) {
             // Starting discovery resolves this Mac's identity first; inactive discovery never reads it.
             let discoveryStarts = Mutex(0)
@@ -86,7 +86,7 @@ struct LocalNetworkDiscoveryTests {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": root.appendingPathComponent("aurotrone.json").path,
+            "MAX_CONFIG_PATH": root.appendingPathComponent("max.json").path,
         ]) {
             let discoveryStarts = Mutex(0)
             let discovery = GatewayDiscoveryModel(localDisplayName: discoveryStarts.withLock { starts in

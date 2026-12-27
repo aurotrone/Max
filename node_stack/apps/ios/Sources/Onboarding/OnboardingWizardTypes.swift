@@ -1,5 +1,5 @@
 import CoreImage
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 enum OnboardingStep: Int, CaseIterable {

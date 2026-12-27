@@ -13,7 +13,7 @@ struct ChatMarkdownPhoto: View {
                     items: ChatImageViewerItem.viewerItems([], opening: id, label: label),
                     artifactId: id,
                     thumbnail: image,
-                    load: { _ in .data(AurotroneChatMediaData(data: data, mimeType: mime)) })
+                    load: { _ in .data(MaxChatMediaData(data: data, mimeType: mime)) })
             } label: {
                 ChatImageViewerThumbnail(image: image, artifactId: id, fillsProposal: true)
                     .aspectRatio(image.size.width / max(1, image.size.height), contentMode: .fit)
@@ -29,7 +29,7 @@ struct ChatMarkdownPhoto: View {
         } else {
             Label {
                 Text(verbatim: self.item.label.isEmpty ? String(localized: "Image") : self.item.label)
-                    .font(AurotroneChatTypography.footnote)
+                    .font(MaxChatTypography.footnote)
             } icon: { Image(systemName: "photo.badge.exclamationmark") }
                 .foregroundStyle(.secondary)
         }

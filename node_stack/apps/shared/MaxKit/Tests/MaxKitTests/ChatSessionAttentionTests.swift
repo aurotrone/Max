@@ -1,12 +1,12 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatSessionAttentionTests {
     @Test func `group attention selects the globally oldest kind and counts only that kind`() {
-        let child = AurotroneChatSessionEntry(key: "agent:main:child")
-        let parent = AurotroneChatSessionEntry(key: "agent:main:parent")
+        let child = MaxChatSessionEntry(key: "agent:main:child")
+        let parent = MaxChatSessionEntry(key: "agent:main:parent")
         let oldestQuestion = self.request("question-old", kind: .question, key: child.key, created: 1)
         let oldestApproval = self.request("approval-old", kind: .approval, key: parent.key, created: 2)
         let requests = [
@@ -29,7 +29,7 @@ struct ChatSessionAttentionTests {
     }
 
     @Test func `attention source aliases respect the active agent and missing provenance stays unassigned`() {
-        var global = AurotroneChatSessionEntry(key: "global")
+        var global = MaxChatSessionEntry(key: "global")
         global.agentId = "work"
         let requests = [
             self.request("owned", kind: .question, key: "global", agentID: "work"),
@@ -40,14 +40,14 @@ struct ChatSessionAttentionTests {
         #expect(summary?.oldest.id == "owned")
         #expect(summary?.count == 1)
         #expect(self.summary(requests, sessions: [global], agentID: "main")?.oldest.id == "owned")
-        let main = AurotroneChatSessionEntry(key: "agent:main:main")
+        let main = MaxChatSessionEntry(key: "agent:main:main")
         #expect(self.summary([
             self.request("main-alias", kind: .approval, key: "main"),
         ], sessions: [main])?.oldest.id == "main-alias")
     }
 
     @Test func `equal creation times have deterministic preview ordering and expiry removes the badge`() {
-        let session = AurotroneChatSessionEntry(key: "main")
+        let session = MaxChatSessionEntry(key: "main")
         let requests = [
             self.request("b", kind: .approval, key: "main", expires: 1001),
             self.request("a", kind: .approval, key: "main", expires: 1001),
@@ -60,7 +60,7 @@ struct ChatSessionAttentionTests {
     }
 
     @Test func `opaque approval ids remain byte distinct across Unicode normalization`() {
-        let session = AurotroneChatSessionEntry(key: "main")
+        let session = MaxChatSessionEntry(key: "main")
         let summary = self.summary([
             self.request("approval-é", kind: .approval, key: "main"),
             self.request("approval-e\u{0301}", kind: .approval, key: "main"),
@@ -70,11 +70,11 @@ struct ChatSessionAttentionTests {
     }
 
     @Test func `attention previews normalize whitespace and stop before a split UTF16 scalar`() {
-        let normalized = AurotroneChatAttentionRequest(
+        let normalized = MaxChatAttentionRequest(
             id: "preview", kind: .question, sessionKey: "main", agentID: "main",
             createdAtMs: 1, expiresAtMs: 5000, preview: "  First\n\tsecond  third  ")
         #expect(normalized.preview == "First second third")
-        let long = AurotroneChatAttentionRequest(
+        let long = MaxChatAttentionRequest(
             id: "long", kind: .approval, sessionKey: "main", agentID: "main",
             createdAtMs: 1, expiresAtMs: 5000,
             preview: String(repeating: "a", count: 238) + "😀tail")
@@ -83,16 +83,16 @@ struct ChatSessionAttentionTests {
     }
 
     @Test func `disclosure identity follows its owner and request while ignoring background count changes`() throws {
-        let session = AurotroneChatSessionEntry(key: "main")
+        let session = MaxChatSessionEntry(key: "main")
         func summary(
             ownerID: String = "gateway-a",
             id: String = "oldest",
             created: Double = 1,
             count: Int = 2,
-            preview: String = "Original request") throws -> AurotroneChatAttentionSummary
+            preview: String = "Original request") throws -> MaxChatAttentionSummary
         {
             try #require(self.summary([
-                AurotroneChatAttentionRequest(
+                MaxChatAttentionRequest(
                     id: id, kind: .question, sessionKey: "main", agentID: "main",
                     createdAtMs: created, expiresAtMs: 5000, preview: preview, count: count, ownerID: ownerID),
             ], sessions: [session]))
@@ -102,14 +102,14 @@ struct ChatSessionAttentionTests {
         #expect(try summary(ownerID: "gateway-b").disclosureIdentity != original.disclosureIdentity)
         #expect(try summary(id: "replacement").disclosureIdentity != original.disclosureIdentity)
         #expect(try summary(created: 2).disclosureIdentity != original.disclosureIdentity)
-        #expect(AurotroneChatAttentionPresentation(targetID: "agent", requestID: original.disclosureIdentity) !=
-            AurotroneChatAttentionPresentation(targetID: "session", requestID: original.disclosureIdentity))
+        #expect(MaxChatAttentionPresentation(targetID: "agent", requestID: original.disclosureIdentity) !=
+            MaxChatAttentionPresentation(targetID: "session", requestID: original.disclosureIdentity))
     }
 
     private func summary(
-        _ requests: [AurotroneChatAttentionRequest],
-        sessions: [AurotroneChatSessionEntry],
-        agentID: String = "main") -> AurotroneChatAttentionSummary?
+        _ requests: [MaxChatAttentionRequest],
+        sessions: [MaxChatSessionEntry],
+        agentID: String = "main") -> MaxChatAttentionSummary?
     {
         ChatSessionSidebarModel.attentionSummary(
             requests: requests, sessions: sessions, mainSessionKey: "agent:\(agentID):main",
@@ -118,13 +118,13 @@ struct ChatSessionAttentionTests {
 
     private func request(
         _ id: String,
-        kind: AurotroneChatAttentionRequest.Kind,
+        kind: MaxChatAttentionRequest.Kind,
         key: String?,
         agentID: String = "main",
         created: Double = 1,
-        expires: Double = 5000) -> AurotroneChatAttentionRequest
+        expires: Double = 5000) -> MaxChatAttentionRequest
     {
-        AurotroneChatAttentionRequest(
+        MaxChatAttentionRequest(
             id: id, kind: kind, sessionKey: key, agentID: agentID,
             createdAtMs: created, expiresAtMs: expires, preview: "Preview \(id)")
     }

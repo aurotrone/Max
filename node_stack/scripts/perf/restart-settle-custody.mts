@@ -23,11 +23,11 @@ assert(path.isAbsolute(values.output), "Output must be an absolute path");
 const stateDir = values.fixture ?? `${values.output}.state`;
 if (!values.fixture) {
   mkdirSync(stateDir);
-  writeFileSync(path.join(stateDir, "aurotrone.json"), "{}\n");
+  writeFileSync(path.join(stateDir, "max.json"), "{}\n");
 }
-process.env.AUROTRONE_HOME = stateDir;
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
+process.env.MAX_HOME = stateDir;
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
 const ownerUrl = new URL(
   values.discovery
     ? "../../src/gateway/session-restart-resume-discovery.ts"
@@ -199,10 +199,10 @@ writeFileSync(
 );
 subagentRuns.clear();
 hook.deregister();
-const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeMaxAgentDatabasesAsync } = await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { closeDefaultRetainedNativeWorkerSource } =
   await import("../../src/infra/worker-native-lifecycle.js");
-await closeAurotroneAgentDatabasesAsync();
-await closeAurotroneStateDatabaseAsync();
+await closeMaxAgentDatabasesAsync();
+await closeMaxStateDatabaseAsync();
 await closeDefaultRetainedNativeWorkerSource();

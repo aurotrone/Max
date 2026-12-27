@@ -20,13 +20,13 @@ enum TextSummarySupport {
             while let last = candidates.last, Self.isCliRecoveryFooter(last) {
                 candidates = candidates.dropLast()
             }
-            if candidates.count > 1, candidates.last == "[aurotrone] The CLI command failed." {
+            if candidates.count > 1, candidates.last == "[max] The CLI command failed." {
                 candidates = candidates.dropLast()
             }
         }
         var chosen = candidates.last ?? lines[lines.count - 1]
         // Root CLI recovery hints follow the diagnostic; debug output also adds a stack.
-        if hasCliFooter, let reason = candidates.suffix(40).last(where: { $0.hasPrefix("[aurotrone] Reason:") }) {
+        if hasCliFooter, let reason = candidates.suffix(40).last(where: { $0.hasPrefix("[max] Reason:") }) {
             chosen = reason
         } else if droppedNodeBanner, let errorLine = candidates.suffix(40).last(where: self.isErrorLine) {
             chosen = errorLine
@@ -39,11 +39,11 @@ enum TextSummarySupport {
     }
 
     private static func isCliRecoveryFooter(_ line: String) -> Bool {
-        line.hasPrefix("[aurotrone] For help, run `") ||
-            line.hasPrefix("[aurotrone] For details, open Settings → Logs in the Aurotrone app or run `") ||
+        line.hasPrefix("[max] For help, run `") ||
+            line.hasPrefix("[max] For details, open Settings → Logs in the Max app or run `") ||
             // Older installed CLIs can still emit the previous recovery footer.
-            line.hasPrefix("[aurotrone] For details, open Settings → Logs in the Control UI or run `") ||
-            line.hasPrefix("[aurotrone] Try: ") || line.hasPrefix("[aurotrone] Help: ")
+            line.hasPrefix("[max] For details, open Settings → Logs in the Control UI or run `") ||
+            line.hasPrefix("[max] Try: ") || line.hasPrefix("[max] Help: ")
     }
 
     private static func isNodeVersionBanner(_ line: String) -> Bool {

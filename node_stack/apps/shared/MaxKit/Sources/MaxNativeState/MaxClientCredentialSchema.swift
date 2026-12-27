@@ -1,4 +1,4 @@
-enum AurotroneClientCredentialSchema {
+enum MaxClientCredentialSchema {
     static let version: Int64 = 1
 
     static let statements: [String] = [

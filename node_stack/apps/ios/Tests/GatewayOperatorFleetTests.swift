@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.serialized)
 @MainActor
@@ -184,7 +184,7 @@ struct GatewayOperatorFleetTests {
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "aurotrone-ios",
+                    clientId: "max-ios",
                     clientMode: "node",
                     clientDisplayName: "Fleet Test",
                     includeDeviceIdentity: true,

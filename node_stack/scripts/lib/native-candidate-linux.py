@@ -25,7 +25,7 @@ import uuid
 from urllib.parse import urlsplit, urlunsplit
 
 IMAGE = "node:24.24.0-trixie@sha256:a9ccfa0a937cdfbe4d6ffe4ed62802b88bdb2fcaf3d4ab7ac300e6d3f006c70d"
-LABEL = "org.aurotrone.native-candidate"
+LABEL = "org.max.native-candidate"
 DOCKER = shutil.which("docker") or "/usr/bin/docker"
 ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "C.UTF-8"}
 SPECIAL = ("0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8",
@@ -51,10 +51,10 @@ if (!port) {
   }).listen(port, address);
 }
 """
-FLAGS = ("VITEST", "AUROTRONE_TEST_MINIMAL_GATEWAY", "AUROTRONE_SKIP_CHANNELS",
-         "AUROTRONE_SKIP_PROVIDERS", "AUROTRONE_SKIP_GMAIL_WATCHER", "AUROTRONE_SKIP_CRON",
-         "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER", "AUROTRONE_SKIP_CANVAS_HOST",
-         "AUROTRONE_DEBUG_MODEL_TRANSPORT")
+FLAGS = ("VITEST", "MAX_TEST_MINIMAL_GATEWAY", "MAX_SKIP_CHANNELS",
+         "MAX_SKIP_PROVIDERS", "MAX_SKIP_GMAIL_WATCHER", "MAX_SKIP_CRON",
+         "MAX_SKIP_BROWSER_CONTROL_SERVER", "MAX_SKIP_CANVAS_HOST",
+         "MAX_DEBUG_MODEL_TRANSPORT")
 
 
 def command(*args, input=None, check=True):
@@ -193,7 +193,7 @@ def create_container(data, name, argv, env, port=None, build=False):
 def environment(home):
     return {"HOME": home, "TMPDIR": "/tmp", "CI": "1", "NODE_DISABLE_COMPILE_CACHE": "1",
             "npm_config_cache": home + "/npm-cache", "npm_config_userconfig": home + "/npmrc",
-            "npm_config_registry": "https://registry.npmjs.org/", "AUROTRONE_NO_RESPAWN": "1"}
+            "npm_config_registry": "https://registry.npmjs.org/", "MAX_NO_RESPAWN": "1"}
 
 
 def stream(*args, timeout=None, build=False):
@@ -370,7 +370,7 @@ const config = fs.readFileSync(0, 'utf8');
 const home = process.argv[1];
 fs.mkdirSync(home + '/state', {recursive:true});
 fs.writeFileSync(home + '/state/.config-new', config, {mode:0o600});
-fs.renameSync(home + '/state/.config-new', home + '/state/aurotrone.json');
+fs.renameSync(home + '/state/.config-new', home + '/state/max.json');
 """
 
 
@@ -395,8 +395,8 @@ def runtime(args):
     if port is not None and (type(port) is not int or not 1 <= port <= 65535):
         raise ValueError("invalid synthetic Gateway port")
     env = environment(home)
-    env.update({"AUROTRONE_HOME": home, "AUROTRONE_STATE_DIR": home + "/state",
-                "AUROTRONE_CONFIG_PATH": home + "/state/aurotrone.json"})
+    env.update({"MAX_HOME": home, "MAX_STATE_DIR": home + "/state",
+                "MAX_CONFIG_PATH": home + "/state/max.json"})
     env.update({key: os.environ[key] for key in FLAGS if key in os.environ})
     if "OPENAI_API_KEY" in os.environ:
         if not os.environ["OPENAI_API_KEY"].endswith("synthetic-key"):
@@ -438,7 +438,7 @@ def runtime(args):
         exec_args = ["exec"]
         for key, value in env.items():
             exec_args += ["--env", key + "=" + value]
-        return stream(*exec_args, container, "node", "/candidate/source/aurotrone.mjs", *cli)
+        return stream(*exec_args, container, "node", "/candidate/source/max.mjs", *cli)
     finally:
         if owner:
             remove_container(container, data["owner"])

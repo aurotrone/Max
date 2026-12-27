@@ -4,7 +4,7 @@
  * @kind problem
  * @problem.severity error
  * @precision high
- * @id js/aurotrone/managed-proxy-runtime-mutation
+ * @id js/max/managed-proxy-runtime-mutation
  * @tags maintainability
  *       security
  *       external/cwe/cwe-441
@@ -25,8 +25,8 @@ predicate forbiddenEnvKey(string key) {
       "GLOBAL_AGENT_HTTPS_PROXY",
       "GLOBAL_AGENT_NO_PROXY",
       "GLOBAL_AGENT_FORCE_GLOBAL_AGENT",
-      "AUROTRONE_PROXY_ACTIVE",
-      "AUROTRONE_PROXY_LOOPBACK_MODE"
+      "MAX_PROXY_ACTIVE",
+      "MAX_PROXY_LOOPBACK_MODE"
     ]
 }
 

@@ -25,7 +25,7 @@ final class AppActivation {
 
     let allowsActivation: Bool
     private lazy var alerts = DashboardAlertPresenter()
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "app")
+    private let logger = Logger(subsystem: "ai.max", category: "app")
 
     init(launchPlan: AppLaunchRuntimePlan) {
         self.allowsActivation = launchPlan.allowsActivation

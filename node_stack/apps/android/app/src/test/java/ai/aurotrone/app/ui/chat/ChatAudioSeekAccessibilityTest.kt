@@ -1,9 +1,9 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.gateway.GatewayLoadedMedia
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.gateway.GatewayLoadedMedia
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.ui.design.AuroDesignTheme
 import android.app.Application
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.MotionDurationScale

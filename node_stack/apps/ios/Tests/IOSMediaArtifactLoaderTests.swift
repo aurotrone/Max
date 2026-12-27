@@ -1,11 +1,11 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import Testing
 import UIKit
 import XCTest
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @Suite("iOS managed media artifact loader")
 struct IOSMediaArtifactLoaderTests {
@@ -526,7 +526,7 @@ final class TranscriptImageDownloadTests: XCTestCase {
         let config = IOSMediaArtifactLoaderTests.config()
         let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let cache = AurotroneChatMediaCache(directoryURL: root)
+        let cache = MaxChatMediaCache(directoryURL: root)
         let gateway = try await self.downloadGateway(config: config, id: id, type: "media", mime: "application/pdf")
         let pdf = Data("%PDF-fixture".utf8)
         for status in [200, 304, 403] {
@@ -628,8 +628,8 @@ final class TranscriptImageDownloadTests: XCTestCase {
         let gateway = try await self.downloadGateway(config: config, id: id, type: "image", mime: "image/png")
         let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let cache = AurotroneChatMediaCache(directoryURL: root)
-        let key = AurotroneChatMediaCacheKey(
+        let cache = MaxChatMediaCache(directoryURL: root)
+        let key = MaxChatMediaCacheKey(
             gatewayID: config.effectiveStableID,
             credentialBinding: "binding",
             sessionKey: "main",
@@ -663,8 +663,8 @@ final class TranscriptImageDownloadTests: XCTestCase {
                 mediaArtifactLoader: loader,
                 imageCacheProvider: { (cache, config.effectiveStableID, "binding") })
         }
-        let visit = AurotroneChatImageVisit()
-        func display(_ transport: IOSGatewayChatTransport, _ visit: AurotroneChatImageVisit) async {
+        let visit = MaxChatImageVisit()
+        func display(_ transport: IOSGatewayChatTransport, _ visit: MaxChatImageVisit) async {
             await visit.display {
                 await transport.displayImage(sessionKey: "main", artifactID: id, variant: .thumbnail) { _ in }
             }
@@ -687,7 +687,7 @@ final class TranscriptImageDownloadTests: XCTestCase {
         let reconnected = transport(nextConfig)
         await display(reconnected, visit)
         XCTAssertEqual(gets, 3, "The same visible cover must validate on a replacement route")
-        await display(reconnected, AurotroneChatImageVisit())
+        await display(reconnected, MaxChatImageVisit())
         XCTAssertEqual(gets, 4, "A later display must validate even on the same route")
         await gateway.disconnect()
     }
@@ -698,10 +698,10 @@ final class TranscriptImageDownloadTests: XCTestCase {
         let gateway = try await self.downloadGateway(config: config, id: id, type: "image", mime: "image/png")
         let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let cache = AurotroneChatMediaCache(directoryURL: root)
+        let cache = MaxChatMediaCache(directoryURL: root)
         let good = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 3)).pngData { _ in }
         let bad = Data([0, 1, 2])
-        func key(_ variant: AurotroneChatImageVariant) -> AurotroneChatMediaCacheKey {
+        func key(_ variant: MaxChatImageVariant) -> MaxChatMediaCacheKey {
             .init(
                 gatewayID: config.effectiveStableID,
                 credentialBinding: "binding",
@@ -710,7 +710,7 @@ final class TranscriptImageDownloadTests: XCTestCase {
                 artifactID: id,
                 variant: variant)
         }
-        for variant in [AurotroneChatImageVariant.original, .thumbnail] {
+        for variant in [MaxChatImageVariant.original, .thumbnail] {
             try await cache.storeMedia(.init(data: good, mimeType: "image/png", etag: "v1"), for: key(variant))
         }
         let loader = IOSMediaArtifactLoader(connectionProvider: {
@@ -736,8 +736,8 @@ final class TranscriptImageDownloadTests: XCTestCase {
         }
         await gateway.disconnect()
         XCTAssertEqual(photos, 1, "Only valid pixels should be delivered")
-        let reopened = AurotroneChatMediaCache(directoryURL: root)
-        for variant in [AurotroneChatImageVariant.original, .thumbnail] {
+        let reopened = MaxChatMediaCache(directoryURL: root)
+        for variant in [MaxChatImageVariant.original, .thumbnail] {
             let saved = try await reopened.cachedMedia(key(variant))
             XCTAssertEqual(saved?.data, good, "Retain valid bytes offline")
             XCTAssertEqual(saved?.etag, "v1", "Do not validate corrupt bytes on the next reopen")

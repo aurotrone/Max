@@ -1,9 +1,9 @@
 import UIKit
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     private func openFixtureSearch(appearance: String) throws -> (XCUIApplication, URL) {
-        let address = ProcessInfo.processInfo.environment["AUROTRONE_IOS_SEARCH_FIXTURE_URL"]
+        let address = ProcessInfo.processInfo.environment["MAX_IOS_SEARCH_FIXTURE_URL"]
         try XCTSkipIf(address == nil, "Requires test-ios-shell-gateway.mjs --search-order")
         let fixture = try XCTUnwrap(address.flatMap(URL.init(string:)))
         let app = try self.launchPairedLiveGatewayApp(

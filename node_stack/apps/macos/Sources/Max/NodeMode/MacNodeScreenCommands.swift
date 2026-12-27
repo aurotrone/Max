@@ -1,11 +1,11 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 struct MacNodeScreenSnapshotParams: Codable, Equatable {
     var screenIndex: Int?
     var maxWidth: Int?
     var quality: Double?
-    var format: AurotroneScreenSnapshotFormat?
+    var format: MaxScreenSnapshotFormat?
 }
 
 extension MacNodeRuntime {

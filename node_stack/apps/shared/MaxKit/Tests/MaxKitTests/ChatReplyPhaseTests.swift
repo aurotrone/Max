@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
-extension AurotroneChatMessage {
+extension MaxChatMessage {
     /// The same row as recorded for a model that answered it.
     func answered(by provider: String, model: String, served: String? = nil) -> Self {
         guard self.role.lowercased() == "assistant" else { return self }
@@ -15,7 +15,7 @@ extension AurotroneChatMessage {
     }
 }
 
-extension [AurotroneChatMessage] {
+extension [MaxChatMessage] {
     /// Fixtures written for folding read as an OpenAI model's: only those turns fold (web isOpenAIWorkSegment).
     func answeredByOpenAI() -> Self {
         self.map { $0.provider == nil ? $0.answered(by: "openai", model: "gpt-5.6") : $0 }
@@ -115,7 +115,7 @@ struct ChatReplyPhaseTests {
     }
 
     @Test func `the served model decides, not the route or the composer`() {
-        let routed = AurotroneChatMessage(role: "assistant", content: [], timestamp: 1)
+        let routed = MaxChatMessage(role: "assistant", content: [], timestamp: 1)
         #expect(routed.answered(by: "aurorouter", model: "openai/gpt-5.6").isRecordedOpenAIModel)
         #expect(routed.answered(by: "aurorouter", model: "openai/gpt-5.6", served: "gpt-5.6-2026-10-01")
             .isRecordedOpenAIModel)
@@ -137,7 +137,7 @@ struct ChatReplyPhaseTests {
         ]
         #expect(Self.shape(Self.fold(mixed)) == ["user", "Checking", "tool", "Done"])
         var host = Self.text("Published the change.", at: 5)
-        host.provider = "aurotrone"
+        host.provider = "max"
         let withHost = mixed.enumerated()
             .map { $0.offset == 2 ? $0.element.answered(by: "openai", model: "gpt-5.6") : $0.element }
         #expect(Self.shape(Self.fold(withHost + [host])).prefix(2) == ["user", "work:2"])
@@ -151,14 +151,14 @@ struct ChatReplyPhaseTests {
         _ text: String,
         at time: Double,
         phase: String? = nil,
-        stop: String? = nil) -> AurotroneChatMessage
+        stop: String? = nil) -> MaxChatMessage
     {
         testChatText(role: "assistant", text: text, at: time, stopReason: stop, phase: phase)
     }
 
-    private static func call(_ name: String, at time: Double) -> AurotroneChatMessage {
+    private static func call(_ name: String, at time: Double) -> MaxChatMessage {
         let id = "call-\(Int(time))"
-        return AurotroneChatMessage(
+        return MaxChatMessage(
             role: "assistant",
             content: [
                 .init(type: "toolCall", text: nil, mimeType: nil, fileName: nil, content: nil, id: id, name: name),
@@ -169,13 +169,13 @@ struct ChatReplyPhaseTests {
     }
 
     private static func collapse(
-        _ messages: [AurotroneChatMessage], provider: String, model: String,
+        _ messages: [MaxChatMessage], provider: String, model: String,
         served: String? = nil) -> [ChatTranscriptRow]
     {
         self.fold(messages.map { $0.answered(by: provider, model: model, served: served) })
     }
 
-    private static func fold(_ messages: [AurotroneChatMessage]) -> [ChatTranscriptRow] {
+    private static func fold(_ messages: [MaxChatMessage]) -> [ChatTranscriptRow] {
         ChatTranscriptRow.collapseCompletedWork(ChatTranscriptRow.build(from: messages), runWorking: false)
     }
 

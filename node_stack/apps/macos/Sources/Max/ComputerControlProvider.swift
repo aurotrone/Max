@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 enum ComputerControlProvider: String, CaseIterable, Sendable {
     case peekaboo
@@ -8,8 +8,8 @@ enum ComputerControlProvider: String, CaseIterable, Sendable {
     /// Peekaboo lives in this process; reading its advertisement does not restart the provider.
     private static let peekabooGeneration = "peekaboo-v2:\(UUID().uuidString.lowercased())"
 
-    static var peekabooComputerUseDescriptor: AurotroneProtocol.AnyCodable {
-        AurotroneProtocol.AnyCodable([
+    static var peekabooComputerUseDescriptor: MaxProtocol.AnyCodable {
+        MaxProtocol.AnyCodable([
             "contractVersion": 2,
             "provider": [
                 "id": "peekaboo",
@@ -78,7 +78,7 @@ struct CuaDriverWorkerEndpoint: Encodable, Equatable, Sendable {
 }
 
 enum CuaDriverWorkerEnvironment {
-    static let endpoint = "AUROTRONE_CUA_DRIVER_ENDPOINT"
+    static let endpoint = "MAX_CUA_DRIVER_ENDPOINT"
     static let inheritedFamilyPrefixes = [String(endpoint.dropLast("ENDPOINT".count)), "CUA_DRIVER_"]
 }
 

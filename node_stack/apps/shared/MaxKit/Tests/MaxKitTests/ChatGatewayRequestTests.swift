@@ -1,13 +1,13 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatGatewayRequestTests {
     @Test(arguments: [nil, "research"] as [String?])
     func `full message requests preserve the shared wire contract`(agentID: String?) {
-        let request = AurotroneChatGatewayRequests.fullMessage(
+        let request = MaxChatGatewayRequests.fullMessage(
             sessionKey: "agent:research:main", agentID: agentID, messageID: "reply-id")
         #expect(request.method == "chat.message.get")
         #expect(request.timeoutMs == 15000)
@@ -32,7 +32,7 @@ struct ChatGatewayRequestTests {
         expectedKey: String,
         expectedOwner: String?)
     {
-        let request = AurotroneChatGatewayRequests.progressCardGet(sessionKey: key, agentID: owner)
+        let request = MaxChatGatewayRequests.progressCardGet(sessionKey: key, agentID: owner)
         #expect(request.method == "progressCard.get")
         #expect(request.params["sessionKey"]?.value as? String == expectedKey)
         #expect(request.params["agentId"]?.value as? String == expectedOwner)
@@ -40,7 +40,7 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `clearing and refreshing a progress card send the target and one extra field`() {
-        let clear = AurotroneChatGatewayRequests.progressCardClear(
+        let clear = MaxChatGatewayRequests.progressCardClear(
             sessionKey: "agent:main:main",
             agentID: "main",
             expectedRevision: 7)
@@ -48,7 +48,7 @@ struct ChatGatewayRequestTests {
         #expect(clear.params["expectedRevision"]?.value as? Int == 7)
         #expect(Set(clear.params.keys) == ["sessionKey", "expectedRevision"])
 
-        let refresh = AurotroneChatGatewayRequests.progressCardRefresh(
+        let refresh = MaxChatGatewayRequests.progressCardRefresh(
             sessionKey: "agent:main:main",
             agentID: "main",
             idempotencyKey: "tap-1")
@@ -61,18 +61,18 @@ struct ChatGatewayRequestTests {
         let valid = Data(
             #"{"card":{"sessionKey":"agent:research:global","revision":1,"updatedAt":10,"markdown":"Research","steps":[]}}"#
                 .utf8)
-        #expect(try AurotroneChatGatewayPayloadCodec.decodeProgressCard(valid, agentID: "research")?
+        #expect(try MaxChatGatewayPayloadCodec.decodeProgressCard(valid, agentID: "research")?
             .markdown == "Research")
         #expect(throws: (any Error).self) {
-            try AurotroneChatGatewayPayloadCodec.decodeProgressCard(valid, agentID: "main")
+            try MaxChatGatewayPayloadCodec.decodeProgressCard(valid, agentID: "main")
         }
-        #expect(try AurotroneChatGatewayPayloadCodec.decodeProgressCard(
+        #expect(try MaxChatGatewayPayloadCodec.decodeProgressCard(
             Data(#"{"card":null}"#.utf8), agentID: "research") == nil)
     }
 
     @Test(arguments: [[String]?.none, [], ["api.example.test"]])
     func `question host consent uses protocol field`(hosts: [String]?) throws {
-        let request = AurotroneChatGatewayRequests.resolveQuestion(
+        let request = MaxChatGatewayRequests.resolveQuestion(
             id: "ask_secret", answers: ["credential": ["  synthetic-value  "]], secretStoreAllowedHosts: hosts)
         let data = try JSONEncoder().encode(request.params)
         let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -83,7 +83,7 @@ struct ChatGatewayRequestTests {
 
     @Test func `question answer response decodes canonical marker`() throws {
         let data = Data(#"{"status":"answered","answers":{"answers":{"credential":["stored"]}}}"#.utf8)
-        let answers = try AurotroneChatGatewayPayloadCodec.decodeQuestionAnswer(data)
+        let answers = try MaxChatGatewayPayloadCodec.decodeQuestionAnswer(data)
         let encoded = try JSONEncoder().encode(answers)
         let object = try JSONSerialization.jsonObject(with: encoded) as? [String: [String: [String]]]
         #expect(object == ["answers": ["credential": ["stored"]]])
@@ -93,14 +93,14 @@ struct ChatGatewayRequestTests {
             #"{"status":"answered"}"#,
         ] {
             #expect(throws: (any Error).self) {
-                try AurotroneChatGatewayPayloadCodec.decodeQuestionAnswer(Data(invalid.utf8))
+                try MaxChatGatewayPayloadCodec.decodeQuestionAnswer(Data(invalid.utf8))
             }
         }
     }
 
     @Test(arguments: [[String]?.none, [], ["watch-run", "queued-source"]])
     func `history requests consumption only for supplied input runs`(inputRunIDs: [String]?) {
-        let request = AurotroneChatGatewayRequests.history(
+        let request = MaxChatGatewayRequests.history(
             sessionKey: "global",
             agentID: "reviewer",
             inputRunIDs: inputRunIDs)
@@ -113,8 +113,8 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `models list scopes worker catalogs and preserves default scope`() {
-        let worker = AurotroneChatGatewayRequests.modelsList(agentID: " worker ")
-        let defaultAgent = AurotroneChatGatewayRequests.modelsList(agentID: nil)
+        let worker = MaxChatGatewayRequests.modelsList(agentID: " worker ")
+        let defaultAgent = MaxChatGatewayRequests.modelsList(agentID: nil)
 
         #expect(worker.method == "models.list")
         #expect(worker.params["agentId"]?.value as? String == "worker")
@@ -122,11 +122,11 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `session observation requests encode global subscription and actual visibility`() {
-        let subscribe = AurotroneChatGatewayRequests.subscribeSessions()
-        let visible = AurotroneChatGatewayRequests.setSessionObserverVisibility(true)
-        let hidden = AurotroneChatGatewayRequests.setSessionObserverVisibility(false)
-        let longerSubscription = AurotroneChatGatewayRequests.subscribeSessions(timeoutMs: 12000)
-        let longerVisibility = AurotroneChatGatewayRequests.setSessionObserverVisibility(
+        let subscribe = MaxChatGatewayRequests.subscribeSessions()
+        let visible = MaxChatGatewayRequests.setSessionObserverVisibility(true)
+        let hidden = MaxChatGatewayRequests.setSessionObserverVisibility(false)
+        let longerSubscription = MaxChatGatewayRequests.subscribeSessions(timeoutMs: 12000)
+        let longerVisibility = MaxChatGatewayRequests.setSessionObserverVisibility(
             true,
             timeoutMs: 12000)
 
@@ -144,27 +144,27 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `session targets share normalization while preserving platform routing policy`() {
-        #expect(AurotroneChatSessionTarget.resolve(
+        #expect(MaxChatSessionTarget.resolve(
             " Matrix:Channel:Room ",
             selectedAgentID: " Reviewer ",
             policy: .scopeBareKeysToSelectedAgent) == .init(
             sessionKey: "agent:reviewer:Matrix:Channel:Room",
             agentID: nil))
-        #expect(AurotroneChatSessionTarget.resolve(
+        #expect(MaxChatSessionTarget.resolve(
             " main ",
             selectedAgentID: " Reviewer ",
             policy: .preserveBareKeys) == .init(sessionKey: "main", agentID: nil))
-        #expect(AurotroneChatSessionTarget.resolve(
+        #expect(MaxChatSessionTarget.resolve(
             " GLOBAL ",
             selectedAgentID: " Reviewer ",
             policy: .preserveBareKeys) == .init(sessionKey: "GLOBAL", agentID: "reviewer"))
-        #expect(AurotroneChatSessionTarget.resolve(
+        #expect(MaxChatSessionTarget.resolve(
             "agent:ops:main",
             selectedAgentID: "reviewer",
             policy: .scopeBareKeysToSelectedAgent) == .init(
             sessionKey: "agent:ops:main",
             agentID: nil))
-        #expect(AurotroneChatSessionTarget.resolve(
+        #expect(MaxChatSessionTarget.resolve(
             "agent::main",
             selectedAgentID: "reviewer",
             policy: .scopeBareKeysToSelectedAgent) == .init(
@@ -173,7 +173,7 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `list sessions request normalizes optional filters`() {
-        let request = AurotroneChatGatewayRequests.sessionsList(
+        let request = MaxChatGatewayRequests.sessionsList(
             limit: 12,
             search: "  incident  ",
             archived: true,
@@ -188,7 +188,7 @@ struct ChatGatewayRequestTests {
         #expect(request.params["archived"]?.value as? Bool == true)
         #expect(request.params["agentId"]?.value as? String == "Reviewer")
 
-        let unscoped = AurotroneChatGatewayRequests.sessionsList(
+        let unscoped = MaxChatGatewayRequests.sessionsList(
             limit: nil,
             search: nil,
             archived: false,
@@ -197,7 +197,7 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `child session request encodes focused pagination filters`() {
-        let request = AurotroneChatGatewayRequests.sessionsList(
+        let request = MaxChatGatewayRequests.sessionsList(
             limit: 10000,
             search: nil,
             archived: false,
@@ -213,15 +213,15 @@ struct ChatGatewayRequestTests {
     }
 
     @Test(arguments: [
-        (AurotroneChatSidebarStatus.active, "{}"),
-        (AurotroneChatSidebarStatus.archived, #"{"archived":true}"#),
-        (AurotroneChatSidebarStatus.all, #"{"archived":"all"}"#),
+        (MaxChatSidebarStatus.active, "{}"),
+        (MaxChatSidebarStatus.archived, #"{"archived":true}"#),
+        (MaxChatSidebarStatus.all, #"{"archived":"all"}"#),
     ])
     func `sidebar list serializes page search and explicit status scope`(
-        status: AurotroneChatSidebarStatus,
+        status: MaxChatSidebarStatus,
         archiveJSON: String) throws
     {
-        let request = AurotroneChatGatewayRequests.sidebarSessions(
+        let request = MaxChatGatewayRequests.sidebarSessions(
             query: .init(
                 agentID: " research ", status: status, search: " migration ",
                 ownerId: " person ", involvingMe: false),
@@ -233,30 +233,30 @@ struct ChatGatewayRequestTests {
          "excludeCron":true,"excludeSystem":true}
         """#
         var expected = try JSONDecoder().decode(
-            [String: AurotroneProtocol.AnyCodable].self,
+            [String: MaxProtocol.AnyCodable].self,
             from: Data(expectedJSON.utf8))
         try expected.merge(
-            JSONDecoder().decode([String: AurotroneProtocol.AnyCodable].self, from: Data(archiveJSON.utf8)),
+            JSONDecoder().decode([String: MaxProtocol.AnyCodable].self, from: Data(archiveJSON.utf8)),
             uniquingKeysWith: { _, next in next })
         let wire = try JSONDecoder().decode(
-            [String: AurotroneProtocol.AnyCodable].self,
+            [String: MaxProtocol.AnyCodable].self,
             from: JSONEncoder().encode(request.params))
         #expect(request.method == "sessions.list")
         #expect(wire == expected)
     }
 
     @Test func `unscoped sidebar page does not invent an agent or exclude unknown sessions`() throws {
-        let request = AurotroneChatGatewayRequests.sidebarSessions(
+        let request = MaxChatGatewayRequests.sidebarSessions(
             query: .init(agentID: nil, status: .all, search: "  "), limit: 100)
         let expectedJSON = #"""
         {"includeGlobal":true,"includeUnknown":true,"configuredAgentsOnly":true,
          "includeDerivedTitles":true,"includeLastMessage":true,"limit":100,"archived":"all"}
         """#
         let wire = try JSONDecoder().decode(
-            [String: AurotroneProtocol.AnyCodable].self,
+            [String: MaxProtocol.AnyCodable].self,
             from: JSONEncoder().encode(request.params))
         #expect(try wire == JSONDecoder().decode(
-            [String: AurotroneProtocol.AnyCodable].self,
+            [String: MaxProtocol.AnyCodable].self,
             from: Data(expectedJSON.utf8)))
     }
 
@@ -264,7 +264,7 @@ struct ChatGatewayRequestTests {
     func `sidebar transcript search serializes the corpus scope without metadata search or enrichment`(
         agentID: String?) throws
     {
-        let request = AurotroneChatGatewayRequests.sidebarTranscriptSearch(
+        let request = MaxChatGatewayRequests.sidebarTranscriptSearch(
             query: .init(
                 agentID: agentID, status: .archived, search: " transcript-only phrase ",
                 ownerId: "other-person", involvingMe: true))
@@ -272,21 +272,21 @@ struct ChatGatewayRequestTests {
         {"includeGlobal":true,"includeUnknown":true,"configuredAgentsOnly":true,
          "archived":true,"involvingMe":true,"excludeCron":true,"excludeSystem":true}
         """#
-        var scope = try JSONDecoder().decode([String: AurotroneProtocol.AnyCodable].self, from: Data(expectedJSON.utf8))
-        if agentID != nil { scope["agentId"] = AurotroneProtocol.AnyCodable("research") }
+        var scope = try JSONDecoder().decode([String: MaxProtocol.AnyCodable].self, from: Data(expectedJSON.utf8))
+        if agentID != nil { scope["agentId"] = MaxProtocol.AnyCodable("research") }
         let wire = try JSONDecoder().decode(
-            [String: AurotroneProtocol.AnyCodable].self,
+            [String: MaxProtocol.AnyCodable].self,
             from: JSONEncoder().encode(request.params))
         #expect(request.method == "sessions.search")
         #expect(wire == [
-            "query": AurotroneProtocol.AnyCodable("transcript-only phrase"),
-            "limit": AurotroneProtocol.AnyCodable(25),
-            "scope": AurotroneProtocol.AnyCodable(scope),
+            "query": MaxProtocol.AnyCodable("transcript-only phrase"),
+            "limit": MaxProtocol.AnyCodable(25),
+            "scope": MaxProtocol.AnyCodable(scope),
         ])
     }
 
     @Test func `session patch request preserves explicit null clearing`() {
-        let request = AurotroneChatGatewayRequests.patchSession(
+        let request = MaxChatGatewayRequests.patchSession(
             sessionKey: "global",
             agentID: "reviewer",
             label: .some(nil),
@@ -308,7 +308,7 @@ struct ChatGatewayRequestTests {
 
     @Test(arguments: ["blue", nil] as [String?])
     func `session color patch sets names without changing unrelated fields`(color: String?) throws {
-        let request = AurotroneChatGatewayRequests.patchSession(
+        let request = MaxChatGatewayRequests.patchSession(
             sessionKey: "agent:main:work",
             agentID: "main",
             label: nil,
@@ -324,7 +324,7 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `session read acknowledgement encodes an absent manual marker as null`() {
-        let request = AurotroneChatGatewayRequests.patchSession(
+        let request = MaxChatGatewayRequests.patchSession(
             sessionKey: "main",
             agentID: nil,
             label: nil,
@@ -337,7 +337,7 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `explicit session read uses the legacy-compatible payload`() {
-        let request = AurotroneChatGatewayRequests.patchSession(
+        let request = MaxChatGatewayRequests.patchSession(
             sessionKey: "main",
             agentID: nil,
             label: nil,
@@ -352,22 +352,22 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `session read routing separates explicit automatic and legacy requests`() {
-        #expect(AurotroneChatSessionUnreadPatch.routed(
+        #expect(MaxChatSessionUnreadPatch.routed(
             unread: false,
             expectedMarkedUnreadAt: nil,
             supportsReadContract: true) == .read)
-        #expect(AurotroneChatSessionUnreadPatch.routed(
+        #expect(MaxChatSessionUnreadPatch.routed(
             unread: false,
             expectedMarkedUnreadAt: .some(nil),
             supportsReadContract: true) == .automaticRead(expectedMarkedUnreadAt: nil))
-        #expect(AurotroneChatSessionUnreadPatch.routed(
+        #expect(MaxChatSessionUnreadPatch.routed(
             unread: false,
             expectedMarkedUnreadAt: .some(10),
             supportsReadContract: false) == .read)
     }
 
     @Test func `settings patch request encodes default model as null`() {
-        let request = AurotroneChatGatewayRequests.patchSessionSettings(
+        let request = MaxChatGatewayRequests.patchSessionSettings(
             sessionKey: "agent:main:main",
             agentID: nil,
             model: .some(nil))
@@ -377,7 +377,7 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `settings patch request encodes model thinking and verbosity atomically`() {
-        let request = AurotroneChatGatewayRequests.patchSessionSettings(
+        let request = MaxChatGatewayRequests.patchSessionSettings(
             sessionKey: "global",
             agentID: "reviewer",
             model: .some("openai/gpt-5.6-luna"),
@@ -393,13 +393,13 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `settings patch request encodes fast values and explicit resets`() throws {
-        let reset = AurotroneChatGatewayRequests.patchSessionSettings(
+        let reset = MaxChatGatewayRequests.patchSessionSettings(
             sessionKey: "main",
             agentID: nil,
             thinkingLevel: .some(nil),
             fastMode: .some(nil),
             verboseLevel: .some(nil))
-        let automatic = AurotroneChatGatewayRequests.patchSessionSettings(
+        let automatic = MaxChatGatewayRequests.patchSessionSettings(
             sessionKey: "main",
             agentID: nil,
             fastMode: .some(.automatic))
@@ -408,22 +408,22 @@ struct ChatGatewayRequestTests {
         #expect(reset.params["fastMode"]?.value is NSNull)
         #expect(reset.params["verboseLevel"]?.value is NSNull)
         #expect(automatic.params["fastMode"]?.value as? String == "auto")
-        let ultrafast = try JSONDecoder().decode(AurotroneChatFastMode.self, from: Data(#""ultrafast""#.utf8))
+        let ultrafast = try JSONDecoder().decode(MaxChatFastMode.self, from: Data(#""ultrafast""#.utf8))
         #expect(ultrafast == .ultrafast)
         #expect(ultrafast.isEnabled)
         #expect(try JSONEncoder().encode(ultrafast) == Data(#""ultrafast""#.utf8))
-        let request = AurotroneChatGatewayRequests.patchSessionSettings(
+        let request = MaxChatGatewayRequests.patchSessionSettings(
             sessionKey: "main", agentID: nil, fastMode: .some(ultrafast))
         #expect(request.params["fastMode"]?.value as? String == "ultrafast")
     }
 
     @Test func `settings patch builder maps every field including sparse overrides and resets`() throws {
-        let overrides = AurotroneChatSessionToolOverrides(
+        let overrides = MaxChatSessionToolOverrides(
             webSearch: false,
             skills: ["release": false],
             mcpServers: ["github": true],
             mcpToolsDeny: ["github": ["create_issue", "delete_issue"]])
-        let request = try AurotroneChatGatewayRequests.patchSessionSettings(
+        let request = try MaxChatGatewayRequests.patchSessionSettings(
             sessionKey: "global",
             agentID: "reviewer",
             patch: .init(
@@ -455,7 +455,7 @@ struct ChatGatewayRequestTests {
         #expect(try encoder.encode(request.params) == JSONSerialization.data(
             withJSONObject: expected, options: .sortedKeys))
 
-        let reset = try AurotroneChatGatewayRequests.patchSessionSettings(
+        let reset = try MaxChatGatewayRequests.patchSessionSettings(
             sessionKey: "global",
             agentID: "reviewer",
             patch: .init(
@@ -475,7 +475,7 @@ struct ChatGatewayRequestTests {
 
     @Test(arguments: [false, true], [false, true])
     func `settings patch builder gates contract and CAS independently`(contract: Bool, cas: Bool) throws {
-        let cases: [(patch: AurotroneChatSessionSettingsPatch, contract: Bool, cas: Bool)] = [
+        let cases: [(patch: MaxChatSessionSettingsPatch, contract: Bool, cas: Bool)] = [
             (.init(model: .some("example/model")), false, false),
             (.init(expectedSessionID: "sess-global", model: .some("example/model")), true, false),
             (.init(expectedPermissionMode: .some(nil)), false, true),
@@ -485,13 +485,13 @@ struct ChatGatewayRequestTests {
         ]
         for item in cases {
             if (item.contract && !contract) || (item.cas && !cas) {
-                #expect(throws: AurotroneChatTransportSendError.notDispatched) {
-                    try AurotroneChatGatewayRequests.patchSessionSettings(
+                #expect(throws: MaxChatTransportSendError.notDispatched) {
+                    try MaxChatGatewayRequests.patchSessionSettings(
                         sessionKey: "global", agentID: nil, patch: item.patch,
                         supportsSessionSettingsContract: contract, supportsSessionSettingsCAS: cas)
                 }
             } else {
-                let request = try AurotroneChatGatewayRequests.patchSessionSettings(
+                let request = try MaxChatGatewayRequests.patchSessionSettings(
                     sessionKey: "global", agentID: nil, patch: item.patch,
                     supportsSessionSettingsContract: contract, supportsSessionSettingsCAS: cas)
                 #expect(request.params["key"]?.value as? String == "global")
@@ -501,9 +501,9 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `composer catalog requests preserve their owner scope`() {
-        let skills = AurotroneChatGatewayRequests.composerSkillsStatus(agentID: "reviewer")
-        let config = AurotroneChatGatewayRequests.composerConfigGet()
-        let tools = AurotroneChatGatewayRequests.composerToolsEffective(
+        let skills = MaxChatGatewayRequests.composerSkillsStatus(agentID: "reviewer")
+        let config = MaxChatGatewayRequests.composerConfigGet()
+        let tools = MaxChatGatewayRequests.composerToolsEffective(
             sessionKey: "agent:reviewer:main",
             agentID: "reviewer")
 
@@ -517,7 +517,7 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `fork and create requests preserve routing identity`() {
-        let fork = AurotroneChatGatewayRequests.forkSession(
+        let fork = MaxChatGatewayRequests.forkSession(
             parentSessionKey: "agent:reviewer:telegram:group:1",
             agentID: "reviewer")
         #expect(fork.method == "sessions.create")
@@ -526,13 +526,13 @@ struct ChatGatewayRequestTests {
         #expect(fork.params["fork"]?.value as? Bool == true)
         #expect(fork.params["forkFrom"] == nil)
 
-        let activeFork = AurotroneChatGatewayRequests.forkSession(
+        let activeFork = MaxChatGatewayRequests.forkSession(
             parentSessionKey: "agent:reviewer:telegram:group:1",
             agentID: "reviewer",
             fromLastCompleted: true)
         #expect(activeFork.params["forkFrom"]?.value as? String == "last-completed")
 
-        let create = AurotroneChatGatewayRequests.createSession(
+        let create = MaxChatGatewayRequests.createSession(
             key: "agent:reviewer:new",
             agentID: "reviewer",
             label: nil,
@@ -547,11 +547,11 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `message rewind and fork requests preserve routing identity`() {
-        let rewind = AurotroneChatGatewayRequests.rewindSession(
+        let rewind = MaxChatGatewayRequests.rewindSession(
             sessionKey: "agent:reviewer:telegram:group:1",
             agentID: " reviewer ",
             entryId: " message-42 ")
-        let fork = AurotroneChatGatewayRequests.forkAtMessage(
+        let fork = MaxChatGatewayRequests.forkAtMessage(
             sessionKey: "global",
             agentID: nil,
             entryId: "message-43")
@@ -572,10 +572,10 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `branch list and switch requests preserve routing identity`() {
-        let list = AurotroneChatGatewayRequests.listSessionBranches(
+        let list = MaxChatGatewayRequests.listSessionBranches(
             sessionKey: "agent:reviewer:telegram:group:1",
             agentID: " reviewer ")
-        let switchBranch = AurotroneChatGatewayRequests.switchSessionBranch(
+        let switchBranch = MaxChatGatewayRequests.switchSessionBranch(
             sessionKey: "global",
             agentID: nil,
             leafEntryId: " leaf-42 ")
@@ -595,10 +595,10 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `session group requests encode exact gateway contracts`() {
-        let list = AurotroneChatGatewayRequests.sessionGroupsList()
-        let put = AurotroneChatGatewayRequests.sessionGroupsPut(names: ["Work", "Personal"])
-        let rename = AurotroneChatGatewayRequests.sessionGroupsRename(name: "Work", to: "Projects")
-        let delete = AurotroneChatGatewayRequests.sessionGroupsDelete(name: "Personal")
+        let list = MaxChatGatewayRequests.sessionGroupsList()
+        let put = MaxChatGatewayRequests.sessionGroupsPut(names: ["Work", "Personal"])
+        let rename = MaxChatGatewayRequests.sessionGroupsRename(name: "Work", to: "Projects")
+        let delete = MaxChatGatewayRequests.sessionGroupsDelete(name: "Personal")
 
         #expect(list.method == "sessions.groups.list")
         #expect(list.params.isEmpty)
@@ -612,9 +612,9 @@ struct ChatGatewayRequestTests {
     }
 
     private actor MutationRequestRecorder {
-        var requests: [AurotroneChatGatewayRequest] = []
+        var requests: [MaxChatGatewayRequest] = []
 
-        func send(_ request: AurotroneChatGatewayRequest) -> Data {
+        func send(_ request: MaxChatGatewayRequest) -> Data {
             self.requests.append(request)
             return Data()
         }
@@ -622,9 +622,9 @@ struct ChatGatewayRequestTests {
 
     @Test func `gateway mutation lease forwards nullable fields and request timeouts`() async throws {
         let recorder = MutationRequestRecorder()
-        let lease = AurotroneChatSessionMutationRouteLease(
+        let lease = MaxChatSessionMutationRouteLease(
             sessionTarget: {
-                AurotroneChatSessionTarget.resolve(
+                MaxChatSessionTarget.resolve(
                     $0,
                     selectedAgentID: "reviewer",
                     policy: .scopeBareKeysToSelectedAgent)
@@ -676,8 +676,8 @@ struct ChatGatewayRequestTests {
 
     @Test func `unknown captured read capability only blocks read mutations`() async throws {
         let recorder = MutationRequestRecorder()
-        let lease = AurotroneChatSessionMutationRouteLease(
-            sessionTarget: { AurotroneChatSessionTarget(sessionKey: $0, agentID: nil) },
+        let lease = MaxChatSessionMutationRouteLease(
+            sessionTarget: { MaxChatSessionTarget(sessionKey: $0, agentID: nil) },
             unreadAckContract: nil,
             request: { await recorder.send($0) })
         try await lease.patchSession(
@@ -694,7 +694,7 @@ struct ChatGatewayRequestTests {
             pinned: nil,
             archived: nil,
             unread: true)
-        await #expect(throws: AurotroneChatTransportSendError.self) {
+        await #expect(throws: MaxChatTransportSendError.self) {
             try await lease.patchSession(
                 key: "agent:reviewer:work",
                 expectedMarkedUnreadAt: .some(nil),
@@ -714,7 +714,7 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `rename clear archive delete and fork use session mutation contracts`() {
-        let rename = AurotroneChatGatewayRequests.patchSession(
+        let rename = MaxChatGatewayRequests.patchSession(
             sessionKey: "agent:main:child",
             agentID: nil,
             label: .some(nil),
@@ -722,7 +722,7 @@ struct ChatGatewayRequestTests {
             pinned: nil,
             archived: nil,
             unreadPatch: nil)
-        let archive = AurotroneChatGatewayRequests.patchSession(
+        let archive = MaxChatGatewayRequests.patchSession(
             sessionKey: "agent:main:child",
             agentID: nil,
             expectedSessionID: "session-child",
@@ -731,7 +731,7 @@ struct ChatGatewayRequestTests {
             pinned: nil,
             archived: true,
             unreadPatch: nil)
-        let restore = AurotroneChatGatewayRequests.patchSession(
+        let restore = MaxChatGatewayRequests.patchSession(
             sessionKey: "agent:main:child",
             agentID: nil,
             expectedSessionID: "session-child",
@@ -740,10 +740,10 @@ struct ChatGatewayRequestTests {
             pinned: nil,
             archived: false,
             unreadPatch: nil)
-        let fork = AurotroneChatGatewayRequests.forkSession(
+        let fork = MaxChatGatewayRequests.forkSession(
             parentSessionKey: "agent:main:child",
             agentID: nil)
-        let delete = AurotroneChatGatewayRequests.deleteSession(
+        let delete = MaxChatGatewayRequests.deleteSession(
             sessionKey: "agent:main:child",
             agentID: nil)
 
@@ -762,7 +762,7 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `chat metadata request selects session agent before fallback`() {
-        let scoped = AurotroneChatGatewayRequests.chatMetadata(
+        let scoped = MaxChatGatewayRequests.chatMetadata(
             sessionKey: "agent:reviewer:main",
             fallbackAgentID: "fallback",
             includeSessionKey: true)
@@ -770,7 +770,7 @@ struct ChatGatewayRequestTests {
         #expect(scoped.params["agentId"]?.value as? String == "reviewer")
         #expect(scoped.params["sessionKey"]?.value as? String == "agent:reviewer:main")
 
-        let global = AurotroneChatGatewayRequests.chatMetadata(
+        let global = MaxChatGatewayRequests.chatMetadata(
             sessionKey: "global",
             fallbackAgentID: "reviewer")
         #expect(global.params["agentId"]?.value as? String == "reviewer")
@@ -778,27 +778,27 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `commands request selects session agent before fallback`() {
-        let scoped = AurotroneChatGatewayRequests.commandsList(
+        let scoped = MaxChatGatewayRequests.commandsList(
             sessionKey: "agent:reviewer:main",
             fallbackAgentID: "fallback")
         #expect(scoped.params["scope"]?.value as? String == "text")
         #expect(scoped.params["includeArgs"]?.value as? Bool == true)
         #expect(scoped.params["agentId"]?.value as? String == "reviewer")
 
-        let global = AurotroneChatGatewayRequests.commandsList(
+        let global = MaxChatGatewayRequests.commandsList(
             sessionKey: "global",
             fallbackAgentID: "reviewer")
         #expect(global.params["agentId"]?.value as? String == "reviewer")
     }
 
     @Test func `send request shares attachment encoding and timeout policy`() throws {
-        let request = AurotroneChatGatewayRequests.sendMessage(
+        let request = MaxChatGatewayRequests.sendMessage(
             sessionKey: "global",
             agentID: " reviewer ",
             expectedSessionRoutingContract: " per-sender|main|reviewer ",
-            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(
+            expectedSessionSettings: MaxChatSessionSettingsExpectation(
                 permissionMode: .guarded,
-                toolOverrides: AurotroneChatSessionToolOverrides(webSearch: false)),
+                toolOverrides: MaxChatSessionToolOverrides(webSearch: false)),
             supportsSessionSettingsCAS: true,
             message: "hello",
             thinking: " low ",
@@ -823,7 +823,7 @@ struct ChatGatewayRequestTests {
 
     @Test func `audio send waits for admission while explicit request deadlines remain caller owned`() {
         for timeout in [nil, 1200] as [Int?] {
-            let request = AurotroneChatGatewayRequests.sendMessage(
+            let request = MaxChatGatewayRequests.sendMessage(
                 sessionKey: "main",
                 agentID: nil,
                 expectedSessionRoutingContract: nil,
@@ -841,8 +841,8 @@ struct ChatGatewayRequestTests {
         // An 8 MB file is 10,666,668 base64 bytes. URLSession reports the send
         // done once buffered, so the deadline must outlast the upload itself.
         let content = String(repeating: "A", count: 10_666_668)
-        func request(_ timeout: Int?, _ attachments: [AurotroneChatAttachmentPayload]) -> Double {
-            AurotroneChatGatewayRequests.sendMessage(
+        func request(_ timeout: Int?, _ attachments: [MaxChatAttachmentPayload]) -> Double {
+            MaxChatGatewayRequests.sendMessage(
                 sessionKey: "main",
                 agentID: nil,
                 expectedSessionRoutingContract: nil,
@@ -852,7 +852,7 @@ struct ChatGatewayRequestTests {
                 attachments: attachments,
                 requestTimeoutMs: timeout).timeoutMs
         }
-        let file = AurotroneChatAttachmentPayload(
+        let file = MaxChatAttachmentPayload(
             type: "file", mimeType: "application/pdf", fileName: "report.pdf", content: content)
         let uploadAt1MbpsMs = Double(content.utf8.count * 8 / 1000)
 
@@ -864,11 +864,11 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `send request omits inherited thinking override`() {
-        let inherited = AurotroneChatGatewayRequests.sendMessage(
+        let inherited = MaxChatGatewayRequests.sendMessage(
             sessionKey: "global",
             agentID: nil,
             expectedSessionRoutingContract: nil,
-            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(
+            expectedSessionSettings: MaxChatSessionSettingsExpectation(
                 permissionMode: nil,
                 toolOverrides: nil),
             message: "inherit",
@@ -880,9 +880,9 @@ struct ChatGatewayRequestTests {
         #expect(inherited.params["expectedToolOverrides"] == nil)
     }
 
-    @Test(arguments: [nil, .steer, .followup] as [AurotroneChatQueueMode?])
-    func `send request preserves a per message queue mode`(mode: AurotroneChatQueueMode?) throws {
-        let request = AurotroneChatGatewayRequests.sendMessage(
+    @Test(arguments: [nil, .steer, .followup] as [MaxChatQueueMode?])
+    func `send request preserves a per message queue mode`(mode: MaxChatQueueMode?) throws {
+        let request = MaxChatGatewayRequests.sendMessage(
             sessionKey: "agent:main:main",
             agentID: nil,
             expectedSessionRoutingContract: nil,
@@ -903,7 +903,7 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `question resolve request uses the gateway answer envelope`() throws {
-        let request = AurotroneChatGatewayRequests.resolveQuestion(
+        let request = MaxChatGatewayRequests.resolveQuestion(
             id: "ask_123",
             answers: ["meal": ["Pizza", "Salad"]])
 
@@ -916,14 +916,14 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `question get request carries id`() {
-        let request = AurotroneChatGatewayRequests.questionGet(id: "ask_123")
+        let request = MaxChatGatewayRequests.questionGet(id: "ask_123")
 
         #expect(request.method == "question.get")
         #expect(request.params["id"]?.value as? String == "ask_123")
     }
 
     @Test func `question cancel request uses resolve cancel contract`() {
-        let request = AurotroneChatGatewayRequests.cancelQuestion(id: "ask_123")
+        let request = MaxChatGatewayRequests.cancelQuestion(id: "ask_123")
 
         #expect(request.method == "question.resolve")
         #expect(request.params["id"]?.value as? String == "ask_123")
@@ -932,9 +932,9 @@ struct ChatGatewayRequestTests {
     }
 
     @Test func `long running requests share exact gateway timeout margins`() {
-        #expect(AurotroneChatGatewayRequests.agentWait(runID: "run-1", timeoutMs: 1).timeoutMs == 5001)
-        #expect(AurotroneChatGatewayRequests.agentWait(runID: "run-1", timeoutMs: 30000).timeoutMs == 35000)
-        #expect(AurotroneChatGatewayRequests.compactSession(
+        #expect(MaxChatGatewayRequests.agentWait(runID: "run-1", timeoutMs: 1).timeoutMs == 5001)
+        #expect(MaxChatGatewayRequests.agentWait(runID: "run-1", timeoutMs: 30000).timeoutMs == 35000)
+        #expect(MaxChatGatewayRequests.compactSession(
             sessionKey: "main",
             agentID: nil).timeoutMs == 0)
     }
@@ -992,7 +992,7 @@ struct ChatGatewayPayloadCodecTests {
         var object: [String: Any] = ["sessionKey": "main", "messages": []]
         object["inputConsumptions"] = consumptions
         let payload = try JSONDecoder().decode(
-            AurotroneChatHistoryPayload.self,
+            MaxChatHistoryPayload.self,
             from: JSONSerialization.data(withJSONObject: object))
         let encoded = try #require(JSONSerialization.jsonObject(
             with: JSONEncoder().encode(payload)) as? [String: Any])
@@ -1009,22 +1009,22 @@ struct ChatGatewayPayloadCodecTests {
             "activity": [["messageId": "quiet", "items": []], ["messageId": "work", "items": [item]]],
         ]
         let payload = try JSONDecoder().decode(
-            AurotroneChatHistoryPayload.self,
+            MaxChatHistoryPayload.self,
             from: JSONSerialization.data(withJSONObject: object))
         #expect(payload.activity?.first?.items.isEmpty == true)
         #expect(payload.activity?.last?.items.first?.status == status)
         let roundTrip = try JSONDecoder().decode(
-            AurotroneChatHistoryPayload.self,
+            MaxChatHistoryPayload.self,
             from: JSONEncoder().encode(payload))
         #expect(roundTrip.activity?.last?.items == payload.activity?.last?.items)
         let legacy = try JSONDecoder().decode(
-            AurotroneChatHistoryPayload.self,
+            MaxChatHistoryPayload.self,
             from: Data(#"{"sessionKey":"main","messages":[]}"#.utf8))
         #expect(legacy.activity == nil)
     }
 
     @Test func `session row decodes permission and every tool override family`() throws {
-        let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(#"""
+        let row = try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(#"""
         {
           "key":"main","permissionMode":"guarded","toolOverrides":{
             "webSearch":false,
@@ -1036,7 +1036,7 @@ struct ChatGatewayPayloadCodecTests {
         """#.utf8))
 
         #expect(row.permissionMode == .guarded)
-        #expect(row.toolOverrides == AurotroneChatSessionToolOverrides(
+        #expect(row.toolOverrides == MaxChatSessionToolOverrides(
             webSearch: false,
             skills: ["release": false],
             mcpServers: ["github": true],
@@ -1044,25 +1044,25 @@ struct ChatGatewayPayloadCodecTests {
     }
 
     @Test func `session key extracts canonical agent identity`() {
-        #expect(AurotroneChatSessionKey.agentID(from: " agent:Reviewer:main ") == "Reviewer")
-        #expect(AurotroneChatSessionKey.agentID(from: "agent::main") == nil)
-        #expect(AurotroneChatSessionKey.agentID(from: "global") == nil)
+        #expect(MaxChatSessionKey.agentID(from: " agent:Reviewer:main ") == "Reviewer")
+        #expect(MaxChatSessionKey.agentID(from: "agent::main") == nil)
+        #expect(MaxChatSessionKey.agentID(from: "global") == nil)
     }
 
     @Test func `agent wait distinguishes terminal and retryable timeouts`() throws {
-        #expect(try AurotroneChatGatewayPayloadCodec.decodeAgentWaitObservation(
+        #expect(try MaxChatGatewayPayloadCodec.decodeAgentWaitObservation(
             Data(#"{"status":"completed"}"#.utf8)) == .terminal(.completed))
-        #expect(try AurotroneChatGatewayPayloadCodec.decodeAgentWaitObservation(
+        #expect(try MaxChatGatewayPayloadCodec.decodeAgentWaitObservation(
             Data(#"{"status":"pending"}"#.utf8)) == .checkAgain)
-        #expect(try AurotroneChatGatewayPayloadCodec.decodeAgentWaitObservation(
+        #expect(try MaxChatGatewayPayloadCodec.decodeAgentWaitObservation(
             Data(#"{"status":"timeout","timeoutPhase":"queue"}"#.utf8)) == .checkAgain)
-        #expect(try AurotroneChatGatewayPayloadCodec.decodeAgentWaitObservation(
+        #expect(try MaxChatGatewayPayloadCodec.decodeAgentWaitObservation(
             Data(#"{"status":"timeout","timeoutPhase":"provider"}"#.utf8)) ==
             .terminal(.failed(message: "Run timed out")))
     }
 
     @Test func `routing identity decodes agent and canonical contract`() throws {
-        let identity = try AurotroneChatGatewayPayloadCodec.decodeSessionRoutingIdentity(
+        let identity = try MaxChatGatewayPayloadCodec.decodeSessionRoutingIdentity(
             Data(#"{"defaultId":"Work","mainKey":"Primary","scope":"global","agents":[]}"#.utf8))
 
         #expect(identity.defaultAgentID == "work")
@@ -1073,9 +1073,9 @@ struct ChatGatewayPayloadCodecTests {
         let payload = Data(
             #"{"models":[{"id":"gpt-5","name":"  ","provider":"openai","available":false,"unavailableReason":"missing-auth","unavailableUntil":1234,"contextWindow":200000,"reasoning":true}]}"#
                 .utf8)
-        let choices = try AurotroneChatGatewayPayloadCodec.decodeModelChoices(payload)
+        let choices = try MaxChatGatewayPayloadCodec.decodeModelChoices(payload)
 
-        #expect(choices == [AurotroneChatModelChoice(
+        #expect(choices == [MaxChatModelChoice(
             modelID: "gpt-5",
             name: "gpt-5",
             provider: "openai",
@@ -1087,7 +1087,7 @@ struct ChatGatewayPayloadCodecTests {
     }
 
     @Test func `command choice normalizes source aliases and identity`() {
-        let choice = AurotroneChatGatewayPayloadCodec.commandChoice(CommandEntry(
+        let choice = MaxChatGatewayPayloadCodec.commandChoice(CommandEntry(
             name: "review",
             textaliases: [" /review ", ""],
             description: "Review changes",
@@ -1110,7 +1110,7 @@ struct ChatGatewayPayloadCodecTests {
                 "agentId": AnyCodable("main"),
                 "reason": AnyCodable("command-metadata"),
             ]))
-        guard case let .sessionsChanged(change) = AurotroneChatGatewayPayloadCodec.event(from: sessionsChanged)
+        guard case let .sessionsChanged(change) = MaxChatGatewayPayloadCodec.event(from: sessionsChanged)
         else {
             Issue.record("expected sessionsChanged")
             return
@@ -1130,7 +1130,7 @@ struct ChatGatewayPayloadCodecTests {
                 "kind": AnyCodable("phase"),
                 "text": AnyCodable("Research"),
             ]))
-        guard case let .sessionsChanged(note) = AurotroneChatGatewayPayloadCodec.event(from: swarmNote)
+        guard case let .sessionsChanged(note) = MaxChatGatewayPayloadCodec.event(from: swarmNote)
         else {
             Issue.record("expected swarm sessionsChanged")
             return
@@ -1156,7 +1156,7 @@ struct ChatGatewayPayloadCodecTests {
                     "activeRunIds": AnyCodable([]),
                 ]),
             ]))
-        guard case let .sessionsChanged(lifecycle) = AurotroneChatGatewayPayloadCodec.event(
+        guard case let .sessionsChanged(lifecycle) = MaxChatGatewayPayloadCodec.event(
             from: lifecycleChanged)
         else {
             Issue.record("expected lifecycle sessionsChanged")
@@ -1179,7 +1179,7 @@ struct ChatGatewayPayloadCodecTests {
                 "sessionKey": AnyCodable("main"),
                 "state": AnyCodable("final"),
             ]))
-        guard case let .chat(payload) = AurotroneChatGatewayPayloadCodec.event(from: chat) else {
+        guard case let .chat(payload) = MaxChatGatewayPayloadCodec.event(from: chat) else {
             Issue.record("expected chat")
             return
         }
@@ -1198,7 +1198,7 @@ struct ChatGatewayPayloadCodecTests {
                 "headline": AnyCodable("Wrapping up"),
                 "health": AnyCodable("wrapping-up"),
             ]))
-        guard case let .sessionObserver(digest) = AurotroneChatGatewayPayloadCodec.event(from: observer)
+        guard case let .sessionObserver(digest) = MaxChatGatewayPayloadCodec.event(from: observer)
         else {
             Issue.record("expected sessionObserver")
             return
@@ -1214,7 +1214,7 @@ struct ChatGatewayPayloadCodecTests {
                 "sessionKey": AnyCodable("agent:main:main"),
                 "revision": AnyCodable(7),
             ]))
-        guard case let .progressCardChanged(event) = AurotroneChatGatewayPayloadCodec.event(
+        guard case let .progressCardChanged(event) = MaxChatGatewayPayloadCodec.event(
             from: progressCard)
         else {
             Issue.record("expected progressCardChanged")
@@ -1223,7 +1223,7 @@ struct ChatGatewayPayloadCodecTests {
         #expect(event.sessionkey == "agent:main:main")
         #expect(event.revision == 7)
 
-        guard case .chatMetadataChanged = AurotroneChatGatewayPayloadCodec.event(from: EventFrame(
+        guard case .chatMetadataChanged = MaxChatGatewayPayloadCodec.event(from: EventFrame(
             type: "event",
             event: "chat.metadata.changed"))
         else {
@@ -1232,7 +1232,7 @@ struct ChatGatewayPayloadCodecTests {
         }
 
         for eventName in ["chat.metadata.changed", "config.changed"] {
-            guard case .modelSelectionChanged = AurotroneChatGatewayPayloadCodec.event(from: EventFrame(
+            guard case .modelSelectionChanged = MaxChatGatewayPayloadCodec.event(from: EventFrame(
                 type: "event",
                 event: eventName,
                 payload: eventName == "chat.metadata.changed" ? AnyCodable(["modelSelectionChanged": true]) : nil))
@@ -1242,18 +1242,18 @@ struct ChatGatewayPayloadCodecTests {
             }
         }
 
-        #expect(AurotroneChatGatewayPayloadCodec.event(from: EventFrame(
+        #expect(MaxChatGatewayPayloadCodec.event(from: EventFrame(
             type: "event",
             event: "unknown")) == nil)
     }
 
     @Test func `session change decoding distinguishes absent fields from explicit clears`() {
-        func decode(_ fields: [String: AnyCodable]) throws -> AurotroneChatSessionsChangedEvent {
+        func decode(_ fields: [String: AnyCodable]) throws -> MaxChatSessionsChangedEvent {
             let frame = EventFrame(
                 type: "event",
                 event: "sessions.changed",
                 payload: AnyCodable(fields))
-            guard case let .sessionsChanged(change) = AurotroneChatGatewayPayloadCodec.event(from: frame)
+            guard case let .sessionsChanged(change) = MaxChatGatewayPayloadCodec.event(from: frame)
             else {
                 throw CancellationError()
             }
@@ -1307,7 +1307,7 @@ struct ChatGatewayPayloadCodecTests {
         }
         """.utf8)
 
-        let event = try JSONDecoder().decode(AurotroneChatSessionsChangedEvent.self, from: data)
+        let event = try JSONDecoder().decode(MaxChatSessionsChangedEvent.self, from: data)
         #expect(event.reason.isEmpty)
         #expect(event.sessionKey == nil)
         #expect(event.color == nil)
@@ -1323,7 +1323,7 @@ struct ChatGatewayPayloadCodecTests {
     }
 
     @Test func `session change remains codable without exposing presence flags`() throws {
-        let event = AurotroneChatSessionsChangedEvent(
+        let event = MaxChatSessionsChangedEvent(
             sessionKey: "agent:main:work",
             agentId: "main",
             reason: "run-progress",
@@ -1353,6 +1353,6 @@ struct ChatGatewayPayloadCodecTests {
         #expect(object["observerDigestPresent"] == nil)
         #expect(object["statusPresent"] == nil)
         #expect(object["lastRunErrorPresent"] == nil)
-        #expect(try JSONDecoder().decode(AurotroneChatSessionsChangedEvent.self, from: data) == event)
+        #expect(try JSONDecoder().decode(MaxChatSessionsChangedEvent.self, from: data) == event)
     }
 }

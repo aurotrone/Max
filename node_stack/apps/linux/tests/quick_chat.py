@@ -17,7 +17,7 @@ from window_chrome import WindowChromeFixture
 FIRST_REPLY = "I found three changes worth highlighting."
 CONTINUED_REPLY = FIRST_REPLY + " The release also improves startup and recovery."
 NEXT_DRAFT = "Keep this next draft."
-WIDGET_PATH = "/__aurotrone__/canvas/documents/counter/index.html"
+WIDGET_PATH = "/__max__/canvas/documents/counter/index.html"
 AGENT_BUTTON_ROLES = ("button", "push button", "combo box")
 WIDGET_DOCUMENT = b"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>Release checklist</title><meta name="color-scheme" content="light dark">
@@ -53,7 +53,7 @@ class QuickChatFixture(GatewayFixture):
         self.hold_next_ack = False
         self.quickchat_window = None
         self.checks = []
-        self.canvas_surface = f"http://127.0.0.1:{self.server_port}/__aurotrone__/cap/quickchat-fixture"
+        self.canvas_surface = f"http://127.0.0.1:{self.server_port}/__max__/cap/quickchat-fixture"
         self.widget_loads = 0
         self.widget_state = None
         self.widget_hit_windows = {}
@@ -175,20 +175,20 @@ class QuickChatFixture(GatewayFixture):
         def state():
             present = bus.call_sync(
                 "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-                "NameHasOwner", GLib.Variant("(s)", ("ai.aurotrone.Desktop",)), None,
+                "NameHasOwner", GLib.Variant("(s)", ("ai.max.Desktop",)), None,
                 Gio.DBusCallFlags.NONE, 1000, None,
             ).unpack()[0]
             if not present:
                 return None
             owner = bus.call_sync(
                 "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-                "GetConnectionUnixProcessID", GLib.Variant("(s)", ("ai.aurotrone.Desktop",)),
+                "GetConnectionUnixProcessID", GLib.Variant("(s)", ("ai.max.Desktop",)),
                 None, Gio.DBusCallFlags.NONE, 1000, None,
             ).unpack()[0]
             if owner != app.pid:
                 raise RuntimeError("Quick Chat bridge belongs to another process")
             value = json.loads(bus.call_sync(
-                "ai.aurotrone.Desktop", "/ai/aurotrone/Desktop", "ai.aurotrone.Desktop1", "GetState",
+                "ai.max.Desktop", "/ai/max/Desktop", "ai.max.Desktop1", "GetState",
                 None, None, Gio.DBusCallFlags.NONE, 1000, None,
             ).unpack()[0])
             return value if value["ready"] else None
@@ -471,7 +471,7 @@ class QuickChatHandler(FixtureHandler):
 
     def do_GET(self):
         if self.headers.get("Upgrade", "").lower() != "websocket":
-            if self.path == "/__aurotrone__/cap/quickchat-fixture" + WIDGET_PATH:
+            if self.path == "/__max__/cap/quickchat-fixture" + WIDGET_PATH:
                 with self.server.lock:
                     self.server.widget_loads += 1
                 self.reply(200, WIDGET_DOCUMENT, "text/html; charset=utf-8")

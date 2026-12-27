@@ -1,10 +1,10 @@
 import Foundation
 import Observation
-import AurotroneProtocol
+import MaxProtocol
 import Synchronization
 import Testing
-@testable import AurotroneChatUI
-@testable import AurotroneKit
+@testable import MaxChatUI
+@testable import MaxKit
 
 private actor ReactionRequestGate {
     private var entered = false
@@ -32,7 +32,7 @@ private actor ReactionRequestGate {
     }
 }
 
-private actor ReactionTestTransport: AurotroneChatTransport {
+private actor ReactionTestTransport: MaxChatTransport {
     struct Write: Equatable {
         let sessionKey: String
         let agentID: String?
@@ -48,13 +48,13 @@ private actor ReactionTestTransport: AurotroneChatTransport {
         }
     }
 
-    let access: AurotroneChatReactionAccess
+    let access: MaxChatReactionAccess
     let listGate: ReactionRequestGate?
     let setGate: ReactionRequestGate?
     let secondSetGate: ReactionRequestGate?
     let setFails: Bool
     let listOmitsMessage: Bool
-    let initial: [AurotroneChatReactionSummary]
+    let initial: [MaxChatReactionSummary]
     var routeID = UUID()
     private(set) var listCount = 0
     private(set) var writes: [Write] = []
@@ -66,9 +66,9 @@ private actor ReactionTestTransport: AurotroneChatTransport {
         secondSetGate: ReactionRequestGate? = nil,
         setFails: Bool = false,
         listOmitsMessage: Bool = false,
-        initial: [AurotroneChatReactionSummary] = [])
+        initial: [MaxChatReactionSummary] = [])
     {
-        self.access = AurotroneChatReactionAccess(
+        self.access = MaxChatReactionAccess(
             role: "operator",
             scopes: ["operator.write"],
             sessionCap: cap,
@@ -82,9 +82,9 @@ private actor ReactionTestTransport: AurotroneChatTransport {
         self.initial = initial
     }
 
-    func acquireReactionsRouteLease() async -> AurotroneChatReactionsRouteLease? {
+    func acquireReactionsRouteLease() async -> MaxChatReactionsRouteLease? {
         let routeID = self.routeID
-        return AurotroneChatReactionsRouteLease(
+        return MaxChatReactionsRouteLease(
             routeID: routeID,
             access: self.access,
             isCurrent: { await self.isCurrent(routeID) },
@@ -103,13 +103,13 @@ private actor ReactionTestTransport: AurotroneChatTransport {
         self.routeID == routeID
     }
 
-    private func list(_ key: String) async -> AurotroneChatReactionsListResult {
+    private func list(_ key: String) async -> MaxChatReactionsListResult {
         self.listCount += 1
         if self.listCount == 1 { await self.listGate?.wait() }
         return .init(sessionID: "session-\(key)", reactions: self.listOmitsMessage ? [:] : ["saved": self.initial])
     }
 
-    private func set(_ request: Write) async throws -> AurotroneChatReactionsSetResult {
+    private func set(_ request: Write) async throws -> MaxChatReactionsSetResult {
         self.writes.append(request)
         if self.writes.count == 1 {
             await self.setGate?.wait()
@@ -117,34 +117,34 @@ private actor ReactionTestTransport: AurotroneChatTransport {
             await self.secondSetGate?.wait()
         }
         if self.setFails { throw Failure.rejected }
-        let reactions: [AurotroneChatReactionSummary] = request.remove ? [] : [
+        let reactions: [MaxChatReactionSummary] = request.remove ? [] : [
             .init(emoji: request.emoji, count: 1, identities: [.init(id: "self", label: "You")]),
         ]
         return .init(messageID: request.messageID, reactions: reactions)
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         .init(
             sessionKey: sessionKey,
             sessionId: "session-\(sessionKey)",
             messages: [
                 AnyCodable([
                     "role": "user", "content": "Saved prompt", "timestamp": 1,
-                    "__aurotrone": ["id": "saved"],
+                    "__max": ["id": "saved"],
                 ]),
                 AnyCodable([
                     "role": "assistant", "content": "Saved reply", "timestamp": 2,
-                    "__aurotrone": ["id": "reply"],
+                    "__max": ["id": "reply"],
                 ]),
             ], thinkingLevel: "off")
     }
 
     func listSessions(
         limit _: Int?, search _: String?, archived _: Bool, agentID _: String?) async throws
-        -> AurotroneChatSessionsListResponse
+        -> MaxChatSessionsListResponse
     {
         let entries = ["agent:main:a", "agent:main:b"].map { key in
-            var entry = AurotroneChatSessionEntry(key: key)
+            var entry = MaxChatSessionEntry(key: key)
             entry.agentId = "main"
             entry.sessionId = "session-\(key)"
             entry.sharingRole = .viewer
@@ -163,12 +163,12 @@ private actor ReactionTestTransport: AurotroneChatTransport {
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         throw Failure.rejected
     }
 
-    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }
@@ -177,11 +177,11 @@ private actor ReactionTestTransport: AurotroneChatTransport {
 private final class ReactionViewModelFixture {
     let suite = "ChatViewModelReactionsTests.\(UUID().uuidString)"
     let defaults: UserDefaults
-    let model: AurotroneChatViewModel
+    let model: MaxChatViewModel
 
     init(transport: ReactionTestTransport, sessionKey: String = "agent:main:a") {
         self.defaults = UserDefaults(suiteName: self.suite)!
-        self.model = AurotroneChatViewModel(
+        self.model = MaxChatViewModel(
             sessionKey: sessionKey,
             transport: transport,
             activeAgentId: "main",
@@ -378,11 +378,11 @@ struct ChatViewModelReactionsTests {
     }
 
     @Test func `reaction labels include the count when names are incomplete`() {
-        let partial = AurotroneChatReactionSummary(emoji: "🎉", count: 12, identities: [.init(id: "Kai")])
+        let partial = MaxChatReactionSummary(emoji: "🎉", count: 12, identities: [.init(id: "Kai")])
         #expect(ChatReactionNames.label(partial, viewerID: nil) == "Reactions with 🎉: 12. Includes Kai")
-        let unnamed = AurotroneChatReactionSummary(emoji: "👍", count: 3, identities: [])
+        let unnamed = MaxChatReactionSummary(emoji: "👍", count: 3, identities: [])
         #expect(ChatReactionNames.label(unnamed, viewerID: nil) == "Reactions with 👍: 3")
-        let complete = AurotroneChatReactionSummary(emoji: "🎉", count: 1, identities: [.init(id: "Kai")])
+        let complete = MaxChatReactionSummary(emoji: "🎉", count: 1, identities: [.init(id: "Kai")])
         #expect(ChatReactionNames.label(complete, viewerID: nil) == "Kai reacted with 🎉")
     }
 
@@ -556,7 +556,7 @@ struct ChatViewModelReactionsTests {
         let write = Task { await fixture.model.toggleMessageReaction(message: prompt, emoji: "👍") }
         await gate.waitForArrival()
         let original = try await transport.requestHistory(sessionKey: fixture.model.sessionKey)
-        let replacement = AurotroneChatHistoryPayload(
+        let replacement = MaxChatHistoryPayload(
             sessionKey: fixture.model.sessionKey,
             sessionId: "replacement-transcript",
             messages: original.messages,
@@ -565,7 +565,7 @@ struct ChatViewModelReactionsTests {
             replacement,
             for: fixture.model.beginHistoryRequest(),
             preservingOptimisticLocalMessages: false,
-            decodedMessages: AurotroneChatViewModel.decodeMessages(
+            decodedMessages: MaxChatViewModel.decodeMessages(
                 replacement.messages ?? [], activity: replacement.activity)))
         #expect(fixture.model.messageReactions(for: prompt).isEmpty)
         #expect(!fixture.model.canReact(to: prompt))
@@ -579,7 +579,7 @@ struct ChatViewModelReactionsTests {
         let saved = [self.summary("👍", identity: "someone")]
         let fixture = ReactionViewModelFixture(transport: .init(setFails: true, initial: saved))
         defer { fixture.close() }
-        let toasts = AurotroneToastPresenter()
+        let toasts = MaxToastPresenter()
         fixture.model.statusStrip.toasts = toasts
         await fixture.load()
         let prompt = try #require(fixture.model.messages.first)
@@ -617,7 +617,7 @@ struct ChatViewModelReactionsTests {
         let reply = try #require(fixture.model.messages.last)
         #expect(fixture.model.canReact(to: prompt))
         #expect(fixture.model.canReact(to: reply))
-        let optimistic = AurotroneChatMessage(role: "user", content: [], timestamp: nil)
+        let optimistic = MaxChatMessage(role: "user", content: [], timestamp: nil)
         fixture.model.appendMessage(optimistic)
         #expect(!fixture.model.canReact(to: optimistic))
         fixture.model.invalidateSessionMetadataReadiness()
@@ -679,17 +679,17 @@ struct ChatViewModelReactionsTests {
 
     @Test(arguments: ["👍", "❤️", "🎉", "👀", "🚀", "😂", "👍🏽", "👩🏽‍💻", "👨‍👩‍👧‍👦", "🇦🇹", "1️⃣", "#⃣"])
     func `the custom picker accepts one Gateway emoji grapheme`(emoji: String) {
-        #expect(AurotroneChatReactionEmoji.isValid(emoji))
+        #expect(MaxChatReactionEmoji.isValid(emoji))
     }
 
     @Test(arguments: ["", "a", "1", " ", "👍 ", " 👍", "👍\n", "👍👍", "🇦", "🏽", "👍a", "1️"])
     func `the custom picker rejects text multiple emoji and incomplete sequences`(text: String) {
-        #expect(!AurotroneChatReactionEmoji.isValid(text))
+        #expect(!MaxChatReactionEmoji.isValid(text))
     }
 
     private func startReaction(
-        _ model: AurotroneChatViewModel,
-        message: AurotroneChatMessage,
+        _ model: MaxChatViewModel,
+        message: MaxChatMessage,
         emoji: String) async -> Task<Void, Never>
     {
         let (started, continuation) = AsyncStream<Void>.makeStream()
@@ -707,12 +707,12 @@ struct ChatViewModelReactionsTests {
         role: String? = "operator",
         scopes: Set<String>? = ["operator.write"],
         cap: String? = nil,
-        methods: Set<String>? = ["session.reactions.set"]) -> AurotroneChatReactionAccess
+        methods: Set<String>? = ["session.reactions.set"]) -> MaxChatReactionAccess
     {
         .init(role: role, scopes: scopes, sessionCap: cap, methods: methods)
     }
 
-    private func summary(_ emoji: String, identity: String) -> AurotroneChatReactionSummary {
+    private func summary(_ emoji: String, identity: String) -> MaxChatReactionSummary {
         .init(emoji: emoji, count: 1, identities: [.init(id: identity, label: identity == "self" ? "You" : "Sam")])
     }
 
@@ -721,7 +721,7 @@ struct ChatViewModelReactionsTests {
         agentID: String = "main",
         sessionID: String = "session-agent:main:a",
         messageID: String = "saved",
-        reactions: [AurotroneChatReactionSummary]) -> AurotroneChatReactionEvent
+        reactions: [MaxChatReactionSummary]) -> MaxChatReactionEvent
     {
         .init(
             sessionKey: sessionKey, agentID: agentID, sessionID: sessionID, messageID: messageID, reactions: reactions)

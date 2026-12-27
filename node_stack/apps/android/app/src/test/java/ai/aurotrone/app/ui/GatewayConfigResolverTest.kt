@@ -1,4 +1,4 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -111,26 +111,26 @@ class GatewayConfigResolverTest {
 
   @Test
   fun parseGatewayEndpointPreservesDecodedContextPath() {
-    val parsed = parseGatewayEndpoint("wss://gateway.example/aurotrone%20gateway")
+    val parsed = parseGatewayEndpoint("wss://gateway.example/max%20gateway")
 
-    assertEquals("/aurotrone%20gateway", parsed?.contextPath)
-    assertEquals("https://gateway.example/aurotrone%20gateway", parsed?.displayUrl)
+    assertEquals("/max%20gateway", parsed?.contextPath)
+    assertEquals("https://gateway.example/max%20gateway", parsed?.displayUrl)
   }
 
   @Test
   fun parseGatewayEndpointPreservesEscapedPathDelimiter() {
-    val parsed = parseGatewayEndpoint("wss://gateway.example/aurotrone%2Fgateway")
+    val parsed = parseGatewayEndpoint("wss://gateway.example/max%2Fgateway")
 
-    assertEquals("/aurotrone%2Fgateway", parsed?.contextPath)
-    assertEquals("https://gateway.example/aurotrone%2Fgateway", parsed?.displayUrl)
+    assertEquals("/max%2Fgateway", parsed?.contextPath)
+    assertEquals("https://gateway.example/max%2Fgateway", parsed?.displayUrl)
   }
 
   @Test
   fun parseGatewayEndpointPreservesRepeatedLeadingPathSlashes() {
-    val parsed = parseGatewayEndpoint("wss://gateway.example//aurotrone")
+    val parsed = parseGatewayEndpoint("wss://gateway.example//max")
 
-    assertEquals("//aurotrone", parsed?.contextPath)
-    assertEquals("https://gateway.example//aurotrone", parsed?.displayUrl)
+    assertEquals("//max", parsed?.contextPath)
+    assertEquals("https://gateway.example//max", parsed?.displayUrl)
   }
 
   @Test
@@ -385,9 +385,9 @@ class GatewayConfigResolverTest {
   fun parseGatewayEndpointResultRejectsCredentialsQueriesAndFragments() {
     val urls =
       listOf(
-        "wss://user@gateway.example/aurotrone-gw",
-        "wss://gateway.example/aurotrone-gw?mode=setup",
-        "wss://gateway.example/aurotrone-gw#fragment",
+        "wss://user@gateway.example/max-gw",
+        "wss://gateway.example/max-gw?mode=setup",
+        "wss://gateway.example/max-gw#fragment",
       )
 
     for (url in urls) {
@@ -524,13 +524,13 @@ class GatewayConfigResolverTest {
     val resolved =
       resolveConnectConfigFixture(
         useSetupCode = true,
-        setupCode = setupCode("wss://gateway.example/aurotrone-gw"),
+        setupCode = setupCode("wss://gateway.example/max-gw"),
       )
 
     assertEquals("gateway.example", resolved?.host)
     assertEquals(443, resolved?.port)
     assertEquals(true, resolved?.tls)
-    assertEquals("/aurotrone-gw", resolved?.contextPath)
+    assertEquals("/max-gw", resolved?.contextPath)
   }
 
   @Test
@@ -856,9 +856,9 @@ class GatewayConfigResolverTest {
         "gateway.local:18789#evil.example",
         "[::1]:18789?redirect=evil.example",
         "[::1]:18789#evil.example",
-        "wss://user@gateway.example/aurotrone-gw",
-        "wss://gateway.example/aurotrone-gw?mode=manual",
-        "wss://gateway.example/aurotrone-gw#fragment",
+        "wss://user@gateway.example/max-gw",
+        "wss://gateway.example/max-gw?mode=manual",
+        "wss://gateway.example/max-gw#fragment",
       )
 
     for (hostInput in hosts) {

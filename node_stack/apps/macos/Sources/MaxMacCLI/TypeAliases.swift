@@ -1,5 +1,5 @@
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
-typealias ProtoAnyCodable = AurotroneProtocol.AnyCodable
-typealias KitAnyCodable = AurotroneKit.AnyCodable
+typealias ProtoAnyCodable = MaxProtocol.AnyCodable
+typealias KitAnyCodable = MaxKit.AnyCodable

@@ -1,7 +1,7 @@
 import Foundation
 import SQLite3
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 @Suite(.serialized)
 struct DeviceAuthStoreTests {
@@ -428,7 +428,7 @@ struct DeviceAuthStoreTests {
 
 extension DeviceAuthStoreTests {
     private static func stateDirectoryURL() throws -> URL {
-        let path = try #require(getenv("AUROTRONE_STATE_DIR").map { String(cString: $0) })
+        let path = try #require(getenv("MAX_STATE_DIR").map { String(cString: $0) })
         return URL(fileURLWithPath: path, isDirectory: true)
     }
 

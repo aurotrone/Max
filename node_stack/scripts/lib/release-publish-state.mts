@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { runTasksWithConcurrency } from "../../src/utils/run-with-concurrency.js";
-import { validateNpmPublishBoundary } from "../aurotrone-npm-extended-stable-release.mjs";
+import { validateNpmPublishBoundary } from "../max-npm-extended-stable-release.mjs";
 import corePackagePolicy from "./npm-core-release-packages.json" with { type: "json" };
 import {
   fetchNpmRegistryPackumentWithRetry,
@@ -85,7 +85,7 @@ export function readReleasePublicationPackages(input: {
     }
     const manifest = JSON.parse(read(path)) as PluginPackageJson;
     if (
-      policy.dependency ? !requiredDependency : manifest.aurotrone?.release?.publishToNpm !== true
+      policy.dependency ? !requiredDependency : manifest.max?.release?.publishToNpm !== true
     ) {
       return [];
     }
@@ -135,7 +135,7 @@ export async function observeReleaseNpmState(input: {
 }) {
   const gates: ReleasePublishGate[] = [];
   const corePackages = input.publishOpenauroNpm === false ? [] : (input.corePackages ?? []);
-  const coreNames = new Set(["aurotrone", ...corePackages.map((pkg) => pkg.packageName)]);
+  const coreNames = new Set(["max", ...corePackages.map((pkg) => pkg.packageName)]);
   const floorErrors = [
     ...(input.publishOpenauroNpm === false ? [] : collectReleaseVersionFloorErrors(input.version)),
     ...collectPluginReleaseVersionFloorErrors(input.plugins),
@@ -154,7 +154,7 @@ export async function observeReleaseNpmState(input: {
   const packages = [
     ...(input.publishOpenauroNpm === false
       ? []
-      : [{ packageName: "aurotrone", version: input.version }]),
+      : [{ packageName: "max", version: input.version }]),
     ...corePackages,
     ...input.plugins,
   ];
@@ -248,8 +248,8 @@ export async function observeReleaseNpmState(input: {
               ? "No publication or dist-tag move; the newer release keeps the selector. Retain the exact selection."
               : bootstrap
                 ? "Reconcile any recent publication first. Otherwise verify bootstrap approval eligibility and ask the release credential owner to confirm NPM_TOKEN readiness and scope/package-creation access."
-                : published && pkg.packageName === "aurotrone"
-                  ? "Supply aurotrone_npm_resume_run_id for the verified original successful publisher; resume rechecks immutable tarball identity."
+                : published && pkg.packageName === "max"
+                  ? "Supply max_npm_resume_run_id for the verified original successful publisher; resume rechecks immutable tarball identity."
                   : published
                     ? "Retain the exact selection; published package versions are reused."
                     : "",
@@ -311,7 +311,7 @@ export function observeReleaseGitHubState(input: {
   const gates: ReleasePublishGate[] = [];
   const now = input.now ?? Date.now;
   const budgetMs =
-    input.budgetMs ?? Number(process.env.AUROTRONE_RELEASE_OBSERVATION_BUDGET_MS ?? 180_000);
+    input.budgetMs ?? Number(process.env.MAX_RELEASE_OBSERVATION_BUDGET_MS ?? 180_000);
   if (!Number.isSafeInteger(budgetMs) || budgetMs < 1) {
     throw new Error("GitHub observation budget must be a positive integer in milliseconds.");
   }
@@ -370,7 +370,7 @@ export function observeReleaseGitHubState(input: {
       remediation: `Inspect authenticated release visibility and exact tag ${input.releaseTag}: ${readCommand}`,
     });
   }
-  for (const workflow of ["aurotrone-release-publish.yml", "plugin-npm-release.yml"]) {
+  for (const workflow of ["max-release-publish.yml", "plugin-npm-release.yml"]) {
     const runs = new Map<number, Run>();
     const unresolved: string[] = [];
     const unreadCommands: string[] = [];
@@ -428,7 +428,7 @@ export function observeReleaseGitHubState(input: {
       if (run.event !== "workflow_dispatch") {
         continue;
       }
-      const parent = workflow === "aurotrone-release-publish.yml";
+      const parent = workflow === "max-release-publish.yml";
       if (
         parent &&
         typeof run.head_branch === "string" &&

@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneIPC
-import AurotroneKit
-import AurotroneNativeState
+import MaxIPC
+import MaxKit
+import MaxNativeState
 
 @MainActor
 final class MacControlLiveOwner: MacControlOwner {
@@ -60,7 +60,7 @@ final class MacControlLiveOwner: MacControlOwner {
             sshTarget: mode == .remote && state.remoteTransport == .ssh ? state.remoteTarget : nil,
             url: url,
             remotePort: mode == .remote && state.remoteTransport == .ssh
-                ? GatewayRemoteConfig.resolveRemotePort(root: AurotroneConfigFile.loadDict()) : nil,
+                ? GatewayRemoteConfig.resolveRemotePort(root: MaxConfigFile.loadDict()) : nil,
             tunnel: MacControlTunnelStatus(running: tunnel.running, localPort: tunnel.localPort.map(Int.init)),
             connection: connection)
     }

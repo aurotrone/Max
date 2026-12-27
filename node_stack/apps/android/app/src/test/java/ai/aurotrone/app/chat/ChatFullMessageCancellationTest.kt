@@ -1,17 +1,17 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.gateway.DeviceAuthStore
-import ai.aurotrone.app.gateway.GatewayClientInfo
-import ai.aurotrone.app.gateway.GatewayConnectOptions
-import ai.aurotrone.app.gateway.GatewayHelloSummary
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.gateway.testDeviceIdentityStore
-import ai.aurotrone.app.ui.chat.FULL_MESSAGE_FIRST_CHAT
-import ai.aurotrone.app.ui.chat.FULL_MESSAGE_READY_TIMEOUT_MS
-import ai.aurotrone.app.ui.chat.FULL_MESSAGE_SECOND_CHAT
-import ai.aurotrone.app.ui.chat.FullMessageGateway
-import ai.aurotrone.app.ui.chat.FullMessageRead
+import ai.max.app.SecurePrefs
+import ai.max.app.gateway.DeviceAuthStore
+import ai.max.app.gateway.GatewayClientInfo
+import ai.max.app.gateway.GatewayConnectOptions
+import ai.max.app.gateway.GatewayHelloSummary
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.gateway.testDeviceIdentityStore
+import ai.max.app.ui.chat.FULL_MESSAGE_FIRST_CHAT
+import ai.max.app.ui.chat.FULL_MESSAGE_READY_TIMEOUT_MS
+import ai.max.app.ui.chat.FULL_MESSAGE_SECOND_CHAT
+import ai.max.app.ui.chat.FullMessageGateway
+import ai.max.app.ui.chat.FullMessageRead
 import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -367,7 +367,7 @@ class ChatFullMessageCancellationTest {
             caps = emptyList(),
             commands = emptyList(),
             permissions = emptyMap(),
-            client = GatewayClientInfo(id = "aurotrone-android", displayName = "Full message test", version = "test", platform = "android", mode = "ui", instanceId = "full-message-test", deviceFamily = null, modelIdentifier = null),
+            client = GatewayClientInfo(id = "max-android", displayName = "Full message test", version = "test", platform = "android", mode = "ui", instanceId = "full-message-test", deviceFamily = null, modelIdentifier = null),
           ),
       )
       withTimeout(FULL_MESSAGE_READY_TIMEOUT_MS) { hello.first { it != null } }

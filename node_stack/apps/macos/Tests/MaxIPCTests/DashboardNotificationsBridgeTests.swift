@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import UserNotifications
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct DashboardNotificationsBridgeTests {
@@ -42,17 +42,17 @@ struct DashboardNotificationsBridgeTests {
     }
 
     @Test func `notification navigation keeps the originating Gateway and mount after auth refresh`() throws {
-        var components = try #require(URLComponents(string: "https://gateway.example/aurotrone/"))
+        var components = try #require(URLComponents(string: "https://gateway.example/max/"))
         components.user = "test-user"
         components.password = "test-password"
         components.query = "token=before"
         components.fragment = "token=before"
         let original = try #require(components.url)
-        let refreshed = try #require(URL(string: "https://gateway.example/aurotrone/#token=after"))
-        let otherGateway = try #require(URL(string: "https://other.example/aurotrone/"))
+        let refreshed = try #require(URL(string: "https://gateway.example/max/#token=after"))
+        let otherGateway = try #require(URL(string: "https://other.example/max/"))
         let otherMount = try #require(URL(string: "https://gateway.example/other/"))
         let route = try #require(DashboardManager.notificationRoute(original))
-        #expect(route.absoluteString == "https://gateway.example/aurotrone/")
+        #expect(route.absoluteString == "https://gateway.example/max/")
         #expect(route == DashboardManager.notificationRoute(refreshed))
         #expect(route != DashboardManager.notificationRoute(otherGateway))
         #expect(route != DashboardManager.notificationRoute(otherMount))
@@ -169,7 +169,7 @@ struct DashboardNotificationsBridgeTests {
         let denied = try self.testSnapshotJSON(.error(.permissionDenied))
         #expect(denied["state"] as? String == "error")
         #expect(denied["message"] as? String ==
-            "Notifications are blocked. Allow Aurotrone in System Settings > Notifications, then try again.")
+            "Notifications are blocked. Allow Max in System Settings > Notifications, then try again.")
     }
 
     private func testSnapshotJSON(_ snapshot: TestNotificationOutcome) throws -> [String: Any] {

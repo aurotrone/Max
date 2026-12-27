@@ -110,10 +110,10 @@ export function resolveCompileConcurrency(
   env: NodeJS.ProcessEnv = process.env,
   availableParallelism = os.availableParallelism(),
 ) {
-  const raw = env.AUROTRONE_EXTENSION_BOUNDARY_CONCURRENCY?.trim();
+  const raw = env.MAX_EXTENSION_BOUNDARY_CONCURRENCY?.trim();
   const capacity = Math.max(1, Math.floor(availableParallelism / 2));
   return raw
-    ? Math.min(capacity, parsePositiveInt(raw, "AUROTRONE_EXTENSION_BOUNDARY_CONCURRENCY"))
+    ? Math.min(capacity, parsePositiveInt(raw, "MAX_EXTENSION_BOUNDARY_CONCURRENCY"))
     : capacity;
 }
 
@@ -424,7 +424,7 @@ function resolveBoundaryTsStampPath(extensionId: string, rootDir = repoRoot) {
   return resolve(rootDir, BOUNDARY_CACHE_ROOT, "compile", `${extensionId}.json`);
 }
 async function runCompileCheck(extensionIds: string[], selectedPreparation: boolean) {
-  const sharedSdk = process.env.AUROTRONE_CI_SHARED_SDK === "1";
+  const sharedSdk = process.env.MAX_CI_SHARED_SDK === "1";
   if (extensionIds.length === 0 && !sharedSdk) {
     return {
       prepElapsedMs: 0,
@@ -469,7 +469,7 @@ async function runCompileCheck(extensionIds: string[], selectedPreparation: bool
     ? Math.min(cpuShare, parsePositiveInt(process.env.GOMAXPROCS.trim(), "GOMAXPROCS"))
     : cpuShare;
   const compilerEnv = { ...process.env, GOMAXPROCS: String(compilerThreads) };
-  const verboseFreshLogs = process.env.AUROTRONE_EXTENSION_BOUNDARY_VERBOSE_FRESH === "1";
+  const verboseFreshLogs = process.env.MAX_EXTENSION_BOUNDARY_VERBOSE_FRESH === "1";
   const projects = prepareExtensionBoundaryProjects(repoRoot, extensionIds);
   const metadataInputs = projects.flatMap((project) => project.metadataInputs);
   const before = new BoundaryInputSnapshot(repoRoot, metadataInputs);

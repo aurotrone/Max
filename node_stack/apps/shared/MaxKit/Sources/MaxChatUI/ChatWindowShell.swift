@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 /// its own Gateway connection; menu views consume that admitted source.
 @MainActor
 @Observable
-public final class AurotroneChatWindowCommands {
+public final class MaxChatWindowCommands {
     var sessionMenuActions = ChatSessionSidebarActions()
     public var isCommandPalettePresented = false
     var composerFocusRequest = 0
@@ -16,7 +16,7 @@ public final class AurotroneChatWindowCommands {
 
     public init() {}
 
-    public func setSessionMenuConnection(_ connection: AurotroneSessionMenuConnection?) {
+    public func setSessionMenuConnection(_ connection: MaxSessionMenuConnection?) {
         self.sessionMenuActions.refreshTask?.cancel()
         self.sessionMenuActions = ChatSessionSidebarActions(connection: connection)
         self.sessionMenuActions.refresh()
@@ -28,67 +28,67 @@ public final class AurotroneChatWindowCommands {
 }
 
 extension EnvironmentValues {
-    @Entry var openAuroChatWindowCommands: AurotroneChatWindowCommands?
+    @Entry var openAuroChatWindowCommands: MaxChatWindowCommands?
 }
 
 /// Native macOS chat window with a sessions sidebar and conversation toolbar.
 /// Draft controls belong to the composer; the compact menu-bar panel keeps
-/// using `AurotroneChatView` directly.
+/// using `MaxChatView` directly.
 @MainActor
-public struct AurotroneChatWindowShell: View {
-    public nonisolated static let assistantTraceDefaultsKey = "aurotrone.webchat.showAssistantTrace"
-    public nonisolated static let assistantReasoningDefaultsKey = "aurotrone.webchat.showAssistantReasoning"
-    public nonisolated static let assistantToolActivityDefaultsKey = "aurotrone.webchat.showAssistantToolActivity"
+public struct MaxChatWindowShell: View {
+    public nonisolated static let assistantTraceDefaultsKey = "max.webchat.showAssistantTrace"
+    public nonisolated static let assistantReasoningDefaultsKey = "max.webchat.showAssistantReasoning"
+    public nonisolated static let assistantToolActivityDefaultsKey = "max.webchat.showAssistantToolActivity"
 
-    @State private var viewModel: AurotroneChatViewModel
-    @State private var windowCommands: AurotroneChatWindowCommands
+    @State private var viewModel: MaxChatViewModel
+    @State private var windowCommands: MaxChatWindowCommands
     @Environment(\.colorScheme) private var colorScheme
     /// Keep absent keys available to the app's legacy trace-preference migration.
-    @AppStorage(AurotroneChatWindowShell.assistantReasoningDefaultsKey)
+    @AppStorage(MaxChatWindowShell.assistantReasoningDefaultsKey)
     private var storedShowsReasoning: Bool?
-    @AppStorage(AurotroneChatWindowShell.assistantToolActivityDefaultsKey)
+    @AppStorage(MaxChatWindowShell.assistantToolActivityDefaultsKey)
     private var storedShowsToolActivity: Bool?
     @State private var sessionQuery = ""
-    @State private var sessionGroups: [AurotroneChatSessionGroup] = []
+    @State private var sessionGroups: [MaxChatSessionGroup] = []
     @State private var sessionPreviews = ChatSessionSidebarPreviews()
     @State private var pendingPaletteAction: ChatCommandPaletteAction?
     @State private var isConfirmingClearHistory = false
     @State private var isPresentingSessions = false
     @State private var isRenamingSession = false
     @State private var isPresentingNewSessionOptions = false
-    @State private var renameSessionTarget: AurotroneChatSessionTarget?
+    @State private var renameSessionTarget: MaxChatSessionTarget?
     @State private var renameText = ""
     private let detailHost: AnyView?
     private let focusWebComposer: (() -> Void)?
-    private let attentionRequests: [AurotroneChatAttentionRequest]
+    private let attentionRequests: [MaxChatAttentionRequest]
     private let userAccent: Color?
-    private let displayOptions: AurotroneChatDisplayOptions
+    private let displayOptions: MaxChatDisplayOptions
     private let emptyAssistantIntro: String?
-    private let emptyAssistantPrompts: [AurotroneChatView.StarterPrompt]
-    private let talkControl: AurotroneChatTalkControl?
-    private let voiceNoteControl: AurotroneChatVoiceNoteControl?
-    private let speech: AurotroneChatSpeechController?
+    private let emptyAssistantPrompts: [MaxChatView.StarterPrompt]
+    private let talkControl: MaxChatTalkControl?
+    private let voiceNoteControl: MaxChatVoiceNoteControl?
+    private let speech: MaxChatSpeechController?
     private let mediaPlaybackAllowed: @MainActor @Sendable () -> Bool
 
     /// `showsAssistantTrace` remains as a source-compatible convenience that sets both display options.
     public init(
-        viewModel: AurotroneChatViewModel,
-        windowCommands: AurotroneChatWindowCommands? = nil,
+        viewModel: MaxChatViewModel,
+        windowCommands: MaxChatWindowCommands? = nil,
         detailHost: AnyView? = nil,
         focusWebComposer: (() -> Void)? = nil,
         userAccent: Color? = nil,
-        attentionRequests: [AurotroneChatAttentionRequest] = [],
-        displayOptions: AurotroneChatDisplayOptions? = nil,
+        attentionRequests: [MaxChatAttentionRequest] = [],
+        displayOptions: MaxChatDisplayOptions? = nil,
         showsAssistantTrace: Bool = false,
         emptyAssistantIntro: String? = nil,
-        emptyAssistantPrompts: [AurotroneChatView.StarterPrompt] = [],
-        talkControl: AurotroneChatTalkControl? = nil,
-        voiceNoteControl: AurotroneChatVoiceNoteControl? = nil,
-        speech: AurotroneChatSpeechController? = nil,
+        emptyAssistantPrompts: [MaxChatView.StarterPrompt] = [],
+        talkControl: MaxChatTalkControl? = nil,
+        voiceNoteControl: MaxChatVoiceNoteControl? = nil,
+        speech: MaxChatSpeechController? = nil,
         mediaPlaybackAllowed: @escaping @MainActor @Sendable () -> Bool = { true })
     {
         _viewModel = State(initialValue: viewModel)
-        _windowCommands = State(initialValue: windowCommands ?? AurotroneChatWindowCommands())
+        _windowCommands = State(initialValue: windowCommands ?? MaxChatWindowCommands())
         self.detailHost = detailHost
         self.focusWebComposer = focusWebComposer
         self.attentionRequests = attentionRequests
@@ -115,7 +115,7 @@ public struct AurotroneChatWindowShell: View {
         } detail: {
             ZStack {
                 if !self.viewModel.usesWebConversation {
-                    AurotroneChatView(
+                    MaxChatView(
                         viewModel: self.viewModel,
                         drawsBackground: false,
                         userAccent: self.userAccent,
@@ -153,7 +153,7 @@ public struct AurotroneChatWindowShell: View {
             .navigationTitle(self.activeSessionTitle)
             .toolbar { self.detailToolbar }
             .background(self.keyboardShortcutHandlers)
-            .background(AurotroneChatTheme.desktopCanvas(in: self.colorScheme))
+            .background(MaxChatTheme.desktopCanvas(in: self.colorScheme))
         }
         .task {
             if case .none = self.detailHost { await self.viewModel.refreshAgents() }
@@ -175,7 +175,7 @@ public struct AurotroneChatWindowShell: View {
                 self.viewModel.requestSessionReset()
             } label: {
                 Text("Clear History")
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
             }
         } message: {
             Text(verbatim: String(
@@ -183,7 +183,7 @@ public struct AurotroneChatWindowShell: View {
                 This resets the conversation for %@. The session key stays the same.
                 """),
                 self.activeSessionTitle))
-                .font(AurotroneChatTypography.body)
+                .font(MaxChatTypography.body)
         }
         .alert(String(localized: "Rename Thread"), isPresented: self.$isRenamingSession) {
                 TextField(String(localized: "Thread name"), text: self.$renameText)
@@ -221,7 +221,7 @@ public struct AurotroneChatWindowShell: View {
                 Task { await self.viewModel.startNewSession() }
             } label: {
                 Text("New Thread")
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
             }
             .keyboardShortcut("n", modifiers: .command)
             .focusable(false)
@@ -232,7 +232,7 @@ public struct AurotroneChatWindowShell: View {
                     self.viewModel.refreshSessions(limit: 200)
                 } label: {
                     Text("Refresh")
-                        .font(AurotroneChatTypography.body)
+                        .font(MaxChatTypography.body)
                 }
                 .keyboardShortcut("r", modifiers: [.command])
                 .focusable(false)
@@ -241,7 +241,7 @@ public struct AurotroneChatWindowShell: View {
                     self.exportTranscript()
                 } label: {
                     Text("Export Chat")
-                        .font(AurotroneChatTypography.body)
+                        .font(MaxChatTypography.body)
                 }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
                 .focusable(false)
@@ -252,7 +252,7 @@ public struct AurotroneChatWindowShell: View {
                 self.isPresentingSessions = true
             } label: {
                 Text("Threads")
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
             }
             .keyboardShortcut("s", modifiers: [.command, .shift])
             .focusable(false)
@@ -270,7 +270,7 @@ public struct AurotroneChatWindowShell: View {
         return ChatSessionSidebarModel.displayName(forKey: self.viewModel.sessionKey)
     }
 
-    private var activeSessionEntry: AurotroneChatSessionEntry? {
+    private var activeSessionEntry: MaxChatSessionEntry? {
         self.viewModel.currentSessionEntry()
     }
 
@@ -305,7 +305,7 @@ public struct AurotroneChatWindowShell: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(self.activeSessionTitle)
-                        .font(AurotroneChatTypography.body(size: 13, weight: .semibold, relativeTo: .headline))
+                        .font(MaxChatTypography.body(size: 13, weight: .semibold, relativeTo: .headline))
                     HStack(spacing: 6) {
                         if let agent = self.viewModel.selectedAgent {
                             Text(verbatim: agent.displayName)
@@ -317,7 +317,7 @@ public struct AurotroneChatWindowShell: View {
                                 .foregroundStyle(status.tint)
                         }
                     }
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
                 }
                 .lineLimit(1)
@@ -334,10 +334,10 @@ public struct AurotroneChatWindowShell: View {
             return (String(localized: "Connecting…"), "network", .secondary)
         }
         if self.viewModel.composerModelAvailabilityMessage != nil {
-            return (String(localized: "Sign-in needed"), "key", AurotroneChatTheme.warning)
+            return (String(localized: "Sign-in needed"), "key", MaxChatTheme.warning)
         }
         if self.viewModel.visibleQuestionCards.contains(where: { $0.status(at: date) == .pending }) {
-            return (String(localized: "Needs you"), "bubble.left", AurotroneChatTheme.warning)
+            return (String(localized: "Needs you"), "bubble.left", MaxChatTheme.warning)
         }
         let activity = self.activeSessionEntry.flatMap {
             ChatSessionSidebarModel.activity(for: $0, now: date.timeIntervalSince1970 * 1000)
@@ -348,13 +348,13 @@ public struct AurotroneChatWindowShell: View {
         guard let activity else { return nil }
         switch activity.kind {
         case .attention:
-            return (String(localized: "Needs you"), "exclamationmark.bubble", AurotroneChatTheme.warning)
+            return (String(localized: "Needs you"), "exclamationmark.bubble", MaxChatTheme.warning)
         case .running:
             return (String(localized: "Working"), "circle.dotted", .secondary)
         case .queued:
             return (String(localized: "Queued"), "hourglass", .secondary)
         case .failed:
-            return (String(localized: "Failed"), "exclamationmark.triangle", AurotroneChatTheme.warning)
+            return (String(localized: "Failed"), "exclamationmark.triangle", MaxChatTheme.warning)
         case .finished:
             return (String(localized: "Finished"), "checkmark", .secondary)
         case .idle:
@@ -472,7 +472,7 @@ public struct AurotroneChatWindowShell: View {
                 }
             }
 
-            AurotroneSessionColorMenu(color: self.activeSessionEntry?.color) { color in
+            MaxSessionColorMenu(color: self.activeSessionEntry?.color) { color in
                 let target = self.viewModel.currentSessionTarget
                 Task {
                     await self.viewModel.setSessionColor(
@@ -612,7 +612,7 @@ public struct AurotroneChatWindowShell: View {
 func chatWindowActionLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
     Label {
         Text(title)
-            .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
+            .font(MaxChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
     } icon: {
         Image(systemName: systemImage)
     }

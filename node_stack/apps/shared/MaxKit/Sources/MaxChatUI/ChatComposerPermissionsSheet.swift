@@ -4,7 +4,7 @@ import SwiftUI
 /// The Control UI's shield for each permission mode. SF Symbols has no shield with an ellipsis or
 /// a gear, so those two draw the mark inside a plain shield.
 struct ChatPermissionModeGlyph: View {
-    let mode: AurotroneChatPermissionMode?
+    let mode: MaxChatPermissionMode?
     let size: CGFloat
     var weight: Font.Weight = .medium
 
@@ -34,7 +34,7 @@ struct ChatPermissionModeGlyph: View {
 }
 
 extension View {
-    func chatComposerPermissionsSheet(isPresented: Binding<Bool>, viewModel: AurotroneChatViewModel) -> some View {
+    func chatComposerPermissionsSheet(isPresented: Binding<Bool>, viewModel: MaxChatViewModel) -> some View {
         self.sheet(isPresented: isPresented) {
             ChatComposerPermissionsSheet(viewModel: viewModel)
                 .openAuroSheetHeaderEdge()
@@ -45,7 +45,7 @@ extension View {
 /// What the agent may do in this session and which built-in tools it has, opened from the
 /// composer's shield. Skills and connectors stay in the `+` menu.
 private struct ChatComposerPermissionsSheet: View {
-    @Bindable var viewModel: AurotroneChatViewModel
+    @Bindable var viewModel: MaxChatViewModel
     @Environment(\.dismiss) private var dismiss
     @ScaledMetric(relativeTo: .body) private var iconScale = 1.0
     @State private var shown: Facts?
@@ -55,7 +55,7 @@ private struct ChatComposerPermissionsSheet: View {
     @State private var selectionCount = 0
 
     private struct AwaitedMode {
-        var mode: AurotroneChatPermissionMode?
+        var mode: MaxChatPermissionMode?
         var pickedAt: Date
     }
 
@@ -66,7 +66,7 @@ private struct ChatComposerPermissionsSheet: View {
     /// sheet keeps the last settled facts while one is in flight instead of flashing every row off.
     private struct Facts: Equatable {
         var isSettled: Bool
-        var mode: AurotroneChatPermissionMode?
+        var mode: MaxChatPermissionMode?
         var canChangeMode: Bool
         var canSelectFull: Bool
         var modeReason: String?
@@ -119,7 +119,7 @@ private struct ChatComposerPermissionsSheet: View {
             .navigationTitle("Permissions")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                AurotroneSheetCloseItem(identifier: "chat-composer-permissions-close") { self.dismiss() }
+                MaxSheetCloseItem(identifier: "chat-composer-permissions-close") { self.dismiss() }
             }
         }
         .tint(.primary)
@@ -133,10 +133,10 @@ private struct ChatComposerPermissionsSheet: View {
         }
         .sensoryFeedback(.selection, trigger: self.selectionCount)
         // While the sheet is up its footer shows a failed change; the toast doesn't repeat it.
-        .onAppear { self.viewModel.statusStrip.surfaceDidOpen(AurotroneChatViewModel.permissionsSheetSurface) }
+        .onAppear { self.viewModel.statusStrip.surfaceDidOpen(MaxChatViewModel.permissionsSheetSurface) }
         .onDisappear {
             self.viewModel.dismissComposerCapabilityNotice()
-            self.viewModel.statusStrip.surfaceDidClose(AurotroneChatViewModel.permissionsSheetSurface)
+            self.viewModel.statusStrip.surfaceDidClose(MaxChatViewModel.permissionsSheetSurface)
         }
         .accessibilityIdentifier("chat-composer-permissions-sheet")
     }
@@ -144,18 +144,18 @@ private struct ChatComposerPermissionsSheet: View {
     private func accessSection(_ facts: Facts) -> some View {
         Section {
             self.modeRow(nil, facts: facts)
-            ForEach(AurotroneChatPermissionMode.allCases, id: \.rawValue) { mode in
+            ForEach(MaxChatPermissionMode.allCases, id: \.rawValue) { mode in
                 self.modeRow(mode, facts: facts)
             }
         } header: {
-            Text("Access").font(AurotroneChatTypography.settingsSectionHeader)
+            Text("Access").font(MaxChatTypography.settingsSectionHeader)
         } footer: {
             // A confirmed mode closes the sheet, so its next-reply notice is never shown here.
             self.footer(facts.modeReason)
         }
     }
 
-    private func modeRow(_ mode: AurotroneChatPermissionMode?, facts: Facts) -> some View {
+    private func modeRow(_ mode: MaxChatPermissionMode?, facts: Facts) -> some View {
         let locked = mode == .full && !facts.canSelectFull
         let selected = facts.mode == mode
         let unavailable = (!facts.canChangeMode || locked) && !selected
@@ -166,14 +166,14 @@ private struct ChatComposerPermissionsSheet: View {
                 Label {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(mode?.displayName ?? String(localized: "Agent default"))
-                            .font(AurotroneChatTypography.settingsBody)
+                            .font(MaxChatTypography.settingsBody)
                             .foregroundStyle(unavailable ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
                         // A locked row keeps its reason at full strength; it is the only thing left to read.
                         Text(
                             locked
                                 ? String(localized: "Only admins can turn on Full access.")
                                 : mode?.summary ?? String(localized: "Uses this agent’s settings."))
-                            .font(AurotroneChatTypography.settingsFootnote)
+                            .font(MaxChatTypography.settingsFootnote)
                             .foregroundStyle(.secondary)
                     }
                 } icon: {
@@ -181,7 +181,7 @@ private struct ChatComposerPermissionsSheet: View {
                     ChatPermissionModeGlyph(mode: mode, size: 15 * self.iconScale, weight: .regular)
                         .foregroundStyle(
                             unavailable ? AnyShapeStyle(.tertiary) :
-                                mode == .full && !locked ? AnyShapeStyle(AurotroneChatTheme.accent) :
+                                mode == .full && !locked ? AnyShapeStyle(MaxChatTheme.accent) :
                                 AnyShapeStyle(.secondary))
                 }
                 Spacer(minLength: 0)
@@ -214,7 +214,7 @@ private struct ChatComposerPermissionsSheet: View {
                 set: { self.setWebSearch($0) }))
             {
                 Label {
-                    Text("Web search").font(AurotroneChatTypography.settingsBody)
+                    Text("Web search").font(MaxChatTypography.settingsBody)
                         .foregroundStyle(dimmed ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
                 } icon: {
                     Image(systemName: "globe")
@@ -222,20 +222,20 @@ private struct ChatComposerPermissionsSheet: View {
                         .foregroundStyle(dimmed ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary))
                 }
             }
-            .tint(AurotroneChatTheme.switchOn)
+            .tint(MaxChatTheme.switchOn)
             .disabled(!facts.canChangeWebSearch)
             .accessibilityIdentifier("chat-composer-web-search")
         } header: {
-            Text("Tools").font(AurotroneChatTypography.settingsSectionHeader)
+            Text("Tools").font(MaxChatTypography.settingsSectionHeader)
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 self.footer(
                     facts.webSearchReason ??
-                        (facts.notice == AurotroneChatViewModel.toolChangesNextRunNotice ? facts.notice : nil))
+                        (facts.notice == MaxChatViewModel.toolChangesNextRunNotice ? facts.notice : nil))
                 if let error = facts.error {
                     Text(error)
-                        .font(AurotroneChatTypography.settingsFootnote)
-                        .foregroundStyle(AurotroneChatTheme.danger)
+                        .font(MaxChatTypography.settingsFootnote)
+                        .foregroundStyle(MaxChatTheme.danger)
                 }
             }
         }
@@ -244,7 +244,7 @@ private struct ChatComposerPermissionsSheet: View {
     @ViewBuilder
     private func footer(_ text: String?) -> some View {
         if let text {
-            Text(text).font(AurotroneChatTypography.settingsFootnote)
+            Text(text).font(MaxChatTypography.settingsFootnote)
         }
     }
 
@@ -253,7 +253,7 @@ private struct ChatComposerPermissionsSheet: View {
 
     /// Access rows are a picker: a mode the Gateway confirms closes the sheet; a failure keeps it open
     /// with the error. Tapping the current mode closes it too, so a tap always answers.
-    private func select(_ mode: AurotroneChatPermissionMode?) {
+    private func select(_ mode: MaxChatPermissionMode?) {
         guard self.live.isSettled else { return }
         guard mode != self.live.mode else {
             self.dismiss()

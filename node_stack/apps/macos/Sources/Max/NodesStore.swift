@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 struct NodeInfo: Identifiable, Decodable {
@@ -98,7 +98,7 @@ final class NodesStore {
         self.control.gateway
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "nodes")
+    private let logger = Logger(subsystem: "ai.max", category: "nodes")
     private var task: Task<Void, Never>?
     private let interval: TimeInterval = 30
     private let localNodeIdentityProfile: GatewayDeviceIdentityProfile

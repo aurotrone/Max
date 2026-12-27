@@ -1,4 +1,4 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities

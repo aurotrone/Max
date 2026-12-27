@@ -2,13 +2,13 @@ import UIKit
 import Vision
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func testMessageTimesAppearOnlyWhileHoldingLeftDrag() throws {
         XCUIDevice.shared.orientation = .portrait
         self.launchApp(
             for: Self.chatScreenshotTarget,
             appearance: "light",
-            additionalArguments: ["--aurotrone-reaction-tool-fixture"])
+            additionalArguments: ["--max-reaction-tool-fixture"])
         let app = try XCTUnwrap(self.app)
         let first = app.staticTexts["Hello"]
         XCTAssertTrue(first.waitForExistence(timeout: 5))
@@ -39,7 +39,7 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             appearance: "light",
-            additionalArguments: ["--aurotrone-clock-media-fixture"])
+            additionalArguments: ["--max-clock-media-fixture"])
         let app = try XCTUnwrap(self.app)
         let first = app.staticTexts["From yesterday"]
         let photo = app.descendants(matching: .any).matching(NSPredicate(
@@ -63,7 +63,7 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             appearance: "light",
-            additionalArguments: ["--aurotrone-clock-media-fixture", "--aurotrone-clock-long-fixture"])
+            additionalArguments: ["--max-clock-media-fixture", "--max-clock-long-fixture"])
         let app = try XCTUnwrap(self.app)
         let transcript = try self.chatTranscript(in: app)
         let first = app.staticTexts["Field note 1"]

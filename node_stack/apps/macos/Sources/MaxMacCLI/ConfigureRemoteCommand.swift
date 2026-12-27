@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 private let appOnboardingVersion = 7
 
@@ -106,20 +106,20 @@ func runConfigureRemote(_ args: [String], context: MacCLIContext) {
         let opts = try ConfigureRemoteOptions.parse(args)
         if opts.help {
             print("""
-            aurotrone-mac configure-remote
+            max-mac configure-remote
 
             Usage:
-              aurotrone-mac configure-remote --ssh-target <user@host[:port]> [--local-port <port>]
+              max-mac configure-remote --ssh-target <user@host[:port]> [--local-port <port>]
                                           [--remote-port <port>] [secret options]
                                           [--identity <path>] [--ssh-host-key-policy <strict|openssh>]
                                           [--project-root <path>] [--cli-path <path>] [--json]
-              aurotrone-mac configure-remote --direct-url <ws://host:port|wss://host> [secret options]
+              max-mac configure-remote --direct-url <ws://host:port|wss://host> [secret options]
                                           [--project-root <path>] [--cli-path <path>] [--json]
 
-            Offline preconfiguration; prefer aurotrone-mac primary set when the app is running.
+            Offline preconfiguration; prefer max-mac primary set when the app is running.
 
             Options:
-              --profile <name>   App profile; overrides AUROTRONE_PROFILE (default: default).
+              --profile <name>   App profile; overrides MAX_PROFILE (default: default).
               --ssh-target <t>    SSH target for the remote gateway host.
               --direct-url <url>  Direct remote gateway URL; skips SSH tunneling.
               --local-port <p>    Local tunnel port for the mac app/UI. Default: 18789.
@@ -136,8 +136,8 @@ func runConfigureRemote(_ args: [String], context: MacCLIContext) {
               --token <token>     Deprecated: use --token-file or --token-stdin.
               --password <pw>     Deprecated: use --password-file or --password-stdin.
               --identity <path>   SSH identity file.
-              --project-root <p>  Remote Aurotrone checkout for CLI commands.
-              --cli-path <path>   Remote aurotrone executable or entrypoint.
+              --project-root <p>  Remote Max checkout for CLI commands.
+              --cli-path <path>   Remote max executable or entrypoint.
               --json              Emit JSON.
               -h, --help          Show help.
             """)
@@ -259,19 +259,19 @@ private func saveConfigRoot(_ root: [String: Any], to url: URL) throws {
 private func writeAppDefaults(opts: ConfigureRemoteOptions, target: String, targetChanged: Bool, suites: [String]) {
     for suite in suites {
         guard let defaults = UserDefaults(suiteName: suite) else { continue }
-        let previousTarget = defaults.string(forKey: "aurotrone.remoteTarget") ?? ""
+        let previousTarget = defaults.string(forKey: "max.remoteTarget") ?? ""
         if targetChanged || previousTarget != target {
-            for key in ["aurotrone.remoteIdentity", "aurotrone.remoteProjectRoot", "aurotrone.remoteCliPath"] {
+            for key in ["max.remoteIdentity", "max.remoteProjectRoot", "max.remoteCliPath"] {
                 defaults.removeObject(forKey: key)
             }
         }
-        defaults.set("remote", forKey: "aurotrone.connectionMode")
-        setDefaultString(defaults, key: "aurotrone.remoteTarget", value: target)
-        defaults.set(true, forKey: "aurotrone.onboardingSeen")
-        defaults.set(appOnboardingVersion, forKey: "aurotrone.onboardingVersion")
-        setDefaultString(defaults, key: "aurotrone.remoteIdentity", value: opts.identity)
-        setDefaultString(defaults, key: "aurotrone.remoteProjectRoot", value: opts.projectRoot)
-        setDefaultString(defaults, key: "aurotrone.remoteCliPath", value: opts.cliPath)
+        defaults.set("remote", forKey: "max.connectionMode")
+        setDefaultString(defaults, key: "max.remoteTarget", value: target)
+        defaults.set(true, forKey: "max.onboardingSeen")
+        defaults.set(appOnboardingVersion, forKey: "max.onboardingVersion")
+        setDefaultString(defaults, key: "max.remoteIdentity", value: opts.identity)
+        setDefaultString(defaults, key: "max.remoteProjectRoot", value: opts.projectRoot)
+        setDefaultString(defaults, key: "max.remoteCliPath", value: opts.cliPath)
         defaults.synchronize()
     }
 }
@@ -399,7 +399,7 @@ private func printConfigureRemoteOutput(_ output: ConfigureRemoteOutput, json: B
         printCLIJSON(output)
         return
     }
-    print("Aurotrone macOS Remote Config")
+    print("Max macOS Remote Config")
     print("Status: \(output.status)")
     print("Config: \(output.configPath)")
     print("Mode: \(output.mode)")

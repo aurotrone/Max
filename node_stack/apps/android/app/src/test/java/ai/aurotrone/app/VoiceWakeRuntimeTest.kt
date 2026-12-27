@@ -1,9 +1,9 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.voice.TalkModeManager
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.voice.TalkModeManager
 import android.Manifest
 import android.content.Context
 import android.os.Looper
@@ -49,7 +49,7 @@ class VoiceWakeRuntimeTest {
 
     runtime.setVoiceWakeWords(listOf("hey auro"))
 
-    assertEquals(listOf("aurotrone", "claude", "computer"), runtime.voiceWakeWords.value)
+    assertEquals(listOf("max", "claude", "computer"), runtime.voiceWakeWords.value)
     assertEquals("Connect to a Gateway to save wake words", runtime.voiceWakeWordsNoticeText.value)
     assertFalse(runtime.voiceWakeWordsSaving.value)
   }
@@ -89,7 +89,7 @@ class VoiceWakeRuntimeTest {
         while (runtime.voiceWakeWordsSaving.value || runtime.voiceWakeWordsNoticeText.value == null) delay(10)
       }
 
-      assertEquals(listOf("aurotrone", "claude", "computer"), runtime.voiceWakeWords.value)
+      assertEquals(listOf("max", "claude", "computer"), runtime.voiceWakeWords.value)
       assertEquals("Could not save wake words", runtime.voiceWakeWordsNoticeText.value)
     }
 
@@ -114,7 +114,7 @@ class VoiceWakeRuntimeTest {
         while (runtime.voiceWakeWordsSaving.value) delay(10)
       }
 
-      assertEquals(listOf("aurotrone", "claude", "computer"), runtime.voiceWakeWords.value)
+      assertEquals(listOf("max", "claude", "computer"), runtime.voiceWakeWords.value)
       assertEquals(null, runtime.voiceWakeWordsNoticeText.value)
     }
 
@@ -172,7 +172,7 @@ class VoiceWakeRuntimeTest {
       isCurrentConnection = { false },
     )
 
-    assertEquals(listOf("aurotrone", "claude", "computer"), runtime.voiceWakeWords.value)
+    assertEquals(listOf("max", "claude", "computer"), runtime.voiceWakeWords.value)
   }
 
   @Test
@@ -191,7 +191,7 @@ class VoiceWakeRuntimeTest {
     invokeNoArg(runtime, "invalidateVoiceWakeWordsForGateway")
     runtime.setVoiceWakeWords(listOf("stale overwrite"))
 
-    assertEquals(listOf("aurotrone", "claude", "computer"), runtime.voiceWakeWords.value)
+    assertEquals(listOf("max", "claude", "computer"), runtime.voiceWakeWords.value)
     assertEquals("Connect to a Gateway to save wake words", runtime.voiceWakeWordsNoticeText.value)
   }
 
@@ -201,7 +201,7 @@ class VoiceWakeRuntimeTest {
     shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
     val securePrefs =
       app.getSharedPreferences(
-        "aurotrone.node.voicewake.runtime.test.${UUID.randomUUID()}",
+        "max.node.voicewake.runtime.test.${UUID.randomUUID()}",
         Context.MODE_PRIVATE,
       )
     val prefs = SecurePrefs(app, securePrefsOverride = securePrefs)
@@ -319,7 +319,7 @@ class VoiceWakeRuntimeTest {
     val app = RuntimeEnvironment.getApplication()
     val securePrefs =
       app.getSharedPreferences(
-        "aurotrone.node.voicewake.runtime.test.${UUID.randomUUID()}",
+        "max.node.voicewake.runtime.test.${UUID.randomUUID()}",
         Context.MODE_PRIVATE,
       )
     return NodeRuntime(app, SecurePrefs(app, securePrefsOverride = securePrefs)).also { runtimeUnderTest = it }
@@ -339,7 +339,7 @@ class VoiceWakeRuntimeTest {
     writeField(runtime, "connectedEndpoint", endpoint)
     runtime.applyNodeVoiceWakeWords(
       endpointStableId = endpoint.stableId,
-      payloadJson = """{"triggers":["aurotrone","claude","computer"]}""",
+      payloadJson = """{"triggers":["max","claude","computer"]}""",
       isCurrentConnection = { true },
     )
     return endpoint

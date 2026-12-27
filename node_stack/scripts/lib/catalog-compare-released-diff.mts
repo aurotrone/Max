@@ -10,7 +10,7 @@ export type RowObservation = {
   source?: string;
   runtimeModel?: unknown;
   error?: string;
-  profiles: Record<"aurotrone" | "codex", { offered: string[]; default: string | null }>;
+  profiles: Record<"max" | "codex", { offered: string[]; default: string | null }>;
   requests: Record<string, { calls: CapturedCall[]; outcome: string }>;
 };
 

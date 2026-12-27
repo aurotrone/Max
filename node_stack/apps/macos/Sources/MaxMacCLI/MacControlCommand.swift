@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import AurotroneIPC
+import MaxIPC
 
 func runMacControl(_ context: MacCLIContext, directory: URL) {
     do {
@@ -42,7 +42,7 @@ func exitMacCLI(_ error: Error, json: Bool) -> Never {
     {
         fputs(String(bytes: data, encoding: .utf8)! + "\n", stderr)
     } else {
-        fputs("aurotrone-mac: \(controlError.message)\n", stderr)
+        fputs("max-mac: \(controlError.message)\n", stderr)
     }
     exit(controlError.code == "usage" || controlError
         .code == "invalid_profile" ? 1 : (controlError.code == "unreachable" ? 2 : 3))
@@ -82,7 +82,7 @@ private func printMacControlResult(_ data: Data, operation: String, primaryOnly:
     let decoder = JSONDecoder()
     if operation == "status", !primaryOnly {
         let status = try decoder.decode(MacControlStatus.self, from: data)
-        print("Aurotrone \(status.app.version) (\(status.app.build)) · profile \(status.app.profile)")
+        print("Max \(status.app.version) (\(status.app.build)) · profile \(status.app.profile)")
         print("NAME\tKIND\tCONNECTION\tURL")
         print("Primary\t\(status.primary.mode)\t\(status.primary.connection.state)\t\(status.primary.url)")
         for gateway in status.gateways {
@@ -115,23 +115,23 @@ private func printMacControlGateway(_ gateway: MacControlGatewayStatus) {
 
 private func printMacControlUsage() {
     print("""
-    aurotrone-mac app control
+    max-mac app control
 
     Usage:
-      aurotrone-mac status
-      aurotrone-mac primary show|clear
-      aurotrone-mac primary set --ssh-target user@host[:port]
+      max-mac status
+      max-mac primary show|clear
+      max-mac primary set --ssh-target user@host[:port]
         [--remote-port PORT] [--local-port PORT] [--identity PATH]
         [--ssh-host-key-policy strict|openssh] [secret options]
-      aurotrone-mac primary set --direct-url ws://host|wss://host [--tls-fingerprint SHA256] [secret options]
-      aurotrone-mac primary set --local
-      aurotrone-mac gateway list
-      aurotrone-mac gateway add NAME --url https://host[/base]|wss://host [--browser] [secret options]
-      aurotrone-mac gateway remove ID_OR_NAME [--yes]
-      aurotrone-mac gateway reconnect ID_OR_NAME
+      max-mac primary set --direct-url ws://host|wss://host [--tls-fingerprint SHA256] [secret options]
+      max-mac primary set --local
+      max-mac gateway list
+      max-mac gateway add NAME --url https://host[/base]|wss://host [--browser] [secret options]
+      max-mac gateway remove ID_OR_NAME [--yes]
+      max-mac gateway reconnect ID_OR_NAME
 
     Global options (before or after commands):
-      --profile NAME     Overrides AUROTRONE_PROFILE; default profile when unset.
+      --profile NAME     Overrides MAX_PROFILE; default profile when unset.
       --json             Print the result as JSON; errors are JSON on stderr.
       --timeout MS       Deadline: 15000 ms; gateway add/reconnect default to 310000 ms.
       --launch           Launch the app in the background if needed (default).

@@ -29,7 +29,7 @@ struct ChatPRHideActions: View {
 }
 
 struct ChatPRMoreMenu: View {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     let id: String
     let url: URL
     let didHide: () -> Void
@@ -46,7 +46,7 @@ struct ChatPRMoreMenu: View {
             Button { UIPasteboard.general.url = self.url } label: { Label("Copy link", systemImage: "link") }
             ShareLink(item: self.url) { Label("Share…", systemImage: "square.and.arrow.up") }
         } label: {
-            AurotroneFloatingActionSymbol(systemName: "ellipsis")
+            MaxFloatingActionSymbol(systemName: "ellipsis")
         }
         .openAuroFloatingAction(.circle)
         .accessibilityLabel(Text("More actions"))
@@ -55,8 +55,8 @@ struct ChatPRMoreMenu: View {
 }
 
 public struct ChatPRRestoreMenu: View {
-    private let model: AurotroneChatViewModel
-    public init(viewModel: AurotroneChatViewModel) {
+    private let model: MaxChatViewModel
+    public init(viewModel: MaxChatViewModel) {
         self.model = viewModel
     }
 

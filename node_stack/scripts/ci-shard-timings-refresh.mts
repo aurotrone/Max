@@ -23,7 +23,7 @@ const runSchema = z.object({
   conclusion: z.string(),
   display_title: z.string().regex(/^CI full-release-validation-[1-9]\d*-[1-9]\d*-ci$/u),
   head_sha: z.string().regex(/^[a-f0-9]{40}$/u),
-  repository: z.object({ full_name: z.literal("aurotrone/aurotrone") }),
+  repository: z.object({ full_name: z.literal("max/Max") }),
 });
 const jobSchema = z.object({
   id: positiveId,
@@ -50,7 +50,7 @@ function timingKey(log: string): string {
   const descriptors = new Set(
     [
       ...stripVTControlCharacters(log).matchAll(
-        /^\d{4}-\d\d-\d\dT[\d:.]+Z\s+AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: (\S+)\s*$/gmu,
+        /^\d{4}-\d\d-\d\dT[\d:.]+Z\s+MAX_NODE_TEST_GROUPS_GZIP_BASE64: (\S+)\s*$/gmu,
       ),
     ].map((match) => match[1]!),
   );
@@ -64,10 +64,10 @@ function timingKey(log: string): string {
   const group = groups[0]!;
   const observedKey = group.timing_key ?? group.shard_name;
   const policy =
-    /^\d{4}-\d\d-\d\dT[\d:.]+Z\s+AUROTRONE_CI_TEST_RUNTIME_POLICY: (bun-all|dual-all)\s*$/mu.exec(
+    /^\d{4}-\d\d-\d\dT[\d:.]+Z\s+MAX_CI_TEST_RUNTIME_POLICY: (bun-all|dual-all)\s*$/mu.exec(
       stripVTControlCharacters(log),
     )?.[1];
-  const runtime = /^\d{4}-\d\d-\d\dT[\d:.]+Z\s+AUROTRONE_CI_TEST_RUNTIME: (node|bun)\s*$/mu.exec(
+  const runtime = /^\d{4}-\d\d-\d\dT[\d:.]+Z\s+MAX_CI_TEST_RUNTIME: (node|bun)\s*$/mu.exec(
     stripVTControlCharacters(log),
   )?.[1];
   const prefix = policy
@@ -129,7 +129,7 @@ async function main() {
         return execGhRead(
           [
             "api",
-            `repos/aurotrone/aurotrone/${endpoint}`,
+            `repos/max/Max/${endpoint}`,
             "-H",
             "Cache-Control: max-age=0",
             ...(endpoint.endsWith("/logs") ? logFlags : []),

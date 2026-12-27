@@ -12,7 +12,7 @@ export async function buildAndPackPlugin(packageDir: string, outputDir: string):
     );
   }
   return withAugmentedPluginNpmManifestForPackage(
-    { packageDir, bundleDependencies: process.env.AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES },
+    { packageDir, bundleDependencies: process.env.MAX_PLUGIN_NPM_BUNDLE_DEPENDENCIES },
     ({ packageDir: cwd }) => {
       const invocation = resolveNpmRunner({
         npmArgs: [

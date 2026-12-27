@@ -1,16 +1,16 @@
 import AppIntents
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import Testing
 import UIKit
-@testable import Aurotrone
+@testable import Max
 
-@Suite(.serialized) struct AurotroneAppDelegateTests {
+@Suite(.serialized) struct MaxAppDelegateTests {
     @Test @MainActor func `background refresh task is permitted and launchable from the app bundle`() throws {
         // BGTaskScheduler rejects submit with .notPermitted unless the identifier is listed
         // and the `fetch` background mode is declared; both contracts live in the app Info.plist.
-        let delegate = AurotroneAppDelegate()
+        let delegate = MaxAppDelegate()
         let bundleIdentifier = try #require(Bundle.main.bundleIdentifier)
         let info = try #require(Bundle.main.infoDictionary)
         let identifier = delegate._test_wakeRefreshTaskIdentifier()
@@ -23,10 +23,10 @@ import UIKit
     @Test @MainActor func `background wake resubmission count`() async {
         await withUserDefaults(["gateway.autoconnect": true, "talk.enabled": false]) {
             let model = NodeAppModel(audioAdmissionInitiallyAllowed: false)
-            let delegate = AurotroneAppDelegate()
-            let previousModel = AurotroneAppModelRegistry.appModel
-            AurotroneAppModelRegistry.appModel = nil
-            defer { AurotroneAppModelRegistry.appModel = previousModel }
+            let delegate = MaxAppDelegate()
+            let previousModel = MaxAppModelRegistry.appModel
+            MaxAppModelRegistry.appModel = nil
+            defer { MaxAppModelRegistry.appModel = previousModel }
 
             @MainActor func deliverWake() async -> Int {
                 var submissions = 0
@@ -69,15 +69,15 @@ import UIKit
 
     @Test @MainActor func `live voice intent survives cold launch and waits for an active scene`() async throws {
         try await withUserDefaults(["talk.enabled": false]) {
-            let previousModel = AurotroneAppModelRegistry.appModel
-            AurotroneAppModelRegistry.appModel = nil
-            defer { AurotroneAppModelRegistry.appModel = previousModel }
+            let previousModel = MaxAppModelRegistry.appModel
+            MaxAppModelRegistry.appModel = nil
+            defer { MaxAppModelRegistry.appModel = previousModel }
 
             _ = try await StartLiveVoiceIntent().perform()
             _ = try await StartLiveVoiceIntent().perform()
             let model = NodeAppModel(audioAdmissionInitiallyAllowed: false)
             defer { model.setTalkEnabled(false) }
-            AurotroneAppModelRegistry.appModel = model
+            MaxAppModelRegistry.appModel = model
             model.focusChatSession("agent:main:shortcut-test")
 
             model.consumeLiveVoiceStartRequest(
@@ -101,7 +101,7 @@ import UIKit
             #expect(model.openChatRequestID == requestID)
             let replacement = NodeAppModel(audioAdmissionInitiallyAllowed: false)
             defer { replacement.setTalkEnabled(false) }
-            AurotroneAppModelRegistry.appModel = replacement
+            MaxAppModelRegistry.appModel = replacement
             #expect(!replacement.pendingLiveVoiceStart)
         }
     }
@@ -110,11 +110,11 @@ import UIKit
     func `warm live voice intent opens the selected chat without toggling existing voice`() async throws {
         try await withUserDefaults(["talk.enabled": false]) {
             let model = NodeAppModel(audioAdmissionInitiallyAllowed: false)
-            let previousModel = AurotroneAppModelRegistry.appModel
-            AurotroneAppModelRegistry.appModel = model
+            let previousModel = MaxAppModelRegistry.appModel
+            MaxAppModelRegistry.appModel = model
             defer {
                 model.setTalkEnabled(false)
-                AurotroneAppModelRegistry.appModel = previousModel
+                MaxAppModelRegistry.appModel = previousModel
             }
             model.focusChatSession("agent:main:voice-session")
             model.setTalkEnabled(true)

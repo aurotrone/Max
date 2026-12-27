@@ -1,16 +1,16 @@
 import Foundation
 import Observation
-import enum AurotroneKit.GatewayPayloadDecoding
-import AurotroneProtocol
+import enum MaxKit.GatewayPayloadDecoding
+import MaxProtocol
 import SwiftUI
 
 #if os(macOS)
 extension EnvironmentValues {
-    @Entry public var openAuroSidebarPeople: AurotroneChatSidebarPeople?
-    @Entry public var openAuroSidebarPeopleActions: AurotroneSidebarPeopleActions?
+    @Entry public var openAuroSidebarPeople: MaxChatSidebarPeople?
+    @Entry public var openAuroSidebarPeopleActions: MaxSidebarPeopleActions?
 }
 
-public struct AurotroneSidebarPeopleActions {
+public struct MaxSidebarPeopleActions {
     let retry: @MainActor () -> Void
     let activity: @MainActor (String, String) -> Void
     let avatar: @MainActor (String, String?) async -> Data?
@@ -31,7 +31,7 @@ public struct AurotroneSidebarPeopleActions {
 /// The native sidebar consumes presence independently of the conversation and roster query owners.
 @MainActor
 @Observable
-public final class AurotroneChatSidebarPeople {
+public final class MaxChatSidebarPeople {
     struct User: Decodable, Sendable {
         struct Identity: Decodable, Sendable {
             let type: String
@@ -109,8 +109,8 @@ public final class AurotroneChatSidebarPeople {
     private var globalScope = false
 
     // ui/src/components/sidebar-owner-session-counts.ts:8: never inherit the roster's agent, paging, or owner filters.
-    public static var ownerCountsRequest: AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static var ownerCountsRequest: MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "sessions.list",
             params: [
                 "includeOwnerSessionCounts": AnyCodable(true), "configuredAgentsOnly": AnyCodable(true),
@@ -287,14 +287,14 @@ public final class AurotroneChatSidebarPeople {
 
     func cardSessions(
         for person: Person,
-        sessions: [AurotroneChatSessionEntry],
+        sessions: [MaxChatSessionEntry],
         recentKeys: [String]? = nil)
         -> (
-            viewing: [AurotroneChatSessionEntry], viewingKeys: [String],
-            recent: [AurotroneChatSessionEntry], recentKeys: [String])
+            viewing: [MaxChatSessionEntry], viewingKeys: [String],
+            recent: [MaxChatSessionEntry], recentKeys: [String])
     {
         func identity(_ key: String, _ owner: String?) -> String {
-            let parsedAgent = AurotroneChatSessionKey.agentID(from: key.lowercased())
+            let parsedAgent = MaxChatSessionKey.agentID(from: key.lowercased())
             let scope = parsedAgent ?? owner?.lowercased() ?? self.defaultAgentID
             let raw = key.trimmingCharacters(in: .whitespacesAndNewlines)
             let tail = parsedAgent == nil ? raw.lowercased() :
@@ -302,7 +302,7 @@ public final class AurotroneChatSidebarPeople {
             let canonical: String = if tail == "main" || tail == self.mainKey {
                 self.globalScope ? "global" : "agent:\(scope):\(self.mainKey)"
             } else {
-                AurotroneChatSessionKey.comparisonKey(parsedAgent != nil || raw.lowercased() == "global"
+                MaxChatSessionKey.comparisonKey(parsedAgent != nil || raw.lowercased() == "global"
                     ? raw : "agent:\(scope):\(raw)")
             }
             return "\(scope)\0\(canonical)"

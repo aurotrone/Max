@@ -1,12 +1,12 @@
 import XCTest
-@testable import AurotroneKit
+@testable import MaxKit
 
 @MainActor
 final class TalkSystemSpeechSynthesizerTests: XCTestCase {
     func testLiveOldCancellationDoesNotStopReplacement() async throws {
         try XCTSkipUnless(
-            ProcessInfo.processInfo.environment["AUROTRONE_LIVE_TEST"] == "1",
-            "Requires working native speech/audio services; run with AUROTRONE_LIVE_TEST=1.")
+            ProcessInfo.processInfo.environment["MAX_LIVE_TEST"] == "1",
+            "Requires working native speech/audio services; run with MAX_LIVE_TEST=1.")
         let speaker = TalkSystemSpeechSynthesizer.shared
         defer { speaker.stop() }
         let first = await self.startSpeech()
@@ -24,8 +24,8 @@ final class TalkSystemSpeechSynthesizerTests: XCTestCase {
 
     func testLivePreCancelledSpeechDoesNotReplaceCurrentUtterance() async throws {
         try XCTSkipUnless(
-            ProcessInfo.processInfo.environment["AUROTRONE_LIVE_TEST"] == "1",
-            "Requires working native speech/audio services; run with AUROTRONE_LIVE_TEST=1.")
+            ProcessInfo.processInfo.environment["MAX_LIVE_TEST"] == "1",
+            "Requires working native speech/audio services; run with MAX_LIVE_TEST=1.")
         let speaker = TalkSystemSpeechSynthesizer.shared
         defer { speaker.stop() }
         let current = await self.startSpeech()

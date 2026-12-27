@@ -1,15 +1,15 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 /// Someone who can be given access to a chat: every person the Gateway knows who has none yet.
-public struct AurotroneChatShareCandidate: Identifiable, Equatable, Sendable {
+public struct MaxChatShareCandidate: Identifiable, Equatable, Sendable {
     public let id: String
     public let name: String
 }
 
 /// Sharing a chat (ui/src/pages/chat/chat-pane-sharing-actions.ts): who has access, who can be invited,
 /// and the owner's changes. Every change waits for the Gateway; nothing is removed here.
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     /// You may invite people and change their access: you own or administer the chat, and the
     /// Gateway takes the change.
     public var canManageSessionSharing: Bool {
@@ -18,7 +18,7 @@ extension AurotroneChatViewModel {
     }
 
     /// People the Gateway knows who don't have access yet, matching the search.
-    public func sessionShareCandidates(matching query: String) -> [AurotroneChatShareCandidate] {
+    public func sessionShareCandidates(matching query: String) -> [MaxChatShareCandidate] {
         guard let members = self.sessionPresence.members else { return [] }
         let taken = Set(members.members.map(\.identityId) + [members.owner?.id, self.sessionPresence.viewerProfileID]
             .compactMap(\.self))
@@ -27,19 +27,19 @@ extension AurotroneChatViewModel {
             guard !taken.contains(identity.id) else { return nil }
             let name = ChatPayloadDecoding.trimmedNonEmptyString(identity.label) ?? identity.id
             guard needle.isEmpty || name.localizedCaseInsensitiveContains(needle) else { return nil }
-            return AurotroneChatShareCandidate(id: identity.id, name: name)
+            return MaxChatShareCandidate(id: identity.id, name: name)
         }
     }
 
     /// The access levels this person may be given; the Gateway's options when it lists them.
-    public func sessionAccessOptions(for profileID: String) -> [AurotroneChatSessionAccess] {
+    public func sessionAccessOptions(for profileID: String) -> [MaxChatSessionAccess] {
         let options = self.sessionPresence.members?.permissions?.first { $0.identityId == profileID }?.options
-        return (options ?? ["read", "suggest", "send"]).compactMap(AurotroneChatSessionAccess.init)
+        return (options ?? ["read", "suggest", "send"]).compactMap(MaxChatSessionAccess.init)
     }
 
     /// Gives someone access to the chat.
     @discardableResult
-    public func inviteSessionMember(_ profileID: String, access: AurotroneChatSessionAccess) async -> Bool {
+    public func inviteSessionMember(_ profileID: String, access: MaxChatSessionAccess) async -> Bool {
         guard await self.sendSharingChange("session.members.add", profileID, access) else { return false }
         self.sessionPresence.members?.members.append(.init(identityId: profileID, access: access.rawValue))
         return true
@@ -47,7 +47,7 @@ extension AurotroneChatViewModel {
 
     /// Changes the level of someone who already has access.
     @discardableResult
-    public func setSessionMemberAccess(_ profileID: String, access: AurotroneChatSessionAccess) async -> Bool {
+    public func setSessionMemberAccess(_ profileID: String, access: MaxChatSessionAccess) async -> Bool {
         guard await self.sendSharingChange("session.members.setAccess", profileID, access) else { return false }
         if let index = self.sessionPresence.members?.members.firstIndex(where: { $0.identityId == profileID }) {
             self.sessionPresence.members?.members[index].access = access.rawValue
@@ -61,7 +61,7 @@ extension AurotroneChatViewModel {
     private func sendSharingChange(
         _ method: String,
         _ profileID: String,
-        _ access: AurotroneChatSessionAccess) async -> Bool
+        _ access: MaxChatSessionAccess) async -> Bool
     {
         guard self.canManageSessionSharing, access != .owner else { return false }
         let session = self.currentSessionSnapshot()
@@ -71,7 +71,7 @@ extension AurotroneChatViewModel {
             "access": AnyCodable(access.rawValue),
         ]
         if let agentID = session.deliveryAgentID { params["agentId"] = AnyCodable(agentID) }
-        let request = AurotroneChatGatewayRequest(method: method, params: params, timeoutMs: 15000)
+        let request = MaxChatGatewayRequest(method: method, params: params, timeoutMs: 15000)
         struct Done: Decodable { let ok: Bool }
         do {
             guard let lease = await self.transport.acquireCollaborationRouteLease(), lease.supports(method)

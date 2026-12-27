@@ -20,7 +20,7 @@ final class ProfileGatewayPortReservation: @unchecked Sendable {
     {
         guard let profileName = profile.name else { return Self(port: port, conflict: nil, lock: nil) }
         let lockURL = temporaryDirectory
-            .appendingPathComponent("aurotrone-\(geteuid())-app-profile-ports", isDirectory: true)
+            .appendingPathComponent("max-\(geteuid())-app-profile-ports", isDirectory: true)
             .appendingPathComponent("\(port).lock")
         let lock: AppInstanceLock
         switch AppInstanceLock.acquire(url: lockURL) {
@@ -29,7 +29,7 @@ final class ProfileGatewayPortReservation: @unchecked Sendable {
             return self.conflict(
                 profile: profileName,
                 port: port,
-                reason: "another running Aurotrone profile already reserves it")
+                reason: "another running Max profile already reserves it")
         case let .failed(reason):
             return self.conflict(
                 profile: profileName,

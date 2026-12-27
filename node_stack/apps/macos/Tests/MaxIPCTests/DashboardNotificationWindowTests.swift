@@ -1,16 +1,16 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 private struct DashboardNotificationEndpointFailure: Error {}
 
 @MainActor
 extension DashboardWindowOwnershipTests {
     @Test func `localized background session failure title`() async throws {
-        let probeKey = "AUROTRONE_LOCALIZED_GATEWAY_ERROR_PROBE"
+        let probeKey = "MAX_LOCALIZED_GATEWAY_ERROR_PROBE"
         if ProcessInfo.processInfo.environment[probeKey] != "1" {
             let arguments = ProcessInfo.processInfo.arguments
             let bundleFlagIndex = try #require(arguments.firstIndex(of: "--test-bundle-path"))
@@ -274,11 +274,11 @@ extension DashboardWindowOwnershipTests {
                 html: """
                 <html><body><script>
                 window.commandEvents = [];
-                window.addEventListener('aurotrone:native-new-session', () => window.commandEvents.push('new-session'));
-                window.addEventListener('aurotrone:native-toggle-search', event => {
+                window.addEventListener('max:native-new-session', () => window.commandEvents.push('new-session'));
+                window.addEventListener('max:native-toggle-search', event => {
                   event.preventDefault(); window.commandEvents.push('toggle');
                 });
-                window.addEventListener('aurotrone:native-navigate', event => {
+                window.addEventListener('max:native-navigate', event => {
                   event.preventDefault(); history.pushState({}, '', event.detail.path);
                 });
                 </script></body></html>
@@ -418,9 +418,9 @@ extension DashboardWindowOwnershipTests {
         """
         try Data(config.utf8).write(to: URL(fileURLWithPath: configPath))
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": configPath,
-            "AUROTRONE_GATEWAY_TOKEN": nil,
-            "AUROTRONE_GATEWAY_PASSWORD": nil,
+            "MAX_CONFIG_PATH": configPath,
+            "MAX_GATEWAY_TOKEN": nil,
+            "MAX_GATEWAY_PASSWORD": nil,
         ]) {
             let state = AppStateStore.shared
             let previousMode = state.connectionMode
@@ -532,9 +532,9 @@ extension DashboardWindowOwnershipTests {
         }
         try writeConfig(url: server.websocketURL(), token: "before")
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": configPath,
-            "AUROTRONE_GATEWAY_TOKEN": nil,
-            "AUROTRONE_GATEWAY_PASSWORD": nil,
+            "MAX_CONFIG_PATH": configPath,
+            "MAX_GATEWAY_TOKEN": nil,
+            "MAX_GATEWAY_PASSWORD": nil,
         ]) {
             let state = AppStateStore.shared
             let previousMode = state.connectionMode
@@ -660,7 +660,7 @@ extension DashboardWindowOwnershipTests {
     private func waitForSessionEntry(_ controller: DashboardWindowController, path: String) async throws {
         try await DashboardTestWait.document(controller, "session entry for \(path)") {
             let entry = controller.webView.url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }
-            return entry?.path == "/__aurotrone__/session-entry" &&
+            return entry?.path == "/__max__/session-entry" &&
                 entry?.queryItems == [.init(name: "path", value: path)]
         }
     }

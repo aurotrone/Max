@@ -1,7 +1,7 @@
 import AVFoundation
 import CoreGraphics
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 actor CameraCaptureService {
@@ -30,7 +30,7 @@ actor CameraCaptureService {
         }
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "camera")
+    private let logger = Logger(subsystem: "ai.max", category: "camera")
 
     func listDevices() -> [CameraDeviceInfo] {
         CameraDeviceResolver.availableCameras().map { device in
@@ -43,7 +43,7 @@ actor CameraCaptureService {
     }
 
     func snap(
-        facing: AurotroneCameraFacing,
+        facing: MaxCameraFacing,
         maxWidth: Int?,
         quality: Double?,
         deviceId: String?,
@@ -113,7 +113,7 @@ actor CameraCaptureService {
     }
 
     func clip(
-        facing: AurotroneCameraFacing,
+        facing: MaxCameraFacing,
         durationMs: Int?,
         includeAudio: Bool,
         deviceId: String?) async throws -> (path: String, durationMs: Int, hasAudio: Bool)
@@ -127,11 +127,11 @@ actor CameraCaptureService {
         }
 
         let tmpMovURL = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-camera-\(UUID().uuidString).mov")
+            .appendingPathComponent("max-camera-\(UUID().uuidString).mov")
         defer { try? FileManager().removeItem(at: tmpMovURL) }
 
         let outputURL = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-camera-\(UUID().uuidString).mp4")
+            .appendingPathComponent("max-camera-\(UUID().uuidString).mp4")
         let logger = self.logger
         let recordedURL = try await CameraCapturePipelineSupport.withWarmMovieSession(
             options: CameraMovieSessionOptions(

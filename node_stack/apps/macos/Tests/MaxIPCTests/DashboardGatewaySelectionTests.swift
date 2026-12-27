@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -33,7 +33,7 @@ struct DashboardGatewaySelectionTests {
             let first = makeManager()
             await first._testOpenWindow(for: .profile(profile.id))
             #expect(selection.profileID == profile.id)
-            #expect(defaults.string(forKey: "aurotrone.webchat.lastGatewayProfileID") == profile.id)
+            #expect(defaults.string(forKey: "max.webchat.lastGatewayProfileID") == profile.id)
             await first._testOpenWindow(for: .profile("cancelled-selection"))
             #expect(selection.profileID == profile.id)
             first.close()

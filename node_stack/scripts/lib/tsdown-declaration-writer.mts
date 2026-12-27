@@ -52,7 +52,7 @@ export async function writeTsdownDeclarations(
       const environment = TSDOWN_UNIFIED_CACHE_ENV.map((name) =>
         JSON.stringify([name, process.env[name] ?? ""]),
       );
-      const cacheEnabled = process.env.AUROTRONE_BUILD_CACHE !== "0";
+      const cacheEnabled = process.env.MAX_BUILD_CACHE !== "0";
       const generatorInputs = cacheEnabled
         ? resolveTsdownDeclarationGeneratorInputs(root, generatorEntry)
         : [];
@@ -61,7 +61,7 @@ export async function writeTsdownDeclarations(
             toolchainFiles: resolveTsdownCompilerFiles(),
             generatorInputs,
             isGeneratorInput: (file) =>
-              /(?:^|\/)(?:package|aurotrone\.plugin)\.json$/u.test(file) ||
+              /(?:^|\/)(?:package|max\.plugin)\.json$/u.test(file) ||
               (/(?:^|\/)tsconfig[^/]*\.json$/u.test(file) && !file.includes("node_modules/")),
           })
         : undefined;
@@ -123,7 +123,7 @@ export async function writeTsdownDeclarations(
           artifactRoot: stage,
           env: {
             ...process.env,
-            AUROTRONE_BUILD_PRIVATE_QA: process.env.AUROTRONE_BUILD_PRIVATE_QA === "1" ? "1" : "0",
+            MAX_BUILD_PRIVATE_QA: process.env.MAX_BUILD_PRIVATE_QA === "1" ? "1" : "0",
           },
           inputSignature: before
             ? (inputs: string[]) => before.signature("tsconfig.json", identity, inputs, liveDist)

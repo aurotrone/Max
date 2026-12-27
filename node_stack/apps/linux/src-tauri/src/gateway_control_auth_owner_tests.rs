@@ -10,7 +10,7 @@ impl Fixture {
     fn connected() -> Self {
         let client = GatewayClient::new();
         let directory =
-            std::env::temp_dir().join(format!("aurotrone-control-owner-{}", Uuid::new_v4()));
+            std::env::temp_dir().join(format!("max-control-owner-{}", Uuid::new_v4()));
         let mut store =
             GatewayDeviceIdentityStore::load_or_create(directory.join("identity.json")).unwrap();
         store
@@ -251,7 +251,7 @@ fn native_control_bootstrap_projects_only_live_accepted_shared_bindings() {
         const window = { addEventListener() {}, __TAURI_INTERNALS__: { invoke() {} } };
         window.top = window;
         new Function('window', 'location', script)(window, {origin:'https://gateway.example', pathname:'/control/chat'});
-        assert.deepEqual(window.__AUROTRONE_NATIVE_CONTROL_AUTH__, {
+        assert.deepEqual(window.__MAX_NATIVE_CONTROL_AUTH__, {
           gatewayUrl:'wss://gateway.example/control', ...expected[index], nativeConnectAuth:true,
         });
       });

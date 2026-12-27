@@ -1,14 +1,14 @@
-package ai.aurotrone.app.wear
+package ai.max.app.wear
 
-import ai.aurotrone.app.WEAR_AGENT_PULSE_PHONE_BUDGET_MILLIS
-import ai.aurotrone.app.readWearAgentPulseComponent
-import ai.aurotrone.wear.shared.WearConnectionFailure
-import ai.aurotrone.wear.shared.WearDecodeResult
-import ai.aurotrone.wear.shared.WearEventType
-import ai.aurotrone.wear.shared.WearMessage
-import ai.aurotrone.wear.shared.WearProtocol
-import ai.aurotrone.wear.shared.WearProtocolCodec
-import ai.aurotrone.wear.shared.WearRpcMethod
+import ai.max.app.WEAR_AGENT_PULSE_PHONE_BUDGET_MILLIS
+import ai.max.app.readWearAgentPulseComponent
+import ai.max.wear.shared.WearConnectionFailure
+import ai.max.wear.shared.WearDecodeResult
+import ai.max.wear.shared.WearEventType
+import ai.max.wear.shared.WearMessage
+import ai.max.wear.shared.WearProtocol
+import ai.max.wear.shared.WearProtocolCodec
+import ai.max.wear.shared.WearRpcMethod
 import com.google.android.gms.tasks.TaskCompletionSource
 import com.google.android.gms.tasks.Tasks
 import kotlinx.coroutines.CancellationException

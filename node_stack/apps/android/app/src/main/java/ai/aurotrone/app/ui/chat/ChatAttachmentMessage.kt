@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.CHAT_ATTACHMENT_PLACEHOLDER_TEXT
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.chat.ChatOutboxAttachment
+import ai.max.app.chat.CHAT_ATTACHMENT_PLACEHOLDER_TEXT
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatOutboxAttachment
 
 /**
  * One user message as rendered: attachments plus the author's own text, with any

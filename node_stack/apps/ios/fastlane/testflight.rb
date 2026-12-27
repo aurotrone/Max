@@ -9,8 +9,8 @@ def ios_release_destination(value)
 end
 
 def preflight_testflight!(app:, expected_group_id: nil)
-  group_id = ENV["AUROTRONE_TESTFLIGHT_GROUP_ID"].to_s.strip
-  FastlaneCore::UI.user_error!("Set AUROTRONE_TESTFLIGHT_GROUP_ID to the existing external testing group's ID.") if group_id.empty?
+  group_id = ENV["MAX_TESTFLIGHT_GROUP_ID"].to_s.strip
+  FastlaneCore::UI.user_error!("Set MAX_TESTFLIGHT_GROUP_ID to the existing external testing group's ID.") if group_id.empty?
   if expected_group_id && group_id != expected_group_id
     FastlaneCore::UI.user_error!("The TestFlight group changed after planning; restore the saved group before continuing.")
   end
@@ -72,7 +72,7 @@ def testflight_plan_facts(app:, group:, short_version:, versions:)
 end
 
 def assert_testflight_upload_ready!(plan)
-  frozen = JSON.parse(File.read(ENV.fetch("AUROTRONE_IOS_RELEASE_PLAN")))
+  frozen = JSON.parse(File.read(ENV.fetch("MAX_IOS_RELEASE_PLAN")))
   unless frozen.fetch("destination") == "testflight" && frozen.fetch("testflight").fetch("groupId") == plan.fetch("testflight").fetch("groupId")
     FastlaneCore::UI.user_error!("TestFlight destination or group changed after planning; start a new release attempt.")
   end
@@ -83,7 +83,7 @@ def assert_testflight_upload_ready!(plan)
 end
 
 def stage_ios_testflight_release!(api_key:, short_version:, build_number:, notes:, processing_timeout:)
-  frozen = JSON.parse(File.read(ENV.fetch("AUROTRONE_IOS_RELEASE_PLAN")))
+  frozen = JSON.parse(File.read(ENV.fetch("MAX_IOS_RELEASE_PLAN")))
   unless frozen.fetch("destination") == "testflight" && frozen.fetch("appStoreVersion") == short_version && frozen.fetch("buildNumber").to_s == build_number
     FastlaneCore::UI.user_error!("TestFlight staging requires the exact saved release destination and build identity.")
   end
@@ -165,7 +165,7 @@ def stage_ios_testflight_release!(api_key:, short_version:, build_number:, notes
               FastlaneCore::UI.user_error!("TestFlight distribution returned state #{state}; reconcile this build before retrying staging. No new upload is needed.")
             end
   result = { "buildId" => build.id, "shortVersion" => short_version, "buildNumber" => build_number, "groupId" => group.id, "externalState" => state, "outcome" => outcome }
-  result_path = ENV["AUROTRONE_TESTFLIGHT_RESULT_FILE"].to_s
+  result_path = ENV["MAX_TESTFLIGHT_RESULT_FILE"].to_s
   File.write(result_path, "#{JSON.pretty_generate(result)}\n") unless result_path.empty?
   FastlaneCore::UI.success("TestFlight build #{short_version} (#{build_number}): #{outcome}; external state #{state}.")
   result

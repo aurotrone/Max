@@ -1,4 +1,4 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
 import android.view.ViewGroup
 import android.webkit.WebView

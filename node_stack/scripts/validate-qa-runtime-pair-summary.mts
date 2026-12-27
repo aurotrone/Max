@@ -3,9 +3,9 @@
 import fs from "node:fs";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
-const RUNTIME_IDS = ["aurotrone", "codex"] as const;
+const RUNTIME_IDS = ["max", "codex"] as const;
 const HARD_RUNTIME_ERROR_CLASSES = new Set([
   "missing-api-key",
   "failover",
@@ -141,26 +141,26 @@ function requireRuntimePairScenario(scenario: unknown, index: number) {
   if (!isRecord(parity) || !isRecord(parity.cells)) {
     throw new Error(`${label} is missing runtimeParity cells`);
   }
-  const aurotrone = parity.cells.aurotrone;
+  const max = parity.cells.max;
   const codex = parity.cells.codex;
-  if (!isRecord(aurotrone) || !isRecord(codex)) {
+  if (!isRecord(max) || !isRecord(codex)) {
     throw new Error(`${label} is missing a canonical runtime cell`);
   }
-  if (aurotrone.runtime !== "aurotrone" || codex.runtime !== "codex") {
+  if (max.runtime !== "max" || codex.runtime !== "codex") {
     throw new Error(`${label} has mismatched canonical runtime cells`);
   }
 
   if (scenario.status === "pass") {
     const hasTwoPassingCells =
-      hasPassingRuntimeCellStatus(aurotrone) && hasPassingRuntimeCellStatus(codex);
+      hasPassingRuntimeCellStatus(max) && hasPassingRuntimeCellStatus(codex);
     const hasAdvisoryCodexGap =
       parity.drift === "structural" &&
-      hasPassingRuntimeCellStatus(aurotrone) &&
+      hasPassingRuntimeCellStatus(max) &&
       isExplicitCodexGap(codex);
     if (
       parity.drift === "failure-mode" ||
       (!hasTwoPassingCells && !hasAdvisoryCodexGap) ||
-      !isPassableCell(aurotrone) ||
+      !isPassableCell(max) ||
       !isPassableCell(codex)
     ) {
       throw new Error(`${label} reports pass without two passing, passable runtime cells`);
@@ -170,10 +170,10 @@ function requireRuntimePairScenario(scenario: unknown, index: number) {
 
   if (
     scenario.status === "skip" &&
-    aurotrone.status === "pass" &&
+    max.status === "pass" &&
     codex.status === "skip" &&
     isExplicitCodexGap(codex) &&
-    isPassableCell(aurotrone) &&
+    isPassableCell(max) &&
     isPassableCell(codex)
   ) {
     return true;
@@ -234,7 +234,7 @@ export function validateQaRuntimePairSummary(
     throw new Error("runtime-pair summary is not completed");
   }
   if (!requireCanonicalRuntimePair(summary.run.runtimePair)) {
-    throw new Error("runtime-pair summary must compare aurotrone and codex in canonical order");
+    throw new Error("runtime-pair summary must compare max and codex in canonical order");
   }
   if (summary.scenarios.length === 0) {
     throw new Error("runtime-pair summary contains no scenarios");
@@ -374,7 +374,7 @@ export function validateQaRuntimePairReport(
   }
   if (
     typeof reportMarkdown !== "string" ||
-    !reportMarkdown.startsWith("# Aurotrone Runtime Parity Report") ||
+    !reportMarkdown.startsWith("# Max Runtime Parity Report") ||
     !reportMarkdown.includes(`- Verdict: ${counts.skipped === 0 ? "pass" : "fail"}`) ||
     scenarios.some((scenario) => {
       const heading = `\n### ${formatRuntimePairReportValue(scenario.name)}\n`;
@@ -472,7 +472,7 @@ type RuntimePairScenario = {
     drift: unknown;
     driftDetails?: unknown;
     cells: {
-      aurotrone: Record<string, unknown>;
+      max: Record<string, unknown>;
       codex: Record<string, unknown>;
     };
   };
@@ -483,7 +483,7 @@ function isRuntimePairScenario(value: unknown): value is RuntimePairScenario {
     return false;
   }
   const cells = value.runtimeParity.cells;
-  return isRecord(cells) && isRecord(cells.aurotrone) && isRecord(cells.codex);
+  return isRecord(cells) && isRecord(cells.max) && isRecord(cells.codex);
 }
 
 async function main() {

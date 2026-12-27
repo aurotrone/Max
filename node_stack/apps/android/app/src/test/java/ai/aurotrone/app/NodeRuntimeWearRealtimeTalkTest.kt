@@ -1,6 +1,6 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.wear.WearRealtimeAttemptOwner
+import ai.max.app.wear.WearRealtimeAttemptOwner
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation

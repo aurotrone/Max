@@ -1,21 +1,21 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatSessionGroupCatalogTests {
     @Test func `catalog order wins and local names do not leak into a different Gateway`() {
-        let names = AurotroneChatSessionGroupCatalog.names(
+        let names = MaxChatSessionGroupCatalog.names(
             catalog: [.init(name: "Zulu", position: 0), .init(name: "Alpha", position: 1)],
             local: ["Private local group"],
             sessions: [.init(key: "orphan", category: "Uncataloged"), .init(key: "z", category: "Zulu")])
         #expect(names == ["Zulu", "Alpha", "Uncataloged"])
         #expect(!names.contains("Private local group"))
-        #expect(AurotroneChatSessionGroupCatalog.names(catalog: [], local: ["Private"], sessions: []).isEmpty)
+        #expect(MaxChatSessionGroupCatalog.names(catalog: [], local: ["Private"], sessions: []).isEmpty)
     }
 
     @Test func `legacy fallback retains empty local groups and normalizes memberships`() {
-        #expect(AurotroneChatSessionGroupCatalog.names(
+        #expect(MaxChatSessionGroupCatalog.names(
             catalog: nil,
             local: ["Zulu", "", "Zulu", " Alpha "],
             sessions: [.init(key: "b", category: "Beta"), .init(key: "z", category: "Zulu")]) ==
@@ -24,15 +24,15 @@ struct ChatSessionGroupCatalogTests {
 
     @Test func `reorder only moves one neighbor and preserves all names`() {
         let names = ["Zulu", "Alpha", "Beta"]
-        #expect(AurotroneChatSessionGroupCatalog.moving("Alpha", by: -1, in: names) == ["Alpha", "Zulu", "Beta"])
-        #expect(AurotroneChatSessionGroupCatalog.moving("Alpha", by: 1, in: names) == ["Zulu", "Beta", "Alpha"])
-        #expect(AurotroneChatSessionGroupCatalog.moving("Zulu", by: -1, in: names) == names)
-        #expect(AurotroneChatSessionGroupCatalog.moving("Beta", by: 1, in: names) == names)
-        #expect(AurotroneChatSessionGroupCatalog.moving("Missing", by: 1, in: names) == names)
+        #expect(MaxChatSessionGroupCatalog.moving("Alpha", by: -1, in: names) == ["Alpha", "Zulu", "Beta"])
+        #expect(MaxChatSessionGroupCatalog.moving("Alpha", by: 1, in: names) == ["Zulu", "Beta", "Alpha"])
+        #expect(MaxChatSessionGroupCatalog.moving("Zulu", by: -1, in: names) == names)
+        #expect(MaxChatSessionGroupCatalog.moving("Beta", by: 1, in: names) == names)
+        #expect(MaxChatSessionGroupCatalog.moving("Missing", by: 1, in: names) == names)
     }
 
     @Test func `grouped create carries category and explicit saved placement defaults`() {
-        let request = AurotroneChatGatewayRequests.createSession(
+        let request = MaxChatGatewayRequests.createSession(
             key: "agent:main:dashboard:new",
             agentID: "main",
             label: nil,
@@ -48,7 +48,7 @@ struct ChatSessionGroupCatalogTests {
 
     @Test @MainActor func `group connection gates individual advertised methods and stale routes`() async throws {
         var current = true
-        let connection = AurotroneSessionMenuConnection(
+        let connection = MaxSessionMenuConnection(
             methods: ["sessions.groups.list", "sessions.groups.rename"],
             scopes: ["operator.read"],
             isCurrent: { current },
@@ -59,7 +59,7 @@ struct ChatSessionGroupCatalogTests {
         current = false
         #expect(!connection.allows("sessions.groups.list", scope: "operator.read"))
         #if os(macOS)
-        let unsent = AurotroneChatTransportSendError.self
+        let unsent = MaxChatTransportSendError.self
         #else
         let unsent = CancellationError.self
         #endif

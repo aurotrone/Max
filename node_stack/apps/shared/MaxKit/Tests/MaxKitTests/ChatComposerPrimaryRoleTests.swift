@@ -1,5 +1,5 @@
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 final class ChatComposerPrimaryRoleTests: XCTestCase {
     private func role(

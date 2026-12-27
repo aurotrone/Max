@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ExecApprovalCommandDisplaySanitizerTests {
     @Test func `escapes invisible command spoofing characters`() {

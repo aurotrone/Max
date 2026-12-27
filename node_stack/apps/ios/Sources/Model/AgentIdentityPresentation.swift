@@ -1,8 +1,8 @@
 import Foundation
 import ImageIO
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import UIKit
 
 enum AgentIdentityPresentation {
@@ -13,7 +13,7 @@ enum AgentIdentityPresentation {
     nonisolated static func imageSource(identity: [String: AnyCodable]?) -> String? {
         for key in ["avatarUrl", "avatar"] {
             guard let source = identity?[key]?.value as? String else { continue }
-            let choice = AurotroneChatAgentChoice(id: "", avatar: source)
+            let choice = MaxChatAgentChoice(id: "", avatar: source)
             if let avatar = choice.avatar { return avatar }
         }
         return nil

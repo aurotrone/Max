@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 import Testing
 import UIKit
 
@@ -68,17 +68,17 @@ struct ShareComposeViewTests {
         #expect(avatar.layer.cornerRadius == 6.5)
         #expect(avatar.layer.borderWidth == 0.5)
         #expect(badge.isHidden)
-        #expect(name.text == "Aurotrone")
-        #expect(placeholder.text == "Message Aurotrone")
-        #expect(draft.accessibilityHint == "Message Aurotrone")
+        #expect(name.text == "Max")
+        #expect(placeholder.text == "Message Max")
+        #expect(draft.accessibilityHint == "Message Max")
 
         view.setRecipient(.app)
         #expect(avatar.layer.cornerRadius == 6.5)
         #expect(avatar.layer.borderWidth == 0.5)
         #expect(badge.isHidden)
-        #expect(name.text == "Aurotrone")
-        #expect(placeholder.text == "Message Aurotrone")
-        #expect(draft.accessibilityHint == "Message Aurotrone")
+        #expect(name.text == "Max")
+        #expect(placeholder.text == "Message Max")
+        #expect(draft.accessibilityHint == "Message Max")
     }
 
     private func descendants(of view: UIView) -> [UIView] {

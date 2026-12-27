@@ -14,7 +14,7 @@ import { collectVitestFileFilters } from "./vitest-cli-mode.mts";
 import type { VitestWorkerPreset } from "./vitest-worker-descriptor.mts";
 
 export const TUI_PTY_BUILT_CLI_CANARY_PATTERN =
-  "launches aurotrone chat as local mode through a real PTY";
+  "launches max chat as local mode through a real PTY";
 
 const runtimeOnlyE2eFiles = new Set([
   "extensions/browser/src/browser/extension-install.native-host.e2e.test.ts",
@@ -144,8 +144,8 @@ const toolingOnlyUnitFiles = new Set([
   "src/infra/boundary-path.test.ts",
   "src/infra/git-root.test.ts",
   "src/infra/home-dir.test.ts",
-  "src/infra/aurotrone-exec-env.test.ts",
-  "src/infra/aurotrone-root.test.ts",
+  "src/infra/max-exec-env.test.ts",
+  "src/infra/max-root.test.ts",
   "src/infra/package-json.test.ts",
   "src/infra/path-env.test.ts",
   "src/infra/stable-node-path.test.ts",
@@ -229,7 +229,7 @@ export function resolveCiVitestWorkerPreset(
           selection(
             plan.configs[0]!,
             [],
-            { ...plan.env, AUROTRONE_VITEST_INCLUDE_FILE: undefined },
+            { ...plan.env, MAX_VITEST_INCLUDE_FILE: undefined },
             undefined,
             plan.includePatterns ?? undefined,
           ),
@@ -256,7 +256,7 @@ function selectedFiles(
   includePatterns?: readonly string[],
   unfilteredFiles: readonly string[] = [],
 ) {
-  const included = includePatterns ?? loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env);
+  const included = includePatterns ?? loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env);
   const files = included ?? collectVitestFileFilters(args);
   return (included === null && files.length === 0 ? unfilteredFiles : files).map((file) =>
     file.replaceAll("\\", "/").replace(/^\.\//u, ""),
@@ -329,7 +329,7 @@ export function shouldUseRuntimeOnlyVitestWorkers(
   const pattern = typeof testNamePattern === "string" ? testNamePattern : testNamePattern?.source;
   return (
     config === "test/vitest/vitest.tui-pty.config.ts" &&
-    env.AUROTRONE_TUI_PTY_USE_BUILT_CLI === "1" &&
+    env.MAX_TUI_PTY_USE_BUILT_CLI === "1" &&
     pattern === TUI_PTY_BUILT_CLI_CANARY_PATTERN &&
     files.every((file) => file === "src/tui/tui-pty-local.e2e.test.ts")
   );
@@ -363,7 +363,7 @@ export function shouldPrepareVitestCoreWorkers(
     ].includes(config) &&
     collectVitestFileFilters(args).length === 0 &&
     includePatterns == null &&
-    !env.AUROTRONE_VITEST_INCLUDE_FILE?.trim()
+    !env.MAX_VITEST_INCLUDE_FILE?.trim()
   ) {
     return true;
   }

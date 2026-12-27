@@ -1,14 +1,14 @@
 @preconcurrency import AVFoundation
 import CoreAudio
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 @MainActor
 final class MacRealtimeTalkAudioCapture: RealtimeTalkAudioCapturing {
     private static let frameBufferSize: AVAudioFrameCount = 2048
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "talk.realtime.capture")
+    private let logger = Logger(subsystem: "ai.max", category: "talk.realtime.capture")
     private let selectedInputUID: @MainActor () -> String?
     private let deliveryGate = TalkGenerationDeliveryGate()
 
@@ -386,7 +386,7 @@ private enum MacRealtimeTalkFourCC {
 }
 
 final class MacRealtimeTalkOutputRouteObserver: @unchecked Sendable {
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "talk.realtime.output-route")
+    private let logger = Logger(subsystem: "ai.max", category: "talk.realtime.output-route")
     private var defaultOutputObservation: AudioPropertyObservation?
     private var dataSourceObservation: AudioPropertyObservation?
     private var warningReported = false

@@ -1,6 +1,6 @@
-package ai.aurotrone.app.ui.design
+package ai.max.app.ui.design
 
-import ai.aurotrone.app.ui.rememberSystemAnimationsEnabled
+import ai.max.app.ui.rememberSystemAnimationsEnabled
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -64,9 +64,9 @@ private val RightAntennaPivot = Offset(82.5f, 11f)
 private val LeftEyeCenter = Offset(45f, 35f)
 private val RightEyeCenter = Offset(75f, 35f)
 
-/** Animated 120x120 Aurotrone mascot. [tint] keeps the single-color icon rendering path. */
+/** Animated 120x120 Max mascot. [tint] keeps the single-color icon rendering path. */
 @Composable
-fun AurotroneMascot(
+fun MaxMascot(
   modifier: Modifier = Modifier,
   tint: Color? = null,
   contentDescription: String? = null,

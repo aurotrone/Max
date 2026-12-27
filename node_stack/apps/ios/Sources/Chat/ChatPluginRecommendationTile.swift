@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 struct ChatPluginRecommendationTile: View {
@@ -106,10 +106,10 @@ struct ChatPluginRecommendationTile: View {
 
     private var installLabel: some View {
         Text("Install")
-            .font(AurotroneType.caption.weight(.semibold))
+            .font(MaxType.caption.weight(.semibold))
             .padding(.horizontal, 12).padding(.vertical, 5)
             .foregroundStyle(Color.white)
-            .background(AurotroneBrand.accent, in: Capsule())
+            .background(MaxBrand.accent, in: Capsule())
     }
 
     @ViewBuilder private var icon: some View {
@@ -127,16 +127,16 @@ struct ChatPluginRecommendationTile: View {
                 HStack(spacing: 12) {
                     self.icon.frame(width: 44, height: 44)
                     VStack(alignment: .leading) {
-                        Text(verbatim: self.name).font(AurotroneType.headline)
-                        Text(verbatim: self.subtitle).font(AurotroneType.caption).foregroundStyle(.secondary)
+                        Text(verbatim: self.name).font(MaxType.headline)
+                        Text(verbatim: self.subtitle).font(MaxType.caption).foregroundStyle(.secondary)
                     }
                 }
                 if let summary = self.listing?.plugin.catalog
-                    .summary { Text(verbatim: summary).font(AurotroneType.body) }
-                if let notice { Text(verbatim: notice).font(AurotroneType.body) }
-                if let failure { Text(verbatim: failure).font(AurotroneType.body) }
+                    .summary { Text(verbatim: summary).font(MaxType.body) }
+                if let notice { Text(verbatim: notice).font(MaxType.body) }
+                if let failure { Text(verbatim: failure).font(MaxType.body) }
                 if self.listing == nil,
-                   self.failure == nil { Text("Plugin details are unavailable.").font(AurotroneType.body) }
+                   self.failure == nil { Text("Plugin details are unavailable.").font(MaxType.body) }
                 if let source, self.listing == nil || self.failure != nil {
                     Button("Refresh") { Task { await self.load(source) } }
                 }

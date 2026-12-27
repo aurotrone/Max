@@ -9,6 +9,6 @@ let package = Package(
     dependencies: [.package(path: "../..")],
     targets: [.testTarget(
         name: "TranscriptProjectionBenchmarkTests",
-        dependencies: [.product(name: "AurotroneChatUI", package: "AurotroneKit")],
+        dependencies: [.product(name: "MaxChatUI", package: "MaxKit")],
         path: ".",
         sources: ["TranscriptProjectionBenchmark.swift"])])

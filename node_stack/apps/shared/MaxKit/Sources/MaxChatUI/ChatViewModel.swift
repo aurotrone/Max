@@ -3,18 +3,18 @@ import Combine
 #endif
 import Foundation
 import Observation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import OSLog
 
 // Module-internal: ChatViewModel extension files share this logger.
-let chatUILogger = Logger(subsystem: "ai.aurotrone", category: "AurotroneChatUI")
+let chatUILogger = Logger(subsystem: "ai.max", category: "MaxChatUI")
 
 @MainActor
 @Observable
-public final class AurotroneChatViewModel {
+public final class MaxChatViewModel {
     @ObservationIgnored var cachedLiveReply: (id: UUID?, text: String?)?
-    public internal(set) var messages: [AurotroneChatMessage] = [] {
+    public internal(set) var messages: [MaxChatMessage] = [] {
         didSet {
             self.narratedTranscript = nil
             self.olderHistorySourceCounts = nil
@@ -38,7 +38,7 @@ public final class AurotroneChatViewModel {
     #endif
     let sourcePreviewState = ChatSourcePreviewState()
     var reactionState = ChatMessageReactionState()
-    public let statusStrip = AurotroneChatStatusStrip()
+    public let statusStrip = MaxChatStatusStrip()
     var worktreeRestorePhase = ChatWorktreeRestorePhase.idle
 
     public var input: String = "" {
@@ -51,11 +51,11 @@ public final class AurotroneChatViewModel {
     var newChatDraft: NewChatDraft?
     /// Host preference for follow-ups. Explicit per-message choices take precedence.
     /// Nil preserves the Gateway default.
-    public var defaultFollowUpMode: AurotroneChatQueueMode?
+    public var defaultFollowUpMode: MaxChatQueueMode?
     public var openNewChat: (@MainActor () -> Void)?
 
-    public internal(set) var replyTarget: AurotroneChatReplyTarget?
-    public let webConversation: AurotroneWebConversation?
+    public internal(set) var replyTarget: MaxChatReplyTarget?
+    public let webConversation: MaxWebConversation?
     var isApplyingWebSession = false
     @ObservationIgnored
     var inputHistoriesBySession: [String: ChatInputHistory] = [:]
@@ -64,7 +64,7 @@ public final class AurotroneChatViewModel {
     @ObservationIgnored
     var draftsBySession: [String: String] = [:]
     @ObservationIgnored
-    var savedReplyTargetsBySession: [String: AurotroneChatReplyTarget] = [:]
+    var savedReplyTargetsBySession: [String: MaxChatReplyTarget] = [:]
     @ObservationIgnored
     var composerRevisionsBySession: [String: UInt64] = [:]
     @ObservationIgnored
@@ -74,7 +74,7 @@ public final class AurotroneChatViewModel {
     public internal(set) var thinkingLevel: String
     /// User intent stays stable while `thinkingLevel` follows the selected model's advertised levels.
     var preferredThinkingLevel: String
-    public internal(set) var thinkingLevelOptions: [AurotroneChatThinkingLevelOption]
+    public internal(set) var thinkingLevelOptions: [MaxChatThinkingLevelOption]
     public internal(set) var showsThinkingPicker = false
     public internal(set) var preferredVerboseLevel: String
     var prefersExplicitVerboseLevel: Bool
@@ -85,16 +85,16 @@ public final class AurotroneChatViewModel {
         set { self.requestedModelSelectionID = newValue }
     }
 
-    public internal(set) var modelChoices: [AurotroneChatModelChoice] = []
+    public internal(set) var modelChoices: [MaxChatModelChoice] = []
     var modelAvailabilityIsSessionScoped = false
-    var modelSelectionPolicy: AurotroneChatModelSelectionPolicy?
+    var modelSelectionPolicy: MaxChatModelSelectionPolicy?
     var modelCatalogInvalidated = false
     var hasReceivedModelCatalog = false
     var modelCatalogIssue: ChatModelCatalogIssue?
     /// The last effort, speed or model change that could not be saved, for the app's toast.
     public internal(set) var settingsChangeFailure: ChatSettingsChangeFailure?
     var modelCatalogCacheScopeOverride: String?
-    var agentCatalog: AurotroneChatAgentsListResponse?
+    var agentCatalog: MaxChatAgentsListResponse?
     var isLoadingAgents = false
     var agentsErrorText: String?
     @ObservationIgnored
@@ -107,7 +107,7 @@ public final class AurotroneChatViewModel {
     var presentationModelCatalogRequest: (session: SessionSnapshot, requestID: UInt64, task: Task<Void, Never>)?
     var modelPickerFavorites: [String]
     var modelPickerRecents: [String]
-    public internal(set) var slashCommands: [AurotroneChatCommandChoice] = []
+    public internal(set) var slashCommands: [MaxChatCommandChoice] = []
     public internal(set) var isLoadingSlashCommands = false
     public internal(set) var slashCommandsErrorText: String?
     public internal(set) var hasLoadedSlashCommands = false
@@ -134,7 +134,7 @@ public final class AurotroneChatViewModel {
     var isCreatingSession = false
     var attachmentStagingCount = 0
     /// iPhone: one tile per picked item, shown until its attachment is staged or the tile is removed.
-    public internal(set) var preparingAttachments: [AurotronePreparingAttachment] = []
+    public internal(set) var preparingAttachments: [MaxPreparingAttachment] = []
     private var abortingSessions: Set<String> = []
     private var currentAbortKey: String {
         self.composerSessionKey(for: self.sessionKey)
@@ -147,7 +147,7 @@ public final class AurotroneChatViewModel {
     public var errorText: String?
     /// The last failed history read, while `errorText` still shows its text.
     var chatLoadFailure: ChatLoadFailure?
-    public var attachments: [AurotronePendingAttachment] = [] {
+    public var attachments: [MaxPendingAttachment] = [] {
         didSet { self.composerAttachmentsChanged(from: oldValue) }
     }
 
@@ -156,7 +156,7 @@ public final class AurotroneChatViewModel {
     /// refetch; catalog-only changes (e.g. creating an empty group) alter no
     /// session rows and would otherwise stay stale until reconnect.
     public internal(set) var sessionGroupsRevision = 0
-    public internal(set) var sessionBranches: [AurotroneChatSessionBranch] = []
+    public internal(set) var sessionBranches: [MaxChatSessionBranch] = []
     public internal(set) var isLoadingSessionBranches = false
     @ObservationIgnored
     var sessionBranchesRefreshGeneration: UInt64 = 0
@@ -165,7 +165,7 @@ public final class AurotroneChatViewModel {
     var nextSessionBranchSwitchGeneration: UInt64 = 0
 
     public private(set) var pendingRunCount: Int = 0
-    public internal(set) var questionCards: [AurotroneQuestionCardModel] = []
+    public internal(set) var questionCards: [MaxQuestionCardModel] = []
     var questionAttentionOwnerID = UUID()
     public internal(set) var isQuestionAuthorityRetired = false
     var questionRefreshGeneration: UInt64 = 0
@@ -185,9 +185,9 @@ public final class AurotroneChatViewModel {
         didSet { self.narratedTranscript = nil }
     }
 
-    @ObservationIgnored private var narratedTranscript: [AurotroneChatMessage]?
+    @ObservationIgnored private var narratedTranscript: [MaxChatMessage]?
 
-    var transcriptMessages: [AurotroneChatMessage] {
+    var transcriptMessages: [MaxChatMessage] {
         let messages = self.messages
         let narration = self.narration
         guard !narration.isEmpty else { return messages }
@@ -200,7 +200,7 @@ public final class AurotroneChatViewModel {
     @ObservationIgnored var cliAssistantStream: (runID: String, text: String, sealedPrefix: String)?
     public internal(set) var progressCard: ProgressCard?
     /// The current chat's PRs as the Gateway last pushed them, with the key they belong to.
-    var sessionPullRequests: (key: String, snapshot: AurotroneSessionPullRequestSnapshot)?
+    var sessionPullRequests: (key: String, snapshot: MaxSessionPullRequestSnapshot)?
     var activityChildren = ChatActivityChildren()
     var goalActivity = ChatGoalActivity()
     let sessionPresence = ChatSessionPresence()
@@ -215,7 +215,7 @@ public final class AurotroneChatViewModel {
     @ObservationIgnored
     var progressCardGeneration: UInt64 = 0
     @ObservationIgnored
-    var preparedProgressCardTarget: (session: SessionSnapshot, generation: UInt64, target: AurotroneChatSessionTarget)?
+    var preparedProgressCardTarget: (session: SessionSnapshot, generation: UInt64, target: MaxChatSessionTarget)?
     @ObservationIgnored
     var lastIssuedProgressCardRequestID: UInt64 = 0
     @ObservationIgnored
@@ -229,10 +229,10 @@ public final class AurotroneChatViewModel {
     }
 
     public internal(set) var sessionId: String?
-    public var currentSessionTarget: AurotroneChatSessionTarget {
-        AurotroneChatSessionTarget(
+    public var currentSessionTarget: MaxChatSessionTarget {
+        MaxChatSessionTarget(
             sessionKey: self.sessionKey,
-            agentID: AurotroneChatSessionKey.agentID(from: self.sessionKey) == nil
+            agentID: MaxChatSessionKey.agentID(from: self.sessionKey) == nil
                 ? self.explicitSessionAgentID ?? self.activeAgentId : nil)
     }
 
@@ -297,9 +297,9 @@ public final class AurotroneChatViewModel {
     @ObservationIgnored var streamPacing = ChatStreamPacing()
     private(set) var liveTextShape = 0
 
-    public private(set) var toolActivities: [AurotroneChatPendingToolCall] = []
+    public private(set) var toolActivities: [MaxChatPendingToolCall] = []
     #if os(iOS)
-    private(set) var transcriptTools: [AurotroneChatPendingToolCall] = []
+    private(set) var transcriptTools: [MaxChatPendingToolCall] = []
     #endif
     private(set) var timelineRevision: UInt64 = 0
 
@@ -310,21 +310,21 @@ public final class AurotroneChatViewModel {
     /// Explicit local admission, not received transcript rows or outbox restoration.
     var localSendRevision: UInt64 = 0
     // Capped or filtered rosters can omit the active row. Reset this projection with session-owned state.
-    var retainedActiveSession: AurotroneChatSessionEntry?
-    var legacySessions: [AurotroneChatSessionEntry] = []
+    var retainedActiveSession: MaxChatSessionEntry?
+    var legacySessions: [MaxChatSessionEntry] = []
     @ObservationIgnored var sessionRosterIndex: ChatSessionRosterIndex?
-    var rosterClock = AurotroneChatSessionSnooze.RosterClock()
+    var rosterClock = MaxChatSessionSnooze.RosterClock()
 
-    public internal(set) var sidebarData: AurotroneChatSessionSidebarData?
+    public internal(set) var sidebarData: MaxChatSessionSidebarData?
 
-    var legacySwarmSessions: [AurotroneChatSessionEntry] = []
+    var legacySwarmSessions: [MaxChatSessionEntry] = []
     var swarmRowIDs: [String] = [] {
         didSet { self.cachedSwarmRows = nil }
     }
 
-    @ObservationIgnored var cachedSwarmRows: [AurotroneChatSessionEntry]?
+    @ObservationIgnored var cachedSwarmRows: [MaxChatSessionEntry]?
     @ObservationIgnored var swarmProjectionRevision = -1
-    public internal(set) var swarmSessions: [AurotroneChatSessionEntry] {
+    public internal(set) var swarmSessions: [MaxChatSessionEntry] {
         get {
             guard let owner = self.sidebarData else { return self.legacySwarmSessions }
             let revision = owner.projectionRevision
@@ -344,8 +344,8 @@ public final class AurotroneChatViewModel {
         }
     }
 
-    var activeSwarmGroups: [AurotroneChatSwarmGroup] = []
-    var swarmActivityState = AurotroneChatSwarmActivityState() {
+    var activeSwarmGroups: [MaxChatSwarmGroup] = []
+    var swarmActivityState = MaxChatSwarmActivityState() {
         didSet { self.cachedSwarmRows = nil }
     }
 
@@ -359,7 +359,7 @@ public final class AurotroneChatViewModel {
     var swarmRefreshTask: Task<Void, Never>?
 
     public internal(set) var contextUsageFraction: Double?
-    let composerCapabilityState = AurotroneChatComposerCapabilityState()
+    let composerCapabilityState = MaxChatComposerCapabilityState()
     /// True while the visible transcript came from the offline cache and no
     /// live history response has replaced it yet (possibly stale).
     public internal(set) var isShowingCachedTranscript = false
@@ -368,29 +368,29 @@ public final class AurotroneChatViewModel {
     var hasAppliedLiveHistory = false
     /// Canonical identity reported by accepted history, not the displayed alias. Display reuse only.
     @ObservationIgnored
-    var transcriptPresentationTarget: AurotroneChatSessionTarget?
+    var transcriptPresentationTarget: MaxChatSessionTarget?
     var hasAppliedLiveSessions = false
     @ObservationIgnored
     var unreadPatchGuard = ChatSessionUnreadPatchGuard()
     let unreadMutationQueue = ChatSessionUnreadMutationQueue()
     /// Internal for the outbox extension's flush path only.
-    let defaultTransport: any AurotroneChatTransport
+    let defaultTransport: any MaxChatTransport
     @ObservationIgnored
-    var scopedSessionTransport: (any AurotroneChatTransport)?
+    var scopedSessionTransport: (any MaxChatTransport)?
     var explicitSessionAgentID: String?
-    var transport: any AurotroneChatTransport {
+    var transport: any MaxChatTransport {
         self.scopedSessionTransport ?? self.defaultTransport
     }
 
-    let haptics: AurotroneChatHaptics
-    let transcriptCache: (any AurotroneChatTranscriptCache)?
+    let haptics: MaxChatHaptics
+    let transcriptCache: (any MaxChatTranscriptCache)?
     @ObservationIgnored
     var transcriptCacheReadTask: Task<Void, Never>?
     @ObservationIgnored
     var pendingCachedSelection: (key: String, task: Task<Void, Never>)?
-    let outbox: (any AurotroneChatCommandOutbox)?
+    let outbox: (any MaxChatCommandOutbox)?
     /// The client-state store owns drafts when it is also the outbox.
-    let composerDraftStore: AurotroneChatSQLiteTranscriptCache?
+    let composerDraftStore: MaxChatSQLiteTranscriptCache?
     /// Key of the stored draft now buffered in `input`/`attachments`; nil while unresolved or loading.
     var composerDraftKey: String?
     /// Stored position of each composer attachment; one without a position still pins this model.
@@ -401,8 +401,8 @@ public final class AurotroneChatViewModel {
     let modelPickerStore: ChatModelPickerStore
     /// Per-message outbox display state; rows without an entry are normal
     /// transcript rows. Observable so bubbles update when flush progresses.
-    public internal(set) var outboxStatesByMessageID: [UUID: AurotroneChatOutboxMessageState] = [:]
-    var outboxSendContextByMessageID: [UUID: (mode: AurotroneChatQueueMode?, waitsForReply: Bool)] = [:]
+    public internal(set) var outboxStatesByMessageID: [UUID: MaxChatOutboxMessageState] = [:]
+    var outboxSendContextByMessageID: [UUID: (mode: MaxChatQueueMode?, waitsForReply: Bool)] = [:]
     @ObservationIgnored
     var outboxCommandIDsByMessageID: [UUID: String] = [:]
     @ObservationIgnored
@@ -423,7 +423,7 @@ public final class AurotroneChatViewModel {
     @ObservationIgnored
     var pendingOutboxConfirmation: (
         targets: [OutboxDeliveryTarget: Set<String>],
-        routeLease: AurotroneChatTransportRouteLease)?
+        routeLease: MaxChatTransportRouteLease)?
     var outboxFlushTask: Task<Void, Never>? {
         self.outboxDeliveryTask ?? self.outboxConfirmationTask
     }
@@ -431,14 +431,14 @@ public final class AurotroneChatViewModel {
     @ObservationIgnored
     var isOutboxFlushRequestedWhileActive = false
     @ObservationIgnored
-    var reconciledOutboxBranchScopes: Set<AurotroneChatOutboxScope> = []
+    var reconciledOutboxBranchScopes: Set<MaxChatOutboxScope> = []
     @ObservationIgnored
     var outboxBranchConnectionGeneration: UInt64 = 0
     @ObservationIgnored
     var bootstrapOutboxBranchStateCapture: (
         generation: UInt64,
         session: SessionSnapshot,
-        task: Task<AurotroneChatOutboxBranchState?, Never>)?
+        task: Task<MaxChatOutboxBranchState?, Never>)?
     @ObservationIgnored
     var cancelingOutboxCommandIDs: Set<String> = []
     @ObservationIgnored
@@ -459,10 +459,10 @@ public final class AurotroneChatViewModel {
     nonisolated static let maxOutboxSendAttempts = 3
     @ObservationIgnored
     var pendingCacheWriteTask: Task<Void, Never>?
-    let loadCachedSessions: (@MainActor (String?) async -> [AurotroneChatSessionEntry])?
+    let loadCachedSessions: (@MainActor (String?) async -> [MaxChatSessionEntry])?
     private(set) var activeAgentId: String?
     private(set) var sessionRoutingContract: String?
-    var sessionDefaults: AurotroneChatSessionsDefaults? {
+    var sessionDefaults: MaxChatSessionsDefaults? {
         didSet { syncContextUsageFraction() }
     }
 
@@ -473,7 +473,7 @@ public final class AurotroneChatViewModel {
     let onVerboseLevelChanged: (@MainActor @Sendable (String) -> Void)?
     let onVerbosePreferenceChanged: (@MainActor @Sendable (String?) -> Void)?
     private let diagnosticsLog: (@MainActor @Sendable (String) -> Void)?
-    let onToolActivity: AurotroneChatToolActivityHandler?
+    let onToolActivity: MaxChatToolActivityHandler?
     let attachmentOwnerIsActive: @MainActor () -> Bool
 
     @ObservationIgnored
@@ -551,7 +551,7 @@ public final class AurotroneChatViewModel {
     private var lastSuccessfulModelSelectionIDsByTarget: [ModelPatchTarget: String] = [:]
     var lastSuccessfulSettingsPatchRequestIDsByTarget: [ModelPatchTarget: UInt64] = [:]
     /// Rollback and pre-refresh sends need the authoritative state from the latest settings patch.
-    var lastSuccessfulSettingsPatchResultsByTarget: [ModelPatchTarget: AurotroneChatModelPatchResult] = [:]
+    var lastSuccessfulSettingsPatchResultsByTarget: [ModelPatchTarget: MaxChatModelPatchResult] = [:]
     var completedModelPatchTargets: Set<ModelPatchTarget> = []
     var inFlightSettingsPatchCountsByTarget: [ModelPatchTarget: Int] = [:]
     var capabilityPatchFailureRevisionsByTarget: [ModelPatchTarget: UInt64] = [:]
@@ -576,7 +576,7 @@ public final class AurotroneChatViewModel {
     var lastSuccessfulThinkingOverrideClearedByTarget: [ModelPatchTarget: Bool] = [:]
     var lastSuccessfulFastOverrideClearedByTarget: [ModelPatchTarget: Bool] = [:]
     var lastSuccessfulVerboseOverrideClearedByTarget: [ModelPatchTarget: Bool] = [:]
-    var acceptedSettingsPatchResultsByTarget: [ModelPatchTarget: AurotroneChatModelPatchResult] = [:]
+    var acceptedSettingsPatchResultsByTarget: [ModelPatchTarget: MaxChatModelPatchResult] = [:]
     var acceptedPreferredThinkingLevelsByTarget: [ModelPatchTarget: String] = [:]
     var acceptedExplicitThinkingPreferencesByTarget: [ModelPatchTarget: Bool] = [:]
     var acceptedThinkingOverrideClearedByTarget: [ModelPatchTarget: Bool] = [:]
@@ -625,17 +625,17 @@ public final class AurotroneChatViewModel {
 
     enum ToolOverridesState {
         case none
-        case value(AurotroneChatSessionToolOverrides)
+        case value(MaxChatSessionToolOverrides)
 
-        var overrides: AurotroneChatSessionToolOverrides? {
+        var overrides: MaxChatSessionToolOverrides? {
             if case let .value(overrides) = self { return overrides }
             return nil
         }
     }
 
     struct FastModeState {
-        let override: AurotroneChatFastMode?
-        let effective: AurotroneChatFastMode?
+        let override: MaxChatFastMode?
+        let effective: MaxChatFastMode?
     }
 
     private struct ModelSelectionRequest {
@@ -652,7 +652,7 @@ public final class AurotroneChatViewModel {
 
     private struct SettingsPatchTail {
         let requestID: UInt64
-        let routeLeaseTask: Task<AurotroneChatSessionSettingsRouteLease?, Never>
+        let routeLeaseTask: Task<MaxChatSessionSettingsRouteLease?, Never>
         let task: Task<Void, Never>
         let requiredBeforeSend: Task<Void, Never>?
     }
@@ -716,7 +716,7 @@ public final class AurotroneChatViewModel {
         var scope: RunMessageScope
     }
 
-    var turnToolCallsById: [String: AurotroneChatPendingToolCall] = [:] {
+    var turnToolCallsById: [String: MaxChatPendingToolCall] = [:] {
         didSet {
             guard self.turnToolCallsById != oldValue else { return }
             self.toolActivities = prepareToolActivities(from: oldValue)
@@ -735,22 +735,22 @@ public final class AurotroneChatViewModel {
 
     public init(
         sessionKey: String,
-        transport: any AurotroneChatTransport,
-        webConversation: AurotroneWebConversation? = nil,
+        transport: any MaxChatTransport,
+        webConversation: MaxWebConversation? = nil,
         activeAgentId: String? = nil,
         sessionRoutingContract: String? = nil,
         displayProfileID: @escaping @MainActor () -> String? = { nil },
         attachmentOwnerIsActive: @escaping @MainActor () -> Bool = { false },
-        haptics: AurotroneChatHaptics = AurotroneChatHaptics(),
-        transcriptCache: (any AurotroneChatTranscriptCache)? = nil,
-        loadCachedSessions: (@MainActor (String?) async -> [AurotroneChatSessionEntry])? = nil,
-        outbox: (any AurotroneChatCommandOutbox)? = nil,
+        haptics: MaxChatHaptics = MaxChatHaptics(),
+        transcriptCache: (any MaxChatTranscriptCache)? = nil,
+        loadCachedSessions: (@MainActor (String?) async -> [MaxChatSessionEntry])? = nil,
+        outbox: (any MaxChatCommandOutbox)? = nil,
         modelPickerStore: ChatModelPickerStore = ChatModelPickerStore(),
         initialThinkingLevel: String? = nil,
         initialVerboseLevel: String? = nil,
         onSessionChanged: (@MainActor (String) -> Void)? = nil,
         onThinkingLevelChanged: (@MainActor @Sendable (String) -> Void)? = nil,
-        onToolActivity: AurotroneChatToolActivityHandler? = nil,
+        onToolActivity: MaxChatToolActivityHandler? = nil,
         onThinkingPreferenceChanged: (@MainActor @Sendable (String?) -> Void)? = nil,
         onVerboseLevelChanged: (@MainActor @Sendable (String) -> Void)? = nil,
         onVerbosePreferenceChanged: (@MainActor @Sendable (String?) -> Void)? = nil,
@@ -767,7 +767,7 @@ public final class AurotroneChatViewModel {
         self.modelPickerFavorites = modelPickerStore.favorites
         self.modelPickerRecents = modelPickerStore.recents
         self.outbox = outbox
-        self.composerDraftStore = outbox as? AurotroneChatSQLiteTranscriptCache
+        self.composerDraftStore = outbox as? MaxChatSQLiteTranscriptCache
         self.activeAgentId = ChatPayloadDecoding.trimmedNonEmptyString(activeAgentId)?.lowercased()
         self.sessionRoutingContract = ChatPayloadDecoding.trimmedNonEmptyString(sessionRoutingContract)
         let normalizedThinkingLevel = Self.normalizedThinkingLevel(initialThinkingLevel)
@@ -950,7 +950,7 @@ public final class AurotroneChatViewModel {
             self.sessions = ChatSessionSidebarModel.clearingForeignGlobalObserverDigest(
                 in: self.sessions,
                 activeAgentId: self.explicitSessionAgentID ??
-                    AurotroneChatSessionKey.agentID(from: self.sessionKey) ?? nextAgentId)
+                    MaxChatSessionKey.agentID(from: self.sessionKey) ?? nextAgentId)
         }
         let preservesTranscript = self.canRetainTranscriptPresentation(
             sessionKey: self.sessionKey,
@@ -993,7 +993,7 @@ public final class AurotroneChatViewModel {
     }
 
     private var usesMutableAgentRouting: Bool {
-        self.explicitSessionAgentID == nil && AurotroneChatSessionKey.agentID(from: self.sessionKey) == nil
+        self.explicitSessionAgentID == nil && MaxChatSessionKey.agentID(from: self.sessionKey) == nil
     }
 
     func routingContractChangeAffectsSession(_ contract: String?) -> Bool {
@@ -1007,7 +1007,7 @@ public final class AurotroneChatViewModel {
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     // MARK: - Internals
 
     func updateStreamingAssistantText(_ text: String?, runID: String? = nil) {
@@ -1054,7 +1054,7 @@ extension AurotroneChatViewModel {
             generation: self.sessionGeneration,
             agentID: self.activeAgentId,
             deliveryAgentID: self.explicitSessionAgentID ??
-                AurotroneChatSessionKey.agentID(from: self.sessionKey) ?? self.activeAgentId,
+                MaxChatSessionKey.agentID(from: self.sessionKey) ?? self.activeAgentId,
             sessionRoutingContract: self.sessionRoutingContract)
     }
 
@@ -1229,7 +1229,7 @@ extension AurotroneChatViewModel {
         await self.presentationModelCatalogRead(session: context.session).value
         guard self.isCurrentBootstrap(context) else { return }
         // An optional progress fetch may already have reported a required Gateway update.
-        if self.errorText != AurotroneChatTransportUpgradeMessage.progressCardAgentScope {
+        if self.errorText != MaxChatTransportUpgradeMessage.progressCardAgentScope {
             self.errorText = nil
         }
     }
@@ -1262,7 +1262,7 @@ extension AurotroneChatViewModel {
             let settingsPatchRevision = self.settingsPatchRevisionsByTarget[target, default: 0]
             let successfulSettingsPatchRequestID = self.lastSuccessfulSettingsPatchRequestIDsByTarget[target]
             let sidebarRead = self.sidebarData?.beginRead()
-            let res: AurotroneChatSessionsListResponse
+            let res: MaxChatSessionsListResponse
             do {
                 res = try await self.transport.listSessions(
                     limit: limit, search: nil, archived: false, agentID: session.deliveryAgentID)
@@ -1303,7 +1303,7 @@ extension AurotroneChatViewModel {
             if let sidebarData, sidebarRead?.scope != sidebarData.scopeRevision { continue }
             self.latestAppliedSessionsFetchRequestID = sessionsFetchRequestID
             self.rosterClock = .init(timestamp: res.ts, activityExpiresAt: res.activityExpiresAt)
-            let organized = AurotroneChatSessionListOrganizer.organize(res.sessions)
+            let organized = MaxChatSessionListOrganizer.organize(res.sessions)
             for session in organized {
                 self.unreadPatchGuard.observe(
                     key: self.sessionMutationIdentity(
@@ -1378,7 +1378,7 @@ extension AurotroneChatViewModel {
         intent: SessionSwitchIntent,
         newChat: (draft: NewChatDraft, composer: NewChatComposer?)? = nil,
         agentID: String? = nil,
-        cachedMessages: [AurotroneChatMessage]? = nil)
+        cachedMessages: [MaxChatMessage]? = nil)
     {
         let next = sessionKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !next.isEmpty else { return }
@@ -1387,7 +1387,7 @@ extension AurotroneChatViewModel {
             self.pendingCachedSelection = nil
             if cachedMessages == nil { pending.task.cancel() }
         }
-        let encodedAgentID = AurotroneChatSessionKey.agentID(from: next)?.lowercased()
+        let encodedAgentID = MaxChatSessionKey.agentID(from: next)?.lowercased()
         let requestedAgentID = agentID?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let nextAgentID = encodedAgentID == nil && requestedAgentID?.isEmpty == false ? requestedAgentID : nil
         if let encodedAgentID, let requestedAgentID, encodedAgentID != requestedAgentID {
@@ -1635,11 +1635,11 @@ extension AurotroneChatViewModel {
 
     private func performSelectModel(
         _ request: ModelSelectionRequest,
-        routeLease: AurotroneChatSessionSettingsRouteLease?) async
+        routeLease: MaxChatSessionSettingsRouteLease?) async
     {
         do {
-            guard let routeLease else { throw AurotroneChatTransportSendError.notDispatched }
-            let patch = AurotroneChatSessionSettingsPatch(model: .some(request.modelRef))
+            guard let routeLease else { throw MaxChatTransportSendError.notDispatched }
+            let patch = MaxChatSessionSettingsPatch(model: .some(request.modelRef))
             let patchResult = try await Self.retryingOnce { try await routeLease.patchSessionSettings(
                 request.target.canonicalSessionKey, request.target.agentID, patch) }
             self.lastSuccessfulSettingsPatchRequestIDsByTarget[request.target] = request.id
@@ -1697,7 +1697,7 @@ extension AurotroneChatViewModel {
         requestID: UInt64,
         target: ModelPatchTarget,
         mayFinishAfterSend: Bool = false,
-        operation: @escaping @MainActor (AurotroneChatSessionSettingsRouteLease?) async -> Void)
+        operation: @escaping @MainActor (MaxChatSessionSettingsRouteLease?) async -> Void)
     {
         let rosterOwner = self.sidebarData
         let rosterScope = rosterOwner?.scopeRevision
@@ -1709,7 +1709,7 @@ extension AurotroneChatViewModel {
         // Task scheduling is not FIFO. Chain lease capture separately so a
         // reconnect cannot give an older mutation a newer route than its successor.
         let draftLease = self.newChatDraftSettingsLease(for: target)
-        let routeLeaseTask = Task<AurotroneChatSessionSettingsRouteLease?, Never> { [weak self] in
+        let routeLeaseTask = Task<MaxChatSessionSettingsRouteLease?, Never> { [weak self] in
             _ = await previousRouteLeaseTask?.value
             if let draftLease { return draftLease }
             return await self?.transport.acquireSessionSettingsRouteLease()
@@ -1813,10 +1813,10 @@ extension AurotroneChatViewModel {
         target: ModelPatchTarget,
         sessionEntryKey: String?,
         syncSelection: Bool,
-        patchResult: AurotroneChatModelPatchResult? = nil)
+        patchResult: MaxChatModelPatchResult? = nil)
     {
         let modelStateKey = sessionEntryKey ?? target.canonicalSessionKey
-        let capturedAgentID = AurotroneChatSessionKey.agentID(from: target.canonicalSessionKey) ?? target.agentID
+        let capturedAgentID = MaxChatSessionKey.agentID(from: target.canonicalSessionKey) ?? target.agentID
         if self.sidebarData != nil {
             // A global ACK can outlive an explicit owner switch without changing the Gateway's default agent.
             if modelStateKey.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "global",
@@ -1857,7 +1857,7 @@ extension AurotroneChatViewModel {
 
     private func recordSuccessfulModelPatch(
         selectionID: String,
-        patchResult: AurotroneChatModelPatchResult?,
+        patchResult: MaxChatModelPatchResult?,
         target: ModelPatchTarget)
     {
         self.lastSuccessfulModelSelectionIDsByTarget[target] = selectionID
@@ -1870,7 +1870,7 @@ extension AurotroneChatViewModel {
         }
         if let patchResult {
             let previous = self.acceptedSettingsPatchResultsByTarget[target]
-            self.acceptedSettingsPatchResultsByTarget[target] = AurotroneChatModelPatchResult(
+            self.acceptedSettingsPatchResultsByTarget[target] = MaxChatModelPatchResult(
                 key: patchResult.key ?? previous?.key,
                 modelProvider: patchResult.modelProvider ?? previous?.modelProvider,
                 model: patchResult.model ?? previous?.model,

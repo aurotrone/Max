@@ -1,6 +1,6 @@
 import Foundation
 
-public enum AurotroneLocationMode: String, Codable, Sendable, CaseIterable {
+public enum MaxLocationMode: String, Codable, Sendable, CaseIterable {
     case off
     case whileUsing
     case always

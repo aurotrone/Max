@@ -16,7 +16,7 @@ extension View {
 /// The system close button, at the leading edge of a sheet's top bar. Only a sheet's root page carries it: a
 /// pushed page has the system back button there, and the sheet still closes by dragging it down. The trailing
 /// edge stays free for the sheet's one prominent action.
-public struct AurotroneSheetCloseItem: ToolbarContent {
+public struct MaxSheetCloseItem: ToolbarContent {
     let identifier: String?
     let action: () -> Void
 

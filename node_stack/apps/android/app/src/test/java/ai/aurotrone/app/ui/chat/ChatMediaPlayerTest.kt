@@ -1,17 +1,17 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.GatewayWireTestServer
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.gateway.DeviceAuthStore
-import ai.aurotrone.app.gateway.GatewayClientInfo
-import ai.aurotrone.app.gateway.GatewayConnectOptions
-import ai.aurotrone.app.gateway.GatewayLoadedMedia
-import ai.aurotrone.app.gateway.GatewayMediaKind
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.gateway.testDeviceIdentityStore
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.GatewayWireTestServer
+import ai.max.app.SecurePrefs
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.gateway.DeviceAuthStore
+import ai.max.app.gateway.GatewayClientInfo
+import ai.max.app.gateway.GatewayConnectOptions
+import ai.max.app.gateway.GatewayLoadedMedia
+import ai.max.app.gateway.GatewayMediaKind
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.gateway.testDeviceIdentityStore
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.AudioTrack
@@ -171,7 +171,7 @@ class ChatMediaPlayerTest {
       assertTrue("Media3 must be preparing the first card, not awaiting its artifact", requestEnqueued.await(5, TimeUnit.SECONDS))
 
       composeRule.onNodeWithContentDescription("Play audio").assertIsEnabled().performClick()
-      System.getenv("AUROTRONE_MEDIA_PROOF_DIR")?.let { directory ->
+      System.getenv("MAX_MEDIA_PROOF_DIR")?.let { directory ->
         val file = File(directory, "playback-handoff.png")
         checkNotNull(file.parentFile).mkdirs()
         file.outputStream().use { output ->
@@ -272,7 +272,7 @@ class ChatMediaPlayerTest {
             caps = emptyList(),
             commands = emptyList(),
             permissions = emptyMap(),
-            client = GatewayClientInfo("aurotrone-android-test", "Android Test", "test", "android", "ui", "buffered-media-test", "android", "test"),
+            client = GatewayClientInfo("max-android-test", "Android Test", "test", "android", "ui", "buffered-media-test", "android", "test"),
           ),
         tls = null,
       )

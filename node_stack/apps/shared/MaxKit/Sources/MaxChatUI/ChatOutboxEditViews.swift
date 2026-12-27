@@ -2,9 +2,9 @@ import SwiftUI
 
 /// Message-menu actions for a row the outbox still owns.
 struct ChatOutboxMessageActions: View {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     let messageID: UUID
-    let state: AurotroneChatOutboxMessageState
+    let state: MaxChatOutboxMessageState
     let onEdit: () -> Void
 
     var body: some View {
@@ -17,7 +17,7 @@ struct ChatOutboxMessageActions: View {
             #if os(iOS)
             .accessibilityHint(
                     Text("Sends this message again. It may arrive twice if it already went through."),
-                    isEnabled: self.state == .failed(reason: AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError))
+                    isEnabled: self.state == .failed(reason: MaxChatSQLiteTranscriptCache.outboxUnconfirmedError))
             #endif
         }
         if self.viewModel.canEditOutboxMessage(self.messageID) {
@@ -51,10 +51,10 @@ struct ChatComposerRestoredNotice: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: "arrow.uturn.backward.circle")
-                .foregroundStyle(AurotroneChatTheme.warning)
+                .foregroundStyle(MaxChatTheme.warning)
                 .accessibilityHidden(true)
             Text(self.text)
-                .font(AurotroneChatTypography.caption)
+                .font(MaxChatTypography.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(3)
         }

@@ -1,6 +1,6 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.max.app.chat.ChatComposerOwner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

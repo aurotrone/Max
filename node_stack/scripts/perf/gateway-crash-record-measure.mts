@@ -10,25 +10,25 @@ const [sourceRoot, fixtureRoot, label, output] = process.argv.slice(2);
 if (!sourceRoot || !fixtureRoot || !label || !output) {
   throw new Error("root fixture label output required");
 }
-process.env.AUROTRONE_STATE_DIR = fixtureRoot;
-process.env.AUROTRONE_CONFIG_PATH = path.join(fixtureRoot, "aurotrone.json");
+process.env.MAX_STATE_DIR = fixtureRoot;
+process.env.MAX_CONFIG_PATH = path.join(fixtureRoot, "max.json");
 if (
   JSON.parse(fs.readFileSync(path.join(fixtureRoot, "team-shape-summary.json"), "utf8")).format !==
-  "aurotrone-team-shape-v1"
+  "max-team-shape-v1"
 ) {
   throw new Error("Only an offline synthetic team-shape fixture is accepted");
 }
 const load = (relative: string) => import(pathToFileURL(path.join(sourceRoot, relative)).href);
-const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } = (await load(
-  "src/state/aurotrone-state-db.ts",
-)) as typeof import("../../src/state/aurotrone-state-db.js");
+const { openMaxStateDatabase, closeMaxStateDatabaseAsync } = (await load(
+  "src/state/max-state-db.ts",
+)) as typeof import("../../src/state/max-state-db.js");
 const { gatewayBootOperations } = (await load(
   "src/infra/gateway-boot-lifecycle.worker.ts",
 )) as typeof import("../../src/infra/gateway-boot-lifecycle.worker.js");
 const { deleteConfigMachineState } = (await load(
   "src/state/config-machine-state-write.ts",
 )) as typeof import("../../src/state/config-machine-state-write.js");
-const database = openAurotroneStateDatabase({ env: process.env });
+const database = openMaxStateDatabase({ env: process.env });
 const context = {
   open: () => database,
   stateOptions: () => ({ env: process.env, path: database.path }),
@@ -144,7 +144,7 @@ syncBuiltinESMExports();
 const historyRow = database.db
   .prepare("SELECT value_json FROM config_machine_state WHERE state_key='gateway.crashes'")
   .get();
-await closeAurotroneStateDatabaseAsync();
+await closeMaxStateDatabaseAsync();
 fs.writeFileSync(
   output,
   JSON.stringify(

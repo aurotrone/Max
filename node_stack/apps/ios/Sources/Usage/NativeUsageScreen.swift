@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 struct NativeUsageScreen: View {
@@ -46,13 +46,13 @@ struct NativeUsageScreen: View {
     @State private var period: Period
     @State private var customStart: Date
     @State private var customEnd: Date
-    let headerSidebarAction: AurotroneSidebarHeaderAction?
+    let headerSidebarAction: MaxSidebarHeaderAction?
     let agentID: String?
     /// Names the opening screen already resolved, so an agent's sheet starts with them.
     let knownNames: NativeUsageNames
 
     init(
-        headerSidebarAction: AurotroneSidebarHeaderAction? = nil,
+        headerSidebarAction: MaxSidebarHeaderAction? = nil,
         agentID: String? = nil,
         knownNames: NativeUsageNames = NativeUsageNames(),
         period: Period = .month,
@@ -83,7 +83,7 @@ struct NativeUsageScreen: View {
     }
 
     var body: some View {
-        AurotronePageList {
+        MaxPageList {
             if self.connected {
                 // The tabs are the list's first row, so they move with the large title: when it collapses,
                 // when the list is pulled to refresh, and when the list scrolls them away.
@@ -114,7 +114,7 @@ struct NativeUsageScreen: View {
         .navigationTitle(self.agentID.map { self.names.agent($0) } ?? String(localized: "Usage"))
         .toolbar {
             if let headerSidebarAction {
-                AurotroneSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
+                MaxSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
             }
             // The period changes nothing on Plan limits, so the menu leaves with the tab.
             if self.connected, self.tab == .usage || self.agentID != nil {
@@ -156,7 +156,7 @@ struct NativeUsageScreen: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button { self.agent = nil } label: { Text("Done").font(AurotroneType.subheadSemiBold) }
+                            Button { self.agent = nil } label: { Text("Done").font(MaxType.subheadSemiBold) }
                         }
                     }
             }
@@ -173,9 +173,9 @@ struct NativeUsageScreen: View {
 
     private var tabs: some View {
         Picker(selection: self.$tab) {
-            Text("Usage").font(AurotroneType.subhead).tag(Tab.usage)
-            Text("Plan limits").font(AurotroneType.subhead).tag(Tab.limits)
-        } label: { Text("Usage view").font(AurotroneType.subhead) }
+            Text("Usage").font(MaxType.subhead).tag(Tab.usage)
+            Text("Plan limits").font(MaxType.subhead).tag(Tab.limits)
+        } label: { Text("Usage view").font(MaxType.subhead) }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("Usage.Tab")
     }
@@ -184,9 +184,9 @@ struct NativeUsageScreen: View {
         if let report {
             let updating = self.loadedQuery != self.query
             if let reportError {
-                Text(verbatim: reportError).font(AurotroneType.footnote).foregroundStyle(.secondary)
+                Text(verbatim: reportError).font(MaxType.footnote).foregroundStyle(.secondary)
                 if updating {
-                    Button { self.refresh += 1 } label: { Text("Try again").font(AurotroneType.body) }
+                    Button { self.refresh += 1 } label: { Text("Try again").font(MaxType.body) }
                 }
             }
             NativeUsageAnalytics(
@@ -203,19 +203,19 @@ struct NativeUsageScreen: View {
             .disabled(updating)
         } else if let reportError {
             Section {
-                Text("Couldn’t load usage").font(AurotroneType.headline)
-                Text(verbatim: reportError).font(AurotroneType.footnote).foregroundStyle(.secondary)
-                Button { self.refresh += 1 } label: { Text("Try again").font(AurotroneType.body) }
+                Text("Couldn’t load usage").font(MaxType.headline)
+                Text(verbatim: reportError).font(MaxType.footnote).foregroundStyle(.secondary)
+                Button { self.refresh += 1 } label: { Text("Try again").font(MaxType.body) }
             }
         } else {
-            ProgressView { Text("Loading usage…").font(AurotroneType.subhead) }
+            ProgressView { Text("Loading usage…").font(MaxType.subhead) }
                 .frame(maxWidth: .infinity).listRowBackground(Color.clear)
         }
 
         if self.agentID == nil, self.appModel.hasOperatorAdminScope {
             Section {
                 Button { self.showDashboard = true } label: {
-                    Label { Text("Full report in web app").font(AurotroneType.body) }
+                    Label { Text("Full report in web app").font(MaxType.body) }
                         icon: { Image(systemName: "globe") }
                 }
                 .foregroundStyle(.primary)
@@ -354,7 +354,7 @@ struct NativeUsageScreen: View {
         await self.loadModelNames()
         for await frame in subscription.events {
             guard !Task.isCancelled else { return }
-            if frame.event == "seqGap" || AurotroneChatGatewayPayloadCodec.event(from: frame)?
+            if frame.event == "seqGap" || MaxChatGatewayPayloadCodec.event(from: frame)?
                 .refreshesModelCatalog(forAgentID: nil) == true
             {
                 await self.loadModelNames()

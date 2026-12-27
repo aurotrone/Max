@@ -1,7 +1,7 @@
 #if os(macOS)
 import Foundation
 import Observation
-import AurotroneProtocol
+import MaxProtocol
 
 @MainActor
 @Observable
@@ -27,7 +27,7 @@ final class ChatSessionSidebarCatalogs {
     }
 
     private(set) var catalogs: [SessionCatalog] = []
-    private(set) var connection: AurotroneSidebarCatalogConnection?
+    private(set) var connection: MaxSidebarCatalogConnection?
     private(set) var loading: Set<String> = []
     private(set) var errors: [String: String] = [:]
     private(set) var hidden: Set<String> = []
@@ -57,7 +57,7 @@ final class ChatSessionSidebarCatalogs {
         self.sleep = sleep
     }
 
-    func observe(_ events: AsyncStream<AurotroneSidebarCatalogEvent>, agentID: String) async {
+    func observe(_ events: AsyncStream<MaxSidebarCatalogEvent>, agentID: String) async {
         self.stop()
         let observation = UUID()
         self.observation = observation
@@ -69,7 +69,7 @@ final class ChatSessionSidebarCatalogs {
             switch event {
             case let .connected(connection):
                 self.stop()
-                let key = "aurotrone.chat.sidebar.catalogs.\(connection.profileID)"
+                let key = "max.chat.sidebar.catalogs.\(connection.profileID)"
                 if self.preferenceKey != key {
                     self.resetCatalogs()
                     self.preferenceKey = key
@@ -138,7 +138,7 @@ final class ChatSessionSidebarCatalogs {
         self.scheduleRefresh()
     }
 
-    private func request(_ request: AurotroneChatGatewayRequest) async throws -> [SessionCatalog] {
+    private func request(_ request: MaxChatGatewayRequest) async throws -> [SessionCatalog] {
         guard let connection, connection.isCurrent(), !Task.isCancelled else { throw CancellationError() }
         return try await JSONDecoder().decode(SessionsCatalogListResult.self, from: connection.request(request))
             .catalogs
@@ -380,7 +380,7 @@ final class ChatSessionSidebarCatalogs {
         return Set(self.visible(archived: archived).flatMap(\.hosts).flatMap(\.sessions).compactMap(\.sessionkey))
     }
 
-    static func filtered(_ rows: [SessionCatalogSession], owner: String?, live: [String: AurotroneChatSessionEntry])
+    static func filtered(_ rows: [SessionCatalogSession], owner: String?, live: [String: MaxChatSessionEntry])
         -> [SessionCatalogSession]
     {
         guard let owner else { return rows }

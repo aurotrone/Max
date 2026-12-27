@@ -73,7 +73,7 @@ let parentSignalShutdown: Promise<void> | undefined;
 function defaultJsonReportPath(): string {
   return path.join(
     os.tmpdir(),
-    `aurotrone-extension-memory-${process.pid}-${Date.now()}-${randomUUID()}.json`,
+    `max-extension-memory-${process.pid}-${Date.now()}-${randomUUID()}.json`,
   );
 }
 
@@ -236,7 +236,7 @@ export function runCase({
   let stderr = createOutputCapture();
   let resourceTail = "";
   const observation: { resources: ImportResources | null } = { resources: null };
-  const completionMarker = `__AUROTRONE_IMPORT_COMPLETE__=${randomUUID()}`;
+  const completionMarker = `__MAX_IMPORT_COMPLETE__=${randomUUID()}`;
   let completed = false;
   let timedOut = false;
   let closed = false;
@@ -575,7 +575,7 @@ async function main(): Promise<void> {
 
   const entryFiles = selectedEntries.map((entry) => entry.file);
   const identityBefore = captureImportIdentity(repoRoot, entryFiles);
-  const tmpHome = mkdtempSync(path.join(os.tmpdir(), "aurotrone-extension-memory-"));
+  const tmpHome = mkdtempSync(path.join(os.tmpdir(), "max-extension-memory-"));
   const hookPath = path.join(tmpHome, "measure-rss.mjs");
   const jsonPath = options.jsonPath ?? defaultJsonReportPath();
 
@@ -599,7 +599,7 @@ async function main(): Promise<void> {
   const env = {
     ...createBuildSmokeEnv(tmpHome),
     NODE_DISABLE_COMPILE_CACHE: "1",
-    AUROTRONE_NO_RESPAWN: "1",
+    MAX_NO_RESPAWN: "1",
     TERM: process.env.TERM ?? "dumb",
     LANG: process.env.LANG ?? "C.UTF-8",
   };

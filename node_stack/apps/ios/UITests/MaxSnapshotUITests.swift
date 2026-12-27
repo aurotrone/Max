@@ -3,7 +3,7 @@ import Vision
 import XCTest
 
 @MainActor
-final class AurotroneSnapshotUITests: XCTestCase {
+final class MaxSnapshotUITests: XCTestCase {
     struct ScreenshotTarget {
         let initialTab: String
         let initialDestination: String
@@ -45,7 +45,7 @@ final class AurotroneSnapshotUITests: XCTestCase {
     }
 
     func testCappedSearchPreviewStartsUnderFilters() throws {
-        self.launchApp(for: Self.controlScreenshotTarget, additionalArguments: ["--aurotrone-group-controls-fixture"])
+        self.launchApp(for: Self.controlScreenshotTarget, additionalArguments: ["--max-group-controls-fixture"])
         let app = try XCTUnwrap(self.app)
         app.buttons["Sessions.Search"].tap()
         let field = app.textFields["Search.Field"]
@@ -73,7 +73,7 @@ final class AurotroneSnapshotUITests: XCTestCase {
     /// User-made session groups live on the Sessions screen (the drawer lists sessions without group headers
     /// since the prototype snapshot). The header is the shared fold control; its actions sit on a long press.
     func testSessionsGroupHeaderControls() throws {
-        self.launchApp(for: Self.controlScreenshotTarget, additionalArguments: ["--aurotrone-group-controls-fixture"])
+        self.launchApp(for: Self.controlScreenshotTarget, additionalArguments: ["--max-group-controls-fixture"])
         let app = try XCTUnwrap(self.app)
         let header = app.buttons["SessionGroup.Header.Projects"]
         XCTAssertTrue(header.waitForExistence(timeout: 8))
@@ -134,7 +134,7 @@ final class AurotroneSnapshotUITests: XCTestCase {
 
     func testSessionsGroupHeaderFailedMutationKeepsError() throws {
         self.launchApp(for: Self.controlScreenshotTarget, additionalArguments: [
-            "--aurotrone-group-controls-fixture", "--aurotrone-failed-group-change-fixture",
+            "--max-group-controls-fixture", "--max-failed-group-change-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let header = app.buttons["SessionGroup.Header.Projects"]
@@ -154,7 +154,7 @@ final class AurotroneSnapshotUITests: XCTestCase {
     func testTaskListProgressTagRendersAsBar() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-progress-bar-fixture"])
+            additionalArguments: ["--max-progress-bar-fixture"])
         let app = try XCTUnwrap(self.app)
         // Above the phone composer a note without steps is a short pill, never a cut sentence.
         let pill = app.buttons["chat-activity-pill-progress"]
@@ -174,7 +174,7 @@ final class AurotroneSnapshotUITests: XCTestCase {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             appearance: "light",
-            additionalArguments: ["--aurotrone-empty-chat-fixture", "--aurotrone-dup-filter-fixture"])
+            additionalArguments: ["--max-empty-chat-fixture", "--max-dup-filter-fixture"])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
         XCTAssertTrue(input.waitForExistence(timeout: 8))
@@ -246,7 +246,7 @@ final class AurotroneSnapshotUITests: XCTestCase {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             appearance: "light",
-            additionalArguments: ["--aurotrone-external-run-fixture"])
+            additionalArguments: ["--max-external-run-fixture"])
         let app = try XCTUnwrap(self.app)
         let waiting = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label == %@", "Waiting for a response…")).firstMatch
@@ -277,7 +277,7 @@ final class AurotroneSnapshotUITests: XCTestCase {
     func testStartupStatusShowsWaitingForResponse() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-hold-initial-chat-run", "--aurotrone-startup-status-fixture"])
+            additionalArguments: ["--max-hold-initial-chat-run", "--max-startup-status-fixture"])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
         XCTAssertTrue(input.waitForExistence(timeout: 8))
@@ -299,8 +299,8 @@ final class AurotroneSnapshotUITests: XCTestCase {
     func testIdleParentOpensTheOnlyWorkingSubagentFromTheTranscript() throws {
         for appearance in ["light", "dark"] {
             self.launchApp(for: Self.chatScreenshotTarget, appearance: appearance, additionalArguments: [
-                "--aurotrone-reset-onboarding", "--aurotrone-activity-fixture",
-                "--aurotrone-activity-fixture-status-marks", "--aurotrone-activity-fixture-working", "1",
+                "--max-reset-onboarding", "--max-activity-fixture",
+                "--max-activity-fixture-status-marks", "--max-activity-fixture-working", "1",
             ])
             let app = try XCTUnwrap(self.app)
             let wait = app.buttons["chat-subagent-wait"]
@@ -327,8 +327,8 @@ final class AurotroneSnapshotUITests: XCTestCase {
     func testIdleParentOpensSubagentsWithoutGuessingACount() throws {
         for appearance in ["light", "dark"] {
             self.launchApp(for: Self.chatScreenshotTarget, appearance: appearance, additionalArguments: [
-                "--aurotrone-reset-onboarding", "--aurotrone-activity-fixture",
-                "--aurotrone-activity-fixture-status-marks", "--aurotrone-activity-fixture-working", "2",
+                "--max-reset-onboarding", "--max-activity-fixture",
+                "--max-activity-fixture-status-marks", "--max-activity-fixture-working", "2",
             ])
             let app = try XCTUnwrap(self.app)
             let wait = app.buttons["chat-subagent-wait"]
@@ -346,8 +346,8 @@ final class AurotroneSnapshotUITests: XCTestCase {
 
     func testPartialRosterDoesNotLinkToTheOnlyVisibleSubagent() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-working", "1",
-            "--aurotrone-activity-fixture-slow",
+            "--max-activity-fixture", "--max-activity-fixture-working", "1",
+            "--max-activity-fixture-slow",
         ])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.buttons["chat-activity-pill-subagents"].waitForExistence(timeout: 8))
@@ -379,8 +379,8 @@ final class AurotroneSnapshotUITests: XCTestCase {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             additionalArguments: [
-                "--aurotrone-empty-chat-fixture",
-                "--aurotrone-protected-question-fixture",
+                "--max-empty-chat-fixture",
+                "--max-protected-question-fixture",
             ])
         guard let app = self.app else {
             XCTFail("Protected-question fixture app is unavailable")
@@ -505,10 +505,10 @@ final class AurotroneSnapshotUITests: XCTestCase {
         // Argument-domain flags outrank the reset's application-domain writes, so
         // onboarding stays dismissed while the manual host field starts empty.
         app.launchArguments += [
-            "--aurotrone-reset-onboarding",
-            "--aurotrone-initial-tab", "settings",
-            "--aurotrone-initial-destination", "gateway",
-            "--aurotrone-ui-test-readiness",
+            "--max-reset-onboarding",
+            "--max-initial-tab", "settings",
+            "--max-initial-destination", "gateway",
+            "--max-ui-test-readiness",
             "-gateway.onboardingComplete", "YES",
             "-gateway.hasConnectedOnce", "YES",
             "-onboarding.completed", "YES",
@@ -637,7 +637,7 @@ final class AurotroneSnapshotUITests: XCTestCase {
 
     func testOnboardingExplainsCapabilitiesAndTrust() {
         let app = XCUIApplication()
-        app.launchArguments += ["--aurotrone-reset-onboarding", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["--max-reset-onboarding", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         self.app = app
 
@@ -714,7 +714,7 @@ final class AurotroneSnapshotUITests: XCTestCase {
         XCTAssertGreaterThan(newChat.frame.minY, agentSelector.frame.maxY)
 
         let gatewayFooter = try XCTUnwrap(self.app?.buttons.matching(
-            NSPredicate(format: "label CONTAINS %@", "Aurotrone Gateway")).firstMatch)
+            NSPredicate(format: "label CONTAINS %@", "Max Gateway")).firstMatch)
         XCTAssertTrue(gatewayFooter.exists)
         let settings = try XCTUnwrap(self.app?.buttons["RootTabs.Sidebar.Destination.settings"])
         XCTAssertTrue(settings.exists)
@@ -776,7 +776,7 @@ final class AurotroneSnapshotUITests: XCTestCase {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone sidebar only")
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "usage", name: "sidebar-usage"),
-            additionalArguments: ["--aurotrone-usage-fixture"])
+            additionalArguments: ["--max-usage-fixture"])
         let app = try XCTUnwrap(self.app)
         let headline = app.descendants(matching: .any)["Usage.Headline"].firstMatch
         XCTAssertTrue(headline.waitForExistence(timeout: 8))
@@ -1033,11 +1033,11 @@ final class AurotroneSnapshotUITests: XCTestCase {
     }
 }
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func testUnavailableModelRejectsElementAndCoordinateActivationInInlinePicker() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-unavailable-model-fixture"])
+            additionalArguments: ["--max-unavailable-model-fixture"])
         let app = try XCTUnwrap(self.app)
         let inlineModel = self.inlineModelChip(in: app)
         XCTAssertTrue(inlineModel.waitForExistence(timeout: 8))
@@ -1058,9 +1058,9 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             additionalArguments: [
-                "--aurotrone-unavailable-model-fixture",
-                "-aurotrone.chat.modelFavorites", "",
-                "-aurotrone.chat.modelRecents", "",
+                "--max-unavailable-model-fixture",
+                "-max.chat.modelFavorites", "",
+                "-max.chat.modelRecents", "",
             ])
         let app = try XCTUnwrap(self.app)
         let modelPicker = self.inlineModelChip(in: app)
@@ -1076,8 +1076,8 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             additionalArguments: [
-                "--aurotrone-selected-model-auth-failure-fixture",
-                "--aurotrone-model-sign-in-fixture", "ordinary",
+                "--max-selected-model-auth-failure-fixture",
+                "--max-model-sign-in-fixture", "ordinary",
             ])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -1113,7 +1113,7 @@ extension AurotroneSnapshotUITests {
     func testModelSignInMovesToModelMenuWhileSelectedModelCanSend() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-model-sign-in-fixture", "ordinary"])
+            additionalArguments: ["--max-model-sign-in-fixture", "ordinary"])
         let app = try XCTUnwrap(self.app)
         let modelMenu = self.inlineModelChip(in: app)
         XCTAssertTrue(modelMenu.waitForExistence(timeout: 8))
@@ -1129,8 +1129,8 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             additionalArguments: [
-                "--aurotrone-model-sign-in-fixture", "ordinary",
-                "--aurotrone-hold-initial-chat-run", "--aurotrone-startup-status-fixture",
+                "--max-model-sign-in-fixture", "ordinary",
+                "--max-hold-initial-chat-run", "--max-startup-status-fixture",
             ])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -1151,8 +1151,8 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             additionalArguments: [
-                "--aurotrone-model-sign-in-fixture", "ordinary",
-                "--aurotrone-hold-initial-chat-run", "--aurotrone-startup-status-fixture",
+                "--max-model-sign-in-fixture", "ordinary",
+                "--max-hold-initial-chat-run", "--max-startup-status-fixture",
             ])
         let app = try XCTUnwrap(self.app)
         let input = self.chatMessageInput(in: app)
@@ -1181,7 +1181,7 @@ extension AurotroneSnapshotUITests {
     func testModelSignInRemainsReachableWithoutModelChoices() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-model-sign-in-fixture", "empty"])
+            additionalArguments: ["--max-model-sign-in-fixture", "empty"])
         let app = try XCTUnwrap(self.app)
         let modelMenu = self.inlineModelChip(in: app)
         XCTAssertTrue(modelMenu.waitForExistence(timeout: 8))
@@ -1193,7 +1193,7 @@ extension AurotroneSnapshotUITests {
     func testModelSignInRemainsReachableWithoutModelMutationPermission() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--aurotrone-model-sign-in-fixture", "read-only"])
+            additionalArguments: ["--max-model-sign-in-fixture", "read-only"])
         let app = try XCTUnwrap(self.app)
         self.openSignInMenu(in: app, modelChangesEnabled: false)
         self.assertModelSignInSheetOpens(in: app)
@@ -1229,9 +1229,9 @@ extension AurotroneSnapshotUITests {
             self.launchApp(
                 for: Self.chatScreenshotTarget,
                 additionalArguments: [
-                    "--aurotrone-model-selection-target", target,
-                    "-aurotrone.chat.modelFavorites", "",
-                    "-aurotrone.chat.modelRecents", "",
+                    "--max-model-selection-target", target,
+                    "-max.chat.modelFavorites", "",
+                    "-max.chat.modelRecents", "",
                 ])
             let app = try XCTUnwrap(self.app)
             let inlineModel = self.inlineModelChip(in: app)

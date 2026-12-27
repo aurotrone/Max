@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 @preconcurrency import UserNotifications
 
@@ -16,7 +16,7 @@ struct SimulatorCapabilityProbeView: View {
                 .frame(width: 1, height: 1)
                 .allowsHitTesting(false)
                 .accessibilityElement(children: .ignore)
-                .accessibilityIdentifier("Aurotrone.CapabilityProbe")
+                .accessibilityIdentifier("Max.CapabilityProbe")
                 .accessibilityLabel(Text(verbatim: "Simulator capability probe"))
                 .accessibilityValue(self.outcome)
                 .task(id: self.scenePhase) {
@@ -40,8 +40,8 @@ struct SimulatorCapabilityProbeView: View {
     private static var selectedMode: SimulatorCapabilityProbe.Mode? {
         let process = ProcessInfo.processInfo
         let arguments = process.arguments
-        guard process.environment["AUROTRONE_SIMULATOR_FIDELITY"] == "1",
-              let index = arguments.firstIndex(of: "--aurotrone-simulator-capability"),
+        guard process.environment["MAX_SIMULATOR_FIDELITY"] == "1",
+              let index = arguments.firstIndex(of: "--max-simulator-capability"),
               arguments.indices.contains(index + 1)
         else { return nil }
         return SimulatorCapabilityProbe.Mode(rawValue: arguments[index + 1])
@@ -72,7 +72,7 @@ private enum SimulatorCapabilityProbe {
     }
 
     private static func network() async throws {
-        guard let rawURL = ProcessInfo.processInfo.environment["AUROTRONE_FIDELITY_LOOPBACK_URL"],
+        guard let rawURL = ProcessInfo.processInfo.environment["MAX_FIDELITY_LOOPBACK_URL"],
               let url = URL(string: rawURL),
               url.scheme == "http", url.host == "127.0.0.1", url.path == "/health"
         else { throw Failure(phase: "loopback-input") }
@@ -109,9 +109,9 @@ private enum SimulatorCapabilityProbe {
         }
         guard case .provisional = status else { throw Failure(phase: "authorization-status") }
 
-        let deliveredID = "aurotrone-fidelity-delivered-\(UUID().uuidString)"
-        let deliveredControlID = "aurotrone-fidelity-delivered-control-\(UUID().uuidString)"
-        let pendingID = "aurotrone-fidelity-pending-\(UUID().uuidString)"
+        let deliveredID = "max-fidelity-delivered-\(UUID().uuidString)"
+        let deliveredControlID = "max-fidelity-delivered-control-\(UUID().uuidString)"
+        let pendingID = "max-fidelity-pending-\(UUID().uuidString)"
         let identifiers = [deliveredID, deliveredControlID, pendingID]
         defer {
             center.removePendingNotificationRequests(withIdentifiers: identifiers)
@@ -201,11 +201,11 @@ private enum SimulatorCapabilityProbe {
 
     private static func request(identifier: String, delay: TimeInterval) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
-        content.title = "Aurotrone simulator fidelity"
+        content.title = "Max simulator fidelity"
         content.body = "Synthetic notification delivery probe"
         content.interruptionLevel = .passive
         content.userInfo = [
-            "aurotrone": [
+            "max": [
                 "kind": ApprovalNotificationBridge.exec.requestedKind,
                 "approvalId": UUID().uuidString,
                 "gatewayDeviceId": UUID().uuidString,

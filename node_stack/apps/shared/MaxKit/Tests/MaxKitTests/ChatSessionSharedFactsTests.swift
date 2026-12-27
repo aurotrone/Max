@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import Testing
 
 struct ChatSessionSharedFactsTests {
@@ -19,10 +19,10 @@ struct ChatSessionSharedFactsTests {
           {"key":"three","icon":"calendar","owner":null}]}
         """#.utf8)
         let decoder = JSONDecoder()
-        #expect(try decoder.decode(AurotroneChatSessionsListResponse.self, from: compact).sessions ==
-            decoder.decode(AurotroneChatSessionsListResponse.self, from: full).sessions)
+        #expect(try decoder.decode(MaxChatSessionsListResponse.self, from: compact).sessions ==
+            decoder.decode(MaxChatSessionsListResponse.self, from: full).sessions)
         #expect(throws: DecodingError.self) {
-            try decoder.decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
+            try decoder.decode(MaxChatSessionsListResponse.self, from: Data(#"""
             {"sharedFacts":[{"pinned":true}],"sessions":[{"key":"bad","sharedFacts":[1]}]}
             """#.utf8))
         }
@@ -62,19 +62,19 @@ struct ChatSessionSharedFactsTests {
            "reasoningLevel":"high"},
           {"key":"three"}]}
         """#.utf8)
-        let page = try await GatewayPayloadDecoding.decode(AurotroneChatSessionsListResponse.self, from: compact)
-        let expected = try await GatewayPayloadDecoding.decode(AurotroneChatSessionsListResponse.self, from: full)
+        let page = try await GatewayPayloadDecoding.decode(MaxChatSessionsListResponse.self, from: compact)
+        let expected = try await GatewayPayloadDecoding.decode(MaxChatSessionsListResponse.self, from: full)
         #expect(page.sessions == expected.sessions)
         #expect(page.count == 3 && page.totalCount == 4 && page.offset == 0)
         #expect(page.nextOffset == 3 && page.nextOffsetPresent && page.hasMore == true)
-        let next = try await GatewayPayloadDecoding.decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
+        let next = try await GatewayPayloadDecoding.decode(MaxChatSessionsListResponse.self, from: Data(#"""
         {"offset":3,"nextOffset":null,"hasMore":false,"sharedFacts":[{"label":"Next page","pinned":false}],
          "sessions":[{"key":"four","sharedFacts":[0]}]}
         """#.utf8))
         #expect(next.sessions == [.init(key: "four", label: "Next page", pinned: false)])
         #expect(next.nextOffset == nil && next.nextOffsetPresent && next.hasMore == false)
         let restored = try JSONDecoder().decode(
-            AurotroneChatSessionsListResponse.self, from: JSONEncoder().encode(page))
+            MaxChatSessionsListResponse.self, from: JSONEncoder().encode(page))
         #expect(restored.sessions == expected.sessions)
     }
 }

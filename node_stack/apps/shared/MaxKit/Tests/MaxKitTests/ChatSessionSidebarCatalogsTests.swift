@@ -1,9 +1,9 @@
 #if os(macOS)
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import SwiftUI
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 private final class CatalogTestQueue<Value: Sendable> {
@@ -60,7 +60,7 @@ private final class CatalogTestClock {
 @MainActor
 private final class CatalogTestFixture {
     struct Call: Sendable {
-        let request: AurotroneChatGatewayRequest
+        let request: MaxChatGatewayRequest
         let reply: CheckedContinuation<Data, any Error>
         let completion: CatalogTestQueue<Bool>
     }
@@ -68,7 +68,7 @@ private final class CatalogTestFixture {
     let calls = CatalogTestQueue<Call>()
     let clock = CatalogTestClock()
     let owner: ChatSessionSidebarCatalogs
-    let events = AsyncStream<AurotroneSidebarCatalogEvent>.makeStream()
+    let events = AsyncStream<MaxSidebarCatalogEvent>.makeStream()
     var intercept: ((Call) -> Bool)?
     private let suite = "ChatSessionSidebarCatalogsTests.\(UUID().uuidString)"
     private let defaults: UserDefaults
@@ -98,7 +98,7 @@ private final class CatalogTestFixture {
         _ data: Data, profile: String = "profile-a", allowsArchive: Bool = true) async
         -> CatalogTestClock.Wait
     {
-        let event = AurotroneSidebarCatalogEvent.connected(.init(
+        let event = MaxSidebarCatalogEvent.connected(.init(
             profileID: profile,
             allowsArchive: allowsArchive,
             request: { request in
@@ -149,7 +149,7 @@ struct ChatSessionSidebarCatalogsTests {
     }
 
     @discardableResult
-    private func load(_ fixture: CatalogTestFixture, _ id: String, _ page: Data) async -> AurotroneChatGatewayRequest {
+    private func load(_ fixture: CatalogTestFixture, _ id: String, _ page: Data) async -> MaxChatGatewayRequest {
         let task = Task { await fixture.owner.loadMore(id) }
         let call = await fixture.calls.next()
         call.reply.resume(returning: page)
@@ -531,7 +531,7 @@ struct ChatSessionSidebarCatalogsTests {
         fixture.owner.setGrouping(.person)
         #expect(fixture.owner.groups(rows).map(\.id) == ["person:profile:same", "person:agent:same", ""])
         let live = try JSONDecoder().decode(
-            AurotroneChatSessionEntry.self,
+            MaxChatSessionEntry.self,
             from: Data(#"{"key":"agent:main:live"}"#.utf8))
         #expect(ChatSessionSidebarCatalogs.filtered(rows, owner: "alias-a", live: [live.key: live])
             .map(\.threadid) == ["Thread:A/B"])
@@ -556,7 +556,7 @@ struct ChatSessionSidebarCatalogsTests {
         fixture.owner.isRendered = true
         let suite = "ChatCatalogSelection.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: key,
             transport: ContextUsageTestTransport(),
             activeAgentId: "main",
@@ -565,8 +565,8 @@ struct ChatSessionSidebarCatalogsTests {
             model.detachTransport()
             defaults.removePersistentDomain(forName: suite)
         }
-        let ordinary = AurotroneChatSessionEntry(key: "agent:main:ordinary", agentId: "main")
-        let catalog = AurotroneChatSessionEntry(key: key, agentId: "main")
+        let ordinary = MaxChatSessionEntry(key: "agent:main:ordinary", agentId: "main")
+        let catalog = MaxChatSessionEntry(key: key, agentId: "main")
         model.sessions = adopted ? [ordinary, catalog] : [ordinary]
         let sidebar = ChatSessionSidebar(
             viewModel: model,
@@ -575,14 +575,14 @@ struct ChatSessionSidebarCatalogsTests {
             previews: ChatSessionSidebarPreviews(),
             menuActions: ChatSessionSidebarActions(),
             catalogData: fixture.owner)
-        let catalogID = AurotroneChatSessionSidebarData.identity(catalog)
+        let catalogID = MaxChatSessionSidebarData.identity(catalog)
         let sections = sidebar.interactionSections()
         let binding = sidebar.batchSelectionBinding(
             visibleRows: sidebar.visibleInteractionRows(sections),
             renderedRows: sidebar.renderedInteractionRows(sections.flatMap(\.nodes).flatMap(\.previewSessions)))
         #expect(binding.wrappedValue == [catalogID])
-        binding.wrappedValue = [catalogID, AurotroneChatSessionSidebarData.identity(ordinary)]
-        #expect(sidebar.batch.selection.keys == [AurotroneChatSessionSidebarData.identity(ordinary)])
+        binding.wrappedValue = [catalogID, MaxChatSessionSidebarData.identity(ordinary)]
+        #expect(sidebar.batch.selection.keys == [MaxChatSessionSidebarData.identity(ordinary)])
         #expect(!binding.wrappedValue.contains(catalogID))
     }
 

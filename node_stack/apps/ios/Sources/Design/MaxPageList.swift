@@ -1,12 +1,12 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
-extension AurotroneBrand {
+extension MaxBrand {
     /// Grouped rows on a page. Light keeps the system's white row. Dark lifts it to the raised surface,
     /// because the system's dark row is the same tone as the chat background and would disappear on it.
     static let pageRow = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? AurotroneIOSBrand.raisedSurface.resolvedColor(with: traits)
+            ? MaxIOSBrand.raisedSurface.resolvedColor(with: traits)
             : UIColor.secondarySystemGroupedBackground.resolvedColor(with: traits)
     })
 }
@@ -14,16 +14,16 @@ extension AurotroneBrand {
 /// The grouped list of a page opened from the sidebar: the chat's background behind rows that keep
 /// their contrast on it. Use it instead of an inset grouped `List`, which starts on the system's
 /// black (dark) or gray (light) grouped background.
-struct AurotronePageList<Content: View>: View {
+struct MaxPageList<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
         List {
             // A row that sets its own background (a clear tip or progress row) keeps it: the nearer modifier wins.
-            self.content.listRowBackground(AurotroneBrand.pageRow)
+            self.content.listRowBackground(MaxBrand.pageRow)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background(AurotroneProBackground())
+        .background(MaxProBackground())
     }
 }

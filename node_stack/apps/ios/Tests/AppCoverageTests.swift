@@ -1,7 +1,7 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct AppCoverageTests {
     @Test @MainActor func `node app model updates backgrounded state`() {
@@ -28,7 +28,7 @@ struct AppCoverageTests {
         #expect(appModel.voiceWake._test_isSuppressedForBackground())
         let blocked = await appModel.handleInvoke(BridgeInvokeRequest(
             id: "initial-scene-blocked",
-            command: AurotroneTalkCommand.pttStart.rawValue))
+            command: MaxTalkCommand.pttStart.rawValue))
         #expect(!blocked.ok)
 
         appModel.setScenePhase(.active)
@@ -37,11 +37,11 @@ struct AppCoverageTests {
         #expect(!appModel.voiceWake._test_isSuppressedForBackground())
         let admitted = await appModel.handleInvoke(BridgeInvokeRequest(
             id: "initial-scene-active",
-            command: AurotroneTalkCommand.pttStart.rawValue))
+            command: MaxTalkCommand.pttStart.rawValue))
         #expect(admitted.ok)
         _ = await appModel.handleInvoke(BridgeInvokeRequest(
             id: "initial-scene-cleanup",
-            command: AurotroneTalkCommand.pttCancel.rawValue))
+            command: MaxTalkCommand.pttCancel.rawValue))
     }
 
     @Test @MainActor func `voice wake start reports unsupported on simulator`() async {

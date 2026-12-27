@@ -1,7 +1,7 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatAgentActivity
-import ai.aurotrone.app.chat.ChatToolActivity
+import ai.max.app.chat.ChatAgentActivity
+import ai.max.app.chat.ChatToolActivity
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -12,13 +12,13 @@ class ToolActivityPresentationTest {
   @Test
   fun `summaries consume prepared titles and outcomes instead of tool names`() {
     val quiet =
-      ai.aurotrone.app.chat
+      ai.max.app.chat
         .ChatAgentActivity("wait", "tool", "end", "Wait", status = "completed", hideFromChannelProgress = true)
     val failed =
-      ai.aurotrone.app.chat
+      ai.max.app.chat
         .ChatAgentActivity("failed", "tool", "end", "Check process", status = "failed")
     val unknown =
-      ai.aurotrone.app.chat
+      ai.max.app.chat
         .ChatAgentActivity("unknown", "tool", "end", "Outcome unknown")
     val skipped = ChatAgentActivity("skipped", "tool", "end", "Read draft", status = "skipped")
     val tools =

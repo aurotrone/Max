@@ -75,7 +75,7 @@ try {
     name,
     ...restrictions,
     "--env",
-    "AUROTRONE_CONTROL_UI_BUILD_ID=e2e",
+    "MAX_CONTROL_UI_BUILD_ID=e2e",
     "--env",
     `GITHUB_SHA=${candidate}`,
     "--workdir",

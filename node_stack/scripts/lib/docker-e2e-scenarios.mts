@@ -33,7 +33,7 @@ type LaneOptions = Partial<Omit<DockerE2eLane, "e2eImageKind" | "name">> & {
 
 const LIVE_DOCKER_DEFAULT_HARNESS_DIR =
   /[\\/]\.release-harness[\\/]/u.test(fileURLToPath(import.meta.url)) &&
-  process.env.AUROTRONE_DOCKER_E2E_REPO_ROOT
+  process.env.MAX_DOCKER_E2E_REPO_ROOT
     ? ".release-harness"
     : ".";
 const LIVE_ACP_TIMEOUT_MS = 20 * 60 * 1000;
@@ -41,24 +41,24 @@ const LIVE_CLI_TIMEOUT_MS = 20 * 60 * 1000;
 const LIVE_PROFILE_TIMEOUT_MS = 30 * 60 * 1000;
 const OPENWEBUI_TIMEOUT_MS = 20 * 60 * 1000;
 const RELEASE_OPENWEBUI_COMMAND =
-  "AUROTRONE_OPENWEBUI_MODEL=openai/gpt-5.4-mini AUROTRONE_OPENWEBUI_PROVIDER_TIMEOUT_SECONDS=300 AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:openwebui";
+  "MAX_OPENWEBUI_MODEL=openai/gpt-5.4-mini MAX_OPENWEBUI_PROVIDER_TIMEOUT_SECONDS=300 MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:openwebui";
 export const BUNDLED_PLUGIN_INSTALL_UNINSTALL_SHARDS = 24;
 const upgradeSurvivorCommand = upgradeSurvivorScriptCommand();
 const publishedUpgradeSurvivorCommand = upgradeSurvivorScriptCommand(
-  "AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 AUROTRONE_UPGRADE_SURVIVOR_COMMAND_TIMEOUT=1500s",
-  'export AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC="${AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC:-aurotrone@latest}"; export AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT="${AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT:-2280s}"',
+  "MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 MAX_UPGRADE_SURVIVOR_COMMAND_TIMEOUT=1500s",
+  'export MAX_UPGRADE_SURVIVOR_BASELINE_SPEC="${MAX_UPGRADE_SURVIVOR_BASELINE_SPEC:-max@latest}"; export MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT="${MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT:-2280s}"',
 );
 const rootManagedVpsUpgradeCommand = upgradeSurvivorScriptCommand(
-  "AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 AUROTRONE_UPGRADE_SURVIVOR_ROOT_MANAGED_VPS=1",
-  'export AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC="${AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC:-aurotrone@latest}"; export AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT="${AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT:-1500s}"',
+  "MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 MAX_UPGRADE_SURVIVOR_ROOT_MANAGED_VPS=1",
+  'export MAX_UPGRADE_SURVIVOR_BASELINE_SPEC="${MAX_UPGRADE_SURVIVOR_BASELINE_SPEC:-max@latest}"; export MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT="${MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT:-1500s}"',
 );
 const updateRestartAuthCommand = upgradeSurvivorScriptCommand(
-  "AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE=auto-auth AUROTRONE_UPGRADE_SURVIVOR_COMMAND_TIMEOUT=1500s",
-  'export AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC="${AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC:-aurotrone@latest}"; export AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT="${AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT:-3420s}"',
+  "MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE=auto-auth MAX_UPGRADE_SURVIVOR_COMMAND_TIMEOUT=1500s",
+  'export MAX_UPGRADE_SURVIVOR_BASELINE_SPEC="${MAX_UPGRADE_SURVIVOR_BASELINE_SPEC:-max@latest}"; export MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT="${MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT:-3420s}"',
 );
 const updateMigrationCommand = upgradeSurvivorScriptCommand(
-  "AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 AUROTRONE_UPGRADE_SURVIVOR_COMMAND_TIMEOUT=1500s",
-  'export AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC="${AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC:-aurotrone@latest}"; export AUROTRONE_UPGRADE_SURVIVOR_SCENARIO="${AUROTRONE_UPGRADE_SURVIVOR_SCENARIO:-plugin-deps-cleanup}"; export AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT="${AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT:-2700s}"',
+  "MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 MAX_UPGRADE_SURVIVOR_COMMAND_TIMEOUT=1500s",
+  'export MAX_UPGRADE_SURVIVOR_BASELINE_SPEC="${MAX_UPGRADE_SURVIVOR_BASELINE_SPEC:-max@latest}"; export MAX_UPGRADE_SURVIVOR_SCENARIO="${MAX_UPGRADE_SURVIVOR_SCENARIO:-plugin-deps-cleanup}"; export MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT="${MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT:-2700s}"',
 );
 const updateFirstHopCompatLaneOptions = {
   resources: ["service"],
@@ -70,18 +70,18 @@ const updateFirstHopCompatLanes = [
   ...listRecordedFirstHopSourceVersions().map((version) =>
     npmLane(updateFirstHopCompatLaneName(version), {
       ...updateFirstHopCompatLaneOptions,
-      command: `AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP=1 AUROTRONE_UPDATE_FIRST_HOP_SCENARIO=source AUROTRONE_UPDATE_FIRST_HOP_SOURCE_VERSIONS=${version} AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:update-first-hop-compat`,
+      command: `MAX_QA_ALLOW_UPDATE_FIRST_HOP=1 MAX_UPDATE_FIRST_HOP_SCENARIO=source MAX_UPDATE_FIRST_HOP_SOURCE_VERSIONS=${version} MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:update-first-hop-compat`,
     }),
   ),
   npmLane(UPDATE_FIRST_HOP_MISSING_LOAD_PATH_LANE, {
     ...updateFirstHopCompatLaneOptions,
     command:
-      "AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP=1 AUROTRONE_UPDATE_FIRST_HOP_SCENARIO=missing-load-path AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:update-first-hop-compat",
+      "MAX_QA_ALLOW_UPDATE_FIRST_HOP=1 MAX_UPDATE_FIRST_HOP_SCENARIO=missing-load-path MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:update-first-hop-compat",
   }),
 ];
-const CODEX_HARNESS_API_KEY_ENV = "AUROTRONE_LIVE_CODEX_HARNESS_AUTH=api-key";
+const CODEX_HARNESS_API_KEY_ENV = "MAX_LIVE_CODEX_HARNESS_AUTH=api-key";
 const npmOnboardLaneOptions = {
-  prepublishPluginPackages: ["@aurotrone/codex"],
+  prepublishPluginPackages: ["@max/codex"],
   resources: ["service"],
   stateScenario: "empty",
   weight: 3,
@@ -94,12 +94,12 @@ export function liveDockerScriptCommand(
 ) {
   const prefix = envPrefix ? `${envPrefix} ` : "";
   const shellPrelude = options.shellPrelude ? `${options.shellPrelude}; ` : "";
-  const skipBuild = options.skipBuild === false ? "" : "AUROTRONE_SKIP_DOCKER_BUILD=1 ";
-  return `${prefix}${skipBuild}bash -c '${shellPrelude}harness="\${AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR:-${LIVE_DOCKER_DEFAULT_HARNESS_DIR}}"; AUROTRONE_LIVE_DOCKER_REPO_ROOT="\${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$PWD}" bash "$harness/scripts/${script}"'`;
+  const skipBuild = options.skipBuild === false ? "" : "MAX_SKIP_DOCKER_BUILD=1 ";
+  return `${prefix}${skipBuild}bash -c '${shellPrelude}harness="\${MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR:-${LIVE_DOCKER_DEFAULT_HARNESS_DIR}}"; MAX_LIVE_DOCKER_REPO_ROOT="\${MAX_DOCKER_E2E_REPO_ROOT:-$PWD}" bash "$harness/scripts/${script}"'`;
 }
 
 function upgradeSurvivorScriptCommand(envPrefix = "", shellPrelude = "") {
-  const rootPrefix = 'AUROTRONE_DOCKER_E2E_REPO_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$PWD}"';
+  const rootPrefix = 'MAX_DOCKER_E2E_REPO_ROOT="${MAX_DOCKER_E2E_REPO_ROOT:-$PWD}"';
   return liveDockerScriptCommand(
     "e2e/upgrade-survivor-docker.sh",
     envPrefix ? `${rootPrefix} ${envPrefix}` : rootPrefix,
@@ -110,7 +110,7 @@ function upgradeSurvivorScriptCommand(envPrefix = "", shellPrelude = "") {
 function lane(name: string, options: LaneOptions = {}): DockerE2eLane {
   return {
     cacheKey: options.cacheKey,
-    command: options.command ?? `AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:${name}`,
+    command: options.command ?? `MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:${name}`,
     e2eImageKind:
       options.e2eImageKind === false
         ? undefined
@@ -193,7 +193,7 @@ const bundledPluginInstallUninstallLanes = Array.from(
   { length: BUNDLED_PLUGIN_INSTALL_UNINSTALL_SHARDS },
   (_, index) =>
     lane(`bundled-plugin-install-uninstall-${index}`, {
-      command: `AUROTRONE_BUNDLED_PLUGIN_SWEEP_TOTAL=${BUNDLED_PLUGIN_INSTALL_UNINSTALL_SHARDS} AUROTRONE_BUNDLED_PLUGIN_SWEEP_INDEX=${index} AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:bundled-plugin-install-uninstall`,
+      command: `MAX_BUNDLED_PLUGIN_SWEEP_TOTAL=${BUNDLED_PLUGIN_INSTALL_UNINSTALL_SHARDS} MAX_BUNDLED_PLUGIN_SWEEP_INDEX=${index} MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:bundled-plugin-install-uninstall`,
       estimateSeconds: 120,
       resources: ["npm"],
       stateScenario: "empty",
@@ -202,14 +202,14 @@ const bundledPluginInstallUninstallLanes = Array.from(
 
 export const mainLanes: DockerE2eLane[] = [
   lane("container-image-upgrade", {
-    command: "AUROTRONE_SKIP_DOCKER_BUILD=0 pnpm test:docker:container-image-upgrade",
+    command: "MAX_SKIP_DOCKER_BUILD=0 pnpm test:docker:container-image-upgrade",
     e2eImageKind: false,
     resources: ["docker", "service"],
     timeoutMs: 30 * 60 * 1000,
     weight: 4,
   }),
   lane("docker-selected-plugins", {
-    command: "AUROTRONE_SKIP_DOCKER_BUILD=0 pnpm test:docker:selected-plugins",
+    command: "MAX_SKIP_DOCKER_BUILD=0 pnpm test:docker:selected-plugins",
     e2eImageKind: false,
     estimateSeconds: 600,
     resources: ["docker"],
@@ -227,7 +227,7 @@ export const mainLanes: DockerE2eLane[] = [
     weight: 3,
   }),
   npmLane("docker-package-install", {
-    command: "AUROTRONE_SKIP_DOCKER_BUILD=0 pnpm test:docker:package-install",
+    command: "MAX_SKIP_DOCKER_BUILD=0 pnpm test:docker:package-install",
     e2eImageKind: false,
     needsPackage: true,
     stateScenario: "empty",
@@ -250,7 +250,7 @@ export const mainLanes: DockerE2eLane[] = [
   liveLane("live-gateway", {
     command: liveDockerScriptCommand(
       "test-live-gateway-models-docker.sh",
-      "AUROTRONE_LIVE_GATEWAY_PROVIDERS=claude-cli,google-gemini-cli",
+      "MAX_LIVE_GATEWAY_PROVIDERS=claude-cli,google-gemini-cli",
     ),
     providers: ["claude-cli", "google-gemini-cli"],
     timeoutMs: LIVE_PROFILE_TIMEOUT_MS,
@@ -263,7 +263,7 @@ export const mainLanes: DockerE2eLane[] = [
     liveLane(`live-cli-backend-${agent}`, {
       command: liveDockerScriptCommand(
         "test-live-cli-backend-docker.sh",
-        `AUROTRONE_LIVE_CLI_BACKEND_MODEL=${provider}/${model}`,
+        `MAX_LIVE_CLI_BACKEND_MODEL=${provider}/${model}`,
       ),
       cacheKey: `cli-backend-${agent}`,
       provider,
@@ -276,7 +276,7 @@ export const mainLanes: DockerE2eLane[] = [
     stateScenario: "empty",
   }),
   npmLane("codex-on-demand", {
-    prepublishPluginPackages: ["@aurotrone/codex"],
+    prepublishPluginPackages: ["@max/codex"],
     resources: ["service"],
     stateScenario: "empty",
     weight: 3,
@@ -288,7 +288,7 @@ export const mainLanes: DockerE2eLane[] = [
     timeoutMs: 20 * 60 * 1000,
   }),
   serviceLane("codex-media-path", {
-    prepublishPluginPackages: ["@aurotrone/codex"],
+    prepublishPluginPackages: ["@max/codex"],
     resources: ["npm"],
     stateScenario: "empty",
     weight: 3,
@@ -297,17 +297,17 @@ export const mainLanes: DockerE2eLane[] = [
   ...["discord", "slack"].map((channel) =>
     npmLane(`npm-onboard-${channel}-channel-agent`, {
       ...npmOnboardLaneOptions,
-      command: `AUROTRONE_NPM_ONBOARD_CHANNEL=${channel} AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:npm-onboard-channel-agent`,
+      command: `MAX_NPM_ONBOARD_CHANNEL=${channel} MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:npm-onboard-channel-agent`,
     }),
   ),
   ...["discord", "slack"].map((channel) =>
     npmLane(`npm-onboard-${channel}-candidate-channel-agent`, {
       command: liveDockerScriptCommand(
         "e2e/npm-onboard-channel-agent-docker.sh",
-        `AUROTRONE_NPM_ONBOARD_CHANNEL=${channel} AUROTRONE_NPM_ONBOARD_USE_SOURCE_PLUGIN_PACKAGE=1`,
+        `MAX_NPM_ONBOARD_CHANNEL=${channel} MAX_NPM_ONBOARD_USE_SOURCE_PLUGIN_PACKAGE=1`,
       ),
       ...npmOnboardLaneOptions,
-      prepublishPluginPackages: ["@aurotrone/codex", `@aurotrone/${channel}`],
+      prepublishPluginPackages: ["@max/codex", `@max/${channel}`],
     }),
   ),
   npmLane("release-user-journey", {
@@ -362,7 +362,7 @@ export const mainLanes: DockerE2eLane[] = [
     weight: 3,
   }),
   serviceLane("mcp-code-mode-gateway", {
-    prepublishPluginPackages: ["@aurotrone/codex"],
+    prepublishPluginPackages: ["@max/codex"],
     resources: ["npm"],
     stateScenario: "empty",
     weight: 3,
@@ -391,14 +391,14 @@ export const mainLanes: DockerE2eLane[] = [
   upgradeSurvivorLane("upgrade-survivor", upgradeSurvivorCommand, 20 * 60 * 1000),
   upgradeSurvivorLane(
     "release-update-survivor",
-    upgradeSurvivorScriptCommand("AUROTRONE_UPGRADE_SURVIVOR_SCENARIO=release-update"),
+    upgradeSurvivorScriptCommand("MAX_UPGRADE_SURVIVOR_SCENARIO=release-update"),
     55 * 60 * 1000,
     "release-update",
   ),
   upgradeSurvivorLane("published-upgrade-survivor", publishedUpgradeSurvivorCommand, 2580 * 1000),
   npmLane("package-installed-recovery-older-runtime", {
     command: upgradeSurvivorScriptCommand(
-      "AUROTRONE_UPGRADE_SURVIVOR_SCENARIO=package-installed-recovery AUROTRONE_UPGRADE_SURVIVOR_INSTALLED_RECOVERY_CUT=older-runtime AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=0 AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC= AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE=manual AUROTRONE_UPGRADE_SURVIVOR_ROOT_MANAGED_VPS=0 AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS= AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI=0",
+      "MAX_UPGRADE_SURVIVOR_SCENARIO=package-installed-recovery MAX_UPGRADE_SURVIVOR_INSTALLED_RECOVERY_CUT=older-runtime MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=0 MAX_UPGRADE_SURVIVOR_BASELINE_SPEC= MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE=manual MAX_UPGRADE_SURVIVOR_ROOT_MANAGED_VPS=0 MAX_UPGRADE_SURVIVOR_LIVE_MODELS= MAX_UPGRADE_SURVIVOR_LIVE_OPENAI=0",
     ),
     resources: ["service"],
     stateScenario: "empty",
@@ -469,7 +469,7 @@ export const mainLanes: DockerE2eLane[] = [
   }),
   ...bundledPluginInstallUninstallLanes,
   lane("plugins-offline", {
-    command: "AUROTRONE_PLUGINS_E2E_AUROHUB=0 AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:plugins",
+    command: "MAX_PLUGINS_E2E_AUROHUB=0 MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:plugins",
     resources: ["npm", "service"],
     stateScenario: "empty",
     weight: 6,
@@ -500,7 +500,7 @@ export const mainLanes: DockerE2eLane[] = [
   lane("system-agent-first-run", { stateScenario: "empty" }),
   lane("session-runtime-context", { resources: ["service"] }),
   lane("plugin-binding-command-escape", {
-    command: "AUROTRONE_SKIP_DOCKER_BUILD=0 pnpm test:docker:plugin-binding-command-escape",
+    command: "MAX_SKIP_DOCKER_BUILD=0 pnpm test:docker:plugin-binding-command-escape",
     e2eImageKind: false,
     resources: ["npm"],
     stateScenario: "empty",
@@ -521,7 +521,7 @@ export const tailLanes: DockerE2eLane[] = [
   codexHarnessLane("live-codex-harness", CODEX_HARNESS_API_KEY_ENV),
   codexHarnessLane(
     "live-codex-media-path",
-    "AUROTRONE_LIVE_CODEX_HARNESS_AUTH=api-key AUROTRONE_LIVE_CODEX_HARNESS_CHAT_IMAGE_PROBE=1 AUROTRONE_LIVE_CODEX_HARNESS_IMAGE_PROBE=0 AUROTRONE_LIVE_CODEX_HARNESS_MCP_PROBE=0 AUROTRONE_LIVE_CODEX_HARNESS_SUBAGENT_PROBE=0 AUROTRONE_LIVE_CODEX_HARNESS_GUARDIAN_PROBE=0",
+    "MAX_LIVE_CODEX_HARNESS_AUTH=api-key MAX_LIVE_CODEX_HARNESS_CHAT_IMAGE_PROBE=1 MAX_LIVE_CODEX_HARNESS_IMAGE_PROBE=0 MAX_LIVE_CODEX_HARNESS_MCP_PROBE=0 MAX_LIVE_CODEX_HARNESS_SUBAGENT_PROBE=0 MAX_LIVE_CODEX_HARNESS_GUARDIAN_PROBE=0",
   ),
   liveLane("live-subagent-announce", {
     command: liveDockerScriptCommand("test-live-subagent-announce-docker.sh"),
@@ -532,7 +532,7 @@ export const tailLanes: DockerE2eLane[] = [
   }),
   codexHarnessLane(
     "live-codex-bind",
-    `${CODEX_HARNESS_API_KEY_ENV} AUROTRONE_LIVE_CODEX_BIND=1 AUROTRONE_LIVE_CODEX_TEST_FILES=src/gateway/gateway-codex-bind.live.test.ts`,
+    `${CODEX_HARNESS_API_KEY_ENV} MAX_LIVE_CODEX_BIND=1 MAX_LIVE_CODEX_TEST_FILES=src/gateway/gateway-codex-bind.live.test.ts`,
   ),
   liveLane("live-codex-npm-plugin", {
     command: liveDockerScriptCommand("e2e/codex-npm-plugin-live-docker.sh"),
@@ -546,7 +546,7 @@ export const tailLanes: DockerE2eLane[] = [
   liveLane("live-mcp-code-mode-gateway", {
     cacheKey: "mcp-code-mode-gateway",
     e2eImageKind: "functional",
-    prepublishPluginPackages: ["@aurotrone/codex"],
+    prepublishPluginPackages: ["@max/codex"],
     provider: "openai",
     resources: ["npm", "service"],
     stateScenario: "empty",
@@ -554,7 +554,7 @@ export const tailLanes: DockerE2eLane[] = [
   }),
   liveLane("live-plugin-tool", {
     command:
-      "AUROTRONE_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS=300 AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:live-plugin-tool",
+      "MAX_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS=300 MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:live-plugin-tool",
     cacheKey: "plugin-tool",
     e2eImageKind: "bare",
     provider: "openai",
@@ -572,7 +572,7 @@ export const tailLanes: DockerE2eLane[] = [
     liveLane(`live-acp-bind-${agent}`, {
       command: liveDockerScriptCommand(
         "test-live-acp-bind-docker.sh",
-        `AUROTRONE_LIVE_ACP_BIND_AGENT=${agent}${requireTranscript ? " AUROTRONE_LIVE_ACP_BIND_REQUIRE_TRANSCRIPT=1" : ""}`,
+        `MAX_LIVE_ACP_BIND_AGENT=${agent}${requireTranscript ? " MAX_LIVE_ACP_BIND_REQUIRE_TRANSCRIPT=1" : ""}`,
       ),
       cacheKey: `acp-bind-${agent}`,
       provider,
@@ -627,7 +627,7 @@ export const publicInstallerLanes: DockerE2eLane[] = [
   liveLane("install-e2e-openai", {
     command: liveDockerScriptCommand(
       "test-install-sh-e2e-docker.sh",
-      "AUROTRONE_INSTALL_TAG=beta AUROTRONE_E2E_MODELS=openai AUROTRONE_INSTALL_E2E_IMAGE=aurotrone-install-e2e-openai:local AUROTRONE_INSTALL_E2E_AGENT_TOOL_SMOKE=0 AUROTRONE_INSTALL_E2E_OPENAI_MODEL=openai/gpt-5.4-mini AUROTRONE_INSTALL_E2E_AGENT_TURN_TIMEOUT_SECONDS=120 AUROTRONE_INSTALL_E2E_OPENAI_PROVIDER_TIMEOUT_SECONDS=120",
+      "MAX_INSTALL_TAG=beta MAX_E2E_MODELS=openai MAX_INSTALL_E2E_IMAGE=max-install-e2e-openai:local MAX_INSTALL_E2E_AGENT_TOOL_SMOKE=0 MAX_INSTALL_E2E_OPENAI_MODEL=openai/gpt-5.4-mini MAX_INSTALL_E2E_AGENT_TURN_TIMEOUT_SECONDS=120 MAX_INSTALL_E2E_OPENAI_PROVIDER_TIMEOUT_SECONDS=120",
       { skipBuild: false },
     ),
     e2eImageKind: "bare",
@@ -638,7 +638,7 @@ export const publicInstallerLanes: DockerE2eLane[] = [
   liveLane("install-e2e-anthropic", {
     command: liveDockerScriptCommand(
       "test-install-sh-e2e-docker.sh",
-      "AUROTRONE_INSTALL_TAG=beta AUROTRONE_E2E_MODELS=anthropic AUROTRONE_INSTALL_E2E_IMAGE=aurotrone-install-e2e-anthropic:local",
+      "MAX_INSTALL_TAG=beta MAX_E2E_MODELS=anthropic MAX_INSTALL_E2E_IMAGE=max-install-e2e-anthropic:local",
       { skipBuild: false },
     ),
     e2eImageKind: "bare",
@@ -679,7 +679,7 @@ const releasePathPackageUpdateCoreLanes = [
 
 const primaryReleasePathChunks: Record<string, DockerE2eLane[]> = {
   core: [
-    scheduledLane("qr", { command: "AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:qr" }),
+    scheduledLane("qr", { command: "MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:qr" }),
     ...scheduledLaneList(
       "onboard",
       "gateway-network",
@@ -755,7 +755,7 @@ export function releasePathChunkLanes(
   const base = primaryReleasePathChunks[chunk] ?? legacyReleasePathChunks[chunk];
   if (!base) {
     throw new Error(
-      `AUROTRONE_DOCKER_ALL_CHUNK must be one of: ${[
+      `MAX_DOCKER_ALL_CHUNK must be one of: ${[
         ...Object.keys(primaryReleasePathChunks),
         ...Object.keys(legacyReleasePathChunks),
       ].join(", ")}. Got: ${JSON.stringify(chunk)}`,

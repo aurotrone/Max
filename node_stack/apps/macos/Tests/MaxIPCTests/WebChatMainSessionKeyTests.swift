@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct WebChatMainSessionKeyTests {
     @Test func `unavailable endpoint falls back to the main session key`() async {
@@ -15,7 +15,7 @@ struct WebChatMainSessionKeyTests {
     @Test func `config get snapshot main key falls back to main when missing`() throws {
         let json = """
         {
-          "path": "/Users/pete/.aurotrone/aurotrone.json",
+          "path": "/Users/pete/.max/Max.json",
           "exists": true,
           "raw": null,
           "parsed": {},
@@ -31,7 +31,7 @@ struct WebChatMainSessionKeyTests {
     @Test func `config get snapshot keeps the canonical main key`() throws {
         let json = """
         {
-          "path": "/Users/pete/.aurotrone/aurotrone.json",
+          "path": "/Users/pete/.max/Max.json",
           "exists": true,
           "raw": null,
           "parsed": {},

@@ -32,7 +32,7 @@ const DOCS_OR_INSTRUCTIONS = /^(?:docs\/|(?:.+\/)?AGENTS\.md$|(?:.+\/)?CLAUDE\.m
 
 function listChangedPaths(baseSha: string, headSha: string, cwd: string): ChangedPath[] {
   const output = execFileSync(
-    process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git",
+    process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git",
     ["diff", "--name-status", "--no-renames", "-z", `${baseSha}...${headSha}`],
     { cwd, encoding: "utf8" },
   );
@@ -171,7 +171,7 @@ export function resolveCrabboxGatePlan({
   headSha: string;
 }) {
   const actualHead = execFileSync(
-    process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git",
+    process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git",
     ["rev-parse", "HEAD"],
     { cwd, encoding: "utf8" },
   ).trim();

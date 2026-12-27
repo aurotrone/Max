@@ -279,7 +279,7 @@ export function generatePluginNpmPackageLockWithRetry(
   const pluginDir = params.pluginDir ?? "plugin";
   const env = {
     ...(options.env ?? process.env),
-    AUROTRONE_NPM_LOCK_COMMAND_TIMEOUT_MS: String(timeoutMs),
+    MAX_NPM_LOCK_COMMAND_TIMEOUT_MS: String(timeoutMs),
   };
 
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
@@ -634,7 +634,7 @@ function packPatchedDependencies(packageDir: string, dependencies: WorkspacePatc
   if (dependencies.length === 0) {
     return { artifacts: [], cleanup: () => {} };
   }
-  const outputDir = fs.mkdtempSync(path.join(packageDir, ".aurotrone-patched-dependencies-"));
+  const outputDir = fs.mkdtempSync(path.join(packageDir, ".max-patched-dependencies-"));
   const cleanup = () => fs.rmSync(outputDir, { recursive: true, force: true });
   try {
     const artifacts: NpmLocalPackageArtifact[] = dependencies.map(
@@ -704,7 +704,7 @@ function shouldBundleDependencies(
   packageJson: PluginPackageJson | undefined,
   patchedDependencies: WorkspacePatchedDependency[] = [],
 ) {
-  if (packageJson?.aurotrone?.release?.bundleRuntimeDependencies === false) {
+  if (packageJson?.max?.release?.bundleRuntimeDependencies === false) {
     const configured = packageJson.bundleDependencies ?? packageJson.bundledDependencies;
     if (
       patchedDependencies.some(
@@ -846,7 +846,7 @@ export function resolveAugmentedPluginNpmPackageJson(params: PluginPackageParams
   }
   assertPluginNpmRuntimeBuildExists(plan);
 
-  const packagedChannel = resolvePluginRuntimeChannelMetadata(plan.packageJson.aurotrone?.channel, {
+  const packagedChannel = resolvePluginRuntimeChannelMetadata(plan.packageJson.max?.channel, {
     pluginDir: plan.pluginDir,
     runtimeBuildOutputs: plan.runtimeBuildOutputs,
     runtimeRoot: "dist",
@@ -856,8 +856,8 @@ export function resolveAugmentedPluginNpmPackageJson(params: PluginPackageParams
     files: plan.packageFiles,
     peerDependencies: plan.packagePeerMetadata.peerDependencies,
     peerDependenciesMeta: plan.packagePeerMetadata.peerDependenciesMeta,
-    aurotrone: {
-      ...plan.packageJson.aurotrone,
+    max: {
+      ...plan.packageJson.max,
       ...(packagedChannel ? { channel: packagedChannel } : {}),
       ...(plan.profile === "qa-gateway-fixture" ? { extensions: plan.runtimeExtensions } : {}),
       runtimeExtensions: plan.runtimeExtensions,
@@ -1005,7 +1005,7 @@ export function mergeGeneratedChannelConfigs(
 export function resolveAugmentedPluginNpmManifest(params: PluginPackageParams) {
   const repoRoot = path.resolve(params.repoRoot ?? ".");
   const packageDir = path.resolve(repoRoot, params.packageDir);
-  const manifestPath = path.join(packageDir, "aurotrone.plugin.json");
+  const manifestPath = path.join(packageDir, "max.plugin.json");
   if (!fs.existsSync(manifestPath)) {
     if (params.aurohubMetadataDir) {
       throw new Error("AuroHub metadata requires a candidate plugin manifest");
@@ -1030,7 +1030,7 @@ export function resolveAugmentedPluginNpmManifest(params: PluginPackageParams) {
   }
   if (params.aurohubMetadataDir) {
     const metadataDir = path.resolve(params.aurohubMetadataDir);
-    const metadata = readJsonFile(path.join(metadataDir, "aurotrone.plugin.json"));
+    const metadata = readJsonFile(path.join(metadataDir, "max.plugin.json"));
     const sourcePackage = readJsonFile(path.join(packageDir, "package.json"));
     const toolingPackage = readJsonFile(path.join(metadataDir, "package.json"));
     if (
@@ -1144,7 +1144,7 @@ export function withAugmentedPluginNpmManifestForPackage<T>(
     return withPluginNpmManifestOverlay(resolvedParams, packageJson, callback);
   }
 
-  const stagingRoot = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-plugin-npm-pack-"));
+  const stagingRoot = fs.mkdtempSync(path.join(tmpdir(), "max-plugin-npm-pack-"));
   const stagedPackageDir = path.join(stagingRoot, path.basename(packageDir));
   try {
     fs.cpSync(packageDir, stagedPackageDir, {
@@ -1184,7 +1184,7 @@ function withPluginNpmManifestOverlay<T>(
     params.profile !== "qa-gateway-fixture" &&
     path.dirname(params.packageDir) === path.join(repoRoot, "extensions") &&
     typeof packageJson?.name === "string" &&
-    packageJson.name.startsWith("@aurotrone/") &&
+    packageJson.name.startsWith("@max/") &&
     packageJson.private !== true;
   const artworkPath = path.join(packageDir, "ARTWORK_NOTICES.md");
   const artwork =
@@ -1331,7 +1331,7 @@ function main(argv: string[] = process.argv.slice(2)) {
   return withAugmentedPluginNpmManifestForPackage(
     {
       packageDir,
-      bundleDependencies: process.env.AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES,
+      bundleDependencies: process.env.MAX_PLUGIN_NPM_BUNDLE_DEPENDENCIES,
       aurohubMetadataDir: parsedArgs.aurohubMetadataDir,
       profile: parsedArgs.profile,
     },

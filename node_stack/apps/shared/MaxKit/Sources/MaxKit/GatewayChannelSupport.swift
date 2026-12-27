@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 func gatewayIntValue(_ value: Any?) -> Int? {
     if let value = value as? Int {

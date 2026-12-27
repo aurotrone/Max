@@ -1,5 +1,5 @@
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 final class ChatComposerAddRulesTests: XCTestCase {
     func testCornerTapsMarkInOrderAndUnmark() {
@@ -27,47 +27,47 @@ final class ChatComposerAddRulesTests: XCTestCase {
 
     @MainActor
     func testSkillGoesInFrontOfTheDraftAndKeepsIt() {
-        XCTAssertEqual(AurotroneChatViewModel.draft("", insertingCommand: "/github", commands: []), "/github ")
+        XCTAssertEqual(MaxChatViewModel.draft("", insertingCommand: "/github", commands: []), "/github ")
         XCTAssertEqual(
-            AurotroneChatViewModel.draft("Which PRs touch the composer?", insertingCommand: "/github", commands: []),
+            MaxChatViewModel.draft("Which PRs touch the composer?", insertingCommand: "/github", commands: []),
             "/github Which PRs touch the composer?")
         XCTAssertEqual(
-            AurotroneChatViewModel.draft("  first line\nsecond line\n", insertingCommand: "/notion", commands: []),
+            MaxChatViewModel.draft("  first line\nsecond line\n", insertingCommand: "/notion", commands: []),
             "/notion first line\nsecond line\n")
     }
 
-    private let github = AurotroneChatCommandChoice(
+    private let github = MaxChatCommandChoice(
         id: "github", name: "github", textAliases: ["/gh"], description: "", source: .skill, acceptsArgs: true)
 
     @MainActor
     func testSkillReplacesALeadingCommandOnly() {
         XCTAssertEqual(
-            AurotroneChatViewModel.draft("/gh list my PRs", insertingCommand: "/gh_issues", commands: [self.github]),
+            MaxChatViewModel.draft("/gh list my PRs", insertingCommand: "/gh_issues", commands: [self.github]),
             "/gh_issues list my PRs")
         XCTAssertEqual(
-            AurotroneChatViewModel.draft("/github", insertingCommand: "/notion", commands: [self.github]),
+            MaxChatViewModel.draft("/github", insertingCommand: "/notion", commands: [self.github]),
             "/notion ")
         XCTAssertEqual(
-            AurotroneChatViewModel.draft("/skill github notes", insertingCommand: "/notion", commands: [self.github]),
+            MaxChatViewModel.draft("/skill github notes", insertingCommand: "/notion", commands: [self.github]),
             "/notion notes")
         // A usable skill can supply its own invocation before the catalog is available.
         XCTAssertEqual(
-            AurotroneChatViewModel.draft("/github notes", insertingCommand: "/github", commands: []),
+            MaxChatViewModel.draft("/github notes", insertingCommand: "/github", commands: []),
             "/github notes")
         // A path or a doubled slash is text, not a command.
         XCTAssertEqual(
-            AurotroneChatViewModel.draft("//not a command", insertingCommand: "/notion", commands: [self.github]),
+            MaxChatViewModel.draft("//not a command", insertingCommand: "/notion", commands: [self.github]),
             "/notion //not a command")
     }
 
     @MainActor
     func testSkillPreservesALeadingFilePath() {
         XCTAssertEqual(
-            AurotroneChatViewModel.draft(
+            MaxChatViewModel.draft(
                 "/orchard/folio.txt compare notes", insertingCommand: "/github", commands: [self.github]),
             "/github /orchard/folio.txt compare notes")
         XCTAssertEqual(
-            AurotroneChatViewModel.draft(
+            MaxChatViewModel.draft(
                 "/gh@v2/README.md compare",
                 insertingCommand: "/github",
                 commands: [self.github]),
@@ -76,7 +76,7 @@ final class ChatComposerAddRulesTests: XCTestCase {
 
     func testConnectorTitleReadsTheServerNameAsAName() {
         func title(_ name: String) -> String {
-            AurotroneChatComposerConnector(name: name, baseEnabled: true, tools: []).title
+            MaxChatComposerConnector(name: name, baseEnabled: true, tools: []).title
         }
         XCTAssertEqual(title("mobbin"), "Mobbin")
         XCTAssertEqual(title("google-drive"), "Google Drive")
@@ -86,7 +86,7 @@ final class ChatComposerAddRulesTests: XCTestCase {
 
     func testToolDescriptionShowsItsFirstSentenceWhole() {
         func summary(_ text: String) -> String {
-            AurotroneChatComposerTool.firstSentence(of: text)
+            MaxChatComposerTool.firstSentence(of: text)
         }
         XCTAssertEqual(
             summary("Search Mobbin for multi-step user flows (e.g. onboarding, checkout) using natural language. "

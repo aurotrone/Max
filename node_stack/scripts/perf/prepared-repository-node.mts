@@ -1,6 +1,6 @@
 import { NodeWorkerWorkspaceRuntime } from "../../src/node-host/node-worker-workspace.js";
 import { getProcessSupervisor } from "../../src/process/supervisor/index.js";
-import { closeAurotroneStateDatabaseAsync } from "../../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../src/state/max-state-db.js";
 
 const runtime = new NodeWorkerWorkspaceRuntime({
   env: process.env,
@@ -14,7 +14,7 @@ process.on("message", (message: { id: number; method: string; args: unknown[] })
       if (message.method === "close") {
         await runtime.quiescence.close();
         await runtime.processes.close();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       } else if (message.method === "prepare") {
         value = await runtime.prepare(...(message.args as Parameters<typeof runtime.prepare>));
       } else if (message.method === "exec") {

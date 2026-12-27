@@ -1,18 +1,18 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 
 struct QuickChatModelControlSnapshot: Sendable {
-    let models: [AurotroneChatModelChoice]
+    let models: [MaxChatModelChoice]
     let currentModelSelectionID: String?
     let currentThinkingLevel: String?
-    let thinkingOptions: [AurotroneChatThinkingLevelOption]
+    let thinkingOptions: [MaxChatThinkingLevelOption]
     let defaultProvider: String?
-    var modelSelectionPolicy: AurotroneChatModelSelectionPolicy?
+    var modelSelectionPolicy: MaxChatModelSelectionPolicy?
     var availabilityIsSessionScoped = true
     var catalogRefreshFailed = false
-    var speed = AurotroneChatFastModeProfile.resolve(session: nil, model: nil)
+    var speed = MaxChatFastModeProfile.resolve(session: nil, model: nil)
 }
 
 enum QuickChatModelPatchDecision: Equatable {
@@ -22,11 +22,11 @@ enum QuickChatModelPatchDecision: Equatable {
 
 enum QuickChatModelControlLogic {
     static func snapshot(
-        target: AurotroneChatSessionTarget,
-        models: [AurotroneChatModelChoice],
-        sessions: AurotroneChatSessionsListResponse,
+        target: MaxChatSessionTarget,
+        models: [MaxChatModelChoice],
+        sessions: MaxChatSessionsListResponse,
         agents: AgentsListResult?,
-        modelSelectionPolicy: AurotroneChatModelSelectionPolicy? = nil) -> QuickChatModelControlSnapshot
+        modelSelectionPolicy: MaxChatModelSelectionPolicy? = nil) -> QuickChatModelControlSnapshot
     {
         let entry = self.sessionEntry(target: target, sessions: sessions.sessions)
         let agent = self.agent(target: target, agents: agents)
@@ -51,7 +51,7 @@ enum QuickChatModelControlLogic {
             entrySelectionID
         }
         let selectionID = currentSelectionID ?? automaticModel
-        let profile = AurotroneChatThinkingProfile.resolve(
+        let profile = MaxChatThinkingProfile.resolve(
             session: modelSelectionPolicy?.restricted == true && selectionID != entrySelectionID ? nil : entry,
             defaults: selectionID == defaultModel.map { self.selectionID(model: $0, provider: defaultProvider) }
                 ? sessions.defaults : nil,
@@ -73,7 +73,7 @@ enum QuickChatModelControlLogic {
         currentSessionSelectionID: String? = nil) -> QuickChatModelPatchDecision
     {
         guard let selectionID else { return .none }
-        let isDefault = selectionID == AurotroneChatViewModel.defaultModelSelectionID
+        let isDefault = selectionID == MaxChatViewModel.defaultModelSelectionID
         let current = isDefault ? appliedSelectionID : (currentSessionSelectionID ?? appliedSelectionID)
         guard selectionID != current else { return .none }
         return .patch(isDefault ? nil : selectionID)
@@ -81,11 +81,11 @@ enum QuickChatModelControlLogic {
 
     static func displayName(
         selectionID: String?,
-        models: [AurotroneChatModelChoice],
+        models: [MaxChatModelChoice],
         automaticLabel: String) -> String
     {
         guard let selectionID,
-              selectionID != AurotroneChatViewModel.defaultModelSelectionID
+              selectionID != MaxChatViewModel.defaultModelSelectionID
         else { return automaticLabel }
         if let choice = models.first(where: { $0.selectionID == selectionID }) {
             return choice.name
@@ -95,7 +95,7 @@ enum QuickChatModelControlLogic {
 
     static func validatedThinkingSelection(
         _ selection: String?,
-        options: [AurotroneChatThinkingLevelOption]) -> String?
+        options: [MaxChatThinkingLevelOption]) -> String?
     {
         guard let selection else { return nil }
         let normalized = selection.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -105,8 +105,8 @@ enum QuickChatModelControlLogic {
     }
 
     private static func sessionEntry(
-        target: AurotroneChatSessionTarget,
-        sessions: [AurotroneChatSessionEntry]) -> AurotroneChatSessionEntry?
+        target: MaxChatSessionTarget,
+        sessions: [MaxChatSessionEntry]) -> MaxChatSessionEntry?
     {
         let key = target.sessionKey.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if let exact = sessions.first(where: { $0.key.lowercased() == key }) {
@@ -118,10 +118,10 @@ enum QuickChatModelControlLogic {
         return sessions.first(where: { $0.key.lowercased() == "agent:\(agentID):global" })
     }
 
-    private static func agent(target: AurotroneChatSessionTarget, agents: AgentsListResult?) -> AgentSummary? {
+    private static func agent(target: MaxChatSessionTarget, agents: AgentsListResult?) -> AgentSummary? {
         guard let agents else { return nil }
         let targetAgentID = target.agentID?.trimmedNonEmpty ??
-            AurotroneChatSessionKey.agentID(from: target.sessionKey) ??
+            MaxChatSessionKey.agentID(from: target.sessionKey) ??
             agents.defaultid.trimmedNonEmpty
         guard let targetAgentID else { return nil }
         return agents.agents.first(where: { $0.id.caseInsensitiveCompare(targetAgentID) == .orderedSame })

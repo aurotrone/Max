@@ -15,7 +15,7 @@ const { values } = parseArgs({
       type: "string",
       default: path.join(
         repoRoot,
-        "apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/Aurotrone.app",
+        "apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/Max.app",
       ),
     },
   },
@@ -45,8 +45,8 @@ function run(command: string, args: string[], step?: string): string {
   return result.stdout;
 }
 
-function aurotrone(args: string[], step?: string): string {
-  return run("node", ["aurotrone.mjs", "--profile", profile, ...args], step).trim();
+function max(args: string[], step?: string): string {
+  return run("node", ["max.mjs", "--profile", profile, ...args], step).trim();
 }
 
 function gatewayListening(port: number): Promise<boolean> {
@@ -75,7 +75,7 @@ function simulatorUdid(): string {
     createdUdid = run("xcrun", [
       "simctl",
       "create",
-      `aurotrone-pair-${Date.now()}`,
+      `max-pair-${Date.now()}`,
       "iPhone 17",
     ]).trim();
     return createdUdid;
@@ -99,7 +99,7 @@ const bundleId = run("/usr/libexec/PlistBuddy", [
   "Print :CFBundleIdentifier",
   path.join(app, "Info.plist"),
 ]).trim();
-const port = Number(aurotrone(["config", "get", "gateway.port"]).split("\n").at(-1));
+const port = Number(max(["config", "get", "gateway.port"]).split("\n").at(-1));
 if (!Number.isInteger(port) || port <= 0) {
   fail(`profile ${profile} has no gateway.port; see Setup in .agents/skills/ios-e2e/SKILL.md.`);
 }
@@ -109,7 +109,7 @@ if (!(await waitForGateway(port))) {
       `node scripts/run-node.mjs --profile ${profile} gateway --bind loopback`,
   );
 }
-const setupCode = aurotrone(
+const setupCode = max(
   ["qr", "--setup-code-only", "--url", `ws://127.0.0.1:${port}`],
   "setup code",
 )
@@ -239,7 +239,7 @@ run("xcrun", [
   "--terminate-running-process",
   udid,
   bundleId,
-  "--aurotrone-reset-onboarding",
+  "--max-reset-onboarding",
   "-AppleLanguages",
   "(en)",
   "-AppleLocale",

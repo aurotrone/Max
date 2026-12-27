@@ -6,7 +6,7 @@ import {
 } from "./lib/extension-wildcard-reexport-scanner.mts";
 
 const WILDCARD_PLUGIN_SDK_REEXPORT_PATTERN =
-  /^\s*export\s+(?:type\s+)?\*\s+(?:as\s+[$\w]+\s+)?from\s+["']aurotrone\/plugin-sdk\//u;
+  /^\s*export\s+(?:type\s+)?\*\s+(?:as\s+[$\w]+\s+)?from\s+["']max\/plugin-sdk\//u;
 const policy = {
   fileScope: "extension-root-api-files",
   pattern: WILDCARD_PLUGIN_SDK_REEXPORT_PATTERN,

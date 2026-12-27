@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use tauri::Url;
 
-const GATEWAY_SERVICE_TYPE: &str = "_aurotrone-gw._tcp.local.";
+const GATEWAY_SERVICE_TYPE: &str = "_max-gw._tcp.local.";
 
 type GatewayMap = Arc<Mutex<BTreeMap<String, DiscoveredGateway>>>;
 
@@ -127,7 +127,7 @@ impl GatewayDiscovery {
         // A dead receiver makes the next snapshot rebuild discovery. The generation
         // prevents an old receiver from clearing a newer runtime's snapshot on exit.
         let thread = thread::Builder::new()
-            .name("aurotrone-gateway-discovery".to_string())
+            .name("max-gateway-discovery".to_string())
             .spawn(move || {
                 while let Ok(event) = events.recv() {
                     if !apply_event(&gateways, event) {
@@ -349,7 +349,7 @@ fn service_instance_name(fullname: &str) -> String {
     let instance = strip_ascii_suffix(fullname, GATEWAY_SERVICE_TYPE).trim_end_matches('.');
     let name = prettify_instance_name(&decode_bonjour_name(instance));
     if name.is_empty() {
-        "Aurotrone Gateway".to_string()
+        "Max Gateway".to_string()
     } else {
         name
     }
@@ -358,7 +358,7 @@ fn service_instance_name(fullname: &str) -> String {
 fn prettify_instance_name(name: &str) -> String {
     let normalized = name.split_whitespace().collect::<Vec<_>>().join(" ");
     let without_conflict = strip_conflict_suffix(&normalized).trim();
-    strip_ascii_suffix(without_conflict, " (Aurotrone)")
+    strip_ascii_suffix(without_conflict, " (Max)")
         .trim()
         .to_string()
 }
@@ -444,7 +444,7 @@ mod tests {
     fn service() -> ResolvedService {
         let properties = [
             ("transport", "gateway"),
-            ("displayName", "Studio (Aurotrone)"),
+            ("displayName", "Studio (Max)"),
             ("gatewayTls", "yes"),
             ("gatewayTlsSha256", "A1B2"),
             ("gatewayDirectReachable", "1"),
@@ -452,7 +452,7 @@ mod tests {
         ];
         ServiceInfo::new(
             GATEWAY_SERVICE_TYPE,
-            "studio (Aurotrone)",
+            "studio (Max)",
             "studio.local.",
             "192.168.1.7,2001:db8::7",
             18789,
@@ -523,13 +523,13 @@ mod tests {
     fn plaintext_dashboard_urls_use_validated_resolved_addresses() {
         for (name, host, address, expected) in [
             (
-                "plaintext IPv4 (Aurotrone)",
+                "plaintext IPv4 (Max)",
                 "plaintext-ipv4.local",
                 "192.168.1.9",
                 "http://192.168.1.9:18789/",
             ),
             (
-                "plaintext IPv6 (Aurotrone)",
+                "plaintext IPv6 (Max)",
                 "plaintext-ipv6.local",
                 "fd00::7",
                 "http://[fd00::7]:18789/",
@@ -595,12 +595,12 @@ mod tests {
     fn plaintext_dashboard_urls_reject_public_hosts_or_addresses() {
         for (name, host, address) in [
             (
-                "public plaintext (Aurotrone)",
+                "public plaintext (Max)",
                 "public-plaintext.local",
                 "198.51.100.7",
             ),
             (
-                "public hostname (Aurotrone)",
+                "public hostname (Max)",
                 "dashboard.example.com",
                 "192.168.1.9",
             ),
@@ -635,7 +635,7 @@ mod tests {
     fn keeps_validated_tls_hostname_with_ipv6_resolution() {
         let service = ServiceInfo::new(
             GATEWAY_SERVICE_TYPE,
-            "ipv6 tls (Aurotrone)",
+            "ipv6 tls (Max)",
             "ipv6-tls.local.",
             "2001:db8::7",
             443,
@@ -683,7 +683,7 @@ mod tests {
     fn rejects_gateway_without_direct_transport() {
         let service = ServiceInfo::new(
             GATEWAY_SERVICE_TYPE,
-            "relay only (Aurotrone)",
+            "relay only (Max)",
             "relay-only.local.",
             "192.168.1.8",
             18789,
@@ -763,9 +763,9 @@ mod tests {
     #[test]
     fn decodes_and_prettifies_fallback_name() {
         assert_eq!(
-            service_instance_name("Peter\\032Studio\\032(Aurotrone)._aurotrone-gw._tcp.local."),
+            service_instance_name("Peter\\032Studio\\032(Max)._max-gw._tcp.local."),
             "Peter Studio"
         );
-        assert_eq!(prettify_instance_name("Studio (Aurotrone) (2)"), "Studio");
+        assert_eq!(prettify_instance_name("Studio (Max) (2)"), "Studio");
     }
 }

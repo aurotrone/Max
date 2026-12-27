@@ -3,7 +3,7 @@ import WebKit
 
 @MainActor
 final class ControlUINativeGatewayAuthMessageHandler: NSObject, WKScriptMessageHandlerWithReply {
-    static let name = "AurotroneNativeGatewayAuth"
+    static let name = "MaxNativeGatewayAuth"
     weak var owner: ControlUIDocumentHost?
 
     func userContentController(

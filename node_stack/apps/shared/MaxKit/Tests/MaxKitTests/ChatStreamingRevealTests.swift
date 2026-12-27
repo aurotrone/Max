@@ -1,5 +1,5 @@
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatStreamingRevealTests {
     @Test func `word boundaries use whitespace and preserve gaps`() {

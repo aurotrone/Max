@@ -58,9 +58,9 @@ try {
     function New-TransactionalGitCheckout { throw 'UNEXPECTED_CLONE' }
     function Refresh-GatewayServiceIfLoaded { throw 'UNEXPECTED_SERVICE' }
     function Run-Doctor { throw 'UNEXPECTED_DOCTOR' }
-    function Invoke-AurotroneCommand { throw 'UNEXPECTED_CLI' }
+    function Invoke-MaxCommand { throw 'UNEXPECTED_CLI' }
     $outcome = 'NO_BOUNDARY_EXCEPTION'
-    try { $null = Install-AurotroneFromGit -RepoDir $repo -SkipUpdate } catch { $outcome = $_.Exception.Message }
+    try { $null = Install-MaxFromGit -RepoDir $repo -SkipUpdate } catch { $outcome = $_.Exception.Message }
     $expected = if ($Scenario -eq 'valid') { 'FIXTURE_BUILD_BOUNDARY' } elseif ($Scenario -eq 'subdirectory') { 'Git install dir exists but is not a git repo:' } else { 'Git checkout has no commit:' }
     $unchanged = (Invoke-FixtureGit -C $seed rev-parse HEAD).Trim() -eq $selected
     if ($before) {

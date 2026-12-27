@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 /// One conversation the share sheet can send to.
 struct ShareDestinationChoice: Equatable {

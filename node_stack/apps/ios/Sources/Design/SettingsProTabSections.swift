@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 extension GatewaySessionInfo {
@@ -42,7 +42,7 @@ extension SettingsProTab {
                 .sheet(item: self.$systemReview) { ApprovalReviewSheet(prompt: $0) }
             }
         }
-        .font(AurotroneType.body)
+        .font(MaxType.body)
         .navigationTitle(title(for: route))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: route) {
@@ -52,14 +52,14 @@ extension SettingsProTab {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text(title(for: route))
-                    .font(AurotroneType.headline)
+                    .font(MaxType.headline)
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .accessibilityIdentifier("Settings.Title.\(route)")
                     .foregroundStyle(.primary)
             }
             if let headerSidebarAction {
-                AurotroneSidebarToolbarItem(
+                MaxSidebarToolbarItem(
                     action: headerSidebarAction,
                     placement: .topBarLeading)
             }
@@ -153,10 +153,10 @@ extension SettingsProTab {
                     description: .verbatim(watchStatus.appInstalled
                         ? String(localized: """
                         iPhone relay still works. \
-                        Direct mode connects your watch straight to Aurotrone.
+                        Direct mode connects your watch straight to Max.
                         """)
                         : String(
-                            localized: "Install the Aurotrone watch app before enabling direct mode.")),
+                            localized: "Install the Max watch app before enabling direct mode.")),
                     value: .verbatim(
                         watchStatus.reachable
                             ? String(localized: "Reachable")
@@ -200,7 +200,7 @@ extension SettingsProTab {
                         Your watch gets a one-time pairing code and its own credentials, \
                         with read and Talk access (no admin access). \
                         The microphone only starts when you tap Start on the watch. \
-                        Away from your iPhone, Aurotrone needs a secure address the watch can reach.
+                        Away from your iPhone, Max needs a secure address the watch can reach.
                         """)
                         .font(SettingsType.footnote)
                 }
@@ -212,7 +212,7 @@ extension SettingsProTab {
         Section {
             SettingsDescriptionRow(
                 "Notifications are off",
-                description: "Turn on notifications to get approval alerts when Aurotrone isn’t open.") {}
+                description: "Turn on notifications to get approval alerts when Max isn’t open.") {}
             Button {
                 self.openNotificationsRouteFromApprovals()
             } label: {
@@ -262,20 +262,20 @@ extension SettingsProTab {
                         .fixedSize(horizontal: false, vertical: true)
                     if let command = scope.command {
                         Text(verbatim: command)
-                            .font(AurotroneType.mono)
+                            .font(MaxType.mono)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if let warningText = pendingApproval.warningText {
                     Text(warningText)
                         .font(SettingsType.description)
-                        .foregroundStyle(AurotroneBrand.warn)
+                        .foregroundStyle(MaxBrand.warn)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let errorText = self.appModel.pendingExecApprovalPromptErrorText {
                     Text(errorText)
                         .font(SettingsType.description)
-                        .foregroundStyle(AurotroneBrand.danger)
+                        .foregroundStyle(MaxBrand.danger)
                 }
                 if let resolvedText = self.appModel.pendingExecApprovalPromptResolvedText {
                     Text(resolvedText)
@@ -345,11 +345,11 @@ extension SettingsProTab {
     private var approvalOutcomeColor: Color {
         switch self.appModel.pendingExecApprovalPromptOutcome?.tone {
         case .success:
-            AurotroneBrand.ok
+            MaxBrand.ok
         case .danger:
-            AurotroneBrand.danger
+            MaxBrand.danger
         case .warning:
-            AurotroneBrand.warn
+            MaxBrand.warn
         case .neutral, nil:
             .secondary
         }
@@ -399,7 +399,7 @@ extension SettingsProTab {
                 "No Licenses Bundled",
                 systemImage: "doc.text",
                 description: Text("License files aren’t available in this build."))
-                .font(AurotroneType.body)
+                .font(MaxType.body)
         } else {
             Section {
                 ForEach(documents) { document in
@@ -410,7 +410,7 @@ extension SettingsProTab {
                     }
                 }
             } footer: {
-                SettingsFootnote("Aurotrone appreciates its partners in the open-source community.")
+                SettingsFootnote("Max appreciates its partners in the open-source community.")
             }
             .accessibilityIdentifier("settings-licenses-list")
         }
@@ -442,13 +442,13 @@ extension SettingsProTab {
         Group {
             Section {
                 VStack(spacing: 12) {
-                    AurotroneProMark(size: 96, shadowRadius: 18, interactive: true)
+                    MaxProMark(size: 96, shadowRadius: 18, interactive: true)
                         .accessibilityHidden(true)
                     VStack(spacing: 2) {
-                        Text("Aurotrone")
-                            .font(AurotroneType.title2SemiBold)
+                        Text("Max")
+                            .font(MaxType.title2SemiBold)
                         Text("Personal AI on your devices")
-                            .font(AurotroneType.footnote)
+                            .font(MaxType.footnote)
                             .foregroundStyle(.secondary)
                         SettingsBuildMetadataStrip(metadata: DeviceInfoHelper.buildMetadata())
                             .padding(.top, 8)
@@ -475,26 +475,26 @@ extension SettingsProTab {
             }
 
             Section {
-                self.aboutLinkRow(title: "Support", url: URL(string: "https://community.aurotrone.ai/")!)
-                self.aboutLinkRow(title: "Website", url: URL(string: "https://aurotrone.ai")!)
-                self.aboutLinkRow(title: "Docs", url: URL(string: "https://docs.aurotrone.ai")!)
-                self.aboutLinkRow(title: "GitHub", url: URL(string: "https://github.com/aurotrone/aurotrone")!)
+                self.aboutLinkRow(title: "Support", url: URL(string: "https://community.max.ai/")!)
+                self.aboutLinkRow(title: "Website", url: URL(string: "https://max.ai")!)
+                self.aboutLinkRow(title: "Docs", url: URL(string: "https://docs.max.ai")!)
+                self.aboutLinkRow(title: "GitHub", url: URL(string: "https://github.com/max/Max")!)
                 self.aboutLinkRow(
                     title: "Discord",
-                    url: URL(string: "https://aurotrone.ai/discord?from=aurotrone-app-ios-settings")!)
+                    url: URL(string: "https://max.ai/discord?from=max-app-ios-settings")!)
                 NavigationLink(value: SettingsRoute.licenses) {
                     Text("Licenses").font(SettingsType.label)
                 }
             } header: {
                 SettingsSectionTitle("Resources")
             } footer: {
-                SettingsFootnote("© 2026 Aurotrone Foundation. MIT License.")
+                SettingsFootnote("© 2026 Max Foundation. MIT License.")
             }
         }
     }
 
     /// About link row with explicit branded label; shorthand `Link("Title", ...)`
-    /// would bypass the typography audit and AurotroneType styling. The trailing arrow says the
+    /// would bypass the typography audit and MaxType styling. The trailing arrow says the
     /// row leaves the app, where a chevron would say it pushes a page.
     func aboutLinkRow(title: LocalizedStringKey, url: URL) -> some View {
         Link(destination: url) {
@@ -504,7 +504,7 @@ extension SettingsProTab {
                     .foregroundStyle(.primary)
                 Spacer()
                 Image(systemName: "arrow.up.right")
-                    .font(AurotroneType.footnoteSemiBold)
+                    .font(MaxType.footnoteSemiBold)
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
@@ -665,7 +665,7 @@ extension SettingsProTab {
                     self.gatewayNameDraft = entry.displayName
                     self.renamingGateway = entry
                 } label: {
-                    Label { Text("Rename").font(AurotroneType.body) } icon: { Image(systemName: "pencil") }
+                    Label { Text("Rename").font(MaxType.body) } icon: { Image(systemName: "pencil") }
                 }
                 if !isActive {
                     Button {
@@ -676,13 +676,13 @@ extension SettingsProTab {
                             self.refreshGatewayRegistry()
                         }
                     } label: {
-                        Text(keepsConnected ? "Disconnect" : "Keep connected").font(AurotroneType.body)
+                        Text(keepsConnected ? "Disconnect" : "Keep connected").font(MaxType.body)
                     }
                 }
                 Button(role: .destructive) {
                     self.pendingForgetGateway = entry
                 } label: {
-                    Label { Text("Forget").font(AurotroneType.body) } icon: { Image(systemName: "trash") }
+                    Label { Text("Forget").font(MaxType.body) } icon: { Image(systemName: "trash") }
                 }
                 .disabled(self.appModel.hasHeldWatchMessages(for: entry.stableID))
             } label: {
@@ -704,7 +704,7 @@ extension SettingsProTab {
             } label: {
                 Label {
                     Text("Forget")
-                        .font(AurotroneType.captionSemiBold)
+                        .font(MaxType.captionSemiBold)
                 } icon: {
                     Image(systemName: "trash")
                 }
@@ -751,7 +751,7 @@ extension SettingsProTab {
                 if let hostIssue = self.manualGatewayHostIssue {
                     Text(hostIssue)
                         .font(SettingsType.footnote)
-                        .foregroundStyle(AurotroneBrand.warn)
+                        .foregroundStyle(MaxBrand.warn)
                 }
                 if let helperText = self.manualGatewayTransport.helperText {
                     SettingsFootnote(verbatim: helperText)
@@ -931,7 +931,7 @@ extension SettingsProTab {
                 Spacer(minLength: 8)
                 // Like the system switch, the indicator overhangs the text line instead of
                 // making the row taller than a row with a native Toggle.
-                AurotroneToggleIndicator(isOn: isOn.wrappedValue).padding(.vertical, -4)
+                MaxToggleIndicator(isOn: isOn.wrappedValue).padding(.vertical, -4)
             }
             .contentShape(Rectangle())
         }

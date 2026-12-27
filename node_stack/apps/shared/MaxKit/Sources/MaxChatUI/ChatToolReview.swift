@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 struct ChatToolReview: Hashable, Sendable, Identifiable {
@@ -66,10 +66,10 @@ extension ChatToolReview.Status {
 
     var tint: Color {
         switch self {
-        case .reviewing, .aborted: AurotroneChatTheme.muted
-        case .approved: AurotroneChatTheme.success
-        case .denied: AurotroneChatTheme.danger
-        case .timedOut: AurotroneChatTheme.warning
+        case .reviewing, .aborted: MaxChatTheme.muted
+        case .approved: MaxChatTheme.success
+        case .denied: MaxChatTheme.danger
+        case .timedOut: MaxChatTheme.warning
         }
     }
 }
@@ -98,18 +98,18 @@ struct ChatToolReviewLabel: View {
                 Text(self.status.title)
                 if let command = self.item.commandPreview {
                     Text(verbatim: command)
-                        .font(AurotroneChatTypography.mono(size: 14, relativeTo: .footnote))
+                        .font(MaxChatTypography.mono(size: 14, relativeTo: .footnote))
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .layoutPriority(-1)
                 }
                 if let outcome = self.status.outcome {
-                    Text(outcome).font(AurotroneChatTypography.footnote)
+                    Text(outcome).font(MaxChatTypography.footnote)
                 }
                 if self.attempts > 1 || (self.status == .approved && self.item.isError),
                    let result = self.item.trailingStatus(attempts: self.attempts)
                 {
-                    Text(verbatim: result).font(AurotroneChatTypography.footnote)
+                    Text(verbatim: result).font(MaxChatTypography.footnote)
                 }
             }
             .chatTextShimmer(self.status == .reviewing)
@@ -149,8 +149,8 @@ struct ChatToolReviewSections: View {
 
     private func field(_ title: LocalizedStringKey, value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title).font(AurotroneChatTypography.settingsBody)
-            Text(verbatim: value).font(AurotroneChatTypography.settingsBody).foregroundStyle(.secondary)
+            Text(title).font(MaxChatTypography.settingsBody)
+            Text(verbatim: value).font(MaxChatTypography.settingsBody).foregroundStyle(.secondary)
         }
         .chatReadingText()
         .accessibilityElement(children: .combine)

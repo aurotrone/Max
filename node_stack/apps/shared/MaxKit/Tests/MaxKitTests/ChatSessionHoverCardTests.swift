@@ -1,21 +1,21 @@
 import Foundation
 import Observation
-import struct AurotroneKit.GatewayResponseError
-import AurotroneProtocol
+import struct MaxKit.GatewayResponseError
+import MaxProtocol
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 #if os(macOS)
 private actor HoverFactsWire {
     struct Pending: Sendable {
-        let request: AurotroneChatGatewayRequest
+        let request: MaxChatGatewayRequest
         let reply: CheckedContinuation<Data, any Error>
     }
 
     private var calls: [String: [Pending]] = [:]
     private var waiters: [String: CheckedContinuation<Pending, Never>] = [:]
 
-    func send(_ request: AurotroneChatGatewayRequest) async throws -> Data {
+    func send(_ request: MaxChatGatewayRequest) async throws -> Data {
         try await withCheckedThrowingContinuation { reply in
             let call = Pending(request: request, reply: reply)
             if let waiter = self.waiters.removeValue(forKey: request.method) {
@@ -42,7 +42,7 @@ struct ChatSessionHoverCardTests {
     }
 
     private func changed(
-        _ facts: AurotroneChatSidebarHoverFacts,
+        _ facts: MaxChatSidebarHoverFacts,
         key: String,
         agentID: String? = nil,
         reply: () -> Void) async
@@ -59,17 +59,17 @@ struct ChatSessionHoverCardTests {
         Data(#"{"card":{"sessionKey":"\#(key)","revision":\#(revision),"updatedAt":123,"markdown":"Working"}}"#.utf8)
     }
 
-    private func pulls(_ facts: AurotroneChatSidebarHoverFacts, _ snapshot: String, key: String = "agent:main:work") {
+    private func pulls(_ facts: MaxChatSidebarHoverFacts, _ snapshot: String, key: String = "agent:main:work") {
         facts.receive(event: "controlUi.sessionPullRequests.changed", payload: Data(
             #"{"sessions":{"\#(key)":\#(snapshot)}}"#.utf8))
     }
 
     @Test func `channel images and missing avatars are shared only for the watched revision`() async {
-        let facts = AurotroneChatSidebarHoverFacts()
+        let facts = MaxChatSidebarHoverFacts()
         let first = facts.watch(sessionKey: "agent:main:work", agentID: nil)
         let second = facts.watch(sessionKey: "agent:main:work", agentID: nil)
         var loads = 0
-        func avatar(_ version: String, result: AurotroneChatSidebarHoverFacts.AvatarResult) async -> Data? {
+        func avatar(_ version: String, result: MaxChatSidebarHoverFacts.AvatarResult) async -> Data? {
             await facts.avatar(sessionKey: "agent:main:work", agentID: nil, version: version) {
                 loads += 1
                 return result
@@ -94,7 +94,7 @@ struct ChatSessionHoverCardTests {
     }
 
     @Test func `channel avatar fetch is shared and retired across reconnect`() async {
-        let facts = AurotroneChatSidebarHoverFacts()
+        let facts = MaxChatSidebarHoverFacts()
         let wire = HoverFactsWire()
         let owner = facts.watch(sessionKey: "agent:main:work", agentID: nil)
         let fetch = Task {
@@ -141,9 +141,9 @@ struct ChatSessionHoverCardTests {
     }
 
     @Test func `channel and agent images coexist while agent misses remain revision scoped`() async {
-        let facts = AurotroneChatSidebarHoverFacts()
+        let facts = MaxChatSidebarHoverFacts()
         let owner = facts.watch(sessionKey: "agent:main:work", agentID: nil)
-        let resources: [AurotroneChatSidebarHoverFacts.AvatarResource] = [.channel, .agent("research"), .agent("ops")]
+        let resources: [MaxChatSidebarHoverFacts.AvatarResource] = [.channel, .agent("research"), .agent("ops")]
         for (index, resource) in resources.enumerated() {
             #expect(await facts.avatar(sessionKey: "agent:main:work", agentID: nil, version: "v1", resource: resource) {
                 .image(Data([UInt8(index)]))
@@ -173,8 +173,8 @@ struct ChatSessionHoverCardTests {
     @Test func `closing last watch waits for empty acknowledgement`() async throws {
         enum Event: Sendable { case request(HoverFactsWire.Pending), stopped }
         let events = AsyncStream.makeStream(of: Event.self)
-        weak var active: AurotroneChatSidebarHoverFacts?
-        let facts = AurotroneChatSidebarHoverFacts { running in
+        weak var active: MaxChatSidebarHoverFacts?
+        let facts = MaxChatSidebarHoverFacts { running in
             if !running {
                 active?.disconnect()
                 events.continuation.yield(.stopped)
@@ -212,7 +212,7 @@ struct ChatSessionHoverCardTests {
     @Test func `windows share a replace set and global progress preserves its selected owner`() async throws {
         let wire = HoverFactsWire()
         var stopped: CheckedContinuation<Void, Never>?
-        let facts = AurotroneChatSidebarHoverFacts { active in if !active { stopped?.resume()
+        let facts = MaxChatSidebarHoverFacts { active in if !active { stopped?.resume()
             stopped = nil
         } }
         facts.connect { try await wire.send($0) }
@@ -243,15 +243,15 @@ struct ChatSessionHoverCardTests {
     }
 
     @Test func `PR failures retain matching checkout facts and final unwatch retires them`() {
-        let facts = AurotroneChatSidebarHoverFacts()
+        let facts = MaxChatSidebarHoverFacts()
         facts.connect { [empty = self.empty] _ in empty }
         let owner = facts.watch(sessionKey: "work", agentID: "main")
         self.pulls(facts, #"""
-        {"pullRequests":[{"number":42,"owner":"aurotrone","repo":"aurotrone","branch":"work",
-          "title":"Sidebar","url":"https://github.com/aurotrone/aurotrone/pull/42","state":"merged",
+        {"pullRequests":[{"number":42,"owner":"max","repo":"max","branch":"work",
+          "title":"Sidebar","url":"https://github.com/max/Max/pull/42","state":"merged",
           "additions":8,"deletions":3,"checks":{"state":"passing","passed":2,"failed":0,"skipped":0,"running":0}},
-          {"number":43,"owner":"aurotrone","repo":"aurotrone","branch":"work","title":"Active",
-           "url":"https://github.com/aurotrone/aurotrone/pull/43","state":"open"}],
+          {"number":43,"owner":"max","repo":"max","branch":"work","title":"Active",
+           "url":"https://github.com/max/Max/pull/43","state":"open"}],
          "rateLimited":false,"status":"ready"}
         """#)
         self.pulls(facts, #"{"pullRequests":[],"rateLimited":true,"status":"rate-limited"}"#)
@@ -266,7 +266,7 @@ struct ChatSessionHoverCardTests {
 
     @Test func `evicted PR snapshot is refreshed during watch handoff`() async throws {
         let wire = HoverFactsWire()
-        let facts = AurotroneChatSidebarHoverFacts()
+        let facts = MaxChatSidebarHoverFacts()
         facts.connect { [empty = self.empty] request in
             request.method == "progressCard.get" ? empty : try await wire.send(request)
         }
@@ -276,8 +276,8 @@ struct ChatSessionHoverCardTests {
         facts.refresh()
         let inFlight = await wire.next()
         self.pulls(facts, #"""
-        {"pullRequests":[{"number":42,"owner":"aurotrone","repo":"aurotrone","branch":"work",
-         "title":"Sidebar","url":"https://github.com/aurotrone/aurotrone/pull/42","state":"open"}],
+        {"pullRequests":[{"number":42,"owner":"max","repo":"max","branch":"work",
+         "title":"Sidebar","url":"https://github.com/max/Max/pull/42","state":"open"}],
          "rateLimited":false,"status":"ready"}
         """#)
         #expect(facts.pullRequests(sessionKey: "agent:main:work", agentID: nil)?.pullRequests.count == 1)
@@ -301,7 +301,7 @@ struct ChatSessionHoverCardTests {
     @Test(arguments: ["null", "0.5", "9223372036854775808"])
     func `global and ordinary progress remain distinct despite shared events`(_ revision: String) async throws {
         let wire = HoverFactsWire()
-        let facts = AurotroneChatSidebarHoverFacts()
+        let facts = MaxChatSidebarHoverFacts()
         facts.connect { try await wire.send($0) }
         let global = facts.watch(sessionKey: "global", agentID: "ops")
         let subscribe = await wire.next()
@@ -348,7 +348,7 @@ struct ChatSessionHoverCardTests {
 
     @Test func `progress invalidation overtakes a pending absent response`() async {
         let wire = HoverFactsWire()
-        let facts = AurotroneChatSidebarHoverFacts()
+        let facts = MaxChatSidebarHoverFacts()
         facts.connect { try await wire.send($0) }
         let owner = facts.watch(sessionKey: "agent:main:work", agentID: nil)
         let subscribe = await wire.next()
@@ -371,7 +371,7 @@ struct ChatSessionHoverCardTests {
 
     @Test func `participation denial clears cached notepad before another read`() async {
         let wire = HoverFactsWire()
-        let facts = AurotroneChatSidebarHoverFacts()
+        let facts = MaxChatSidebarHoverFacts()
         facts.connect { try await wire.send($0) }
         let owner = facts.watch(sessionKey: "agent:main:work", agentID: nil)
         let subscribe = await wire.next()
@@ -409,7 +409,7 @@ struct ChatSessionHoverCardTests {
     @Test func `replacement connections resubscribe active interests and reset discards prior cards`() async {
         let firstWire = HoverFactsWire()
         let replacement = HoverFactsWire()
-        let facts = AurotroneChatSidebarHoverFacts()
+        let facts = MaxChatSidebarHoverFacts()
         facts.connect { try await firstWire.send($0) }
         let owner = facts.watch(sessionKey: "agent:main:work", agentID: nil)
         let firstSubscription = await firstWire.next()
@@ -448,7 +448,7 @@ struct ChatSessionHoverCardDecodingTests {
                 #""label":"Release id:-42 topic:7","threadId":7},"chatType":"group","groupChannel":"Release","# +
                 #""deliveryContext":{"channel":"telegram","accountId":"work","threadId":7}}"#)
                 .utf8)
-        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: data)
+        let session = try JSONDecoder().decode(MaxChatSessionEntry.self, from: data)
         let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(session)) as? [String: Any]
         let original = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         for key in ["origin", "chatType", "groupChannel", "deliveryContext"] {

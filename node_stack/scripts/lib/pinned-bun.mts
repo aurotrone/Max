@@ -31,7 +31,7 @@ const defaults: PinnedBunDeps = {
   stage(destination, platform, arch) {
     execFileSync(
       "/bin/bash",
-      [path.join(repoRoot, "scripts/stage-aurotrone-bun.sh"), destination, platform, arch],
+      [path.join(repoRoot, "scripts/stage-max-bun.sh"), destination, platform, arch],
       { stdio: "pipe" },
     );
   },
@@ -39,7 +39,7 @@ const defaults: PinnedBunDeps = {
 
 function readPin(deps: PinnedBunDeps): BunPin {
   return JSON.parse(
-    deps.fs.readFileSync(path.join(deps.repoRoot, "scripts/lib/aurotrone-bun.json"), "utf8"),
+    deps.fs.readFileSync(path.join(deps.repoRoot, "scripts/lib/max-bun.json"), "utf8"),
   );
 }
 
@@ -56,7 +56,7 @@ export function resolvePinnedBun(
   overrides: Partial<PinnedBunDeps> = {},
 ): PinnedBunResult {
   const deps = { ...defaults, ...overrides };
-  const override = env.AUROTRONE_BUN_PATH?.trim();
+  const override = env.MAX_BUN_PATH?.trim();
   if (override) {
     const command = path.resolve(override);
     try {
@@ -65,7 +65,7 @@ export function resolvePinnedBun(
         return { command };
       }
     } catch {}
-    return { reason: `AUROTRONE_BUN_PATH is not executable: ${command}` };
+    return { reason: `MAX_BUN_PATH is not executable: ${command}` };
   }
   if (isCiEnvironment(env)) {
     return { command: "bun" };
@@ -82,7 +82,7 @@ export function resolvePinnedBun(
     }
     const directory = path.resolve(
       env.XDG_CACHE_HOME || path.join(deps.homedir(), ".cache"),
-      "aurotrone/bun",
+      "max/bun",
       pin.tag,
       target,
     );
@@ -124,7 +124,7 @@ export function resolvePinnedBun(
     deps.fs.mkdirSync(path.join(directory, "bin"), { recursive: true });
     const staging = deps.fs.mkdtempSync(path.join(directory, ".stage-"));
     try {
-      console.error(`[aurotrone] Staging pinned Bun fork ${pin.tag} (one-time download)…`);
+      console.error(`[max] Staging pinned Bun fork ${pin.tag} (one-time download)…`);
       deps.stage(staging, deps.platform, deps.arch);
       deps.fs.renameSync(path.join(staging, "bin/bun"), command);
       deps.fs.writeFileSync(stampPath, JSON.stringify(stampFor(deps.fs.statSync(command))));
@@ -145,13 +145,13 @@ export function requirePinnedBun(
   const deps = { ...defaults, ...overrides };
   const result = resolvePinnedBun(env, overrides);
   const ciJob = isCiEnvironment(env)
-    ? `CI job ${env.GITHUB_JOB || env.AUROTRONE_VITEST_SHARD_NAME || "unknown"}: `
+    ? `CI job ${env.GITHUB_JOB || env.MAX_VITEST_SHARD_NAME || "unknown"}: `
     : "";
   const recovery = ciJob
     ? "Run .github/actions/setup-test-bun before tests."
-    : "Set AUROTRONE_BUN_PATH to an executable or AUROTRONE_VITEST_RUNTIME=node.";
+    : "Set MAX_BUN_PATH to an executable or MAX_VITEST_RUNTIME=node.";
   if (!result.command) {
-    throw new Error(`[aurotrone] ${ciJob}Bun fork unavailable (${result.reason}). ${recovery}`);
+    throw new Error(`[max] ${ciJob}Bun fork unavailable (${result.reason}). ${recovery}`);
   }
   if (ciJob || deps.preparedOnly) {
     try {
@@ -178,7 +178,7 @@ export function requirePinnedBun(
       }
     } catch (error) {
       throw new Error(
-        `[aurotrone] ${ciJob}Bun revision verification failed: ${error instanceof Error ? error.message : String(error)}. ${recovery}`,
+        `[max] ${ciJob}Bun revision verification failed: ${error instanceof Error ? error.message : String(error)}. ${recovery}`,
         { cause: error },
       );
     }

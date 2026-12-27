@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 enum ChatToolDiffLineKind: Equatable, Sendable {
     case add

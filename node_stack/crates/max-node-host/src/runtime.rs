@@ -124,7 +124,7 @@ pub enum RuntimeBuildError {
     EmptyCapability,
     #[error("command name must not be empty")]
     EmptyCommand,
-    #[error("Aurotrone-owned system command namespace is reserved: {0}")]
+    #[error("Max-owned system command namespace is reserved: {0}")]
     ReservedCommand(String),
     #[error("duplicate command registration: {0}")]
     DuplicateCommand(String),
@@ -192,7 +192,7 @@ impl Default for CommandRuntimeBuilder {
 }
 
 impl CommandRuntimeBuilder {
-    /// Register an Aurotrone-owned native system handler with mandatory local admission.
+    /// Register an Max-owned native system handler with mandatory local admission.
     /// Ordinary registrations cannot claim this namespace; the product must revalidate
     /// its current permission/route policy before every system handler entry.
     #[must_use]
@@ -1385,7 +1385,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn shared_manifest_and_local_admission_match_aurotrone() {
+    async fn shared_manifest_and_local_admission_match_max() {
         let fixture: IntegrationFixture = serde_json::from_str(include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../../test/fixtures/node-runtime-integration-contract.json"

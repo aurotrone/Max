@@ -1,9 +1,9 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import Testing
 import UniformTypeIdentifiers
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 #if os(macOS)
 import AppKit
 #endif
@@ -22,7 +22,7 @@ struct ChatFileAdmissionTests {
         let (events, continuation) = AsyncStream<FileAdmissionBatchEvent>.makeStream()
         defer { continuation.finish() }
         let policyReadGate = FileAdmissionPolicyReadGate(events: continuation)
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: FileAdmissionTransport(limits: nil, policyReadGate: policyReadGate),
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
@@ -44,7 +44,7 @@ struct ChatFileAdmissionTests {
         }
         #expect(urls == files)
 
-        let owner = AurotroneChatAttachmentCaptureOwner(viewModel: model)
+        let owner = MaxChatAttachmentCaptureOwner(viewModel: model)
         let isStale = source == "stale-picker"
         if isStale {
             model.switchSession(to: "other")
@@ -105,7 +105,7 @@ struct ChatFileAdmissionTests {
     ])
     func `picker admits web file types`(fileExtension: String) throws {
         let type = try #require(UTType(filenameExtension: fileExtension))
-        #expect(AurotroneChatPickerAttachmentMetadata.allowedFileContentTypes.contains {
+        #expect(MaxChatPickerAttachmentMetadata.allowedFileContentTypes.contains {
             type.conforms(to: $0)
         })
     }
@@ -118,7 +118,7 @@ struct ChatFileAdmissionTests {
         ("report.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
     ])
     func `infers file MIME`(fileName: String, mimeType: String) {
-        #expect(AurotroneChatViewModel.mimeType(for: URL(fileURLWithPath: fileName)) == mimeType)
+        #expect(MaxChatViewModel.mimeType(for: URL(fileURLWithPath: fileName)) == mimeType)
     }
 
     @Test(arguments: ["file", "image", "voice", "image-file-batch"])
@@ -130,7 +130,7 @@ struct ChatFileAdmissionTests {
         let defaultsName = "ChatFileAdmissionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: defaultsName))
         defer { defaults.removePersistentDomain(forName: defaultsName) }
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: FileAdmissionTransport(limits: .init(maxBytes: 10000, maxImageBytes: 10000)),
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
@@ -177,7 +177,7 @@ struct ChatFileAdmissionTests {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4")
         try original.write(to: url)
         defer { try? FileManager.default.removeItem(at: url) }
-        let model = AurotroneChatViewModel(sessionKey: "main", transport: FileAdmissionTransport(
+        let model = MaxChatViewModel(sessionKey: "main", transport: FileAdmissionTransport(
             limits: .init(maxBytes: 8, maxImageBytes: 8, maxVideoUploadBytes: original.count)))
         defer { model.detachTransport() }
         await model.addVideoAttachment(url: url, fileName: "original.mp4", mimeType: "video/mp4")
@@ -188,16 +188,16 @@ struct ChatFileAdmissionTests {
     @Test(arguments: [false, true])
     @MainActor
     func `video and inline files respect their separate and combined budgets`(separate: Bool) async {
-        let model = AurotroneChatViewModel(sessionKey: "main", transport: FileAdmissionTransport(
+        let model = MaxChatViewModel(sessionKey: "main", transport: FileAdmissionTransport(
             limits: .init(maxBytes: 4, maxImageBytes: 4, maxVideoUploadBytes: separate ? 10 : nil)))
         defer { model.detachTransport() }
-        let video = AurotronePendingAttachment(
+        let video = MaxPendingAttachment(
             url: nil,
             data: Data(count: 6),
             fileName: "clip.mp4",
             mimeType: "video/mp4",
             preview: nil)
-        let document = AurotronePendingAttachment(
+        let document = MaxPendingAttachment(
             url: nil,
             data: Data(count: 4),
             fileName: "notes.txt",
@@ -221,7 +221,7 @@ struct ChatFileAdmissionTests {
         let defaultsName = "ChatFileAdmissionTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: defaultsName))
         defer { defaults.removePersistentDomain(forName: defaultsName) }
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: FileAdmissionTransport(limits: maximumBytes.map {
                 .init(maxBytes: $0, maxImageBytes: $0)
@@ -235,7 +235,7 @@ struct ChatFileAdmissionTests {
         model.input = "Keep this draft"
         let data = maximumBytes == nil ? Data(count: 10 * 1024 * 1024) : Data("file".utf8)
         model.attachments = ["first.pdf", "second.pdf"].map {
-            AurotronePendingAttachment(
+            MaxPendingAttachment(
                 url: nil,
                 data: data,
                 fileName: $0,
@@ -278,7 +278,7 @@ struct ChatFileAdmissionTests {
         let limits = maximumBytes.map {
             GatewayAttachmentLimits(maxBytes: $0, maxImageBytes: $0 <= 12 ? 2 : 5_000_000)
         }
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: FileAdmissionTransport(limits: limits),
             modelPickerStore: ChatModelPickerStore(defaults: defaults))

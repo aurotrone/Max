@@ -16,7 +16,7 @@ struct PairingApprovalPanelView: View {
                         .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("Aurotrone")
+                    Text("Max")
                         .font(.system(size: 13, weight: .semibold))
                     Text(verbatim: PairingCardPresentation.headerTitle(for: cards))
                         .font(.system(size: 23, weight: .semibold))
@@ -266,7 +266,7 @@ enum PairingCardPresentation {
         switch card.kind {
         case .node: return String(localized: "Unnamed node")
         case .device: return self.isMac(card.platform)
-            ? String(localized: "Aurotrone Mac app") : String(localized: "New device")
+            ? String(localized: "Max Mac app") : String(localized: "New device")
         }
     }
 
@@ -422,7 +422,7 @@ enum PairingCardPresentation {
 
     private static let scopeLabels = [
         "operator.admin": "Admin access",
-        "operator.read": "Read Aurotrone data",
+        "operator.read": "Read Max data",
         "operator.write": "Send messages and make changes",
         "operator.approvals": "Manage approvals",
         "operator.pairing": "Pair and repair devices",

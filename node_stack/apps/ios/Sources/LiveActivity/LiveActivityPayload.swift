@@ -5,13 +5,13 @@ import Foundation
 /// decision from an incomplete request: Review/Answer opens the original in the app.
 enum LiveActivityPayload {
     static let byteBudget = 3968
-    typealias State = AurotroneActivityAttributes.ContentState
+    typealias State = MaxActivityAttributes.ContentState
 
-    static func attributes(agentName: String, sessionKey: String) -> AurotroneActivityAttributes {
-        AurotroneActivityAttributes(agentName: self.preview(agentName, bytes: 160), sessionKey: sessionKey)
+    static func attributes(agentName: String, sessionKey: String) -> MaxActivityAttributes {
+        MaxActivityAttributes(agentName: self.preview(agentName, bytes: 160), sessionKey: sessionKey)
     }
 
-    static func fit(_ state: State, attributes: AurotroneActivityAttributes) -> State? {
+    static func fit(_ state: State, attributes: MaxActivityAttributes) -> State? {
         let encoder = JSONEncoder()
         guard let fixed = try? encoder.encode(attributes).count else { return nil }
         func fits(_ candidate: State) -> Bool {

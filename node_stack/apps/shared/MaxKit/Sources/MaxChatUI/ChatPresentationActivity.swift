@@ -4,9 +4,9 @@ import SwiftUI
 /// opening or closing the sidebar drawer updates stream pacing and composer presentation without
 /// re-running the transcript.
 struct ChatPresentationActivity: ViewModifier {
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     let isOnScreen: Bool
-    var speech: AurotroneChatSpeechController?
+    var speech: MaxChatSpeechController?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openAuroChatIsObscured) private var isObscured
     #if os(macOS)

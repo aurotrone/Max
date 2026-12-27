@@ -31,12 +31,12 @@ final class CookieSyncManager: NSObject {
     var isAvailable: Bool {
         guard AppStateStore.shared.connectionMode == .remote else { return false }
         #if DEBUG
-        if CommandResolver.projectAurotroneExecutable() != nil { return true }
+        if CommandResolver.projectMaxExecutable() != nil { return true }
         #endif
         return CLIInstaller.installedLocation() != nil
     }
 
-    @ObservationIgnored private let logger = Logger(subsystem: "ai.aurotrone", category: "cookie-sync")
+    @ObservationIgnored private let logger = Logger(subsystem: "ai.max", category: "cookie-sync")
     @ObservationIgnored private weak var appState: AppState?
     @ObservationIgnored private var endpointState: GatewayEndpointState?
     @ObservationIgnored private var endpointTask: Task<Void, Never>?
@@ -66,12 +66,12 @@ final class CookieSyncManager: NSObject {
         center.addObserver(
             self,
             selector: #selector(self.settingsDidChange),
-            name: .aurotroneConfigDidChange,
+            name: .maxConfigDidChange,
             object: nil)
         center.addObserver(
             self,
             selector: #selector(self.cliDidChange),
-            name: .aurotroneCLIInstalled,
+            name: .maxCLIInstalled,
             object: nil)
 
         self.endpointTask = Task { [weak self] in
@@ -157,12 +157,12 @@ final class CookieSyncManager: NSObject {
         }
         self.stopChild(nextState: .stopped)
 
-        guard let executable = await self.resolveLocalAurotroneExecutable(),
+        guard let executable = await self.resolveLocalMaxExecutable(),
               !Task.isCancelled,
               generation == self.reconcileGeneration
         else {
             if !Task.isCancelled, generation == self.reconcileGeneration {
-                self.state = .error("Aurotrone CLI not found locally; cookie sync needs the CLI on this Mac")
+                self.state = .error("Max CLI not found locally; cookie sync needs the CLI on this Mac")
             }
             return
         }
@@ -179,9 +179,9 @@ final class CookieSyncManager: NSObject {
         return Endpoint(url: url, token: token, password: token == nil ? password : nil)
     }
 
-    private func resolveLocalAurotroneExecutable() async -> String? {
+    private func resolveLocalMaxExecutable() async -> String? {
         #if DEBUG
-        if let executable = CommandResolver.projectAurotroneExecutable() {
+        if let executable = CommandResolver.projectMaxExecutable() {
             return executable
         }
         #endif
@@ -189,7 +189,7 @@ final class CookieSyncManager: NSObject {
             return location
         }
         return CommandResolver.findExecutable(
-            named: "aurotrone",
+            named: "max",
             searchPaths: CommandResolver.preferredPaths())
     }
 
@@ -219,13 +219,13 @@ final class CookieSyncManager: NSObject {
         process.standardError = stderrPipe
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] = CommandResolver.preferredPaths().joined(separator: ":")
-        environment["AUROTRONE_GATEWAY_URL"] = intent.endpoint.url.absoluteString
-        environment.removeValue(forKey: "AUROTRONE_GATEWAY_TOKEN")
-        environment.removeValue(forKey: "AUROTRONE_GATEWAY_PASSWORD")
+        environment["MAX_GATEWAY_URL"] = intent.endpoint.url.absoluteString
+        environment.removeValue(forKey: "MAX_GATEWAY_TOKEN")
+        environment.removeValue(forKey: "MAX_GATEWAY_PASSWORD")
         if let token = intent.endpoint.token {
-            environment["AUROTRONE_GATEWAY_TOKEN"] = token
+            environment["MAX_GATEWAY_TOKEN"] = token
         } else if let password = intent.endpoint.password {
-            environment["AUROTRONE_GATEWAY_PASSWORD"] = password
+            environment["MAX_GATEWAY_PASSWORD"] = password
         }
         process.environment = environment
         self.process = process

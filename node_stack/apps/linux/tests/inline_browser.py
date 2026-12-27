@@ -18,7 +18,7 @@ from xml.etree import ElementTree
 
 
 DASHBOARD = """<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Aurotrone inline browser fixture</title>
+<title>Max inline browser fixture</title>
 <style>body{margin:24px;background:#f3f5fa;color:#18253d;font:18px sans-serif}
 h1{font-size:26px}p{max-width:850px}</style></head><body>
 <h1 id="status">Running native inline browser regression</h1>
@@ -33,7 +33,7 @@ aria-label="Dashboard pointer control">Dashboard pointer control</button>
   const tabId = sessionKey + '-tab';
   const scope = sessionKey + '-scope';
   const url = page => location.origin + '/browser/' + page;
-  const state = () => window.__AUROTRONE_NATIVE_BROWSER__;
+  const state = () => window.__MAX_NATIVE_BROWSER__;
   const assert = (condition, message) => { if (!condition) throw Error(message); };
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   async function until(read, label) {
@@ -51,7 +51,7 @@ aria-label="Dashboard pointer control">Dashboard pointer control</button>
     assert(response.ok, 'Fixture rejected report: ' + step);
   }
   async function post(message) {
-    const reply = await window.webkit.messageHandlers.aurotroneBrowser.postMessage(message);
+    const reply = await window.webkit.messageHandlers.maxBrowser.postMessage(message);
     assert(reply && reply.ok === true, message.type + ': ' + (reply?.error ?? 'invalid reply'));
     return reply;
   }
@@ -77,7 +77,7 @@ aria-label="Dashboard pointer control">Dashboard pointer control</button>
     if (event.isTrusted) report('dashboard-pointer-click');
   });
   try {
-    await until(() => typeof window.webkit?.messageHandlers?.aurotroneBrowser?.postMessage === 'function'
+    await until(() => typeof window.webkit?.messageHandlers?.maxBrowser?.postMessage === 'function'
       && state(), 'native dashboard bridge ready');
     if (phase === 1) {
       assert(state().tabs.length === 0, 'Isolated app starts with no browser tabs');
@@ -181,9 +181,9 @@ aria-label="Dashboard pointer control">Dashboard pointer control</button>
   } catch (error) {
     document.getElementById('status').textContent = 'FAIL: native inline browser regression';
     await report('failure', {error:String(error.message ?? error), readiness:{
-      handler:typeof window.webkit?.messageHandlers?.aurotroneBrowser?.postMessage === 'function',
+      handler:typeof window.webkit?.messageHandlers?.maxBrowser?.postMessage === 'function',
       state:!!state(), tauri:typeof window.__TAURI_INTERNALS__?.invoke === 'function',
-      token:!!window.__AUROTRONE_NATIVE_BROWSER_TOKEN__}});
+      token:!!window.__MAX_NATIVE_BROWSER_TOKEN__}});
   }
 })();
 </script></body></html>"""
@@ -237,7 +237,7 @@ class GatewayFixture(ThreadingHTTPServer):
         self.server_thread = threading.Thread(target=self.serve_forever, daemon=True)
 
     def start(self):
-        config = Path.home() / ".aurotrone/aurotrone.json"
+        config = Path.home() / ".max/Max.json"
         config.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         if config.exists():
             raise RuntimeError("Inline fixture requires the driver's empty private HOME")
@@ -247,7 +247,7 @@ class GatewayFixture(ThreadingHTTPServer):
         config.chmod(0o600)
         # The read-only fixture CLI describes the same isolated Gateway.
         # Unexpected service or installation commands remain failures.
-        cli = config.parent / "bin/aurotrone"
+        cli = config.parent / "bin/max"
         cli.parent.mkdir(mode=0o700)
         dashboard_url = f"http://127.0.0.1:{self.server_port}/fixture/"
         cli.write_text(
@@ -255,7 +255,7 @@ class GatewayFixture(ThreadingHTTPServer):
             "import json, sys\n"
             "command = ' '.join(sys.argv[1:])\n"
             "if command == '--version':\n"
-            "    print('Aurotrone inline fixture')\n"
+            "    print('Max inline fixture')\n"
             "elif command == 'gateway status --json':\n"
             "    print(json.dumps({'service': {'loaded': True, 'runtime': {'status': 'running'}}, 'rpc': {'ok': True}}))\n"
             "elif command == 'dashboard --json --no-open':\n"
@@ -419,7 +419,7 @@ class GatewayFixture(ThreadingHTTPServer):
         wait("Ready for Open Dashboard", "heading")
         # Passive presentation keeps the current Gateway and its browser tabs.
         subprocess.run(
-            [str(binary), "aurotrone://dashboard"], check=True, timeout=15,
+            [str(binary), "max://dashboard"], check=True, timeout=15,
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         self.wait_for("explicit-reconnect-ready", app)
@@ -465,7 +465,7 @@ class GatewayFixture(ThreadingHTTPServer):
         self.wait_for("download-cancel-ready", app)
         pointer_click("Cancel")
         self.wait_for("download-cancelled", app)
-        if destination.read_bytes() != expected or list(Path.home().glob(".aurotrone-download-*")):
+        if destination.read_bytes() != expected or list(Path.home().glob(".max-download-*")):
             raise RuntimeError("Cancelled native download changed the saved fixture or left staging files")
         self.wait_for("complete", app)
         wait("PASS: native inline browser and dashboard replacement", "heading")

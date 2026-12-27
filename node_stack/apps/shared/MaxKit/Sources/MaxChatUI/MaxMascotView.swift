@@ -1,36 +1,36 @@
 import SwiftUI
 
-public enum AurotroneMascotAccessory: Equatable, Sendable {
+public enum MaxMascotAccessory: Equatable, Sendable {
     case none
     case nightcap
     case gradCap
 }
 
-/// Animated Aurotrone mascot. Redraws the canonical 120x120 vector from
+/// Animated Max mascot. Redraws the canonical 120x120 vector from
 /// `ui/public/favicon.svg` so individual parts (auros, antennae, eyes) can
-/// animate like the aurotrone.ai hero mark; the bundled PNG asset cannot.
-/// Styling (palette, glow colors, float depth) follows the aurotrone.ai hero
+/// animate like the max.ai hero mark; the bundled PNG asset cannot.
+/// Styling (palette, glow colors, float depth) follows the max.ai hero
 /// (`src/pages/index.astro` + `Layout.astro` theme variables).
 ///
-/// Beyond the site's loop, an `AurotroneMascotAnimator` layers on moods
+/// Beyond the site's loop, an `MaxMascotAnimator` layers on moods
 /// (thinking, celebrating, sad, …), randomized micro-behaviors, and — when
 /// `interactive` — click Easter eggs. Eyes follow the pointer on hover.
-public struct AurotroneMascotView: View {
+public struct MaxMascotView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
-    @State private var animator: AurotroneMascotAnimator
+    @State private var animator: MaxMascotAnimator
 
     private let floats: Bool
-    private let mood: AurotroneMascotMood
-    private let accessory: AurotroneMascotAccessory
+    private let mood: MaxMascotMood
+    private let accessory: MaxMascotAccessory
     private let interactive: Bool
     private let minimumFrameInterval: TimeInterval
     private let paused: Bool
     private let eyeGlow: Bool
     private let animates: Bool
 
-    private var staticPose: AurotroneMascotPose {
-        var pose = self.withEyeGlowSetting(AurotroneMascotPose.staticPose(for: self.mood))
+    private var staticPose: MaxMascotPose {
+        var pose = self.withEyeGlowSetting(MaxMascotPose.staticPose(for: self.mood))
         // One hat at a time: the working static pose already wears the hard
         // hat, so a requested accessory stays off (mirrors the animator).
         if self.accessory != .none, pose.hardHat == 0 {
@@ -54,8 +54,8 @@ public struct AurotroneMascotView: View {
     ///     such as in a hidden sidebar; SwiftUI cannot detect that on its own.
     public init(
         floats: Bool = true,
-        mood: AurotroneMascotMood = .idle,
-        accessory: AurotroneMascotAccessory = .none,
+        mood: MaxMascotMood = .idle,
+        accessory: MaxMascotAccessory = .none,
         interactive: Bool = false,
         minimumFrameInterval: TimeInterval = 1.0 / 30.0,
         paused: Bool = false,
@@ -70,20 +70,20 @@ public struct AurotroneMascotView: View {
         self.paused = paused
         self.eyeGlow = eyeGlow
         self.animates = animates
-        self._animator = State(initialValue: AurotroneMascotAnimator(allowsAutoSleep: interactive))
+        self._animator = State(initialValue: MaxMascotAnimator(allowsAutoSleep: interactive))
     }
 
     public var body: some View {
-        let palette = AurotroneMascotPalette.forScheme(self.colorScheme)
+        let palette = MaxMascotPalette.forScheme(self.colorScheme)
         if self.reduceMotion || !self.animates {
-            AurotroneMascotCanvas(pose: self.staticPose, palette: palette)
+            MaxMascotCanvas(pose: self.staticPose, palette: palette)
         } else {
             self.animatedMascot(palette: palette)
         }
     }
 
     @ViewBuilder
-    private func animatedMascot(palette: AurotroneMascotPalette) -> some View {
+    private func animatedMascot(palette: MaxMascotPalette) -> some View {
         let core = TimelineView(.animation(
             minimumInterval: self.minimumFrameInterval,
             paused: self.paused))
@@ -94,7 +94,7 @@ public struct AurotroneMascotView: View {
             // container; drawing the offset inside the canvas would clip the
             // antennae (art starts at y~5 of 120) at the float/hop peak.
             GeometryReader { proxy in
-                AurotroneMascotCanvas(pose: pose, palette: palette)
+                MaxMascotCanvas(pose: pose, palette: palette)
                     .offset(
                         y: self.floats
                             ? pose.floatOffset * min(proxy.size.width, proxy.size.height) / 120
@@ -126,7 +126,7 @@ public struct AurotroneMascotView: View {
         }
     }
 
-    private func withEyeGlowSetting(_ pose: AurotroneMascotPose) -> AurotroneMascotPose {
+    private func withEyeGlowSetting(_ pose: MaxMascotPose) -> MaxMascotPose {
         guard !self.eyeGlow else { return pose }
         var dimmed = pose
         dimmed.eyeGlowOpacity = 0
@@ -137,7 +137,7 @@ public struct AurotroneMascotView: View {
         Date().timeIntervalSinceReferenceDate
     }
 
-    /// aurotrone.ai hero drop-shadow color (`--logo-glow` / `--logo-glow-hover`).
+    /// max.ai hero drop-shadow color (`--logo-glow` / `--logo-glow-hover`).
     /// Pair with a shadow radius of ~10% of the mascot size (15% while hovering)
     /// to match the site's `drop-shadow(0 0 20px)` on a 100px mark.
     public static func heroGlowColor(for colorScheme: ColorScheme, hovering: Bool = false) -> Color {
@@ -175,33 +175,33 @@ extension View {
     }
 }
 
-/// Body/antenna colors from the aurotrone.ai theme variables: `:root` (dark)
+/// Body/antenna colors from the max.ai theme variables: `:root` (dark)
 /// and `html[data-theme='light']` in `Layout.astro`. Eye colors are fixed in
 /// the site markup and shared by both themes.
-struct AurotroneMascotPalette: Equatable {
+struct MaxMascotPalette: Equatable {
     let gradientTop: Color
     let gradientBottom: Color
     let antenna: Color
 
-    static let dark = AurotroneMascotPalette(
+    static let dark = MaxMascotPalette(
         gradientTop: Color(red: 1, green: 77 / 255, blue: 77 / 255),
         gradientBottom: Color(red: 153 / 255, green: 27 / 255, blue: 27 / 255),
         antenna: Color(red: 1, green: 77 / 255, blue: 77 / 255))
 
-    static let light = AurotroneMascotPalette(
+    static let light = MaxMascotPalette(
         gradientTop: Color(red: 255 / 255, green: 112 / 255, blue: 121 / 255),
         gradientBottom: Color(red: 234 / 255, green: 76 / 255, blue: 89 / 255),
         antenna: Color(red: 239 / 255, green: 75 / 255, blue: 88 / 255))
 
-    static func forScheme(_ colorScheme: ColorScheme) -> AurotroneMascotPalette {
+    static func forScheme(_ colorScheme: ColorScheme) -> MaxMascotPalette {
         colorScheme == .light ? .light : .dark
     }
 }
 
 /// Part transforms and expression channels for one animation frame, produced
-/// by `AurotroneMascotAnimator` (or `staticPose` under Reduce Motion) and
-/// consumed by `AurotroneMascotCanvas`.
-struct AurotroneMascotPose: Equatable {
+/// by `MaxMascotAnimator` (or `staticPose` under Reduce Motion) and
+/// consumed by `MaxMascotCanvas`.
+struct MaxMascotPose: Equatable {
     var floatOffset: CGFloat = 0
     var antennaDegrees: CGFloat = 0
     /// 0..1: antennae fold outward and down (sadness, sneeze flop).
@@ -225,7 +225,7 @@ struct AurotroneMascotPose: Equatable {
     var blush: CGFloat = 0
     /// 0..1: hard hat drops from above until seated on the head.
     var hardHat: CGFloat = 0
-    var accessory: AurotroneMascotAccessory = .none
+    var accessory: MaxMascotAccessory = .none
     /// 0..1: requested headwear slides from above until seated.
     var accessoryAmount: CGFloat = 0
     /// Degrees around the canvas center.
@@ -235,12 +235,12 @@ struct AurotroneMascotPose: Equatable {
     /// 0..1: glow dots orbit instead of shining — too many clicks.
     var dizzy: CGFloat = 0
     var dizzyPhase: CGFloat = 0
-    var effect: AurotroneMascotEffect = .none
+    var effect: MaxMascotEffect = .none
     var effectPhase: CGFloat = 0
 
     /// Motionless expression per mood for Reduce Motion users.
-    static func staticPose(for mood: AurotroneMascotMood) -> AurotroneMascotPose {
-        var pose = AurotroneMascotPose()
+    static func staticPose(for mood: MaxMascotMood) -> MaxMascotPose {
+        var pose = MaxMascotPose()
         switch mood {
         case .idle, .curious, .attentive:
             break
@@ -305,9 +305,9 @@ struct AurotroneMascotPose: Equatable {
 }
 
 /// Internal (not private) so tests and render harnesses can draw exact poses.
-struct AurotroneMascotCanvas: View {
-    let pose: AurotroneMascotPose
-    let palette: AurotroneMascotPalette
+struct MaxMascotCanvas: View {
+    let pose: MaxMascotPose
+    let palette: MaxMascotPalette
     @ScaledMetric(relativeTo: .caption2) var sleepMarkScale: CGFloat = 1
 
     var body: some View {
@@ -398,8 +398,8 @@ struct AurotroneMascotCanvas: View {
     private static func draw(
         context: inout GraphicsContext,
         size: CGSize,
-        pose: AurotroneMascotPose,
-        palette: AurotroneMascotPalette,
+        pose: MaxMascotPose,
+        palette: MaxMascotPalette,
         sleepMarkScale: CGFloat)
     {
         let scale = min(size.width, size.height) / 120
@@ -466,7 +466,7 @@ struct AurotroneMascotCanvas: View {
         context: GraphicsContext,
         center: CGPoint,
         openness: CGFloat,
-        pose: AurotroneMascotPose)
+        pose: MaxMascotPose)
     {
         let shifted = CGPoint(
             x: center.x + pose.gaze.width * 2.0,
@@ -533,7 +533,7 @@ struct AurotroneMascotCanvas: View {
             with: .color(self.eyeGlowColor))
     }
 
-    private static func drawMouth(context: GraphicsContext, pose: AurotroneMascotPose) {
+    private static func drawMouth(context: GraphicsContext, pose: MaxMascotPose) {
         if pose.mouthRound > 0.05 {
             let rx = 1 + 3.2 * pose.mouthRound
             let ry = 1 + 4.2 * pose.mouthRound
@@ -564,7 +564,7 @@ struct AurotroneMascotCanvas: View {
             style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
     }
 
-    private static func drawBlush(context: GraphicsContext, pose: AurotroneMascotPose) {
+    private static func drawBlush(context: GraphicsContext, pose: MaxMascotPose) {
         guard pose.blush > 0.02 else { return }
         var blushContext = context
         blushContext.opacity = Double(pose.blush * 0.55)
@@ -577,8 +577,8 @@ struct AurotroneMascotCanvas: View {
 
     private static func drawEffect(
         context: GraphicsContext,
-        pose: AurotroneMascotPose,
-        palette: AurotroneMascotPalette,
+        pose: MaxMascotPose,
+        palette: MaxMascotPalette,
         sleepMarkScale: CGFloat)
     {
         switch pose.effect {
@@ -588,7 +588,7 @@ struct AurotroneMascotCanvas: View {
             for index in 0..<6 {
                 let phase = (pose.effectPhase + CGFloat(index) * 0.37)
                     .truncatingRemainder(dividingBy: 1)
-                let alpha = AurotroneMascotGesture.bell(phase)
+                let alpha = MaxMascotGesture.bell(phase)
                 guard alpha > 0.05 else { continue }
                 // Fan the stars across the upper hemisphere.
                 let angle = CGFloat.pi + CGFloat.pi * (CGFloat(index) + 0.5) / 6
@@ -651,7 +651,7 @@ struct AurotroneMascotCanvas: View {
                     with: .color(index.isMultiple(of: 2) ? self.eyeGlowColor : self.hatAmber))
             }
         case .sweat:
-            let alpha = AurotroneMascotGesture.bell(pose.effectPhase)
+            let alpha = MaxMascotGesture.bell(pose.effectPhase)
             guard alpha > 0.02 else { return }
             let center = CGPoint(x: 42, y: 24 + 7 * pose.effectPhase)
             var drop = Path()
@@ -706,7 +706,7 @@ struct AurotroneMascotCanvas: View {
     /// one canvas-wide gradient would leave the auros nearly flat-colored.
     private static func gradient(
         for path: Path,
-        palette: AurotroneMascotPalette) -> GraphicsContext.Shading
+        palette: MaxMascotPalette) -> GraphicsContext.Shading
     {
         let box = path.boundingRect
         return .linearGradient(

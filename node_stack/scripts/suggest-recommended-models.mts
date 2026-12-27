@@ -6,7 +6,7 @@ import {
   canonicalModelFamily,
   canonicalModelKey,
   compareModelRecency,
-} from "@aurotrone/model-catalog-core";
+} from "@max/model-catalog-core";
 import { createTwoFilesPatch } from "diff";
 import { z } from "zod";
 import { resolveRepoRoot } from "./lib/repo-root.mjs";
@@ -38,7 +38,7 @@ const FIRST_PARTY_PROVIDERS: Array<[RegExp, string]> = [
 const SOURCES = {
   arena:
     "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest&offset=0&length=100",
-  catalog: "https://catalog.aurotrone.ai/models/v2/catalog.json",
+  catalog: "https://catalog.max.ai/models/v2/catalog.json",
   openRouterModels: "https://openrouter.ai/api/v1/models",
   openRouterRankings: "https://openrouter.ai/api/v1/datasets/rankings-daily",
   vercelModels: "https://ai-gateway.vercel.sh/v1/models",

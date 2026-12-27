@@ -1,58 +1,58 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.AndroidScreenshotFixture
-import ai.aurotrone.app.AndroidScreenshotScene
-import ai.aurotrone.app.GatewayAgentSummary
-import ai.aurotrone.app.GatewayConnectionDisplay
-import ai.aurotrone.app.GatewayConnectionHandoff
-import ai.aurotrone.app.GatewayModelSummary
-import ai.aurotrone.app.GatewayModelUnavailableReason
-import ai.aurotrone.app.GatewayTalkSetupIssue
-import ai.aurotrone.app.GatewayTalkSetupReadiness
-import ai.aurotrone.app.GatewayTalkSetupState
-import ai.aurotrone.app.GatewayTalkSetupTargetIssue
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeGatewayTestFixture
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.PersonalSessionPinAccess
-import ai.aurotrone.app.R
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.chat.ChatCacheScope
-import ai.aurotrone.app.chat.ChatCommandOutbox
-import ai.aurotrone.app.chat.ChatComposerOwner
-import ai.aurotrone.app.chat.ChatController
-import ai.aurotrone.app.chat.ChatMessage
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.chat.ChatMessageCost
-import ai.aurotrone.app.chat.ChatOutboxAttachment
-import ai.aurotrone.app.chat.ChatOutboxEnqueueResult
-import ai.aurotrone.app.chat.ChatOutboxItem
-import ai.aurotrone.app.chat.ChatOutboxStatus
-import ai.aurotrone.app.chat.ChatThinkingLevelOption
-import ai.aurotrone.app.chat.OUTBOX_RENAME_CHANGED_ERROR
-import ai.aurotrone.app.chat.OUTBOX_RENAME_UNVERIFIED_ERROR
-import ai.aurotrone.app.chat.questionsForSession
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.drainWithMainLooper
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayRegistryEntry
-import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.verbatimText
-import ai.aurotrone.app.providerQualifiedRef
-import ai.aurotrone.app.ui.FoldAwareContent
-import ai.aurotrone.app.ui.TabletopPaneBounds
-import ai.aurotrone.app.ui.UnifiedChatShellScreen
-import ai.aurotrone.app.ui.WindowDisplayFeatureSnapshot
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
-import ai.aurotrone.app.ui.testFold
-import ai.aurotrone.app.voice.TalkModeManager
+import ai.max.app.AndroidScreenshotFixture
+import ai.max.app.AndroidScreenshotScene
+import ai.max.app.GatewayAgentSummary
+import ai.max.app.GatewayConnectionDisplay
+import ai.max.app.GatewayConnectionHandoff
+import ai.max.app.GatewayModelSummary
+import ai.max.app.GatewayModelUnavailableReason
+import ai.max.app.GatewayTalkSetupIssue
+import ai.max.app.GatewayTalkSetupReadiness
+import ai.max.app.GatewayTalkSetupState
+import ai.max.app.GatewayTalkSetupTargetIssue
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeGatewayTestFixture
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.PersonalSessionPinAccess
+import ai.max.app.R
+import ai.max.app.SecurePrefs
+import ai.max.app.chat.ChatCacheScope
+import ai.max.app.chat.ChatCommandOutbox
+import ai.max.app.chat.ChatComposerOwner
+import ai.max.app.chat.ChatController
+import ai.max.app.chat.ChatMessage
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatMessageCost
+import ai.max.app.chat.ChatOutboxAttachment
+import ai.max.app.chat.ChatOutboxEnqueueResult
+import ai.max.app.chat.ChatOutboxItem
+import ai.max.app.chat.ChatOutboxStatus
+import ai.max.app.chat.ChatThinkingLevelOption
+import ai.max.app.chat.OUTBOX_RENAME_CHANGED_ERROR
+import ai.max.app.chat.OUTBOX_RENAME_UNVERIFIED_ERROR
+import ai.max.app.chat.questionsForSession
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.drainWithMainLooper
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayRegistryEntry
+import ai.max.app.gateway.GatewayRegistryEntryKind
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.verbatimText
+import ai.max.app.providerQualifiedRef
+import ai.max.app.ui.FoldAwareContent
+import ai.max.app.ui.TabletopPaneBounds
+import ai.max.app.ui.UnifiedChatShellScreen
+import ai.max.app.ui.WindowDisplayFeatureSnapshot
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
+import ai.max.app.ui.testFold
+import ai.max.app.voice.TalkModeManager
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -678,7 +678,7 @@ class ChatComposerLayoutTest {
       assertEquals(readerId, transcript.fetchSemanticsNode().id)
       readerHeaderControl("Jump to latest").assertIsDisplayed().performClick()
       assertEquals(0f, transcript.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value(), 0f)
-      assertReaderMessageVisible("Aurotrone", "Reader answer 24")
+      assertReaderMessageVisible("Max", "Reader answer 24")
     }
   }
 
@@ -699,7 +699,7 @@ class ChatComposerLayoutTest {
   fun shortLoadedHistoryDoesNotOfferJumpWhenBothRowsFit() {
     withReaderHistory(assistantCount = 1) {
       assertReaderMessageVisible("You", "Reader prompt")
-      assertReaderMessageVisible("Aurotrone", "Reader answer 1")
+      assertReaderMessageVisible("Max", "Reader answer 1")
       val range = readerTranscript().fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
       assertEquals("The short transcript starts at its latest edge", 0f, range.value(), 0f)
       assertEquals("The complete short transcript fits without scrolling", 0f, range.maxValue(), 0f)
@@ -741,7 +741,7 @@ class ChatComposerLayoutTest {
       val initialRange = transcript.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
       assertEquals("The overflowing transcript must start at the latest reply", 0f, initialRange.value(), 0f)
       assertTrue("The sibling remains overflowing at the latest edge", initialRange.maxValue() > 0f)
-      assertReaderMessageVisible("Aurotrone", "Reader answer 24")
+      assertReaderMessageVisible("Max", "Reader answer 24")
       composeRule.onNodeWithContentDescription(nativeString("Jump to latest")).assertDoesNotExist()
 
       transcript.performTouchInput { swipeDown() }
@@ -754,7 +754,7 @@ class ChatComposerLayoutTest {
       readerHeaderControl("Jump to latest").performClick()
       composeRule.waitForIdle()
 
-      assertReaderMessageVisible("Aurotrone", "Reader answer 24")
+      assertReaderMessageVisible("Max", "Reader answer 24")
       val range = transcript.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
       assertEquals("Jump reaches the latest edge", 0f, range.value(), 0f)
       assertTrue("The sibling remains overflowing after Jump", range.maxValue() > 0f)
@@ -841,7 +841,7 @@ class ChatComposerLayoutTest {
         composeRule.onAllNodes(control).assertCountEquals(1)
         assertReaderHeaderControl(label)
       }
-      assertReaderMessageVisible("Aurotrone", newest)
+      assertReaderMessageVisible("Max", newest)
       assertEquals(
         "Jump reaches the refreshed latest edge",
         0f,
@@ -925,7 +925,7 @@ class ChatComposerLayoutTest {
         "Fixture precondition: the transcript viewport must be fully visible: $viewport within $root",
         viewport.left >= root.left && viewport.right <= root.right && viewport.top >= root.top && viewport.bottom <= root.bottom,
       )
-      val replyNode = composeRule.onNode(hasContentDescription(nativeString("Aurotrone")) and hasText(tail))
+      val replyNode = composeRule.onNode(hasContentDescription(nativeString("Max")) and hasText(tail))
       val atLatest = replyNode.getUnclippedBoundsInRoot()
       assertTrue(
         "Fixture precondition: one actual latest row must exceed the viewport: $atLatest versus $viewport",
@@ -990,7 +990,7 @@ class ChatComposerLayoutTest {
       assertTrue("Resizing grows the actual transcript viewport", after.bottom - after.top > before.bottom - before.top)
       assertReaderMessageVisible("You", "Reader prompt")
       for (index in 1..assistantCount) {
-        assertReaderMessageVisible("Aurotrone", "Reader answer $index")
+        assertReaderMessageVisible("Max", "Reader answer $index")
       }
       val range = transcript.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
       assertEquals("The resized transcript reaches its latest edge", 0f, range.value(), 0f)
@@ -1084,7 +1084,7 @@ class ChatComposerLayoutTest {
       composeRule.runOnIdle { assertEquals("The sidebar action remains reachable", 1, sidebarRequests) }
       readerHeaderControl("Jump to latest").performClick()
       composeRule.waitForIdle()
-      assertReaderMessageVisible("Aurotrone", "Reader answer 24")
+      assertReaderMessageVisible("Max", "Reader answer 24")
       composeRule.onNodeWithContentDescription(nativeString("Jump to latest")).assertDoesNotExist()
       assertEquals("Changing header actions keeps the same transcript viewport", before, transcript.getUnclippedBoundsInRoot())
 
@@ -1578,8 +1578,8 @@ class ChatComposerLayoutTest {
       assertComposerControlsVisible(talkActive = true)
       composeRule.onNodeWithText("GPT-5.2", useUnmergedTree = true).assertIsDisplayed()
 
-      editor.performTextReplacement("Bonjour Aurotrone")
-      editor.assertTextEquals("Bonjour Aurotrone")
+      editor.performTextReplacement("Bonjour Max")
+      editor.assertTextEquals("Bonjour Max")
       val typed = editor.getUnclippedBoundsInRoot()
       val layouts = mutableListOf<TextLayoutResult>()
       editor.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> assertTrue(action(layouts)) }
@@ -1619,7 +1619,7 @@ class ChatComposerLayoutTest {
     applyChatImeInsets()
     composeRule.runOnIdle { height.value = 360.dp }
     composeRule.waitForIdle()
-    System.getenv("AUROTRONE_CHAT_WORK_PROOF_DIR")?.let { path ->
+    System.getenv("MAX_CHAT_WORK_PROOF_DIR")?.let { path ->
       val folder = File(path).apply { mkdirs() }
       val image = composeRule.onNodeWithTag("chat-viewport").captureToImage().asAndroidBitmap()
       assertTrue(image.width >= 320 && image.height >= 360)
@@ -2519,15 +2519,15 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchSheetSurfaceAndLastRowStayInSafePanes() = assertBranchPanes(LayoutDirection.Ltr)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchSheetSurfaceAndLastRowStayInRtlSafePanes() = assertBranchPanes(LayoutDirection.Rtl)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchSheetRealRowSwitchesTheLiteralFixture() =
     withBranchRequests { _, calls, _ ->
       openBranchSheet(calls)
@@ -2599,11 +2599,11 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsHeldTouchAfterUnsafeRecovery() = assertTerminalBranchInput(keyboard = false)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsHeldEnterAfterUnsafeRecovery() = assertTerminalBranchInput(keyboard = true)
 
   private fun assertTerminalBranchInput(keyboard: Boolean) {
@@ -2680,19 +2680,19 @@ class ChatComposerLayoutTest {
   }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsQueuedSelectionAcrossAuthoritativeAba() = assertStaleBranchTarget(refresh = false, aba = true)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsQueuedRefreshAcrossAuthoritativeAba() = assertStaleBranchTarget(refresh = true, aba = true)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsQueuedSelectionAfterSessionChange() = assertStaleBranchTarget(refresh = false, aba = false)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsQueuedRefreshAfterSessionChange() = assertStaleBranchTarget(refresh = true, aba = false)
 
   private fun assertStaleBranchTarget(
@@ -2771,7 +2771,7 @@ class ChatComposerLayoutTest {
   }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsSavedSelectionAfterUnsafeRecovery() =
     withBranchRequests { _, calls, _ ->
       val old = openBranchSheet(calls)
@@ -2796,7 +2796,7 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchOpeningRefreshesAndDismissesWithoutAdmin() =
     withBranchRequests { model, calls, _ ->
       composeRule.runOnIdle { runtimeScopes().value = listOf("operator.read") }
@@ -2812,7 +2812,7 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchRowsDisableForPendingRun() =
     withBranchRequests { model, calls, _ ->
       val assertDraft = prepareBranchEligibilityDraft()
@@ -2841,7 +2841,7 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchRowsDisableUntilOutboxRestored() =
     withBranchRequests { model, calls, _ ->
       val assertDraft = prepareBranchEligibilityDraft()
@@ -2872,7 +2872,7 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchRowsRespectCanonicalOutboxScope() =
     withBranchRequests { model, calls, _ ->
       val assertDraft = prepareBranchEligibilityDraft()
@@ -2994,7 +2994,7 @@ class ChatComposerLayoutTest {
   }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchSelectionRechecksAuthoritativeEligibilityBeforeQueuedDispatch() =
     withBranchRequests { _, calls, _ ->
       val cases = listOf("admin", "loading", "active", "missing", "switching")
@@ -3022,12 +3022,12 @@ class ChatComposerLayoutTest {
             }
 
             "active" -> {
-              controllerFlow<List<ai.aurotrone.app.chat.SessionBranch>>("_sessionBranches").value =
+              controllerFlow<List<ai.max.app.chat.SessionBranch>>("_sessionBranches").value =
                 branches.map { it.copy(active = it.leafEntryId == "android-screenshot-branch-02") }
             }
 
             "missing" -> {
-              controllerFlow<List<ai.aurotrone.app.chat.SessionBranch>>("_sessionBranches").value =
+              controllerFlow<List<ai.max.app.chat.SessionBranch>>("_sessionBranches").value =
                 branches.filterNot { it.leafEntryId == "android-screenshot-branch-02" }
             }
           }
@@ -3039,7 +3039,7 @@ class ChatComposerLayoutTest {
           runtimeScopes().value = listOf("operator.admin")
           controllerFlow<Boolean>("_sessionBranchesLoading").value = false
           controllerFlow<Boolean>("_sessionBranchSwitching").value = false
-          controllerFlow<List<ai.aurotrone.app.chat.SessionBranch>>("_sessionBranches").value = branches
+          controllerFlow<List<ai.max.app.chat.SessionBranch>>("_sessionBranches").value = branches
           dialog.onBackPressedDispatcher.onBackPressed()
         }
         composeRule.onNode(isDialog()).assertDoesNotExist()
@@ -3058,7 +3058,7 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun branchOpeningPreservesAdmittedSwitchAndReplacementWindow() =
     withBranchRequests(hold = "sessions.branches.switch") { _, calls, release ->
       val old = openBranchSheet(calls)
@@ -3097,7 +3097,7 @@ class ChatComposerLayoutTest {
   @Config(
     sdk = [34],
     qualifiers = "w1000dp-h1000dp-mdpi",
-    instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"],
+    instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"],
   )
   fun branchSelectionSemanticsFollowSuccessfulSwitchAndReopen() {
     withBranchRequests { _, calls, _ ->
@@ -3129,7 +3129,7 @@ class ChatComposerLayoutTest {
   @Config(
     sdk = [34],
     qualifiers = "w1000dp-h1000dp-mdpi",
-    instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"],
+    instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"],
   )
   fun branchSelectionSemanticsRemainDistinctWhenReadOnly() {
     withBranchRequests { model, calls, _ ->
@@ -3896,7 +3896,7 @@ class ChatComposerLayoutTest {
     provider.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, nativeString("Expanded")))
     composeRule.onNode(hasText("GPT-5.2") and hasText(nativeString("Default")) and hasClickAction()).assertIsDisplayed()
     composeRule.runOnIdle { controller.handleGatewayEvent("config.changed", "{}") }
-    System.getenv("AUROTRONE_CHAT_WORK_PROOF_DIR")?.let { directory ->
+    System.getenv("MAX_CHAT_WORK_PROOF_DIR")?.let { directory ->
       val folder = File(directory).apply { mkdirs() }
       val image =
         composeRule
@@ -3927,7 +3927,7 @@ class ChatComposerLayoutTest {
     composeRule.onNodeWithContentDescription(nativeString("Pin model")).performClick()
     provider.assertIsDisplayed()
     composeRule.onNodeWithContentDescription(nativeString("Providers")).assertDoesNotExist()
-    composeRule.runOnIdle { controllerFlow<List<ai.aurotrone.app.GatewayModelSummary>>("_modelCatalog").value = emptyList() }
+    composeRule.runOnIdle { controllerFlow<List<ai.max.app.GatewayModelSummary>>("_modelCatalog").value = emptyList() }
     composeRule.onNodeWithContentDescription(nativeString("Providers")).assertDoesNotExist()
     editor.assertTextEquals("Keep this draft")
   }
@@ -4055,14 +4055,14 @@ class ChatComposerLayoutTest {
           .getDeclaredField("talkMode\$delegate")
           .apply { isAccessible = true }
           .get(runtime)
-          as Lazy<ai.aurotrone.app.voice.TalkModeManager>
+          as Lazy<ai.max.app.voice.TalkModeManager>
       ).value
     // Seed only the existing config cache; startup and status still belong to the real manager.
     val config =
-      ai.aurotrone.app.voice.TalkModeGatewayConfigParser.parse(
+      ai.max.app.voice.TalkModeGatewayConfigParser.parse(
         Json.parseToJsonElement("""{"talk":{"realtime":{"model":"gpt-live-1-codex"}}}""").jsonObject,
       )
-    val cacheClass = Class.forName("ai.aurotrone.app.voice.TalkConfigCache")
+    val cacheClass = Class.forName("ai.max.app.voice.TalkConfigCache")
     val cache =
       cacheClass
         .getDeclaredConstructor(config.javaClass, Boolean::class.javaPrimitiveType)
@@ -4071,7 +4071,7 @@ class ChatComposerLayoutTest {
 
     @Suppress("UNCHECKED_CAST")
     val cacheOwner =
-      ai.aurotrone.app.voice.TalkModeManager::class.java
+      ai.max.app.voice.TalkModeManager::class.java
         .getDeclaredField("configCache")
         .apply { isAccessible = true }
         .get(manager) as java.util.concurrent.atomic.AtomicReference<Any>
@@ -4347,7 +4347,7 @@ class ChatComposerLayoutTest {
     }
 
     fun capture(label: String) {
-      System.getenv("AUROTRONE_CHAT_WORK_PROOF_DIR")?.let { path ->
+      System.getenv("MAX_CHAT_WORK_PROOF_DIR")?.let { path ->
         val folder = File(path).apply { mkdirs() }
         val image = composeRule.onNodeWithTag("chat-viewport").captureToImage().asAndroidBitmap()
         assertTrue(image.width > 0 && image.height > 0)
@@ -5540,7 +5540,7 @@ class ChatComposerLayoutTest {
   }
 
   private fun captureComposerProof(name: String) {
-    val directory = System.getenv("AUROTRONE_CHAT_WORK_PROOF_DIR") ?: return
+    val directory = System.getenv("MAX_CHAT_WORK_PROOF_DIR") ?: return
     val folder = File(directory)
     check(folder.isDirectory || folder.mkdirs())
     val image = composeRule.onNodeWithTag("chat-viewport").captureToImage().asAndroidBitmap()
@@ -6343,7 +6343,7 @@ class ChatComposerLayoutTest {
   }
 
   @Test
-  @Config(qualifiers = "en-rUS-w360dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "en-rUS-w360dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
   fun deliveryTransitionsKeepRoleGeometryInFullChatScreen() =
     withReaderHistory(
       assistantCount = 1,
@@ -6383,7 +6383,7 @@ class ChatComposerLayoutTest {
             .assertIsDisplayed()
             .fetchSemanticsNode()
             .boundsInRoot
-        val assistant = composeRule.onNode(hasContentDescription("Aurotrone") and hasText("I will keep the summary concise.")).fetchSemanticsNode().boundsInRoot
+        val assistant = composeRule.onNode(hasContentDescription("Max") and hasText("I will keep the summary concise.")).fetchSemanticsNode().boundsInRoot
         // Confirmed attachments have their own wider envelope; the 78% budget belongs to text.
         val textSurface = checkNotNull(composeRule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().parent)
         assertTrue("Measure the visible text surface, not the merged message host", SemanticsProperties.Shape in textSurface.config)
@@ -6397,7 +6397,7 @@ class ChatComposerLayoutTest {
         if (model.chatSelectedActiveRunPresentation.value.count > 0 && model.chatStreamingAssistant.value?.text == null) {
           val typing =
             composeRule
-              .onNode(hasContentDescription("Aurotrone") and hasAnyDescendant(hasContentDescription("Working")))
+              .onNode(hasContentDescription("Max") and hasAnyDescendant(hasContentDescription("Working")))
               .assertIsDisplayed()
               .fetchSemanticsNode()
               .boundsInRoot
@@ -6408,7 +6408,7 @@ class ChatComposerLayoutTest {
       }
 
       fun capture(name: String) {
-        val directory = System.getenv("AUROTRONE_CHAT_WORK_PROOF_DIR") ?: return
+        val directory = System.getenv("MAX_CHAT_WORK_PROOF_DIR") ?: return
         val folder = File(directory)
         check(folder.isDirectory || folder.mkdirs())
         val image = composeRule.onNodeWithTag("chat-viewport").captureToImage().asAndroidBitmap()
@@ -6448,7 +6448,7 @@ class ChatComposerLayoutTest {
           """{"sessionKey":"${model.chatSessionKey.value}","runId":"$runId","seq":1,"state":"delta","message":{"role":"assistant","content":[{"type":"text","text":"Two reviews remain before release."}]}}""",
         )
       }
-      composeRule.onNodeWithText("Aurotrone · Live", useUnmergedTree = true).assertIsDisplayed()
+      composeRule.onNodeWithText("Max · Live", useUnmergedTree = true).assertIsDisplayed()
       capture("streaming")
       verifyGeometry("streaming")
       composeRule.runOnIdle {
@@ -6473,7 +6473,7 @@ class ChatComposerLayoutTest {
 
   private fun readerMarkerBounds(
     marker: String,
-    speaker: String = "Aurotrone",
+    speaker: String = "Max",
   ): DpRect {
     val target =
       composeRule.onNode(
@@ -6524,7 +6524,7 @@ class ChatComposerLayoutTest {
   }
 
   private fun assertReaderHistoryFits(assistantCount: Int): Dp {
-    val messages = listOf("You" to "Reader prompt") + (1..assistantCount).map { index -> "Aurotrone" to "Reader answer $index" }
+    val messages = listOf("You" to "Reader prompt") + (1..assistantCount).map { index -> "Max" to "Reader answer $index" }
     val rows =
       messages.map { (role, text) ->
         assertReaderMessageVisible(role, text)

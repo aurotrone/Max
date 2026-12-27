@@ -1,20 +1,20 @@
 import Observation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import Synchronization
 import UIKit
 import XCTest
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 final class ChatReaderHistoryRetentionTests: XCTestCase {
     func testOnlyReadersUsingPinnedHistoryRefreshOnRelease() {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
-        let first = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "First")], timestamp: 1)
-        let last = AurotroneChatMessage(role: "assistant", content: [.init(type: "text", text: "Last")], timestamp: 2)
+        let first = MaxChatMessage(role: "user", content: [.init(type: "text", text: "First")], timestamp: 1)
+        let last = MaxChatMessage(role: "assistant", content: [.init(type: "text", text: "Last")], timestamp: 2)
         model.replaceMessages([first, last])
         let scroll = ChatScrollFollowState()
         let changes = Mutex(0)
@@ -33,12 +33,12 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
     }
 
     func testPinnedReaderRefreshesOnlyAfterCompleteHistoryReplacement() throws {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
-        let old = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Old")], timestamp: 1)
-        let kept = AurotroneChatMessage(role: "assistant", content: [.init(type: "text", text: "Kept")], timestamp: 2)
-        let new = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "New")], timestamp: 3)
+        let old = MaxChatMessage(role: "user", content: [.init(type: "text", text: "Old")], timestamp: 1)
+        let kept = MaxChatMessage(role: "assistant", content: [.init(type: "text", text: "Kept")], timestamp: 2)
+        let new = MaxChatMessage(role: "user", content: [.init(type: "text", text: "New")], timestamp: 3)
         model.replaceMessages([old, kept])
         let scroll = ChatScrollFollowState()
         scroll.pinHistory(from: model)
@@ -48,7 +48,7 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
         for hasMore in [true, false] {
             let page = [kept, new]
             var next = page
-            let payload = AurotroneChatHistoryPayload(
+            let payload = MaxChatHistoryPayload(
                 sessionKey: "main", sessionId: "main", messages: [], thinkingLevel: nil, hasMore: hasMore)
             model.applyOlderHistoryBoundary(
                 payload, page: page, isDelta: false, replacingCanonicalHistory: true, to: &next)
@@ -68,12 +68,12 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
     }
 
     func testCachedReaderPinsOnlyConfirmedRowsEvenWhenDeletionRevisionIsUnchanged() throws {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
-        let old = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Old")], timestamp: 1)
-        let kept = AurotroneChatMessage(role: "assistant", content: [.init(type: "text", text: "Kept")], timestamp: 2)
-        let last = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Last")], timestamp: 3)
+        let old = MaxChatMessage(role: "user", content: [.init(type: "text", text: "Old")], timestamp: 1)
+        let kept = MaxChatMessage(role: "assistant", content: [.init(type: "text", text: "Kept")], timestamp: 2)
+        let last = MaxChatMessage(role: "user", content: [.init(type: "text", text: "Last")], timestamp: 3)
         let reading = ChatScrollFollowState()
         model.replaceMessages([old, kept])
         reading.pinHistory(from: model)
@@ -85,7 +85,7 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
         firstSwipe.pinHistory(from: model)
         XCTAssertNil(firstSwipe.pinnedHistory)
 
-        let payload = AurotroneChatHistoryPayload(
+        let payload = MaxChatHistoryPayload(
             sessionKey: "main", sessionId: "main", messages: [], thinkingLevel: nil, hasMore: false)
         XCTAssertTrue(model.applyHistoryPayload(
             payload,
@@ -107,9 +107,9 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
 
     func testClosingTranscriptReleasesTheReaderAndItsModel() async throws {
         weak var retiredReader: ChatReadingPosition?
-        weak var retiredModel: AurotroneChatViewModel?
+        weak var retiredModel: MaxChatViewModel?
         func closeTranscript() async throws {
-            let model = AurotroneChatViewModel(
+            let model = MaxChatViewModel(
                 sessionKey: "main",
                 transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
             retiredModel = model
@@ -118,7 +118,7 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
                 role: "user",
                 content: [.init(type: "text", text: "Show the walking route")],
                 timestamp: 1)])
-            let host = UIHostingController(rootView: AurotroneChatView(
+            let host = UIHostingController(rootView: MaxChatView(
                 viewModel: model, loadsOnAppear: false, showsComposer: false))
             let scene = try XCTUnwrap(
                 UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -153,20 +153,20 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
     }
 
     func testHarnessContextLeavesVisibleRowsAndReadAnchorUnchanged() throws {
-        let history = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
+        let history = try JSONDecoder().decode([MaxChatMessage].self, from: Data(#"""
         [
           {"role":"user","content":"Keep the riverside path.","timestamp":1},
           {"role":"assistant","content":[{"type":"toolCall","id":"read-map","name":"read"}],
-           "timestamp":2,"provider":"openai","model":"route-model","__aurotrone":{"id":"map","runId":"route"}},
+           "timestamp":2,"provider":"openai","model":"route-model","__max":{"id":"map","runId":"route"}},
           {"role":"user","content":"Keep the riverside path.","timestamp":3,
            "provenance":{"kind":"internal_system","sourceTool":"cli_harness_context"}},
           {"role":"assistant","content":"The route is ready.","timestamp":4,"phase":"final_answer","provider":"openai","model":"route-model",
-           "__aurotrone":{"id":"answer","runId":"route"}},
+           "__max":{"id":"answer","runId":"route"}},
           {"role":"user","content":"Map review finished.","timestamp":5,
            "provenance":{"kind":"internal_system","sourceTool":"claude_cli_task_notification"}}
         ]
         """#.utf8))
-        let vm = AurotroneChatViewModel(
+        let vm = MaxChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { vm.detachTransport() }
@@ -197,8 +197,8 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
                 sessionKey: "main", message: "Map step \(index)", thinking: "auto",
                 idempotencyKey: "route-\(index)", attachments: [])
         }
-        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
-        let host = UIHostingController(rootView: AurotroneChatView(viewModel: model, showsComposer: false))
+        let model = MaxChatViewModel(sessionKey: "main", transport: transport)
+        let host = UIHostingController(rootView: MaxChatView(viewModel: model, showsComposer: false))
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 680))
         window.rootViewController = host
         window.makeKeyAndVisible()
@@ -227,7 +227,7 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
         let visible = collection.indexPathsForVisibleItems.sorted()
         XCTAssertGreaterThan(offset, 0, "The long history must load at its latest end")
         XCTAssertFalse(visible.isEmpty)
-        let summary = AurotroneChatMessage(
+        let summary = MaxChatMessage(
             role: "user", content: [.init(type: "text", text: "Synthetic continuation")],
             timestamp: Date().timeIntervalSince1970 * 1000,
             provenance: .init(kind: "internal_system", sourceTool: "cli_harness_context"))
@@ -245,20 +245,20 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
         final class Detail {
             weak var value: NSString?
         }
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
         model.load()
         await model.bootstrapTask?.value
         defer { model.detachTransport() }
         let prefix = [
-            AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "First")], timestamp: 1),
-            AurotroneChatMessage(role: "assistant", content: [.init(type: "text", text: "First answer")], timestamp: 2),
-            AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Second")], timestamp: 3),
+            MaxChatMessage(role: "user", content: [.init(type: "text", text: "First")], timestamp: 1),
+            MaxChatMessage(role: "assistant", content: [.init(type: "text", text: "First answer")], timestamp: 2),
+            MaxChatMessage(role: "user", content: [.init(type: "text", text: "Second")], timestamp: 3),
         ]
         let id = UUID()
         func replace(_ text: String, tracking detail: Detail? = nil) {
             autoreleasepool {
-                var answer = AurotroneChatMessage(
+                var answer = MaxChatMessage(
                     id: id, role: "assistant", content: [.init(type: "text", text: text)], timestamp: 4)
                 if let detail {
                     let value = NSString(string: UUID().uuidString)
@@ -275,7 +275,7 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
             .first { $0.activationState == .foregroundActive })
         weak var previous = scene.windows.first(where: \.isKeyWindow)
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: AurotroneChatView(
+        window.rootViewController = UIHostingController(rootView: MaxChatView(
             viewModel: model, loadsOnAppear: false, showsComposer: false))
         window.makeKeyAndVisible()
         defer {
@@ -324,8 +324,8 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
 
     func testFirstSendKeepsTheSameReplyFollowingModeAsLaterSends() {
         let reader = ChatReadingPosition()
-        let first = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "First")], timestamp: 1)
-        let next = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Next")], timestamp: 2)
+        let first = MaxChatMessage(role: "user", content: [.init(type: "text", text: "First")], timestamp: 1)
+        let next = MaxChatMessage(role: "user", content: [.init(type: "text", text: "Next")], timestamp: 2)
         for messages in [[first], [first, next]] {
             reader.turnSent(in: messages, keyboardUp: true)
             XCTAssertEqual(reader.mode, .latest)
@@ -335,13 +335,13 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
     }
 
     func testAlreadyLoadedChatAnchorsTheFirstSend() async throws {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
         defer { model.detachTransport() }
         model.load()
         await model.bootstrapTask?.value
         XCTAssertFalse(model.isLoading)
-        let host = UIHostingController(rootView: AurotroneChatView(
+        let host = UIHostingController(rootView: MaxChatView(
             viewModel: model, loadsOnAppear: false, showsComposer: false))
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive })
@@ -374,15 +374,15 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
     }
 
     func testCanceledPrefixStaysAbsentAndGenuineTrimIsRetained() {
-        let vm = AurotroneChatViewModel(
+        let vm = MaxChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(gateway: GatewayNodeSession()))
         defer { vm.detachTransport() }
-        let a = AurotroneChatMessage(
+        let a = MaxChatMessage(
             role: "user",
             content: [.init(type: "text", text: "Canceled queued input")],
             timestamp: 1)
-        let b = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Surviving input")], timestamp: 2)
+        let b = MaxChatMessage(role: "user", content: [.init(type: "text", text: "Surviving input")], timestamp: 2)
         vm.replaceMessages([a, b])
         let snapshot = ChatReaderHistorySnapshot(
             messages: vm.transcriptMessages,
@@ -403,16 +403,16 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
     }
 
     func testFullMessageReloadsWithoutReplacingSheetOnCanonicalHistoryChanges() {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
-        func reply(_ text: String) -> AurotroneChatMessage {
-            AurotroneChatMessage(
+        func reply(_ text: String) -> MaxChatMessage {
+            MaxChatMessage(
                 role: "assistant", content: [.init(type: "text", text: text)], timestamp: 1, transcriptMessageID: "m1")
         }
-        func apply(_ page: [AurotroneChatMessage], replacing: Bool, hasMore: Bool) {
+        func apply(_ page: [MaxChatMessage], replacing: Bool, hasMore: Bool) {
             if replacing { model.invalidateHistoryCursor(replacingCanonicalHistory: true) }
-            let payload = AurotroneChatHistoryPayload(
+            let payload = MaxChatHistoryPayload(
                 sessionKey: "main", sessionId: "main", messages: [], thinkingLevel: nil, hasMore: hasMore)
             XCTAssertTrue(model.applyHistoryPayload(
                 payload,
@@ -437,11 +437,11 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
     }
 
     func testCachedPageOnlyInvalidatesChangedAndRemovedFullMessages() {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
-        func reply(_ id: String) -> AurotroneChatMessage {
-            var message = AurotroneChatMessage(
+        func reply(_ id: String) -> MaxChatMessage {
+            var message = MaxChatMessage(
                 role: "assistant", content: [.init(type: "text", text: "Old")], timestamp: 1, transcriptMessageID: id)
             message.isTruncated = true
             return message
@@ -461,7 +461,7 @@ final class ChatReaderHistoryRetentionTests: XCTestCase {
         XCTAssertNotEqual(revised, initial)
 
         var page = [kept]
-        let payload = AurotroneChatHistoryPayload(
+        let payload = MaxChatHistoryPayload(
             sessionKey: "main", sessionId: "main", messages: [], thinkingLevel: nil, hasMore: true)
         model.applyOlderHistoryBoundary(
             payload, page: [kept], isDelta: false, replacingCanonicalHistory: true, to: &page)

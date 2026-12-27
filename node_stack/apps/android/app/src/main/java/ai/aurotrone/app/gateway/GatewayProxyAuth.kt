@@ -1,4 +1,4 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 import kotlinx.serialization.Serializable
 import okhttp3.Credentials

@@ -1,13 +1,13 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import Testing
 
-struct AurotroneToastScheduleTests {
+struct MaxToastScheduleTests {
     private let start = ContinuousClock.now
-    private let undo = AurotroneToast.Action(title: "Undo") {}
+    private let undo = MaxToast.Action(title: "Undo") {}
 
     @Test func `a plain toast leaves after two seconds`() {
-        var schedule = AurotroneToastSchedule()
+        var schedule = MaxToastSchedule()
         schedule.post(.copied(), at: self.start, assistiveTechnologyRunning: false)
 
         do { let expired = schedule.expire(at: self.start + .milliseconds(1999))
@@ -21,8 +21,8 @@ struct AurotroneToastScheduleTests {
     }
 
     @Test func `a toast with an action leaves after five seconds`() {
-        var schedule = AurotroneToastSchedule()
-        schedule.post(AurotroneToast("Archived", action: self.undo), at: self.start, assistiveTechnologyRunning: false)
+        var schedule = MaxToastSchedule()
+        schedule.post(MaxToast("Archived", action: self.undo), at: self.start, assistiveTechnologyRunning: false)
 
         do { let expired = schedule.expire(at: self.start + .milliseconds(4999))
             #expect(!expired)
@@ -33,10 +33,10 @@ struct AurotroneToastScheduleTests {
     }
 
     @Test func `a new toast replaces the current one and starts its own timer`() {
-        var schedule = AurotroneToastSchedule()
+        var schedule = MaxToastSchedule()
         let first = schedule.post(.copied(), at: self.start, assistiveTechnologyRunning: false)
         let second = schedule.post(
-            AurotroneToast("Archived", action: self.undo),
+            MaxToast("Archived", action: self.undo),
             at: self.start + .seconds(1),
             assistiveTechnologyRunning: false)
 
@@ -53,7 +53,7 @@ struct AurotroneToastScheduleTests {
     }
 
     @Test func `dismissing a replaced toast leaves the new one alone`() {
-        var schedule = AurotroneToastSchedule()
+        var schedule = MaxToastSchedule()
         let first = schedule.post(.copied(), at: self.start, assistiveTechnologyRunning: false)
         let second = schedule.post(.copied("Path copied"), at: self.start, assistiveTechnologyRunning: false)
 
@@ -64,7 +64,7 @@ struct AurotroneToastScheduleTests {
     }
 
     @Test func `a touch holds the timer and gives back the time left`() {
-        var schedule = AurotroneToastSchedule()
+        var schedule = MaxToastSchedule()
         schedule.post(.copied(), at: self.start, assistiveTechnologyRunning: false)
 
         schedule.hold(at: self.start + .milliseconds(500))
@@ -82,7 +82,7 @@ struct AurotroneToastScheduleTests {
     }
 
     @Test func `a toast posted under a finger waits for the finger to lift`() {
-        var schedule = AurotroneToastSchedule()
+        var schedule = MaxToastSchedule()
         schedule.post(.copied(), at: self.start, assistiveTechnologyRunning: false)
         schedule.hold(at: self.start)
         schedule.post(.copied("Path copied"), at: self.start + .seconds(1), assistiveTechnologyRunning: false)
@@ -97,9 +97,9 @@ struct AurotroneToastScheduleTests {
     }
 
     @Test func `with VoiceOver or Switch Control a toast with an action stays until dismissed`() {
-        var schedule = AurotroneToastSchedule()
+        var schedule = MaxToastSchedule()
         let id = schedule.post(
-            AurotroneToast("Archived", action: self.undo),
+            MaxToast("Archived", action: self.undo),
             at: self.start,
             assistiveTechnologyRunning: true)
 
@@ -111,15 +111,15 @@ struct AurotroneToastScheduleTests {
     }
 
     @Test func `with VoiceOver a toast without an action still leaves on time`() {
-        #expect(AurotroneToastSchedule.lifetime(for: .copied(), assistiveTechnologyRunning: true) == .seconds(2))
+        #expect(MaxToastSchedule.lifetime(for: .copied(), assistiveTechnologyRunning: true) == .seconds(2))
     }
 
     @MainActor
     @Test func `the presenter runs the action once and dismisses the toast`() throws {
         @MainActor final class Counter { var runs = 0 }
         let counter = Counter()
-        let presenter = AurotroneToastPresenter()
-        presenter.post(AurotroneToast("Archived", action: .init(title: "Undo") { counter.runs += 1 }))
+        let presenter = MaxToastPresenter()
+        presenter.post(MaxToast("Archived", action: .init(title: "Undo") { counter.runs += 1 }))
         let id = try #require(presenter.current?.id)
 
         presenter.performAction(id: id)
@@ -130,20 +130,20 @@ struct AurotroneToastScheduleTests {
     }
 
     @Test func `a one-sentence toast reads without a closing period`() {
-        #expect(AurotroneToast.failure("Couldn’t send your message.").text == "Couldn’t send your message")
-        #expect(AurotroneToast.copied("Command copied").text == "Command copied")
-        #expect(AurotroneToast("Couldn’t use the camera.", kind: .error).text == "Couldn’t use the camera")
+        #expect(MaxToast.failure("Couldn’t send your message.").text == "Couldn’t send your message")
+        #expect(MaxToast.copied("Command copied").text == "Command copied")
+        #expect(MaxToast("Couldn’t use the camera.", kind: .error).text == "Couldn’t use the camera")
         // An ellipsis and a message of more than one sentence keep their punctuation.
-        #expect(AurotroneToast("Saving...").text == "Saving...")
-        #expect(AurotroneToast("Saving…").text == "Saving…")
-        #expect(AurotroneToast.failure("Couldn’t connect. Check this host’s address.").text
+        #expect(MaxToast("Saving...").text == "Saving...")
+        #expect(MaxToast("Saving…").text == "Saving…")
+        #expect(MaxToast.failure("Couldn’t connect. Check this host’s address.").text
             == "Couldn’t connect. Check this host’s address.")
         // Other scripts close a sentence with their own mark, and a period inside a quoted name ends nothing.
-        #expect(AurotroneToast.failure("このセッションを開けませんでした。").text == "このセッションを開けませんでした")
-        #expect(AurotroneToast.failure("इस सत्र को नहीं खोला जा सका।").text == "इस सत्र को नहीं खोला जा सका")
-        #expect(AurotroneToast.failure("接続できません。アドレスを確認してください。").text
+        #expect(MaxToast.failure("このセッションを開けませんでした。").text == "このセッションを開けませんでした")
+        #expect(MaxToast.failure("इस सत्र को नहीं खोला जा सका।").text == "इस सत्र को नहीं खोला जा सका")
+        #expect(MaxToast.failure("接続できません。アドレスを確認してください。").text
             == "接続できません。アドレスを確認してください。")
-        #expect(AurotroneToast.failure("Couldn’t fork “Dr. Smith”.").text == "Couldn’t fork “Dr. Smith”")
-        #expect(AurotroneToast.failure("Couldn’t fork “Release notes”.").text == "Couldn’t fork “Release notes”")
+        #expect(MaxToast.failure("Couldn’t fork “Dr. Smith”.").text == "Couldn’t fork “Dr. Smith”")
+        #expect(MaxToast.failure("Couldn’t fork “Release notes”.").text == "Couldn’t fork “Release notes”")
     }
 }

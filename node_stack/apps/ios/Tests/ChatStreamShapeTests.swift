@@ -1,6 +1,6 @@
 import XCTest
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 final class ChatStreamShapeTests: XCTestCase {
@@ -32,7 +32,7 @@ final class ChatStreamShapeTests: XCTestCase {
         defer { model.detachTransport() }
         model.updateStreamingAssistantText("Answer", runID: "run")
         model.updateStreamingAssistantText("Answer complete", runID: "run")
-        model.appendMessage(AurotroneChatMessage(
+        model.appendMessage(MaxChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "Answer complete")],
             timestamp: 1,
@@ -51,8 +51,8 @@ final class ChatStreamShapeTests: XCTestCase {
         XCTAssertEqual(model.liveTextShape, shape + 1)
     }
 
-    private func makeModel() -> AurotroneChatViewModel {
-        AurotroneChatViewModel(
+    private func makeModel() -> MaxChatViewModel {
+        MaxChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
     }
 }

@@ -1,4 +1,4 @@
-//! aurotrone-iroh-node: the smallest iroh surface the tunnel ingress needs, exposed to Node with
+//! max-iroh-node: the smallest iroh surface the tunnel ingress needs, exposed to Node with
 //! napi-rs v3. Every byte payload crosses the boundary as a Buffer/Uint8Array (one memcpy), never as
 //! a JS number array.
 

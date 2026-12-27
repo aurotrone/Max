@@ -70,7 +70,7 @@ def reserve_uid():
     for uid in range(55000, 60000):
         if uid in occupied:
             continue
-        lease = Path(f"/private/tmp/aurotrone-native-candidate-uid-{uid}")
+        lease = Path(f"/private/tmp/max-native-candidate-uid-{uid}")
         try:
             lease.mkdir(mode=0o700)
             return uid
@@ -311,9 +311,9 @@ def environment(candidate, home, proxy_port=None):
             "npm_config_cache": str(home / "npm-cache"),
             "npm_config_userconfig": str(home / "npmrc"),
             "npm_config_registry": "https://registry.npmjs.org/",
-            "NODE_DISABLE_COMPILE_CACHE": "1", "AUROTRONE_NO_RESPAWN": "1",
-            "AUROTRONE_SKIP_CHANNELS": "1", "AUROTRONE_SKIP_CRON": "1",
-            "AUROTRONE_SKIP_GMAIL_WATCHER": "1"}
+            "NODE_DISABLE_COMPILE_CACHE": "1", "MAX_NO_RESPAWN": "1",
+            "MAX_SKIP_CHANNELS": "1", "MAX_SKIP_CRON": "1",
+            "MAX_SKIP_GMAIL_WATCHER": "1"}
     if proxy_port is not None:
         proxy = f"http://127.0.0.1:{proxy_port}"
         env.update({"NODE_USE_ENV_PROXY": "1", "HTTPS_PROXY": proxy, "HTTP_PROXY": proxy,
@@ -363,7 +363,7 @@ def child(payload):
                                     0o600, dir_fd=state_fd)
                 with os.fdopen(config_fd, "w") as stream:
                     stream.write(payload["config"])
-                os.rename(temporary, "aurotrone.json", src_dir_fd=state_fd, dst_dir_fd=state_fd)
+                os.rename(temporary, "max.json", src_dir_fd=state_fd, dst_dir_fd=state_fd)
             finally:
                 os.close(state_fd)
     finally:
@@ -506,12 +506,12 @@ def runtime(args):
     candidate = root / "candidate"
     home = candidate / "homes" / hashlib.sha256(str(config_path).encode()).hexdigest()
     env = environment(candidate, home)
-    env.update({"AUROTRONE_HOME": str(home), "AUROTRONE_STATE_DIR": str(home / "state"),
-                "AUROTRONE_CONFIG_PATH": str(home / "state/aurotrone.json")})
-    for key in ("VITEST", "AUROTRONE_TEST_MINIMAL_GATEWAY", "AUROTRONE_SKIP_CHANNELS",
-                "AUROTRONE_SKIP_PROVIDERS", "AUROTRONE_SKIP_GMAIL_WATCHER", "AUROTRONE_SKIP_CRON",
-                "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER", "AUROTRONE_SKIP_CANVAS_HOST",
-                "AUROTRONE_DEBUG_MODEL_TRANSPORT"):
+    env.update({"MAX_HOME": str(home), "MAX_STATE_DIR": str(home / "state"),
+                "MAX_CONFIG_PATH": str(home / "state/max.json")})
+    for key in ("VITEST", "MAX_TEST_MINIMAL_GATEWAY", "MAX_SKIP_CHANNELS",
+                "MAX_SKIP_PROVIDERS", "MAX_SKIP_GMAIL_WATCHER", "MAX_SKIP_CRON",
+                "MAX_SKIP_BROWSER_CONTROL_SERVER", "MAX_SKIP_CANVAS_HOST",
+                "MAX_DEBUG_MODEL_TRANSPORT"):
         if key in os.environ:
             env[key] = os.environ[key]
     if "OPENAI_API_KEY" in os.environ:
@@ -521,7 +521,7 @@ def runtime(args):
     return launch({"uid": data["uid"], "cwd": str(candidate / "source"),
                    "env": env, "profile": profile(candidate, ports=ports, gateway_port=gateway_port),
                    "config": config_text,
-                   "argv": [str(candidate / "bin/node"), str(candidate / "source/aurotrone.mjs"), *cli]})
+                   "argv": [str(candidate / "bin/node"), str(candidate / "source/max.mjs"), *cli]})
 
 
 def cleanup(args):
@@ -533,7 +533,7 @@ def cleanup(args):
     data = metadata(root)
     kill_uid(data["uid"])
     sudo("/bin/rm", "-rf", "--", str(root))
-    Path(f"/private/tmp/aurotrone-native-candidate-uid-{data['uid']}").rmdir()
+    Path(f"/private/tmp/max-native-candidate-uid-{data['uid']}").rmdir()
     return 0
 
 

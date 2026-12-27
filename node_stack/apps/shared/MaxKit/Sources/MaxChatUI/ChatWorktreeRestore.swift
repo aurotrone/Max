@@ -1,35 +1,35 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import SwiftUI
 
 /// A conversation whose workspace was removed and can be restored, from its session row
 /// (ui/src/pages/chat/components/chat-worktree-restore-notice.tsx). The session projection owns readiness.
-public struct AurotroneWorktreeRestoreTarget: Equatable, Sendable {
+public struct MaxWorktreeRestoreTarget: Equatable, Sendable {
     public let worktreeID: String
     public let sessionKey: String
     /// No saved workspace is left; restoring makes a fresh checkout.
     public let fresh: Bool
     private let managesRow: Bool
 
-    public init?(_ row: AurotroneChatSessionEntry) {
+    public init?(_ row: MaxChatSessionEntry) {
         guard row.worktreeState == "removed-snapshot" || row.worktreeState == "removed-fresh",
               let id = row.worktree?.id?.trimmedNonEmpty
         else { return nil }
         self.worktreeID = id
         self.sessionKey = row.key
         self.fresh = row.worktreeState == "removed-fresh"
-        self.managesRow = AurotroneComposerReplacementAccess.managesRow(row)
+        self.managesRow = MaxComposerReplacementAccess.managesRow(row)
     }
 
     /// The Gateway restores for an administrator, or for the conversation's creator with a write grant.
     public func allows(scopes: Set<String>) -> Bool {
-        AurotroneComposerReplacementAccess.allows(scopes: scopes, managesRow: self.managesRow)
+        MaxComposerReplacementAccess.allows(scopes: scopes, managesRow: self.managesRow)
     }
 
     public static let method = "worktrees.restore"
-    public var request: AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public var request: MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: Self.method,
             params: ["id": AnyCodable(self.worktreeID), "sessionKey": AnyCodable(self.sessionKey)],
             timeoutMs: 310_000)
@@ -38,17 +38,17 @@ public struct AurotroneWorktreeRestoreTarget: Equatable, Sendable {
 
 /// What the line standing in the composer's place may offer on the current connection: the Gateway refuses
 /// an unarchive or a restore from anyone who doesn't manage the conversation, so the line doesn't offer one.
-public struct AurotroneComposerReplacementAccess: Sendable {
+public struct MaxComposerReplacementAccess: Sendable {
     public let canUnarchive: Bool
-    public let restore: AurotroneWorktreeRestoreAction?
+    public let restore: MaxWorktreeRestoreAction?
 
-    public init(canUnarchive: Bool, restore: AurotroneWorktreeRestoreAction?) {
+    public init(canUnarchive: Bool, restore: MaxWorktreeRestoreAction?) {
         self.canUnarchive = canUnarchive
         self.restore = restore
     }
 
     /// The conversation's creator or one of its admins (ui/src/lib/session-method-access.ts).
-    static func managesRow(_ row: AurotroneChatSessionEntry) -> Bool {
+    static func managesRow(_ row: MaxChatSessionEntry) -> Bool {
         row.sharingRole == .owner || row.sharingRole == .admin
     }
 
@@ -59,21 +59,21 @@ public struct AurotroneComposerReplacementAccess: Sendable {
     }
 
     /// Unarchiving is a session patch the Gateway reserves to the same people.
-    public static func allowsUnarchive(_ row: AurotroneChatSessionEntry, scopes: Set<String>) -> Bool {
+    public static func allowsUnarchive(_ row: MaxChatSessionEntry, scopes: Set<String>) -> Bool {
         self.allows(scopes: scopes, managesRow: self.managesRow(row))
     }
 }
 
 /// Acquire the line's actions on the connection that advertised them. A changed route cannot receive the old tap.
-public protocol AurotroneWorktreeRestoreTransport: AurotroneChatTransport {
-    func prepareComposerReplacement(_ row: AurotroneChatSessionEntry) async -> AurotroneComposerReplacementAccess
+public protocol MaxWorktreeRestoreTransport: MaxChatTransport {
+    func prepareComposerReplacement(_ row: MaxChatSessionEntry) async -> MaxComposerReplacementAccess
 }
 
-public struct AurotroneWorktreeRestoreAction: Sendable {
-    public let target: AurotroneWorktreeRestoreTarget
+public struct MaxWorktreeRestoreAction: Sendable {
+    public let target: MaxWorktreeRestoreTarget
     public let send: @Sendable () async throws -> Data
 
-    public init(target: AurotroneWorktreeRestoreTarget, send: @escaping @Sendable () async throws -> Data) {
+    public init(target: MaxWorktreeRestoreTarget, send: @escaping @Sendable () async throws -> Data) {
         self.target = target
         self.send = send
     }
@@ -87,10 +87,10 @@ enum ChatWorktreeRestorePhase: Equatable {
     case failed(sessionKey: String)
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     /// Sends the prepared restore. On success the session row reports the workspace back and the line leaves;
     /// on failure the line offers the restore again.
-    func restoreWorktree(_ action: AurotroneWorktreeRestoreAction) async {
+    func restoreWorktree(_ action: MaxWorktreeRestoreAction) async {
         let restoring = ChatWorktreeRestorePhase.restoring(sessionKey: action.target.sessionKey)
         guard self.healthOK, self.worktreeRestorePhase != restoring else { return }
         self.worktreeRestorePhase = restoring
@@ -114,29 +114,29 @@ struct ChatComposerReplacementStrip: ViewModifier {
     private struct Preparation: Equatable {
         let sessionKey: String?
         let archived: Bool
-        let target: AurotroneWorktreeRestoreTarget?
+        let target: MaxWorktreeRestoreTarget?
         let connected: Bool
     }
 
     private struct Prepared {
         let id = UUID()
         let preparation: Preparation
-        let access: AurotroneComposerReplacementAccess
+        let access: MaxComposerReplacementAccess
     }
 
     /// The line shows the same text before and after a reconnect, so its actions are republished whenever
     /// they are prepared again.
     private struct Publication: Equatable {
-        let status: AurotroneChatStatus?
+        let status: MaxChatStatus?
         let preparedID: UUID?
     }
 
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     @State private var prepared: Prepared?
 
     func body(content: Content) -> some View {
         let row = self.viewModel.activeSessionEntry()
-        let target = row.flatMap(AurotroneWorktreeRestoreTarget.init)
+        let target = row.flatMap(MaxWorktreeRestoreTarget.init)
         let preparation = Preparation(
             sessionKey: row?.key,
             archived: row?.isArchived == true,
@@ -161,9 +161,9 @@ struct ChatComposerReplacementStrip: ViewModifier {
         return content
             .task(id: preparation) {
                 guard let row, ChatComposerReplacement.replacesComposer(row) else { return }
-                let transport = self.viewModel.transport as? any AurotroneWorktreeRestoreTransport
+                let transport = self.viewModel.transport as? any MaxWorktreeRestoreTransport
                 let access = await transport?.prepareComposerReplacement(row)
-                    ?? AurotroneComposerReplacementAccess(canUnarchive: false, restore: nil)
+                    ?? MaxComposerReplacementAccess(canUnarchive: false, restore: nil)
                 guard !Task.isCancelled else { return }
                 self.prepared = Prepared(preparation: preparation, access: access)
             }

@@ -1,7 +1,7 @@
 import Foundation
 import OSLog
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct LocalSocketServerProgressTests {
     @Test func `idle listeners leave cooperative tasks runnable`() async throws {
@@ -13,7 +13,7 @@ struct LocalSocketServerProgressTests {
         let servers = (0..<ProcessInfo.processInfo.activeProcessorCount).map { index in
             LocalSocketServer(
                 socketPath: root.appendingPathComponent("\(index).sock").path,
-                logger: Logger(subsystem: "ai.aurotrone.tests", category: "LocalSocketServerProgress"))
+                logger: Logger(subsystem: "ai.max.tests", category: "LocalSocketServerProgress"))
         }
         // A cooperative timeout cannot run if idle listeners exhaust the executor.
         let releaseWatchdog = DispatchSemaphore(value: 0)

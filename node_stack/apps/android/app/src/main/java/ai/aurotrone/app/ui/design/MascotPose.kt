@@ -1,4 +1,4 @@
-package ai.aurotrone.app.ui.design
+package ai.max.app.ui.design
 
 enum class MascotMood {
   Idle,

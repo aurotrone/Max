@@ -1,4 +1,4 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -61,7 +61,7 @@ internal class WearSettingsStore internal constructor(
     // One Watch-owned store is the durable owner for local UI preferences. These
     // keys have not shipped in a tagged release, so defaults are the only upgrade path.
     const val DEFAULT_AUTO_SPEAK = false
-    const val PREFERENCES_NAME = "aurotrone.wear.settings"
+    const val PREFERENCES_NAME = "max.wear.settings"
     const val THEME_MODE_KEY = "appearance.themeMode"
     const val AUTO_SPEAK_KEY = "conversation.autoSpeak"
   }
@@ -138,7 +138,7 @@ internal fun wearColorsFor(themeMode: WearThemeMode): WearColors =
 
 private val LocalWearColors = staticCompositionLocalOf { DarkWearColors }
 
-internal object AurotroneWearTheme {
+internal object MaxWearTheme {
   // Bare-canvas content must not inherit dark text from the light panel palette.
   val canvasColors: WearColors = DarkWearColors
 
@@ -149,7 +149,7 @@ internal object AurotroneWearTheme {
 }
 
 @Composable
-internal fun AurotroneWearTheme(
+internal fun MaxWearTheme(
   themeMode: WearThemeMode,
   content: @Composable () -> Unit,
 ) {
@@ -168,7 +168,7 @@ internal fun AurotroneWearTheme(
       outline = colors.borderStrong,
       outlineVariant = colors.border,
       background = colors.canvas,
-      onBackground = AurotroneWearTheme.canvasColors.text,
+      onBackground = MaxWearTheme.canvasColors.text,
       error = colors.danger,
       onError = colors.primaryText,
     )

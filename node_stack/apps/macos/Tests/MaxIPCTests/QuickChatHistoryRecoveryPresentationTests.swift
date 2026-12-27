@@ -1,6 +1,6 @@
 import AppKit
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import SwiftUI
 import Testing
 
@@ -9,18 +9,18 @@ extension QuickChatCatalogPresentationTests {
     @Test func `rendered transcript recovers a missing reply from selected message invalidation`() async throws {
         try await TestIsolation.withIsolatedState {
             try await AppKitTestSupport.startApplication()
-            let suite = "ai.aurotrone.history-recovery-test.\(UUID().uuidString)"
+            let suite = "ai.max.history-recovery-test.\(UUID().uuidString)"
             let defaults = try #require(UserDefaults(suiteName: suite))
             defer { defaults.removePersistentDomain(forName: suite) }
             let transport = HistoryRecoveryPresentationTransport()
-            let model = AurotroneChatViewModel(
+            let model = MaxChatViewModel(
                 sessionKey: "global", transport: transport, activeAgentId: "main",
                 modelPickerStore: ChatModelPickerStore(defaults: defaults))
             defer {
                 transport.finish()
                 model.detachTransport()
             }
-            let hosting = NSHostingView(rootView: AurotroneChatView(
+            let hosting = NSHostingView(rootView: MaxChatView(
                 viewModel: model,
                 drawsBackground: false,
                 showsAssistantAvatars: false,
@@ -30,14 +30,14 @@ extension QuickChatCatalogPresentationTests {
                 .environment(\.scenePhase, .active)
                 .environment(\.colorScheme, .light)
                 .defaultAppStorage(defaults)
-                .background(AurotroneChatTheme.desktopCanvas(in: .light))
+                .background(MaxChatTheme.desktopCanvas(in: .light))
                 .frame(width: 900, height: 560))
             hosting.frame = NSRect(x: 0, y: 0, width: 900, height: 560)
             let window = NSWindow(
                 contentRect: NSRect(x: 60, y: 60, width: 900, height: 560),
                 styleMask: [], backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false
-            window.title = "Aurotrone — History recovery fixture"
+            window.title = "Max — History recovery fixture"
             window.appearance = NSAppearance(named: .aqua)
             window.contentView = hosting
             defer { window.close() }
@@ -87,12 +87,12 @@ extension QuickChatCatalogPresentationTests {
 
     private static func captureHistoryPresentation(
         _ window: NSWindow,
-        model: AurotroneChatViewModel,
+        model: MaxChatViewModel,
         recovered: Bool,
         requests: [String],
         deliveredEvents: [String]) async throws
     {
-        let directory = try #require(ProcessInfo.processInfo.environment["AUROTRONE_TEST_MENU_CAPTURE_DIR"])
+        let directory = try #require(ProcessInfo.processInfo.environment["MAX_TEST_MENU_CAPTURE_DIR"])
         let output = URL(fileURLWithPath: directory, isDirectory: true)
         let name = "history-message-recovery"
         try await Task.sleep(for: .milliseconds(350))
@@ -125,11 +125,11 @@ extension QuickChatCatalogPresentationTests {
     }
 }
 
-private actor HistoryRecoveryPresentationTransport: AurotroneChatTransport {
+private actor HistoryRecoveryPresentationTransport: MaxChatTransport {
     static let question = "How many messages are in this archive?"
     static let reply = "The archive contains 12 messages. The missing reply is now visible."
-    private let stream: AsyncStream<AurotroneChatTransportEvent>
-    private let continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation
+    private let stream: AsyncStream<MaxChatTransportEvent>
+    private let continuation: AsyncStream<MaxChatTransportEvent>.Continuation
     private var replyAvailable = false
     private(set) var historyRequests: [String] = []
     private(set) var deliveredEvents: [String] = []
@@ -138,7 +138,7 @@ private actor HistoryRecoveryPresentationTransport: AurotroneChatTransport {
         (self.stream, self.continuation) = AsyncStream.makeStream()
     }
 
-    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<MaxChatTransportEvent> {
         self.stream
     }
 
@@ -146,7 +146,7 @@ private actor HistoryRecoveryPresentationTransport: AurotroneChatTransport {
         self.continuation.finish()
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         self.historyRequests.append(sessionKey)
         var messages = [Self.message(role: "user", text: Self.question, timestamp: 1_700_000_000_000)]
         if self.replyAvailable {
@@ -184,11 +184,11 @@ private actor HistoryRecoveryPresentationTransport: AurotroneChatTransport {
         false
     }
 
-    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
+    func loadAgents(onUpdate: @escaping MaxChatAgentCatalogUpdate) async throws {
         await onUpdate(.init(defaultId: "main", agents: [.init(id: "main", name: "Assistant", emoji: "🦞")]))
     }
 
-    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [MaxChatModelChoice] {
         [.init(
             modelID: "assistant",
             name: "Assistant",
@@ -201,9 +201,9 @@ private actor HistoryRecoveryPresentationTransport: AurotroneChatTransport {
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
+        archived _: Bool) async throws -> MaxChatSessionsListResponse
     {
-        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data("""
+        try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: Data("""
         {"defaults":{"modelProvider":"fixture","model":"assistant","contextTokens":128000},
          "sessions":[{"key":"global","agentId":"main","displayName":"Archive question","updatedAt":1700000001000}]}
         """.utf8))
@@ -211,7 +211,7 @@ private actor HistoryRecoveryPresentationTransport: AurotroneChatTransport {
 
     func sendMessage(
         sessionKey _: String, message _: String, thinking _: String, idempotencyKey _: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         throw URLError(.unsupportedURL)
     }

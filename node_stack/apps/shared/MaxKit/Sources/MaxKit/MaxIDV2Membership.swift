@@ -2,17 +2,17 @@ import CryptoKit
 import Foundation
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-extension AurotroneIDV2Channel {
-    private typealias JSON = AurotroneIDCanonicalJSON
-    private typealias Failure = AurotroneIDNodeEnrollmentError
+extension MaxIDV2Channel {
+    private typealias JSON = MaxIDCanonicalJSON
+    private typealias Failure = MaxIDNodeEnrollmentError
 
     func membershipAuthorization(
-        _ prepared: AurotroneIDCanonicalJSON?,
+        _ prepared: MaxIDCanonicalJSON?,
         method: String,
-        params: AurotroneIDCanonicalJSON,
+        params: MaxIDCanonicalJSON,
         revision: Int64,
         digest: String,
-        target: AurotroneIDCanonicalJSON) throws -> (operationID: String, device: AurotroneIDCanonicalJSON)
+        target: MaxIDCanonicalJSON) throws -> (operationID: String, device: MaxIDCanonicalJSON)
     {
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         guard case let .object(statement) = prepared,
@@ -20,7 +20,7 @@ extension AurotroneIDV2Channel {
               UUID(uuidString: operationID) != nil,
               let expires = try statement["expiresAtMs"]?.number(), expires > now, expires - now <= 120_000
         else {
-            throw AurotroneIDNodeEnrollmentError.notAdmitted
+            throw MaxIDNodeEnrollmentError.notAdmitted
         }
         let expected = JSON.object([
             "v": .integer(2), "kind": .string("membership-mutation"), "method": .string(method), "params": params,
@@ -31,7 +31,7 @@ extension AurotroneIDV2Channel {
             "operationId": .string(operationID), "expiresAtMs": .integer(expires), "target": target,
         ])
         guard expected.encoded == JSON.object(statement).encoded else {
-            throw AurotroneIDNodeEnrollmentError.notAdmitted
+            throw MaxIDNodeEnrollmentError.notAdmitted
         }
         return try (operationID, self.device.membershipProof(context: self.context, statement: expected))
     }
@@ -44,12 +44,12 @@ extension AurotroneIDV2Channel {
               let digest = try statement["digest"]?.text(), !digest.isEmpty, let target = statement["target"]
         else { throw Failure.notAdmitted }
         switch method {
-        case "aurotroneId.membership":
+        case "maxId.membership":
             guard case let .object(fields) = params, fields["revision"] == .integer(revision),
                   fields["digest"]?.encoded == JSON.string(digest).encoded,
                   case let .string(action) = fields["action"] else { throw Failure.notAdmitted }
             try self.checkDashboardChange(action, params: params, target: target)
-        case "aurotroneId.enrollment.approve":
+        case "maxId.enrollment.approve":
             try self.checkDeviceApproval(params: params, target: target, revision: revision, digest: digest)
         default: throw Failure.notAdmitted
         }
@@ -83,8 +83,8 @@ extension AurotroneIDV2Channel {
                 "auroId", "generation", "bindingDigest", "inviteId", "keys", "peerKey", "target",
             ])
             try self.checkTarget(join)
-            let payload = Data("aurotrone/join/v2\0".utf8) + request.encoded
-            let code = try AurotroneIDV2Enrollment.comparisonCode(Data(SHA256.hash(data: payload)))
+            let payload = Data("max/join/v2\0".utf8) + request.encoded
+            let code = try MaxIDV2Enrollment.comparisonCode(Data(SHA256.hash(data: payload)))
             guard join["inviteId"]?.encoded == fields["inviteId"]?.encoded,
                   case let .object(subject) = join["target"],
                   (subject["role"] == .string("node") && review["role"] == .null) ||
@@ -104,14 +104,14 @@ extension AurotroneIDV2Channel {
         let fields = try params.fields(["operationId", "code"], optional: ["deny"])
         guard fields["deny"] == nil || fields["deny"] == .bool(true) else { throw Failure.notAdmitted }
         let review = try target.fields(["request", "code"])
-        let request = try AurotroneIDV2Device.enrollmentFields(review["request"]!)
+        let request = try MaxIDV2Device.enrollmentFields(review["request"]!)
         try self.checkTarget(request)
         if self.context.role == .member || request["role"] == .string("owner") {
             guard request["role"] == .string(self.context.role.rawValue),
                   request["accountId"]?.encoded == JSON.string(self.context.accountID).encoded,
                   request["grantId"]?.encoded == JSON.string(self.grantID).encoded else { throw Failure.notAdmitted }
         }
-        let code = try AurotroneIDV2Enrollment.comparisonCode(AurotroneIDV2Device.enrollmentDigest(request))
+        let code = try MaxIDV2Enrollment.comparisonCode(MaxIDV2Device.enrollmentDigest(request))
         guard request["method"] == .string("approval"), request["rootPin"] == .string(self.context.rootPin),
               request["role"] == .string("owner") || request["role"] == .string("member"),
               request["predecessorRevision"] == .integer(revision),

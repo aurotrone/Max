@@ -1,17 +1,17 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct OnboardingNodeInvitationServiceTests {
     @Test
     func `production invitation availability follows native packaging`() async {
         let service = OnboardingNodeInvitationService()
-        let model = OnboardingAurotroneIDModel(service: service)
-        #expect((model.unavailableReason == nil) == AurotroneIDNodeNativeEndpoint.isPackaged)
+        let model = OnboardingMaxIDModel(service: service)
+        #expect((model.unavailableReason == nil) == MaxIDNodeNativeEndpoint.isPackaged)
         let start = model.begin(.joinNode)
-        #expect((start != nil) == AurotroneIDNodeNativeEndpoint.isPackaged)
+        #expect((start != nil) == MaxIDNodeNativeEndpoint.isPackaged)
         await start?.value
         #expect(model.step == .nodeInvitation)
         model.cancel()
@@ -32,7 +32,7 @@ struct OnboardingNodeInvitationServiceTests {
             },
             install: { _ in Issue.record("Unavailable enrollment must not install a node") },
             isConnected: { _ in false })
-        let model = OnboardingAurotroneIDModel(service: service)
+        let model = OnboardingMaxIDModel(service: service)
         #expect(model.begin(.joinNode) == nil)
         #expect(model.step == .nodeInvitation)
         #expect(model.perform(.pasteNodeInvitation(discoveryOrigin: "https://discovery.example")) == nil)
@@ -40,8 +40,8 @@ struct OnboardingNodeInvitationServiceTests {
         #expect(model.error == nil)
     }
 
-    private struct PendingV2: AurotroneIDNodeEnrollmentHTTP {
-        func send(_ request: URLRequest) throws -> AurotroneIDNodeEnrollmentHTTPResponse {
+    private struct PendingV2: MaxIDNodeEnrollmentHTTP {
+        func send(_ request: URLRequest) throws -> MaxIDNodeEnrollmentHTTPResponse {
             #expect(request.value(forHTTPHeaderField: "authorization") == nil)
             if request.httpMethod == "POST" {
                 #expect(request.url?.path == "/v2/auros/test/join-requests")
@@ -62,13 +62,13 @@ struct OnboardingNodeInvitationServiceTests {
         async throws
     {
         let key = String(repeating: "A", count: 43)
-        let link = "aurotrone-node://auro.example.test/join#v=2&auroId=test&generation=g1&bindingDigest=\(key)" +
+        let link = "max-node://auro.example.test/join#v=2&auroId=test&generation=g1&bindingDigest=\(key)" +
             "&inviteId=be6d608a-6460-4a87-83f6-7b40a3dbc31e&secret=\(key)"
         let service = OnboardingNodeInvitationService(
             databaseURL: URL(fileURLWithPath: "/unused.sqlite"),
             readInvitation: { link },
             describeNode: {
-                try AurotroneIDNodeEnrollmentDescription(
+                try MaxIDNodeEnrollmentDescription(
                     displayName: "Fixture Mac", platform: "macos", commands: ["system.run"], caps: ["system"])
             },
             http: PendingV2(),
@@ -84,7 +84,7 @@ struct OnboardingNodeInvitationServiceTests {
         #expect(code.count == 9)
         #expect(try await service.perform(.checkApproval) == compare)
         service.cancel()
-        await #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) { try await service.perform(.checkApproval) }
+        await #expect(throws: MaxIDNodeEnrollmentError.notAdmitted) { try await service.perform(.checkApproval) }
     }
 
     private struct Fixture: Decodable {
@@ -100,7 +100,7 @@ struct OnboardingNodeInvitationServiceTests {
         let fixtureURL = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("shared/AurotroneKit/Tests/AurotroneKitTests/Fixtures/AurotroneIDNodeEnrollment.json")
+            .appendingPathComponent("shared/MaxKit/Tests/MaxKitTests/Fixtures/MaxIDNodeEnrollment.json")
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: fixtureURL))
         let carried = fixture.node_invite.link + "&d=https%3A%2F%2Fcarried.example"
         var pasted = carried
@@ -108,21 +108,21 @@ struct OnboardingNodeInvitationServiceTests {
             databaseURL: URL(fileURLWithPath: "/unused-node-enrollment.sqlite"),
             readInvitation: { pasted },
             describeNode: {
-                try AurotroneIDNodeEnrollmentDescription(
+                try MaxIDNodeEnrollmentDescription(
                     displayName: "Build node", platform: "macos", commands: [], caps: [])
             },
             install: { _ in Issue.record("Reviewing an invitation must not install a node") },
             isConnected: { _ in false })
-        let hostname = try AurotroneIDNodeEnrollmentLink(carried).hostname
-        let expected = OnboardingAurotroneIDStep.addMac(auro: hostname, device: "Build node", capabilities: "")
+        let hostname = try MaxIDNodeEnrollmentLink(carried).hostname
+        let expected = OnboardingMaxIDStep.addMac(auro: hostname, device: "Build node", capabilities: "")
         #expect(try await service.perform(.pasteNodeInvitation(discoveryOrigin: "")) == expected)
         #expect(try await service
             .perform(.pasteNodeInvitation(discoveryOrigin: "https://override.example")) == expected)
-        await #expect(throws: AurotroneIDNodeEnrollmentError.invalidLink) {
+        await #expect(throws: MaxIDNodeEnrollmentError.invalidLink) {
             try await service.perform(.pasteNodeInvitation(discoveryOrigin: "http://override.example"))
         }
         pasted = fixture.node_invite.link
-        await #expect(throws: AurotroneIDNodeEnrollmentError.discoveryOriginRequired) {
+        await #expect(throws: MaxIDNodeEnrollmentError.discoveryOriginRequired) {
             try await service.perform(.pasteNodeInvitation(discoveryOrigin: ""))
         }
         service.cancel()
@@ -135,7 +135,7 @@ struct OnboardingNodeInvitationServiceTests {
         let fixtureURL = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("shared/AurotroneKit/Tests/AurotroneKitTests/Fixtures/AurotroneIDNodeEnrollment.json")
+            .appendingPathComponent("shared/MaxKit/Tests/MaxKitTests/Fixtures/MaxIDNodeEnrollment.json")
         let bytes = try Data(contentsOf: fixtureURL)
         let fixture = try JSONDecoder().decode(Fixture.self, from: bytes)
         let json = try #require(try JSONSerialization.jsonObject(with: bytes) as? [String: Any])
@@ -151,13 +151,13 @@ struct OnboardingNodeInvitationServiceTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let database = root.appendingPathComponent("node.sqlite")
         let http = DescriptorGate(response: response)
-        var installed: [MacNodeAurotroneIDTarget] = []
+        var installed: [MacNodeMaxIDTarget] = []
         var connected = false
         let service = OnboardingNodeInvitationService(
             databaseURL: database,
             readInvitation: { fixture.node_invite.link },
             describeNode: {
-                try AurotroneIDNodeEnrollmentDescription(
+                try MaxIDNodeEnrollmentDescription(
                     displayName: "Build node", platform: "linux", commands: ["system.run"], caps: ["system"])
             },
             identityStore: { _ in FixtureIdentity(seed: seed) },
@@ -165,13 +165,13 @@ struct OnboardingNodeInvitationServiceTests {
             now: { fixture.now },
             install: { installed.append($0) },
             isConnected: { _ in connected })
-        let model = OnboardingAurotroneIDModel(service: service)
+        let model = OnboardingMaxIDModel(service: service)
         #expect(model.accountUnavailableReason != nil)
         await model.begin(.joinNode)?.value
         #expect(model.step == .nodeInvitation)
         await model.perform(.pasteNodeInvitation(discoveryOrigin: "https://discovery.example"))?.value
         await model.perform(.requestNode)?.value
-        let hostname = try AurotroneIDNodeEnrollmentLink(fixture.node_invite.link).hostname
+        let hostname = try MaxIDNodeEnrollmentLink(fixture.node_invite.link).hostname
         try #require(model.step == .compareCode(auro: hostname, device: "Build node", code: "168017", approvalURL: nil))
         await http.waitForDescriptor()
         #expect(installed.isEmpty)
@@ -194,7 +194,7 @@ struct OnboardingNodeInvitationServiceTests {
             #expect(model.step == .nodeConnection(auro: hostname, connected: true))
             model.cancel()
         }
-        let store = AurotroneIDNodeNativeTrustStore(
+        let store = MaxIDNodeNativeTrustStore(
             databaseURL: database, enrollmentID: installed.first?.enrollmentID ?? UUID(), assertCurrent: {})
         let saved = try await store.savedEnrollment(hostname: hostname)
         #expect((saved != nil) == !cancel)
@@ -205,16 +205,16 @@ struct OnboardingNodeInvitationServiceTests {
     }
 }
 
-private struct FixtureIdentity: AurotroneIDNodeIdentityStore {
+private struct FixtureIdentity: MaxIDNodeIdentityStore {
     let seed: Data
     func loadOrCreateSeed() async throws -> Data {
         self.seed
     }
 }
 
-private actor DescriptorGate: AurotroneIDNodeEnrollmentHTTP {
+private actor DescriptorGate: MaxIDNodeEnrollmentHTTP {
     let response: Data
-    private var pending: CheckedContinuation<AurotroneIDNodeEnrollmentHTTPResponse, Never>?
+    private var pending: CheckedContinuation<MaxIDNodeEnrollmentHTTPResponse, Never>?
     private var started: CheckedContinuation<Void, Never>?
     private(set) var requestCount = 0
     private(set) var usedBearer = false
@@ -223,7 +223,7 @@ private actor DescriptorGate: AurotroneIDNodeEnrollmentHTTP {
         self.response = response
     }
 
-    func send(_ request: URLRequest) async throws -> AurotroneIDNodeEnrollmentHTTPResponse {
+    func send(_ request: URLRequest) async throws -> MaxIDNodeEnrollmentHTTPResponse {
         self.requestCount += 1
         self.usedBearer = self.usedBearer || request.value(forHTTPHeaderField: "Authorization") != nil
         if request.httpMethod == "POST" { return .init(status: 202, body: Data("{}".utf8)) }

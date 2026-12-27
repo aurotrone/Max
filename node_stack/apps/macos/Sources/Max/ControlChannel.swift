@@ -1,8 +1,8 @@
 import Foundation
 import Observation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import SwiftUI
 
 struct ControlHeartbeatEvent: Codable {
@@ -24,7 +24,7 @@ struct ControlAgentEvent: Codable, Identifiable {
     let seq: Int
     let stream: String
     let ts: Double
-    let data: [String: AurotroneProtocol.AnyCodable]
+    let data: [String: MaxProtocol.AnyCodable]
     let summary: String?
 }
 
@@ -181,7 +181,7 @@ final class ControlChannel {
         return heartbeat.event
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "control")
+    private let logger = Logger(subsystem: "ai.max", category: "control")
     let gateway: GatewayConnection
     private let endpointRevision: @Sendable () -> UInt64
 
@@ -371,7 +371,7 @@ final class ControlChannel {
         ifCurrentServerLease lease: GatewayConnection.ServerLease? = nil) async throws -> Data
     {
         try await self.performRequest(ifCurrentServerLease: lease) {
-            let rawParams = params?.mapValues { AurotroneKit.AnyCodable($0.base) }
+            let rawParams = params?.mapValues { MaxKit.AnyCodable($0.base) }
             if let lease {
                 return try await self.gateway.request(
                     method: method, params: rawParams, timeoutMs: timeoutMs, ifCurrentServerLease: lease)
@@ -385,7 +385,7 @@ final class ControlChannel {
     }
 
     func request(
-        _ request: AurotroneChatGatewayRequest,
+        _ request: MaxChatGatewayRequest,
         retryTransportFailures: Bool = true) async throws -> Data
     {
         try await self.performRequest {
@@ -425,7 +425,7 @@ final class ControlChannel {
         _ = self.synchronizeRouteGeneration()
         let message = Self.friendlyGatewayMessage(
             error,
-            configRoot: AurotroneConfigFile.loadDict(),
+            configRoot: MaxConfigFile.loadDict(),
             env: ProcessInfo.processInfo.environment,
             launchdSnapshot: GatewayLaunchAgentManager.launchdConfigSnapshot())
         let issue = GatewayCompatibilityIssue(error: error)
@@ -457,10 +457,10 @@ final class ControlChannel {
     }
 
     nonisolated static let storedGatewayTokenMessage = String(localized:
-        "Aurotrone can't connect because this app can't read its saved sign-in details. Choose Learn more for steps to reconnect.")
+        "Max can't connect because this app can't read its saved sign-in details. Choose Learn more for steps to reconnect.")
 
     static let tokenHelpURL =
-        URL(string: "https://docs.aurotrone.ai/platforms/mac/bundled-gateway#local-authentication")!
+        URL(string: "https://docs.max.ai/platforms/mac/bundled-gateway#local-authentication")!
     static let tokenHelpTitle = String(localized: "Learn more")
 
     static func protectedTokenFailure(
@@ -482,7 +482,7 @@ final class ControlChannel {
         }
 
         if let message = GatewayCompatibilityIssue(error: error)?.message
-            ?? MacAurotroneIDConnectionIssue.current(error)?.message
+            ?? MacMaxIDConnectionIssue.current(error)?.message
         {
             return message
         }
@@ -561,8 +561,8 @@ final class ControlChannel {
             case .notConnectedToInternet:
                 if Self.isLikelyLocalNetworkPermissionBlock(configRoot: configRoot) {
                     return """
-                    macOS is blocking Aurotrone Local Network access.
-                    Allow Aurotrone in System Settings → Privacy & Security → Local Network, then relaunch the app.
+                    macOS is blocking Max Local Network access.
+                    Allow Max in System Settings → Privacy & Security → Local Network, then relaunch the app.
                     """
                 }
                 return "No network connectivity; cannot reach gateway."
@@ -815,7 +815,7 @@ final class ControlChannel {
         do {
             let data = try await self.gateway.request(
                 method: "users.prefs.get",
-                params: ["keys": AurotroneKit.AnyCodable(["ui.accent"])],
+                params: ["keys": MaxKit.AnyCodable(["ui.accent"])],
                 timeoutMs: 8000,
                 ifCurrentServerLease: serverLease)
             return try GatewayUserPreferences.decodeProfileAccent(data)
@@ -849,10 +849,10 @@ final class ControlChannel {
     }
 
     private static func bridgeToProtocolArgs(
-        _ value: AurotroneProtocol.AnyCodable?) -> [String: AurotroneProtocol.AnyCodable]?
+        _ value: MaxProtocol.AnyCodable?) -> [String: MaxProtocol.AnyCodable]?
     {
         guard let value else { return nil }
-        if let dict = value.value as? [String: AurotroneProtocol.AnyCodable] {
+        if let dict = value.value as? [String: MaxProtocol.AnyCodable] {
             return dict
         }
         return try? GatewayPayloadDecoding.decode(value)
@@ -860,5 +860,5 @@ final class ControlChannel {
 }
 
 extension Notification.Name {
-    static let controlChannelStateDidChange = Notification.Name("aurotrone.control-channel.state-did-change")
+    static let controlChannelStateDidChange = Notification.Name("max.control-channel.state-did-change")
 }

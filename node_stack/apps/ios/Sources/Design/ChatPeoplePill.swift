@@ -1,11 +1,11 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 /// Who else has this chat open (ui/src/pages/chat/chat-mobile-people-grid.tsx): up to two faces,
 /// then how many more people, you included.
 struct ChatPeoplePill: View {
-    let viewers: [AurotroneChatSessionViewer]
+    let viewers: [MaxChatSessionViewer]
     @Environment(\.colorScheme) private var colorScheme
     private static let face: CGFloat = 24
     /// The "+N" disc: its own neutral in each theme, so it never matches the capsule.
@@ -20,15 +20,15 @@ struct ChatPeoplePill: View {
         let more = total - shown.count
         HStack(spacing: -6) {
             ForEach(shown) { viewer in
-                AurotroneChatPersonInitials(
+                MaxChatPersonInitials(
                     name: viewer.name,
-                    hue: AurotroneChatParticipantColors.hue(for: viewer.profileID ?? viewer.id),
+                    hue: MaxChatParticipantColors.hue(for: viewer.profileID ?? viewer.id),
                     size: Self.face)
                     .overlay(Circle().strokeBorder(self.ring, lineWidth: 1.5))
             }
             if more > 0 {
                 Text(verbatim: Self.moreLabel(more))
-                    .font(AurotroneChatTypography.avatarMark(diameter: Self.face, fraction: 10 / 24))
+                    .font(MaxChatTypography.avatarMark(diameter: Self.face, fraction: 10 / 24))
                     .monospacedDigit()
                     .foregroundStyle(self.colorScheme == .dark ? Self.darkMoreInk : Self.lightMoreInk)
                     .frame(width: Self.face, height: Self.face)
@@ -37,7 +37,7 @@ struct ChatPeoplePill: View {
             }
         }
         .padding(.horizontal, 10)
-        .frame(height: AurotroneProMetric.compactControlSize)
+        .frame(height: MaxProMetric.compactControlSize)
         .openAuroToolbarHitTarget(preservesIntrinsicWidth: true)
         .glassEffect(.regular, in: .capsule)
         .accessibilityElement(children: .ignore)
@@ -51,6 +51,6 @@ struct ChatPeoplePill: View {
     }
 
     private var ring: Color {
-        Color(uiColor: AurotroneIOSBrand.canvas)
+        Color(uiColor: MaxIOSBrand.canvas)
     }
 }

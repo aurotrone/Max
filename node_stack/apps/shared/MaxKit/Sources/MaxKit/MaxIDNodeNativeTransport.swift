@@ -1,23 +1,23 @@
 #if os(macOS) || os(iOS)
 import Foundation
-#if AUROTRONE_IROH_NATIVE
-import AurotroneIroh
+#if MAX_IROH_NATIVE
+import MaxIroh
 
-public final class AurotroneIDNodeNativeEndpoint: AurotroneIDNodeEndpoint, Sendable {
+public final class MaxIDNodeNativeEndpoint: MaxIDNodeEndpoint, Sendable {
     public static let isPackaged = true
-    private let native: AurotroneIroh.Endpoint
-    private let relayState = AurotroneIDNodeNativeRelayState()
+    private let native: MaxIroh.Endpoint
+    private let relayState = MaxIDNodeNativeRelayState()
     private let relayWatcher: Task<Void, Never>
 
-    public static func bind(identity: AurotroneIDNodeIdentity, relayURL: URL) async throws -> Self {
+    public static func bind(identity: MaxIDNodeIdentity, relayURL: URL) async throws -> Self {
         try Task.checkCancellation()
         let native = try await identity.withNativeSeed { seed in
-            try await AurotroneIroh.bind(
+            try await MaxIroh.bind(
                 secretKey: seed,
                 relayUrl: relayURL.absoluteString,
                 alpns: [],
                 ipTransports: true,
-                keepAliveMs: AurotroneIDNodeTunnelProtocol.keepAliveMilliseconds)
+                keepAliveMs: MaxIDNodeTunnelProtocol.keepAliveMilliseconds)
         }
         if Task.isCancelled {
             await native.shutdown()
@@ -31,22 +31,22 @@ public final class AurotroneIDNodeNativeEndpoint: AurotroneIDNodeEndpoint, Senda
         return endpoint
     }
 
-    private init(native: AurotroneIroh.Endpoint) async {
+    private init(native: MaxIroh.Endpoint) async {
         self.native = native
         let watcher = await native.watchHomeRelay()
         let state = self.relayState
         self.relayWatcher = Task {
             while let statuses = await watcher.next() {
                 await state.update(statuses.map {
-                    AurotroneIDNodeRelayStatus(connected: $0.connected, admissionDenied: $0.authDeniedReason != nil)
+                    MaxIDNodeRelayStatus(connected: $0.connected, admissionDenied: $0.authDeniedReason != nil)
                 })
             }
         }
     }
 
-    public func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any AurotroneIDNodeConnection {
-        _ = try AurotroneIDNodeIdentity.unhex(serverKey, prefix: "iroh:")
-        let token = AurotroneIroh.CancelToken()
+    public func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any MaxIDNodeConnection {
+        _ = try MaxIDNodeIdentity.unhex(serverKey, prefix: "iroh:")
+        let token = MaxIroh.CancelToken()
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()
             let connection = try await self.native.connect(
@@ -59,13 +59,13 @@ public final class AurotroneIDNodeNativeEndpoint: AurotroneIDNodeEndpoint, Senda
                 try? connection.close(code: 10, reason: Data())
                 throw CancellationError()
             }
-            return AurotroneIDNodeNativeConnection(native: connection, localID: self.native.id())
+            return MaxIDNodeNativeConnection(native: connection, localID: self.native.id())
         } onCancel: {
             token.cancel()
         }
     }
 
-    public func relayStatus() async -> [AurotroneIDNodeRelayStatus] {
+    public func relayStatus() async -> [MaxIDNodeRelayStatus] {
         await self.relayState.statuses
     }
 
@@ -75,26 +75,26 @@ public final class AurotroneIDNodeNativeEndpoint: AurotroneIDNodeEndpoint, Senda
     }
 }
 
-private actor AurotroneIDNodeNativeRelayState {
-    var statuses: [AurotroneIDNodeRelayStatus] = []
-    func update(_ statuses: [AurotroneIDNodeRelayStatus]) {
+private actor MaxIDNodeNativeRelayState {
+    var statuses: [MaxIDNodeRelayStatus] = []
+    func update(_ statuses: [MaxIDNodeRelayStatus]) {
         self.statuses = statuses
     }
 }
 
-final class AurotroneIDNodeNativeConnection: AurotroneIDNodeChannelConnection, Sendable {
+final class MaxIDNodeNativeConnection: MaxIDNodeChannelConnection, Sendable {
     private let localID: String?
-    private let native: AurotroneIroh.Connection
-    private let closure = AurotroneIDNodeNativeClosure()
+    private let native: MaxIroh.Connection
+    private let closure = MaxIDNodeNativeClosure()
     private let monitor: Task<Void, Never>
 
-    init(native: AurotroneIroh.Connection, localID: String? = nil) {
+    init(native: MaxIroh.Connection, localID: String? = nil) {
         self.localID = localID
         self.native = native
         let closure = self.closure
         self.monitor = Task {
             let info = await native.closed()
-            let kind: AurotroneIDNodeClose.Kind = switch info.kind {
+            let kind: MaxIDNodeClose.Kind = switch info.kind {
             case .application: .application
             case .locallyClosed: .local
             case .timedOut: .timedOut
@@ -110,12 +110,12 @@ final class AurotroneIDNodeNativeConnection: AurotroneIDNodeChannelConnection, S
     }
 
     func channelBinding() throws -> (clientKey: String, serverKey: String, exporter: Data) {
-        guard let localID else { throw AurotroneIDNodeTransportError.wrongRoute }
+        guard let localID else { throw MaxIDNodeTransportError.wrongRoute }
         return try ("iroh:" + localID, "iroh:" + self.native.remoteId(), self.native.tlsExporterBinding())
     }
 
-    func openBi() async throws -> any AurotroneIDNodeStream {
-        let token = AurotroneIroh.CancelToken()
+    func openBi() async throws -> any MaxIDNodeStream {
+        let token = MaxIroh.CancelToken()
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()
             let stream = try await self.native.openBi(cancel: token)
@@ -124,13 +124,13 @@ final class AurotroneIDNodeNativeConnection: AurotroneIDNodeChannelConnection, S
                 try? await stream.recv.stop(code: 4)
                 throw CancellationError()
             }
-            return AurotroneIDNodeNativeStream(native: stream, connection: self)
+            return MaxIDNodeNativeStream(native: stream, connection: self)
         } onCancel: {
             token.cancel()
         }
     }
 
-    func closed() async throws -> AurotroneIDNodeClose {
+    func closed() async throws -> MaxIDNodeClose {
         try await self.closure.wait()
     }
 
@@ -139,11 +139,11 @@ final class AurotroneIDNodeNativeConnection: AurotroneIDNodeChannelConnection, S
     }
 }
 
-actor AurotroneIDNodeNativeClosure {
-    private var result: AurotroneIDNodeClose?
-    private var waiters: [UUID: CheckedContinuation<AurotroneIDNodeClose, any Error>] = [:]
+actor MaxIDNodeNativeClosure {
+    private var result: MaxIDNodeClose?
+    private var waiters: [UUID: CheckedContinuation<MaxIDNodeClose, any Error>] = [:]
 
-    func wait() async throws -> AurotroneIDNodeClose {
+    func wait() async throws -> MaxIDNodeClose {
         let id = UUID()
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()
@@ -154,7 +154,7 @@ actor AurotroneIDNodeNativeClosure {
         }
     }
 
-    func complete(_ result: AurotroneIDNodeClose) {
+    func complete(_ result: MaxIDNodeClose) {
         guard self.result == nil else { return }
         self.result = result
         let waiters = self.waiters.values
@@ -169,12 +169,12 @@ actor AurotroneIDNodeNativeClosure {
     }
 }
 
-private struct AurotroneIDNodeNativeStream: AurotroneIDNodeStream {
-    let native: AurotroneIroh.BiStream
-    let connection: AurotroneIDNodeNativeConnection
+private struct MaxIDNodeNativeStream: MaxIDNodeStream {
+    let native: MaxIroh.BiStream
+    let connection: MaxIDNodeNativeConnection
 
     func read(maxBytes: Int) async throws -> Data? {
-        guard (1...1_048_576).contains(maxBytes) else { throw AurotroneIDNodeTransportError.oversizedFrame }
+        guard (1...1_048_576).contains(maxBytes) else { throw MaxIDNodeTransportError.oversizedFrame }
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()
             let bytes = try await self.native.recv.read(max: UInt32(maxBytes))
@@ -213,30 +213,30 @@ private struct AurotroneIDNodeNativeStream: AurotroneIDNodeStream {
     }
 }
 #else
-public final class AurotroneIDNodeNativeEndpoint: AurotroneIDNodeEndpoint, Sendable {
+public final class MaxIDNodeNativeEndpoint: MaxIDNodeEndpoint, Sendable {
     public static let isPackaged = false
     private init() {}
 
-    public static func bind(identity: AurotroneIDNodeIdentity, relayURL: URL) async throws -> Self {
-        throw AurotroneIDNodeNativePackagingError.notPackaged
+    public static func bind(identity: MaxIDNodeIdentity, relayURL: URL) async throws -> Self {
+        throw MaxIDNodeNativePackagingError.notPackaged
     }
 
-    public func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any AurotroneIDNodeConnection {
-        throw AurotroneIDNodeNativePackagingError.notPackaged
+    public func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any MaxIDNodeConnection {
+        throw MaxIDNodeNativePackagingError.notPackaged
     }
 
-    public func relayStatus() async -> [AurotroneIDNodeRelayStatus] {
+    public func relayStatus() async -> [MaxIDNodeRelayStatus] {
         []
     }
 
     public func shutdown() async {}
 }
 
-enum AurotroneIDNodeNativePackagingError: Error, LocalizedError {
+enum MaxIDNodeNativePackagingError: Error, LocalizedError {
     case notPackaged
 
     var errorDescription: String? {
-        "Native transport not packaged. Build the Apple XCFramework and rebuild with AUROTRONE_IROH_NATIVE=1."
+        "Native transport not packaged. Build the Apple XCFramework and rebuild with MAX_IROH_NATIVE=1."
     }
 }
 #endif

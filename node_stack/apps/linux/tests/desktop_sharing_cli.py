@@ -20,7 +20,7 @@ import time
 PRIMARY_TOKEN = "synthetic-desktop-primary-token"
 SECONDARY_PASSWORD = "synthetic-desktop-secondary-password"
 EVENTS = Path.home() / "desktop-cli-events.jsonl"
-CANONICAL = Path.home() / ".aurotrone/canonical-desktop.json"
+CANONICAL = Path.home() / ".max/canonical-desktop.json"
 
 
 def identity(pid):
@@ -74,15 +74,15 @@ def run_node(arguments):
     selected = parser.parse_args(arguments)
     if selected.commands != "desktop.stream" or selected.tls or selected.host != "127.0.0.1":
         raise RuntimeError("Desktop CLI exceeded the fixture's command/transport scope")
-    if os.environ.get("AUROTRONE_CONFIG_PATH") != str(CANONICAL):
+    if os.environ.get("MAX_CONFIG_PATH") != str(CANONICAL):
         raise RuntimeError("Desktop CLI lost the canonical config path")
-    state_dir = Path(os.environ["AUROTRONE_STATE_DIR"])
+    state_dir = Path(os.environ["MAX_STATE_DIR"])
     if not state_dir.is_relative_to(Path(os.environ["XDG_CONFIG_HOME"])) or state_dir.parent.name != "desktop-node":
         raise RuntimeError("Desktop CLI does not have app-owned identity state")
     if selected.context_path == "/fixture/":
-        auth_matches = os.environ.get("AUROTRONE_GATEWAY_TOKEN") == PRIMARY_TOKEN and os.environ.get("AUROTRONE_GATEWAY_PASSWORD") == ""
+        auth_matches = os.environ.get("MAX_GATEWAY_TOKEN") == PRIMARY_TOKEN and os.environ.get("MAX_GATEWAY_PASSWORD") == ""
     elif selected.context_path == "/secondary/":
-        auth_matches = os.environ.get("AUROTRONE_GATEWAY_TOKEN") == "" and os.environ.get("AUROTRONE_GATEWAY_PASSWORD") == SECONDARY_PASSWORD
+        auth_matches = os.environ.get("MAX_GATEWAY_TOKEN") == "" and os.environ.get("MAX_GATEWAY_PASSWORD") == SECONDARY_PASSWORD
     else:
         raise RuntimeError("Desktop CLI selected an unexpected Gateway path")
     if not auth_matches:
@@ -124,9 +124,9 @@ def run_node(arguments):
 def main():
     arguments = sys.argv[1:]
     if arguments == ["--version"]:
-        print("Aurotrone synthetic desktop fixture")
+        print("Max synthetic desktop fixture")
     elif arguments == ["browser", "extension", "setup", "--action", "install", "--json", "--wait-ms", "1000"]:
-        if os.environ.get("AUROTRONE_NO_RESPAWN") != "1":
+        if os.environ.get("MAX_NO_RESPAWN") != "1":
             raise RuntimeError("Chrome setup lost its native process ownership")
         record("chrome-setup", action="install")
         print(json.dumps({
@@ -158,7 +158,7 @@ def main():
     elif arguments == ["gateway", "status", "--json"]:
         print(json.dumps({"service": {"loaded": True, "runtime": {"status": "running"}}, "rpc": {"ok": True}}))
     elif arguments == ["dashboard", "--json", "--no-open"]:
-        config = json.loads((Path.home() / ".aurotrone/aurotrone.json").read_text())
+        config = json.loads((Path.home() / ".max/Max.json").read_text())
         websocket = config["gateway"]["remote"]["url"]
         url = "http" + websocket[2:]
         print(json.dumps({"ok": True, "url": url, "browserUrl": url, "wsUrl": websocket}))

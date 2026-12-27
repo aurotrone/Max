@@ -15,7 +15,7 @@ extension EnvironmentValues {
     @Entry public var openAuroChatDraftIdentity: AnyView?
     @Entry public var openAuroChatShowsDisconnectNotice = true
     /// Pulling the transcript past its end opens this; nil turns the pull off.
-    @Entry public var openAuroChatEndPull: AurotroneChatEndPull?
+    @Entry public var openAuroChatEndPull: MaxChatEndPull?
 }
 
 /// The transcript's visible height, between the chat header and the composer. The composer's slash panel sits
@@ -45,7 +45,7 @@ final class ChatTranscriptRoom {
 struct ChatSlashPanelAnchor: PreferenceKey {
     struct Presentation {
         let editor: Anchor<CGRect>
-        let composer: AurotroneChatComposer
+        let composer: MaxChatComposer
     }
 
     static var defaultValue: Presentation? {
@@ -87,7 +87,7 @@ struct ChatSafeAreaBar<Bar: View>: ViewModifier {
     }
 }
 
-extension AurotroneChatComposer {
+extension MaxChatComposer {
     func focusDraft() {
         guard self.isComposerEnabled, self.interactionEnabled else { return }
         self.isFocused = true
@@ -97,7 +97,7 @@ extension AurotroneChatComposer {
 /// Only an explicitly requested draft takes focus, after the covering drawer finishes closing.
 struct ChatNewDraftFocus: ViewModifier {
     @Environment(\.openAuroChatIsObscured) private var isObscured
-    let composer: AurotroneChatComposer
+    let composer: MaxChatComposer
 
     func body(content: Content) -> some View {
         let model = self.composer.viewModel
@@ -123,7 +123,7 @@ struct ChatTranscriptNoticeInset<Banner: View>: ViewModifier {
     }
 }
 
-public struct AurotroneChatDisplayOptions: OptionSet, Sendable {
+public struct MaxChatDisplayOptions: OptionSet, Sendable {
     public let rawValue: UInt8
 
     public init(rawValue: UInt8) {
@@ -142,9 +142,9 @@ public struct AurotroneChatDisplayOptions: OptionSet, Sendable {
     }
 }
 
-extension AurotroneChatDisplayOptions {
+extension MaxChatDisplayOptions {
     /// What the View switches decide before the row's own content does; nil leaves it to the content.
-    func presetVisibility(of message: AurotroneChatMessage, activeRunIDs: Set<String>) -> Bool? {
+    func presetVisibility(of message: MaxChatMessage, activeRunIDs: Set<String>) -> Bool? {
         if self.contains(.hidesFinishedCommentary), message.streamSegmentID != nil,
            !(message.workRunID.map(activeRunIDs.contains) ?? false)
         {
@@ -160,7 +160,7 @@ extension AurotroneChatDisplayOptions {
     }
 }
 
-extension AurotroneChatView {
+extension MaxChatView {
     public enum Style {
         case standard
         case onboarding
@@ -241,7 +241,7 @@ func chatErrorToastText(_ errorText: String?, transcriptHasContent: Bool) -> Str
     guard transcriptHasContent,
           let text = ChatPayloadDecoding.trimmedNonEmptyString(errorText),
           !chatErrorIsDisconnected(text),
-          text != AurotroneChatTransportUpgradeMessage.progressCardAgentScope
+          text != MaxChatTransportUpgradeMessage.progressCardAgentScope
     else { return nil }
     return text
 }
@@ -253,10 +253,10 @@ struct ChatColumnLayout: Equatable {
     #if os(iOS)
     /// The safe-area bar travels with the keyboard; count the surface's inset toward the gap.
     @MainActor static func keyboardPadding(
-        style: AurotroneChatView.Style, chrome: AurotroneChatView.ComposerChrome, visible: Bool) -> CGFloat
+        style: MaxChatView.Style, chrome: MaxChatView.ComposerChrome, visible: Bool) -> CGFloat
     {
         guard visible, UIDevice.current.userInterfaceIdiom == .phone else { return 0 }
-        let inset = AurotroneChatComposer.surfaceInset(style: style, chrome: chrome)
+        let inset = MaxChatComposer.surfaceInset(style: style, chrome: chrome)
         return max(0, Self.compactMargin / 2 - inset)
     }
     #endif

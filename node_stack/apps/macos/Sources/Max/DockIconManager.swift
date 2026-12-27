@@ -8,7 +8,7 @@ final class DockIconManager: NSObject, @unchecked Sendable {
     private var windowsObservation: NSKeyValueObservation?
     private var appearanceObservation: NSKeyValueObservation?
     private var appliedIconResourceName: String?
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "DockIconManager")
+    private let logger = Logger(subsystem: "ai.max", category: "DockIconManager")
 
     override private init() {
         super.init()

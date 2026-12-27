@@ -114,11 +114,11 @@ final class ChatScrollPerformanceUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         if label == nil {
-            app.launchArguments += ["--aurotrone-chat-session", chat]
+            app.launchArguments += ["--max-chat-session", chat]
         }
         // Writer-attribution runs only: the probe adds work, so metric runs leave it off.
         if self.env["PERF_PROBE"] == "1" {
-            app.launchArguments += ["--aurotrone-behavior-probe"]
+            app.launchArguments += ["--max-behavior-probe"]
         }
         app.launch()
         let transcript = app.descendants(matching: .any)["chat-transcript"].firstMatch

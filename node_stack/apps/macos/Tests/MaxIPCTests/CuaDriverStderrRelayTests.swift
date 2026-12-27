@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct CuaDriverStderrRelayTests {
     @Test(arguments: [false, true])

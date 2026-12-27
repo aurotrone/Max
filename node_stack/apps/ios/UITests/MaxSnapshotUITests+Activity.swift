@@ -1,7 +1,7 @@
 import UIKit
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     private static let activityTarget = ScreenshotTarget(
         initialTab: "chat", initialDestination: "chat", name: "chat-activity-pills")
 
@@ -20,7 +20,7 @@ extension AurotroneSnapshotUITests {
         self.continueAfterFailure = false
         for appearance in ["light", "dark"] {
             self.launchApp(for: Self.activityTarget, appearance: appearance, additionalArguments: [
-                "--aurotrone-swarm-chat-fixture",
+                "--max-swarm-chat-fixture",
             ])
             let app = try XCTUnwrap(self.app)
             let pill = app.buttons.matching(NSPredicate(
@@ -54,7 +54,7 @@ extension AurotroneSnapshotUITests {
     func testSubagentSheetOpensExpandedAndRemainsResizable() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "iPhone sheet detents")
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-working", "12",
+            "--max-activity-fixture", "--max-activity-fixture-working", "12",
         ])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
@@ -77,7 +77,7 @@ extension AurotroneSnapshotUITests {
         self.continueAfterFailure = false
         for appearance in ["light", "dark"] {
             self.launchApp(for: Self.activityTarget, appearance: appearance, additionalArguments: [
-                "--aurotrone-reset-onboarding", "--aurotrone-activity-fixture", "--aurotrone-subagents-tabs-fixture",
+                "--max-reset-onboarding", "--max-activity-fixture", "--max-subagents-tabs-fixture",
             ])
             let app = try XCTUnwrap(self.app)
             self.activityPill("subagents", in: app).tap()
@@ -100,7 +100,7 @@ extension AurotroneSnapshotUITests {
         self.continueAfterFailure = false
         self.launchApp(
             for: Self.activityTarget,
-            additionalArguments: ["--aurotrone-activity-fixture", "--aurotrone-subagent-count-boundary"])
+            additionalArguments: ["--max-activity-fixture", "--max-subagent-count-boundary"])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
         let tabs = app.segmentedControls.firstMatch
@@ -132,18 +132,18 @@ extension AurotroneSnapshotUITests {
 
     func testSubagentHeaderUsesSessionChatControlFrames() throws {
         self.continueAfterFailure = false
-        self.launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-chat-switch-fixture"])
+        self.launchApp(for: Self.activityTarget, additionalArguments: ["--max-chat-switch-fixture"])
         let normal = try XCTUnwrap(self.app)
         try self.openSidebarWithSlowEdgeDrag()
         let session = normal.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Launch plan")).firstMatch
         XCTAssertTrue(session.waitForExistence(timeout: 5))
         session.tap()
-        XCTAssertTrue(normal.staticTexts["AUROTRONE_SWITCH_B_LATEST"].waitForExistence(timeout: 5))
+        XCTAssertTrue(normal.staticTexts["MAX_SWITCH_B_LATEST"].waitForExistence(timeout: 5))
         let leading = normal.buttons["RootTabs.Sidebar.Show"].frame
         let menu = normal.buttons["Chat actions"].frame
         self.attachScreenshot(named: "header-normal-scrolled")
 
-        self.launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-activity-fixture"])
+        self.launchApp(for: Self.activityTarget, additionalArguments: ["--max-activity-fixture"])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
         app.buttons["chat-activity-child-agent:main:subagent:activity-hotels"].tap()
@@ -170,9 +170,9 @@ extension AurotroneSnapshotUITests {
             for: Self.activityTarget,
             appearance: "light",
             additionalArguments: [
-                "--aurotrone-activity-fixture",
-                "--aurotrone-native-child-chat-fixture",
-                "--aurotrone-subagent-header-failure",
+                "--max-activity-fixture",
+                "--max-native-child-chat-fixture",
+                "--max-subagent-header-failure",
             ])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
@@ -197,10 +197,10 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: Self.activityTarget,
             additionalArguments: [
-                "--aurotrone-activity-fixture",
-                "--aurotrone-native-child-chat-fixture",
-                "--aurotrone-subagent-code-swipe",
-                "-aurotrone.chat.wrapCodeLines",
+                "--max-activity-fixture",
+                "--max-native-child-chat-fixture",
+                "--max-subagent-code-swipe",
+                "-max.chat.wrapCodeLines",
                 "NO",
             ])
         let app = try XCTUnwrap(self.app)
@@ -254,7 +254,7 @@ extension AurotroneSnapshotUITests {
     private func checkSubagentScrollEdge(appearance: String) throws {
         self.continueAfterFailure = false
         self.launchApp(for: Self.activityTarget, appearance: appearance, additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-subagent-scroll-fixture",
+            "--max-activity-fixture", "--max-subagent-scroll-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
@@ -295,7 +295,7 @@ extension AurotroneSnapshotUITests {
     func testNativeSubagentConversation() throws {
         self.continueAfterFailure = false
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture",
+            "--max-activity-fixture", "--max-native-child-chat-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let tabs = app.segmentedControls.firstMatch
@@ -403,7 +403,7 @@ extension AurotroneSnapshotUITests {
         self.continueAfterFailure = false
         XCUIApplication().resetAuthorizationStatus(for: .microphone)
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture", "--aurotrone-voice-note-fixture",
+            "--max-activity-fixture", "--max-native-child-chat-fixture", "--max-voice-note-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("subagents", in: app)
@@ -478,8 +478,8 @@ extension AurotroneSnapshotUITests {
 
     func testWaitingSubagentRemainsInRunningAndOffersStop() throws {
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture",
-            "--aurotrone-subagent-waiting-fixture",
+            "--max-activity-fixture", "--max-native-child-chat-fixture",
+            "--max-subagent-waiting-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
@@ -511,7 +511,7 @@ extension AurotroneSnapshotUITests {
     func testNativeSubagentSwipeStopsWithoutLeavingList() throws {
         self.launchApp(
             for: Self.activityTarget, appearance: "light",
-            additionalArguments: ["--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture"])
+            additionalArguments: ["--max-activity-fixture", "--max-native-child-chat-fixture"])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
         let row = app.buttons["chat-activity-child-agent:main:subagent:activity-flights"]
@@ -541,7 +541,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testActivityPillsSitInOneRowAboveTheComposer() throws {
-        launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-activity-fixture"])
+        launchApp(for: Self.activityTarget, additionalArguments: ["--max-activity-fixture"])
         let app = try XCTUnwrap(self.app)
         let subagents = self.activityPill("subagents", in: app)
         let goal = self.activityPill("goal", in: app)
@@ -577,7 +577,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testActivityPillsOpenTheirSheetsAndKeepTheDraft() throws {
-        launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-activity-fixture"])
+        launchApp(for: Self.activityTarget, additionalArguments: ["--max-activity-fixture"])
         let app = try XCTUnwrap(self.app)
         let input = chatMessageInput(in: app)
         XCTAssertTrue(input.waitForExistence(timeout: 8))
@@ -634,7 +634,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testTaskProgressActionsFloatInOneRow() throws {
-        launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-activity-fixture"])
+        launchApp(for: Self.activityTarget, additionalArguments: ["--max-activity-fixture"])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("progress", in: app)
         XCTAssertTrue(pill.waitForExistence(timeout: 8))
@@ -677,7 +677,7 @@ extension AurotroneSnapshotUITests {
 
     func testTaskProgressPillMenuRefreshesOnceAndHidesOnlyThePlan() throws {
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-status-marks",
+            "--max-activity-fixture", "--max-activity-fixture-status-marks",
         ])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("progress", in: app)
@@ -702,7 +702,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testTaskProgressMenuTurnsTheFeatureOff() throws {
-        launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-activity-fixture"])
+        launchApp(for: Self.activityTarget, additionalArguments: ["--max-activity-fixture"])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("progress", in: app)
         XCTAssertTrue(pill.waitForExistence(timeout: 8))
@@ -722,7 +722,7 @@ extension AurotroneSnapshotUITests {
     func testGoalPillMenuChangesOnlyConfirmedGoals() throws {
         self.continueAfterFailure = false
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-goal-only", "--aurotrone-goal-controls-fixture",
+            "--max-activity-fixture", "--max-activity-fixture-goal-only", "--max-goal-controls-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("goal", in: app)
@@ -760,8 +760,8 @@ extension AurotroneSnapshotUITests {
 
     func testFailedGoalPillActionKeepsConfirmedStatus() throws {
         self.launchApp(for: Self.activityTarget, appearance: "light", additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-goal-only", "--aurotrone-goal-controls-fixture",
-            "--aurotrone-activity-fixture-failures",
+            "--max-activity-fixture", "--max-activity-fixture-goal-only", "--max-goal-controls-fixture",
+            "--max-activity-fixture-failures",
         ])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("goal", in: app)
@@ -776,9 +776,9 @@ extension AurotroneSnapshotUITests {
 
     func testGoalControlsReflectConfirmedChanges() throws {
         let flags = [
-            "--aurotrone-activity-fixture",
-            "--aurotrone-activity-fixture-goal-only",
-            "--aurotrone-goal-controls-fixture",
+            "--max-activity-fixture",
+            "--max-activity-fixture-goal-only",
+            "--max-goal-controls-fixture",
         ]
         self.launchApp(for: Self.activityTarget, additionalArguments: flags)
         let app = try XCTUnwrap(self.app)
@@ -848,8 +848,8 @@ extension AurotroneSnapshotUITests {
 
     func testGoalRequestFailuresKeepTheGoalAndDraft() throws {
         self.launchApp(for: Self.activityTarget, appearance: "light", additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-goal-only", "--aurotrone-goal-controls-fixture",
-            "--aurotrone-activity-fixture-failures",
+            "--max-activity-fixture", "--max-activity-fixture-goal-only", "--max-goal-controls-fixture",
+            "--max-activity-fixture-failures",
         ])
         let app = try XCTUnwrap(self.app)
         self.activityPill("goal", in: app).tap()
@@ -869,7 +869,7 @@ extension AurotroneSnapshotUITests {
     func testActivitySheetsShowFailuresInPlace() throws {
         launchApp(
             for: Self.activityTarget,
-            additionalArguments: ["--aurotrone-activity-fixture", "--aurotrone-activity-fixture-failures"])
+            additionalArguments: ["--max-activity-fixture", "--max-activity-fixture-failures"])
         let app = try XCTUnwrap(self.app)
         let subagents = self.activityPill("subagents", in: app)
         XCTAssertTrue(subagents.waitForExistence(timeout: 8))
@@ -891,9 +891,9 @@ extension AurotroneSnapshotUITests {
             "url": "https://github.com/paper-trail/review-notes/pull/148", "createdAt": date.ISO8601Format(),
         ]])
         let fixture = try [
-            "--aurotrone-reset-onboarding",
-            "--aurotrone-activity-fixture",
-            "--aurotrone-activity-fixture-pr-only",
+            "--max-reset-onboarding",
+            "--max-activity-fixture",
+            "--max-activity-fixture-pr-only",
             "--pr-reader-fixtures",
             XCTUnwrap(String(bytes: overview, encoding: .utf8)),
         ]
@@ -950,7 +950,7 @@ extension AurotroneSnapshotUITests {
         }
         self.launchApp(
             for: Self.activityTarget,
-            additionalArguments: fixture + ["--aurotrone-activity-fixture-pr-alternate"])
+            additionalArguments: fixture + ["--max-activity-fixture-pr-alternate"])
         let alternate = try XCTUnwrap(self.app)
         let running = self.activityPill("pr-paper-trail/review-notes#148", in: alternate)
         XCTAssertTrue(running.waitForExistence(timeout: 8))
@@ -963,7 +963,7 @@ extension AurotroneSnapshotUITests {
         self.attachScreenshot(named: "pr-list-running")
         self.launchApp(
             for: Self.activityTarget,
-            additionalArguments: fixture + ["--aurotrone-activity-fixture-single-pr"])
+            additionalArguments: fixture + ["--max-activity-fixture-single-pr"])
         let app = try XCTUnwrap(self.app)
         let only = self.activityPill("pr-paper-trail/review-notes#148", in: app)
         XCTAssertTrue(only.waitForExistence(timeout: 8))
@@ -989,7 +989,7 @@ extension AurotroneSnapshotUITests {
         ] }
         let overview = try JSONSerialization.data(withJSONObject: docs)
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-pr-only", "--aurotrone-activity-fixture-slow",
+            "--max-activity-fixture", "--max-activity-fixture-pr-only", "--max-activity-fixture-slow",
             "--pr-reader-fixtures", String(decoding: overview, as: UTF8.self),
         ])
         let app = try XCTUnwrap(self.app)
@@ -1013,10 +1013,10 @@ extension AurotroneSnapshotUITests {
     func testHideMergedAndClosedPullRequestPills() throws {
         var missingAction: [String] = []
         let fixture = [
-            "--aurotrone-reset-onboarding",
-            "--aurotrone-activity-fixture",
-            "--aurotrone-activity-fixture-pr-only",
-            "--aurotrone-activity-fixture-bulk-prs",
+            "--max-reset-onboarding",
+            "--max-activity-fixture",
+            "--max-activity-fixture-pr-only",
+            "--max-activity-fixture-bulk-prs",
         ]
         for style in ["light", "dark"] {
             func launch() throws -> XCUIApplication {
@@ -1089,7 +1089,7 @@ extension AurotroneSnapshotUITests {
 
     func testTranscriptPRChipOpensTheFullRepositoryTarget() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-pr-links-fixture", "--aurotrone-activity-fixture",
+            "--max-pr-links-fixture", "--max-activity-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let chip = app.links["itinerary#4182"]
@@ -1104,7 +1104,7 @@ extension AurotroneSnapshotUITests {
             "url": "https://github.com/lisbon-trip/itinerary/pull/4182", "checks": ["items": checks],
         ]])
         launchApp(for: Self.activityTarget, additionalArguments: [
-            "--aurotrone-activity-fixture", "--pr-reader-fixtures", String(decoding: overview, as: UTF8.self),
+            "--max-activity-fixture", "--pr-reader-fixtures", String(decoding: overview, as: UTF8.self),
         ])
         let app = try XCTUnwrap(self.app)
         let open = self.activityPill("pr-lisbon-trip/itinerary#4182", in: app)

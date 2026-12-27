@@ -9,7 +9,7 @@ type BannedInternalPluginSdkFacadeModule = {
 export function buildDeprecatedPluginSdkModuleSpecifiers(
   deprecatedSubpaths: string[] = deprecatedPublicPluginSdkSubpaths,
 ) {
-  const unscoped = deprecatedSubpaths.map((subpath) => `aurotrone/plugin-sdk/${subpath}`);
+  const unscoped = deprecatedSubpaths.map((subpath) => `max/plugin-sdk/${subpath}`);
   return [...new Set(unscoped.flatMap((specifier) => [specifier, `@${specifier}`]))].toSorted(
     (a, b) => a.localeCompare(b),
   );
@@ -18,18 +18,18 @@ export function buildDeprecatedPluginSdkModuleSpecifiers(
 export const BANNED_INTERNAL_PLUGIN_SDK_FACADE_MODULES: BannedInternalPluginSdkFacadeModule[] = [
   {
     modulePath: "src/plugin-sdk/channel-message",
-    canonical: "aurotrone/plugin-sdk/channel-outbound",
+    canonical: "max/plugin-sdk/channel-outbound",
   },
   {
     modulePath: "src/plugin-sdk/channel-reply-pipeline",
-    canonical: "aurotrone/plugin-sdk/channel-outbound",
+    canonical: "max/plugin-sdk/channel-outbound",
   },
   {
     modulePath: "src/plugin-sdk/inbound-reply-dispatch",
-    canonical: "aurotrone/plugin-sdk/channel-inbound",
+    canonical: "max/plugin-sdk/channel-inbound",
   },
   {
     modulePath: "src/plugin-sdk/inbound-envelope",
-    canonical: "aurotrone/plugin-sdk/channel-inbound",
+    canonical: "max/plugin-sdk/channel-inbound",
   },
 ];

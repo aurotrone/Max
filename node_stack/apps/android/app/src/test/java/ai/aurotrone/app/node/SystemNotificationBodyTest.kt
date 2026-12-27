@@ -1,4 +1,4 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
 import android.Manifest
 import android.app.Application
@@ -45,7 +45,7 @@ class SystemNotificationBodyTest {
     assertEquals(body, expandedBody?.toString())
     assertEquals(body, notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
     assertEquals("Travel reminder", notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
-    assertEquals("aurotrone.system.notify.passive", notification.channelId)
+    assertEquals("max.system.notify.passive", notification.channelId)
     assertEquals(NotificationManager.IMPORTANCE_LOW, manager.getNotificationChannel(notification.channelId).importance)
     assertNotNull(notification.contentIntent)
   }
@@ -63,7 +63,7 @@ class SystemNotificationBodyTest {
     val notification = manager.activeNotifications.single().notification
     assertEquals("Ready", notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
     assertEquals("", notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
-    assertEquals("aurotrone.system.notify.active", notification.channelId)
+    assertEquals("max.system.notify.active", notification.channelId)
     assertNotNull(notification.contentIntent)
   }
 }

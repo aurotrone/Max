@@ -1,4 +1,4 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
 import android.Manifest
 import android.app.Application
@@ -560,7 +560,7 @@ class CameraCaptureManagerTest {
       .cacheDir
       .listFiles()
       .orEmpty()
-      .filter { it.name.startsWith("aurotrone-snap-") || it.name.startsWith("aurotrone-clip-") }
+      .filter { it.name.startsWith("max-snap-") || it.name.startsWith("max-clip-") }
       .toSet()
 
   private class Owner : LifecycleOwner {

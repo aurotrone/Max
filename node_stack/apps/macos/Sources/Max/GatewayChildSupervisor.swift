@@ -17,7 +17,7 @@ final class GatewayChildSupervisor {
 
         var arguments: [String] {
             [
-                self.packageRoot.appendingPathComponent("aurotrone.mjs").path,
+                self.packageRoot.appendingPathComponent("max.mjs").path,
                 "gateway",
                 "run",
                 "--port",
@@ -28,7 +28,7 @@ final class GatewayChildSupervisor {
 
         var childEnvironment: [String: String] {
             var environment = GatewayChildSupervisor.environmentWithoutSupervisorMarkers(self.environment)
-            environment["AUROTRONE_GATEWAY_HOST_LIFELINE"] = "stdin"
+            environment["MAX_GATEWAY_HOST_LIFELINE"] = "stdin"
             return environment
         }
     }
@@ -37,10 +37,10 @@ final class GatewayChildSupervisor {
         // Neither a child Gateway nor an installer CLI inherits the app or old service's supervisor.
         // Keep aligned with src/infra/supervisor-markers.ts.
         let markers: Set = [
-            "AUROTRONE_SUPERVISOR_MODE", "AUROTRONE_LAUNCHD_LABEL", "XPC_SERVICE_NAME",
-            "AUROTRONE_SYSTEMD_UNIT", "INVOCATION_ID", "SYSTEMD_EXEC_PID", "JOURNAL_STREAM",
-            "AUROTRONE_WINDOWS_TASK_NAME", "AUROTRONE_SERVICE_MARKER", "AUROTRONE_SERVICE_KIND",
-            "AUROTRONE_GATEWAY_HOST_LIFELINE",
+            "MAX_SUPERVISOR_MODE", "MAX_LAUNCHD_LABEL", "XPC_SERVICE_NAME",
+            "MAX_SYSTEMD_UNIT", "INVOCATION_ID", "SYSTEMD_EXEC_PID", "JOURNAL_STREAM",
+            "MAX_WINDOWS_TASK_NAME", "MAX_SERVICE_MARKER", "MAX_SERVICE_KIND",
+            "MAX_GATEWAY_HOST_LIFELINE",
         ]
         return source.filter { !markers.contains($0.key) && !$0.key.hasPrefix("LAUNCH_JOB_") }
     }

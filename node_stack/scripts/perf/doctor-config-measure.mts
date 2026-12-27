@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { AurotroneConfig } from "../../src/config/types.js";
+import type { MaxConfig } from "../../src/config/types.js";
 import type { UpdateStepResult } from "../../src/infra/update-step-result.js";
 import { createDoctorConfigProbe } from "./doctor-config-probe.mts";
 
@@ -28,7 +28,7 @@ assert.ok(values.fixture, "--fixture is required; only synthetic state may be su
 const root = path.resolve(values.repo);
 const fixture = path.resolve(values.fixture);
 const state = path.join(fixture, "state");
-const configPath = path.join(state, "aurotrone.json");
+const configPath = path.join(state, "max.json");
 const agents = ["main", "reviewer", "researcher", "planner"];
 const sessionsPerAgent = 1024;
 const manifestPath = path.join(fixture, "fixture.json");
@@ -56,10 +56,10 @@ for (const name of [
 }
 Object.assign(isolatedEnv, {
   HOME: path.join(fixture, "home"),
-  AUROTRONE_HOME: path.join(fixture, "home"),
-  AUROTRONE_STATE_DIR: state,
-  AUROTRONE_CONFIG_PATH: configPath,
-  AUROTRONE_PROFILE: "qa-doctorconfig",
+  MAX_HOME: path.join(fixture, "home"),
+  MAX_STATE_DIR: state,
+  MAX_CONFIG_PATH: configPath,
+  MAX_PROFILE: "qa-doctorconfig",
   XDG_CONFIG_HOME: path.join(fixture, "home", "config"),
   XDG_DATA_HOME: path.join(fixture, "home", "data"),
   XDG_CACHE_HOME: path.join(fixture, "home", "cache"),
@@ -67,9 +67,9 @@ Object.assign(isolatedEnv, {
   TMP: path.join(fixture, "tmp"),
   TEMP: path.join(fixture, "tmp"),
   NODE_DISABLE_COMPILE_CACHE: "1",
-  AUROTRONE_NO_RESPAWN: "1",
-  AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
-  AUROTRONE_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS: "reported-checks",
+  MAX_NO_RESPAWN: "1",
+  MAX_GATEWAY_STARTUP_TRACE: "1",
+  MAX_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS: "reported-checks",
 });
 
 if (mode === "run" && !values.execute) {
@@ -160,14 +160,14 @@ if (mode === "run" && !values.execute) {
   );
   installDatabaseProcessRole("cli-oneshot");
   const {
-    openAurotroneAgentDatabase,
-    runAurotroneAgentWriteTransaction,
-    closeAurotroneAgentDatabasesAsync,
-  }: typeof import("../../src/state/aurotrone-agent-db.js") = await load(
-    "src/state/aurotrone-agent-db.ts",
+    openMaxAgentDatabase,
+    runMaxAgentWriteTransaction,
+    closeMaxAgentDatabasesAsync,
+  }: typeof import("../../src/state/max-agent-db.js") = await load(
+    "src/state/max-agent-db.ts",
   );
-  const { closeAurotroneStateDatabaseAsync }: typeof import("../../src/state/aurotrone-state-db.js") =
-    await load("src/state/aurotrone-state-db.ts");
+  const { closeMaxStateDatabaseAsync }: typeof import("../../src/state/max-state-db.js") =
+    await load("src/state/max-state-db.ts");
   try {
     if (mode === "fixture") {
       await createFixture();
@@ -175,8 +175,8 @@ if (mode === "run" && !values.execute) {
       await runDoctor();
     }
   } finally {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     const {
       closeDefaultRetainedNativeWorkerSource,
     }: typeof import("../../src/infra/worker-native-lifecycle.js") = await load(
@@ -191,7 +191,7 @@ if (mode === "run" && !values.execute) {
   async function createFixture() {
     const target = Number(values.bytes);
     assert.ok(Number.isSafeInteger(target) && target > 0, "--bytes must be a positive integer");
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       gateway: {
         mode: "local",
         bind: "loopback",
@@ -234,10 +234,10 @@ if (mode === "run" && !values.execute) {
       await load("src/config/sessions/session-accessor.sqlite-transcript-store.ts");
     const now = Date.now();
     const timestamp = new Date(now).toISOString();
-    const databases = agents.map((agentId) => openAurotroneAgentDatabase({ agentId }));
+    const databases = agents.map((agentId) => openMaxAgentDatabase({ agentId }));
     for (const agentId of agents) {
       for (let offset = 0; offset < sessionsPerAgent; offset += 128) {
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (database) => {
             for (let i = offset; i < offset + 128; i++) {
               const sessionId = `synthetic-${agentId}-${i}`;
@@ -280,7 +280,7 @@ if (mode === "run" && !values.execute) {
         assert.ok(agentId);
         const i = Math.floor(messages / agents.length) % sessionsPerAgent;
         const text = cipher.update(Buffer.alloc(192 * 1024)).toString("base64");
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (database) =>
             appendTranscriptEventsInTransaction(
               database,
@@ -313,7 +313,7 @@ if (mode === "run" && !values.execute) {
       manifestPath,
       JSON.stringify(
         {
-          kind: "aurotrone-doctor-config-synthetic-v1",
+          kind: "max-doctor-config-synthetic-v1",
           agentCount: agents.length,
           sessionCount: agents.length * sessionsPerAgent,
           messages,
@@ -408,7 +408,7 @@ if (mode === "run" && !values.execute) {
         phase("original-capture");
         const captureStarted = performance.now();
         const captureCpu = process.cpuUsage();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         const driver = readUpdateRunDriver();
         assert.ok(driver);
         const captured = await captureUpdateRecoveryBaseline({
@@ -426,7 +426,7 @@ if (mode === "run" && !values.execute) {
           parentCpuMicros: process.cpuUsage(captureCpu),
         };
         phase("database-backup");
-        const config: AurotroneConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
+        const config: MaxConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
         const databaseBackup = await createUpdateDatabaseBackup({
           backupRoot: path.join(fixture, "retained-package"),
           stateDir: state,

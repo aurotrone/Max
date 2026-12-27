@@ -1,6 +1,6 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.ui.SettingsRoute
+import ai.max.app.ui.SettingsRoute
 import android.content.Intent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -68,9 +68,9 @@ class AndroidScreenshotModeTest {
 
   @Test
   fun openAuroSceneTargetsSystemAgentSettings() {
-    val scene = AndroidScreenshotScene.fromRawValue("aurotrone")
+    val scene = AndroidScreenshotScene.fromRawValue("max")
 
-    assertEquals(AndroidScreenshotScene.Aurotrone, scene)
+    assertEquals(AndroidScreenshotScene.Max, scene)
     assertEquals(HomeDestination.Settings, scene.homeDestination)
     assertEquals(SettingsRoute.SystemAgent, scene.settingsRoute)
   }

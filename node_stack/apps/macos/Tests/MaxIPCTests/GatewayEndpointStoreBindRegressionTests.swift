@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 extension GatewayEndpointStoreTests {
     @MainActor
@@ -14,12 +14,12 @@ extension GatewayEndpointStoreTests {
         defer { try? FileManager.default.removeItem(at: configURL) }
         try await TestIsolation.withIsolatedState(
             env: [
-                "AUROTRONE_CONFIG_PATH": configURL.path,
-                "AUROTRONE_GATEWAY_PORT": "18789",
-                "AUROTRONE_GATEWAY_BIND": nil,
-                "AUROTRONE_GATEWAY_TLS": nil,
-                "AUROTRONE_GATEWAY_TOKEN": nil,
-                "AUROTRONE_GATEWAY_PASSWORD": nil,
+                "MAX_CONFIG_PATH": configURL.path,
+                "MAX_GATEWAY_PORT": "18789",
+                "MAX_GATEWAY_BIND": nil,
+                "MAX_GATEWAY_TLS": nil,
+                "MAX_GATEWAY_TOKEN": nil,
+                "MAX_GATEWAY_PASSWORD": nil,
             ],
             defaults: [connectionModeKey: "local"])
         {

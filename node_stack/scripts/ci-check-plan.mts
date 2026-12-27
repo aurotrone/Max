@@ -535,7 +535,7 @@ if (isDirectRunUrl(process.argv[1], import.meta.url)) {
       throw new Error("Check planning requires GITHUB_OUTPUT");
     }
     const plan = await createCiCheckPlan(
-      parseInput(JSON.parse(process.env.AUROTRONE_CI_CHECK_PLAN_INPUT_JSON ?? "null")),
+      parseInput(JSON.parse(process.env.MAX_CI_CHECK_PLAN_INPUT_JSON ?? "null")),
     );
     if (plan.extension_lint_selection_json) {
       console.log(

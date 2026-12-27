@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import OSLog
 
 /// Shared plumbing for the node/device pairing prompters: gateway push
@@ -42,7 +42,7 @@ enum PairingPromptSupport {
             apply: @escaping @MainActor (Data) throws -> Void) async throws
         {
             guard !Task.isCancelled, self.isCurrent else { return }
-            // A connection without pairing scope (such as an Aurotrone ID member key) cannot
+            // A connection without pairing scope (such as an Max ID member key) cannot
             // manage pairing; polling it would only collect FORBIDDEN replies.
             guard await self.gateway.grantsScope("operator.pairing") else { return }
             // Each prompter owns its Source and one list task. Queue mutations

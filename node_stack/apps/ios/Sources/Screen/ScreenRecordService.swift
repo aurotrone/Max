@@ -1,5 +1,5 @@
 import AVFoundation
-import AurotroneKit
+import MaxKit
 import ReplayKit
 
 final class ScreenRecordService: ScreenRecordingServicing, @unchecked Sendable {
@@ -43,7 +43,7 @@ final class ScreenRecordService: ScreenRecordingServicing, @unchecked Sendable {
     private let recordQueue: DispatchQueue
 
     init(
-        recordQueue: DispatchQueue = DispatchQueue(label: "ai.aurotronefoundation.app.screenrecord"),
+        recordQueue: DispatchQueue = DispatchQueue(label: "ai.maxfoundation.app.screenrecord"),
         startReplayKitCaptureAction: @escaping StartCaptureAction = { includeAudio, handler, completion in
             let recorder = RPScreenRecorder.shared()
             recorder.isMicrophoneEnabled = includeAudio
@@ -88,7 +88,7 @@ final class ScreenRecordService: ScreenRecordingServicing, @unchecked Sendable {
             URL(fileURLWithPath: outPath)
         } else {
             FileManager().temporaryDirectory
-                .appendingPathComponent("aurotrone-screen-record-\(UUID().uuidString).mp4")
+                .appendingPathComponent("max-screen-record-\(UUID().uuidString).mp4")
         }
         let config = RecordConfig(
             durationMs: CaptureRateLimits.clampDurationMs(durationMs),

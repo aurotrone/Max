@@ -1,7 +1,7 @@
 import Foundation
 import Observation
-import AurotroneKit
-import AurotroneNativeState
+import MaxKit
+import MaxNativeState
 
 private struct GatewayHealthProbeTimeout: LocalizedError, Sendable {
     let timeoutMs: Double
@@ -138,7 +138,7 @@ final class GatewayProcessManager {
             hasService: !arguments.isEmpty,
             installedCLI: GatewayLaunchAgentManager.installedServiceCLI(),
             hasCurrentSeed: self.childSupervisor.isActive || (try? BundledRuntime.seeded()) != nil,
-            stateDirectory: AurotronePaths.stateDirURL,
+            stateDirectory: MaxPaths.stateDirURL,
             hasRetainedService: self.retainedServiceCLI != nil ||
                 AppDefaults.standard.object(forKey: GatewayLaunchAgentManager.resumeCommandKey) != nil,
             retainedCLI: self.retainedServiceCLI)
@@ -185,7 +185,7 @@ final class GatewayProcessManager {
     private var testingSkipControlChannelRefresh = false
     private var testingControlChannelRefreshForces: [Bool] = []
     #endif
-    let logger = Logger(subsystem: "ai.aurotrone", category: "gateway.process")
+    let logger = Logger(subsystem: "ai.max", category: "gateway.process")
 
     private let logLimit = 20000 // characters to keep in-memory
     private let environmentRefreshMinInterval: TimeInterval = 30
@@ -554,9 +554,9 @@ final class GatewayProcessManager {
         {
             AppDefaults.standard.set(self.gatewayHosting.rawValue, forKey: GatewayHosting.defaultsKey)
         }
-        guard AurotroneConfigFile.migrateRetiredAppMetadataForGatewayStart() else {
+        guard MaxConfigFile.migrateRetiredAppMetadataForGatewayStart() else {
             let message =
-                "Could not repair retired macOS config metadata. Run `aurotrone doctor --fix`, then retry."
+                "Could not repair retired macOS config metadata. Run `max doctor --fix`, then retry."
             self.fail(message)
             self.appendLog("[gateway] \(message)\n")
             self.logger.error("gateway config metadata migration failed")
@@ -686,7 +686,7 @@ final class GatewayProcessManager {
                         if custody.authority.definition.plist == nil {
                             failure = nil
                         } else if custody.migrationPending {
-                            self.appendLog("[gateway] Pin migration pending; runtime preserved. Run aurotrone doctor.\n")
+                            self.appendLog("[gateway] Pin migration pending; runtime preserved. Run max doctor.\n")
                             failure = await GatewayLaunchAgentManager.runDaemonCommand(
                                 ["stop"], expectedServiceAuthority: custody.authority, checkCurrent: mutationCheck)
                         } else {
@@ -857,7 +857,7 @@ final class GatewayProcessManager {
 
     private func failProfilePortOwnership(port: Int, startGeneration: UInt64) async {
         guard self.isCurrentGatewayStart(startGeneration) else { return }
-        let message = "Gateway port \(port) is already owned by another process or Aurotrone profile. " +
+        let message = "Gateway port \(port) is already owned by another process or Max profile. " +
             "To use a separately started Gateway, configure this app to connect in Remote mode. " +
             "To start a local Gateway, set gateway.port to a free port for profile " +
             "\(AppProfile.current.name ?? "named")."
@@ -1134,7 +1134,7 @@ extension GatewayProcessManager {
 
     private func probeFailureDisposition(_ error: Error) -> GatewayProbeFailureDisposition {
         // Startup schema custody blocks the local identity read before the handshake.
-        if let stateError = error as? AurotroneNativeStateError, stateError.code == .busy {
+        if let stateError = error as? MaxNativeStateError, stateError.code == .busy {
             return .retryWithoutRepair
         }
         if self.probeFailureIsCancellation(error) { return .retryWithoutRepair }

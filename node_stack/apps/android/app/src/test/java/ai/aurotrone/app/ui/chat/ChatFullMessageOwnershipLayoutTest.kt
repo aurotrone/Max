@@ -1,22 +1,22 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.chat.ChatComposerOwner
-import ai.aurotrone.app.chat.ChatController
-import ai.aurotrone.app.chat.ChatFullMessageState
-import ai.aurotrone.app.chat.ChatFullMessageUnavailable
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
-import ai.aurotrone.wear.shared.WearMessage
-import ai.aurotrone.wear.shared.WearReplyText
-import ai.aurotrone.wear.shared.WearReplyTextStatus
-import ai.aurotrone.wear.shared.WearRpcMethod
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.SecurePrefs
+import ai.max.app.chat.ChatComposerOwner
+import ai.max.app.chat.ChatController
+import ai.max.app.chat.ChatFullMessageState
+import ai.max.app.chat.ChatFullMessageUnavailable
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
+import ai.max.wear.shared.WearMessage
+import ai.max.wear.shared.WearReplyText
+import ai.max.wear.shared.WearReplyTextStatus
+import ai.max.wear.shared.WearRpcMethod
 import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -257,7 +257,7 @@ class ChatFullMessageOwnershipLayoutTest {
     gateway.historyTextOverride = "Which project should we plan next?"
     selectChat(FULL_MESSAGE_FIRST_CHAT)
     if (reply) {
-      System.getenv("AUROTRONE_REWIND_FRAME")?.let { name ->
+      System.getenv("MAX_REWIND_FRAME")?.let { name ->
         val image = composeRule.onRoot().captureToImage().asAndroidBitmap()
         File(name).outputStream().use { assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
       }
@@ -299,8 +299,8 @@ class ChatFullMessageOwnershipLayoutTest {
     gateway.historyMessagesOverride =
       Json.parseToJsonElement(
         """[
-        {"role":"user","content":"Summarize the garden plan.","timestamp":1789776000000,"__aurotrone":{"id":"metadata-user"}},
-        {"role":"assistant","content":"Plant herbs in the sunny bed and keep the shaded corner for leafy greens.","timestamp":1789776060000,"model":"example/garden-model","usage":{"input":1200,"output":240,"cacheRead":800,"cacheWrite":120,"cost":{"total":0.012}},"__aurotrone":{"id":"metadata-answer"}}
+        {"role":"user","content":"Summarize the garden plan.","timestamp":1789776000000,"__max":{"id":"metadata-user"}},
+        {"role":"assistant","content":"Plant herbs in the sunny bed and keep the shaded corner for leafy greens.","timestamp":1789776060000,"model":"example/garden-model","usage":{"input":1200,"output":240,"cacheRead":800,"cacheWrite":120,"cost":{"total":0.012}},"__max":{"id":"metadata-answer"}}
       ]""",
       ) as JsonArray
     composeRule.runOnIdle { model.refreshChat() }
@@ -329,14 +329,14 @@ class ChatFullMessageOwnershipLayoutTest {
     composeRule.waitForIdle()
     // The metadata action must not replace the bubble's existing long-press actions.
     composeRule
-      .onNode(hasContentDescription("Aurotrone") and hasText("Plant herbs", substring = true))
+      .onNode(hasContentDescription("Max") and hasText("Plant herbs", substring = true))
       .performSemanticsAction(SemanticsActions.OnLongClick) { it() }
     composeRule.onNode(hasText("Reply") and hasClickAction()).assertExists()
     composeRule.onNode(hasText("Listen") and hasClickAction()).assertExists()
   }
 
   private fun captureMessageMetadata(state: String) {
-    val directory = System.getenv("AUROTRONE_MESSAGE_METADATA_CAPTURE_DIR") ?: return
+    val directory = System.getenv("MAX_MESSAGE_METADATA_CAPTURE_DIR") ?: return
     val node = if (state == "opened") composeRule.onNode(isPopup()) else composeRule.onRoot()
     val image = node.captureToImage().asAndroidBitmap()
     assertTrue(image.width > 0 && image.height > 0)
@@ -508,7 +508,7 @@ class ChatFullMessageOwnershipLayoutTest {
 
   @Test
   fun messageToolMirrorKeepsItsPreviewWithoutCanonicalRecovery() {
-    for (marker in listOf("aurotroneMessageToolMirror", "aurotroneStreamFallback")) {
+    for (marker in listOf("maxMessageToolMirror", "maxStreamFallback")) {
       gateway.historySyntheticMarker = marker
       gateway.historyMessageToolMirror = true
       refreshSelectedChat()
@@ -545,8 +545,8 @@ class ChatFullMessageOwnershipLayoutTest {
 
   @Test
   fun loadedReaderRetiresWhenItsPreviewBecomesAMessageToolMirror() {
-    for (marker in listOf("aurotroneMessageToolMirror", "aurotroneStreamFallback")) {
-      if (marker == "aurotroneStreamFallback") selectChat(FULL_MESSAGE_SECOND_CHAT)
+    for (marker in listOf("maxMessageToolMirror", "maxStreamFallback")) {
+      if (marker == "maxStreamFallback") selectChat(FULL_MESSAGE_SECOND_CHAT)
       val before = gateway.fullReads.size
       gateway.historySyntheticMarker = marker
       viewAll().performClick()
@@ -978,7 +978,7 @@ class ChatFullMessageOwnershipLayoutTest {
     }
     composeRule.onNodeWithText("Show less").assertIsDisplayed()
     composeRule.onNode(isDialog()).assertDoesNotExist()
-    composeRule.onNode(hasContentDescription("Aurotrone")).performSemanticsAction(SemanticsActions.OnLongClick) { it() }
+    composeRule.onNode(hasContentDescription("Max")).performSemanticsAction(SemanticsActions.OnLongClick) { it() }
     composeRule.onNodeWithText("Copy").performClick()
     val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     assertEquals(
@@ -989,7 +989,7 @@ class ChatFullMessageOwnershipLayoutTest {
         ?.text
         ?.toString(),
     )
-    val insideMessage = hasAnyAncestor(hasContentDescription("Aurotrone"))
+    val insideMessage = hasAnyAncestor(hasContentDescription("Max"))
     val codeViewport = composeRule.onNode(hasScrollToNodeAction() and insideMessage, useUnmergedTree = true)
     val transcript = composeRule.onNode(hasScrollToNodeAction() and insideMessage.not(), useUnmergedTree = true)
     val jump = composeRule.onNode(hasContentDescription("Jump to latest") and hasClickAction())
@@ -1415,16 +1415,16 @@ class ChatFullMessageOwnershipLayoutTest {
         },
         JsonObject(valid + ("ok" to JsonPrimitive("true"))),
         JsonObject(valid + ("message" to JsonObject(validMessage + ("role" to JsonPrimitive("user"))))),
-        JsonObject(valid + ("message" to JsonObject(validMessage + ("__aurotrone" to buildJsonObject { put("id", JsonPrimitive("another-entry")) })))),
-        JsonObject(valid + ("message" to JsonObject(validMessage + ("__aurotrone" to buildJsonObject { put("id", JsonPrimitive(12)) })))),
+        JsonObject(valid + ("message" to JsonObject(validMessage + ("__max" to buildJsonObject { put("id", JsonPrimitive("another-entry")) })))),
+        JsonObject(valid + ("message" to JsonObject(validMessage + ("__max" to buildJsonObject { put("id", JsonPrimitive(12)) })))),
         JsonObject(valid + ("message" to JsonObject(validMessage + ("content" to JsonPrimitive(""))))),
-        JsonObject(valid + ("message" to JsonObject(validMessage + ("aurotroneMessageToolMirror" to buildJsonObject { put("toolName", JsonPrimitive("message")) })))),
+        JsonObject(valid + ("message" to JsonObject(validMessage + ("maxMessageToolMirror" to buildJsonObject { put("toolName", JsonPrimitive("message")) })))),
         JsonObject(
           valid + (
             "message" to
               JsonObject(
                 validMessage + (
-                  "aurotroneStreamFallback" to
+                  "maxStreamFallback" to
                     buildJsonObject {
                       put("source", JsonPrimitive("segment"))
                       put("itemId", JsonPrimitive("segment-qa"))
@@ -1477,7 +1477,7 @@ class ChatFullMessageOwnershipLayoutTest {
       val labels = listOf(FULL_MESSAGE_IMAGE, FULL_MESSAGE_FIRST_CHAT, FULL_MESSAGE_FILE, FULL_MESSAGE_MEDIA_TEXT, FULL_MESSAGE_AUDIO)
       val tops =
         labels.map { label ->
-          val matcher = hasText(label, substring = true) and hasAnyAncestor(hasContentDescription("Aurotrone"))
+          val matcher = hasText(label, substring = true) and hasAnyAncestor(hasContentDescription("Max"))
           composeRule.onAllNodes(matcher, useUnmergedTree = true).assertCountEquals(1)
           composeRule
             .onNode(matcher, useUnmergedTree = true)
@@ -1487,7 +1487,7 @@ class ChatFullMessageOwnershipLayoutTest {
       assertTrue("Expansion must preserve image/text/file/text/history-audio order without duplicates", tops.all { it.isFinite() } && tops.zipWithNext().all { (before, after) -> before < after })
       composeRule.onAllNodes(hasContentDescription("Play audio") and hasClickAction()).assertCountEquals(1)
       labels.forEach { label ->
-        composeRule.onNode(hasText(label, substring = true) and hasAnyAncestor(hasContentDescription("Aurotrone")), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNode(hasText(label, substring = true) and hasAnyAncestor(hasContentDescription("Max")), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
       }
     }
 
@@ -1639,7 +1639,7 @@ class ChatFullMessageOwnershipLayoutTest {
 
   private fun openMessageActions() {
     composeRule
-      .onNode(hasContentDescription("Aurotrone") and hasText("An ordinary paragraph", substring = true))
+      .onNode(hasContentDescription("Max") and hasText("An ordinary paragraph", substring = true))
       .performSemanticsAction(SemanticsActions.OnLongClick) { it() }
   }
 
@@ -1867,7 +1867,7 @@ class ChatFullMessageOwnershipLayoutTest {
     expected: String = gateway.fullText(runtime.chat.sessionKey.value),
   ) {
     assertTrue("View all must expand the transcript bubble without opening a dialog", composeRule.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty())
-    val assistant = hasAnyAncestor(hasContentDescription("Aurotrone"))
+    val assistant = hasAnyAncestor(hasContentDescription("Max"))
     val firstParagraph = expected.substringBefore("\n\n").trimEnd()
     val inlineTail = hasText(tail, substring = true) and assistant
     composeRule.waitUntil(FULL_MESSAGE_READY_TIMEOUT_MS) {
@@ -1881,8 +1881,8 @@ class ChatFullMessageOwnershipLayoutTest {
   }
 
   private fun assertInlineCollapsed(tail: String = FULL_MESSAGE_TAIL) {
-    composeRule.onNode(hasText(tail, substring = true) and hasAnyAncestor(hasContentDescription("Aurotrone")), useUnmergedTree = true).assertDoesNotExist()
-    composeRule.onNode(hasText("...(truncated)...", substring = true) and hasAnyAncestor(hasContentDescription("Aurotrone")), useUnmergedTree = true).assertExists()
+    composeRule.onNode(hasText(tail, substring = true) and hasAnyAncestor(hasContentDescription("Max")), useUnmergedTree = true).assertDoesNotExist()
+    composeRule.onNode(hasText("...(truncated)...", substring = true) and hasAnyAncestor(hasContentDescription("Max")), useUnmergedTree = true).assertExists()
     composeRule.onNodeWithText("Show less").assertDoesNotExist()
     composeRule.onNode(isDialog()).assertDoesNotExist()
   }
@@ -1892,7 +1892,7 @@ class ChatFullMessageOwnershipLayoutTest {
   }
 
   private fun assertInlineTailDisplayed(tail: String) {
-    val target = composeRule.onNode(hasText(tail, substring = true) and hasAnyAncestor(hasContentDescription("Aurotrone")), useUnmergedTree = true)
+    val target = composeRule.onNode(hasText(tail, substring = true) and hasAnyAncestor(hasContentDescription("Max")), useUnmergedTree = true)
     target.performScrollTo().assertIsDisplayed()
     val layouts = mutableListOf<TextLayoutResult>()
     target.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> assertTrue(action(layouts)) }
@@ -1929,11 +1929,11 @@ class ChatFullMessageOwnershipLayoutTest {
       .assertIsEnabled()
       .performClick()
     // Bring the bounded code viewport into the transcript viewport using public scrolling.
-    composeRule.onNode(hasScrollToNodeAction() and hasAnyAncestor(hasContentDescription("Aurotrone")), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+    composeRule.onNode(hasScrollToNodeAction() and hasAnyAncestor(hasContentDescription("Max")), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
   }
 
   private fun scrollToOriginalMessage() {
-    composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Aurotrone") and hasText("An ordinary paragraph", substring = true))
+    composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Max") and hasText("An ordinary paragraph", substring = true))
   }
 
   private fun awaitSelectionText(expected: String) {
@@ -1970,7 +1970,7 @@ class ChatFullMessageOwnershipLayoutTest {
   }
 
   private fun assertExpandedTextAbsent(tail: String = FULL_MESSAGE_TAIL) {
-    composeRule.onNode(hasText(tail, substring = true) and hasAnyAncestor(hasContentDescription("Aurotrone")), useUnmergedTree = true).assertDoesNotExist()
+    composeRule.onNode(hasText(tail, substring = true) and hasAnyAncestor(hasContentDescription("Max")), useUnmergedTree = true).assertDoesNotExist()
     composeRule.onNode(isDialog()).assertDoesNotExist()
     composeRule.runOnIdle {
       assertTrue("No retired selection buffer may remain in an attached window", nativeReaders().isEmpty())
@@ -2106,7 +2106,7 @@ internal class FullMessageGateway : AutoCloseable {
 
   @Volatile var historyMessageToolMirror = false
 
-  @Volatile var historySyntheticMarker = "aurotroneMessageToolMirror"
+  @Volatile var historySyntheticMarker = "maxMessageToolMirror"
 
   @Volatile var emitTruncationMarker = true
 
@@ -2260,7 +2260,7 @@ internal class FullMessageGateway : AutoCloseable {
                           buildJsonObject {
                             put("role", JsonPrimitive(historyAppendRole ?: if (index % 2 == 0) "user" else "assistant"))
                             put("content", JsonPrimitive(backgroundText(index)))
-                            put("__aurotrone", buildJsonObject { put("id", JsonPrimitive("background-$index")) })
+                            put("__max", buildJsonObject { put("id", JsonPrimitive("background-$index")) })
                           },
                         )
                       }
@@ -2357,7 +2357,7 @@ internal class FullMessageGateway : AutoCloseable {
       put(
         historySyntheticMarker,
         buildJsonObject {
-          if (historySyntheticMarker == "aurotroneStreamFallback") {
+          if (historySyntheticMarker == "maxStreamFallback") {
             put("source", JsonPrimitive("segment"))
             put("itemId", JsonPrimitive("segment-qa"))
             put("replacementText", JsonPrimitive(text))
@@ -2440,7 +2440,7 @@ internal class FullMessageGateway : AutoCloseable {
       },
     )
     put(
-      "__aurotrone",
+      "__max",
       buildJsonObject {
         put("id", JsonPrimitive(FULL_MESSAGE_ENTRY))
         if (truncated && emitTruncationMarker) {

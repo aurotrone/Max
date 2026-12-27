@@ -1,11 +1,11 @@
 import Foundation
 
-public enum AurotroneContactsCommand: String, Codable, Sendable {
+public enum MaxContactsCommand: String, Codable, Sendable {
     case search = "contacts.search"
     case add = "contacts.add"
 }
 
-public struct AurotroneContactsSearchParams: Codable, Sendable, Equatable {
+public struct MaxContactsSearchParams: Codable, Sendable, Equatable {
     public var query: String?
     public var limit: Int?
 
@@ -15,7 +15,7 @@ public struct AurotroneContactsSearchParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneContactsAddParams: Codable, Sendable, Equatable {
+public struct MaxContactsAddParams: Codable, Sendable, Equatable {
     public var givenName: String?
     public var familyName: String?
     public var organizationName: String?
@@ -40,7 +40,7 @@ public struct AurotroneContactsAddParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneContactPayload: Codable, Sendable, Equatable {
+public struct MaxContactPayload: Codable, Sendable, Equatable {
     public var identifier: String
     public var displayName: String
     public var givenName: String
@@ -68,18 +68,18 @@ public struct AurotroneContactPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneContactsSearchPayload: Codable, Sendable, Equatable {
-    public var contacts: [AurotroneContactPayload]
+public struct MaxContactsSearchPayload: Codable, Sendable, Equatable {
+    public var contacts: [MaxContactPayload]
 
-    public init(contacts: [AurotroneContactPayload]) {
+    public init(contacts: [MaxContactPayload]) {
         self.contacts = contacts
     }
 }
 
-public struct AurotroneContactsAddPayload: Codable, Sendable, Equatable {
-    public var contact: AurotroneContactPayload
+public struct MaxContactsAddPayload: Codable, Sendable, Equatable {
+    public var contact: MaxContactPayload
 
-    public init(contact: AurotroneContactPayload) {
+    public init(contact: MaxContactPayload) {
         self.contact = contact
     }
 }

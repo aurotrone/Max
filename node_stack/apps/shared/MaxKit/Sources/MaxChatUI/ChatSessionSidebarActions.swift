@@ -1,8 +1,8 @@
 #if os(macOS)
 import AppKit
 import Observation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
 @MainActor
 @Observable
@@ -25,7 +25,7 @@ final class ChatSessionSidebarActions {
         }
     }
 
-    let connection: AurotroneSessionMenuConnection?
+    let connection: MaxSessionMenuConnection?
     var canEditPins: Bool {
         guard let connection, connection.supportsPersonalPins, connection.pinProfile.verified else { return false }
         return connection.allows("sessions.patch") || connection.allows(
@@ -34,12 +34,12 @@ final class ChatSessionSidebarActions {
     }
 
     /// A sleeping row loses its visible rank, not its saved personal membership.
-    func isPinnedForAction(_ session: AurotroneChatSessionEntry, at now: Date) -> Bool {
+    func isPinnedForAction(_ session: MaxChatSessionEntry, at now: Date) -> Bool {
         guard self.canEditPins, session.isSnoozed(at: now) else { return session.isPinned }
         return self.connection?.pinProfile.savedKeys?.contains(session.key) == true
     }
 
-    func canTogglePin(_ session: AurotroneChatSessionEntry, at now: Date) -> Bool {
+    func canTogglePin(_ session: MaxChatSessionEntry, at now: Date) -> Bool {
         self.canEditPins && (!session.isSnoozed(at: now) || self.isPinnedForAction(session, at: now))
     }
 
@@ -56,7 +56,7 @@ final class ChatSessionSidebarActions {
     @ObservationIgnored private(set) var refreshTask: Task<Void, Never>?
     @ObservationIgnored private var nextRefresh: ContinuousClock.Instant?
 
-    init(connection: AurotroneSessionMenuConnection? = nil) {
+    init(connection: MaxSessionMenuConnection? = nil) {
         self.connection = connection
         self.selfID = connection?.selfProfileID
     }
@@ -83,7 +83,7 @@ final class ChatSessionSidebarActions {
         return self.refreshTask
     }
 
-    func worktreePath(for session: AurotroneChatSessionEntry, at now: ContinuousClock.Instant = .now) -> String? {
+    func worktreePath(for session: MaxChatSessionEntry, at now: ContinuousClock.Instant = .now) -> String? {
         self.refresh(at: now, ifStale: true)
         guard self.connection?.isCurrent() == true, session.execNode == nil, let id = session.worktree?.id else {
             return nil
@@ -109,8 +109,8 @@ final class ChatSessionSidebarActions {
     }
 
     func owners(
-        session: AurotroneChatSessionEntry,
-        agents: [AurotroneChatAgentChoice],
+        session: MaxChatSessionEntry,
+        agents: [MaxChatAgentChoice],
         at now: ContinuousClock.Instant = .now) -> [Owner]
     {
         self.refresh(at: now, ifStale: true)
@@ -135,7 +135,7 @@ final class ChatSessionSidebarActions {
         return owners
     }
 
-    static func canMoveToGroup(_ row: AurotroneChatSessionEntry, mainKeys: [String]) -> Bool {
+    static func canMoveToGroup(_ row: MaxChatSessionEntry, mainKeys: [String]) -> Bool {
         if row.category?.isEmpty == false { return true }
         guard let parent = ChatPayloadDecoding.trimmedNonEmptyString(row.parentSessionKey) ??
             ChatPayloadDecoding.trimmedNonEmptyString(row.spawnedBy) else { return true }
@@ -149,13 +149,13 @@ final class ChatSessionSidebarActions {
     }
 
     func setSnooze(
-        _ patch: AurotroneChatSnoozePatch,
-        session: AurotroneChatSessionEntry,
-        viewModel: AurotroneChatViewModel) async throws
+        _ patch: MaxChatSnoozePatch,
+        session: MaxChatSessionEntry,
+        viewModel: MaxChatViewModel) async throws
     {
         guard let connection, connection.allows("sessions.patch"),
               let expectedID = ChatPayloadDecoding.trimmedNonEmptyString(session.sessionId)
-        else { throw AurotroneChatTransportSendError.notDispatched }
+        else { throw MaxChatTransportSendError.notDispatched }
         let owner = viewModel.sidebarData
         let snoozedAt = Date.now.timeIntervalSince1970 * 1000
         let token = owner?.beginMutation(target: session, field: .snoozed) { row in
@@ -168,9 +168,9 @@ final class ChatSessionSidebarActions {
                 row.snoozedAt = nil
             }
         }
-        var receipt: AurotroneChatSessionPatchReceipt?
+        var receipt: MaxChatSessionPatchReceipt?
         defer { owner?.finishMutation(token, receipt: receipt) }
-        let lease = AurotroneChatSessionMutationRouteLease(
+        let lease = MaxChatSessionMutationRouteLease(
             sessionTarget: { .init(sessionKey: $0, agentID: session.agentId) },
             unreadAckContract: nil,
             receivesPatchReceipts: true,
@@ -182,7 +182,7 @@ final class ChatSessionSidebarActions {
             snoozedUntil: patch)
     }
 
-    static func ownerID(_ actor: AurotroneChatSessionEntry.CreatedActor?) -> String? {
+    static func ownerID(_ actor: MaxChatSessionEntry.CreatedActor?) -> String? {
         actor?.identity.flatMap { try? GatewayPayloadDecoding.decode($0, as: [String: String].self)["id"] } ?? actor?.id
     }
 
@@ -201,7 +201,7 @@ final class ChatSessionSidebarActions {
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     func performSidebarAction(
         refresh: Bool = true, _ operation: @escaping () async throws -> Void)
     {
@@ -214,16 +214,16 @@ extension AurotroneChatViewModel {
     }
 
     func sidebarMarkdown(
-        session: AurotroneChatSessionEntry, connection: AurotroneSessionMenuConnection) async throws -> String
+        session: MaxChatSessionEntry, connection: MaxSessionMenuConnection) async throws -> String
     {
         struct Page: Decodable {
             let sessionId: String?
-            let messages: [AurotroneKit.AnyCodable]?
+            let messages: [MaxKit.AnyCodable]?
             let hasMore: Bool?
             let nextOffset: Int?
         }
         func page(_ offset: Int, limit: Int = 1000) async throws -> Page {
-            var params = AurotroneChatGatewayRequests.sessionMenuTarget(session)
+            var params = MaxChatGatewayRequests.sessionMenuTarget(session)
             params["sessionKey"] = params.removeValue(forKey: "key")
             params["offset"] = .init(offset)
             params["limit"] = .init(limit)
@@ -236,21 +236,21 @@ extension AurotroneChatViewModel {
         guard session.sessionId == nil || session.sessionId == first.sessionId else { throw changed }
         var current = first
         var offset = 0
-        var pages: [[AurotroneKit.AnyCodable]] = []
-        var seen: [AurotroneKit.AnyCodable: Int] = [:]
+        var pages: [[MaxKit.AnyCodable]] = []
+        var seen: [MaxKit.AnyCodable: Int] = [:]
         // Copy is best effort while a run appends messages; only a replaced session invalidates the export.
         while true {
-            var counts: [AurotroneKit.AnyCodable: Int] = [:]
+            var counts: [MaxKit.AnyCodable: Int] = [:]
             pages.append((current.messages ?? []).filter { message in
-                guard var record = message.value as? [String: AurotroneKit.AnyCodable] else { return true }
-                var metadata = record["__aurotrone"]?.value as? [String: AurotroneKit.AnyCodable] ?? [:]
+                guard var record = message.value as? [String: MaxKit.AnyCodable] else { return true }
+                var metadata = record["__max"]?.value as? [String: MaxKit.AnyCodable] ?? [:]
                 guard (metadata["seq"]?.value as? Int ?? 0) > 0 ||
                     ChatPayloadDecoding
                     .trimmedNonEmptyString((metadata["id"] ?? record["messageId"])?.value as? String) != nil
                 else { return true }
                 metadata.removeValue(forKey: "recordTimestampMs")
-                if record["__aurotrone"] != nil { record["__aurotrone"] = .init(metadata) }
-                let identity = AurotroneKit.AnyCodable(record)
+                if record["__max"] != nil { record["__max"] = .init(metadata) }
+                let identity = MaxKit.AnyCodable(record)
                 counts[identity, default: 0] += 1
                 return counts[identity, default: 0] > seen[identity, default: 0]
             })
@@ -262,7 +262,7 @@ extension AurotroneChatViewModel {
             guard current.sessionId == first.sessionId else { throw changed }
         }
         let messages = pages.reversed().flatMap(\.self).compactMap {
-            try? GatewayPayloadDecoding.decode($0, as: AurotroneChatMessage.self)
+            try? GatewayPayloadDecoding.decode($0, as: MaxChatMessage.self)
         }.map(Self.stripInboundMetadata)
         guard !messages.isEmpty else {
             throw NSError(domain: "SessionMenu", code: 2, userInfo: [NSLocalizedDescriptionKey:

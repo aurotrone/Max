@@ -1,7 +1,7 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
-import ai.aurotrone.app.BuildConfig
-import ai.aurotrone.app.SecurePrefs
+import ai.max.app.BuildConfig
+import ai.max.app.SecurePrefs
 import android.os.Build
 import android.os.Bundle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -95,7 +95,7 @@ class GatewaySessionInboundRecoveryNativeTest {
               caps = emptyList(),
               commands = emptyList(),
               permissions = emptyMap(),
-              client = GatewayClientInfo("aurotrone-android", "Android inbound recovery proof", "test", "android", "node", "inbound-proof", "android", "test"),
+              client = GatewayClientInfo("max-android", "Android inbound recovery proof", "test", "android", "node", "inbound-proof", "android", "test"),
             ),
           onReady = { ready.trySend(requireNotNull(session.captureRequestLease())) },
         )

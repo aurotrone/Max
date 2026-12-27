@@ -1,9 +1,9 @@
 import AppKit
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import Security
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.testWaitLimit)
 @MainActor
@@ -13,11 +13,11 @@ struct AppStateIsolationTests {
         try #require(AppProfile.current.isActive)
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let config = home.appendingPathComponent("aurotrone.json")
+        let config = home.appendingPathComponent("max.json")
         try Data(#"{"gateway":{"mode":"remote"}}"#.utf8).write(to: config)
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: home,
-            env: ["AUROTRONE_CONFIG_PATH": config.path, "AUROTRONE_GATEWAY_PORT": nil])
+            env: ["MAX_CONFIG_PATH": config.path, "MAX_GATEWAY_PORT": nil])
         {
             let defaultProfile = AppProfile(environment: [:])
             let plist = GatewayLaunchAgentManager.plistURL(homeDirectory: home, profile: defaultProfile)
@@ -27,7 +27,7 @@ struct AppStateIsolationTests {
                 fromPropertyList: [
                     "ProgramArguments": [
                         runtime.appendingPathComponent("bin/bun").path,
-                        runtime.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs").path,
+                        runtime.appendingPathComponent("lib/node_modules/max/Max.mjs").path,
                         "gateway", "--port", String(defaultProfile.defaultGatewayPort),
                     ],
                 ],
@@ -37,7 +37,7 @@ struct AppStateIsolationTests {
                 at: plist.deletingLastPathComponent(), withIntermediateDirectories: true)
             try original.write(to: plist)
             let failure = "existing managed handoff lease is incompatible; " +
-                "retain diagnostics and run aurotrone triage manually"
+                "retain diagnostics and run max triage manually"
             GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(home.appendingPathComponent("no-marker"))
             GatewayLaunchAgentManager.setTestingInterceptDaemonCommands(true)
             GatewayLaunchAgentManager.setTestingDaemonStatusPayload(#"{"ok":false,"error":"\#(failure)"}"#)
@@ -73,7 +73,7 @@ struct AppStateIsolationTests {
             try? FileManager.default.removeItem(at: marker)
         }
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath, "AUROTRONE_GATEWAY_PORT": nil],
+            env: ["MAX_CONFIG_PATH": configPath, "MAX_GATEWAY_PORT": nil],
             defaults: [connectionModeKey: "local"])
         {
             let state = AppStateStore.shared
@@ -144,7 +144,7 @@ struct AppStateIsolationTests {
         defer { try? FileManager.default.removeItem(atPath: configPath) }
         let inspectionError = "launchctl inspection failed"
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath, "AUROTRONE_GATEWAY_PORT": nil],
+            env: ["MAX_CONFIG_PATH": configPath, "MAX_GATEWAY_PORT": nil],
             defaults: [connectionModeKey: "local"])
         {
             let state = AppStateStore.shared
@@ -198,11 +198,11 @@ struct AppStateIsolationTests {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
         try await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath, "AUROTRONE_GATEWAY_PORT": nil],
+            env: ["MAX_CONFIG_PATH": configPath, "MAX_GATEWAY_PORT": nil],
             defaults: ["gatewayPort": nil, hostsLocalGatewayWithRemotePrimaryKey: false])
         {
             let reservedPort = GatewayEnvironment.gatewayPort()
-            #expect(AurotroneConfigFile.saveDict(["gateway": [
+            #expect(MaxConfigFile.saveDict(["gateway": [
                 "mode": "remote", "port": reservedPort,
                 "remote": [
                     "transport": "ssh",
@@ -221,8 +221,8 @@ struct AppStateIsolationTests {
                 #expect(!state.hostsLocalGatewayWithRemotePrimary)
                 #expect(state.localGatewayHostingNotice == nil)
             }
-            let root = AurotroneConfigFile.loadDict()
-            #expect(AurotroneConfigFile.gatewayPort(root: root) != reservedPort)
+            let root = MaxConfigFile.loadDict()
+            #expect(MaxConfigFile.gatewayPort(root: root) != reservedPort)
             #expect(RemotePortTunnel.localPort(root: root) == reservedPort)
         }
     }
@@ -234,7 +234,7 @@ struct AppStateIsolationTests {
         try #require(profile.hasPrefix("test-"))
         let suiteName = try #require(AppProfile.current.defaultsSuiteName)
         let fm = FileManager()
-        let home = try #require(AurotroneEnv.path("HOME"))
+        let home = try #require(MaxEnv.path("HOME"))
         // Check the platform's actual default before any fixture or catalog writes.
         // A profile name alone cannot keep Security away from an operator's Keychain.
         var defaultKeychain: SecKeychain?
@@ -252,7 +252,7 @@ struct AppStateIsolationTests {
         let fixture = fm.temporaryDirectory.appendingPathComponent("app-state-\(UUID().uuidString)")
         try fm.createDirectory(at: fixture, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: fixture) }
-        let configURL = fixture.appendingPathComponent("aurotrone.json")
+        let configURL = fixture.appendingPathComponent("max.json")
         let seededKeys = [
             iconAnimationsEnabledKey,
             showDockIconKey,
@@ -267,23 +267,23 @@ struct AppStateIsolationTests {
         defaults[talkRealtimeRelayEnabledKey] = true
 
         let launchState = try await TestIsolation.withEnvValues([:]) {
-            let home = try #require(AurotroneEnv.path("HOME"))
-            #expect(AurotroneEnv.path("CFFIXED_USER_HOME") == home)
+            let home = try #require(MaxEnv.path("HOME"))
+            #expect(MaxEnv.path("CFFIXED_USER_HOME") == home)
             let root = URL(fileURLWithPath: home).deletingLastPathComponent()
             #expect(fm.homeDirectoryForCurrentUser.resolvingSymlinksInPath().path ==
                 URL(fileURLWithPath: home).resolvingSymlinksInPath().path)
             // Foundation uses Darwin's per-user temp directory independently of TMPDIR.
             // Fixtures there remain test-owned on the disposable worker.
-            let tmp = try #require(AurotroneEnv.path("TMPDIR"))
+            let tmp = try #require(MaxEnv.path("TMPDIR"))
             #expect(URL(fileURLWithPath: tmp).resolvingSymlinksInPath().path ==
                 root.appendingPathComponent("tmp").resolvingSymlinksInPath().path)
-            #expect(AurotronePaths.stateDirURL == root.appendingPathComponent("state", isDirectory: true))
-            #expect(AurotronePaths.configURL == AurotronePaths.stateDirURL.appendingPathComponent("aurotrone.json"))
-            return AurotronePaths.stateDirURL
+            #expect(MaxPaths.stateDirURL == root.appendingPathComponent("state", isDirectory: true))
+            #expect(MaxPaths.configURL == MaxPaths.stateDirURL.appendingPathComponent("max.json"))
+            return MaxPaths.stateDirURL
         }
 
         let fixtureState = try await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configURL.path],
+            env: ["MAX_CONFIG_PATH": configURL.path],
             defaults: defaults)
         {
             let preferences = try #require(UserDefaults(suiteName: suiteName))
@@ -307,10 +307,10 @@ struct AppStateIsolationTests {
             #expect(preferences.string(forKey: iconOverrideKey) == IconOverrideSelection.system.rawValue)
             #expect(!fm.fileExists(atPath: configURL.path))
 
-            let stateDirectory = AurotronePaths.stateDirURL
+            let stateDirectory = MaxPaths.stateDirURL
             #expect(stateDirectory != launchState)
             #expect(stateDirectory.path.hasPrefix(temporaryDirectoryForTests().path + "/"))
-            #expect(AurotroneConfigFile.saveDict([
+            #expect(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": [
@@ -344,13 +344,13 @@ struct AppStateIsolationTests {
             #expect(audit.contains("config.write"))
             #expect(audit.contains("config.observe"))
             #expect(try fm.contentsOfDirectory(atPath: fixture.path).contains {
-                $0.hasPrefix("aurotrone.json.clobbered.")
+                $0.hasPrefix("max.json.clobbered.")
             })
             return stateDirectory
         }
         #expect(!fm.fileExists(atPath: fixtureState.path))
         await TestIsolation.withEnvValues([:]) {
-            #expect(AurotronePaths.stateDirURL == launchState)
+            #expect(MaxPaths.stateDirURL == launchState)
             #expect(fm.fileExists(atPath: launchState.path))
         }
     }
@@ -365,11 +365,11 @@ struct AppStateIsolationTests {
         defer { try? fm.removeItem(atPath: configPath) }
         var fixtureState: URL?
         do {
-            try await TestIsolation.withEnvValues(["AUROTRONE_CONFIG_PATH": configPath]) {
-                fixtureState = AurotronePaths.stateDirURL
-                #expect(AurotroneConfigFile.saveDict(["gateway": ["mode": "local"]]))
+            try await TestIsolation.withEnvValues(["MAX_CONFIG_PATH": configPath]) {
+                fixtureState = MaxPaths.stateDirURL
+                #expect(MaxConfigFile.saveDict(["gateway": ["mode": "local"]]))
                 await Task.yield()
-                #expect(fm.fileExists(atPath: AurotronePaths.stateDirURL
+                #expect(fm.fileExists(atPath: MaxPaths.stateDirURL
                         .appendingPathComponent("logs/config-audit.jsonl").path))
                 throw FixtureError.expected
             }
@@ -385,10 +385,10 @@ struct ProfileChatPreferencesTests {
     func `full chat preferences belong to named profile`() async throws {
         let profile = try #require(AppProfile.current.name)
         try #require(profile.hasPrefix("test-"))
-        let favoritesKey = "aurotrone.chat.modelFavorites"
-        let recentsKey = "aurotrone.chat.modelRecents"
-        let reasoningKey = AurotroneChatWindowShell.assistantReasoningDefaultsKey
-        let toolActivityKey = AurotroneChatWindowShell.assistantToolActivityDefaultsKey
+        let favoritesKey = "max.chat.modelFavorites"
+        let recentsKey = "max.chat.modelRecents"
+        let reasoningKey = MaxChatWindowShell.assistantReasoningDefaultsKey
+        let toolActivityKey = MaxChatWindowShell.assistantToolActivityDefaultsKey
         let autosaveName = "ProfileChatPreferences-\(UUID().uuidString)"
         try await TestIsolation.withIsolatedState(defaults: [
             favoritesKey: ["fixture/profile"],
@@ -565,13 +565,13 @@ struct ProfileChatPreferencesTests {
     }
 }
 
-private actor ProfileModelPickerTransport: AurotroneChatTransport {
+private actor ProfileModelPickerTransport: MaxChatTransport {
     static let sessionKey = "agent:fixture:main"
     private var model = "fixture/profile"
     private(set) var selectedModels: [String] = []
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
-        try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data("""
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
+        try JSONDecoder().decode(MaxChatHistoryPayload.self, from: Data("""
         {"sessionKey":"\(sessionKey)","messages":[],"thinkingLevel":"off"}
         """.utf8))
     }
@@ -579,16 +579,16 @@ private actor ProfileModelPickerTransport: AurotroneChatTransport {
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
+        archived _: Bool) async throws -> MaxChatSessionsListResponse
     {
-        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data("""
+        try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: Data("""
         {"sessions":[{"key":"\(Self.sessionKey)","model":"\(self.model)"}]}
         """.utf8))
     }
 
-    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [MaxChatModelChoice] {
         ["profile", "default", "fresh"].map {
-            AurotroneChatModelChoice(modelID: $0, name: $0, provider: "fixture", available: true, contextWindow: nil)
+            MaxChatModelChoice(modelID: $0, name: $0, provider: "fixture", available: true, contextWindow: nil)
         }
     }
 
@@ -604,7 +604,7 @@ private actor ProfileModelPickerTransport: AurotroneChatTransport {
         true
     }
 
-    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 
@@ -613,7 +613,7 @@ private actor ProfileModelPickerTransport: AurotroneChatTransport {
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         throw NSError(domain: "ProfileModelPickerTransport", code: 2)
     }

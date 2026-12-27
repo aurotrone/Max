@@ -13,16 +13,16 @@ final class CommandSessionsPartialRosterUITests: XCTestCase {
         self.continueAfterFailure = false
         let environment = ProcessInfo.processInfo.environment
         try XCTSkipUnless(
-            environment["AUROTRONE_IOS_APPROVAL_FIXTURE_URL"] != nil,
+            environment["MAX_IOS_APPROVAL_FIXTURE_URL"] != nil,
             "Requires test-ios-shell-gateway.mjs with its default 205-session roster")
         let fixture = try XCTUnwrap(
-            environment["AUROTRONE_IOS_APPROVAL_FIXTURE_URL"].flatMap(URL.init(string:)))
-        let setupCode = try XCTUnwrap(environment["AUROTRONE_IOS_LIVE_SETUP_CODE"])
+            environment["MAX_IOS_APPROVAL_FIXTURE_URL"].flatMap(URL.init(string:)))
+        let setupCode = try XCTUnwrap(environment["MAX_IOS_LIVE_SETUP_CODE"])
         let app = XCUIApplication()
         defer { app.terminate() }
         app.launchArguments = [
-            "--aurotrone-reset-onboarding", "--aurotrone-initial-destination", "chat",
-            "--aurotrone-ui-test-readiness", "--aurotrone-appearance", "light",
+            "--max-reset-onboarding", "--max-initial-destination", "chat",
+            "--max-ui-test-readiness", "--max-appearance", "light",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()
@@ -30,7 +30,7 @@ final class CommandSessionsPartialRosterUITests: XCTestCase {
         XCTAssertTrue(app.buttons["RootTabs.Sidebar.Show"].wait(for: \.isHittable, toEqual: true, timeout: 60))
         app.terminate()
         try await self.setPartial(true, fixture: fixture)
-        app.launchArguments.removeAll { $0 == "--aurotrone-reset-onboarding" }
+        app.launchArguments.removeAll { $0 == "--max-reset-onboarding" }
         let destination = try XCTUnwrap(app.launchArguments.firstIndex(of: "chat"))
         app.launchArguments[destination] = "sessions"
         app.launch()

@@ -1,7 +1,7 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.gateway.Question
-import ai.aurotrone.app.gateway.QuestionRecord
+import ai.max.app.gateway.Question
+import ai.max.app.gateway.QuestionRecord
 
 enum class ChatQuestionStatus {
   Pending,

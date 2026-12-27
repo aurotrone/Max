@@ -1,11 +1,11 @@
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func testRetryLoadsTheSelectedAlbumPageWithoutLeavingTheViewer() throws {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "album-page-retry")
         self.launchApp(for: target, appearance: "light", additionalArguments: [
-            "--aurotrone-photo-album-fixture", "5", "--aurotrone-photo-album-assistant",
-            "--aurotrone-photo-album-fail-original-once",
+            "--max-photo-album-fixture", "5", "--max-photo-album-assistant",
+            "--max-photo-album-fail-original-once",
         ])
         let app = try XCTUnwrap(self.app)
         let album = app.buttons["5 images"]
@@ -40,8 +40,8 @@ extension AurotroneSnapshotUITests {
     func testFailedPageRestoresHiddenViewerControls() throws {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "album-page-controls")
         self.launchApp(for: target, appearance: "dark", additionalArguments: [
-            "--aurotrone-photo-album-fixture", "5", "--aurotrone-photo-album-assistant",
-            "--aurotrone-photo-album-fail-original-once",
+            "--max-photo-album-fixture", "5", "--max-photo-album-assistant",
+            "--max-photo-album-fail-original-once",
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
         ])
         let app = try XCTUnwrap(self.app)
@@ -65,7 +65,7 @@ extension AurotroneSnapshotUITests {
     func testCommentSendsOnlyTheSelectedPhotoAndPreservesTheComposer() throws {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "image-comment")
         self.launchApp(for: target, appearance: "light", additionalArguments: [
-            "--aurotrone-photo-album-fixture", "5", "--aurotrone-photo-album-assistant",
+            "--max-photo-album-fixture", "5", "--max-photo-album-assistant",
         ])
         let app = try XCTUnwrap(self.app)
         let draft = app.textViews["chat-message-input"]
@@ -106,7 +106,7 @@ extension AurotroneSnapshotUITests {
     func testConsecutiveAssistantImagesScrollHorizontallyInOrder() throws {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "assistant-images")
         self.launchApp(for: target, appearance: "light", additionalArguments: [
-            "--aurotrone-photo-album-fixture", "5", "--aurotrone-photo-album-assistant",
+            "--max-photo-album-fixture", "5", "--max-photo-album-assistant",
         ])
         let app = try XCTUnwrap(self.app)
         let first = app.buttons["Study 1"]
@@ -128,8 +128,8 @@ extension AurotroneSnapshotUITests {
         var ordered = true
         for appearance in ["light", "dark"] {
             self.launchApp(for: target, appearance: appearance, additionalArguments: [
-                "--aurotrone-photo-album-fixture", "5", "--aurotrone-photo-album-assistant",
-                "--aurotrone-photo-album-captions",
+                "--max-photo-album-fixture", "5", "--max-photo-album-assistant",
+                "--max-photo-album-captions",
             ])
             let app = try XCTUnwrap(self.app)
             let first = app.buttons["Banner 1"]
@@ -149,7 +149,7 @@ extension AurotroneSnapshotUITests {
 
     func testMarkdownImageOpensThePhotoViewer() throws {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "markdown-image")
-        self.launchApp(for: target, appearance: "light", additionalArguments: ["--aurotrone-markdown-image-fixture"])
+        self.launchApp(for: target, appearance: "light", additionalArguments: ["--max-markdown-image-fixture"])
         let app = try XCTUnwrap(self.app)
         let photo = app.buttons["Mountain view"]
         XCTAssertTrue(photo.waitForExistence(timeout: 5))
@@ -159,7 +159,7 @@ extension AurotroneSnapshotUITests {
 
     func testSentPhotosShowFourTilesAndOpenTheSelectedPhoto() throws {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "user-images")
-        self.launchApp(for: target, appearance: "light", additionalArguments: ["--aurotrone-photo-album-fixture", "5"])
+        self.launchApp(for: target, appearance: "light", additionalArguments: ["--max-photo-album-fixture", "5"])
         let app = try XCTUnwrap(self.app)
         let tiles = (1...4).map { app.buttons["Study \($0)"] }
         XCTAssertTrue(tiles[3].waitForExistence(timeout: 5))
@@ -177,7 +177,7 @@ extension AurotroneSnapshotUITests {
     func testPhotoGridRetriesFailedThumbnail() throws {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "photo-album-retry")
         self.launchApp(for: target, appearance: "dark", additionalArguments: [
-            "--aurotrone-photo-album-fixture", "9", "--aurotrone-photo-album-fail-cover-once",
+            "--max-photo-album-fixture", "9", "--max-photo-album-fail-cover-once",
         ])
         let app = try XCTUnwrap(self.app)
         let error = app.staticTexts["Couldn’t load image."]
@@ -195,7 +195,7 @@ extension AurotroneSnapshotUITests {
 
     func testPhotoGridOpensAtFirstImageAndPagesThroughTheEntireMessage() throws {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "photo-album")
-        self.launchApp(for: target, appearance: "dark", additionalArguments: ["--aurotrone-photo-album-fixture", "9"])
+        self.launchApp(for: target, appearance: "dark", additionalArguments: ["--max-photo-album-fixture", "9"])
         let app = try XCTUnwrap(self.app)
         let opener = app.buttons["Study 1"]
         XCTAssertTrue(opener.waitForExistence(timeout: 5))

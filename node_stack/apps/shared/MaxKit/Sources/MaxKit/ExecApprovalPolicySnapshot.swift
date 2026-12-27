@@ -1,6 +1,6 @@
 import Foundation
 
-public struct AurotroneSystemRunApprovalPolicySnapshot: Codable, Sendable, Equatable {
+public struct MaxSystemRunApprovalPolicySnapshot: Codable, Sendable, Equatable {
     public enum RuleSource: String, Codable, Sendable, Hashable {
         case allowAlways = "allow-always"
     }

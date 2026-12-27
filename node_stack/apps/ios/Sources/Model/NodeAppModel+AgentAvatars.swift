@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import UIKit
 
 struct IOSAgentAvatarRequest: Hashable {
@@ -30,11 +30,11 @@ struct IOSResolvedAgentIdentity: Equatable {
 @MainActor
 final class IOSCachedAgentIdentities {
     let ownerID: String
-    let agents: [AurotroneChatCachedAgentIdentity]
+    let agents: [MaxChatCachedAgentIdentity]
     private(set) var images: [String: UIImage]
     private var invalidPortraitIDs: Set<String> = []
 
-    init(ownerID: String, agents: [AurotroneChatCachedAgentIdentity], images: [String: UIImage] = [:]) {
+    init(ownerID: String, agents: [MaxChatCachedAgentIdentity], images: [String: UIImage] = [:]) {
         self.ownerID = ownerID
         self.agents = agents
         self.images = images
@@ -44,7 +44,7 @@ final class IOSCachedAgentIdentities {
         self.agents.first(where: \.isDefault)?.agentID
     }
 
-    func agent(_ agentID: String) -> AurotroneChatCachedAgentIdentity? {
+    func agent(_ agentID: String) -> MaxChatCachedAgentIdentity? {
         self.agents.first { $0.agentID == agentID }
     }
 
@@ -170,20 +170,20 @@ extension NodeAppModel {
                     var resolved = cached
                     if resolved == nil, let route,
                        let data = try? await gateway.request(
-                           AurotroneChatGatewayRequests.agentIdentity(agentID: entry.agentID), ifCurrentRoute: route),
+                           MaxChatGatewayRequests.agentIdentity(agentID: entry.agentID), ifCurrentRoute: route),
                        let identity = try? JSONDecoder().decode(AgentIdentityResult.self, from: data),
                        identity.agentid == entry.agentID
                     {
                         resolved = IOSResolvedAgentIdentity(
                             entry: entry,
                             name: NodeAppModel.identityChatName(identity),
-                            avatarSource: AurotroneChatAgentChoice(id: entry.agentID, avatar: identity.avatar).avatar)
+                            avatarSource: MaxChatAgentChoice(id: entry.agentID, avatar: identity.avatar).avatar)
                     }
                     let fresh = cached == nil ? resolved : nil
                     guard let source = entry.source ?? resolved?.avatarSource, !Task.isCancelled else {
                         return (entry.agentID, fresh, nil)
                     }
-                    if let data = AurotroneSidebarAgentAvatarSource.inlineData(source) {
+                    if let data = MaxSidebarAgentAvatarSource.inlineData(source) {
                         return (entry.agentID, fresh, data)
                     }
                     guard let route else { return (entry.agentID, fresh, nil) }
@@ -227,7 +227,7 @@ extension NodeAppModel {
                 } else {
                     avatar = nil
                 }
-                return AurotroneChatCachedAgentIdentity(
+                return MaxChatCachedAgentIdentity(
                     agentID: entry.agentID,
                     rosterName: entry.rosterName,
                     identityName: self.agentIdentities[entry.agentID]?.name,

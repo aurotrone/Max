@@ -1,12 +1,12 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.R
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.AppAlertDialog
-import ai.aurotrone.app.ui.AppDropdownMenu
-import ai.aurotrone.app.ui.design.AuroIconButton
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.R
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.AppAlertDialog
+import ai.max.app.ui.AppDropdownMenu
+import ai.max.app.ui.design.AuroIconButton
+import ai.max.app.ui.design.AuroTheme
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -226,7 +226,7 @@ internal fun copyChatText(
   text: String,
 ) {
   val clipboard = context.getSystemService(ClipboardManager::class.java)
-  clipboard.setPrimaryClip(ClipData.newPlainText("Aurotrone text", text))
+  clipboard.setPrimaryClip(ClipData.newPlainText("Max text", text))
   Toast.makeText(context, nativeString("Text copied"), Toast.LENGTH_SHORT).show()
 }
 

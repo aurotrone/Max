@@ -1,12 +1,12 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.CronEditorDraftState
-import ai.aurotrone.app.GatewayCronActionState
-import ai.aurotrone.app.GatewayCronJobDetail
-import ai.aurotrone.app.GatewayCronRunHistoryState
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.parseGatewayCronJobDetail
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.CronEditorDraftState
+import ai.max.app.GatewayCronActionState
+import ai.max.app.GatewayCronJobDetail
+import ai.max.app.GatewayCronRunHistoryState
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.parseGatewayCronJobDetail
+import ai.max.app.ui.design.AuroDesignTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll

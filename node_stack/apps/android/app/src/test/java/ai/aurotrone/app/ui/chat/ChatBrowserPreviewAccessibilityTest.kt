@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.chat.ChatBrowserTab
-import ai.aurotrone.app.ui.AurotroneTheme
+import ai.max.app.NodeRuntime
+import ai.max.app.chat.ChatBrowserTab
+import ai.max.app.ui.MaxTheme
 import android.app.Application
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -36,7 +36,7 @@ class ChatBrowserPreviewAccessibilityTest {
     }
 
   private val tab =
-    ChatBrowserTab("host", null, "aurotrone", "travel", "https://example.test/travel", "Travel checklist")
+    ChatBrowserTab("host", null, "max", "travel", "https://example.test/travel", "Travel checklist")
 
   private val page =
     NodeRuntime.GatewayControlPage(
@@ -48,7 +48,7 @@ class ChatBrowserPreviewAccessibilityTest {
   @Test
   fun previewHasItsOwnNameAndButtonRoleWithoutChangingHeaderOrPointerActions() {
     composeRule.setContent {
-      AurotroneTheme {
+      MaxTheme {
         ChatBrowserCard(tab, "agent:main:travel", page, true, true, 600.dp, onClose = {})
       }
     }

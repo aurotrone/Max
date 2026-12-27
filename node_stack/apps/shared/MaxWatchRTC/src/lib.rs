@@ -15,13 +15,13 @@ const CANDIDATE_BUDGET: usize = 100;
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
-pub struct AurotroneRTCAddress {
+pub struct MaxRTCAddress {
     address: [u8; 16],
     port: u16,
     family: u16,
 }
 
-impl AurotroneRTCAddress {
+impl MaxRTCAddress {
     fn socket(self) -> Result<SocketAddr, i32> {
         let ip = match self.family {
             4 => IpAddr::V4(Ipv4Addr::new(
@@ -40,7 +40,7 @@ impl AurotroneRTCAddress {
     }
 }
 
-impl From<SocketAddr> for AurotroneRTCAddress {
+impl From<SocketAddr> for MaxRTCAddress {
     fn from(value: SocketAddr) -> Self {
         let mut result = Self {
             port: value.port(),
@@ -62,12 +62,12 @@ impl From<SocketAddr> for AurotroneRTCAddress {
 
 #[repr(C)]
 #[derive(Default)]
-pub struct AurotroneRTCOutput {
+pub struct MaxRTCOutput {
     kind: u32,
     bytes: *const u8,
     length: usize,
-    source: AurotroneRTCAddress,
-    destination: AurotroneRTCAddress,
+    source: MaxRTCAddress,
+    destination: MaxRTCAddress,
     time: u64,
 }
 
@@ -78,7 +78,7 @@ struct RemoteAddress {
 }
 
 #[derive(Default)]
-pub struct AurotroneRTC {
+pub struct MaxRTC {
     rtc: Option<Rtc>,
     // Retiring a failed engine must leave its description and borrowed buffers owned.
     state: RtcSessionState,
@@ -95,7 +95,7 @@ struct RtcSessionState {
 
 // A panic must not cross the C ABI. A failed engine is discarded, never reused.
 unsafe fn operate(
-    pointer: *mut AurotroneRTC,
+    pointer: *mut MaxRTC,
     operation: impl FnOnce(&mut Rtc, &mut RtcSessionState) -> Result<(), i32>,
 ) -> i32 {
     let Some(owner) = (unsafe { pointer.as_mut() }) else {
@@ -122,7 +122,7 @@ unsafe fn input<'a>(bytes: *const u8, length: usize, maximum: usize) -> Result<&
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn aurotrone_rtc_create() -> *mut AurotroneRTC {
+pub extern "C" fn max_rtc_create() -> *mut MaxRTC {
     catch_unwind(|| {
         // The pinned ICE default uses a non-cryptographic RNG. Supply independent
         // OS entropy: 64 bits for the ufrag and 192 bits for the password.
@@ -148,25 +148,25 @@ pub extern "C" fn aurotrone_rtc_create() -> *mut AurotroneRTC {
             // late frames instead of replaying them after newer speech.
             .set_reordering_size_audio(1)
             .build(Instant::now());
-        Box::into_raw(Box::new(AurotroneRTC {
+        Box::into_raw(Box::new(MaxRTC {
             rtc: Some(rtc),
-            ..AurotroneRTC::default()
+            ..MaxRTC::default()
         }))
     })
     .unwrap_or(ptr::null_mut())
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_free(pointer: *mut AurotroneRTC) {
+pub unsafe extern "C" fn max_rtc_free(pointer: *mut MaxRTC) {
     if !pointer.is_null() {
         let _ = catch_unwind(AssertUnwindSafe(|| drop(unsafe { Box::from_raw(pointer) })));
     }
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_add_candidate(
-    pointer: *mut AurotroneRTC,
-    address: AurotroneRTCAddress,
+pub unsafe extern "C" fn max_rtc_add_candidate(
+    pointer: *mut MaxRTC,
+    address: MaxRTCAddress,
 ) -> i32 {
     unsafe {
         operate(pointer, |rtc, _| {
@@ -178,7 +178,7 @@ pub unsafe extern "C" fn aurotrone_rtc_add_candidate(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_offer(pointer: *mut AurotroneRTC) -> i32 {
+pub unsafe extern "C" fn max_rtc_offer(pointer: *mut MaxRTC) -> i32 {
     unsafe {
         operate(pointer, |rtc, state| {
             if state.pending.is_some() || state.mid.is_some() {
@@ -196,9 +196,9 @@ pub unsafe extern "C" fn aurotrone_rtc_offer(pointer: *mut AurotroneRTC) -> i32 
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_remove_candidate(
-    pointer: *mut AurotroneRTC,
-    address: AurotroneRTCAddress,
+pub unsafe extern "C" fn max_rtc_remove_candidate(
+    pointer: *mut MaxRTC,
+    address: MaxRTCAddress,
 ) -> i32 {
     unsafe {
         operate(pointer, |rtc, _| {
@@ -213,10 +213,10 @@ pub unsafe extern "C" fn aurotrone_rtc_remove_candidate(
 
 // Discovery metadata only: the unchanged SDP/ICE owner decides which candidates form pairs.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_remote_address(
-    pointer: *const AurotroneRTC,
+pub unsafe extern "C" fn max_rtc_remote_address(
+    pointer: *const MaxRTC,
     index: usize,
-    address: *mut AurotroneRTCAddress,
+    address: *mut MaxRTCAddress,
 ) -> i32 {
     let (Some(owner), Some(address)) = (unsafe { pointer.as_ref() }, unsafe { address.as_mut() })
     else {
@@ -244,10 +244,10 @@ fn resolved_candidate(candidate: &Candidate, address: SocketAddr) -> Result<Cand
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_resolve_remote_address(
-    pointer: *mut AurotroneRTC,
+pub unsafe extern "C" fn max_rtc_resolve_remote_address(
+    pointer: *mut MaxRTC,
     index: usize,
-    address: AurotroneRTCAddress,
+    address: MaxRTCAddress,
 ) -> i32 {
     unsafe {
         operate(pointer, |rtc, state| {
@@ -287,8 +287,8 @@ pub unsafe extern "C" fn aurotrone_rtc_resolve_remote_address(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_description(
-    pointer: *const AurotroneRTC,
+pub unsafe extern "C" fn max_rtc_description(
+    pointer: *const MaxRTC,
     length: *mut usize,
 ) -> *const u8 {
     let (Some(owner), Some(length)) = (unsafe { pointer.as_ref() }, unsafe { length.as_mut() })
@@ -300,8 +300,8 @@ pub unsafe extern "C" fn aurotrone_rtc_description(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_answer(
-    pointer: *mut AurotroneRTC,
+pub unsafe extern "C" fn max_rtc_answer(
+    pointer: *mut MaxRTC,
     bytes: *const u8,
     length: usize,
 ) -> i32 {
@@ -339,7 +339,7 @@ pub unsafe extern "C" fn aurotrone_rtc_answer(
                     continue;
                 }
                 let address = candidate.addr();
-                AurotroneRTCAddress::from(address).socket()?;
+                MaxRTCAddress::from(address).socket()?;
                 if let Some(remote) = remote_addresses
                     .iter_mut()
                     .find(|remote| remote.address == address)
@@ -373,10 +373,10 @@ pub unsafe extern "C" fn aurotrone_rtc_answer(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_receive(
-    pointer: *mut AurotroneRTC,
-    source: AurotroneRTCAddress,
-    destination: AurotroneRTCAddress,
+pub unsafe extern "C" fn max_rtc_receive(
+    pointer: *mut MaxRTC,
+    source: MaxRTCAddress,
+    destination: MaxRTCAddress,
     bytes: *const u8,
     length: usize,
 ) -> i32 {
@@ -401,8 +401,8 @@ pub unsafe extern "C" fn aurotrone_rtc_receive(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_send_opus(
-    pointer: *mut AurotroneRTC,
+pub unsafe extern "C" fn max_rtc_send_opus(
+    pointer: *mut MaxRTC,
     bytes: *const u8,
     length: usize,
     timestamp: u64,
@@ -432,7 +432,7 @@ pub unsafe extern "C" fn aurotrone_rtc_send_opus(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_timeout(pointer: *mut AurotroneRTC) -> i32 {
+pub unsafe extern "C" fn max_rtc_timeout(pointer: *mut MaxRTC) -> i32 {
     unsafe {
         operate(pointer, |rtc, _| {
             rtc.handle_input(Input::Timeout(Instant::now()))
@@ -442,16 +442,16 @@ pub unsafe extern "C" fn aurotrone_rtc_timeout(pointer: *mut AurotroneRTC) -> i3
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn aurotrone_rtc_poll(
-    pointer: *mut AurotroneRTC,
-    output: *mut AurotroneRTCOutput,
+pub unsafe extern "C" fn max_rtc_poll(
+    pointer: *mut MaxRTC,
+    output: *mut MaxRTCOutput,
 ) -> i32 {
     let Some(output) = (unsafe { output.as_mut() }) else {
         return -2;
     };
     unsafe {
         operate(pointer, |rtc, state| {
-            *output = AurotroneRTCOutput::default();
+            *output = MaxRTCOutput::default();
             loop {
                 match rtc.poll_output().map_err(|_| -1)? {
                     Output::Timeout(deadline) => {

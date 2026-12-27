@@ -114,20 +114,20 @@ final class ChatSessionUnreadMutationQueue {
     private var tails: [String: Task<Void, Never>] = [:]
 
     func reserve(
-        routeLease: Task<AurotroneChatSessionMutationRouteLease?, Never>,
+        routeLease: Task<MaxChatSessionMutationRouteLease?, Never>,
         queueKey: String,
         routeKey: String,
         agentID: String? = nil,
         expectedMarkedUnreadAt: Double?? = nil,
         expectedSessionID: String? = nil,
-        unread: Bool) -> Task<AurotroneChatSessionPatchReceipt?, Error>
+        unread: Bool) -> Task<MaxChatSessionPatchReceipt?, Error>
     {
         let previous = self.tails[queueKey]
         let operation = Task { @MainActor in
             let resolvedRouteLease = await routeLease.value
             await previous?.value
             guard let resolvedRouteLease else {
-                throw AurotroneChatTransportSendError.notDispatched
+                throw MaxChatTransportSendError.notDispatched
             }
             return try await resolvedRouteLease.patchSession(
                 key: routeKey,

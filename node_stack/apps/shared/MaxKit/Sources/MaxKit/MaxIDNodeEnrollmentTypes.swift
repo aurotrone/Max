@@ -1,13 +1,13 @@
 import Foundation
 
-public enum AurotroneIDNodeEnrollmentError: Error, Sendable, Equatable {
+public enum MaxIDNodeEnrollmentError: Error, Sendable, Equatable {
     case malformed, unsupportedVersion, invalidLink, discoveryOriginRequired
     case keychain(Int32), invalidIdentity, badSignature, rootMismatch, ownerReset, wrongAuro, wrongHost
     case rollback, staleSnapshot, notAdmitted, timeout, responseTooLarge, redirect, unavailable
     case discoveryRejected(Int)
 }
 
-public struct AurotroneIDNodeEnrollmentDescription: Sendable, Equatable {
+public struct MaxIDNodeEnrollmentDescription: Sendable, Equatable {
     public let displayName: String
     public let platform: String
     public let commands: [String]
@@ -18,7 +18,7 @@ public struct AurotroneIDNodeEnrollmentDescription: Sendable, Equatable {
         try Self.validateText(platform, maximum: 64)
         for list in [commands, caps] {
             guard list.count <= 64, Set(list.map { Data($0.utf8) }).count == list.count else {
-                throw AurotroneIDNodeEnrollmentError.malformed
+                throw MaxIDNodeEnrollmentError.malformed
             }
             for item in list {
                 try Self.validateText(item, maximum: 128)
@@ -30,7 +30,7 @@ public struct AurotroneIDNodeEnrollmentDescription: Sendable, Equatable {
         self.caps = caps
     }
 
-    var json: AurotroneIDCanonicalJSON {
+    var json: MaxIDCanonicalJSON {
         .object([
             "display_name": .string(self.displayName),
             "platform": .string(self.platform),
@@ -42,11 +42,11 @@ public struct AurotroneIDNodeEnrollmentDescription: Sendable, Equatable {
     private static func validateText(_ value: String, maximum: Int) throws {
         guard !value.isEmpty, value.utf16.count <= maximum,
               !value.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 })
-        else { throw AurotroneIDNodeEnrollmentError.malformed }
+        else { throw MaxIDNodeEnrollmentError.malformed }
     }
 }
 
-public struct AurotroneIDNodeEnrollmentLink: Sendable {
+public struct MaxIDNodeEnrollmentLink: Sendable {
     public let auroID: String
     public let inviteID: String
     public let rootFingerprint: String
@@ -63,11 +63,11 @@ public struct AurotroneIDNodeEnrollmentLink: Sendable {
     }
 
     public init(_ text: String) throws {
-        guard text.utf16.count <= 2048, text.hasPrefix("aurotrone-node://join#"),
-              let url = URLComponents(string: text), url.scheme == "aurotrone-node", url.host == "join",
+        guard text.utf16.count <= 2048, text.hasPrefix("max-node://join#"),
+              let url = URLComponents(string: text), url.scheme == "max-node", url.host == "join",
               url.port == nil, url.user == nil, url.password == nil, url.path.isEmpty, url.query == nil,
               let fragment = url.percentEncodedFragment
-        else { throw AurotroneIDNodeEnrollmentError.invalidLink }
+        else { throw MaxIDNodeEnrollmentError.invalidLink }
         var fields: [String: String] = [:]
         for pair in fragment.split(separator: "&", omittingEmptySubsequences: false) {
             let parts = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
@@ -75,18 +75,18 @@ public struct AurotroneIDNodeEnrollmentLink: Sendable {
                   let key = String(parts[0]).replacingOccurrences(of: "+", with: " ").removingPercentEncoding,
                   let value = String(parts[1]).replacingOccurrences(of: "+", with: " ").removingPercentEncoding,
                   fields[key] == nil
-            else { throw AurotroneIDNodeEnrollmentError.invalidLink }
+            else { throw MaxIDNodeEnrollmentError.invalidLink }
             fields[key] = value
         }
         guard Set(fields.keys).subtracting(["d"]) == ["i", "c", "r", "h", "relay"] else {
-            throw AurotroneIDNodeEnrollmentError.invalidLink
+            throw MaxIDNodeEnrollmentError.invalidLink
         }
         let invite = fields["i"]!.split(separator: ".", omittingEmptySubsequences: false)
         guard invite.count == 2, Self.matches(String(invite[0]), "^[0-9a-f]{32}$"),
               Self.matches(fields["c"]!, "^[0-9a-f]{32}$"), Self.matches(fields["r"]!, "^[0-9a-f]{64}$"),
               Self.validHostname(fields["h"]!)
-        else { throw AurotroneIDNodeEnrollmentError.invalidLink }
-        self.secret = try AurotroneIDNodeIdentity.decodeBase64URL(String(invite[1]), count: 32)
+        else { throw MaxIDNodeEnrollmentError.invalidLink }
+        self.secret = try MaxIDNodeIdentity.decodeBase64URL(String(invite[1]), count: 32)
         self.inviteID = String(invite[0])
         self.auroID = fields["c"]!
         self.rootFingerprint = "fp:" + fields["r"]!
@@ -96,7 +96,7 @@ public struct AurotroneIDNodeEnrollmentLink: Sendable {
     }
 
     public static func discoveryOrigin(_ text: String) throws -> URL {
-        guard !text.isEmpty else { throw AurotroneIDNodeEnrollmentError.discoveryOriginRequired }
+        guard !text.isEmpty else { throw MaxIDNodeEnrollmentError.discoveryOriginRequired }
         return try self.routingURL(text, originOnly: true)
     }
 
@@ -120,7 +120,7 @@ public struct AurotroneIDNodeEnrollmentLink: Sendable {
                   .scheme == "https" ||
                   (parts.scheme == "http" && ["localhost", "127.0.0.1", "[::1]", "::1"].contains(host)),
                   !originOnly || parts.path.isEmpty || parts.path == "/", let url = parts.url
-        else { throw AurotroneIDNodeEnrollmentError.invalidLink }
+        else { throw MaxIDNodeEnrollmentError.invalidLink }
         return url
     }
 }

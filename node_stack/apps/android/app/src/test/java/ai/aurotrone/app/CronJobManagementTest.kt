@@ -1,10 +1,10 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayErrorDetails
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.ui.cronWakeModeLabel
-import ai.aurotrone.app.ui.cronWakeModeOptions
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayErrorDetails
+import ai.max.app.i18n.nativeText
+import ai.max.app.ui.cronWakeModeLabel
+import ai.max.app.ui.cronWakeModeOptions
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject

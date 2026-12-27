@@ -21,7 +21,7 @@ struct ChatProviderMark: View {
                     .resizable()
                     .scaledToFit()
                     .fontWeight(.medium)
-                    .foregroundStyle(AurotroneChatTheme.muted)
+                    .foregroundStyle(MaxChatTheme.muted)
                     .padding(1)
             }
         }

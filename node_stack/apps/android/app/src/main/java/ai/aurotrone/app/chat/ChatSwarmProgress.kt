@@ -1,7 +1,7 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.asJsonStringOrNull
-import ai.aurotrone.app.asObjectOrNull
+import ai.max.app.asJsonStringOrNull
+import ai.max.app.asObjectOrNull
 import kotlinx.serialization.json.JsonObject
 
 private const val MAX_TRACKED_SWARM_GROUPS = 10_000

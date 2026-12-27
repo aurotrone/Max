@@ -17,7 +17,7 @@ public final class ChatDownloadedFile: Identifiable, Sendable {
         let safeName = name.unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) }
             .map(String.init).joined()
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-chat-file-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-chat-file-\(UUID().uuidString)", isDirectory: true)
         self.directory = directory
         self.url = directory.appendingPathComponent(
             safeName.isEmpty || safeName == "." || safeName == ".." ? "Attachment" : safeName,
@@ -42,7 +42,7 @@ struct ChatFileAttachment: View {
     let fileName: String
     let mimeType: String
     let resolverReady: Bool
-    let load: @MainActor @Sendable (String) async throws -> AurotroneChatLoadedMedia?
+    let load: @MainActor @Sendable (String) async throws -> MaxChatLoadedMedia?
 
     @State private var requestID: UUID?
     @State private var isLoading = false
@@ -58,7 +58,7 @@ struct ChatFileAttachment: View {
                 if self.isLoading {
                     ProgressView()
                 } else {
-                    AurotroneChatPickerAttachmentMetadata.glyph(mimeType: self.mimeType, fileName: self.fileName)
+                    MaxChatPickerAttachmentMetadata.glyph(mimeType: self.mimeType, fileName: self.fileName)
                 }
             } detail: {
                 Text(self.isLoading ? "Downloading…" : "Download file")
@@ -73,10 +73,10 @@ struct ChatFileAttachment: View {
                 Image(systemName: "doc").accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(self.label)
-                        .font(AurotroneChatTypography.footnote)
+                        .font(MaxChatTypography.footnote)
                         .lineLimit(2)
                     Text(self.isLoading ? "Downloading…" : "Download file")
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -103,16 +103,16 @@ struct ChatFileAttachment: View {
         }
         .alert("Unable to Download File", isPresented: self.$showsError) {
             Button(role: .cancel) {} label: {
-                Text("OK").font(AurotroneChatTypography.body)
+                Text("OK").font(MaxChatTypography.body)
             }
         } message: {
             Text("Reconnect and try again. If the file has expired or was removed, ask the assistant to send it again.")
-                .font(AurotroneChatTypography.body)
+                .font(MaxChatTypography.body)
         }
         #if os(iOS)
         .sheet(item: self.$downloadedFile) { file in
             // The sheet retains the file until the system activity finishes.
-            AurotroneChatFileShareSheet(fileURL: file.url, onCompletion: { _ = file })
+            MaxChatFileShareSheet(fileURL: file.url, onCompletion: { _ = file })
         }
         #endif
     }
@@ -161,7 +161,7 @@ struct ChatFileAttachment: View {
 
 #if os(iOS)
 /// System file sharing used by chat attachments, transcript export, and workspace files.
-public struct AurotroneChatFileShareSheet: UIViewControllerRepresentable {
+public struct MaxChatFileShareSheet: UIViewControllerRepresentable {
     public let fileURL: URL
     private let onCompletion: (() -> Void)?
 

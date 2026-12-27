@@ -10,11 +10,11 @@ struct ChatMediaUnavailableRow: View {
         HStack(spacing: 8) {
             Image(systemName: self.systemImage)
             Text(self.message)
-                .font(AurotroneChatTypography.footnote)
+                .font(MaxChatTypography.footnote)
             Spacer()
             Button(action: self.retry) {
                 Text(String(localized: "Retry"))
-                    .font(AurotroneChatTypography.footnote)
+                    .font(MaxChatTypography.footnote)
             }
             .buttonStyle(.plain)
         }

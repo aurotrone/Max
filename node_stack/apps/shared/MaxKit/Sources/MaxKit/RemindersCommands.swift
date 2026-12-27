@@ -1,27 +1,27 @@
 import Foundation
 
-public enum AurotroneRemindersCommand: String, Codable, Sendable {
+public enum MaxRemindersCommand: String, Codable, Sendable {
     case list = "reminders.list"
     case add = "reminders.add"
 }
 
-public enum AurotroneReminderStatusFilter: String, Codable, Sendable {
+public enum MaxReminderStatusFilter: String, Codable, Sendable {
     case incomplete
     case completed
     case all
 }
 
-public struct AurotroneRemindersListParams: Codable, Sendable, Equatable {
-    public var status: AurotroneReminderStatusFilter?
+public struct MaxRemindersListParams: Codable, Sendable, Equatable {
+    public var status: MaxReminderStatusFilter?
     public var limit: Int?
 
-    public init(status: AurotroneReminderStatusFilter? = nil, limit: Int? = nil) {
+    public init(status: MaxReminderStatusFilter? = nil, limit: Int? = nil) {
         self.status = status
         self.limit = limit
     }
 }
 
-public struct AurotroneRemindersAddParams: Codable, Sendable, Equatable {
+public struct MaxRemindersAddParams: Codable, Sendable, Equatable {
     public var title: String
     public var dueISO: String?
     public var notes: String?
@@ -43,7 +43,7 @@ public struct AurotroneRemindersAddParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneReminderPayload: Codable, Sendable, Equatable {
+public struct MaxReminderPayload: Codable, Sendable, Equatable {
     public var identifier: String
     public var title: String
     public var dueISO: String?
@@ -68,18 +68,18 @@ public struct AurotroneReminderPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneRemindersListPayload: Codable, Sendable, Equatable {
-    public var reminders: [AurotroneReminderPayload]
+public struct MaxRemindersListPayload: Codable, Sendable, Equatable {
+    public var reminders: [MaxReminderPayload]
 
-    public init(reminders: [AurotroneReminderPayload]) {
+    public init(reminders: [MaxReminderPayload]) {
         self.reminders = reminders
     }
 }
 
-public struct AurotroneRemindersAddPayload: Codable, Sendable, Equatable {
-    public var reminder: AurotroneReminderPayload
+public struct MaxRemindersAddPayload: Codable, Sendable, Equatable {
+    public var reminder: MaxReminderPayload
 
-    public init(reminder: AurotroneReminderPayload) {
+    public init(reminder: MaxReminderPayload) {
         self.reminder = reminder
     }
 }

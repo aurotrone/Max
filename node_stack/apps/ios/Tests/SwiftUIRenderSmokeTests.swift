@@ -1,9 +1,9 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import Testing
 import UIKit
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 struct SwiftUIRenderSmokeTests {
     @MainActor private static func host(_ view: some View, size: CGSize? = nil) -> UIWindow {
@@ -21,7 +21,7 @@ struct SwiftUIRenderSmokeTests {
         defer { windows.forEach { $0.isHidden = true } }
         for muted in [false, true] {
             for typeSize in [DynamicTypeSize.large, .accessibility2] {
-                let control = AurotroneChatTalkControl(
+                let control = MaxChatTalkControl(
                     isEnabled: true,
                     isListening: false,
                     isSpeaking: true,
@@ -149,25 +149,25 @@ struct SwiftUIRenderSmokeTests {
                     text: #"Inline math \(E = mc^2\) stays inside prose."#,
                     context: .assistant,
                     variant: .standard,
-                    textColor: AurotroneChatTheme.assistantText)
+                    textColor: MaxChatTheme.assistantText)
                 ChatMathBlockView(block: ChatMathBlock(
                     latex: #"\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}"#,
-                    isComplete: true), textColor: AurotroneChatTheme.assistantText)
+                    isComplete: true), textColor: MaxChatTheme.assistantText)
                 ChatMathBlockView(block: ChatMathBlock(
                     latex: #"\notARealCommand{"#,
-                    isComplete: true), textColor: AurotroneChatTheme.assistantText)
+                    isComplete: true), textColor: MaxChatTheme.assistantText)
                 ChatMathBlockView(block: ChatMathBlock(
                     latex: "α + β = γ",
-                    isComplete: true), textColor: AurotroneChatTheme.assistantText)
+                    isComplete: true), textColor: MaxChatTheme.assistantText)
                 ChatMathBlockView(block: ChatMathBlock(
                     latex: String(repeating: "{", count: 65) + "x",
-                    isComplete: true), textColor: AurotroneChatTheme.assistantText)
+                    isComplete: true), textColor: MaxChatTheme.assistantText)
                 ChatMathBlockView(block: ChatMathBlock(
                     latex: String(repeating: #"\bar"#, count: 129) + "x",
-                    isComplete: true), textColor: AurotroneChatTheme.assistantText)
+                    isComplete: true), textColor: MaxChatTheme.assistantText)
                 ChatMathBlockView(block: ChatMathBlock(
                     latex: #"x\textcolor{#fff}{}"#,
-                    isComplete: true), textColor: AurotroneChatTheme.assistantText)
+                    isComplete: true), textColor: MaxChatTheme.assistantText)
             }
             .environment(\.dynamicTypeSize, typeSize)
 
@@ -178,7 +178,7 @@ struct SwiftUIRenderSmokeTests {
     @Test @MainActor func `sidebar approval keeps its own line and caps only its badge width`() {
         func height(needsApproval: Bool, size: DynamicTypeSize, width: CGFloat) -> CGFloat {
             let title = Text(verbatim: "Review the revised onboarding checklist before the release")
-                .font(AurotroneType.subheadMedium)
+                .font(MaxType.subheadMedium)
                 .lineLimit(1)
                 .modifier(RootSidebarApprovalLabel(isVisible: needsApproval))
                 .environment(\.dynamicTypeSize, size)
@@ -217,9 +217,9 @@ struct SwiftUIRenderSmokeTests {
 
     @Test @MainActor func `long user prompt disclosure builds across dynamic type sizes`() {
         let text = Array(repeating: "A long user-authored prompt line.", count: 13).joined(separator: "\n")
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "user",
-            content: [AurotroneChatMessageContent(
+            content: [MaxChatMessageContent(
                 type: "text",
                 text: text,
                 mimeType: nil,
@@ -239,7 +239,7 @@ struct SwiftUIRenderSmokeTests {
                 onToggleUserMessageExpanded: {},
                 inlineWidgetScope: ChatInlineWidgetScope(
                     modelID: ObjectIdentifier(Self.self),
-                    sessionTarget: AurotroneChatSessionTarget(sessionKey: "main", agentID: nil),
+                    sessionTarget: MaxChatSessionTarget(sessionKey: "main", agentID: nil),
                     sessionGeneration: 0),
                 mediaPlaybackAllowed: { true })
                 .environment(\.dynamicTypeSize, typeSize)
@@ -249,16 +249,16 @@ struct SwiftUIRenderSmokeTests {
     }
 
     @Test(.timeLimit(.minutes(1)), arguments: [
-        (AurotroneChatMediaKind.image, nil, nil),
+        (MaxChatMediaKind.image, nil, nil),
         (.audio, nil, .transcode),
         (.video, nil, .transcode),
         (.audio, .native, .native),
         (.video, .native, .native),
         (.audio, .transcode, .transcode),
         (.video, .transcode, .transcode),
-    ] as [(AurotroneChatMediaKind, AurotroneChatPlaybackMode?, AurotroneChatPlaybackMode?)])
+    ] as [(MaxChatMediaKind, MaxChatPlaybackMode?, MaxChatPlaybackMode?)])
     @MainActor func `managed previews use their playback route and audio waits for a tap`(
-        input: (AurotroneChatMediaKind, AurotroneChatPlaybackMode?, AurotroneChatPlaybackMode?)) async
+        input: (MaxChatMediaKind, MaxChatPlaybackMode?, MaxChatPlaybackMode?)) async
     {
         let (kind, playback, expectedPlayback) = input
         let prefix = kind == .image ? "artifact_managed_image_" : "artifact_managed_media_"
@@ -268,9 +268,9 @@ struct SwiftUIRenderSmokeTests {
         case .video: "video/x-matroska"
         default: "image/png"
         }
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "assistant",
-            content: [AurotroneChatMessageContent(
+            content: [MaxChatMessageContent(
                 type: kind.rawValue,
                 text: nil,
                 mimeType: mimeType,
@@ -283,7 +283,7 @@ struct SwiftUIRenderSmokeTests {
                 playback: playback,
                 content: nil)],
             timestamp: 1)
-        let requests = AsyncStream<AurotroneChatPlaybackMode?>.makeStream()
+        let requests = AsyncStream<MaxChatPlaybackMode?>.makeStream()
         defer { requests.continuation.finish() }
         let root = ChatMessageBubble(
             message: message,
@@ -296,7 +296,7 @@ struct SwiftUIRenderSmokeTests {
             onToggleUserMessageExpanded: {},
             inlineWidgetScope: ChatInlineWidgetScope(
                 modelID: ObjectIdentifier(Self.self),
-                sessionTarget: AurotroneChatSessionTarget(sessionKey: "main", agentID: nil),
+                sessionTarget: MaxChatSessionTarget(sessionKey: "main", agentID: nil),
                 sessionGeneration: 0),
             mediaPlaybackAllowed: { true })
             .environment(\.openAuroChatGateway, ChatGatewayResources(
@@ -310,7 +310,7 @@ struct SwiftUIRenderSmokeTests {
                     #expect(requestedKind == kind)
                     requests.continuation.yield(playback)
                     guard kind == .image else { return nil }
-                    return AurotroneChatLoadedMedia.data(AurotroneChatMediaData(
+                    return MaxChatLoadedMedia.data(MaxChatMediaData(
                         data: Data(base64Encoded:
                             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8A" +
                                 "AusB9Y9Zl1sAAAAASUVORK5CYII=")!,
@@ -347,19 +347,19 @@ struct SwiftUIRenderSmokeTests {
             text: ChatStreamingAssistantText(sourceText: text, includesThinking: false),
             markdownVariant: .standard,
             showsAssistantAvatar: true)
-            .environment(\.openAuroAssistantIdentity, ChatAssistantIdentity(name: "Aurotrone", avatarText: "OC"))
+            .environment(\.openAuroAssistantIdentity, ChatAssistantIdentity(name: "Max", avatarText: "OC"))
 
         _ = Self.host(root, size: CGSize(width: 393, height: 400))
     }
 
     @Test @MainActor func `assistant usage footer builds across dynamic type sizes`() throws {
         let usage = try JSONDecoder().decode(
-            AurotroneChatUsage.self,
+            MaxChatUsage.self,
             from: Data(#"{"input":12000,"output":300,"cacheRead":438400,"cacheWrite":307000,"cost":{"total":0.0123}}"#
                 .utf8))
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "assistant",
-            content: [AurotroneChatMessageContent(
+            content: [MaxChatMessageContent(
                 type: "text",
                 text: "A completed assistant response with per-run usage.",
                 thinking: nil,
@@ -385,7 +385,7 @@ struct SwiftUIRenderSmokeTests {
                 onToggleUserMessageExpanded: {},
                 inlineWidgetScope: ChatInlineWidgetScope(
                     modelID: ObjectIdentifier(Self.self),
-                    sessionTarget: AurotroneChatSessionTarget(sessionKey: "main", agentID: nil),
+                    sessionTarget: MaxChatSessionTarget(sessionKey: "main", agentID: nil),
                     sessionGeneration: 0),
                 mediaPlaybackAllowed: { true })
                 .environment(\.dynamicTypeSize, typeSize)
@@ -435,7 +435,7 @@ struct SwiftUIRenderSmokeTests {
             .environment(gatewayController)
 
         let window = Self.host(root)
-        let url = try #require(URL(string: "aurotrone://agent?message=hello%20from%20deep%20link"))
+        let url = try #require(URL(string: "max://agent?message=hello%20from%20deep%20link"))
         await appModel.handleDeepLink(url: url)
         await Self.waitForPresentedAlert(in: window)
 

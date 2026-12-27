@@ -1,11 +1,11 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.chat.ChatPermissionMode
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.node.LocationCaptureManager
-import ai.aurotrone.app.node.LocationDisclosure
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.NodeApp
+import ai.max.app.chat.ChatPermissionMode
+import ai.max.app.i18n.nativeString
+import ai.max.app.node.LocationCaptureManager
+import ai.max.app.node.LocationDisclosure
+import ai.max.app.ui.design.AuroTheme
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult

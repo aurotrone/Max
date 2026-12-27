@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct OnboardingRemoteAuthPromptTests {
@@ -69,17 +69,17 @@ struct OnboardingRemoteAuthPromptTests {
         #expect(issue.title == "This device needs pairing approval")
         #expect(issue.body.contains("`/pair approve`"))
         #expect(issue.statusMessage.contains("/pair approve"))
-        #expect(issue.footnote?.contains("`aurotrone devices approve`") == true)
+        #expect(issue.footnote?.contains("`max devices approve`") == true)
     }
 
     @Test func `gateway token copy points to explicit interactive recovery`() {
         for issue in [RemoteGatewayAuthIssue.tokenRequired, .tokenMismatch] {
-            #expect(issue.body.contains("`aurotrone gateway auth-token --show`"))
+            #expect(issue.body.contains("`max gateway auth-token --show`"))
             #expect(issue.body.contains("interactive terminal"))
             #expect(issue.body.contains("Change connection"))
             #expect(issue.body.contains("Gateway token"))
             #expect(!issue.body.contains("config get gateway.auth.token"))
-            #expect(issue.statusMessage.contains("aurotrone gateway auth-token --show"))
+            #expect(issue.statusMessage.contains("max gateway auth-token --show"))
         }
     }
 

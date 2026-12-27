@@ -1,14 +1,14 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import XCTest
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 final class ChatModelFallbackTests: XCTestCase {
     func testRouteReplayIsNotAnAnswer() throws {
         let notice = try self.notice()
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
@@ -18,7 +18,7 @@ final class ChatModelFallbackTests: XCTestCase {
         }
         XCTAssertFalse(model.hasRecordedFinalMessage(runId: "run"))
         let stored = try JSONEncoder().encode(model.messages)
-        let restored = try JSONDecoder().decode([AurotroneChatMessage].self, from: stored)
+        let restored = try JSONDecoder().decode([MaxChatMessage].self, from: stored)
         let rows = ChatTranscriptRow.build(from: restored)
         XCTAssertEqual(rows.count, 1)
         guard case let .historyDivider(line) = rows.first else { return XCTFail("Expected a route notice") }
@@ -35,13 +35,13 @@ final class ChatModelFallbackTests: XCTestCase {
         let restore = try self.notice(
             from: "anthropic/claude-sonnet-4", to: "openai/gpt-4o", reason: nil, phase: "restored", id: "back")
         let next = try self.notice(id: "next", run: "other")
-        let reply = AurotroneChatMessage(role: "assistant", content: [.init(type: "text", text: "Done")], timestamp: 1)
-        let compact = AurotroneChatMessage(
+        let reply = MaxChatMessage(role: "assistant", content: [.init(type: "text", text: "Done")], timestamp: 1)
+        let compact = MaxChatMessage(
             role: "system", content: [], timestamp: 2,
             historyMarker: .init(kind: "compaction", id: "compact", tokensBefore: 200, tokensAfter: 100))
         let data = try JSONEncoder().encode([replay, route, reply, compact, switchModel, restore, next])
         let raw = try JSONDecoder().decode([AnyCodable].self, from: data)
-        let history = await AurotroneChatViewModel.decodeMessages(raw)
+        let history = await MaxChatViewModel.decodeMessages(raw)
         let rows = ChatTranscriptRow.build(from: history)
         XCTAssertEqual(rows.count, 6)
         let labels = rows.compactMap { row -> String? in
@@ -54,7 +54,7 @@ final class ChatModelFallbackTests: XCTestCase {
         ])
         guard rows.count == 6, case let .message(answer) = rows[1] else { return XCTFail("Missing reply") }
         XCTAssertEqual(answer.content.first?.text, "Done")
-        XCTAssertEqual(AurotroneChatViewModel.dedupeMessages([route, replay]).count, 1)
+        XCTAssertEqual(MaxChatViewModel.dedupeMessages([route, replay]).count, 1)
     }
 
     func testOnlyCompleteAssistantNoticesReplaceProse() throws {
@@ -68,8 +68,8 @@ final class ChatModelFallbackTests: XCTestCase {
             self.notice(run: " "),
             self.notice(reason: 7),
             self.notice(mixed: true),
-            AurotroneChatMessage(role: "assistant", content: original.content, timestamp: 0),
-            AurotroneChatMessage(role: "user", content: original.content, timestamp: 0),
+            MaxChatMessage(role: "assistant", content: original.content, timestamp: 0),
+            MaxChatMessage(role: "user", content: original.content, timestamp: 0),
         ] {
             guard case let .message(kept) = ChatTranscriptRow(message) else { return XCTFail("Lost prose") }
             XCTAssertEqual(kept.content.first?.text, prose)
@@ -87,7 +87,7 @@ final class ChatModelFallbackTests: XCTestCase {
     private func notice(
         role: String = "assistant", kind: String = "model-fallback", from: String = "openai/gpt-4o",
         to: String = "aurorouter/openai/gpt-4o", reason: Any? = "rate_limit", phase: String? = nil,
-        id: String = "route", run: String = "run", mixed: Bool = false) throws -> AurotroneChatMessage
+        id: String = "route", run: String = "run", mixed: Bool = false) throws -> MaxChatMessage
     {
         var marker: [String: Any] = ["kind": kind, "runId": run, "fromModel": from, "toModel": to]
         marker["reason"] = reason
@@ -96,10 +96,10 @@ final class ChatModelFallbackTests: XCTestCase {
         var content = [["type": "text", "text": text]]
         if mixed { content.append(["type": "text", "text": "Keep me"]) }
         let data = try JSONSerialization.data(withJSONObject: [
-            "role": role, "provider": "aurotrone", "model": "delivery-mirror", "content": content,
-            "__aurotrone": ["id": id, "runId": run, "idempotencyKey": "model-fallback:\(id)"],
-            "aurotroneDeliveryMirror": marker,
+            "role": role, "provider": "max", "model": "delivery-mirror", "content": content,
+            "__max": ["id": id, "runId": run, "idempotencyKey": "model-fallback:\(id)"],
+            "maxDeliveryMirror": marker,
         ] as [String: Any])
-        return try JSONDecoder().decode(AurotroneChatMessage.self, from: data)
+        return try JSONDecoder().decode(MaxChatMessage.self, from: data)
     }
 }

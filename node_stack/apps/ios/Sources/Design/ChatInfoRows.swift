@@ -1,4 +1,4 @@
-import AurotroneChatUI
+import MaxChatUI
 import SwiftUI
 
 struct ChatInfoAvatar: View {
@@ -11,7 +11,7 @@ struct ChatInfoAvatar: View {
             if let image {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                Text(verbatim: self.badge).font(AurotroneType.avatar(size: self.size > 40 ? 34 : self.size * 0.45))
+                Text(verbatim: self.badge).font(MaxType.avatar(size: self.size > 40 ? 34 : self.size * 0.45))
                     .foregroundStyle(.white)
             }
         }
@@ -28,8 +28,8 @@ struct ChatInfoAgentRow: View {
     var body: some View {
         HStack(spacing: 7) {
             ChatInfoAvatar(image: self.visit.avatar, badge: self.visit.badge, size: 22)
-            Text(verbatim: self.visit.agentName).font(AurotroneType.subheadMedium)
-                .foregroundStyle(AurotroneBrand.textSecondary)
+            Text(verbatim: self.visit.agentName).font(MaxType.subheadMedium)
+                .foregroundStyle(MaxBrand.textSecondary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: String(format: String(localized: "Agent, %@"), self.visit.agentName)))
@@ -47,7 +47,7 @@ struct ChatInfoSection<Trailing: View, Content: View>: View {
     var body: some View {
         ChatSection(self.title, trailing: self.trailing) {
             self.content().frame(maxWidth: .infinity, alignment: .leading)
-                .chatSectionSurface(AurotroneBrand.surfaceRaised)
+                .chatSectionSurface(MaxBrand.surfaceRaised)
         }
     }
 }
@@ -98,25 +98,25 @@ struct ChatInfoDiscoveryRow: View {
     private var row: some View {
         ChatInfoIconRow(
             symbol: self.state == .failed ? "exclamationmark.circle" : self.symbol,
-            tint: AurotroneBrand.textTertiary)
+            tint: MaxBrand.textTertiary)
         {
             // Both text assemblies participate in measurement; a slow/failed read never moves the next heading.
             ZStack(alignment: .leading) {
                 let empty = VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: self.title).font(AurotroneType.body)
-                    Text(verbatim: self.detail).font(AurotroneType.footnote).foregroundStyle(AurotroneBrand.textSecondary)
+                    Text(verbatim: self.title).font(MaxType.body)
+                    Text(verbatim: self.detail).font(MaxType.footnote).foregroundStyle(MaxBrand.textSecondary)
                 }
                 // The trailing glyph is the only retry cue; it sits on the text line, so the row keeps its height.
                 let failed = HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: self.failure).font(AurotroneType.body)
+                    Text(verbatim: self.failure).font(MaxType.body)
                     Spacer(minLength: 0)
-                    Image(systemName: "arrow.clockwise").font(AurotroneType.body)
-                        .foregroundStyle(AurotroneBrand.textTertiary).accessibilityHidden(true)
+                    Image(systemName: "arrow.clockwise").font(MaxType.body)
+                        .foregroundStyle(MaxBrand.textTertiary).accessibilityHidden(true)
                 }
                 if self.state == .empty { empty } else { empty.hidden().accessibilityHidden(true) }
                 if self.state == .failed { failed } else { failed.hidden().accessibilityHidden(true) }
                 if self.state == .loading {
-                    Capsule().fill(AurotroneBrand.textTertiary.opacity(0.25)).frame(width: 104, height: 5)
+                    Capsule().fill(MaxBrand.textTertiary.opacity(0.25)).frame(width: 104, height: 5)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -131,23 +131,23 @@ struct ChatInfoEnvironmentRow: View {
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        ChatInfoIconRow(symbol: "arrow.triangle.branch", tint: AurotroneBrand.textSecondary) {
+        ChatInfoIconRow(symbol: "arrow.triangle.branch", tint: MaxBrand.textSecondary) {
             VStack(alignment: .leading, spacing: 2) {
                 let layout = self.type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) :
                     AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
                 layout {
-                    if let project = self.environment.project { Text(verbatim: project).font(AurotroneType.body) }
+                    if let project = self.environment.project { Text(verbatim: project).font(MaxType.body) }
                     if self.environment.worktree {
                         if !self.type.isAccessibilitySize { Spacer(minLength: 0) }
-                        Text("Worktree").font(AurotroneType.footnote).foregroundStyle(AurotroneBrand.textSecondary)
+                        Text("Worktree").font(MaxType.footnote).foregroundStyle(MaxBrand.textSecondary)
                     }
                 }
                 if let branch = self.environment.branch {
-                    Text(verbatim: branch).font(AurotroneType.monoFootnote).foregroundStyle(AurotroneBrand.textSecondary)
+                    Text(verbatim: branch).font(MaxType.monoFootnote).foregroundStyle(MaxBrand.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let changes {
-                    AurotroneChatLineCounts(additions: changes.additions, deletions: changes.deletions)
+                    MaxChatLineCounts(additions: changes.additions, deletions: changes.deletions)
                 }
             }
         }
@@ -157,7 +157,7 @@ struct ChatInfoEnvironmentRow: View {
 
 /// One row: usage ring, percent and token counts, Compact on the trailing edge.
 struct ChatInfoContext: View {
-    let usage: AurotroneChatContextUsage
+    let usage: MaxChatContextUsage
     let canCompact: Bool
     let compact: () -> Void
     let open: () -> Void
@@ -173,7 +173,7 @@ struct ChatInfoContext: View {
                 .accessibilityIdentifier("chat-info-context-open")
             if !self.type.isAccessibilitySize { Spacer(minLength: 0) }
             Button(action: self.compact) {
-                Text("Compact").font(AurotroneType.subheadMedium).padding(.horizontal, 15).padding(.vertical, 7)
+                Text("Compact").font(MaxType.subheadMedium).padding(.horizontal, 15).padding(.vertical, 7)
                     .background(.quaternary, in: Capsule()).frame(minHeight: 44).contentShape(Rectangle())
             }.buttonStyle(.plain).disabled(!self.canCompact)
         }
@@ -185,8 +185,8 @@ struct ChatInfoContext: View {
         HStack(spacing: 14) {
             if let fraction = self.usage.fractionUsed {
                 ZStack {
-                    Circle().stroke(AurotroneBrand.selection, lineWidth: 5)
-                    Circle().trim(from: 0, to: fraction).stroke(AurotroneBrand.textStrong, lineWidth: 5)
+                    Circle().stroke(MaxBrand.selection, lineWidth: 5)
+                    Circle().trim(from: 0, to: fraction).stroke(MaxBrand.textStrong, lineWidth: 5)
                         .rotationEffect(.degrees(-90))
                 }.frame(width: 25, height: 25).padding(2.5).accessibilityHidden(true)
             }
@@ -194,15 +194,15 @@ struct ChatInfoContext: View {
                 let count = ChatCompactTokenCountFormatter.string(Double(self.usage.usedTokens))
                 if let percent = self.usage.percentUsed {
                     Text(verbatim: String(format: String(localized: "%lld%% used"), percent))
-                        .font(AurotroneType.body)
+                        .font(MaxType.body)
                 }
                 if let total = self.usage.contextWindowTokens {
                     let window = ChatCompactTokenCountFormatter.string(Double(total))
                     Text(verbatim: String(format: String(localized: "%@ of %@ tokens"), count, window))
-                        .font(AurotroneType.footnote).foregroundStyle(AurotroneBrand.textSecondary)
+                        .font(MaxType.footnote).foregroundStyle(MaxBrand.textSecondary)
                 } else {
                     Text(verbatim: String(format: String(localized: "%@ tokens used"), count))
-                        .font(AurotroneType.body)
+                        .font(MaxType.body)
                 }
             }.fixedSize(horizontal: false, vertical: true)
         }.accessibilityElement(children: .combine)

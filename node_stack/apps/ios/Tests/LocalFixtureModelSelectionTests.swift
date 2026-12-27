@@ -1,6 +1,6 @@
-import AurotroneChatUI
+import MaxChatUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct LocalFixtureModelSelectionTests {
     @Test func `screenshot model changes preserve provider in patch and session readback`() async throws {
@@ -8,7 +8,7 @@ struct LocalFixtureModelSelectionTests {
         let changedResult = try await transport.patchSessionSettings(
             sessionKey: "main",
             agentID: "main",
-            patch: AurotroneChatSessionSettingsPatch(model: .some("anthropic/claude-opus-4-1")))
+            patch: MaxChatSessionSettingsPatch(model: .some("anthropic/claude-opus-4-1")))
         let changed = try #require(changedResult)
         #expect(changed.modelProvider == "anthropic")
         let sessions = try await transport.listSessions(limit: nil, search: nil, archived: false)
@@ -18,7 +18,7 @@ struct LocalFixtureModelSelectionTests {
         let resetResult = try await transport.patchSessionSettings(
             sessionKey: "main",
             agentID: "main",
-            patch: AurotroneChatSessionSettingsPatch(model: .some(nil)))
+            patch: MaxChatSessionSettingsPatch(model: .some(nil)))
         let reset = try #require(resetResult)
         #expect(reset.modelProvider == "openai")
         #expect(reset.model == "gpt-5.6-sol")
@@ -34,13 +34,13 @@ struct LocalFixtureModelSelectionTests {
         _ = try await transport.patchSessionSettings(
             sessionKey: "main",
             agentID: "main",
-            patch: AurotroneChatSessionSettingsPatch(thinkingLevel: .some("high")))
+            patch: MaxChatSessionSettingsPatch(thinkingLevel: .some("high")))
         let changed = try await transport.listSessions(limit: nil, search: nil, archived: false)
         #expect(changed.sessions.first?.thinkingLevel == "high")
         _ = try await transport.patchSessionSettings(
             sessionKey: "main",
             agentID: "main",
-            patch: AurotroneChatSessionSettingsPatch(thinkingLevel: .some(nil)))
+            patch: MaxChatSessionSettingsPatch(thinkingLevel: .some(nil)))
         let cleared = try await transport.listSessions(limit: nil, search: nil, archived: false)
         #expect(cleared.sessions.first?.thinkingLevel == nil)
         #expect(cleared.defaults?.thinkingDefault == "auto")

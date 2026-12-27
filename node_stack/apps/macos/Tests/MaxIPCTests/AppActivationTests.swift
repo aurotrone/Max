@@ -1,14 +1,14 @@
 import AppKit
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct AppActivationTests {
     @Test(arguments: [false, true])
     func `launch policy owns activation and window ordering`(noActivate: Bool) {
         let owner = AppActivation(launchPlan: AppLaunchRuntimePlan(
-            arguments: noActivate ? ["Aurotrone", "--no-activate"] : ["Aurotrone"]))
+            arguments: noActivate ? ["Max", "--no-activate"] : ["Max"]))
         let application = Application()
         let window = Window()
 
@@ -24,7 +24,7 @@ struct AppActivationTests {
 
     @Test(arguments: [false, true])
     func `automation defers media prompts without granting new permission`(noActivate: Bool) {
-        let plan = AppLaunchRuntimePlan(arguments: noActivate ? ["Aurotrone", "--no-activate"] : ["Aurotrone"])
+        let plan = AppLaunchRuntimePlan(arguments: noActivate ? ["Max", "--no-activate"] : ["Max"])
         #expect(ControlUIDocumentHost.mediaCaptureDecision(.prompt, launchPlan: plan) ==
             (noActivate ? .deny : .prompt))
         #expect(ControlUIDocumentHost.mediaCaptureDecision(.grant, launchPlan: plan) == .grant)

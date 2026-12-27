@@ -3,7 +3,7 @@ import KeyboardShortcuts
 import Observation
 import SwiftUI
 
-private let quickChatLogger = Logger(subsystem: "ai.aurotrone", category: "quickchat")
+private let quickChatLogger = Logger(subsystem: "ai.max", category: "quickchat")
 
 final class QuickChatPanel: NSPanel {
     /// Quick Chat must accept typing without behaving like a normal activating app window.

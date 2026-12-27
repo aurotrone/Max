@@ -26,7 +26,7 @@ enum ClaudeCodeSignIn {
     @MainActor
     static func openInTerminal() {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-claude-sign-in", isDirectory: true)
+            .appendingPathComponent("max-claude-sign-in", isDirectory: true)
         let file = directory.appendingPathComponent("Sign in to Claude Code.command")
         guard let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal")
         else { return }
@@ -162,7 +162,7 @@ struct OnboardingAISetupView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Waiting for the previous AI test to finish…")
                         .font(.callout.weight(.semibold))
-                    Text("Aurotrone checks again before it changes your AI setup.")
+                    Text("Max checks again before it changes your AI setup.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -948,7 +948,7 @@ struct OnboardingAISetupView: View {
 }
 
 /// Friendly error presentation with a consistent docs escape hatch.
-/// Every onboarding failure points at a docs.aurotrone.ai page so people are
+/// Every onboarding failure points at a docs.max.ai page so people are
 /// never stuck staring at a raw error string.
 struct OnboardingErrorCard: View {
     let title: String
@@ -1009,7 +1009,7 @@ struct OnboardingErrorCard: View {
                             .buttonStyle(.bordered)
                             .controlSize(.small)
                     }
-                    if let url = URL(string: "https://docs.aurotrone.ai/\(docsSlug)") {
+                    if let url = URL(string: "https://docs.max.ai/\(docsSlug)") {
                         StatusHelpLink(title: Text("Open help…"), destination: url)
                             .font(.caption)
                     }

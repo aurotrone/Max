@@ -1,4 +1,4 @@
-use crate::cli::AurotroneCli;
+use crate::cli::MaxCli;
 use crate::gateway_ws::{GatewayOwnership, GatewayWsConfig};
 use serde::{Deserialize, Serialize};
 use std::thread;
@@ -40,7 +40,7 @@ impl GatewaySnapshot {
         Self::unavailable(
             "remoteOpening",
             "Opening remote Gateway",
-            "Gateway authentication and readiness are shown in Aurotrone.",
+            "Gateway authentication and readiness are shown in Max.",
         )
     }
 
@@ -52,7 +52,7 @@ impl GatewaySnapshot {
         Self::unavailable(
             "unconfigured",
             "Setup required",
-            "Choose where your Aurotrone Gateway should run.",
+            "Choose where your Max Gateway should run.",
         )
     }
 
@@ -60,7 +60,7 @@ impl GatewaySnapshot {
         Self::unavailable(
             "missingCli",
             "CLI required",
-            "Install the Aurotrone CLI to continue.",
+            "Install the Max CLI to continue.",
         )
     }
 
@@ -149,7 +149,7 @@ struct DashboardResponse {
     reason: Option<String>,
 }
 
-pub fn status(cli: &AurotroneCli) -> Result<GatewaySnapshot, String> {
+pub fn status(cli: &MaxCli) -> Result<GatewaySnapshot, String> {
     if crate::test_profile::enabled() {
         return crate::test_profile::status(cli);
     }
@@ -172,7 +172,7 @@ pub fn status(cli: &AurotroneCli) -> Result<GatewaySnapshot, String> {
             .and_then(|rpc| rpc.error.as_deref())
             .unwrap_or("The Gateway RPC check did not report a healthy connection.");
         return Err(format!(
-            "{service_detail}\n{rpc_detail}\nRun `aurotrone gateway status` in a terminal \
+            "{service_detail}\n{rpc_detail}\nRun `max gateway status` in a terminal \
              to inspect service access and Gateway credentials, then retry."
         ));
     }
@@ -205,7 +205,7 @@ pub fn status(cli: &AurotroneCli) -> Result<GatewaySnapshot, String> {
                     "{error}\nThe Gateway on the configured port rejected this profile's \
                      credentials. This may indicate another user's Gateway is using the \
                      port, or that this profile's stored token is stale. Run \
-                     `aurotrone gateway status` in a terminal to inspect it, then retry."
+                     `max gateway status` in a terminal to inspect it, then retry."
                 )
             } else {
                 error
@@ -232,7 +232,7 @@ pub fn status(cli: &AurotroneCli) -> Result<GatewaySnapshot, String> {
 }
 
 #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
-pub fn ensure_ready(cli: &AurotroneCli) -> Result<ReadyGateway, String> {
+pub fn ensure_ready(cli: &MaxCli) -> Result<ReadyGateway, String> {
     let mut snapshot = status(cli)?;
     if snapshot.reachable {
         return dashboard(cli, snapshot);
@@ -250,7 +250,7 @@ pub fn ensure_ready(cli: &AurotroneCli) -> Result<ReadyGateway, String> {
     dashboard(cli, snapshot)
 }
 
-fn wait_until_reachable(cli: &AurotroneCli) -> Result<GatewaySnapshot, String> {
+fn wait_until_reachable(cli: &MaxCli) -> Result<GatewaySnapshot, String> {
     let mut snapshot = status(cli)?;
     for attempt in 0..START_ATTEMPTS {
         if snapshot.reachable {
@@ -266,7 +266,7 @@ fn wait_until_reachable(cli: &AurotroneCli) -> Result<GatewaySnapshot, String> {
         .unwrap_or_else(|| "Gateway did not become reachable.".to_string()))
 }
 
-pub fn act(cli: &AurotroneCli, action: GatewayAction) -> Result<GatewaySnapshot, String> {
+pub fn act(cli: &MaxCli, action: GatewayAction) -> Result<GatewaySnapshot, String> {
     if crate::test_profile::enabled() {
         return crate::test_profile::action(cli, action);
     }
@@ -277,7 +277,7 @@ pub fn act(cli: &AurotroneCli, action: GatewayAction) -> Result<GatewaySnapshot,
     wait_until_reachable(cli)
 }
 
-pub fn dashboard(cli: &AurotroneCli, snapshot: GatewaySnapshot) -> Result<ReadyGateway, String> {
+pub fn dashboard(cli: &MaxCli, snapshot: GatewaySnapshot) -> Result<ReadyGateway, String> {
     // CLIs released before `dashboard --json` reject the flag without JSON output;
     // surface an upgrade path instead of a raw parse error.
     let response = match cli.json::<DashboardResponse, _, _>(["dashboard", "--json", "--no-open"]) {
@@ -319,11 +319,11 @@ pub fn dashboard(cli: &AurotroneCli, snapshot: GatewaySnapshot) -> Result<ReadyG
     }
     Err(response
         .reason
-        .unwrap_or_else(|| "Aurotrone is not ready.".to_string()))
+        .unwrap_or_else(|| "Max is not ready.".to_string()))
 }
 
 fn unsupported_dashboard_integration() -> String {
-    "The installed Aurotrone CLI does not support the desktop dashboard integration. \
+    "The installed Max CLI does not support the desktop dashboard integration. \
      Choose the Beta or Development release channel and install again, or wait for \
      the next stable release."
         .to_string()
@@ -377,7 +377,7 @@ mod dashboard_tests {
     }
 }
 
-fn run_service_command(cli: &AurotroneCli, action: &str) -> Result<(), String> {
+fn run_service_command(cli: &MaxCli, action: &str) -> Result<(), String> {
     // A native Stop click supplies operator consent. Restart's --force would
     // instead bypass draining and must remain unset.
     let response = cli

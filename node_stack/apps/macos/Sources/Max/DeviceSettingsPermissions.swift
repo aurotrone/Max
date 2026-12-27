@@ -1,5 +1,5 @@
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 
 extension DeviceSettingsPermission {
     static let macOSPermissions: [Self] = [

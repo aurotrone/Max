@@ -1,11 +1,11 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayErrorDetails
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.ui.chat.ChatTimelineItem
-import ai.aurotrone.app.ui.chat.buildTimeline
-import ai.aurotrone.app.ui.chat.prepareChatHistory
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayErrorDetails
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.ui.chat.ChatTimelineItem
+import ai.max.app.ui.chat.buildTimeline
+import ai.max.app.ui.chat.prepareChatHistory
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -61,7 +61,7 @@ class ChatControllerStreamReplayTest {
   private fun sessionMessagePayload(
     sessionKey: String,
     agentId: String = "main",
-  ): String = """{"sessionKey":"$sessionKey","agentId":"$agentId","messageId":"voice-4","messageSeq":4,"message":{"role":"assistant","content":[{"type":"text","text":"second answer"}],"__aurotrone":{"id":"voice-4","seq":4}},"session":{"key":"$sessionKey","sessionId":"session-voice","agentId":"$agentId"}}"""
+  ): String = """{"sessionKey":"$sessionKey","agentId":"$agentId","messageId":"voice-4","messageSeq":4,"message":{"role":"assistant","content":[{"type":"text","text":"second answer"}],"__max":{"id":"voice-4","seq":4}},"session":{"key":"$sessionKey","sessionId":"session-voice","agentId":"$agentId"}}"""
 
   private fun sendAck(
     runId: String,
@@ -273,7 +273,7 @@ class ChatControllerStreamReplayTest {
             assertEquals(status, 1, controller.pendingRunCount.value)
             assertEquals(status, "Original output", controller.streamingAssistant.value?.text)
             assertEquals(status, originalTools, controller.pendingToolCalls.value)
-            if (status != "ok") assertEquals("Aurotrone request failed.", controller.errorText.value)
+            if (status != "ok") assertEquals("Max request failed.", controller.errorText.value)
           } finally {
             release.complete(Unit)
           }
@@ -412,7 +412,7 @@ class ChatControllerStreamReplayTest {
             (response.getValue("messages") as JsonArray).mapIndexed { index, message ->
               JsonObject(
                 message.jsonObject + (
-                  "__aurotrone" to
+                  "__max" to
                     buildJsonObject {
                       put("id", JsonPrimitive("persisted-$index"))
                       put("runId", JsonPrimitive(if (index == 0) "z-original" else "canonical-followup"))
@@ -1192,7 +1192,7 @@ class ChatControllerStreamReplayTest {
       gateway.respond("sessions.describe") {
         adoptionStarted.complete(Unit)
         releaseAdoption.await()
-        """{"session":{"key":"$key","sessionId":"session-main","agentId":"main","label":"Aurotrone App","archived":false}}"""
+        """{"session":{"key":"$key","sessionId":"session-main","agentId":"main","label":"Max App","archived":false}}"""
       }
       gateway.respond("sessions.patch") { error("rename unavailable") }
       val controller =
@@ -1203,7 +1203,7 @@ class ChatControllerStreamReplayTest {
       try {
         controller.load(key)
         runCurrent()
-        controller.onGatewayConnected(MainSessionBinding(key, "Aurotrone App"))
+        controller.onGatewayConnected(MainSessionBinding(key, "Max App"))
         runCurrent()
         assertTrue(adoptionStarted.isCompleted)
         assertFalse(controller.patchSession(ChatSessionPatch(key = key, label = "Renamed")))

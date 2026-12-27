@@ -1,28 +1,28 @@
 import CryptoKit
 import Foundation
 import GRDB
-import AurotroneKit
+import MaxKit
 
-extension AurotroneWatchMessageJournal {
+extension MaxWatchMessageJournal {
     static var nowMs: Int64 {
         Int64(Date().timeIntervalSince1970 * 1000)
     }
 
     static func encode(_ value: some Encodable) throws -> String {
-        try String(bytes: AurotroneWatchChatDeliveryCodec.canonicalData(value), encoding: .utf8)!
+        try String(bytes: MaxWatchChatDeliveryCodec.canonicalData(value), encoding: .utf8)!
     }
 
-    static func fingerprint(_ command: AurotroneWatchChatDeliveryCommand) throws -> Data {
-        try Data(SHA256.hash(data: AurotroneWatchChatDeliveryCodec.canonicalData(command)))
+    static func fingerprint(_ command: MaxWatchChatDeliveryCommand) throws -> Data {
+        try Data(SHA256.hash(data: MaxWatchChatDeliveryCodec.canonicalData(command)))
     }
 
-    static func storeNotDispatched(_ db: Database, entry: AurotroneWatchMessageEntry) throws {
+    static func storeNotDispatched(_ db: Database, entry: MaxWatchMessageEntry) throws {
         try db.execute(
             sql: "UPDATE watch_message_journal SET phase = 'queued' WHERE command_id = ?",
             arguments: [entry.commandId])
     }
 
-    static func storeAccepted(_ db: Database, entry: AurotroneWatchMessageEntry, runID: String) throws {
+    static func storeAccepted(_ db: Database, entry: MaxWatchMessageEntry, runID: String) throws {
         try db.execute(
             sql: "UPDATE watch_message_journal SET phase = 'accepted', accepted_run_id = ? WHERE command_id = ?",
             arguments: [runID, entry.commandId])
@@ -30,21 +30,21 @@ extension AurotroneWatchMessageJournal {
 
     static func storeTerminal(
         _ db: Database,
-        entry: AurotroneWatchMessageEntry,
-        outcome: AurotroneWatchChatDeliveryOutcome,
+        entry: MaxWatchMessageEntry,
+        outcome: MaxWatchChatDeliveryOutcome,
         isSideAnswer: Bool = false,
         nowMs: Int64) throws
     {
         guard let command = entry.command else { throw DatabaseError(message: "The Watch command is missing.") }
-        let receipt = AurotroneWatchChatDeliveryReceipt(
+        let receipt = MaxWatchChatDeliveryReceipt(
             context: command.context,
             commandId: command.commandId,
-            state: .terminal(AurotroneWatchChatDeliveryTerminal(
-                receiptId: AurotroneWatchChatDeliveryTerminal.makeReceiptID(isSideAnswer: isSideAnswer),
+            state: .terminal(MaxWatchChatDeliveryTerminal(
+                receiptId: MaxWatchChatDeliveryTerminal.makeReceiptID(isSideAnswer: isSideAnswer),
                 outcome: outcome,
                 runId: entry.acceptedRunID,
                 completedAtMs: nowMs)))
-        try AurotroneWatchChatDeliveryCodec.validateReceipt(receipt)
+        try MaxWatchChatDeliveryCodec.validateReceipt(receipt)
         try db.execute(
             sql: """
             UPDATE watch_message_journal SET phase = ?, receipt_json = ?
@@ -58,12 +58,12 @@ extension AurotroneWatchMessageJournal {
 
     static func requireImport(_ db: Database) throws {
         guard try self.hasImportedLegacyMessages(db) else {
-            throw AurotroneWatchChatDeliveryError(
-                code: "migration_pending", message: "Open Aurotrone on iPhone to finish restoring Watch messages.")
+            throw MaxWatchChatDeliveryError(
+                code: "migration_pending", message: "Open Max on iPhone to finish restoring Watch messages.")
         }
     }
 
-    static let gatewayRemovalPending = AurotroneWatchChatDeliveryError(
+    static let gatewayRemovalPending = MaxWatchChatDeliveryError(
         code: "gateway_removal_pending", message: "Finish removing or restoring this Gateway on iPhone.")
 
     static func requireGatewayAvailable(_ db: Database, gatewayID: String) throws {
@@ -73,23 +73,23 @@ extension AurotroneWatchMessageJournal {
             SELECT EXISTS(SELECT 1 FROM forgotten_gateways
                 WHERE gateway_hash = ? AND cleanup_phase IN (1, 2, 3))
             """,
-            arguments: [AurotroneClientDatabases.gatewayIdentityHash(gatewayID)]) == true
+            arguments: [MaxClientDatabases.gatewayIdentityHash(gatewayID)]) == true
         guard !pending else { throw self.gatewayRemovalPending }
     }
 
     static func requireContext(
         _ db: Database,
-        context: AurotroneWatchChatDeliveryContext,
+        context: MaxWatchChatDeliveryContext,
         matchRoutingContract: Bool) throws
     {
         try self.requireGatewayAvailable(db, gatewayID: context.gatewayStableID)
         let row = try self.requirePersistedGeneration(db, context: context)
         if matchRoutingContract {
-            guard let identity = AurotroneChatSessionRoutingIdentity(
+            guard let identity = MaxChatSessionRoutingIdentity(
                 scope: row["scope"], mainSessionKey: row["main_session_key"], defaultAgentID: row["default_agent_id"]),
                 identity.contract.utf8.elementsEqual(context.sessionRoutingContract.utf8)
             else {
-                throw AurotroneWatchChatDeliveryError(
+                throw MaxWatchChatDeliveryError(
                     code: "routing_changed",
                     message: String(localized: """
                     The Gateway's session routing changed. Start a new message from its current Watch context.
@@ -100,7 +100,7 @@ extension AurotroneWatchMessageJournal {
 
     static func requirePersistedGeneration(
         _ db: Database,
-        context: AurotroneWatchChatDeliveryContext) throws -> Row
+        context: MaxWatchChatDeliveryContext) throws -> Row
     {
         guard let row = try Row.fetchOne(
             db,
@@ -109,10 +109,10 @@ extension AurotroneWatchMessageJournal {
             let generation: String = row["watch_route_generation"],
             generation.utf8.elementsEqual(context.routeGeneration.utf8)
         else {
-            throw AurotroneWatchChatDeliveryError(
-                code: AurotroneWatchChatDeliveryCodec.staleRouteCode,
+            throw MaxWatchChatDeliveryError(
+                code: MaxWatchChatDeliveryCodec.staleRouteCode,
                 message: String(localized: """
-                This Watch message belongs to a retired Gateway route. Open Aurotrone on iPhone.
+                This Watch message belongs to a retired Gateway route. Open Max on iPhone.
                 """))
         }
         return row
@@ -127,7 +127,7 @@ extension AurotroneWatchMessageJournal {
         return db.changesCount
     }
 
-    static func fetchEntries(_ db: Database, owner: AurotroneWatchMessageOwner?) throws -> [AurotroneWatchMessageEntry] {
+    static func fetchEntries(_ db: Database, owner: MaxWatchMessageOwner?) throws -> [MaxWatchMessageEntry] {
         let filter = owner == nil ? "" : " WHERE gateway_id = ? AND route_generation IS ?"
         let arguments: StatementArguments = if let owner {
             [owner.gatewayStableID, owner.routeGeneration]
@@ -143,27 +143,27 @@ extension AurotroneWatchMessageJournal {
             arguments: arguments).map(self.decode)
     }
 
-    static func fetch(_ db: Database, id: String) throws -> AurotroneWatchMessageEntry? {
+    static func fetch(_ db: Database, id: String) throws -> MaxWatchMessageEntry? {
         try Row.fetchOne(db, sql: "SELECT * FROM watch_message_journal WHERE command_id = ?", arguments: [id])
             .map(self.decode)
     }
 
-    static func requireEntry(_ db: Database, id: String) throws -> AurotroneWatchMessageEntry {
+    static func requireEntry(_ db: Database, id: String) throws -> MaxWatchMessageEntry {
         guard let entry = try self.fetch(db, id: id) else {
             throw DatabaseError(message: "The Watch delivery record is missing.")
         }
         return entry
     }
 
-    static func missingOrSuperseded(_ db: Database, id: String) throws -> AurotroneWatchMessageMutation {
+    static func missingOrSuperseded(_ db: Database, id: String) throws -> MaxWatchMessageMutation {
         try self.fetch(db, id: id) == nil ? .missing : .superseded
     }
 
     static func current(
         _ db: Database,
         expected: ClaimIdentity,
-        phases: [AurotroneWatchMessagePhase],
-        nowMs: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) throws -> AurotroneWatchMessageEntry?
+        phases: [MaxWatchMessagePhase],
+        nowMs: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) throws -> MaxWatchMessageEntry?
     {
         guard let current = try self.fetch(db, id: expected.commandId),
               let command = current.command, try self.fingerprint(command) == expected.fingerprint,
@@ -175,37 +175,37 @@ extension AurotroneWatchMessageJournal {
             // Settlement records owned work; cancellable Forget only pauses new dispatch.
             // Committed Forget deletes this generation and still fences late callbacks.
             _ = try self.requirePersistedGeneration(db, context: command.context)
-        } catch is AurotroneWatchChatDeliveryError {
+        } catch is MaxWatchChatDeliveryError {
             return nil
         }
         return current
     }
 
-    static func decode(_ row: Row) throws -> AurotroneWatchMessageEntry {
+    static func decode(_ row: Row) throws -> MaxWatchMessageEntry {
         let phaseValue: String = row["phase"]
         let destinationValue: String = row["receipt_destination"]
-        guard let phase = AurotroneWatchMessagePhase(rawValue: phaseValue),
-              let destination = AurotroneWatchMessageReceiptDestination(rawValue: destinationValue)
+        guard let phase = MaxWatchMessagePhase(rawValue: phaseValue),
+              let destination = MaxWatchMessageReceiptDestination(rawValue: destinationValue)
         else { throw DatabaseError(message: "The saved Watch delivery state is unreadable.") }
-        let command: AurotroneWatchChatDeliveryCommand?
-        let receipt: AurotroneWatchChatDeliveryReceipt?
+        let command: MaxWatchChatDeliveryCommand?
+        let receipt: MaxWatchChatDeliveryReceipt?
         do {
             let commandJSON: String? = row["command_json"]
             command = try commandJSON.map { try JSONDecoder().decode(
-                AurotroneWatchChatDeliveryCommand.self,
+                MaxWatchChatDeliveryCommand.self,
                 from: Data($0.utf8)) }
             let receiptJSON: String? = row["receipt_json"]
             receipt = try receiptJSON.map { try JSONDecoder().decode(
-                AurotroneWatchChatDeliveryReceipt.self,
+                MaxWatchChatDeliveryReceipt.self,
                 from: Data($0.utf8)) }
         } catch {
             throw DatabaseError(message: "The saved Watch delivery payload is unreadable.")
         }
         let gatewayID: String? = row["gateway_id"]
-        let owner = gatewayID.map { AurotroneWatchMessageOwner(
+        let owner = gatewayID.map { MaxWatchMessageOwner(
             gatewayStableID: $0,
             routeGeneration: row["route_generation"]) }
-        return AurotroneWatchMessageEntry(
+        return MaxWatchMessageEntry(
             kind: row["kind"],
             commandId: row["command_id"],
             owner: owner,

@@ -108,7 +108,7 @@ final class QuickChatWindowPicker {
             _ = await PermissionManager.ensure([.screenRecording], interactive: true)
         })
     {
-        let logging = LoggingService(subsystem: "ai.aurotrone.quickchat-picker")
+        let logging = LoggingService(subsystem: "ai.max.quickchat-picker")
         let feedbackClient: any AutomationFeedbackClient = NoopAutomationFeedbackClient()
         let applications = applicationService ?? ApplicationService(feedbackClient: feedbackClient)
 
@@ -199,8 +199,8 @@ final class QuickChatWindowPicker {
         }
         let alert = NSAlert()
         alert.messageText = mode == .window
-            ? String(localized: "Allow Aurotrone to capture windows")
-            : String(localized: "Allow Aurotrone to capture a screen area")
+            ? String(localized: "Allow Max to capture windows")
+            : String(localized: "Allow Max to capture a screen area")
         alert.informativeText = String(localized: "Sending a screenshot uses macOS Screen Recording access.")
         alert.addButton(withTitle: String(localized: "Grant Access"))
         alert.addButton(withTitle: String(localized: "Cancel"))

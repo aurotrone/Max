@@ -1,23 +1,23 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("Chat message metadata")
 struct ChatMessageMetadataTests {
     @Test
     func `only copied messages keep the context marker through cache encoding`() throws {
-        let history = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data("""
+        let history = try JSONDecoder().decode(MaxChatHistoryPayload.self, from: Data("""
         {"sessionKey":"agent:main:review","messages":[
-          {"role":"user","content":"Same","__aurotrone":{"transcriptPosition":{"rawSeq":1,"inherited":true}}},
-          {"role":"user","content":"Same","__aurotrone":{"transcriptPosition":{"rawSeq":2}}}
+          {"role":"user","content":"Same","__max":{"transcriptPosition":{"rawSeq":1,"inherited":true}}},
+          {"role":"user","content":"Same","__max":{"transcriptPosition":{"rawSeq":2}}}
         ]}
         """.utf8))
         let rows = try #require(history.messages)
-        let messages = try rows.map { try GatewayPayloadDecoding.decode($0, as: AurotroneChatMessage.self) }
+        let messages = try rows.map { try GatewayPayloadDecoding.decode($0, as: MaxChatMessage.self) }
         #expect(messages.map(\.isInheritedContext) == [true, false])
         let encoded = try JSONEncoder().encode(messages)
-        let restored = try JSONDecoder().decode([AurotroneChatMessage].self, from: encoded)
+        let restored = try JSONDecoder().decode([MaxChatMessage].self, from: encoded)
         #expect(restored.map(\.isInheritedContext) == [true, false])
     }
 
@@ -26,18 +26,18 @@ struct ChatMessageMetadataTests {
         let raw = """
         {"role":"assistant","content":"Reply","timestamp":1780000000000,"model":"provider/model-a"}
         """
-        let history = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data("""
+        let history = try JSONDecoder().decode(MaxChatHistoryPayload.self, from: Data("""
         {"sessionKey":"agent:main:main","messages":[\(raw)]}
         """.utf8))
-        let event = try JSONDecoder().decode(AurotroneChatEventPayload.self, from: Data("""
+        let event = try JSONDecoder().decode(MaxChatEventPayload.self, from: Data("""
         {"state":"final","message":\(raw)}
         """.utf8))
         for payload in try [#require(history.messages?.first), #require(event.message)] {
-            let message = try GatewayPayloadDecoding.decode(payload, as: AurotroneChatMessage.self)
+            let message = try GatewayPayloadDecoding.decode(payload, as: MaxChatMessage.self)
             let restored = try JSONDecoder().decode(
-                AurotroneChatMessage.self,
+                MaxChatMessage.self,
                 from: JSONEncoder()
-                    .encode(#require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([message]).first)))
+                    .encode(#require(MaxChatSQLiteTranscriptCache.cacheableMessages([message]).first)))
             #expect(restored.model == "provider/model-a")
             #expect(restored.timestamp == 1_780_000_000_000)
         }
@@ -73,8 +73,8 @@ struct ChatMessageMetadataTests {
     }
 
     @Test(arguments: [
-        #""__aurotrone":{"runId":"other"}"#,
-        #""__aurotrone":{"turnBoundary":true}"#,
+        #""__max":{"runId":"other"}"#,
+        #""__max":{"turnBoundary":true}"#,
         #""senderLabel":"Another agent""#,
         #""senderSession":{"sessionKey":"agent:other:main","label":"Other"}"#,
         #""phase":"final_answer""#,
@@ -82,21 +82,21 @@ struct ChatMessageMetadataTests {
     func `recorded group boundaries retain separate footers after cache round trip`(fields: String) throws {
         let first = try self.message()
         let next = try self.message(fields: fields)
-        let cached = try #require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([next]).first)
-        let restored = try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONEncoder().encode(cached))
+        let cached = try #require(MaxChatSQLiteTranscriptCache.cacheableMessages([next]).first)
+        let restored = try JSONDecoder().decode(MaxChatMessage.self, from: JSONEncoder().encode(cached))
         #expect(self.footers([first, restored]).count == 2)
     }
 
     @Test
     func `user steers group by execution identity and split on sender or transport`() throws {
-        let first = try self.message(role: "user", fields: #""__aurotrone":{"steerTargetRunId":"run"}"#)
-        let next = try self.message(role: "user", fields: #""__aurotrone":{"steerTargetRunId":"run"}"#)
+        let first = try self.message(role: "user", fields: #""__max":{"steerTargetRunId":"run"}"#)
+        let next = try self.message(role: "user", fields: #""__max":{"steerTargetRunId":"run"}"#)
         let otherSender = try self.message(
             role: "user",
-            fields: #""__aurotrone":{"steerTargetRunId":"run","senderName":"Other"}"#)
+            fields: #""__max":{"steerTargetRunId":"run","senderName":"Other"}"#)
         let otherClient = try self.message(
             role: "user",
-            fields: #""__aurotrone":{"steerTargetRunId":"run","transport":{"clients":[{"id":"aurotrone-macos","mode":"ui"}]}}"#)
+            fields: #""__max":{"steerTargetRunId":"run","transport":{"clients":[{"id":"max-macos","mode":"ui"}]}}"#)
         #expect(self.footers([first, next]).count == 1)
         #expect(self.footers([first, otherSender]).count == 2)
         #expect(self.footers([first, otherClient]).count == 2)
@@ -108,7 +108,7 @@ struct ChatMessageMetadataTests {
         let first = try self.message()
         let tool = try self.message(role: "toolResult")
         let commentary = try self.message(fields: #""phase":"commentary""#)
-        let marker = try self.message(role: "system", fields: #""__aurotrone":{"kind":"compaction"}"#)
+        let marker = try self.message(role: "system", fields: #""__max":{"kind":"compaction"}"#)
         let answer = try self.message()
         let metadata = self.footers([first, tool, commentary, marker, answer])
         #expect(Set(metadata.keys) == [first.id, answer.id])
@@ -126,8 +126,8 @@ struct ChatMessageMetadataTests {
 
     @Test
     func `active replies have no metadata while previous completed groups keep theirs`() throws {
-        let first = try self.message(fields: #""__aurotrone":{"runId":"done"}"#)
-        let active = try self.message(fields: #""__aurotrone":{"runId":"active"}"#)
+        let first = try self.message(fields: #""__max":{"runId":"done"}"#)
+        let active = try self.message(fields: #""__max":{"runId":"active"}"#)
         let user = try self.message(role: "user")
         let rows = ChatTranscriptRow.build(from: [first, active, user])
         let metadata = ChatTranscriptRow.footerMetadata(
@@ -218,7 +218,7 @@ struct ChatMessageMetadataTests {
 
     @Test
     func `a completed reply footer carries the working time of its own run`() throws {
-        let reply = try self.message(fields: #""__aurotrone":{"runId":"run-1"}"#)
+        let reply = try self.message(fields: #""__max":{"runId":"run-1"}"#)
         let metadata = ChatTranscriptRow.footerMetadata(
             in: ChatTranscriptRow.build(from: [reply]),
             activeRunIDs: [],
@@ -229,7 +229,7 @@ struct ChatMessageMetadataTests {
     }
 
     private func footers(
-        _ messages: [AurotroneChatMessage],
+        _ messages: [MaxChatMessage],
         hiddenIDs: Set<UUID> = []) -> [UUID: ChatMessageMetadata]
     {
         ChatTranscriptRow.footerMetadata(
@@ -243,9 +243,9 @@ struct ChatMessageMetadataTests {
         role: String = "assistant",
         timestamp: Double = 1000,
         model: String = "\"provider/model-a\"",
-        fields: String = "") throws -> AurotroneChatMessage
+        fields: String = "") throws -> MaxChatMessage
     {
-        try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
+        try JSONDecoder().decode(MaxChatMessage.self, from: Data("""
         {"role":"\(role)","content":"Message","timestamp":\(timestamp),"model":\(model)\(fields.isEmpty ? "" : "," + fields)}
         """.utf8))
     }

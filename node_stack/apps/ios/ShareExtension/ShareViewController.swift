@@ -2,8 +2,8 @@ import Foundation
 import ImageIO
 import Intents
 import LinkPresentation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import os
 import PDFKit
 import UIKit
@@ -34,7 +34,7 @@ final class ShareViewController: UIViewController {
         var attachmentError: ShareImageProcessor.ProcessError?
     }
 
-    private let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "ShareExtension")
+    private let logger = Logger(subsystem: "ai.maxfoundation.app", category: "ShareExtension")
     private let composeView = ShareComposeView()
     private var draftTask: Task<Void, Never>?
     private var isSending = false
@@ -252,15 +252,15 @@ final class ShareViewController: UIViewController {
     {
         guard let config = ShareGatewayRelaySettings.loadConfigDiscardingUnscopedDeviceAuth() else {
             throw Self.gatewayError(10, message: NSLocalizedString(
-                "Aurotrone is not connected to a gateway yet.",
+                "Max is not connected to a gateway yet.",
                 comment: "Share extension missing gateway error"))
         }
         guard config.requiresForegroundSignIn != true else {
             throw NSError(
-                domain: "AurotroneShare",
+                domain: "MaxShare",
                 code: 12,
                 userInfo: [NSLocalizedDescriptionKey: NSLocalizedString(
-                    "This gateway uses Cloudflare Access. Open Aurotrone and send from the app; your share stays here.",
+                    "This gateway uses Cloudflare Access. Open Max and send from the app; your share stays here.",
                     comment: "Share extension foreground browser sign-in requirement")])
         }
         guard let url = URL(string: config.gatewayURLString) else {
@@ -290,7 +290,7 @@ final class ShareViewController: UIViewController {
                 BridgeInvokeResponse(
                     id: req.id,
                     ok: false,
-                    error: AurotroneNodeError(
+                    error: MaxNodeError(
                         code: .invalidRequest,
                         message: "share extension does not support node invoke"))
             })
@@ -352,14 +352,14 @@ final class ShareViewController: UIViewController {
         guard let suggestion = IOSShareSuggestion(intent: intent, config: config)
         else {
             throw self.gatewayError(13, message: NSLocalizedString(
-                "This suggestion is out of date. Close this sheet, then share to Aurotrone instead.",
+                "This suggestion is out of date. Close this sheet, then share to Max instead.",
                 comment: "A stale share suggestion; choose the app from the share sheet instead"))
         }
         return suggestion
     }
 
     private static func gatewayError(_ code: Int, message: String) -> NSError {
-        NSError(domain: "AurotroneShare", code: code, userInfo: [NSLocalizedDescriptionKey: message])
+        NSError(domain: "MaxShare", code: code, userInfo: [NSLocalizedDescriptionKey: message])
     }
 
     private func extractSharedContent() async -> ExtractedShareContent {

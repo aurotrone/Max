@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 
 struct DeviceSettingsContractTests {
@@ -89,9 +89,9 @@ struct DeviceSettingsContractTests {
 
     @Test func `published JavaScript assigns the global then dispatches the exact event with escaped values`() throws {
         let script = try Self.macSnapshot(withNullableValues: true).javaScript()
-        let prefix = "window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__ = "
-        let suffix = "; window.dispatchEvent(new CustomEvent('aurotrone:native-device-settings-changed', " +
-            "{detail: window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__}));"
+        let prefix = "window.__MAX_NATIVE_DEVICE_SETTINGS__ = "
+        let suffix = "; window.dispatchEvent(new CustomEvent('max:native-device-settings-changed', " +
+            "{detail: window.__MAX_NATIVE_DEVICE_SETTINGS__}));"
         try #require(script.hasPrefix(prefix))
         try #require(script.hasSuffix(suffix))
         let json = script.dropFirst(prefix.count).dropLast(suffix.count)

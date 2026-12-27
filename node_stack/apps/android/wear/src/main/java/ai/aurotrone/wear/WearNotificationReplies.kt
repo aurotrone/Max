@@ -1,4 +1,4 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -101,11 +101,11 @@ internal class WearNotificationReplies(
     try {
       db.block()
     } catch (error: SQLiteException) {
-      Log.w("AurotroneWear", "Could not access pending notification replies", error)
+      Log.w("MaxWear", "Could not access pending notification replies", error)
       null
     }
 
   companion object {
-    const val CLEANUP = "ai.aurotrone.wear.EXPIRE_NOTIFICATION_REPLIES"
+    const val CLEANUP = "ai.max.wear.EXPIRE_NOTIFICATION_REPLIES"
   }
 }

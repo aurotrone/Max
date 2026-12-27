@@ -1,39 +1,39 @@
 import AppKit
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import OSLog
 import SwiftUI
 
-private let webChatSwiftLogger = Logger(subsystem: "ai.aurotrone", category: "WebChatSwiftUI")
-private let webChatThinkingLevelDefaultsKey = "aurotrone.webchat.thinkingLevel"
-private let webChatVerboseLevelDefaultsKey = "aurotrone.webchat.verboseLevel"
+private let webChatSwiftLogger = Logger(subsystem: "ai.max", category: "WebChatSwiftUI")
+private let webChatThinkingLevelDefaultsKey = "max.webchat.thinkingLevel"
+private let webChatVerboseLevelDefaultsKey = "max.webchat.verboseLevel"
 
 private enum WebChatSwiftUILayout {
     static let windowSize = NSSize(width: 960, height: 700)
     static let windowMinSize = NSSize(width: 640, height: 420)
-    static let windowFrameAutosaveName = "AurotroneChatWindow"
+    static let windowFrameAutosaveName = "MaxChatWindow"
 }
 
 enum WebChatTracePreferences {
-    static func displayOptions(defaults: UserDefaults = AppDefaults.standard) -> AurotroneChatDisplayOptions {
+    static func displayOptions(defaults: UserDefaults = AppDefaults.standard) -> MaxChatDisplayOptions {
         if let legacyValue = defaults.object(
-            forKey: AurotroneChatWindowShell.assistantTraceDefaultsKey) as? Bool
+            forKey: MaxChatWindowShell.assistantTraceDefaultsKey) as? Bool
         {
             for key in [
-                AurotroneChatWindowShell.assistantReasoningDefaultsKey,
-                AurotroneChatWindowShell.assistantToolActivityDefaultsKey,
+                MaxChatWindowShell.assistantReasoningDefaultsKey,
+                MaxChatWindowShell.assistantToolActivityDefaultsKey,
             ] where defaults.object(forKey: key) == nil {
                 defaults.set(legacyValue, forKey: key)
             }
         }
 
-        var options: AurotroneChatDisplayOptions = []
-        if defaults.object(forKey: AurotroneChatWindowShell.assistantReasoningDefaultsKey) as? Bool ?? true {
+        var options: MaxChatDisplayOptions = []
+        if defaults.object(forKey: MaxChatWindowShell.assistantReasoningDefaultsKey) as? Bool ?? true {
             options.insert(.reasoning)
         }
-        if defaults.object(forKey: AurotroneChatWindowShell.assistantToolActivityDefaultsKey) as? Bool ?? true {
+        if defaults.object(forKey: MaxChatWindowShell.assistantToolActivityDefaultsKey) as? Bool ?? true {
             options.insert(.toolActivity)
         }
         return options
@@ -44,7 +44,7 @@ enum WebChatTracePreferences {
 /// installs toolbar items. Keep the full-window chat's titlebar merged.
 private final class WebChatWindow: ExperienceWindow {
     var pinnedTitle: String?
-    weak var webConversation: AurotroneWebConversation?
+    weak var webConversation: MaxWebConversation?
 
     override func toggleToolbarShown(_ sender: Any?) {
         guard self.webConversation?.ownsConversation != true else { return }
@@ -77,12 +77,12 @@ private final class WebChatWindow: ExperienceWindow {
     }
 }
 
-struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
+struct MacGatewayChatTransport: MaxChatGatewayTransport {
     var chatGatewayAgentID: String? {
         self.fixedAgentID ?? self.routingIdentity.currentAgentID()
     }
 
-    func requestChatGateway(_ request: AurotroneChatGatewayRequest) async throws -> Data {
+    func requestChatGateway(_ request: MaxChatGatewayRequest) async throws -> Data {
         try await self.connection.request(request)
     }
 
@@ -135,7 +135,7 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
         self.routingIdentity.update(defaultGlobalAgentID: agentID)
     }
 
-    func scoped(toAgentID agentID: String) -> (any AurotroneChatTransport)? {
+    func scoped(toAgentID agentID: String) -> (any MaxChatTransport)? {
         MacGatewayChatTransport(
             connection: self.connection,
             outboxGatewayID: self.outboxGatewayID,
@@ -166,16 +166,16 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
 
     func requireCurrentOutboxGateway() async throws {
         guard await self.currentOutboxGatewayMatchesConnection() else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
     }
 
-    func sessionTarget(for sessionKey: String, overrideAgentID: String? = nil) -> AurotroneChatSessionTarget {
-        AurotroneChatSessionTarget.resolve(
+    func sessionTarget(for sessionKey: String, overrideAgentID: String? = nil) -> MaxChatSessionTarget {
+        MaxChatSessionTarget.resolve(
             sessionKey,
             selectedAgentID: self.chatGatewayAgentID,
             overrideAgentID: overrideAgentID ??
-                (AurotroneChatSessionKey.agentID(from: sessionKey) == nil ? self.fixedAgentID : nil),
+                (MaxChatSessionKey.agentID(from: sessionKey) == nil ? self.fixedAgentID : nil),
             policy: .preserveBareKeys)
     }
 
@@ -183,13 +183,13 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
         true
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         try await self.requestHistory(sessionKey: sessionKey, cursor: nil, inputRunIDs: [])
     }
 
     func requestHistory(
         sessionKey: String,
-        cursor: String) async throws -> AurotroneChatHistoryPayload
+        cursor: String) async throws -> MaxChatHistoryPayload
     {
         try await self.requestHistory(sessionKey: sessionKey, cursor: cursor, inputRunIDs: [])
     }
@@ -197,7 +197,7 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
     func requestHistory(
         sessionKey: String,
         cursor: String?,
-        inputRunIDs: [String]) async throws -> AurotroneChatHistoryPayload
+        inputRunIDs: [String]) async throws -> MaxChatHistoryPayload
     {
         let route = cursor == nil ? nil : await self.connection.captureRoute()
         if cursor != nil, route == nil { throw CancellationError() }
@@ -223,17 +223,17 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
 
     func fetchProgressCard(sessionKey: String, agentID: String?) async throws -> ProgressCard? {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let data = try await self.progressCardRequest(AurotroneChatGatewayRequests.progressCardGet(
+        let data = try await self.progressCardRequest(MaxChatGatewayRequests.progressCardGet(
             sessionKey: target.sessionKey,
             agentID: target.agentID))
-        return try AurotroneChatGatewayPayloadCodec.decodeProgressCard(
+        return try MaxChatGatewayPayloadCodec.decodeProgressCard(
             data,
-            agentID: AurotroneChatSessionKey.agentID(from: target.sessionKey) ?? target.agentID)
+            agentID: MaxChatSessionKey.agentID(from: target.sessionKey) ?? target.agentID)
     }
 
     func clearProgressCard(sessionKey: String, agentID: String?, expectedRevision: Int) async throws {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        _ = try await self.progressCardRequest(AurotroneChatGatewayRequests.progressCardClear(
+        _ = try await self.progressCardRequest(MaxChatGatewayRequests.progressCardClear(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             expectedRevision: expectedRevision))
@@ -242,17 +242,17 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
     func refreshProgressCard(
         sessionKey: String,
         agentID: String?,
-        idempotencyKey: String) async throws -> AurotroneChatProgressCardRefreshResult
+        idempotencyKey: String) async throws -> MaxChatProgressCardRefreshResult
     {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let data = try await self.progressCardRequest(AurotroneChatGatewayRequests.progressCardRefresh(
+        let data = try await self.progressCardRequest(MaxChatGatewayRequests.progressCardRefresh(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             idempotencyKey: idempotencyKey))
-        return try AurotroneChatGatewayPayloadCodec.decodeProgressCardRefresh(data)
+        return try MaxChatGatewayPayloadCodec.decodeProgressCardRefresh(data)
     }
 
-    private func progressCardRequest(_ request: AurotroneChatGatewayRequest) async throws -> Data {
+    private func progressCardRequest(_ request: MaxChatGatewayRequest) async throws -> Data {
         // Another Gateway can hold the same session key and card revision. The socket is used only while
         // this window's pinned Gateway is the connected one: checked before the capture and before the send.
         try await self.requireCurrentOutboxGateway()
@@ -262,7 +262,7 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
                 .progressCardAgentScope,
                 ifCurrentServerLease: route) else { throw CancellationError() }
             guard supported else {
-                throw AurotroneChatProgressCardError.ownerScopeUnavailable
+                throw MaxChatProgressCardError.ownerScopeUnavailable
             }
         }
         try await self.requireCurrentOutboxGateway()
@@ -271,10 +271,10 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
 
     func resolveInlineWidgetResource(
         path: String,
-        replacing failedResource: AurotroneChatWidgetResource?) async -> AurotroneChatWidgetResource?
+        replacing failedResource: MaxChatWidgetResource?) async -> MaxChatWidgetResource?
     {
         // Node mode may still own a different Gateway; widgets follow this chat connection.
-        await AurotroneChatWidgetURLResolver.resolveResource(
+        await MaxChatWidgetURLResolver.resolveResource(
             target: path,
             replacing: failedResource,
             currentSurfaceRoutes: {
@@ -289,16 +289,16 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
     func resolveInlineWidgetURL(path: String, replacing failedURL: URL?) async -> URL? {
         await self.resolveInlineWidgetResource(
             path: path,
-            replacing: failedURL.map { AurotroneChatWidgetResource(url: $0) })?.url
+            replacing: failedURL.map { MaxChatWidgetResource(url: $0) })?.url
     }
 
-    func acquireModelSignInContext(agentID: String?) async -> AurotroneChatModelSignInContext? {
+    func acquireModelSignInContext(agentID: String?) async -> MaxChatModelSignInContext? {
         guard let lease = await self.connection.captureServerLease(),
               await self.connection.supportsServerMethod("models.authLogin", ifCurrentServerLease: lease) == true,
               let agentID = agentID ?? self.chatGatewayAgentID
         else { return nil }
         let connection = self.connection
-        return AurotroneChatModelSignInContext(
+        return MaxChatModelSignInContext(
             agentID: agentID,
             request: { method, params in
                 try await connection.request(
@@ -309,24 +309,24 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
 
     func loadModelCatalog(
         sessionKey: String,
-        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
+        agentID: String?) async throws -> MaxChatModelCatalogSnapshot
     {
         let lease = try await self.connection.acquireServerLease()
         guard await self.connection.supportsServerCapability(
             .publishedModelCatalog, ifCurrentServerLease: lease) == true
         else {
-            return AurotroneChatModelCatalogSnapshot(choices: [], availabilityIsSessionScoped: false)
+            return MaxChatModelCatalogSnapshot(choices: [], availabilityIsSessionScoped: false)
         }
-        let request = AurotroneChatGatewayRequests.modelsList(agentID: agentID, sessionKey: sessionKey)
+        let request = MaxChatGatewayRequests.modelsList(agentID: agentID, sessionKey: sessionKey)
         let data = try await self.connection.request(
             request, ifCurrentServerLease: lease)
-        return try AurotroneChatGatewayPayloadCodec.decodeModelCatalog(data)
+        return try MaxChatGatewayPayloadCodec.decodeModelCatalog(data)
     }
 
-    func acquireSwarmRouteLease() async -> AurotroneChatSwarmRouteLease? {
+    func acquireSwarmRouteLease() async -> MaxChatSwarmRouteLease? {
         guard let lease = await self.connection.captureServerLease() else { return nil }
         let transport = self
-        return AurotroneChatSwarmRouteLease(
+        return MaxChatSwarmRouteLease(
             isEnabled: { sessionKey in
                 try await transport.isSwarmEnabled(sessionKey: sessionKey, serverLease: lease)
             },
@@ -339,17 +339,17 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
         sessionKey: String,
         serverLease: GatewayConnection.ServerLease) async throws -> Bool
     {
-        let request = AurotroneChatGatewayRequests.chatMetadata(
+        let request = MaxChatGatewayRequests.chatMetadata(
             sessionKey: sessionKey,
             fallbackAgentID: self.chatGatewayAgentID)
         let data = try await self.connection.request(request, ifCurrentServerLease: serverLease)
-        return try JSONDecoder().decode(AurotroneChatMetadataCapabilities.self, from: data).swarmEnabled
+        return try JSONDecoder().decode(MaxChatMetadataCapabilities.self, from: data).swarmEnabled
     }
 
     func listSessions(
         limit: Int?,
         search: String?,
-        archived: Bool) async throws -> AurotroneChatSessionsListResponse
+        archived: Bool) async throws -> MaxChatSessionsListResponse
     {
         try await self.listSessions(
             limit: limit,
@@ -362,7 +362,7 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
         limit: Int?,
         search: String?,
         archived: Bool,
-        agentID: String?) async throws -> AurotroneChatSessionsListResponse
+        agentID: String?) async throws -> MaxChatSessionsListResponse
     {
         let request = self.sessionsListRequest(
             limit: limit,
@@ -370,10 +370,10 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
             archived: archived,
             agentID: agentID)
         let data = try await connection.request(request)
-        var decoded = try AurotroneChatGatewayPayloadCodec.decodeSessionsList(
+        var decoded = try MaxChatGatewayPayloadCodec.decodeSessionsList(
             data, agentID: request.params["agentId"]?.value as? String)
         if decoded.defaults == nil {
-            decoded.defaults = AurotroneChatSessionsDefaults(model: nil, contextTokens: nil)
+            decoded.defaults = MaxChatSessionsDefaults(model: nil, contextTokens: nil)
         }
         decoded.defaults?.mainSessionKey = await self.connection.cachedMainSessionKey()
         return decoded
@@ -383,9 +383,9 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
         limit: Int?,
         search: String?,
         archived: Bool,
-        agentID: String? = nil) -> AurotroneChatGatewayRequest
+        agentID: String? = nil) -> MaxChatGatewayRequest
     {
-        AurotroneChatGatewayRequests.sessionsList(
+        MaxChatGatewayRequests.sessionsList(
             limit: limit,
             search: search,
             archived: archived,
@@ -394,10 +394,10 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
 
     private func listChildSessions(
         parentKey: String,
-        serverLease: GatewayConnection.ServerLease) async throws -> AurotroneChatChildSessionsResult
+        serverLease: GatewayConnection.ServerLease) async throws -> MaxChatChildSessionsResult
     {
-        try await AurotroneChatChildSessionPager.collect { offset in
-            let request = AurotroneChatGatewayRequests.sessionsList(
+        try await MaxChatChildSessionPager.collect { offset in
+            let request = MaxChatGatewayRequests.sessionsList(
                 limit: 10000,
                 search: nil,
                 archived: false,
@@ -406,14 +406,14 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
                 offset: offset,
                 configuredAgentsOnly: true)
             let data = try await self.connection.request(request, ifCurrentServerLease: serverLease)
-            return try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: data)
+            return try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: data)
         }
     }
 
     func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
+        patch: MaxChatSessionSettingsPatch) async throws -> MaxChatModelPatchResult?
     {
         try await self.patchSessionSettings(
             sessionKey: sessionKey,
@@ -425,13 +425,13 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
     private func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: AurotroneChatSessionSettingsPatch,
-        serverLease: GatewayConnection.ServerLease?) async throws -> AurotroneChatModelPatchResult?
+        patch: MaxChatSessionSettingsPatch,
+        serverLease: GatewayConnection.ServerLease?) async throws -> MaxChatModelPatchResult?
     {
         var settingsLease = serverLease
         if settingsLease == nil, patch.requiresSessionSettingsContract || patch.requiresSessionSettingsCAS {
             guard let capturedLease = await self.connection.captureServerLease() else {
-                throw AurotroneChatTransportSendError.notDispatched
+                throw MaxChatTransportSendError.notDispatched
             }
             settingsLease = capturedLease
         }
@@ -448,7 +448,7 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
             false
         }
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let request = try AurotroneChatGatewayRequests.patchSessionSettings(
+        let request = try MaxChatGatewayRequests.patchSessionSettings(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             patch: patch,
@@ -460,14 +460,14 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
         } else {
             try await self.connection.request(request)
         }
-        return try JSONDecoder().decode(AurotroneChatModelPatchResult.self, from: data)
+        return try JSONDecoder().decode(MaxChatModelPatchResult.self, from: data)
     }
 
-    func acquireSessionSettingsRouteLease() async -> AurotroneChatSessionSettingsRouteLease? {
+    func acquireSessionSettingsRouteLease() async -> MaxChatSessionSettingsRouteLease? {
         guard await self.currentOutboxGatewayMatchesConnection() else { return nil }
         guard let serverLease = await connection.captureServerLease() else { return nil }
         let transport = self
-        return AurotroneChatSessionSettingsRouteLease { sessionKey, agentID, patch in
+        return MaxChatSessionSettingsRouteLease { sessionKey, agentID, patch in
             try await transport.requireCurrentOutboxGateway()
             return try await transport.patchSessionSettings(
                 sessionKey: sessionKey,
@@ -482,7 +482,7 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         let target = self.sessionTarget(for: sessionKey)
         return try await self.withNativeSendOwnership(target) {
@@ -503,11 +503,11 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         try await self.sendMessage(
             sessionKey: sessionKey,
-            target: AurotroneChatSendTarget(
+            target: MaxChatSendTarget(
                 agentID: agentID,
                 expectedSessionRoutingContract: expectedSessionRoutingContract,
                 expectedSessionSettings: nil),
@@ -519,11 +519,11 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
 
     func sendMessage(
         sessionKey: String,
-        target sendTarget: AurotroneChatSendTarget,
+        target sendTarget: MaxChatSendTarget,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         let target = self.sessionTarget(for: sessionKey)
         try await self.requireCurrentOutboxGateway()
@@ -531,11 +531,11 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
               let supportsRoutingContract = await connection.supportsServerCapability(
                   .chatSendRoutingContract,
                   ifCurrentRoute: route)
-        else { throw AurotroneChatTransportSendError.notDispatched }
+        else { throw MaxChatTransportSendError.notDispatched }
         // Outbox replay is capability-gated in acquireOutboxRouteLease. A
         // live send keeps its captured route on older gateways and omits the
         // unsupported atomic routing field.
-        let guardedContract = AurotroneChatSessionRoutingContract.expectedValue(
+        let guardedContract = MaxChatSessionRoutingContract.expectedValue(
             sendTarget.expectedSessionRoutingContract,
             serverSupportsGuard: supportsRoutingContract)
         return try await self.withNativeSendOwnership(.init(
@@ -558,19 +558,19 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
     }
 
     private func withNativeSendOwnership(
-        _ target: AurotroneChatSessionTarget,
-        send: () async throws -> AurotroneChatSendResponse) async throws -> AurotroneChatSendResponse
+        _ target: MaxChatSessionTarget,
+        send: () async throws -> MaxChatSendResponse) async throws -> MaxChatSendResponse
     {
         let scope = await self.connection.conversationOwnershipScope(
             sessionKey: target.sessionKey, agentID: target.agentID)
         let ownership = self.connection.chatSendOwnership
         // Fence renderer handoffs through send completion. Independent Quick Chat and Talk sends keep their own owner.
-        guard ownership.beginNative(scope) else { throw AurotroneChatSendOwnershipError.webOwned }
+        guard ownership.beginNative(scope) else { throw MaxChatSendOwnershipError.webOwned }
         defer { ownership.endNative(scope) }
         return try await send()
     }
 
-    func acquireOutboxRouteLease() async -> AurotroneChatTransportRouteLeaseResult {
+    func acquireOutboxRouteLease() async -> MaxChatTransportRouteLeaseResult {
         guard self.outboxGatewayID != nil,
               await self.currentOutboxGatewayMatchesConnection()
         else { return .unavailable(reason: nil) }
@@ -581,7 +581,7 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
         else { return .unavailable(reason: nil) }
         guard supportsRoutingContract else {
             return .unavailable(
-                reason: AurotroneChatTransportUpgradeMessage.routingContract,
+                reason: MaxChatTransportUpgradeMessage.routingContract,
                 allowsLiveSend: true)
         }
         let supportsSettingsCAS = await connection.supportsServerCapability(
@@ -591,7 +591,7 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
             ifCurrentRoute: route)
         else { return .unavailable(reason: nil) }
         let routingContract = routingIdentity.contract
-        return .available(AurotroneChatTransportRouteLease(
+        return .available(MaxChatTransportRouteLease(
             sendTargetedMessage: { sessionKey, target, message, thinking, id, attachments in
                 try await self.requireCurrentOutboxGateway()
                 return try await self.withNativeSendOwnership(.init(sessionKey: sessionKey, agentID: target.agentID)) {
@@ -622,12 +622,12 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
             supportsSessionSettingsCAS: supportsSettingsCAS))
     }
 
-    func synthesizeSpeech(text: String) async throws -> AurotroneChatSpeechClip {
+    func synthesizeSpeech(text: String) async throws -> MaxChatSpeechClip {
         // Capture the lease before validating the pinned gateway: a gateway
         // switch after validation then fails the request via the lease guard
         // instead of re-routing the text to the newly selected gateway.
         guard let serverLease = await connection.captureServerLease() else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
         try await self.requireCurrentOutboxGateway()
         let encoded = try JSONEncoder().encode(TtsSpeakParams(text: text))
@@ -636,10 +636,10 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
             params: JSONDecoder().decode([String: AnyCodable].self, from: encoded),
             timeoutMs: 60000,
             ifCurrentServerLease: serverLease)
-        return try AurotroneChatGatewayPayloadCodec.decodeSpeechClip(responseData)
+        return try MaxChatGatewayPayloadCodec.decodeSpeechClip(responseData)
     }
 
-    func loadSourceContext() async -> AurotroneChatSourceContext? {
+    func loadSourceContext() async -> MaxChatSourceContext? {
         guard await self.currentOutboxGatewayMatchesConnection() else { return nil }
         return await self.connection.loadSourceContext()
     }
@@ -652,11 +652,11 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
     func loadMediaArtifact(
         sessionKey: String,
         artifactId: String,
-        kind: AurotroneChatMediaKind,
-        playback: AurotroneChatPlaybackMode?) async throws -> AurotroneChatLoadedMedia?
+        kind: MaxChatMediaKind,
+        playback: MaxChatPlaybackMode?) async throws -> MaxChatLoadedMedia?
     {
         guard let serverLease = await connection.captureServerLease() else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
         let target = self.sessionTarget(for: sessionKey)
         return try await self.connection.loadMediaArtifact(
@@ -674,18 +674,18 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
 
     func waitForRunCompletion(
         runId rawRunId: String,
-        timeoutMs: Int) async -> AurotroneChatRunObservation
+        timeoutMs: Int) async -> MaxChatRunObservation
     {
         let runId = rawRunId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !runId.isEmpty,
               let route = await connection.captureRoute()
         else { return .unavailable }
         do {
-            let request = AurotroneChatGatewayRequests.agentWait(runID: runId, timeoutMs: timeoutMs)
+            let request = MaxChatGatewayRequests.agentWait(runID: runId, timeoutMs: timeoutMs)
             let data = try await connection.request(
                 request,
                 ifCurrentRoute: route)
-            return try AurotroneChatGatewayPayloadCodec.decodeAgentWaitObservation(data)
+            return try MaxChatGatewayPayloadCodec.decodeAgentWaitObservation(data)
         } catch {
             webChatSwiftLogger.warning(
                 "agent.wait failed runId=\(runId, privacy: .public) "
@@ -696,14 +696,14 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
 
     func compactSession(sessionKey: String) async throws {
         let target = self.sessionTarget(for: sessionKey)
-        let request = AurotroneChatGatewayRequests.compactSession(
+        let request = MaxChatGatewayRequests.compactSession(
             sessionKey: target.sessionKey,
             agentID: target.agentID)
         let response = try await connection.request(request, retryTransportFailures: false)
-        try AurotroneSessionsCompactResponse.requireSuccess(from: response)
+        try MaxSessionsCompactResponse.requireSuccess(from: response)
     }
 
-    func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { continuation in
             let task = Task {
                 do {
@@ -713,7 +713,7 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
                 }
 
                 let stream = await self.connection.subscribe(
-                    matching: { AurotroneChatGatewayPayloadCodec.acceptsEvent($0) })
+                    matching: { MaxChatGatewayPayloadCodec.acceptsEvent($0) })
                 var previousLease: GatewayConnection.ServerLease?
                 for await delivery in stream {
                     if Task.isCancelled {
@@ -742,16 +742,16 @@ struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
         }
     }
 
-    static func mapPushToTransportEvent(_ push: GatewayPush) -> AurotroneChatTransportEvent? {
+    static func mapPushToTransportEvent(_ push: GatewayPush) -> MaxChatTransportEvent? {
         switch push {
         case let .snapshot(hello):
             let ok = (try? JSONDecoder().decode(
-                AurotroneGatewayHealthOK.self,
+                MaxGatewayHealthOK.self,
                 from: JSONEncoder().encode(hello.snapshot.health)))?.ok ?? true
             return .health(ok: ok)
 
         case let .event(evt):
-            return AurotroneChatGatewayPayloadCodec.event(from: evt)
+            return MaxChatGatewayPayloadCodec.event(from: evt)
 
         case .seqGap:
             return .seqGap
@@ -771,34 +771,34 @@ private enum MacChatMessageSpeechError: LocalizedError {
 
 @MainActor
 struct MacChatSurface: View {
-    let windowCommands: AurotroneChatWindowCommands
+    let windowCommands: MaxChatWindowCommands
     let sidebarPresence: MacGatewaySidebarPresence?
     let gatewayTarget: DashboardGatewayTarget?
-    @State private var viewModel: AurotroneChatViewModel
+    @State private var viewModel: MaxChatViewModel
     @State private var appState = AppStateStore.shared
     @State private var talkController = TalkModeController.shared
     @State private var audioInputCatalog = MacChatAudioInputCatalog()
-    @AppStorage(AurotroneChatWindowShell.assistantReasoningDefaultsKey, store: AppDefaults.standard)
+    @AppStorage(MaxChatWindowShell.assistantReasoningDefaultsKey, store: AppDefaults.standard)
     private var showsReasoning = WebChatTracePreferences.displayOptions().contains(.reasoning)
-    @AppStorage(AurotroneChatWindowShell.assistantToolActivityDefaultsKey, store: AppDefaults.standard)
+    @AppStorage(MaxChatWindowShell.assistantToolActivityDefaultsKey, store: AppDefaults.standard)
     private var showsToolActivity = WebChatTracePreferences.displayOptions().contains(.toolActivity)
 
     private let conversationController: NativeConversationController?
     private let approvalQueue: ExecApprovalQueueStore?
     private let usesPrimaryAppRuntime: Bool
-    private let speech: AurotroneChatSpeechController
-    private let voiceNoteRecorder: AurotroneVoiceNoteRecorder
+    private let speech: MaxChatSpeechController
+    private let voiceNoteRecorder: MaxVoiceNoteRecorder
 
     init(
-        viewModel: AurotroneChatViewModel,
-        windowCommands: AurotroneChatWindowCommands,
+        viewModel: MaxChatViewModel,
+        windowCommands: MaxChatWindowCommands,
         sidebarPresence: MacGatewaySidebarPresence?,
         gatewayTarget: DashboardGatewayTarget?,
         conversationController: NativeConversationController?,
         usesPrimaryAppRuntime: Bool,
         approvalQueue: ExecApprovalQueueStore?,
-        speech: AurotroneChatSpeechController,
-        voiceNoteRecorder: AurotroneVoiceNoteRecorder)
+        speech: MaxChatSpeechController,
+        voiceNoteRecorder: MaxVoiceNoteRecorder)
     {
         _viewModel = State(initialValue: viewModel)
         self.windowCommands = windowCommands
@@ -812,7 +812,7 @@ struct MacChatSurface: View {
     }
 
     var body: some View {
-        AurotroneChatWindowShell(
+        MaxChatWindowShell(
             viewModel: self.viewModel,
             windowCommands: self.windowCommands,
             detailHost: self.conversationController.map { AnyView(NativeConversationView(controller: $0)) },
@@ -859,7 +859,7 @@ struct MacChatSurface: View {
         appState: AppState,
         talkController: TalkModeController,
         audioInputCatalog: MacChatAudioInputCatalog,
-        isGatewayConnected: Bool) -> AurotroneChatTalkControl?
+        isGatewayConnected: Bool) -> MaxChatTalkControl?
     {
         guard usesPrimaryAppRuntime else { return nil }
         let statusText = if !appState.talkEnabled {
@@ -874,7 +874,7 @@ struct MacChatSurface: View {
             case .speaking: String(localized: "Speaking")
             }
         }
-        return AurotroneChatTalkControl(
+        return MaxChatTalkControl(
             isEnabled: appState.talkEnabled,
             isListening: !talkController.isPaused && talkController.phase == .listening,
             isSpeaking: !talkController.isPaused && talkController.phase == .speaking,
@@ -902,8 +902,8 @@ struct MacChatSurface: View {
             })
     }
 
-    private var displayOptions: AurotroneChatDisplayOptions {
-        var options: AurotroneChatDisplayOptions = []
+    private var displayOptions: MaxChatDisplayOptions {
+        var options: MaxChatDisplayOptions = []
         if self.showsReasoning {
             options.insert(.reasoning)
         }
@@ -913,8 +913,8 @@ struct MacChatSurface: View {
         return options
     }
 
-    private var voiceNoteControl: AurotroneChatVoiceNoteControl {
-        AurotroneChatVoiceNoteControl(
+    private var voiceNoteControl: MaxChatVoiceNoteControl {
+        MaxChatVoiceNoteControl(
             recorder: self.voiceNoteRecorder,
             // Enabled Talk Mode owns microphone admission through teardown,
             // even while its visible phase is thinking or speaking.
@@ -922,11 +922,11 @@ struct MacChatSurface: View {
     }
 
     private static let emptyAssistantIntro = String(localized: "What would you like to work on?")
-    private static let emptyAssistantPrompts: [AurotroneChatView.StarterPrompt] = [
+    private static let emptyAssistantPrompts: [MaxChatView.StarterPrompt] = [
         .init(
             id: "check-status",
-            title: String(localized: "Check Aurotrone status"),
-            prompt: String(localized: "Summarize the current Aurotrone status and tell me what needs attention.")),
+            title: String(localized: "Check Max status"),
+            prompt: String(localized: "Summarize the current Max status and tell me what needs attention.")),
         .init(
             id: "show-capabilities",
             title: String(localized: "What can you do?"),
@@ -948,7 +948,7 @@ private final class WebChatSessionKeyRelay {
 
 @MainActor
 final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
-    private let windowCommands = AurotroneChatWindowCommands()
+    private let windowCommands = MaxChatWindowCommands()
     private let sidebarPresence: MacGatewaySidebarPresence?
     var onResignedKey: (() -> Void)?
 
@@ -966,7 +966,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
     }
 
     private let conversationController: NativeConversationController?
-    private let viewModel: AurotroneChatViewModel
+    private let viewModel: MaxChatViewModel
     private let contentController: NSHostingController<MacChatSurface>
     private var routingIdentityTask: Task<Void, Never>?
     private var window: ExperienceWindow?
@@ -981,7 +981,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
     var onVisibilityChanged: ((Bool) -> Void)?
     /// Fires when the hosted chat switches sessions in place (sidebar,
     /// composer picker, /new) so the owner can track what this surface shows.
-    var onSessionTargetChanged: ((AurotroneChatSessionTarget) -> Void)?
+    var onSessionTargetChanged: ((MaxChatSessionTarget) -> Void)?
 
     convenience init(
         sessionKey: String,
@@ -990,7 +990,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
         connection: GatewayConnection = .shared,
         gatewayID: String? = nil,
         gatewayTarget: DashboardGatewayTarget = .primary,
-        windowTitle: String = "Aurotrone Chat",
+        windowTitle: String = "Max Chat",
         windowAutosaveName: String = WebChatSwiftUILayout.windowFrameAutosaveName)
     {
         // Primary route changes retire the owning window synchronously,
@@ -1020,9 +1020,9 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
         initialDraft: String? = nil,
         connection: GatewayConnection = .shared,
         gatewayTarget: DashboardGatewayTarget? = nil,
-        cachedRoutingIdentity: AurotroneChatSessionRoutingIdentity?,
-        store: AurotroneChatSQLiteTranscriptCache?,
-        windowTitle: String = "Aurotrone Chat",
+        cachedRoutingIdentity: MaxChatSessionRoutingIdentity?,
+        store: MaxChatSQLiteTranscriptCache?,
+        windowTitle: String = "Max Chat",
         windowAutosaveName: String = WebChatSwiftUILayout.windowFrameAutosaveName)
     {
         let explicitAgentID = WebChatRoute.normalizedAgentID(agentID)
@@ -1049,31 +1049,31 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
     init(
         sessionKey: String,
         initialDraft: String? = nil,
-        transport: any AurotroneChatTransport,
+        transport: any MaxChatTransport,
         gatewayTarget: DashboardGatewayTarget? = nil,
         initialActiveAgentID: String? = nil,
         explicitAgentID: String? = nil,
         initialSessionRoutingContract: String? = nil,
-        transcriptCache: (any AurotroneChatTranscriptCache)? = nil,
-        outbox: (any AurotroneChatCommandOutbox)? = nil,
-        windowTitle: String = "Aurotrone Chat",
+        transcriptCache: (any MaxChatTranscriptCache)? = nil,
+        outbox: (any MaxChatCommandOutbox)? = nil,
+        windowTitle: String = "Max Chat",
         windowAutosaveName: String = WebChatSwiftUILayout.windowFrameAutosaveName)
     {
         let initialActiveAgentID = WebChatRoute.normalizedAgentID(initialActiveAgentID)
-        let voiceNoteRecorder = AurotroneVoiceNoteRecorder()
+        let voiceNoteRecorder = MaxVoiceNoteRecorder()
         voiceNoteRecorder.setCaptureAdmissionHandler {
             !AppStateStore.shared.talkEnabled
         }
-        let speech = AurotroneChatSpeechController { text in
+        let speech = MaxChatSpeechController { text in
             guard let transport = transport as? MacGatewayChatTransport else {
                 throw MacChatMessageSpeechError.unsupportedTransport
             }
             return try await transport.synthesizeSpeech(text: text)
         }
         let sessionKeyRelay = WebChatSessionKeyRelay()
-        let conversationOwner: AurotroneWebConversation? = gatewayTarget != nil &&
-            !AppDefaults.standard.bool(forKey: nativeConversationForcedKey) ? AurotroneWebConversation() : nil
-        let vm = AurotroneChatViewModel(
+        let conversationOwner: MaxWebConversation? = gatewayTarget != nil &&
+            !AppDefaults.standard.bool(forKey: nativeConversationForcedKey) ? MaxWebConversation() : nil
+        let vm = MaxChatViewModel(
             sessionKey: sessionKey,
             transport: transport,
             webConversation: conversationOwner,
@@ -1147,9 +1147,9 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
                         vm.syncDeliveryIdentity(
                             activeAgentId: effectiveAgentID,
                             sessionRoutingContract: routingIdentity.contract)
-                        if let store = transcriptCache as? AurotroneChatSQLiteTranscriptCache,
+                        if let store = transcriptCache as? MaxChatSQLiteTranscriptCache,
                            !usesPrimaryAppRuntime || store.gatewayID == MacChatTranscriptCache.currentGatewayID(),
-                           let persistedIdentity = AurotroneChatSessionRoutingIdentity(
+                           let persistedIdentity = MaxChatSessionRoutingIdentity(
                                contract: routingIdentity.contract)
                         {
                             await store.storeSessionRoutingIdentity(persistedIdentity)
@@ -1189,7 +1189,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
     }
 
     static func configureSessionMenus(
-        _ commands: AurotroneChatWindowCommands,
+        _ commands: MaxChatWindowCommands,
         connection: GatewayConnection,
         target: DashboardGatewayTarget?,
         delivery: GatewayConnection.PushDelivery)
@@ -1202,7 +1202,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
               case let .snapshot(hello) = delivery.push else { return }
         let lease = delivery.serverLease
         let base = hello.controluiurl.flatMap(URL.init(string:)) ?? lease.route.url
-        var menuConnection = AurotroneSessionMenuConnection(
+        var menuConnection = MaxSessionMenuConnection(
             hello: hello,
             local: target == .local || (target == .primary && AppStateStore.shared.connectionMode == .local),
             selfProfileID: hello.snapshot.presence.first {
@@ -1332,7 +1332,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
         let stored = defaults.string(forKey: webChatVerboseLevelDefaultsKey)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
-        return AurotroneChatViewModel.verboseLevelOptions.contains(stored ?? "") ? stored : nil
+        return MaxChatViewModel.verboseLevelOptions.contains(stored ?? "") ? stored : nil
     }
 
     static func persistVerbosePreference(_ level: String?, defaults: UserDefaults = AppDefaults.standard) {
@@ -1355,7 +1355,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
         contentViewController: NSHostingController<MacChatSurface>,
         title: String,
         autosaveName: String,
-        webConversation: AurotroneWebConversation?) -> ExperienceWindow
+        webConversation: MaxWebConversation?) -> ExperienceWindow
     {
         let window = WebChatWindow(
             contentRect: NSRect(origin: .zero, size: WebChatSwiftUILayout.windowSize),

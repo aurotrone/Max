@@ -1,9 +1,9 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 private actor DashboardWindowOwnershipAuthGate {
     private var value: String?
@@ -165,7 +165,7 @@ struct DashboardWindowOwnershipTests {
                 token: "before",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -235,7 +235,7 @@ struct DashboardWindowOwnershipTests {
                 token: "initial",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -290,7 +290,7 @@ struct DashboardWindowOwnershipTests {
                 token: "before",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -341,7 +341,7 @@ struct DashboardWindowOwnershipTests {
                 token: "before",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             reusingWindow: originalWindow,
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
@@ -384,7 +384,7 @@ struct DashboardWindowOwnershipTests {
                 token: "initial",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             reusingWindow: originalWindow,
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
@@ -440,7 +440,7 @@ struct DashboardWindowOwnershipTests {
                 token: "initial",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -498,7 +498,7 @@ struct DashboardWindowOwnershipTests {
                 token: "initial",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -535,8 +535,8 @@ struct DashboardWindowOwnershipTests {
         let server = try await DashboardHTTPFixture.start()
         defer { server.stop() }
         let url = server.url("/#token=before")
-        let originalAutosaveName = "AurotroneDashboardWindow-Test-\(UUID().uuidString)"
-        let targetAutosaveName = "AurotroneDashboardWindow-Test-\(UUID().uuidString)"
+        let originalAutosaveName = "MaxDashboardWindow-Test-\(UUID().uuidString)"
+        let targetAutosaveName = "MaxDashboardWindow-Test-\(UUID().uuidString)"
         defer {
             NSWindow.removeFrame(usingName: originalAutosaveName)
             NSWindow.removeFrame(usingName: targetAutosaveName)
@@ -687,7 +687,7 @@ struct DashboardWindowOwnershipTests {
         try await self.expectPresentationProbe(from: probes.stream)
 
         let autosaveName = try #require(controller.window?.frameAutosaveName)
-        #expect(autosaveName.hasPrefix("AurotroneDashboardWindow-Test-"))
+        #expect(autosaveName.hasPrefix("MaxDashboardWindow-Test-"))
         #expect(controller.webView.configuration.websiteDataStore === dataStore)
         #expect(!controller.webView.configuration.websiteDataStore.isPersistent)
         try controller.nativeBrowser.open(tabId: "mac-first", url: server.url("/reader/first"), sessionKey: "")
@@ -727,10 +727,10 @@ struct DashboardWindowOwnershipTests {
         """
         try Data(config.utf8).write(to: URL(fileURLWithPath: configPath))
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": configPath,
-            "AUROTRONE_GATEWAY_PORT": nil,
-            "AUROTRONE_GATEWAY_TOKEN": nil,
-            "AUROTRONE_GATEWAY_PASSWORD": nil,
+            "MAX_CONFIG_PATH": configPath,
+            "MAX_GATEWAY_PORT": nil,
+            "MAX_GATEWAY_TOKEN": nil,
+            "MAX_GATEWAY_PASSWORD": nil,
         ]) {
             let state = AppStateStore.shared
             let originalMode = state.connectionMode

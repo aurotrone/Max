@@ -53,7 +53,7 @@ extension GatewayLaunchAgentManager {
         // Inferred argv is also authority: keep its physical paths across awaits and relaunches.
         return try InstalledServiceCLI(
             prefix: command.map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path },
-            sqliteLibrary: environment["AUROTRONE_SQLITE_LIBRARY"],
+            sqliteLibrary: environment["MAX_SQLITE_LIBRARY"],
             environment: environment,
             usesGeneratedEnvironment: hasEnvironment,
             isInferredLegacyInstall: true,
@@ -90,7 +90,7 @@ extension GatewayLaunchAgentManager {
 
     private static func legacyNodeInstallation(state: URL) throws -> LegacyNodeInstallation {
         let fileManager = FileManager.default
-        let wrapper = state.appendingPathComponent("bin/aurotrone")
+        let wrapper = state.appendingPathComponent("bin/max")
         var operatorWrapper = false
         if fileManager.fileExists(atPath: wrapper.path) {
             let attributes = try fileManager.attributesOfItem(atPath: wrapper.path)
@@ -122,13 +122,13 @@ extension GatewayLaunchAgentManager {
 
     private static func managedNodePackageCommand(nodeRoot: URL, stateDirectory: URL) throws -> [String]? {
         let fileManager = FileManager.default
-        let package = nodeRoot.appendingPathComponent("lib/node_modules/aurotrone")
+        let package = nodeRoot.appendingPathComponent("lib/node_modules/max")
         let manifest = package.appendingPathComponent("package.json")
         guard self.isWithinState(manifest.path, stateDirectory: stateDirectory),
               fileManager.fileExists(atPath: manifest.path) else { return nil }
         let metadata = try JSONSerialization.jsonObject(with: Data(contentsOf: manifest)) as? [String: Any]
-        guard metadata?["name"] as? String == "aurotrone" else { return nil }
-        for entry in ["dist/entry.js", "aurotrone.mjs"] {
+        guard metadata?["name"] as? String == "max" else { return nil }
+        for entry in ["dist/entry.js", "max.mjs"] {
             let command = [
                 nodeRoot.appendingPathComponent("bin/node").path,
                 package.appendingPathComponent(entry).path,

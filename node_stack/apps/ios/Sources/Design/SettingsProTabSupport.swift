@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 import UIKit
 import UserNotifications
@@ -37,10 +37,10 @@ struct ManualGatewaySecurityRows: View {
     var body: some View {
         Picker(selection: self.$useTLS) {
             Text("Unencrypted")
-                .font(AurotroneType.body)
+                .font(MaxType.body)
                 .tag(false)
             Text("Secure (TLS)")
-                .font(AurotroneType.body)
+                .font(MaxType.body)
                 .tag(true)
         } label: {
             Text("Connection security")
@@ -51,7 +51,7 @@ struct ManualGatewaySecurityRows: View {
 
         if self.showsHelperRow, let helperText = self.presentation.helperText {
             Text(helperText)
-                .font(AurotroneType.footnote)
+                .font(MaxType.footnote)
                 .foregroundStyle(.secondary)
         }
     }
@@ -62,28 +62,28 @@ struct ManualGatewaySecurityRows: View {
 enum SettingsType {
     /// Row labels and action rows.
     static var label: Font {
-        AurotroneType.body
+        MaxType.body
     }
 
     /// Current or read-only value at the trailing edge, in secondary ink.
     static var value: Font {
-        AurotroneType.body
+        MaxType.body
     }
 
     /// Second line of a row with a description, in secondary ink.
     static var description: Font {
-        AurotroneType.subhead
+        MaxType.subhead
     }
 
     /// Section titles, matching the header iOS 26+ draws for a plain titled `Section` in a
     /// grouped list: Body size, regular, sentence case, secondary ink.
     static var sectionTitle: Font {
-        AurotroneType.body
+        MaxType.body
     }
 
     /// Group footers.
     static var footnote: Font {
-        AurotroneType.footnote
+        MaxType.footnote
     }
 }
 
@@ -135,14 +135,14 @@ struct SettingsFootnote: View {
 /// The second Settings row type: label with a description under it, and the trailing value
 /// or control centered on the row, where the short row puts it.
 struct SettingsDescriptionRow<Trailing: View>: View {
-    let label: AurotroneTextValue
-    let description: AurotroneTextValue
+    let label: MaxTextValue
+    let description: MaxTextValue
     let trailing: Trailing
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(
-        _ label: AurotroneTextValue,
-        description: AurotroneTextValue,
+        _ label: MaxTextValue,
+        description: MaxTextValue,
         @ViewBuilder trailing: () -> Trailing)
     {
         self.label = label
@@ -181,16 +181,16 @@ struct SettingsDescriptionRow<Trailing: View>: View {
 }
 
 extension SettingsDescriptionRow where Trailing == SettingsValueText {
-    init(_ label: AurotroneTextValue, description: AurotroneTextValue, value: AurotroneTextValue) {
+    init(_ label: MaxTextValue, description: MaxTextValue, value: MaxTextValue) {
         self.init(label, description: description) { SettingsValueText(value) }
     }
 }
 
 /// Trailing value text: the value role's font and ink.
 struct SettingsValueText: View {
-    let value: AurotroneTextValue
+    let value: MaxTextValue
 
-    init(_ value: AurotroneTextValue) {
+    init(_ value: MaxTextValue) {
         self.value = value
     }
 
@@ -255,11 +255,11 @@ struct SettingsInputRow<Content: View>: View {
 /// the row keeps one line and truncates in the middle (`LabeledContent` would wrap it under
 /// the label instead); accessibility sizes stack the full value under the label.
 struct SettingsDetailRow: View {
-    let label: AurotroneTextValue
-    let value: AurotroneTextValue
+    let label: MaxTextValue
+    let value: MaxTextValue
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(_ label: AurotroneTextValue, value: AurotroneTextValue) {
+    init(_ label: MaxTextValue, value: MaxTextValue) {
         self.label = label
         self.value = value
     }
@@ -296,7 +296,7 @@ struct SettingsRowAccessory: View {
 
     var body: some View {
         Image(systemName: self.opensSystemSettings ? "arrow.up.right" : "chevron.right")
-            .font(AurotroneType.footnoteSemiBold)
+            .font(MaxType.footnoteSemiBold)
             .foregroundStyle(.tertiary)
             .accessibilityHidden(true)
     }
@@ -304,8 +304,8 @@ struct SettingsRowAccessory: View {
 
 /// A short row whose value is a state (never an action word) and whose whole row is the control.
 struct SettingsStateRow: View {
-    let label: AurotroneTextValue
-    let value: AurotroneTextValue
+    let label: MaxTextValue
+    let value: MaxTextValue
     let opensSystemSettings: Bool
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -394,14 +394,14 @@ struct SettingsBuildMetadataStrip: View {
                     self.copyCommit()
                 } label: {
                     Text("Copy full commit hash")
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                 }
             }
             Button {
                 self.copyBuildInfo()
             } label: {
                 Text("Copy build info")
-                    .font(AurotroneType.subheadSemiBold)
+                    .font(MaxType.subheadSemiBold)
             }
         }
         .contextMenu {
@@ -411,7 +411,7 @@ struct SettingsBuildMetadataStrip: View {
                 } label: {
                     Label {
                         Text("Copy Commit")
-                            .font(AurotroneType.subheadSemiBold)
+                            .font(MaxType.subheadSemiBold)
                     } icon: {
                         Image(systemName: "number")
                     }
@@ -422,7 +422,7 @@ struct SettingsBuildMetadataStrip: View {
             } label: {
                 Label {
                     Text("Copy Build Info")
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                 } icon: {
                     Image(systemName: "doc.on.doc")
                 }
@@ -457,7 +457,7 @@ struct SettingsBuildMetadataStrip: View {
     private func metadataField(_ field: Field) -> some View {
         VStack(alignment: .center, spacing: 1) {
             Text(field.title)
-                .font(AurotroneType.caption2SemiBold)
+                .font(MaxType.caption2SemiBold)
                 .textCase(.uppercase)
             Group {
                 if let value = field.value {
@@ -466,7 +466,7 @@ struct SettingsBuildMetadataStrip: View {
                     Text("Unavailable")
                 }
             }
-            .font(AurotroneType.monoSmall)
+            .font(MaxType.monoSmall)
             .lineLimit(1)
             .minimumScaleFactor(0.72)
             .environment(
@@ -525,9 +525,9 @@ struct SettingsBuildMetadataStrip: View {
 struct SettingsApprovalItem: Identifiable {
     let id: String
     let icon: String
-    let title: AurotroneTextValue
-    let detail: AurotroneTextValue
-    let priority: AurotroneTextValue
+    let title: MaxTextValue
+    let detail: MaxTextValue
+    let priority: MaxTextValue
     let color: Color
 }
 
@@ -537,7 +537,7 @@ struct SettingsApprovalRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: self.item.icon)
-                .font(AurotroneType.captionBold)
+                .font(MaxType.captionBold)
                 .foregroundStyle(.white)
                 .frame(width: 30, height: 30)
                 .background {
@@ -546,16 +546,16 @@ struct SettingsApprovalRow: View {
                 }
             VStack(alignment: .leading, spacing: 2) {
                 self.item.title.text
-                    .font(AurotroneType.subheadSemiBold)
+                    .font(MaxType.subheadSemiBold)
                     .lineLimit(1)
                 self.item.detail.text
-                    .font(AurotroneType.caption2Medium)
+                    .font(MaxType.caption2Medium)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
             self.item.priority.text
-                .font(AurotroneType.captionBold)
+                .font(MaxType.captionBold)
                 .foregroundStyle(self.item.color)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 5)

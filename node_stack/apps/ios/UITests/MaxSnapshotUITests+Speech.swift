@@ -1,7 +1,7 @@
 import UIKit
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func testListenCancelsPreparationAndStopsPlaybackUnderReply() throws {
         for appearance in ["light", "dark"] {
             let app = try self.launchSpeechFixture(appearance: appearance)
@@ -37,7 +37,7 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             appearance: appearance,
-            additionalArguments: ["--aurotrone-speech-fixture", "--aurotrone-no-reactions-fixture"])
+            additionalArguments: ["--max-speech-fixture", "--max-no-reactions-fixture"])
         return try XCTUnwrap(self.app)
     }
 

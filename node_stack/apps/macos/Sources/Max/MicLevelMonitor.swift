@@ -1,5 +1,5 @@
 import AVFoundation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 actor MicLevelMonitor {

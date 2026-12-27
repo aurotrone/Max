@@ -6,8 +6,8 @@ import SwiftUI
 /// transcript up instead of covering it. A status that only informs is a centered pill; one with an
 /// action spans the composer's width. Both are the same height at a given text size.
 struct ChatStatusStripView: View {
-    let viewModel: AurotroneChatViewModel
-    private var strip: AurotroneChatStatusStrip {
+    let viewModel: MaxChatViewModel
+    private var strip: MaxChatStatusStrip {
         self.viewModel.statusStrip
     }
 
@@ -20,7 +20,7 @@ struct ChatStatusStripView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var isPerforming = false
     /// The last status shown, kept in place while a cleared strip fades out.
-    @State private var lastShown: AurotroneChatStatus?
+    @State private var lastShown: MaxChatStatus?
 
     var body: some View {
         let status = self.strip.current ?? self.lastShown
@@ -103,7 +103,7 @@ struct ChatStatusStripView: View {
     private func post(_ failure: ChatRunFailure, recovery: Recovery) {
         let panels = self.panels
         let details = self.$showsDetails
-        let action: AurotroneChatStatus.Action = switch recovery {
+        let action: MaxChatStatus.Action = switch recovery {
         case .signIn:
             .init(title: String(localized: "Sign in")) { panels?.openAccounts() }
         case .changeModel:
@@ -111,9 +111,9 @@ struct ChatStatusStripView: View {
         case .details:
             .init(title: String(localized: "Details")) { details.wrappedValue = true }
         }
-        self.strip.post(AurotroneChatStatus(
+        self.strip.post(MaxChatStatus(
             id: ChatRunFailure.receiptStripID,
-            priority: AurotroneChatStatusPriority.runBlocked - 1,
+            priority: MaxChatStatusPriority.runBlocked - 1,
             text: failure.title,
             tone: .error,
             systemImage: failure.needsSignIn ? "key" : nil,
@@ -121,7 +121,7 @@ struct ChatStatusStripView: View {
             clearing: .onSend))
     }
 
-    private func row(_ status: AurotroneChatStatus) -> some View {
+    private func row(_ status: MaxChatStatus) -> some View {
         HStack(spacing: 10) {
             ZStack {
                 self.mark(status)
@@ -135,8 +135,8 @@ struct ChatStatusStripView: View {
                     .id(status.text)
                     .transition(Self.swap)
             }
-            .font(AurotroneChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
-            .foregroundStyle(AurotroneChatTheme.assistantText)
+            .font(MaxChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
+            .foregroundStyle(MaxChatTheme.assistantText)
             // Room above and below wrapped lines; one line still fits the 44 pt the action sets.
             .padding(.vertical, 10)
             // Full width: the sentence takes the row up to the action, which keeps its own width.
@@ -172,7 +172,7 @@ struct ChatStatusStripView: View {
     /// tail before anything else gives way, as long as a few letters of it still show; otherwise, and at
     /// accessibility sizes, the whole sentence wraps.
     @ViewBuilder
-    private func sentence(_ status: AurotroneChatStatus) -> some View {
+    private func sentence(_ status: MaxChatStatus) -> some View {
         if let name = status.truncatable, !self.dynamicTypeSize.isAccessibilitySize,
            let range = status.text.range(of: name)
         {
@@ -214,18 +214,18 @@ struct ChatStatusStripView: View {
         insertion: .opacity.animation(.easeOut(duration: 0.16).delay(0.1)),
         removal: .opacity.animation(.easeIn(duration: 0.08)))
 
-    private static func markID(_ status: AurotroneChatStatus) -> String {
+    private static func markID(_ status: MaxChatStatus) -> String {
         if status.tone == .progress { return status.progress == nil ? "progress" : "progress-ring" }
         if let provider = status.providerMark { return "provider-\(provider)" }
         return self.symbol(status)
     }
 
-    private static func symbol(_ status: AurotroneChatStatus) -> String {
+    private static func symbol(_ status: MaxChatStatus) -> String {
         if let systemImage = status.systemImage { return systemImage }
         return status.tone == .info ? "info.circle" : "exclamationmark.circle"
     }
 
-    private func mark(_ status: AurotroneChatStatus) -> some View {
+    private func mark(_ status: MaxChatStatus) -> some View {
         ZStack {
             if status.tone == .progress, let progress = status.progress {
                 ChatStatusStripProgressRing(progress: progress)
@@ -233,25 +233,25 @@ struct ChatStatusStripView: View {
                 // The app's spinner in neutral ink: waiting is not an error.
                 ProgressView()
                     .controlSize(.small)
-                    .tint(AurotroneChatTheme.muted)
+                    .tint(MaxChatTheme.muted)
             } else if let provider = status.providerMark {
                 ChatProviderMark(providerID: provider)
             } else if status.tone == .critical {
                 Image(systemName: Self.symbol(status))
-                    .foregroundStyle(AurotroneChatTheme.danger)
+                    .foregroundStyle(MaxChatTheme.danger)
             } else {
                 Image(systemName: Self.symbol(status))
             }
         }
         // The symbol takes the sentence's own size, so it scales with it.
-        .font(AurotroneChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
-        .foregroundStyle(AurotroneChatTheme.assistantText)
+        .font(MaxChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
+        .foregroundStyle(MaxChatTheme.assistantText)
         .frame(minWidth: 20)
         .accessibilityHidden(true)
     }
 
     private struct StripSentence: ViewModifier {
-        let status: AurotroneChatStatus
+        let status: MaxChatStatus
         let hasDetails: Bool
         @Binding var showsDetails: Bool
 
@@ -272,7 +272,7 @@ struct ChatStatusStripView: View {
         }
     }
 
-    private func actionButton(_ action: AurotroneChatStatus.Action) -> some View {
+    private func actionButton(_ action: MaxChatStatus.Action) -> some View {
         Button {
             guard !self.isPerforming else { return }
             self.isPerforming = true
@@ -283,7 +283,7 @@ struct ChatStatusStripView: View {
         } label: {
             // Busy keeps the label's box: the spinner takes its place, the strip does not resize.
             Text(verbatim: action.title)
-                .font(AurotroneChatTypography.body(size: 15, weight: .bold, relativeTo: .subheadline))
+                .font(MaxChatTypography.body(size: 15, weight: .bold, relativeTo: .subheadline))
                 // The action keeps its one line; the sentence wraps instead.
                 .fixedSize()
                 .foregroundStyle(.primary)
@@ -292,7 +292,7 @@ struct ChatStatusStripView: View {
                     if self.isPerforming {
                         ProgressView()
                             .controlSize(.small)
-                            .tint(AurotroneChatTheme.muted)
+                            .tint(MaxChatTheme.muted)
                     }
                 }
                 .padding(.horizontal, 8)
@@ -311,7 +311,7 @@ struct ChatStatusStripView: View {
         let text: String
         let isUrgent: Bool
 
-        init(_ status: AurotroneChatStatus) {
+        init(_ status: MaxChatStatus) {
             self.id = status.id
             self.text = status.text
             self.isUrgent = status.action != nil
@@ -333,10 +333,10 @@ private struct ChatStatusStripProgressRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(AurotroneChatTheme.muted.opacity(0.3), lineWidth: 2)
+            Circle().stroke(MaxChatTheme.muted.opacity(0.3), lineWidth: 2)
             Circle()
                 .trim(from: 0, to: min(max(self.progress, 0), 1))
-                .stroke(AurotroneChatTheme.muted, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .stroke(MaxChatTheme.muted, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(.smooth(duration: 0.24), value: self.progress)
         }
@@ -366,7 +366,7 @@ enum ChatStatusStripMetrics {
 struct ChatModelSignInStrip: ViewModifier {
     static let id = "model-sign-in"
 
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     @Environment(\.openAuroChatComposerPanels) private var panels
 
     func body(content: Content) -> some View {
@@ -385,13 +385,13 @@ struct ChatModelSignInStrip: ViewModifier {
                 String(localized: "Sign in")
             }
             // The owner clears it, so a chat switch that keeps the same model doesn't drop it.
-            self.viewModel.statusStrip.post(AurotroneChatStatus(
+            self.viewModel.statusStrip.post(MaxChatStatus(
                 id: Self.id,
-                priority: AurotroneChatStatusPriority.modelSignIn,
+                priority: MaxChatStatusPriority.modelSignIn,
                 text: message,
                 tone: .error,
                 systemImage: noModel ? "exclamationmark.circle" : "key",
-                action: AurotroneChatStatus.Action(title: title) { panels?.openAccounts() },
+                action: MaxChatStatus.Action(title: title) { panels?.openAccounts() },
                 scope: .app))
         }
     }

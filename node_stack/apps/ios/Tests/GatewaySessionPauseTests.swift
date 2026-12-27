@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Synchronization
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit) struct GatewaySessionPauseTests {
     @Test(.timeLimit(.minutes(1))) @MainActor func `approval refreshes work on the same socket`() async throws {
@@ -180,7 +180,7 @@ import Testing
     }
 
     @Test @MainActor func `credential handoff pause survives node loop exit`() async throws {
-        let state = try TemporaryAurotroneState(instanceID: UUID().uuidString)
+        let state = try TemporaryMaxState(instanceID: UUID().uuidString)
         defer { state.restore() }
         let stableID = "manual|handoff-\(UUID().uuidString)|1"
         let options = Self.nodeOptions(stableID: stableID, allowStoredDeviceAuth: false)
@@ -252,7 +252,7 @@ import Testing
     {
         let registryIsolation = await GatewayRegistryTestIsolation()
         defer { registryIsolation.restore() }
-        let state = try TemporaryAurotroneState(instanceID: "pause-\(UUID().uuidString)")
+        let state = try TemporaryMaxState(instanceID: "pause-\(UUID().uuidString)")
         defer { state.restore() }
         try await withUserDefaults(["gateway.autoconnect": false]) {
             let server = try await NativeGatewayWebSocketFixture.start(
@@ -298,7 +298,7 @@ import Testing
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "aurotrone-ios",
+            clientId: "max-ios",
             clientMode: "node",
             clientDisplayName: "Pause Test",
             allowStoredDeviceAuth: allowStoredDeviceAuth,

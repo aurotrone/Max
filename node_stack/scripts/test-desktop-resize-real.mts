@@ -433,7 +433,7 @@ async function main() {
           "-nolisten",
           "tcp",
           "-desktop",
-          "Aurotrone resize proof",
+          "Max resize proof",
         ]),
       );
       await waitFor(() => tcpReady(port));
@@ -461,7 +461,7 @@ async function main() {
           "xterm",
           [
             "-title",
-            "Aurotrone resize proof",
+            "Max resize proof",
             "-geometry",
             "100x30+0+0",
             "-fa",
@@ -552,7 +552,7 @@ async function main() {
     const fixture = {
       bootstrapReceipt: {
         bundleHash: bundle.bundleHash,
-        aurotroneVersion: bundle.aurotroneVersion,
+        maxVersion: bundle.maxVersion,
         protocolFeatures: [...bundle.protocolFeatures],
       },
       ssh: {
@@ -611,9 +611,9 @@ async function main() {
             {
               timeoutMs: 240_000,
               env: {
-                AUROTRONE_DESKTOP_REAL_FIXTURE: fixtureFile,
-                AUROTRONE_UI_E2E_ARTIFACT_DIR: raw,
-                AUROTRONE_UI_E2E_DIAGNOSTIC_DIR: diagnosticDirectory,
+                MAX_DESKTOP_REAL_FIXTURE: fixtureFile,
+                MAX_UI_E2E_ARTIFACT_DIR: raw,
+                MAX_UI_E2E_DIAGNOSTIC_DIR: diagnosticDirectory,
               },
             },
           );

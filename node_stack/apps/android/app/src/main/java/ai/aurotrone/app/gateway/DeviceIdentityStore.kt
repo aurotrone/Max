@@ -1,6 +1,6 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
-import ai.aurotrone.app.SecurePrefs
+import ai.max.app.SecurePrefs
 import android.content.Context
 import android.util.Base64
 import kotlinx.serialization.Serializable
@@ -34,7 +34,7 @@ class DeviceIdentityStore private constructor(
   constructor(context: Context) : this(context, SecurePrefs(context))
 
   private val json = Json { ignoreUnknownKeys = true }
-  private val legacyIdentityFile = File(context.filesDir, "aurotrone/identity/device.json")
+  private val legacyIdentityFile = File(context.filesDir, "max/identity/device.json")
 
   @Volatile private var cachedIdentity: DeviceIdentity? = null
 

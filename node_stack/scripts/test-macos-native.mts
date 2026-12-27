@@ -2,8 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { root as openCaptureRoot } from "@aurotrone/fs-safe/root";
-import { readProcessIdentity } from "@aurotrone/proc-safe/identity";
+import { root as openCaptureRoot } from "@max/fs-safe/root";
+import { readProcessIdentity } from "@max/proc-safe/identity";
 import { runWithFailedTrailer } from "./lib/failed-trailer.mts";
 import { runMlxSettingsProducer } from "./lib/macos-mlx-settings-producer.mts";
 import { watchSwiftTestStall } from "./lib/macos-swift-stall.mts";
@@ -172,7 +172,7 @@ await runWithFailedTrailer("macos-native", async () => {
         if (
           ![
             "test/helpers/macos-mlx-settings-producer.ts",
-            "apps/macos/Tests/AurotroneIPCTests/MLXSettingsUpgradeTests.swift",
+            "apps/macos/Tests/MaxIPCTests/MLXSettingsUpgradeTests.swift",
           ].includes(relative)
         ) {
           throw new Error("Unexpected settings overlay");
@@ -222,7 +222,7 @@ await runWithFailedTrailer("macos-native", async () => {
       throw new Error("App-host mode requires an actual .app and compiled test executable.");
     }
     appHostConfiguration = {
-      executable: path.join(app, "Contents/MacOS/AurotroneRecoveryTestHost"),
+      executable: path.join(app, "Contents/MacOS/MaxRecoveryTestHost"),
       testBundle,
       filters,
     };
@@ -245,7 +245,7 @@ await runWithFailedTrailer("macos-native", async () => {
     const home = appHost ? fs.realpathSync(env.HOME) : resourceHome;
     const profile =
       profileMode === "named" || appHost || settingsUpgrade ? `test-${randomUUID()}` : "default";
-    const state = appHost ? path.join(home, `.aurotrone-${profile}`) : path.join(root, "state");
+    const state = appHost ? path.join(home, `.max-${profile}`) : path.join(root, "state");
     const tmp = path.join(root, "tmp");
     const menuCaptures = path.join(root, "menu-captures");
     for (const dir of [resourceHome, state, tmp, menuCaptures]) {
@@ -285,13 +285,13 @@ await runWithFailedTrailer("macos-native", async () => {
       SWIFT_BACKTRACE:
         "enable=yes,interactive=no,color=no,sanitize=yes,threads=crashed,registers=none,images=mentioned",
       NSUnbufferedIO: "YES",
-      AUROTRONE_PROFILE: profile,
-      AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-      AUROTRONE_TEST_MENU_CAPTURE_DIR: menuCaptures,
+      MAX_PROFILE: profile,
+      MAX_STATE_DIR: state,
+      MAX_CONFIG_PATH: path.join(state, "max.json"),
+      MAX_TEST_MENU_CAPTURE_DIR: menuCaptures,
     });
     if (appHost) {
-      childEnv.AUROTRONE_DEBUG = "1";
+      childEnv.MAX_DEBUG = "1";
     }
 
     const cache = path.join(resourceHome, "Library/Caches");
@@ -353,7 +353,7 @@ await runWithFailedTrailer("macos-native", async () => {
         throw error;
       }
     };
-    const serviceTarget = `gui/${process.getuid?.()}/ai.aurotrone.${profile}`;
+    const serviceTarget = `gui/${process.getuid?.()}/ai.max.${profile}`;
     const gatewayPids = new Set<number>();
     const inspectService = async () => {
       const output = path.join(root, "service-inspection.txt");
@@ -391,7 +391,7 @@ await runWithFailedTrailer("macos-native", async () => {
         }
       }
       if (settings) {
-        const configPath = childEnv.AUROTRONE_CONFIG_PATH!;
+        const configPath = childEnv.MAX_CONFIG_PATH!;
         const writtenPath = path.join(state, "stable-written-config.json");
         const responsePath = path.join(state, "talk-config-response.json");
         const hash = (file: string) =>
@@ -498,7 +498,7 @@ await runWithFailedTrailer("macos-native", async () => {
         settings.proofComplete = true;
         return;
       } else if (appHostConfiguration) {
-        const diagnostics = fs.mkdtempSync(path.join(env.RUNNER_TEMP, "aurotrone-recovery-events-"));
+        const diagnostics = fs.mkdtempSync(path.join(env.RUNNER_TEMP, "max-recovery-events-"));
         console.error(`[macos-native] App-host event artifacts: ${diagnostics}`);
         if (env.GITHUB_OUTPUT) {
           fs.appendFileSync(env.GITHUB_OUTPUT, `recovery-artifact-path=${diagnostics}\n`);
@@ -545,7 +545,7 @@ await runWithFailedTrailer("macos-native", async () => {
       }
       try {
         const exported = fs.mkdtempSync(
-          path.join(env.RUNNER_TEMP, `aurotrone-menu-${profileMode}-`),
+          path.join(env.RUNNER_TEMP, `max-menu-${profileMode}-`),
         );
         const names =
           profileMode === "default"

@@ -1,13 +1,13 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import UserNotifications
 
 extension SettingsProTab {
     /// A status row (label, description, current value) heading a detail page.
     func detailStatusCard(
-        title: AurotroneTextValue,
-        detail: AurotroneTextValue,
-        value: AurotroneTextValue,
+        title: MaxTextValue,
+        detail: MaxTextValue,
+        value: MaxTextValue,
         header: LocalizedStringKey) -> some View
     {
         Section {
@@ -679,9 +679,9 @@ extension SettingsProTab {
         do {
             let result = try await self.appModel.sendDirectWatchSetup()
             self.watchDirectSetupStatusText = result.deliveredImmediately
-                ? String(localized: "Setup sent. Open Aurotrone on the watch to connect.")
+                ? String(localized: "Setup sent. Open Max on the watch to connect.")
                 : String(
-                    localized: "Setup queued for the watch. Open Aurotrone before the code expires.")
+                    localized: "Setup queued for the watch. Open Max before the code expires.")
         } catch {
             self.watchDirectSetupStatusText = error.localizedDescription
         }
@@ -745,7 +745,7 @@ extension SettingsProTab {
         let lower = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if lower.contains("pairing required") {
             return String(
-                localized: "Pairing required. Run /pair approve in your Aurotrone chat, then connect again.")
+                localized: "Pairing required. Run /pair approve in your Max chat, then connect again.")
         }
         if lower.contains("device nonce required") || lower.contains("device nonce mismatch") {
             return String(localized: "Secure handshake failed. Connect again.")
@@ -826,11 +826,11 @@ extension SettingsProTab {
         }
         if self.notificationPresentation.needsAttention {
             return String(
-                localized: "Foreground approvals still appear while Aurotrone is connected.")
+                localized: "Foreground approvals still appear while Max is connected.")
         }
         return self.gatewayConnected
             ? String(localized: "Approval requests will appear here.")
-            : String(localized: "Connect to Aurotrone.")
+            : String(localized: "Connect to Max.")
     }
 
     var gatewayTalkConfigPresentation: (detail: String, value: String) {
@@ -848,7 +848,7 @@ extension SettingsProTab {
     }
 
     var gatewayServer: String {
-        self.appModel.gatewayServerName ?? "Aurotrone Gateway"
+        self.appModel.gatewayServerName ?? "Max Gateway"
     }
 
     var approvalWaitingText: String {
@@ -862,8 +862,8 @@ extension SettingsProTab {
 
     var approvalItems: [SettingsApprovalItem] {
         guard let pendingApproval = self.appModel.pendingExecApprovalPrompt else { return [] }
-        let pendingTitle = pendingApproval.commandPreview.map(AurotroneTextValue.verbatim)
-            ?? AurotroneTextValue.localized("Review action")
+        let pendingTitle = pendingApproval.commandPreview.map(MaxTextValue.verbatim)
+            ?? MaxTextValue.localized("Review action")
         let agentDetail = String(
             format: String(localized: "Agent: %@"),
             self.appModel.activeAgentName)
@@ -876,7 +876,7 @@ extension SettingsProTab {
                 priority: self.appModel.pendingExecApprovalPromptResolving
                     ? .localized("Resolving")
                     : .localized("High"),
-                color: AurotroneBrand.danger),
+                color: MaxBrand.danger),
             SettingsApprovalItem(
                 id: "pending-context",
                 icon: "doc.text.fill",
@@ -887,7 +887,7 @@ extension SettingsProTab {
                 priority: pendingApproval.allowsAllowAlways
                     ? .localized("Medium")
                     : .localized("Review"),
-                color: AurotroneBrand.warn),
+                color: MaxBrand.warn),
         ]
     }
 
@@ -901,7 +901,7 @@ extension SettingsProTab {
     }
 
     var notificationDisclosureAccepted: Bool {
-        !PushBuildConfig.current.usesAurotroneHostedRelay
+        !PushBuildConfig.current.usesMaxHostedRelay
             || PushEnrollmentConsent.disclosureAccepted
     }
 

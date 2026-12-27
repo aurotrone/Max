@@ -1,6 +1,6 @@
 import Foundation
 
-public enum AurotroneCameraCommand: String, Codable, Sendable {
+public enum MaxCameraCommand: String, Codable, Sendable {
     case list = "camera.list"
     case snap = "camera.snap"
     case clip = "camera.clip"
@@ -8,13 +8,13 @@ public enum AurotroneCameraCommand: String, Codable, Sendable {
     case ptzControl = "camera.ptz.control"
 }
 
-public enum AurotroneCameraPTZOperation: String, Codable, Sendable {
+public enum MaxCameraPTZOperation: String, Codable, Sendable {
     case set
     case move
     case home
 }
 
-public struct AurotroneCameraPTZAxisValues: Codable, Sendable, Equatable {
+public struct MaxCameraPTZAxisValues: Codable, Sendable, Equatable {
     public var panDegrees: Double?
     public var tiltDegrees: Double?
     public var zoomPercent: Double?
@@ -30,7 +30,7 @@ public struct AurotroneCameraPTZAxisValues: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneCameraPTZStatusParams: Codable, Sendable, Equatable {
+public struct MaxCameraPTZStatusParams: Codable, Sendable, Equatable {
     public var deviceId: String
 
     public init(deviceId: String) {
@@ -38,17 +38,17 @@ public struct AurotroneCameraPTZStatusParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneCameraPTZControlParams: Codable, Sendable, Equatable {
+public struct MaxCameraPTZControlParams: Codable, Sendable, Equatable {
     public var deviceId: String
-    public var operation: AurotroneCameraPTZOperation
-    public var target: AurotroneCameraPTZAxisValues?
-    public var delta: AurotroneCameraPTZAxisValues?
+    public var operation: MaxCameraPTZOperation
+    public var target: MaxCameraPTZAxisValues?
+    public var delta: MaxCameraPTZAxisValues?
 
     public init(
         deviceId: String,
-        operation: AurotroneCameraPTZOperation,
-        target: AurotroneCameraPTZAxisValues? = nil,
-        delta: AurotroneCameraPTZAxisValues? = nil)
+        operation: MaxCameraPTZOperation,
+        target: MaxCameraPTZAxisValues? = nil,
+        delta: MaxCameraPTZAxisValues? = nil)
     {
         self.deviceId = deviceId
         self.operation = operation
@@ -57,33 +57,33 @@ public struct AurotroneCameraPTZControlParams: Codable, Sendable, Equatable {
     }
 }
 
-public enum AurotroneCameraFacing: String, Codable, Sendable {
+public enum MaxCameraFacing: String, Codable, Sendable {
     case back
     case front
 }
 
-public enum AurotroneCameraImageFormat: String, Codable, Sendable {
+public enum MaxCameraImageFormat: String, Codable, Sendable {
     case jpg
     case jpeg
 }
 
-public enum AurotroneCameraVideoFormat: String, Codable, Sendable {
+public enum MaxCameraVideoFormat: String, Codable, Sendable {
     case mp4
 }
 
-public struct AurotroneCameraSnapParams: Codable, Sendable, Equatable {
-    public var facing: AurotroneCameraFacing?
+public struct MaxCameraSnapParams: Codable, Sendable, Equatable {
+    public var facing: MaxCameraFacing?
     public var maxWidth: Int?
     public var quality: Double?
-    public var format: AurotroneCameraImageFormat?
+    public var format: MaxCameraImageFormat?
     public var deviceId: String?
     public var delayMs: Int?
 
     public init(
-        facing: AurotroneCameraFacing? = nil,
+        facing: MaxCameraFacing? = nil,
         maxWidth: Int? = nil,
         quality: Double? = nil,
-        format: AurotroneCameraImageFormat? = nil,
+        format: MaxCameraImageFormat? = nil,
         deviceId: String? = nil,
         delayMs: Int? = nil)
     {
@@ -96,18 +96,18 @@ public struct AurotroneCameraSnapParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneCameraClipParams: Codable, Sendable, Equatable {
-    public var facing: AurotroneCameraFacing?
+public struct MaxCameraClipParams: Codable, Sendable, Equatable {
+    public var facing: MaxCameraFacing?
     public var durationMs: Int?
     public var includeAudio: Bool?
-    public var format: AurotroneCameraVideoFormat?
+    public var format: MaxCameraVideoFormat?
     public var deviceId: String?
 
     public init(
-        facing: AurotroneCameraFacing? = nil,
+        facing: MaxCameraFacing? = nil,
         durationMs: Int? = nil,
         includeAudio: Bool? = nil,
-        format: AurotroneCameraVideoFormat? = nil,
+        format: MaxCameraVideoFormat? = nil,
         deviceId: String? = nil)
     {
         self.facing = facing

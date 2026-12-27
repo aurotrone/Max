@@ -1,4 +1,4 @@
-import AurotroneChatUI
+import MaxChatUI
 import SwiftUI
 import UIKit.UIGestureRecognizerSubclass
 

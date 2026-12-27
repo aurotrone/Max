@@ -1,4 +1,4 @@
-package ai.aurotrone.app.ui.design
+package ai.max.app.ui.design
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 
 // Native counterparts of ui/src/components/icon-data.ts and icon-data-tools.ts. Keep the
 // canonical paths and 24-unit, rounded 2-unit strokes aligned with the Web UI.
-// Lucide/Feather notices: apps/android/THIRD_PARTY_LICENSES/aurotrone/licenses/Lucide.txt.
+// Lucide/Feather notices: apps/android/THIRD_PARTY_LICENSES/max/licenses/Lucide.txt.
 internal object AuroIcons {
   val Settings: ImageVector by outline(
     "Settings",
@@ -75,9 +75,9 @@ internal object AuroIcons {
     "M6 13h2M6 9h2",
   )
 
-  val Aurotrone: ImageVector by lazy {
+  val Max: ImageVector by lazy {
     ImageVector
-      .Builder("Aurotrone", 24.dp, 24.dp, 120f, 120f)
+      .Builder("Max", 24.dp, 24.dp, 120f, 120f)
       .apply {
         // Eye cutouts preserve the canonical mascot's face under a single tint.
         addPath(

@@ -1,4 +1,4 @@
-module AurotroneWatchRTC {
-    header "AurotroneWatchRTC.h"
+module MaxWatchRTC {
+    header "MaxWatchRTC.h"
     export *
 }

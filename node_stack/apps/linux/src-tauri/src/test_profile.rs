@@ -1,5 +1,5 @@
 //! The hand-test app owns one fixed profile and an in-process Gateway supervisor.
-use crate::cli::AurotroneCli;
+use crate::cli::MaxCli;
 use crate::gateway::{GatewayAction, GatewaySnapshot};
 use std::fs;
 use std::net::{SocketAddr, TcpStream};
@@ -10,14 +10,14 @@ use std::time::{Duration, Instant};
 use tauri::AppHandle;
 
 const PROFILE: &str = "aot-test";
-const IDENTIFIER: &str = "ai.aurotrone.tauri.aot";
+const IDENTIFIER: &str = "ai.max.tauri.aot";
 const PORT: u16 = 19876;
 static ROOT: OnceLock<PathBuf> = OnceLock::new();
-static CLI: OnceLock<AurotroneCli> = OnceLock::new();
+static CLI: OnceLock<MaxCli> = OnceLock::new();
 static GATEWAY: Mutex<Option<Child>> = Mutex::new(None);
 
 pub(crate) fn enabled() -> bool {
-    option_env!("AUROTRONE_DESKTOP_TEST_PROFILE") == Some(PROFILE)
+    option_env!("MAX_DESKTOP_TEST_PROFILE") == Some(PROFILE)
 }
 
 pub(crate) fn profile() -> Option<&'static str> {
@@ -42,7 +42,7 @@ pub(crate) fn initialize(identifier: &str) -> Result<(), String> {
     }
     let home = std::env::var_os("HOME").ok_or("HOME is unavailable for the test profile.")?;
     let home = fs::canonicalize(home).map_err(|error| error.to_string())?;
-    let root = home.join(".aurotrone-aot-test");
+    let root = home.join(".max-aot-test");
     match fs::symlink_metadata(&root) {
         Ok(metadata) if metadata.is_dir() => {}
         Ok(_) => {
@@ -59,23 +59,23 @@ pub(crate) fn initialize(identifier: &str) -> Result<(), String> {
         }
         Err(error) => return Err(error.to_string()),
     }
-    if fs::symlink_metadata(root.join("aurotrone.json")).is_ok_and(|metadata| !metadata.is_file()) {
+    if fs::symlink_metadata(root.join("max.json")).is_ok_and(|metadata| !metadata.is_file()) {
         return Err("The AOT test configuration must be a regular file.".into());
     }
     ROOT.set(root.clone())
         .map_err(|_| "AOT test profile was initialized twice.")?;
-    // This runs before Tauri creates threads or reads any Aurotrone state.
+    // This runs before Tauri creates threads or reads any Max state.
     for key in [
-        "AUROTRONE_DESKTOP_CLI",
-        "AUROTRONE_GATEWAY_TOKEN",
-        "AUROTRONE_GATEWAY_PASSWORD",
-        "AUROTRONE_GATEWAY_SERVICE_PID",
-        "AUROTRONE_SERVICE_MARKER",
-        "AUROTRONE_SERVICE_KIND",
+        "MAX_DESKTOP_CLI",
+        "MAX_GATEWAY_TOKEN",
+        "MAX_GATEWAY_PASSWORD",
+        "MAX_GATEWAY_SERVICE_PID",
+        "MAX_SERVICE_MARKER",
+        "MAX_SERVICE_KIND",
     ] {
         std::env::remove_var(key);
     }
-    std::env::set_var("AUROTRONE_HOME", home);
+    std::env::set_var("MAX_HOME", home);
     for (key, value) in profile_environment(&root) {
         std::env::set_var(key, value);
     }
@@ -84,33 +84,33 @@ pub(crate) fn initialize(identifier: &str) -> Result<(), String> {
 
 fn profile_environment(root: &Path) -> Vec<(&'static str, std::ffi::OsString)> {
     vec![
-        ("AUROTRONE_PROFILE", PROFILE.into()),
-        ("AUROTRONE_STATE_DIR", root.as_os_str().into()),
+        ("MAX_PROFILE", PROFILE.into()),
+        ("MAX_STATE_DIR", root.as_os_str().into()),
         (
-            "AUROTRONE_WORKSPACE_DIR",
+            "MAX_WORKSPACE_DIR",
             root.join("workspace").into_os_string(),
         ),
         (
-            "AUROTRONE_CONFIG_PATH",
-            root.join("aurotrone.json").into_os_string(),
+            "MAX_CONFIG_PATH",
+            root.join("max.json").into_os_string(),
         ),
         (
-            "AUROTRONE_OAUTH_DIR",
+            "MAX_OAUTH_DIR",
             root.join("credentials").into_os_string(),
         ),
-        ("AUROTRONE_GATEWAY_PORT", PORT.to_string().into()),
-        ("AUROTRONE_LAUNCHD_LABEL", "ai.aurotrone.aot-test".into()),
+        ("MAX_GATEWAY_PORT", PORT.to_string().into()),
+        ("MAX_LAUNCHD_LABEL", "ai.max.aot-test".into()),
         (
-            "AUROTRONE_SYSTEMD_UNIT",
-            "aurotrone-gateway-aot-test.service".into(),
+            "MAX_SYSTEMD_UNIT",
+            "max-gateway-aot-test.service".into(),
         ),
         (
-            "AUROTRONE_WINDOWS_TASK_NAME",
-            "Aurotrone Gateway (aot-test)".into(),
+            "MAX_WINDOWS_TASK_NAME",
+            "Max Gateway (aot-test)".into(),
         ),
-        ("AUROTRONE_NO_RESPAWN", "1".into()),
-        ("AUROTRONE_SUPERVISOR_MODE", "external".into()),
-        ("AUROTRONE_SERVICE_REPAIR_POLICY", "external".into()),
+        ("MAX_NO_RESPAWN", "1".into()),
+        ("MAX_SUPERVISOR_MODE", "external".into()),
+        ("MAX_SERVICE_REPAIR_POLICY", "external".into()),
     ]
 }
 
@@ -123,9 +123,9 @@ pub(crate) fn configure_command(command: &mut Command) -> Result<(), String> {
         command.env(key, value);
     }
     command
-        .env_remove("AUROTRONE_DESKTOP_CLI")
-        .env_remove("AUROTRONE_GATEWAY_TOKEN")
-        .env_remove("AUROTRONE_GATEWAY_PASSWORD");
+        .env_remove("MAX_DESKTOP_CLI")
+        .env_remove("MAX_GATEWAY_TOKEN")
+        .env_remove("MAX_GATEWAY_PASSWORD");
     Ok(())
 }
 
@@ -136,18 +136,18 @@ pub(crate) fn prepare(app: &AppHandle) -> Result<(), String> {
     let root = state_root()?;
     let (runtime, entry) =
         crate::bundled_runtime::seed_cli(app, &root)?.ok_or("AOT test app has no bundled CLI.")?;
-    let cli = AurotroneCli::from_bundled(&runtime, entry, root);
+    let cli = MaxCli::from_bundled(&runtime, entry, root);
     CLI.set(cli)
         .map_err(|_| "AOT test CLI was prepared twice.".into())
 }
 
-pub(crate) fn cli() -> Result<AurotroneCli, String> {
+pub(crate) fn cli() -> Result<MaxCli, String> {
     CLI.get()
         .cloned()
         .ok_or_else(|| "The AOT test CLI is not ready.".into())
 }
 
-pub(crate) fn status(cli: &AurotroneCli) -> Result<GatewaySnapshot, String> {
+pub(crate) fn status(cli: &MaxCli) -> Result<GatewaySnapshot, String> {
     let (running, path) = {
         let mut child = GATEWAY
             .lock()
@@ -179,7 +179,7 @@ pub(crate) fn status(cli: &AurotroneCli) -> Result<GatewaySnapshot, String> {
     })
 }
 
-pub(crate) fn start(cli: &AurotroneCli) -> Result<(), String> {
+pub(crate) fn start(cli: &MaxCli) -> Result<(), String> {
     {
         let mut current = GATEWAY
             .lock()
@@ -230,7 +230,7 @@ pub(crate) fn start(cli: &AurotroneCli) -> Result<(), String> {
             return Ok(());
         }
         if !snapshot.running || Instant::now() >= deadline {
-            return Err("AOT test Gateway did not become ready. See ~/.aurotrone-aot-test/logs/desktop-gateway.log.".into());
+            return Err("AOT test Gateway did not become ready. See ~/.max-aot-test/logs/desktop-gateway.log.".into());
         }
         std::thread::sleep(Duration::from_millis(500));
     }
@@ -278,7 +278,7 @@ pub(crate) fn stop() -> Result<(), String> {
         return Ok(());
     }
     let budget = Duration::from_millis(
-        option_env!("AUROTRONE_GATEWAY_SERVICE_STOP_TIMEOUT_MS")
+        option_env!("MAX_GATEWAY_SERVICE_STOP_TIMEOUT_MS")
             .expect("AOT test profile requires its compiled Gateway shutdown budget")
             .parse()
             .expect("compiled Gateway shutdown budget"),
@@ -295,7 +295,7 @@ pub(crate) fn stop() -> Result<(), String> {
         ChildStop::Exited(exit) if exit.success() => Ok(()),
         ChildStop::Exited(exit) => Err(format!("AOT test Gateway shutdown exited with {exit}.")),
         ChildStop::Forced => Err(format!(
-            "AOT test Gateway was force-stopped after {} seconds; shutdown did not finish cleanly. Inspect ~/.aurotrone-aot-test/logs/desktop-gateway.log before starting it again.",
+            "AOT test Gateway was force-stopped after {} seconds; shutdown did not finish cleanly. Inspect ~/.max-aot-test/logs/desktop-gateway.log before starting it again.",
             budget.as_secs()
         )),
     }
@@ -310,7 +310,7 @@ pub(crate) fn handle_run_event(event: &tauri::RunEvent) -> Result<(), String> {
     }
 }
 
-pub(crate) fn action(cli: &AurotroneCli, action: GatewayAction) -> Result<GatewaySnapshot, String> {
+pub(crate) fn action(cli: &MaxCli, action: GatewayAction) -> Result<GatewaySnapshot, String> {
     if matches!(action, GatewayAction::Stop | GatewayAction::Restart) {
         stop()?;
     }
@@ -449,23 +449,23 @@ mod tests {
 
     #[test]
     fn fixed_profile_keeps_state_service_and_port_out_of_default_namespace() {
-        let root = Path::new("/Users/fixture/.aurotrone-aot-test");
+        let root = Path::new("/Users/fixture/.max-aot-test");
         let env = profile_environment(root)
             .into_iter()
             .collect::<std::collections::BTreeMap<_, _>>();
-        assert_eq!(env["AUROTRONE_STATE_DIR"], root.as_os_str());
+        assert_eq!(env["MAX_STATE_DIR"], root.as_os_str());
         assert_eq!(
-            env["AUROTRONE_WORKSPACE_DIR"],
+            env["MAX_WORKSPACE_DIR"],
             root.join("workspace").as_os_str()
         );
-        assert_eq!(env["AUROTRONE_PROFILE"], "aot-test");
-        assert_eq!(env["AUROTRONE_GATEWAY_PORT"], "19876");
-        assert_eq!(env["AUROTRONE_LAUNCHD_LABEL"], "ai.aurotrone.aot-test");
-        assert_eq!(env["AUROTRONE_SUPERVISOR_MODE"], "external");
-        assert_eq!(env["AUROTRONE_SERVICE_REPAIR_POLICY"], "external");
+        assert_eq!(env["MAX_PROFILE"], "aot-test");
+        assert_eq!(env["MAX_GATEWAY_PORT"], "19876");
+        assert_eq!(env["MAX_LAUNCHD_LABEL"], "ai.max.aot-test");
+        assert_eq!(env["MAX_SUPERVISOR_MODE"], "external");
+        assert_eq!(env["MAX_SERVICE_REPAIR_POLICY"], "external");
         assert_eq!(
-            env["AUROTRONE_CONFIG_PATH"],
-            root.join("aurotrone.json").as_os_str()
+            env["MAX_CONFIG_PATH"],
+            root.join("max.json").as_os_str()
         );
     }
 }

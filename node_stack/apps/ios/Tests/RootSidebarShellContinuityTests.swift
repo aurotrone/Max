@@ -2,7 +2,7 @@ import QuartzCore
 import SwiftUI
 import Testing
 import UIKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct RootSidebarShellContinuityTests {

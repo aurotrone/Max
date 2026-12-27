@@ -77,7 +77,7 @@ impl KeepAwake {
                     released.and_then(|()| {
                         inhibitor = None;
                         write(false).map_err(|error| Error::Preference(format!(
-                            "Idle sleep is allowed now, but the preference could not be saved. It may turn on again after restarting Aurotrone. {error}"
+                            "Idle sleep is allowed now, but the preference could not be saved. It may turn on again after restarting Max. {error}"
                         )))?;
                         enabled = false;
                         Ok(())
@@ -110,13 +110,13 @@ impl KeepAwake {
             .lock()
             .map_err(|_| "Idle-sleep control is unavailable.")?;
         if self.stopping.load(Ordering::SeqCst) {
-            return Err("Aurotrone is quitting.".into());
+            return Err("Max is quitting.".into());
         }
         sender
             .as_ref()
             .ok_or("Idle-sleep control has stopped.")?
             .send(())
-            .map_err(|_| "Idle-sleep control has stopped. Restart Aurotrone and try again.".into())
+            .map_err(|_| "Idle-sleep control has stopped. Restart Max and try again.".into())
     }
 
     pub fn stop(&self) {

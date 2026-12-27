@@ -188,7 +188,7 @@ export function createOxlintShards({
             },
             {
               isolateLargeTargets:
-                env.AUROTRONE_TESTBOX_REMOTE_RUN === "1" || Boolean(env.CRABBOX_LEASE_ID),
+                env.MAX_TESTBOX_REMOTE_RUN === "1" || Boolean(env.CRABBOX_LEASE_ID),
             },
           ),
         ).flat()
@@ -212,7 +212,7 @@ export function createOxlintShards({
     args: [
       "--config",
       "config/oxlint/resource-safety.json",
-      "--aurotrone-focused-config",
+      "--max-focused-config",
       "--ignore-pattern=test/fixtures/oxlint-boundary-guards/**",
       ...resourceTargets,
     ],
@@ -277,7 +277,7 @@ export function createExtensionOxlintShards({
 
 export function resolveWindowsExtensionChunkSize(env: NodeJS.ProcessEnv = process.env) {
   return (
-    resolvePositiveEnvInt(env, "AUROTRONE_OXLINT_WINDOWS_EXTENSION_CHUNK_SIZE") ??
+    resolvePositiveEnvInt(env, "MAX_OXLINT_WINDOWS_EXTENSION_CHUNK_SIZE") ??
     DEFAULT_EXTENSION_CHUNK_SIZE
   );
 }
@@ -287,7 +287,7 @@ export function shouldRunOxlintShardsSerial({
   platform = process.platform,
   hostResources,
 }: ResourceOptions = {}) {
-  const explicitMode = env.AUROTRONE_OXLINT_SHARDS_SERIAL?.trim();
+  const explicitMode = env.MAX_OXLINT_SHARDS_SERIAL?.trim();
   if (explicitMode === "1") {
     return true;
   }
@@ -297,7 +297,7 @@ export function shouldRunOxlintShardsSerial({
   if (explicitMode === "0") {
     return false;
   }
-  const localCheckMode = env.AUROTRONE_LOCAL_CHECK_MODE?.trim().toLowerCase();
+  const localCheckMode = env.MAX_LOCAL_CHECK_MODE?.trim().toLowerCase();
   if (!isRemoteChangedGateEnv(env)) {
     if (localCheckMode === "full" || localCheckMode === "fast") {
       return false;
@@ -318,7 +318,7 @@ export function shouldRunOxlintShardsSerial({
 
 function isRemoteChangedGateEnv(env: NodeJS.ProcessEnv) {
   return (
-    env.AUROTRONE_CHECK_CHANGED_REMOTE_CHILD === "1" || env.AUROTRONE_CHANGED_LANES_RAW_SYNC === "1"
+    env.MAX_CHECK_CHANGED_REMOTE_CHILD === "1" || env.MAX_CHANGED_LANES_RAW_SYNC === "1"
   );
 }
 
@@ -424,7 +424,7 @@ export async function main(
     selectedShards,
     shardArgs.oxlintArgs,
   );
-  const evidenceId = env.AUROTRONE_CI_STATIC_EVIDENCE === "1" ? randomUUID() : undefined;
+  const evidenceId = env.MAX_CI_STATIC_EVIDENCE === "1" ? randomUUID() : undefined;
   let completed = 0;
   const run = async () => {
     if (
@@ -713,7 +713,7 @@ function isLargeExtensionCiHost({ env, platform, hostResources }: Required<Resou
   return (
     platform === "linux" &&
     (env.CI === "true" || env.GITHUB_ACTIONS === "true") &&
-    !env.AUROTRONE_OXLINT_SHARDS_SERIAL?.trim() &&
+    !env.MAX_OXLINT_SHARDS_SERIAL?.trim() &&
     resolveCheckMemoryCapacityBytes(hostResources) < CI_PARALLEL_MIN_MEMORY_BYTES &&
     shouldRunOxlintShardsSerial({ env, platform, hostResources }) &&
     hostResources.logicalCpuCount >= 4 &&
@@ -785,7 +785,7 @@ export function resolveOxlintShardConcurrency({
     return 1;
   }
 
-  const explicitConcurrency = resolvePositiveEnvInt(env, "AUROTRONE_OXLINT_SHARD_CONCURRENCY");
+  const explicitConcurrency = resolvePositiveEnvInt(env, "MAX_OXLINT_SHARD_CONCURRENCY");
   if (explicitConcurrency !== null) {
     return explicitConcurrency;
   }
@@ -834,9 +834,9 @@ async function runShards({
       const status = await runShard({
         env: {
           ...env,
-          ...(evidenceId ? { AUROTRONE_CI_STATIC_EVIDENCE_ID: `${evidenceId}:${index}` } : {}),
-          AUROTRONE_OXLINT_BATCH_CONCURRENCY: String(concurrency),
-          AUROTRONE_OXLINT_BOUNDED_SHARD_ARGS: boundedArgs
+          ...(evidenceId ? { MAX_CI_STATIC_EVIDENCE_ID: `${evidenceId}:${index}` } : {}),
+          MAX_OXLINT_BATCH_CONCURRENCY: String(concurrency),
+          MAX_OXLINT_BOUNDED_SHARD_ARGS: boundedArgs
             ? JSON.stringify([...shard.args, ...extraArgs])
             : "",
         },
@@ -887,7 +887,7 @@ export async function runShard({
             ...extraArgs,
           ]
       : [runner, ...shard.args, ...extraArgs];
-  const collectEvidence = env.AUROTRONE_CI_STATIC_EVIDENCE === "1";
+  const collectEvidence = env.MAX_CI_STATIC_EVIDENCE === "1";
   let output = "";
   let outputOverflow = false;
   let status = 1;
@@ -904,7 +904,7 @@ export async function runShard({
       bin: process.execPath,
       args,
       stdio: ["inherit", "pipe", "pipe"],
-      env: { ...env, AUROTRONE_OXLINT_SKIP_PREPARE: "1" },
+      env: { ...env, MAX_OXLINT_SKIP_PREPARE: "1" },
       timeoutMs: timeoutMs > 0 ? timeoutMs : undefined,
       timeoutKillGraceMs: killGraceMs,
       signalKillGraceMs: killGraceMs,
@@ -960,7 +960,7 @@ export async function runShard({
 export function resolveShardHeartbeatMs(env: NodeJS.ProcessEnv) {
   return resolveNonNegativeEnvInt(
     env,
-    "AUROTRONE_OXLINT_SHARD_HEARTBEAT_MS",
+    "MAX_OXLINT_SHARD_HEARTBEAT_MS",
     DEFAULT_SHARD_HEARTBEAT_MS,
   );
 }
@@ -968,7 +968,7 @@ export function resolveShardHeartbeatMs(env: NodeJS.ProcessEnv) {
 export function resolveShardTimeoutMs(env: NodeJS.ProcessEnv) {
   return resolveNonNegativeEnvInt(
     env,
-    "AUROTRONE_OXLINT_SHARD_TIMEOUT_MS",
+    "MAX_OXLINT_SHARD_TIMEOUT_MS",
     DEFAULT_SHARD_TIMEOUT_MS,
   );
 }
@@ -976,7 +976,7 @@ export function resolveShardTimeoutMs(env: NodeJS.ProcessEnv) {
 export function resolveShardKillGraceMs(env: NodeJS.ProcessEnv) {
   return resolveNonNegativeEnvInt(
     env,
-    "AUROTRONE_OXLINT_SHARD_KILL_GRACE_MS",
+    "MAX_OXLINT_SHARD_KILL_GRACE_MS",
     DEFAULT_SHARD_KILL_GRACE_MS,
   );
 }

@@ -59,7 +59,7 @@ type NodeModulesLinkOptions = Pick<RepoToolOptions, "cwd" | "fileExists"> & {
 };
 
 export function isLocalCheckEnabled(env: Env) {
-  const raw = env.AUROTRONE_LOCAL_CHECK?.trim().toLowerCase();
+  const raw = env.MAX_LOCAL_CHECK?.trim().toLowerCase();
   return raw !== "0" && raw !== "false";
 }
 
@@ -92,7 +92,7 @@ export function resolveLocalCheckEnv(env: Env = process.env) {
 
   return {
     ...env,
-    AUROTRONE_LOCAL_CHECK: "1",
+    MAX_LOCAL_CHECK: "1",
   };
 }
 
@@ -161,23 +161,23 @@ export function resolveTypeCheckTool(
   env: NodeJS.ProcessEnv = process.env,
   args: readonly string[] = [],
 ) {
-  const requested = env.AUROTRONE_TYPECHECKER?.trim() || undefined;
+  const requested = env.MAX_TYPECHECKER?.trim() || undefined;
   const supportsTsrs = TSRS_PLATFORMS.has(`${platform}-${arch}`);
   const goProfiling = hasFlag(args, "--pprofDir");
   if (requested !== undefined && requested !== "tsrs" && requested !== "tsgo") {
-    throw new Error(`AUROTRONE_TYPECHECKER must be tsrs or tsgo; got ${JSON.stringify(requested)}.`);
+    throw new Error(`MAX_TYPECHECKER must be tsrs or tsgo; got ${JSON.stringify(requested)}.`);
   }
   if (requested === "tsgo" || (requested === undefined && (!supportsTsrs || goProfiling))) {
     return "tsgo";
   }
   if (!supportsTsrs) {
     throw new Error(
-      `tsrs has no binary for ${platform}-${arch}; unset AUROTRONE_TYPECHECKER to use tsgo.`,
+      `tsrs has no binary for ${platform}-${arch}; unset MAX_TYPECHECKER to use tsgo.`,
     );
   }
   if (goProfiling) {
     throw new Error(
-      "tsrs does not support --pprofDir; set AUROTRONE_TYPECHECKER=tsgo or unset it for Go profiling.",
+      "tsrs does not support --pprofDir; set MAX_TYPECHECKER=tsgo or unset it for Go profiling.",
     );
   }
   return "tsrs";
@@ -193,7 +193,7 @@ export function launchableCompilerPath(executable: string) {
   if (!shortPath) {
     const link = path.join(
       os.tmpdir(),
-      `aurotrone-tsc-${process.pid}-${launchableCompilerPaths.size}`,
+      `max-tsc-${process.pid}-${launchableCompilerPaths.size}`,
     );
     fs.rmSync(link, { force: true });
     fs.symlinkSync(path.dirname(executable.slice(4)), link, "junction");
@@ -346,12 +346,12 @@ export function applyLocalTsgoPolicy(
     insertBeforeSeparator(
       nextArgs,
       "--tsBuildInfoFile",
-      nextEnv.AUROTRONE_TSGO_BUILD_INFO_FILE ?? DEFAULT_LOCAL_TSGO_BUILD_INFO_FILE,
+      nextEnv.MAX_TSGO_BUILD_INFO_FILE ?? DEFAULT_LOCAL_TSGO_BUILD_INFO_FILE,
     );
   }
 
-  if (localCheckEnabled && nextEnv.AUROTRONE_TSGO_PPROF_DIR && !hasFlag(nextArgs, "--pprofDir")) {
-    insertBeforeSeparator(nextArgs, "--pprofDir", nextEnv.AUROTRONE_TSGO_PPROF_DIR);
+  if (localCheckEnabled && nextEnv.MAX_TSGO_PPROF_DIR && !hasFlag(nextArgs, "--pprofDir")) {
+    insertBeforeSeparator(nextArgs, "--pprofDir", nextEnv.MAX_TSGO_PPROF_DIR);
   }
   const boundedTsrs =
     boundedProject !== undefined &&
@@ -411,8 +411,8 @@ export function applyLocalOxlintPolicy(args: string[], env: Env, hostResources: 
   const balancedCiShard =
     constrainedCiHost &&
     !isLocalCheckEnabled(nextEnv) &&
-    nextEnv.AUROTRONE_OXLINT_BATCH_CONCURRENCY === "1" &&
-    nextEnv.AUROTRONE_OXLINT_BOUNDED_SHARD_ARGS === JSON.stringify(args) &&
+    nextEnv.MAX_OXLINT_BATCH_CONCURRENCY === "1" &&
+    nextEnv.MAX_OXLINT_BOUNDED_SHARD_ARGS === JSON.stringify(args) &&
     hostResources.platform === "linux" &&
     hostResources.logicalCpuCount >= 4 &&
     hostResources.memoryCapacityBytes != null &&
@@ -426,8 +426,8 @@ export function applyLocalOxlintPolicy(args: string[], env: Env, hostResources: 
     ci &&
     !constrainedCiHost &&
     !isLocalCheckEnabled(nextEnv) &&
-    nextEnv.AUROTRONE_OXLINT_NPM_PREFLIGHT_CORE === "1" &&
-    nextEnv.AUROTRONE_OXLINT_BATCH_CONCURRENCY === "1" &&
+    nextEnv.MAX_OXLINT_NPM_PREFLIGHT_CORE === "1" &&
+    nextEnv.MAX_OXLINT_BATCH_CONCURRENCY === "1" &&
     tsconfig === "config/tsconfig/oxlint.core.json";
   if (balancedCiShard || roomyNpmCoreShard) {
     if (!hasFlag(nextArgs, "--threads")) {
@@ -502,7 +502,7 @@ function insertBeforeSeparator(args: string[], ...items: [string, ...string[]]) 
 }
 
 function readLocalCheckMode(env: Env, defaultMode: LocalCheckMode) {
-  const raw = env.AUROTRONE_LOCAL_CHECK_MODE?.trim().toLowerCase();
+  const raw = env.MAX_LOCAL_CHECK_MODE?.trim().toLowerCase();
   if (raw === "throttled" || raw === "low-memory") {
     return "throttled";
   }

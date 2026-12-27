@@ -1,15 +1,15 @@
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     private func launchDiscovery(mode: String, style: String, type: String = "L", arguments: [String] = []) throws
     -> XCUIApplication {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "discovery"),
             appearance: style,
             additionalArguments: [
-                "--aurotrone-chat-info-fixture", "--aurotrone-chat-switch-fixture", "--aurotrone-activity-fixture",
-                "--aurotrone-activity-fixture-pr-only",
-                "--aurotrone-info-" + mode,
+                "--max-chat-info-fixture", "--max-chat-switch-fixture", "--max-activity-fixture",
+                "--max-activity-fixture-pr-only",
+                "--max-info-" + mode,
                 "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory" + type,
             ] + arguments)
         return try XCTUnwrap(self.app)
@@ -22,7 +22,7 @@ extension AurotroneSnapshotUITests {
         let row = app.buttons.matching(identifier: "Launch plan").element(boundBy: 0)
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
-        XCTAssertTrue(app.staticTexts["AUROTRONE_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["MAX_SWITCH_B_LATEST"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "#148")).firstMatch
             .waitForExistence(timeout: 8))
         app.buttons["chat-agent-identity"].tap()
@@ -80,7 +80,7 @@ extension AurotroneSnapshotUITests {
             let populated = try self.launchDiscovery(
                 mode: "populated",
                 style: style,
-                arguments: ["--aurotrone-info-main-media"])
+                arguments: ["--max-info-main-media"])
             populated.buttons["chat-agent-identity"].tap()
             XCTAssertTrue(populated.buttons["chat-info-media-main-notes"].waitForExistence(timeout: 8))
             XCTAssertTrue(populated.buttons["chat-info-automation-brief"].label.contains("Weekdays at 5:00 PM"))
@@ -105,7 +105,7 @@ extension AurotroneSnapshotUITests {
                 let app = try self.launchDiscovery(
                     mode: "populated",
                     style: style,
-                    arguments: ["--aurotrone-info-thumbnail-" + state])
+                    arguments: ["--max-info-thumbnail-" + state])
                 self.savedDiscovery(in: app)
                 let palette = app.buttons["chat-info-media-palette"]
                 let layout = app.buttons["chat-info-media-layout"]
@@ -158,7 +158,7 @@ extension AurotroneSnapshotUITests {
                 let app = try self.launchDiscovery(
                     mode: state == "mixed" ? "populated" : state,
                     style: style,
-                    arguments: state == "mixed" ? ["--aurotrone-info-automations-only"] :
+                    arguments: state == "mixed" ? ["--max-info-automations-only"] :
                         [])
                 self.savedDiscovery(in: app)
                 XCTAssertEqual(app.staticTexts["No files yet"].exists, state == "mixed")

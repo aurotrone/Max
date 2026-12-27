@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.chat.ChatBrowserTab
-import ai.aurotrone.app.ui.AurotroneTheme
+import ai.max.app.NodeRuntime
+import ai.max.app.chat.ChatBrowserTab
+import ai.max.app.ui.MaxTheme
 import android.app.Application
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
@@ -37,13 +37,13 @@ class ChatBrowserCardLayoutTest {
     val canControl = mutableStateOf(true)
     val visible = mutableStateOf(true)
     composeRule.setContent {
-      AurotroneTheme {
+      MaxTheme {
         ChatBrowserLayout(
           modifier = Modifier.height(height.value),
           browser = { availableHeight ->
             if (visible.value) {
               ChatBrowserCard(
-                tab = ChatBrowserTab("host", null, "aurotrone", "travel", "https://example.test/travel", "Travel checklist"),
+                tab = ChatBrowserTab("host", null, "max", "travel", "https://example.test/travel", "Travel checklist"),
                 sessionKey = "agent:main:travel",
                 page = NodeRuntime.GatewayControlPage(baseUrl = "https://gateway.example.test", tlsFingerprintSha256 = null, browserFocusAvailable = true),
                 connected = connected.value,

@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
 /// `session.typing`: someone started or stopped typing in a chat. Draft text is never read.
-public struct AurotroneSessionTypingEvent: Decodable, Sendable, Equatable {
+public struct MaxSessionTypingEvent: Decodable, Sendable, Equatable {
     struct Actor: Decodable, Sendable, Equatable {
         let id: String
         let label: String?
@@ -24,14 +24,14 @@ struct ChatTypist: Equatable, Identifiable {
 }
 
 /// Typing in a shared chat (ui/src/pages/chat/chat-pane-sharing.ts): only who is typing, never what.
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     /// The Gateway keeps a typing signal for 2.5 s; the web shows it as long.
     static let typingShownFor: TimeInterval = 2.5
     /// The Gateway takes one typing signal per second from each person.
     static let typingResendAfter: TimeInterval = 1
 
     /// Events about the people participating in the current chat.
-    func handlePeopleEvent(_ event: AurotroneChatTransportEvent) {
+    func handlePeopleEvent(_ event: MaxChatTransportEvent) {
         switch event {
         case let .presence(data): self.handlePresenceEvent(data)
         case let .sessionTyping(typing): self.handleSessionTypingEvent(typing)
@@ -49,7 +49,7 @@ extension AurotroneChatViewModel {
         ChatPayloadDecoding.trimmedNonEmptyString(self.currentSessionEntry()?.sessionId ?? self.sessionId)
     }
 
-    func handleSessionTypingEvent(_ event: AurotroneSessionTypingEvent) {
+    func handleSessionTypingEvent(_ event: MaxSessionTypingEvent) {
         let presence = self.sessionPresence
         guard self.gatewayHasMultiplePeople, event.actor.id != presence.viewerProfileID,
               event.sessionId == self.typingSessionID,
@@ -75,7 +75,7 @@ extension AurotroneChatViewModel {
     }
 
     /// A person's message ends their typing.
-    func clearTypist(sentBy message: AurotroneChatMessage?) {
+    func clearTypist(sentBy message: MaxChatMessage?) {
         let presence = self.sessionPresence
         guard !presence.typists.isEmpty,
               let id = message?.sourceMetadata?.senderIdentity?.dictionaryValue?["id"]?.stringValue
@@ -133,7 +133,7 @@ extension AurotroneChatViewModel {
 
     /// Only who is typing and where: never the draft, its preview or the cursor.
     static func typingRequest(sessionKey: String, agentID: String?, sessionID: String, typing: Bool)
-        -> AurotroneChatGatewayRequest
+        -> MaxChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "sessionKey": AnyCodable(sessionKey),
@@ -143,6 +143,6 @@ extension AurotroneChatViewModel {
         if !sessionKey.lowercased().hasPrefix("agent:"), let agentID {
             params["agentId"] = AnyCodable(agentID)
         }
-        return AurotroneChatGatewayRequest(method: "session.typing", params: params, timeoutMs: 10000)
+        return MaxChatGatewayRequest(method: "session.typing", params: params, timeoutMs: 10000)
     }
 }

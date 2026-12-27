@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 /// Repeated failures read as one row. Inside one stretch of tool-only rows (nothing the agent said
@@ -62,7 +62,7 @@ struct ChatToolRepeats: Equatable {
 
     /// Spans over the merged transcript: tool-only rows extend one; a person's input, the agent's
     /// text, a notice or a failed run ends it.
-    static func project(_ messages: [AurotroneChatMessage]) -> Self {
+    static func project(_ messages: [MaxChatMessage]) -> Self {
         var spans: [[ChatToolActivityItem]] = [[]]
         for message in messages {
             if message.isNestedToolActivity || message.isActivityRow {
@@ -85,7 +85,7 @@ struct ChatToolRepeats: Equatable {
     }
 
     /// A row whose every call is drawn in another row has nothing left to show.
-    func absorbsAll(of message: AurotroneChatMessage) -> Bool {
+    func absorbsAll(of message: MaxChatMessage) -> Bool {
         let items = ChatToolActivity.items(message: message)
         return !items.isEmpty && items.allSatisfy { self.absorbed.contains($0.id) }
     }
@@ -94,7 +94,7 @@ struct ChatToolRepeats: Equatable {
 extension ChatSessionSidebarModel {
     /// A tool row names the chat it addresses, never the routing key. Read the roster in the row,
     /// not while building the open transcript: the row can rename without rebuilding history.
-    static func addressedChatName(for key: String, in sessions: [AurotroneChatSessionEntry]) -> String? {
+    static func addressedChatName(for key: String, in sessions: [MaxChatSessionEntry]) -> String? {
         let normalized = key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         for session in sessions.reversed() where session.key == key ||
             session.key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == normalized
@@ -106,7 +106,7 @@ extension ChatSessionSidebarModel {
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     func addressedChatName(for key: String) -> String? {
         ChatSessionSidebarModel.addressedChatName(for: key, in: self.sessions)
     }
@@ -131,9 +131,9 @@ struct ChatTranscriptPresentation {
 
         @MainActor
         init(
-            _ messages: [AurotroneChatMessage],
-            model: AurotroneChatViewModel,
-            displayOptions: AurotroneChatDisplayOptions,
+            _ messages: [MaxChatMessage],
+            model: MaxChatViewModel,
+            displayOptions: MaxChatDisplayOptions,
             searchActive: Bool,
             collapsesWork: Bool,
             streamingTextRunID: String?)
@@ -151,7 +151,7 @@ struct ChatTranscriptPresentation {
                 streamingTextRunID: streamingTextRunID,
                 runWorking: model.hasBlockingRunActivity || model.hasStreamingAssistantText,
                 activeRunIDs: Set(advertisedRuns).union(localRuns),
-                narratedRunID: AurotroneChatViewModel.preferredLiveUsageRunID(
+                narratedRunID: MaxChatViewModel.preferredLiveUsageRunID(
                     localRunIDs: localRuns, sessionActiveRunIDs: advertisedRuns))
         }
     }
@@ -290,7 +290,7 @@ struct ChatTranscriptPresentation {
     }
 
     fileprivate struct PresentationState: Equatable {
-        let displayOptions: AurotroneChatDisplayOptions
+        let displayOptions: MaxChatDisplayOptions
         let collapsesWork: Bool
         let streamingTextRunID: String?
         let runWorking: Bool
@@ -325,7 +325,7 @@ struct ChatTranscriptPresentation {
 
         /// Dispatch retirement, CLI attribution and repeated failures can reference a tool ID across
         /// turns. Also fall back if a live start would sort before the input that separates them.
-        func independentTail(in source: HistorySource) -> ArraySlice<AurotroneChatMessage>? {
+        func independentTail(in source: HistorySource) -> ArraySlice<MaxChatMessage>? {
             let tail = source.messages.dropFirst(self.messageCount)
             guard let input = tail.first, input.id == self.boundary, input.role == "user",
                   input.provenance == nil, !input.isNestedToolActivity, input.steerTargetRunID == nil,
@@ -340,7 +340,7 @@ struct ChatTranscriptPresentation {
             return tail
         }
 
-        private static func toolReferences(_ message: AurotroneChatMessage) -> [String] {
+        private static func toolReferences(_ message: MaxChatMessage) -> [String] {
             var ids = message.content.flatMap { [$0.id, $0.parentToolCallId].compactMap(\.self) }
             if let id = message.toolCallId { ids.append(id) }
             if message.isToolResult { ids.append(message.id.uuidString) }
@@ -359,18 +359,18 @@ struct ChatTranscriptPresentation {
     /// changing which messages, receipts, and tools comprise the transcript.
     fileprivate struct HistorySource: Equatable {
         let owner: ObjectIdentifier
-        let session: AurotroneChatSessionTarget
+        let session: MaxChatSessionTarget
         let sessionID: String?
-        let messages: [AurotroneChatMessage]
+        let messages: [MaxChatMessage]
         let searchActive: Bool
         #if os(iOS)
-        let calls: [AurotroneChatPendingToolCall]
+        let calls: [MaxChatPendingToolCall]
         #endif
 
         @MainActor
         init(
-            _ messages: [AurotroneChatMessage],
-            model: AurotroneChatViewModel,
+            _ messages: [MaxChatMessage],
+            model: MaxChatViewModel,
             includesTools: Bool,
             searchActive: Bool)
         {
@@ -389,7 +389,7 @@ struct ChatTranscriptPresentation {
 extension ChatTranscriptPresentation.HistorySource {
     /// An appended text message cannot supply a receipt or retire a prior dispatcher envelope.
     /// Later tools and same-ID corrections still use the full canonical projection.
-    fileprivate func plainAppend(after previous: Self) -> ArraySlice<AurotroneChatMessage>? {
+    fileprivate func plainAppend(after previous: Self) -> ArraySlice<MaxChatMessage>? {
         guard self.messages.count > previous.messages.count,
               self.owner == previous.owner, self.session == previous.session,
               self.sessionID == previous.sessionID, self.searchActive == previous.searchActive else { return nil }
@@ -406,14 +406,14 @@ extension ChatTranscriptPresentation.HistorySource {
     }
 
     @MainActor
-    func prepare(messages subset: [AurotroneChatMessage]? = nil) -> ChatTranscriptPresentation.PreparedHistory {
+    func prepare(messages subset: [MaxChatMessage]? = nil) -> ChatTranscriptPresentation.PreparedHistory {
         let messages = subset ?? self.messages
         #if os(iOS)
         let refusals = self.liveRefusals
         let reviewed = self.calls.filter { !$0.approvalReviews.isEmpty }
         let messagesWithTools = self.calls.isEmpty ? messages : ChatAssistantRunGroup.orderedParts(
             messages.map(ChatTranscriptRow.message),
-            tools: self.calls).compactMap { part -> AurotroneChatMessage? in
+            tools: self.calls).compactMap { part -> MaxChatMessage? in
             switch part {
             case let .row(.message(recorded)):
                 var message = Self.attaching(refusals, to: recorded)
@@ -425,7 +425,7 @@ extension ChatTranscriptPresentation.HistorySource {
                 }
                 return message
             case let .tool(call):
-                var block = AurotroneChatMessageContent(
+                var block = MaxChatMessageContent(
                     type: "toolCall",
                     id: call.id,
                     name: call.name,
@@ -433,7 +433,7 @@ extension ChatTranscriptPresentation.HistorySource {
                 block.parentToolCallId = call.parentToolCallID
                 // A live refusal keeps its own place before history records the result.
                 block.details = refusals["\(call.runID ?? ""):\(call.id)"]
-                var message = AurotroneChatMessage(
+                var message = MaxChatMessage(
                     id: call.presentationID,
                     role: "assistant",
                     content: [block],
@@ -467,7 +467,7 @@ extension ChatTranscriptPresentation.HistorySource {
     /// History can hold a call before its result. The live refusal then decides its place, as a saved one would.
     private static func attaching(
         _ refusals: [String: AnyCodable],
-        to message: AurotroneChatMessage) -> AurotroneChatMessage
+        to message: MaxChatMessage) -> MaxChatMessage
     {
         guard !refusals.isEmpty, let runID = message.workRunID else { return message }
         var message = message
@@ -494,7 +494,7 @@ extension ChatTranscriptPresentation.Inputs {
     {
         let state = override ?? self.state
         var rows = prepared.rows
-        func isMessageVisible(_ message: AurotroneChatMessage) -> Bool {
+        func isMessageVisible(_ message: MaxChatMessage) -> Bool {
             state.displayOptions.isMessageVisible(message, activeRunIDs: state.activeRunIDs)
         }
         // One duration map serves the reply footers and the "Worked for" summaries.
@@ -557,8 +557,8 @@ extension ChatTranscriptPresentation.Inputs {
 extension ChatToolRepeats {
     /// Merges results into their calls and retires dispatcher envelopes. Search keeps all matches visible.
     static func present(
-        _ messages: [AurotroneChatMessage],
-        searchActive: Bool) -> (messages: [AurotroneChatMessage], repeats: Self)
+        _ messages: [MaxChatMessage],
+        searchActive: Bool) -> (messages: [MaxChatMessage], repeats: Self)
     {
         #if os(iOS)
         let messages = ChatCreatedAutomations.project(messages)

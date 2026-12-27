@@ -1,6 +1,6 @@
-package ai.aurotrone.app.wear
+package ai.max.app.wear
 
-import ai.aurotrone.wear.shared.WearProtocol
+import ai.max.wear.shared.WearProtocol
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -66,7 +66,7 @@ class WearProxyListenerManifestTest {
     assertFalse(
       resolvesToBridgeService(
         action = MessageClient.ACTION_MESSAGE_RECEIVED,
-        path = "/aurotrone/v1/conversation",
+        path = "/max/v1/conversation",
       ),
     )
   }

@@ -1,15 +1,15 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 private func catalogModel(
     _ selectionID: String,
     name: String? = nil,
     providerName: String? = nil,
-    manualSelectionAllowed: Bool? = nil) -> AurotroneChatModelChoice
+    manualSelectionAllowed: Bool? = nil) -> MaxChatModelChoice
 {
     let parts = selectionID.split(separator: "/", maxSplits: 1).map(String.init)
-    return AurotroneChatModelChoice(
+    return MaxChatModelChoice(
         modelID: parts[1],
         name: name ?? parts[1],
         provider: parts[0],
@@ -84,7 +84,7 @@ struct ChatModelPickerCatalogTests {
     }
 
     @Test func `models that cannot be used now leave Recent, the current one stays once`() {
-        let signedOut = AurotroneChatModelChoice(
+        let signedOut = MaxChatModelChoice(
             modelID: "1", name: "1", provider: "b", available: false, contextWindow: nil)
         let choices = [catalogModel("a/1"), catalogModel("a/2"), signedOut]
         let catalog = ChatModelPickerStore.catalog(

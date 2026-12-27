@@ -1,6 +1,6 @@
 import CoreLocation
 import Foundation
-import AurotroneKit
+import MaxKit
 
 /// Monitors significant location changes and pushes `location.update`
 /// events to the gateway so the severance hook can determine whether
@@ -9,7 +9,7 @@ import AurotroneKit
 enum SignificantLocationMonitor {
     static func startIfNeeded(
         locationService: any LocationServicing,
-        locationMode: AurotroneLocationMode,
+        locationMode: MaxLocationMode,
         gateway: GatewayNodeSession,
         beforeSend: (@MainActor @Sendable () async -> Void)? = nil)
     {

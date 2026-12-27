@@ -798,7 +798,7 @@ export async function runUpdateGatewayBuild(
     runBuildAllSteps("full", {
       env: {
         ...process.env,
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_IN_PROGRESS: "1",
         COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
         PATH: `${pnpmDirectory}${path.delimiter}${process.env.PATH ?? ""}`,
         npm_execpath: path.join(pnpmDirectory, "pnpm"),

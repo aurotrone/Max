@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized) struct VoiceWakeForwarderTests {
     @Test func `prefixed transcript uses machine name`() {

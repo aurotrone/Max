@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatFileAttachmentRequestTests {
     @Test(arguments: [
@@ -8,7 +8,7 @@ struct ChatFileAttachmentRequestTests {
         ("audio/mpeg", "recording.mp3"),
     ])
     func `non-image sends retain file MIME filename and base64 bytes`(mimeType: String, fileName: String) throws {
-        let request = AurotroneChatGatewayRequests.sendMessage(
+        let request = MaxChatGatewayRequests.sendMessage(
             sessionKey: "agent:main:main",
             agentID: nil,
             expectedSessionRoutingContract: nil,

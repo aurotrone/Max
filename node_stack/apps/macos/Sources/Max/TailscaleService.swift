@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 import Observation
-import AurotroneDiscovery
-import AurotroneKit
+import MaxDiscovery
+import MaxKit
 import os
 
 @Observable
@@ -17,7 +17,7 @@ final class TailscaleService {
 
     private nonisolated static let apiTimeoutInterval: TimeInterval = 5.0
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "tailscale")
+    private let logger = Logger(subsystem: "ai.max", category: "tailscale")
 
     private(set) var isInstalled = false
     private(set) var isAppInstalled = false

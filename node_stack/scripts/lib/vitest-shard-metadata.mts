@@ -19,7 +19,7 @@ export type VitestShardTimingSpec = {
   nonRunCommand?: boolean;
 };
 
-const SHARD_NAME_ENV_KEY = "AUROTRONE_VITEST_SHARD_NAME";
+const SHARD_NAME_ENV_KEY = "MAX_VITEST_SHARD_NAME";
 
 function sanitizeTimingLabel(value: unknown): string {
   return String(value)
@@ -280,7 +280,7 @@ const STRIPE_FILE_SECONDS_HINTS = new Map<string, number>([
   ["test/scripts/ci-changed-node-test-plan.config-fallback.test.ts", 130],
   ["test/scripts/ci-changed-node-test-plan.process-owners.test.ts", 143],
   ["test/scripts/ci-git-owner.test.ts", 187],
-  ["test/scripts/aurotrone-performance-git-lifecycle.test.ts", 136],
+  ["test/scripts/max-performance-git-lifecycle.test.ts", 136],
   ["test/scripts/ci-linux-git.test.ts", 204],
   ["test/scripts/pr-merge-outcome.test.ts", 206],
   ["test/scripts/vitest-report-owner.test.ts", 203],
@@ -291,7 +291,7 @@ const STRIPE_FILE_SECONDS_HINTS = new Map<string, number>([
   ["test/scripts/install-sh.test.ts", 6],
   ["test/scripts/kitchen-sink-rpc-walk.test.ts", 5],
   ["test/scripts/managed-child-process.test.ts", 42],
-  ["test/scripts/aurotrone-live-updater.test.ts", 18],
+  ["test/scripts/max-live-updater.test.ts", 18],
   ["test/scripts/parallels-smoke-model.test.ts", 8],
   ["test/scripts/plugin-gateway-gauntlet.test.ts", 5],
   ["test/scripts/plugin-sdk-surface-report.test.ts", 6],

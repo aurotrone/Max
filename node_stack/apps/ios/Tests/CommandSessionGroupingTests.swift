@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct CommandSessionGroupingTests {
     @MainActor
@@ -11,7 +11,7 @@ struct CommandSessionGroupingTests {
         var invokedFallback = false
         await model.mutate(
             appModel: appModel,
-            request: AurotroneChatGatewayRequests.sessionGroupsDelete(name: "Projects"),
+            request: MaxChatGatewayRequests.sessionGroupsDelete(name: "Projects"),
             fallback: { _ in invokedFallback = true })
         #expect(!invokedFallback)
         #expect(model.failure != nil)
@@ -29,9 +29,9 @@ struct CommandSessionGroupingTests {
             let model = SessionGroupModel()
             let appModel = NodeAppModel()
             let sessions = [self.entry("uncataloged", category: "B", activity: 1)]
-            var requests: [AurotroneChatGatewayRequest] = []
+            var requests: [MaxChatGatewayRequest] = []
             var reads = 0
-            let connection = AurotroneSessionMenuConnection(
+            let connection = MaxSessionMenuConnection(
                 methods: ["sessions.groups.list", "sessions.groups.put"],
                 scopes: ["operator.write"],
                 isCurrent: { true },
@@ -50,9 +50,9 @@ struct CommandSessionGroupingTests {
             let offset = name == "B" ? -1 : 1
             await model.mutate(
                 appModel: appModel,
-                request: AurotroneChatGatewayRequests.sessionGroupsPut(names: ["B", "A"]),
+                request: MaxChatGatewayRequests.sessionGroupsPut(names: ["B", "A"]),
                 sessions: sessions,
-                catalogNames: { AurotroneChatSessionGroupCatalog.moving(name, by: offset, in: $0) },
+                catalogNames: { MaxChatSessionGroupCatalog.moving(name, by: offset, in: $0) },
                 fallback: { _ in Issue.record("Catalog mutation must not use the local fallback") })
             #expect(model.failure == nil)
             #expect(requests.map(\.method) == ["sessions.groups.list", "sessions.groups.list", "sessions.groups.put"])
@@ -191,9 +191,9 @@ struct CommandSessionGroupingTests {
         _ key: String,
         category: String? = nil,
         pinned: Bool = false,
-        activity: Double) -> AurotroneChatSessionEntry
+        activity: Double) -> MaxChatSessionEntry
     {
-        AurotroneChatSessionEntry(
+        MaxChatSessionEntry(
             key: key,
             kind: nil,
             displayName: nil,
@@ -279,8 +279,8 @@ struct SessionGroupMigrationTests {
         try await withUserDefaults([SessionGroupStore.defaultsKey: ["Research"]]) {
             let model = SessionGroupModel()
             let appModel = NodeAppModel()
-            var requests: [AurotroneChatGatewayRequest] = []
-            let connection = AurotroneSessionMenuConnection(
+            var requests: [MaxChatGatewayRequest] = []
+            let connection = MaxSessionMenuConnection(
                 methods: scenario == "legacy" ? [] : ["sessions.groups.list", "sessions.groups.put"],
                 scopes: scenario == "read-only" ? ["operator.read"] : ["operator.write"],
                 isCurrent: { true },
@@ -336,7 +336,7 @@ struct SessionGroupMigrationTests {
             let appModel = NodeAppModel()
             var current = true
             var methods: [String] = []
-            let connection = AurotroneSessionMenuConnection(
+            let connection = MaxSessionMenuConnection(
                 methods: ["sessions.groups.list", "sessions.groups.put"],
                 scopes: ["operator.write"],
                 isCurrent: { current },
@@ -369,7 +369,7 @@ struct SessionGroupMigrationTests {
             let model = SessionGroupModel()
             let appModel = NodeAppModel()
             let owner = appModel.chatViewModelOwnerID
-            let connection = AurotroneSessionMenuConnection(
+            let connection = MaxSessionMenuConnection(
                 methods: ["sessions.groups.list"],
                 scopes: ["operator.read"],
                 isCurrent: { true },
@@ -383,7 +383,7 @@ struct SessionGroupMigrationTests {
             #expect(model.names(for: []) == ["Catalog Only"], "A dropped link must keep the catalog")
             #expect(model.usesCatalog)
 
-            let legacy = AurotroneSessionMenuConnection(
+            let legacy = MaxSessionMenuConnection(
                 methods: [],
                 scopes: ["operator.write"],
                 isCurrent: { true },
@@ -412,13 +412,13 @@ struct SessionGroupMigrationTests {
             /// Freeze the main-side writer from 064a39c2c3e7: sections persist IDs, not catalog names.
             /// A name containing the prefix must lose exactly one section prefix on load.
             func saveMainSidebarFolds(_ sectionIDs: Set<String>) {
-                UserDefaults.standard.set(sectionIDs.sorted(), forKey: "aurotrone:sessions:collapsed-groups")
+                UserDefaults.standard.set(sectionIDs.sorted(), forKey: "max:sessions:collapsed-groups")
             }
             saveMainSidebarFolds(["group:Kept", "group:group:Nested", "group:Gone"])
             let model = SessionGroupModel()
             #expect(model.collapsed == ["Kept", "group:Nested", "Gone"])
             let appModel = NodeAppModel()
-            let connection = AurotroneSessionMenuConnection(
+            let connection = MaxSessionMenuConnection(
                 methods: ["sessions.groups.list"],
                 scopes: ["operator.read"],
                 isCurrent: { true },
@@ -443,7 +443,7 @@ struct SessionGroupMigrationTests {
         ]) {
             let model = SessionGroupModel()
             let appModel = NodeAppModel()
-            let connection = AurotroneSessionMenuConnection(
+            let connection = MaxSessionMenuConnection(
                 methods: ["sessions.groups.list"],
                 scopes: ["operator.read"],
                 isCurrent: { true },
@@ -456,7 +456,7 @@ struct SessionGroupMigrationTests {
             #expect(SessionGroupStore.loadCollapsed() == ["Kept"])
 
             model.collapsed.insert("Gone")
-            let failed = AurotroneSessionMenuConnection(
+            let failed = MaxSessionMenuConnection(
                 methods: ["sessions.groups.list"],
                 scopes: ["operator.read"],
                 isCurrent: { true },
@@ -476,7 +476,7 @@ struct SessionGroupMigrationTests {
         await withUserDefaults([SessionGroupStore.defaultsKey: nil]) {
             let model = SessionGroupModel()
             let appModel = NodeAppModel()
-            let connection = AurotroneSessionMenuConnection(
+            let connection = MaxSessionMenuConnection(
                 methods: ["sessions.groups.list", "sessions.groups.rename"],
                 scopes: ["operator.write"],
                 isCurrent: { true },

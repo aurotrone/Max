@@ -2,8 +2,8 @@ import Observation
 import SwiftUI
 import Synchronization
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 struct ChatVoiceObservationTests {

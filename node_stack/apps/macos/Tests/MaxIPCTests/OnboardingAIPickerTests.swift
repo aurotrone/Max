@@ -1,8 +1,8 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
-/// Option ids and kinds mirror what `aurotrone.setup.detect` derives from the bundled
+/// Option ids and kinds mirror what `max.setup.detect` derives from the bundled
 /// openai, anthropic, and google manifests (main at 7ff0d902b94).
 struct OnboardingAIPickerTests {
     private typealias Model = OnboardingAISetupModel

@@ -10,7 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { isPathInside } from "@aurotrone/fs-safe/path";
+import { isPathInside } from "@max/fs-safe/path";
 import { ensureKyselyTypes } from "./generate-kysely-types.mts";
 import { BUNDLED_PLUGIN_BUILD_ENV_NAMES } from "./lib/bundled-plugin-build-entries.mjs";
 import { BUNDLED_PLUGIN_PATH_PREFIX } from "./lib/bundled-plugin-paths.mjs";
@@ -58,10 +58,10 @@ import {
   TSDOWN_CACHE_PENDING_ENV,
 } from "./lib/tsdown-runtime-cache.mts";
 
-const logLevel = process.env.AUROTRONE_BUILD_VERBOSE ? "info" : "warn";
+const logLevel = process.env.MAX_BUILD_VERBOSE ? "info" : "warn";
 const INEFFECTIVE_DYNAMIC_IMPORT_MARKER = "[INEFFECTIVE_DYNAMIC_IMPORT]";
 const ANSI_ESCAPE_RE = new RegExp(String.raw`\u001B\[[0-9;]*m`, "g");
-const DEPENDENCY_PATH_MARKERS = ["node_modules/", "aurotrone-pnpm-node-modules/"];
+const DEPENDENCY_PATH_MARKERS = ["node_modules/", "max-pnpm-node-modules/"];
 const HASHED_ROOT_JS_RE = /^(?<base>.+)-[A-Za-z0-9_-]+\.js$/u;
 const DEFAULT_CAPTURE_BYTES = 8 * 1024 * 1024;
 const DEFAULT_HEARTBEAT_MS = 30_000;
@@ -80,16 +80,16 @@ const TERMINATION_GRACE_MS = 250;
 const POST_FORCE_KILL_WAIT_MS = 250;
 const ROOT_TSDOWN_OUTPUT_ROOTS = ["dist", "dist-runtime"];
 const PRESERVED_TSDOWN_OUTPUT_FILES = ["dist/cli-startup-metadata.json"];
-const PRESERVE_CLI_STARTUP_METADATA_ENV = "AUROTRONE_PRESERVE_CLI_STARTUP_METADATA";
+const PRESERVE_CLI_STARTUP_METADATA_ENV = "MAX_PRESERVE_CLI_STARTUP_METADATA";
 const GENERATED_SOURCE_DECLARATION_PATHSPEC = ":(glob)extensions/**/*.d.ts";
 export const TSDOWN_DECLARATION_EXTENSIONS = [".d.ts", ".d.mts", ".d.cts"];
 const SOURCE_DECLARATION_SOURCE_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".mjs", ".cjs"];
-const RUN_NODE_SKIP_DTS_BUILD_ENV = "AUROTRONE_RUN_NODE_SKIP_DTS_BUILD";
+const RUN_NODE_SKIP_DTS_BUILD_ENV = "MAX_RUN_NODE_SKIP_DTS_BUILD";
 const MIN_SDK_DECLARATION_MEMORY_BYTES = 15 * 1024 ** 3;
 
 export { TSDOWN_PACKAGES_CACHE_INPUT };
 export const TSDOWN_UNIFIED_CACHE_ENV = [
-  "AUROTRONE_BUILD_PRIVATE_QA",
+  "MAX_BUILD_PRIVATE_QA",
   ...BUNDLED_PLUGIN_BUILD_ENV_NAMES,
 ];
 
@@ -650,7 +650,7 @@ export function resolveTsdownEnv(
     totalMemoryBytes: params.physicalMemoryBytes ?? os.totalmem(),
     memoryCapacityBytes: budget.capacityBytes,
   });
-  const localMode = env.AUROTRONE_LOCAL_CHECK_MODE?.trim().toLowerCase();
+  const localMode = env.MAX_LOCAL_CHECK_MODE?.trim().toLowerCase();
   if (
     profile === "sdk-declarations" &&
     (params.platform ?? process.platform) === "linux" &&
@@ -683,7 +683,7 @@ function tsdownBuildUsage() {
   return [
     "Usage: node --import tsx scripts/tsdown-build.mts [tsdown args...]",
     "",
-    "Builds Aurotrone with tsdown and validates emitted import diagnostics.",
+    "Builds Max with tsdown and validates emitted import diagnostics.",
     "",
     "Options:",
     "  -h, --help  Show this help without starting tsdown.",
@@ -1021,11 +1021,11 @@ export async function runTsdownBuildInvocation(
   const env = params.env ?? process.env;
   const scanner = params.scanner ?? createTsdownOutputScanner();
   const timeoutMs = parsePositiveIntegerEnv(
-    env.AUROTRONE_TSDOWN_TIMEOUT_MS,
-    "AUROTRONE_TSDOWN_TIMEOUT_MS",
+    env.MAX_TSDOWN_TIMEOUT_MS,
+    "MAX_TSDOWN_TIMEOUT_MS",
   );
   const heartbeatMs =
-    parseNonNegativeIntegerEnv(env.AUROTRONE_TSDOWN_HEARTBEAT_MS, "AUROTRONE_TSDOWN_HEARTBEAT_MS") ??
+    parseNonNegativeIntegerEnv(env.MAX_TSDOWN_HEARTBEAT_MS, "MAX_TSDOWN_HEARTBEAT_MS") ??
     DEFAULT_HEARTBEAT_MS;
   let timedOut = false;
   let parentSignal: NodeJS.Signals | undefined;
@@ -1258,7 +1258,7 @@ async function executeTsdownInvocation(
 function createTsdownCachePendingRoot(invocation: TsdownBuildInvocation) {
   const args = invocation.args.slice(1);
   const env = invocation.options.env;
-  if (env.AUROTRONE_BUILD_CACHE === "0" || env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD !== "1") {
+  if (env.MAX_BUILD_CACHE === "0" || env.MAX_RUN_NODE_SKIP_DTS_BUILD !== "1") {
     return undefined;
   }
   const valued = new Set([

@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Synchronization
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 struct ChatHistoryWindowResetTests {
     @Test @MainActor
@@ -139,7 +139,7 @@ struct ChatHistoryWindowResetTests {
     @MainActor
     private func withHistory(
         _ handler: @escaping NativeGatewayWebSocketFixture.RequestHandler,
-        perform: @MainActor (AurotroneChatViewModel) async throws -> Void) async throws
+        perform: @MainActor (MaxChatViewModel) async throws -> Void) async throws
     {
         let server = try await NativeGatewayWebSocketFixture.start(issuedDeviceTokens: [])
         defer { server.stop() }
@@ -157,7 +157,7 @@ struct ChatHistoryWindowResetTests {
                 onConnected: {},
                 onDisconnected: { _ in },
                 onInvoke: { BridgeInvokeResponse(id: $0.id, ok: true) })
-            let model = AurotroneChatViewModel(
+            let model = MaxChatViewModel(
                 sessionKey: "main",
                 transport: IOSGatewayChatTransport(gateway: gateway))
             defer { model.detachTransport() }
@@ -170,7 +170,7 @@ struct ChatHistoryWindowResetTests {
     }
 
     @MainActor
-    private static func texts(_ model: AurotroneChatViewModel) -> [String] {
+    private static func texts(_ model: MaxChatViewModel) -> [String] {
         model.messages.flatMap { $0.content.compactMap(\.text) }
     }
 
@@ -185,7 +185,7 @@ struct ChatHistoryWindowResetTests {
             "messages": [[
                 "role": "assistant",
                 "content": [["type": "text", "text": text]],
-                "__aurotrone": ["id": text],
+                "__max": ["id": text],
             ]],
             "hasMore": cursor != nil,
         ]

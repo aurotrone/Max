@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatContentBlockTests {
     @Test func `a line that fits fades neither edge`() {

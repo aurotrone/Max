@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -123,12 +123,12 @@ class AndroidScreenshotFixtureTest {
     assertEquals("main_session_restart_recovery", restartRecovery?.get("sourceTool")?.jsonPrimitive?.content)
     val gatewayRestarted = messages[3].jsonObject["provenance"]?.jsonObject
     assertEquals("restart-sentinel", gatewayRestarted?.get("sourceTool")?.jsonPrimitive?.content)
-    val compaction = messages[6].jsonObject["__aurotrone"]?.jsonObject
+    val compaction = messages[6].jsonObject["__max"]?.jsonObject
     assertEquals("compaction", compaction?.get("kind")?.jsonPrimitive?.content)
     assertEquals("android-screenshot-compaction", compaction?.get("id")?.jsonPrimitive?.content)
     assertEquals("900000", compaction?.get("tokensBefore")?.jsonPrimitive?.content)
     assertEquals("24700", compaction?.get("tokensAfter")?.jsonPrimitive?.content)
-    val reset = messages[7].jsonObject["__aurotrone"]?.jsonObject
+    val reset = messages[7].jsonObject["__max"]?.jsonObject
     assertEquals("reset", reset?.get("kind")?.jsonPrimitive?.content)
     assertEquals("android-screenshot-reset", reset?.get("id")?.jsonPrimitive?.content)
     val inFlightRun = history["inFlightRun"]?.jsonObject
@@ -142,20 +142,20 @@ class AndroidScreenshotFixtureTest {
       json
         .parseToJsonElement(
           request(
-            "aurotrone.chat",
-            """{"sessionId":"android-settings-aurotrone-test"}""",
+            "max.chat",
+            """{"sessionId":"android-settings-max-test"}""",
           ),
         ).jsonObject
     val response =
       json
         .parseToJsonElement(
           request(
-            "aurotrone.chat",
-            """{"sessionId":"android-settings-aurotrone-test","message":"Check status"}""",
+            "max.chat",
+            """{"sessionId":"android-settings-max-test","message":"Check status"}""",
           ),
         ).jsonObject
 
-    assertEquals("android-screenshot-aurotrone", greeting["sessionId"]?.jsonPrimitive?.content)
+    assertEquals("android-screenshot-max", greeting["sessionId"]?.jsonPrimitive?.content)
     assertEquals(
       "What should we look at first?",
       greeting["question"]

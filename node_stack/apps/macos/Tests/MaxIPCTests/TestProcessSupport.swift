@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 enum TestProcessSupport {
     static func pollPID(in file: URL) -> pid_t? {

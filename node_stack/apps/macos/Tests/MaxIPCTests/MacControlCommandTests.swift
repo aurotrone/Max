@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneIPC
+import MaxIPC
 import Testing
-@testable import AurotroneMacCLI
+@testable import MaxMacCLI
 
 struct MacControlCommandTests {
     @Test func `new command parsing routes globals and profile override without reading secrets`() throws {
@@ -12,7 +12,7 @@ struct MacControlCommandTests {
             "--profile", "fleet", "primary", "set", "--ssh-target", "alice@gateway.example:2222",
             "--remote-port", "19000", "--local-port", "19001", "--identity", "/tmp/identity",
             "--ssh-host-key-policy", "strict", "--token-file", "/does-not-exist", "--json", "--no-launch",
-        ], environment: ["AUROTRONE_PROFILE": "other"])
+        ], environment: ["MAX_PROFILE": "other"])
         #expect(options.profile.name == "fleet")
         #expect(options.request.operation == "primary.set")
         #expect(options.request.transport == "ssh")
@@ -88,14 +88,14 @@ struct MacControlCommandTests {
     }
 
     @Test func `profile paths share validation with the app and bundle launch stays in its containing app`() throws {
-        let options = try MacControlOptions.parse(["status"], environment: ["AUROTRONE_PROFILE": "fleet"])
+        let options = try MacControlOptions.parse(["status"], environment: ["MAX_PROFILE": "fleet"])
         #expect(options.profile.stateDirectoryURL(homeDirectory: URL(fileURLWithPath: "/private/home"))
-            .path == "/private/home/.aurotrone-fleet")
+            .path == "/private/home/.max-fleet")
         for invalid in ["../other", "Fleet", "mac", "node", "gateway"] {
             #expect(throws: Error.self) { try MacControlOptions.parse(["--profile", invalid, "status"]) }
         }
         let bundle = MacControlClient
-            .applicationBundle(executableURL: URL(fileURLWithPath: "/Example/Aurotrone.app/Contents/MacOS/aurotrone-mac"))
-        #expect(bundle.path == "/Example/Aurotrone.app")
+            .applicationBundle(executableURL: URL(fileURLWithPath: "/Example/Max.app/Contents/MacOS/max-mac"))
+        #expect(bundle.path == "/Example/Max.app")
     }
 }

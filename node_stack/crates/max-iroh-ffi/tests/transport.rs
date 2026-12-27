@@ -1,4 +1,4 @@
-use aurotrone_iroh_ffi::{BiStream, CancelToken, CloseKind, Connection, Endpoint, IrohError, bind};
+use max_iroh_ffi::{BiStream, CancelToken, CloseKind, Connection, Endpoint, IrohError, bind};
 use std::{
     future::Future,
     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
@@ -7,7 +7,7 @@ use std::{
 };
 use tokio::time::timeout;
 
-const ALPN: &[u8] = b"aurotrone/tunnel/1";
+const ALPN: &[u8] = b"max/tunnel/1";
 async fn bounded<T>(future: impl Future<Output = T>) -> T {
     timeout(Duration::from_secs(5), future)
         .await
@@ -69,7 +69,7 @@ async fn streams(client: &Connection, server: &Connection) -> (BiStream, BiStrea
 #[tokio::test]
 async fn tunnel_v2_exporter_agrees_only_on_the_same_connection() {
     async fn binding() -> Vec<u8> {
-        let (server, client, conn, accepted) = pair(b"aurotrone/tunnel/2").await;
+        let (server, client, conn, accepted) = pair(b"max/tunnel/2").await;
         let binding = conn.tls_exporter_binding().unwrap();
         assert_eq!(binding.len(), 32);
         assert!(binding == accepted.tls_exporter_binding().unwrap());

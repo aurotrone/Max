@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("Completed work summary")
 struct ChatCompletedWorkSummaryTests {
@@ -96,8 +96,8 @@ struct ChatCompletedWorkSummaryTests {
             liveDiffStat: nil)
     }
 
-    private static func decode(_ json: String) throws -> [AurotroneChatMessage] {
-        try [JSONDecoder().decode(AurotroneChatMessage.self, from: Data(json.utf8))]
+    private static func decode(_ json: String) throws -> [MaxChatMessage] {
+        try [JSONDecoder().decode(MaxChatMessage.self, from: Data(json.utf8))]
     }
 
     private static func label(duration: Double?) -> String {

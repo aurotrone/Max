@@ -1,9 +1,9 @@
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func testTranscriptSessionLinkOpensTargetOrShowsUnavailable() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-chat-switch-fixture", "--aurotrone-session-links-fixture",
+            "--max-chat-switch-fixture", "--max-session-links-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let missing = app.links["Previous plan"]
@@ -29,14 +29,14 @@ extension AurotroneSnapshotUITests {
     /// The Sessions page reads each row's title, then its one state line; rows with no state keep the title.
     func testSessionRowsReadTheirStateLine() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone Sessions page")
-        self.launchApp(for: Self.sessionRowsTarget, additionalArguments: ["--aurotrone-session-states-fixture"])
+        self.launchApp(for: Self.sessionRowsTarget, additionalArguments: ["--max-session-states-fixture"])
         let app = try XCTUnwrap(self.app)
         let fork = self.sessionRow("rows-fork-lander", in: app)
         XCTAssertTrue(fork.waitForExistence(timeout: 8))
         let expected = [
             "rows-fork-lander": "🛬 Fork lander, Needs approval, gh pr merge 91342 --squash",
             "rows-approval-plain": "Rotate the staging keys, Needs approval",
-            "rows-screens": "Map the Aurotrone screens, Failed, Request timed out before a response was generated. "
+            "rows-screens": "Map the Max screens, Failed, Request timed out before a response was generated. "
                 + "Please try again, or increase `agents.defaults.timeoutSeconds` in your config.",
             "rows-rate-limit": "Nightly digest, Failed, aurorouter/anthropic/claude-opus-5-5 is rate-limited. "
                 + "Pick another model in the model picker, or configure Model fallbacks in Settings.",
@@ -58,7 +58,7 @@ extension AurotroneSnapshotUITests {
     func testSessionsSeparateGroupsMoreThanNeighboringRows() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone Sessions page")
         self.launchApp(for: Self.sessionRowsTarget, additionalArguments: [
-            "--aurotrone-session-states-fixture",
+            "--max-session-states-fixture",
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL",
         ])
         let app = try XCTUnwrap(self.app)
@@ -74,7 +74,7 @@ extension AurotroneSnapshotUITests {
     func testSessionRowsHoldAtTheLargestTextSize() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone Sessions page")
         self.launchApp(for: Self.sessionRowsTarget, additionalArguments: [
-            "--aurotrone-session-states-fixture",
+            "--max-session-states-fixture",
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
         ])
         let app = try XCTUnwrap(self.app)
@@ -95,7 +95,7 @@ extension AurotroneSnapshotUITests {
     /// back on a scope without that section, and unchanged in the chat.
     func testSessionsHeaderDotOnlyForApprovalsTheListDoesNotShow() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone Sessions page")
-        self.launchApp(for: Self.sessionRowsTarget, additionalArguments: ["--aurotrone-session-states-fixture"])
+        self.launchApp(for: Self.sessionRowsTarget, additionalArguments: ["--max-session-states-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(self.sessionRow("rows-fork-lander", in: app).waitForExistence(timeout: 8))
         XCTAssertEqual(try XCTUnwrap(self.sidebarButton(in: app)).value as? String, "")
@@ -109,7 +109,7 @@ extension AurotroneSnapshotUITests {
         XCTAssertEqual(try XCTUnwrap(self.sidebarButton(in: app)).value as? String, "Needs approval")
         self.attachScreenshot(named: "sessions-header-snoozed")
 
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-session-states-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-session-states-fixture"])
         let chat = try XCTUnwrap(self.app)
         XCTAssertTrue(chat.buttons["RootTabs.Sidebar.Show"].firstMatch.waitForExistence(timeout: 8))
         XCTAssertEqual(try XCTUnwrap(self.sidebarButton(in: chat)).value as? String, "Needs approval")

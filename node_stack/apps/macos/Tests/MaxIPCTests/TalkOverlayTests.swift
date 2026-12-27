@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 private final class ToggleCounter {

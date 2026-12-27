@@ -1,10 +1,10 @@
 import CryptoKit
 import Darwin
 import Foundation
-import AurotroneNativeState
+import MaxNativeState
 import SQLite3
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 private final class DeviceIdentityMigrationFixture {
     let root: URL
@@ -15,7 +15,7 @@ private final class DeviceIdentityMigrationFixture {
         self.root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         self.destination = self.root.appendingPathComponent(destinationName, isDirectory: true)
-        self.databaseURL = AurotroneClientCredentialStore.databaseURL(rootURL: self.destination)
+        self.databaseURL = MaxClientCredentialStore.databaseURL(rootURL: self.destination)
     }
 
     deinit {
@@ -72,8 +72,8 @@ private func deviceAuthEntry(
 struct DeviceIdentityStoreTests {
     @Test func `process state root configures once before identity use`() {
         var state = DeviceIdentityStateRootState()
-        let work = URL(fileURLWithPath: "/Users/test/.aurotrone-work", isDirectory: true)
-        let other = URL(fileURLWithPath: "/Users/test/.aurotrone-other", isDirectory: true)
+        let work = URL(fileURLWithPath: "/Users/test/.max-work", isDirectory: true)
+        let other = URL(fileURLWithPath: "/Users/test/.max-other", isDirectory: true)
         let configuredWork = state.configure(work)
         let reconfiguredWork = state.configure(work)
         let configuredOther = state.configure(other)
@@ -136,7 +136,7 @@ struct DeviceIdentityStoreTests {
         try Data().write(to: blocker)
         // Repoint the pinned state dir at a plain file to force write failures;
         // the isolation trait restores the env var after the test.
-        setenv("AUROTRONE_STATE_DIR", blocker.path, 1)
+        setenv("MAX_STATE_DIR", blocker.path, 1)
 
         let compatibleEntry: DeviceAuthEntry = DeviceAuthStore.storeToken(
             deviceId: "unwritable-device",
@@ -253,7 +253,7 @@ struct DeviceIdentityStoreTests {
         #expect(deviceAuthEntry(deviceID, owner: decomposedOwner)?.token == "decomposed-token")
         #expect(deviceAuthEntry(deviceID, owner: nextLineOwner)?.token == "next-line-token")
 
-        let stateDirPath = try #require(getenv("AUROTRONE_STATE_DIR").map { String(cString: $0) })
+        let stateDirPath = try #require(getenv("MAX_STATE_DIR").map { String(cString: $0) })
         let stateDirURL = URL(fileURLWithPath: stateDirPath, isDirectory: true)
         #expect(try Self.scalarInt(
             stateDirURL.appendingPathComponent("client/credentials.sqlite"),
@@ -271,7 +271,7 @@ struct DeviceIdentityStoreTests {
         let deviceID = "legacy-exact-owner-device"
         let composedOwner = "gateway-\u{00E9}"
         let decomposedOwner = "gateway-e\u{0301}"
-        let stateDirPath = try #require(getenv("AUROTRONE_STATE_DIR").map { String(cString: $0) })
+        let stateDirPath = try #require(getenv("MAX_STATE_DIR").map { String(cString: $0) })
         let identityURL = URL(fileURLWithPath: stateDirPath, isDirectory: true)
             .appendingPathComponent("identity", isDirectory: true)
         let authURL = identityURL.appendingPathComponent("device-auth.json", isDirectory: false)
@@ -423,9 +423,9 @@ struct DeviceIdentityStoreTests {
             token: "share-token",
             profile: .shareExtension)
 
-        // getenv, not ProcessInfo: the trait pins AUROTRONE_STATE_DIR via setenv and
+        // getenv, not ProcessInfo: the trait pins MAX_STATE_DIR via setenv and
         // ProcessInfo.environment can serve a stale snapshot on Darwin.
-        let stateDirPath = try #require(getenv("AUROTRONE_STATE_DIR").map { String(cString: $0) })
+        let stateDirPath = try #require(getenv("MAX_STATE_DIR").map { String(cString: $0) })
         let stateDir = URL(fileURLWithPath: stateDirPath, isDirectory: true)
         let identityDir = stateDir.appendingPathComponent("identity", isDirectory: true)
         #expect(primaryIdentity.deviceId != nodeIdentity.deviceId)
@@ -477,7 +477,7 @@ struct DeviceIdentityStoreTests {
     func `Node PEM fixture repairs a stale device id and remains signing compatible`() throws {
         let fixture = DeviceIdentityMigrationFixture()
         let source = try fixture.source(
-            "Application Support/Aurotrone",
+            "Application Support/Max",
             contents: Self.nodePEMIdentityJSON(deviceId: "stale-device-id"))
         let identity = try fixture.load(sources: [source])
 
@@ -963,7 +963,7 @@ extension DeviceIdentityStoreTests {
     }
 
     fileprivate static func seedCanonicalSchema(_ databaseURL: URL) throws {
-        let owner = try AurotroneClientCredentialStore(rootURL: databaseURL.deletingLastPathComponent()
+        let owner = try MaxClientCredentialStore(rootURL: databaseURL.deletingLastPathComponent()
             .deletingLastPathComponent())
         owner.close()
     }

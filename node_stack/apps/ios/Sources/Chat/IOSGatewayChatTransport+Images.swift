@@ -1,18 +1,18 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 
-extension IOSGatewayChatTransport: AurotroneChatImageTransport {
+extension IOSGatewayChatTransport: MaxChatImageTransport {
     func displayImage(
         sessionKey: String,
         artifactID: String,
-        variant: AurotroneChatImageVariant,
-        receive: @escaping @MainActor @Sendable (AurotroneChatImageUpdate) async -> Void) async
+        variant: MaxChatImageVariant,
+        receive: @escaping @MainActor @Sendable (MaxChatImageUpdate) async -> Void) async
     {
         let target = self.sessionTarget(for: sessionKey)
         let context = await self.imageCacheProvider?()
-        @Sendable func key(_ variant: AurotroneChatImageVariant) -> AurotroneChatMediaCacheKey {
+        @Sendable func key(_ variant: MaxChatImageVariant) -> MaxChatMediaCacheKey {
             .init(
                 gatewayID: context?.gatewayID ?? "",
                 credentialBinding: context?.binding ?? "",
@@ -21,7 +21,7 @@ extension IOSGatewayChatTransport: AurotroneChatImageTransport {
                 artifactID: artifactID,
                 variant: variant)
         }
-        var cached: AurotroneChatMediaData?
+        var cached: MaxChatMediaData?
         var cachedVariant = variant
         if let context {
             cached = try? await context.cache.cachedMedia(key(variant))
@@ -32,7 +32,7 @@ extension IOSGatewayChatTransport: AurotroneChatImageTransport {
         }
         guard !Task.isCancelled else { return }
         if let stored = cached {
-            let update = await AurotroneChatImageUpdate.decoded(stored, for: variant)
+            let update = await MaxChatImageUpdate.decoded(stored, for: variant)
             guard !Task.isCancelled else { return }
             if case .image = update {
                 await receive(update)
@@ -58,7 +58,7 @@ extension IOSGatewayChatTransport: AurotroneChatImageTransport {
                     gatewayID: gatewayID)
                 let differs = cached?.data != media.data
                 let replacing = cached != nil && cachedVariant == actualVariant && differs
-                let update: AurotroneChatImageUpdate? = differs
+                let update: MaxChatImageUpdate? = differs
                     ? await .decoded(media, for: variant, replacing: replacing) : nil
                 guard !Task.isCancelled, await self.gateway.currentRoute() == route else { return false }
                 let current = await self.imageCacheProvider?()
@@ -90,7 +90,7 @@ extension IOSGatewayChatTransport: AurotroneChatImageTransport {
                 return false
             }
         }
-        if let visit = await AurotroneChatImageVisit.current {
+        if let visit = await MaxChatImageVisit.current {
             await visit.revalidate(on: self.gateway, route: route, key: key(variant), load: revalidate)
         } else {
             _ = await revalidate()
@@ -100,13 +100,13 @@ extension IOSGatewayChatTransport: AurotroneChatImageTransport {
     private func refreshImage(
         target: SessionTarget,
         artifactID: String,
-        variant: AurotroneChatImageVariant,
-        conditionalVariant: AurotroneChatImageVariant,
+        variant: MaxChatImageVariant,
+        conditionalVariant: MaxChatImageVariant,
         etag: String?,
         route: GatewayNodeSessionRoute,
-        gatewayID: String) async throws -> (AurotroneChatMediaData, AurotroneChatImageVariant)
+        gatewayID: String) async throws -> (MaxChatMediaData, MaxChatImageVariant)
     {
-        if let source = AurotroneChatInboundMedia.canonicalSource(artifactID) {
+        if let source = MaxChatInboundMedia.canonicalSource(artifactID) {
             guard let media = try await self.sourceResourceLoader?.inboundMedia(
                 source,
                 original: variant == .original,
@@ -117,9 +117,9 @@ extension IOSGatewayChatTransport: AurotroneChatImageTransport {
                 ifCurrentRoute: route) else { throw IOSMediaArtifactLoader.LoadError.invalidResponse }
             return (media, variant)
         }
-        guard AurotroneChatMediaKind.image.acceptsManagedArtifactID(artifactID),
+        guard MaxChatMediaKind.image.acceptsManagedArtifactID(artifactID),
               let loader = self.mediaArtifactLoader else { throw IOSMediaArtifactLoader.LoadError.invalidSource }
-        let request = AurotroneChatGatewayRequests.artifactDownload(
+        let request = MaxChatGatewayRequests.artifactDownload(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             artifactId: artifactID,

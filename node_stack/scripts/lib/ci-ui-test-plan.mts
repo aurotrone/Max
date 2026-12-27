@@ -83,11 +83,11 @@ export function createUiRealGatewayTestShards(
   const optInEnabled = new Map([
     [
       resolveUiTypeScriptPath("ui/src/e2e/deepseek-search.real-gateway.e2e.test.ts"),
-      env.AUROTRONE_DEEPSEEK_UI_LIVE === "1",
+      env.MAX_DEEPSEEK_UI_LIVE === "1",
     ],
     [
       resolveUiTypeScriptPath("ui/src/e2e/chat-steer-deferred-custody.real-gateway.e2e.test.ts"),
-      Boolean(env.AUROTRONE_STEER_CUSTODY_PROOF),
+      Boolean(env.MAX_STEER_CUSTODY_PROOF),
     ],
   ]);
   const seconds = (file: string) =>

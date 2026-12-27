@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 enum GatewayTLSRenewalDecline: String, Sendable {
@@ -137,7 +137,7 @@ struct GatewayTLSRoute: Equatable, Sendable {
 }
 
 enum GatewayTLSRepairCoordinator {
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "gateway.tls-repair")
+    private static let logger = Logger(subsystem: "ai.max", category: "gateway.tls-repair")
 
     /// Keep lifecycle-owner validation and repair on the same executor. The store's
     /// conditional update owns cross-connection CAS, not a separate actor hop.

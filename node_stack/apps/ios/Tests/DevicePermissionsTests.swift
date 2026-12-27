@@ -3,7 +3,7 @@ import EventKit
 import Foundation
 import Photos
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct DevicePermissionsTests {
     @Test func `contacts statuses map to shared grants`() {

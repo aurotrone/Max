@@ -1,7 +1,7 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.i18n.nativeLocaleChanges
-import ai.aurotrone.app.i18n.nativeString
+import ai.max.app.i18n.nativeLocaleChanges
+import ai.max.app.i18n.nativeString
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -39,7 +39,7 @@ class NodeForegroundService : Service() {
     ensureChannel()
     val initial =
       buildNotification(
-        title = nativeString("Aurotrone Node"),
+        title = nativeString("Max Node"),
         text = nativeString("Starting…"),
       )
     startForegroundWithTypes(notification = initial)
@@ -59,7 +59,7 @@ class NodeForegroundService : Service() {
           } catch (err: CancellationException) {
             throw err
           } catch (err: Throwable) {
-            Log.e("AurotroneNodeService", "Failed to restore node runtime", err)
+            Log.e("MaxNodeService", "Failed to restore node runtime", err)
             stopSelfResult(startId)
             return@launch
           } ?: return@launch
@@ -105,9 +105,9 @@ class NodeForegroundService : Service() {
       voiceCaptureMode = state.mode
       val title =
         when {
-          state.connection.isConnected && state.mode == VoiceCaptureMode.TalkMode -> nativeString("Aurotrone Node · Talk")
-          state.connection.isConnected -> nativeString("Aurotrone Node · Connected")
-          else -> nativeString("Aurotrone Node")
+          state.connection.isConnected && state.mode == VoiceCaptureMode.TalkMode -> nativeString("Max Node · Talk")
+          state.connection.isConnected -> nativeString("Max Node · Connected")
+          else -> nativeString("Max Node")
         }
       val displayStatus = gatewayConnectionStatusForDisplay(state.connection.statusText)
       val text =
@@ -152,7 +152,7 @@ class NodeForegroundService : Service() {
         startForegroundWithTypes(
           notification =
             buildNotification(
-              title = nativeString("Aurotrone Node"),
+              title = nativeString("Max Node"),
               text =
                 if (voiceCaptureMode == VoiceCaptureMode.TalkMode) {
                   nativeString("Talk mode active")
@@ -192,7 +192,7 @@ class NodeForegroundService : Service() {
         nativeString("Connection"),
         NotificationManager.IMPORTANCE_LOW,
       ).apply {
-        description = nativeString("Aurotrone node connection status")
+        description = nativeString("Max node connection status")
         setShowBadge(false)
       }
     mgr.createNotificationChannel(channel)
@@ -249,7 +249,7 @@ class NodeForegroundService : Service() {
     } catch (err: RuntimeException) {
       if (serviceTypes == baseTypes) throw err
       // A sticky background restart cannot acquire while-in-use microphone permission.
-      Log.w("AurotroneNodeService", "Wake microphone service type unavailable", err)
+      Log.w("MaxNodeService", "Wake microphone service type unavailable", err)
       ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, baseTypes)
       wakeGranted = false
     }
@@ -270,10 +270,10 @@ class NodeForegroundService : Service() {
     private const val CHANNEL_ID = "connection"
     private const val NOTIFICATION_ID = 1
 
-    private const val ACTION_STOP = "ai.aurotrone.app.action.STOP"
-    private const val ACTION_RESUME = "ai.aurotrone.app.action.RESUME"
-    private const val ACTION_SET_VOICE_CAPTURE_MODE = "ai.aurotrone.app.action.SET_VOICE_CAPTURE_MODE"
-    private const val EXTRA_VOICE_CAPTURE_MODE = "ai.aurotrone.app.extra.VOICE_CAPTURE_MODE"
+    private const val ACTION_STOP = "ai.max.app.action.STOP"
+    private const val ACTION_RESUME = "ai.max.app.action.RESUME"
+    private const val ACTION_SET_VOICE_CAPTURE_MODE = "ai.max.app.action.SET_VOICE_CAPTURE_MODE"
+    private const val EXTRA_VOICE_CAPTURE_MODE = "ai.max.app.extra.VOICE_CAPTURE_MODE"
 
     fun start(context: Context) {
       if (!(context.applicationContext as NodeApp).nodeServiceStartAllowed) return

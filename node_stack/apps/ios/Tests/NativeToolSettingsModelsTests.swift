@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 final class NativeToolSettingsModelsTests: XCTestCase {
     func testCatalogSearchSkipsBlankQueriesAndChecksEachNameOnceOtherwise() {
@@ -106,7 +106,7 @@ final class NativeToolSettingsModelsTests: XCTestCase {
             var missing = empty
             missing["bins"] = bins
             return [
-                "name": name, "description": "", "source": "aurotrone-bundled", "filePath": "", "baseDir": "",
+                "name": name, "description": "", "source": "max-bundled", "filePath": "", "baseDir": "",
                 "skillKey": name, "always": false, "disabled": disabled, "eligible": eligible,
                 "requirements": empty, "missing": missing, "configChecks": [], "install": [],
             ]

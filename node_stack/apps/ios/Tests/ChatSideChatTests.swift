@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 struct ChatSideChatTests {
     @Test func `side chat immediately follows new chat for a saved chat only`() {
@@ -58,10 +58,10 @@ struct ChatSideChatTests {
 
     @Test func `a partial incognito row stays private without a flag`() throws {
         let data = Data(#"{"key":"agent:main:dashboard:incognito-demo","createdSurface":"side-chat"}"#.utf8)
-        let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: data)
+        let row = try JSONDecoder().decode(MaxChatSessionEntry.self, from: data)
         #expect(row.isIncognitoSession)
         #expect(row.createdSurface == "side-chat")
-        #expect(!AurotroneChatSessionEntry(key: "agent:main:dashboard:ordinary").isIncognitoSession)
+        #expect(!MaxChatSessionEntry(key: "agent:main:dashboard:ordinary").isIncognitoSession)
     }
 
     @Test @MainActor func `private side chats bypass durable storage before session metadata arrives`() async throws {

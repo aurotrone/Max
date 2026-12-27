@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct GatewayBrowserSignInCoordinatorTests {
     @Test(arguments: [
@@ -18,7 +18,7 @@ struct GatewayBrowserSignInCoordinatorTests {
         "", "https://", "http://public.example", "ws://public.example", "ftp://gateway.example",
         "https://fixture-user@gateway.example", "https://gateway.example?token=secret",
         "https://gateway.example#secret", "https://gateway.example:0", "https://gateway.example:65536",
-        "aurotrone://gateway?host=gateway.example&tls=1&token=secret",
+        "max://gateway?host=gateway.example&tls=1&token=secret",
     ])
     func `address entry rejects credential links and insecure public gateways`(address: String) {
         #expect(throws: MacGatewayProfileError.self) {

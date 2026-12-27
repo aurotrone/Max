@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 import Observation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 @MainActor
@@ -258,10 +258,10 @@ extension StatusMenuSessions {
         menu.showsStateColumn = true
         menu.delegate = StatusMenuHighlightDelegate.shared
         StatusMenuAppearance.pin(menu)
-        let selected = AurotroneSessionColor(name: row.color)
+        let selected = MaxSessionColor(name: row.color)
         let scheme: ColorScheme = menu.appearance?.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
             ? .dark : .light
-        for color in [AurotroneSessionColor?.none] + AurotroneSessionColor.allCases.map(Optional.some) {
+        for color in [MaxSessionColor?.none] + MaxSessionColor.allCases.map(Optional.some) {
             let item = self.makeActionItem(
                 title: color?.label ?? String(localized: "Default"),
                 action: #selector(patchColor(_:)),
@@ -456,7 +456,7 @@ extension StatusMenuSessions {
         Task {
             await self.performSessionAction(
                 sender,
-                request: AurotroneChatGatewayRequests.patchSession(
+                request: MaxChatGatewayRequests.patchSession(
                     sessionKey: key,
                     agentID: nil,
                     label: nil,
@@ -486,7 +486,7 @@ extension StatusMenuSessions {
         Task {
             await self.performSessionAction(
                 sender,
-                request: AurotroneChatGatewayRequests.patchSessionSettings(
+                request: MaxChatGatewayRequests.patchSessionSettings(
                     sessionKey: key,
                     agentID: nil,
                     thinkingLevel: thinking ? .some(value) : nil,
@@ -508,7 +508,7 @@ extension StatusMenuSessions {
         Task {
             await self.performSessionAction(
                 sender,
-                request: AurotroneChatGatewayRequests.resetSession(sessionKey: key, agentID: nil),
+                request: MaxChatGatewayRequests.resetSession(sessionKey: key, agentID: nil),
                 errorTitle: String(localized: "Reset failed"))
             {
                 await SessionActions.confirmDestructiveAction(
@@ -524,7 +524,7 @@ extension StatusMenuSessions {
         Task {
             await self.performSessionAction(
                 sender,
-                request: AurotroneChatGatewayRequests.compactSession(sessionKey: key, agentID: nil, maxLines: 400),
+                request: MaxChatGatewayRequests.compactSession(sessionKey: key, agentID: nil, maxLines: 400),
                 errorTitle: String(localized: "Compact failed"))
             {
                 await SessionActions.confirmDestructiveAction(
@@ -544,7 +544,7 @@ extension StatusMenuSessions {
         Task {
             await self.performSessionAction(
                 sender,
-                request: AurotroneChatGatewayRequests.deleteSession(sessionKey: key, agentID: nil),
+                request: MaxChatGatewayRequests.deleteSession(sessionKey: key, agentID: nil),
                 errorTitle: String(localized: "Delete failed"))
             {
                 await SessionActions.confirmDestructiveAction(
@@ -559,7 +559,7 @@ extension StatusMenuSessions {
 
     func performSessionAction(
         _ sender: NSMenuItem,
-        request: AurotroneChatGatewayRequest,
+        request: MaxChatGatewayRequest,
         errorTitle: String,
         confirm: @MainActor () async -> Bool = { true }) async
     {
@@ -575,7 +575,7 @@ extension StatusMenuSessions {
         do {
             let response = try await self.control.gateway.request(request, ifCurrentRoute: source.route)
             if request.method == "sessions.compact" {
-                try AurotroneSessionsCompactResponse.requireSuccess(from: response)
+                try MaxSessionsCompactResponse.requireSuccess(from: response)
             }
             await self.refresh(force: true)
         } catch {

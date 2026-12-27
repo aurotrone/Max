@@ -68,9 +68,9 @@ extension DashboardWindowController {
         else { return }
         let json = String(bytes: data, encoding: .utf8)!
         let script = """
-        window.__AUROTRONE_NATIVE_BROWSER__ = \(json);
-        window.dispatchEvent(new CustomEvent("aurotrone:native-browser-state", {
-          detail: window.__AUROTRONE_NATIVE_BROWSER__
+        window.__MAX_NATIVE_BROWSER__ = \(json);
+        window.dispatchEvent(new CustomEvent("max:native-browser-state", {
+          detail: window.__MAX_NATIVE_BROWSER__
         }));
         """
         // The JavaScript guard rechecks the destination if a sign-in redirect

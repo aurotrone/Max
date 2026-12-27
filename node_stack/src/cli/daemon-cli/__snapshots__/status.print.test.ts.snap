@@ -48,15 +48,15 @@ exports[`printDaemonStatus > keeps rendered bytes for diagnostic-only 1`] = `
   ],
   [
     "stdout",
-    "Troubles: run aurotrone status",
+    "Troubles: run max status",
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.max.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.aurotrone.ai/",
+    "Support: https://community.max.ai/",
   ],
 ]
 `;
@@ -116,7 +116,7 @@ exports[`printDaemonStatus > keeps rendered bytes for macos-gui-session-missing 
   ],
   [
     "stderr",
-    "Sign in to the macOS desktop as this user, then run: aurotrone --profile snapshot gateway restart",
+    "Sign in to the macOS desktop as this user, then run: max --profile snapshot gateway restart",
   ],
   [
     "stderr",
@@ -124,15 +124,15 @@ exports[`printDaemonStatus > keeps rendered bytes for macos-gui-session-missing 
   ],
   [
     "stdout",
-    "Troubles: run aurotrone status",
+    "Troubles: run max status",
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.max.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.aurotrone.ai/",
+    "Support: https://community.max.ai/",
   ],
 ]
 `;
@@ -161,11 +161,11 @@ exports[`printDaemonStatus > keeps rendered bytes for multiple-plugin-updates 1`
   ],
   [
     "stdout",
-    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @aurotrone/whatsapp@2026.9.4",
+    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @max/whatsapp@2026.9.4",
   ],
   [
     "stdout",
-    "- matrix: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @aurotrone/matrix@2026.9.4",
+    "- matrix: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @max/matrix@2026.9.4",
   ],
   [
     "stdout",
@@ -177,19 +177,19 @@ exports[`printDaemonStatus > keeps rendered bytes for multiple-plugin-updates 1`
   ],
   [
     "stdout",
-    "Fix: run aurotrone gateway stop, then update each drifted plugin:",
+    "Fix: run max gateway stop, then update each drifted plugin:",
   ],
   [
     "stdout",
-    "- aurotrone plugins update whatsapp",
+    "- max plugins update whatsapp",
   ],
   [
     "stdout",
-    "- aurotrone plugins update matrix",
+    "- max plugins update matrix",
   ],
   [
     "stdout",
-    "Then run aurotrone gateway start.",
+    "Then run max gateway start.",
   ],
   [
     "stdout",
@@ -197,15 +197,15 @@ exports[`printDaemonStatus > keeps rendered bytes for multiple-plugin-updates 1`
   ],
   [
     "stdout",
-    "Troubles: run aurotrone status",
+    "Troubles: run max status",
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.max.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.aurotrone.ai/",
+    "Support: https://community.max.ai/",
   ],
 ]
 `;
@@ -234,11 +234,11 @@ exports[`printDaemonStatus > keeps rendered bytes for one-plugin-update 1`] = `
   ],
   [
     "stdout",
-    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @aurotrone/whatsapp@2026.9.4",
+    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @max/whatsapp@2026.9.4",
   ],
   [
     "stdout",
-    "Fix: aurotrone gateway stop && aurotrone plugins update whatsapp && aurotrone gateway start.",
+    "Fix: max gateway stop && max plugins update whatsapp && max gateway start.",
   ],
   [
     "stdout",
@@ -246,15 +246,15 @@ exports[`printDaemonStatus > keeps rendered bytes for one-plugin-update 1`] = `
   ],
   [
     "stdout",
-    "Troubles: run aurotrone status",
+    "Troubles: run max status",
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.max.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.aurotrone.ai/",
+    "Support: https://community.max.ai/",
   ],
 ]
 `;
@@ -283,7 +283,7 @@ exports[`printDaemonStatus > keeps rendered bytes for plugin-summary 1`] = `
   ],
   [
     "stdout",
-    "Run aurotrone gateway status --deep for affected plugin ids and fix commands.",
+    "Run max gateway status --deep for affected plugin ids and fix commands.",
   ],
   [
     "stdout",
@@ -291,15 +291,15 @@ exports[`printDaemonStatus > keeps rendered bytes for plugin-summary 1`] = `
   ],
   [
     "stdout",
-    "Troubles: run aurotrone status",
+    "Troubles: run max status",
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.max.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.aurotrone.ai/",
+    "Support: https://community.max.ai/",
   ],
 ]
 `;
@@ -348,15 +348,15 @@ exports[`printDaemonStatus > keeps rendered bytes for ready 1`] = `
   ],
   [
     "stdout",
-    "Troubles: run aurotrone status",
+    "Troubles: run max status",
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.max.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.aurotrone.ai/",
+    "Support: https://community.max.ai/",
   ],
 ]
 `;
@@ -425,7 +425,7 @@ exports[`printDaemonStatus > keeps rendered bytes for running-but-not-ready 1`] 
   ],
   [
     "stderr",
-    "Logs: journalctl --user -u aurotrone-gateway.service -n 200 --no-pager",
+    "Logs: journalctl --user -u max-gateway.service -n 200 --no-pager",
   ],
   [
     "stderr",
@@ -437,15 +437,15 @@ exports[`printDaemonStatus > keeps rendered bytes for running-but-not-ready 1`] 
   ],
   [
     "stdout",
-    "Troubles: run aurotrone status",
+    "Troubles: run max status",
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.max.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.aurotrone.ai/",
+    "Support: https://community.max.ai/",
   ],
 ]
 `;
@@ -474,11 +474,11 @@ exports[`printDaemonStatus > keeps rendered bytes for unresolved-plugin-update 1
   ],
   [
     "stdout",
-    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @aurotrone/whatsapp@2026.9.4",
+    "- whatsapp: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @max/whatsapp@2026.9.4",
   ],
   [
     "stdout",
-    "- matrix: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @aurotrone/matrix@2026.9.4",
+    "- matrix: 2026.9.1 (aurohub) → expected 2026.9.4; aurohub target @max/matrix@2026.9.4",
   ],
   [
     "stdout",
@@ -510,11 +510,11 @@ exports[`printDaemonStatus > keeps rendered bytes for unresolved-plugin-update 1
   ],
   [
     "stdout",
-    "- aurotrone plugins update whatsapp",
+    "- max plugins update whatsapp",
   ],
   [
     "stdout",
-    "- aurotrone plugins update matrix",
+    "- max plugins update matrix",
   ],
   [
     "stdout",
@@ -522,15 +522,15 @@ exports[`printDaemonStatus > keeps rendered bytes for unresolved-plugin-update 1
   ],
   [
     "stdout",
-    "Troubles: run aurotrone status",
+    "Troubles: run max status",
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.max.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.aurotrone.ai/",
+    "Support: https://community.max.ai/",
   ],
 ]
 `;
@@ -555,7 +555,7 @@ exports[`printDaemonStatus > keeps rendered bytes for windows-disabled-task 1`] 
   ],
   [
     "stderr",
-    "Scheduled Task 'Snapshot Gateway' is registered but DISABLED; run \`aurotrone gateway start\` (or \`aurotrone doctor --fix\`) to re-enable it.",
+    "Scheduled Task 'Snapshot Gateway' is registered but DISABLED; run \`max gateway start\` (or \`max doctor --fix\`) to re-enable it.",
   ],
   [
     "stderr",
@@ -571,15 +571,15 @@ exports[`printDaemonStatus > keeps rendered bytes for windows-disabled-task 1`] 
   ],
   [
     "stdout",
-    "Troubles: run aurotrone status",
+    "Troubles: run max status",
   ],
   [
     "stdout",
-    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
+    "Troubleshooting: https://docs.max.ai/help/troubleshooting",
   ],
   [
     "stdout",
-    "Support: https://community.aurotrone.ai/",
+    "Support: https://community.max.ai/",
   ],
 ]
 `;

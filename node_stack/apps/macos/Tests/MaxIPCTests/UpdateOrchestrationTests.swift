@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -10,7 +10,7 @@ struct UpdateOrchestrationTests {
     @MainActor
     @Test func `post update performs no service work under active profile`() async {
         await TestIsolation.withIsolatedState {
-            let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "work"])
+            let profile = AppProfile(environment: ["MAX_PROFILE": "work"])
             NodeServiceManager._testResetPersistentServiceCalls()
             GatewayLaunchAgentManager.clearTestingDaemonCommandCalls()
 
@@ -159,7 +159,7 @@ struct UpdateOrchestrationTests {
             receipt: bootstrap)
         {
             Issue.record("A bundled launch must not probe a legacy package")
-            return .missing(location: "/fixture/aurotrone")
+            return .missing(location: "/fixture/max")
         }
         #expect(resolution.action != .prepareBundledRuntime)
         _ = PostAppUpdateReceiptStore.finishNotification(receipt: bootstrap, retry: false, defaults: defaults)
@@ -211,7 +211,7 @@ struct UpdateOrchestrationTests {
                 installedCLI: nil, ownsManagedRuntime: true),
             receipt: receipt)
         {
-            .incompatible(location: "/fixture/aurotrone", found: "2026.8.1", required: "2026.9.1")
+            .incompatible(location: "/fixture/max", found: "2026.8.1", required: "2026.9.1")
         }
         #expect(resolution.action == .update)
         #expect(PostUpdateController.notificationContinuation(
@@ -308,7 +308,7 @@ struct UpdateOrchestrationTests {
 
     @Test func `post-update runtime ownership follows the active service`() {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
-        let managedEntry = "\(home)/.aurotrone/lib/node_modules/aurotrone/dist/index.js"
+        let managedEntry = "\(home)/.max/lib/node_modules/max/dist/index.js"
 
         #expect(PostUpdateController.ownsManagedRuntime(
             connectionMode: .local,
@@ -330,7 +330,7 @@ struct UpdateOrchestrationTests {
             launchAgentWriteDisabled: true))
         #expect(!PostUpdateController.ownsManagedRuntime(
             connectionMode: .remote,
-            programArguments: ["/usr/local/bin/node", "/opt/aurotrone/dist/index.js", "node", "run"],
+            programArguments: ["/usr/local/bin/node", "/opt/max/dist/index.js", "node", "run"],
             gatewayUpdateChannel: nil,
             installPolicy: "exact",
             launchAgentWriteDisabled: false))
@@ -361,7 +361,7 @@ struct UpdateOrchestrationTests {
             gatewayUpdateIncomplete: false) == .none)
         #expect(PostUpdateController.gatewayAction(
             status: CLIInstaller.classifyVersion(
-                location: managed, output: "Aurotrone 2026.10.2-beta.1", expectedVersion: "2026.10.1"),
+                location: managed, output: "Max 2026.10.2-beta.1", expectedVersion: "2026.10.1"),
             ownsManagedRuntime: true,
             gatewayUpdateIncomplete: true) == .repair)
         #expect(CLIInstaller.satisfiesUpdateTarget(
@@ -396,7 +396,7 @@ struct UpdateOrchestrationTests {
 
     @Test func `notification retries only definitely uncommitted sends`() {
         #expect(PostUpdateController.notificationSendFailureOutcome(
-            AurotroneChatTransportSendError.notDispatched) == .retryLater)
+            MaxChatTransportSendError.notDispatched) == .retryLater)
         #expect(PostUpdateController.notificationSendFailureOutcome(
             GatewayResponseError(
                 method: "system-event",
@@ -411,8 +411,8 @@ struct UpdateOrchestrationTests {
         #expect(allowedSparkleChannels(forGatewayUpdateChannel: "beta") == ["beta"])
         #expect(allowedSparkleChannels(forGatewayUpdateChannel: "dev") == ["beta"])
         #expect(allowedSparkleChannels(forGatewayUpdateChannel:
-            AurotroneConfigFile.normalizedGatewayUpdateChannel("  BETA \n")) == ["beta"])
-        #expect(AurotroneConfigFile.normalizedGatewayUpdateChannel(" \n") == nil)
+            MaxConfigFile.normalizedGatewayUpdateChannel("  BETA \n")) == ["beta"])
+        #expect(MaxConfigFile.normalizedGatewayUpdateChannel(" \n") == nil)
         #expect(allowedSparkleChannels(forGatewayUpdateChannel: "stable").isEmpty)
         #expect(allowedSparkleChannels(forGatewayUpdateChannel: "extended-stable") == ["extended-stable"])
         #expect(allowedSparkleChannels(forGatewayUpdateChannel: "future").isEmpty)
@@ -516,7 +516,7 @@ struct UpdateOrchestrationTests {
             launchAgentUsesManagedCLI: true,
             launchAgentWriteDisabled: false))
         #expect(!CLIInstallPrompter.shouldAutomaticallyRepair(
-            status: .incompatible(location: "/opt/homebrew/bin/aurotrone", found: "2026.7.1", required: "2026.7.2"),
+            status: .incompatible(location: "/opt/homebrew/bin/max", found: "2026.7.1", required: "2026.7.2"),
             launchAgentUsesManagedCLI: true,
             launchAgentWriteDisabled: false))
         #expect(!CLIInstallPrompter.shouldAutomaticallyRepair(
@@ -580,10 +580,10 @@ struct UpdateOrchestrationTests {
     ])
     func `managed Gateway ownership follows entrypoint after emitted heap controls`(heapArguments: [String]) {
         let managedRoot = CLIInstaller.installPrefix()
-        let wrapper = "\(managedRoot)/state/service-env/ai.aurotrone.gateway-env-wrapper.sh"
-        let environment = "\(managedRoot)/state/service-env/ai.aurotrone.gateway.env"
-        let managedEntry = "\(managedRoot)/lib/node_modules/aurotrone/dist/index.js"
-        let externalEntry = "/opt/homebrew/lib/node_modules/aurotrone/dist/index.js"
+        let wrapper = "\(managedRoot)/state/service-env/ai.max.gateway-env-wrapper.sh"
+        let environment = "\(managedRoot)/state/service-env/ai.max.gateway.env"
+        let managedEntry = "\(managedRoot)/lib/node_modules/max/dist/index.js"
+        let externalEntry = "/opt/homebrew/lib/node_modules/max/dist/index.js"
         let wrappers = [[], [wrapper, environment], ["/bin/sh", wrapper, environment]]
 
         for prefix in wrappers {
@@ -604,8 +604,8 @@ struct UpdateOrchestrationTests {
 
     @Test func `managed Gateway ownership never comes from native values or application arguments`() {
         let managedRoot = CLIInstaller.installPrefix()
-        let managedEntry = "\(managedRoot)/lib/node_modules/aurotrone/dist/index.js"
-        let externalEntry = "/opt/homebrew/lib/node_modules/aurotrone/dist/index.js"
+        let managedEntry = "\(managedRoot)/lib/node_modules/max/dist/index.js"
+        let externalEntry = "/opt/homebrew/lib/node_modules/max/dist/index.js"
         let managedValue = "\(managedRoot)/preload.js"
         let nativeArguments = [
             ["--require", managedValue],
@@ -628,12 +628,12 @@ struct UpdateOrchestrationTests {
                 programArguments: [runtime, "--max-old-space-size=8192"]))
         }
         #expect(!CLIInstallPrompter.launchAgentUsesManagedCLI(
-            programArguments: ["/opt/homebrew/bin/aurotrone", managedEntry]))
+            programArguments: ["/opt/homebrew/bin/max", managedEntry]))
     }
 
     @Test func `managed Gateway ownership preserves direct CLI and node host commands`() {
         let managed = CLIInstaller.managedExecutableLocation()
-        let managedEntry = "\(CLIInstaller.installPrefix())/lib/node_modules/aurotrone/dist/index.js"
+        let managedEntry = "\(CLIInstaller.installPrefix())/lib/node_modules/max/dist/index.js"
         for prefix in [[managed], ["/usr/local/bin/node", managedEntry], ["/usr/local/bin/bun", managedEntry]] {
             #expect(CLIInstallPrompter.launchAgentUsesManagedCLI(programArguments: prefix + ["gateway"]))
             #expect(PostUpdateController.ownsManagedRuntime(
@@ -644,17 +644,17 @@ struct UpdateOrchestrationTests {
                 launchAgentWriteDisabled: true))
         }
         #expect(!CLIInstallPrompter.launchAgentUsesManagedCLI(
-            programArguments: ["/opt/homebrew/bin/aurotrone", "gateway", managedEntry]))
+            programArguments: ["/opt/homebrew/bin/max", "gateway", managedEntry]))
     }
 
     @Test func `external Gateway commands stored under the state directory stay external`() async {
         let managedRoot = CLIInstaller.installPrefix()
-        let envWrapper = "\(managedRoot)/service-env/ai.aurotrone.gateway-env-wrapper.sh"
-        let environment = "\(managedRoot)/service-env/ai.aurotrone.gateway.env"
-        let residentLauncher = "\(managedRoot)/git-install/aurotrone-launcher.mjs"
+        let envWrapper = "\(managedRoot)/service-env/ai.max.gateway-env-wrapper.sh"
+        let environment = "\(managedRoot)/service-env/ai.max.gateway.env"
+        let residentLauncher = "\(managedRoot)/git-install/max-launcher.mjs"
         let externalCommands = [
-            "\(managedRoot)/service-env/aurotrone-nvm-node-wrapper.sh",
-            "\(managedRoot)/scripts/aurotrone-doppler",
+            "\(managedRoot)/service-env/max-nvm-node-wrapper.sh",
+            "\(managedRoot)/scripts/max-doppler",
             residentLauncher,
         ]
         for externalCommand in externalCommands {
@@ -685,7 +685,7 @@ struct UpdateOrchestrationTests {
                         gatewayUpdateIncomplete: incomplete))
                 {
                     Issue.record("An external service must not probe the managed CLI")
-                    return .missing(location: "/fixture/aurotrone")
+                    return .missing(location: "/fixture/max")
                 }
                 #expect(resolution.action == (incomplete ? .ownershipFailure : .none))
             }
@@ -694,15 +694,15 @@ struct UpdateOrchestrationTests {
         // Versioned Node installs under tools/ follow the entrypoint, like tools/node.
         let versionedNode = "\(managedRoot)/tools/node-v24.15.0/bin/node"
         #expect(!CLIInstallPrompter.launchAgentUsesManagedCLI(
-            programArguments: [versionedNode, "/opt/homebrew/lib/node_modules/aurotrone/dist/index.js", "gateway"]))
+            programArguments: [versionedNode, "/opt/homebrew/lib/node_modules/max/dist/index.js", "gateway"]))
         #expect(CLIInstallPrompter.launchAgentUsesManagedCLI(
             programArguments: [
-                versionedNode, "\(managedRoot)/tools/node-v24.15.0/lib/node_modules/aurotrone/dist/entry.js", "gateway",
+                versionedNode, "\(managedRoot)/tools/node-v24.15.0/lib/node_modules/max/dist/entry.js", "gateway",
             ]))
 
         // App-installed executables under the same root still prove ownership: the stable service
         // Bun, the older per-build Bun, and the managed launcher behind the env wrapper.
-        let seededEntry = "\(managedRoot)/runtime/build-one/lib/node_modules/aurotrone/aurotrone.mjs"
+        let seededEntry = "\(managedRoot)/runtime/build-one/lib/node_modules/max/Max.mjs"
         for seededBun in ["\(managedRoot)/runtime/service/bun", "\(managedRoot)/runtime/build-one/bin/bun"] {
             #expect(CLIInstallPrompter.launchAgentUsesManagedCLI(
                 programArguments: [seededBun, "--no-install", seededEntry, "gateway"]))

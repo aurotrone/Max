@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct PostUpdateBundledRuntimeTests {
@@ -26,7 +26,7 @@ struct PostUpdateBundledRuntimeTests {
             options: 0).write(to: plist)
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: home,
-            env: ["AUROTRONE_CONFIG_PATH": home.appendingPathComponent("aurotrone.json").path],
+            env: ["MAX_CONFIG_PATH": home.appendingPathComponent("max.json").path],
             defaults: [postAppUpdateReceiptKey: nil, cliInstallPolicyKey: "exact"])
         {
             PostAppUpdateReceiptStore.record(fromVersion: "2026.10.6", toVersion: "2026.10.7")
@@ -40,7 +40,7 @@ struct PostUpdateBundledRuntimeTests {
             context.localCompanionVerified = true
             let resolution = await PostUpdateController.resolveGatewayAction(context: context, receipt: receipt) {
                 Issue.record("An uninspectable service must not probe a different runtime")
-                return .missing(location: "/fixture/aurotrone")
+                return .missing(location: "/fixture/max")
             }
             #expect(resolution.action == .managedRuntimeUnavailable)
             let manager = GatewayProcessManager.shared
@@ -59,7 +59,7 @@ struct PostUpdateBundledRuntimeTests {
             #expect(pending.coreUpdate == .complete)
             #expect(LaunchAgentPlist.snapshot(url: plist)?.programArguments == [managedExecutable.path])
             if connectionMode == .remote {
-                #expect(controller.model.title == "Finishing your Aurotrone update")
+                #expect(controller.model.title == "Finishing your Max update")
                 #expect(controller.model.message == "The Mac node could not be checked.")
                 #expect(controller.model.details?.contains("node LaunchAgent") == true)
                 #expect(controller.model.details?.contains("Local Gateway fixture") == false)
@@ -67,7 +67,7 @@ struct PostUpdateBundledRuntimeTests {
 
                 let prefix = [
                     managedExecutable.deletingLastPathComponent().appendingPathComponent("node").path,
-                    managedExecutable.deletingLastPathComponent().appendingPathComponent("aurotrone.mjs").path,
+                    managedExecutable.deletingLastPathComponent().appendingPathComponent("max.mjs").path,
                 ]
                 try PropertyListSerialization.data(
                     fromPropertyList: ["ProgramArguments": prefix + ["node", "run"]],
@@ -337,7 +337,7 @@ struct PostUpdateBundledRuntimeTests {
         #expect(relaunched.hasPendingRuntimeMigration)
         #expect(PostUpdateController.coreRepairAction(
             receipt: relaunched, migrationFailed: false, explicitRetry: true) == .none)
-        let named = AppProfile(environment: ["AUROTRONE_PROFILE": "rollback-fixture"])
+        let named = AppProfile(environment: ["MAX_PROFILE": "rollback-fixture"])
         #expect(PostUpdateController.shouldOfferRuntimeMigrationRetry(
             profile: named, receipt: relaunched, serviceInstalled: true, retainedManagedNode: true))
         #expect(!PostUpdateController.shouldOfferRuntimeMigrationRetry(
@@ -372,7 +372,7 @@ struct PostUpdateBundledRuntimeTests {
     }
 
     @Test func `named bundled launches monitor migration failures without an ordinary receipt`() throws {
-        let named = AppProfile(environment: ["AUROTRONE_PROFILE": "migration-fixture"])
+        let named = AppProfile(environment: ["MAX_PROFILE": "migration-fixture"])
         let receipt = try #require(PostUpdateController.launchReceipt(
             pending: nil, profile: named, bundledApp: true, onboardingSeen: true, appVersion: "2026.9.1"))
         #expect(receipt.fromVersion == "2026.9.1")
@@ -402,7 +402,7 @@ struct PostUpdateBundledRuntimeTests {
             reconciliationOnly: reconciliationOnly)
         {
             Issue.record("Bundled reconciliation must not probe a legacy package")
-            return .missing(location: "/fixture/aurotrone")
+            return .missing(location: "/fixture/max")
         }
         #expect(resolution.action == (runtimeVerified && reconciliationOnly ? .none : .prepareBundledRuntime))
     }
@@ -585,7 +585,7 @@ struct PostUpdateBundledRuntimeTests {
         #expect(replacement.gatewayUpdateIncomplete)
         #expect(!replacement.coreUpdatePending)
         #expect(PostUpdateController.gatewayAction(
-            status: .ready(location: "/fixture/aurotrone", version: "2026.9.1"),
+            status: .ready(location: "/fixture/max", version: "2026.9.1"),
             ownsManagedRuntime: true,
             gatewayUpdateIncomplete: replacement.coreUpdatePending) == .none)
         let verified = PostAppUpdateReceiptStore.setGatewayUpdateIncomplete(
@@ -613,12 +613,12 @@ struct PostUpdateBundledRuntimeTests {
     {
         let state = URL(fileURLWithPath: "/fixture/state")
         let cli = GatewayLaunchAgentManager.InstalledServiceCLI(
-            prefix: [executable, "/fixture/state/lib/node_modules/aurotrone/dist/index.js"],
+            prefix: [executable, "/fixture/state/lib/node_modules/max/dist/index.js"],
             sqliteLibrary: nil)
         let cases: [(CLIInstaller.Status, Bool, PostUpdateGatewayAction)] = [
-            (.incompatible(location: "/fixture/aurotrone", found: "2026.8.1", required: "2026.9.1"), false, .update),
-            (.ready(location: "/fixture/aurotrone", version: "2026.9.1"), true, .repair),
-            (.unusable(location: "/fixture/aurotrone"), true, .managedRuntimeUnavailable),
+            (.incompatible(location: "/fixture/max", found: "2026.8.1", required: "2026.9.1"), false, .update),
+            (.ready(location: "/fixture/max", version: "2026.9.1"), true, .repair),
+            (.unusable(location: "/fixture/max"), true, .managedRuntimeUnavailable),
         ]
         for (status, incomplete, expected) in cases {
             let usesSeededGateway = GatewayHosting.usesSeededGateway(
@@ -651,19 +651,19 @@ struct PostUpdateBundledRuntimeTests {
     @Test func `paused launcher follows the published app owner and update policy`() async throws {
         let state = try makeTempDirForTests().resolvingSymlinksInPath()
         defer { try? FileManager.default.removeItem(at: state) }
-        let slot = state.appendingPathComponent("git-install/aurotrone")
-        let package = state.appendingPathComponent("git-install/releases/previous/aurotrone")
+        let slot = state.appendingPathComponent("git-install/max")
+        let package = state.appendingPathComponent("git-install/releases/previous/max")
         try FileManager.default.createDirectory(at: package, withIntermediateDirectories: true)
         try FileManager.default.createSymbolicLink(at: slot, withDestinationURL: package)
-        try Data().write(to: package.appendingPathComponent("aurotrone.mjs"))
+        try Data().write(to: package.appendingPathComponent("max.mjs"))
         let source = [
             state.appendingPathComponent("runtime/service/bun").path,
             "--no-install",
-            slot.appendingPathComponent("aurotrone.mjs").path,
+            slot.appendingPathComponent("max.mjs").path,
         ]
         let sqlite = state.appendingPathComponent("runtime/previous/lib/libsqlite3.dylib").path
         let saved = try JSONSerialization.data(withJSONObject: [
-            "prefix": [source[0], "--no-install", package.appendingPathComponent("aurotrone.mjs").path],
+            "prefix": [source[0], "--no-install", package.appendingPathComponent("max.mjs").path],
             "sourcePrefix": source,
             "sqliteLibrary": sqlite,
             "usesGeneratedEnvironment": false,
@@ -675,12 +675,12 @@ struct PostUpdateBundledRuntimeTests {
                 hasService: false, installedCLI: nil, hasCurrentSeed: true, stateDirectory: state,
                 hasRetainedService: true, retainedCLI: retained)
         }
-        let marker = package.appendingPathComponent("aurotrone-install-owner.json")
+        let marker = package.appendingPathComponent("max-install-owner.json")
         try Data(#"{"schemaVersion":1,"owner":"macos-app"}"#.utf8).write(to: marker)
         #expect(!usesSeed())
         try Data("""
-        {"schemaVersion":1,"owner":"macos-app","displayName":"Aurotrone.app",
-         "updateHint":"Update Aurotrone.app to update this Gateway."}
+        {"schemaVersion":1,"owner":"macos-app","displayName":"Max.app",
+         "updateHint":"Update Max.app to update this Gateway."}
         """.utf8).write(to: marker)
         let next = BundledRuntime(root: state.appendingPathComponent("runtime/next"))
         let resume = try GatewayLaunchAgentManager.updatedBundledResumeCLI(
@@ -689,7 +689,7 @@ struct PostUpdateBundledRuntimeTests {
         #expect(resume.sourcePrefix == source)
         #expect(resume.sqliteLibrary == sqlite)
         let pinned = GatewayLaunchAgentManager.InstalledServiceCLI(
-            prefix: ["/operator/node", package.appendingPathComponent("aurotrone.mjs").path],
+            prefix: ["/operator/node", package.appendingPathComponent("max.mjs").path],
             sqliteLibrary: nil,
             selectsRelease: true)
         #expect(!pinned.usesBundledPackage(stateDirectory: state))
@@ -733,18 +733,18 @@ struct PostUpdateBundledRuntimeTests {
         let cases: [([String]?, Bool, Bool, PostUpdateGatewayAction)] = [
             (nil, false, false, seedExists ? .prepareBundledRuntime : .none),
             (
-                ["/fixture/state/runtime/build/bin/bun", "/fixture/state/runtime/build/lib/aurotrone.mjs"],
+                ["/fixture/state/runtime/build/bin/bun", "/fixture/state/runtime/build/lib/max.mjs"],
                 true,
                 true,
                 .prepareBundledRuntime),
             // Seeded packages with an operator runtime still use the bundled update owner,
             // whose reinstall guard reports the operator pin without replacing it.
             (
-                ["/operator/bun", "/fixture/state/runtime/build/lib/aurotrone.mjs"],
+                ["/operator/bun", "/fixture/state/runtime/build/lib/max.mjs"],
                 true,
                 true,
                 .prepareBundledRuntime),
-            (["/operator/node", "/operator/aurotrone/dist/index.js"], true, false, .none),
+            (["/operator/node", "/operator/max/dist/index.js"], true, false, .none),
             (nil, true, true, .managedRuntimeUnavailable),
         ]
         for (prefix, hasService, owned, expected) in cases {
@@ -768,7 +768,7 @@ struct PostUpdateBundledRuntimeTests {
                     fromVersion: "2026.8.1", toVersion: "2026.9.1", recordedAt: .distantPast))
             {
                 inspectedLegacy = true
-                return .missing(location: "/fixture/aurotrone")
+                return .missing(location: "/fixture/max")
             }
             #expect(!inspectedLegacy)
             #expect(resolution.action == expected)
@@ -781,7 +781,7 @@ struct PostUpdateBundledRuntimeTests {
         companionVerified: Bool) async
     {
         let cli = GatewayLaunchAgentManager.InstalledServiceCLI(
-            prefix: ["/fixture/state/tools/node/bin/node", "/fixture/state/lib/node_modules/aurotrone/dist/index.js"],
+            prefix: ["/fixture/state/tools/node/bin/node", "/fixture/state/lib/node_modules/max/dist/index.js"],
             sqliteLibrary: nil)
         for incomplete in [false, true] {
             var probes = 0
@@ -800,8 +800,8 @@ struct PostUpdateBundledRuntimeTests {
             {
                 probes += 1
                 return incomplete
-                    ? .ready(location: "/fixture/aurotrone", version: "2026.9.1")
-                    : .incompatible(location: "/fixture/aurotrone", found: "2026.8.1", required: "2026.9.1")
+                    ? .ready(location: "/fixture/max", version: "2026.9.1")
+                    : .incompatible(location: "/fixture/max", found: "2026.8.1", required: "2026.9.1")
             }
             #expect(probes == 1)
             #expect(resolution.action == (incomplete ? .verify : .update))
@@ -824,7 +824,7 @@ struct PostUpdateBundledRuntimeTests {
                 gatewayUpdateIncomplete: true, coreUpdate: .gateway))
         {
             probedAbsentService = true
-            return .missing(location: "/fixture/aurotrone")
+            return .missing(location: "/fixture/max")
         }
         #expect(!probedAbsentService)
         #expect(companionOnly.action == .none)
@@ -835,10 +835,10 @@ struct PostUpdateBundledRuntimeTests {
     @Test func `bundled Gateway updates never select package registry work`() {
         let statuses: [CLIInstaller.Status?] = [
             nil,
-            .ready(location: "/fixture/aurotrone", version: "2026.9.1"),
-            .missing(location: "/fixture/aurotrone"),
-            .unusable(location: "/fixture/aurotrone"),
-            .incompatible(location: "/fixture/aurotrone", found: "2026.8.1", required: "2026.9.1"),
+            .ready(location: "/fixture/max", version: "2026.9.1"),
+            .missing(location: "/fixture/max"),
+            .unusable(location: "/fixture/max"),
+            .incompatible(location: "/fixture/max", found: "2026.8.1", required: "2026.9.1"),
         ]
         for status in statuses {
             for incomplete in [false, true] {

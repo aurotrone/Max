@@ -1,14 +1,14 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 extension NodeAppModel {
-    private static let watchRiskPriorities: [(risk: AurotroneWatchRisk, priority: AurotroneNotificationPriority)] = [
+    private static let watchRiskPriorities: [(risk: MaxWatchRisk, priority: MaxNotificationPriority)] = [
         (.low, .passive),
         (.medium, .active),
         (.high, .timeSensitive),
     ]
 
-    static func normalizeWatchNotifyParams(_ params: AurotroneWatchNotifyParams) -> AurotroneWatchNotifyParams {
+    static func normalizeWatchNotifyParams(_ params: MaxWatchNotifyParams) -> MaxWatchNotifyParams {
         var normalized = params
         normalized.title = params.title.trimmingCharacters(in: .whitespacesAndNewlines)
         normalized.body = params.body.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -29,15 +29,15 @@ extension NodeAppModel {
     }
 
     static func normalizeWatchActions(
-        _ actions: [AurotroneWatchAction]?,
+        _ actions: [MaxWatchAction]?,
         kind: String?,
-        promptId: String?) -> [AurotroneWatchAction]
+        promptId: String?) -> [MaxWatchAction]
     {
-        let provided = (actions ?? []).compactMap { action -> AurotroneWatchAction? in
+        let provided = (actions ?? []).compactMap { action -> MaxWatchAction? in
             let id = action.id.trimmingCharacters(in: .whitespacesAndNewlines)
             let label = action.label.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !id.isEmpty, !label.isEmpty else { return nil }
-            return AurotroneWatchAction(
+            return MaxWatchAction(
                 id: id,
                 label: label,
                 style: self.trimmedOrNil(action.style))
@@ -52,22 +52,22 @@ extension NodeAppModel {
         }
 
         let normalizedKind = kind?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-        let actions: [AurotroneWatchAction] = if normalizedKind.contains("approval") || normalizedKind
+        let actions: [MaxWatchAction] = if normalizedKind.contains("approval") || normalizedKind
             .contains("approve")
         {
             [
-                AurotroneWatchAction(id: "approve", label: "Approve"),
-                AurotroneWatchAction(id: "decline", label: "Decline", style: "destructive"),
+                MaxWatchAction(id: "approve", label: "Approve"),
+                MaxWatchAction(id: "decline", label: "Decline", style: "destructive"),
             ]
         } else {
             [
-                AurotroneWatchAction(id: "done", label: "Done"),
-                AurotroneWatchAction(id: "snooze_10m", label: "Snooze 10m"),
+                MaxWatchAction(id: "done", label: "Done"),
+                MaxWatchAction(id: "snooze_10m", label: "Snooze 10m"),
             ]
         }
         return actions + [
-            AurotroneWatchAction(id: "open_phone", label: "Open iPhone"),
-            AurotroneWatchAction(id: "escalate", label: "Escalate"),
+            MaxWatchAction(id: "open_phone", label: "Open iPhone"),
+            MaxWatchAction(id: "escalate", label: "Escalate"),
         ]
     }
 

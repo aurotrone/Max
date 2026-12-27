@@ -1,10 +1,10 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.wear.WearMessageSender
-import ai.aurotrone.app.wear.WearPeerResolver
-import ai.aurotrone.app.wear.WearProxyBridge
-import ai.aurotrone.releasevalidation.LocalWearTransport
-import ai.aurotrone.wear.shared.WearProtocol
+import ai.max.app.wear.WearMessageSender
+import ai.max.app.wear.WearPeerResolver
+import ai.max.app.wear.WearProxyBridge
+import ai.max.releasevalidation.LocalWearTransport
+import ai.max.wear.shared.WearProtocol
 
 internal fun attachReleaseWearTransport(app: NodeApp): LocalWearTransport {
   val bridge = app.wearProxyBridge
@@ -17,7 +17,7 @@ internal fun attachReleaseWearTransport(app: NodeApp): LocalWearTransport {
       role = "phone",
       nodeId = "release-phone",
       peerNodeId = "release-wear",
-      socketName = "aurotrone-release-phone",
+      socketName = "max-release-phone",
       receive = { source, path, bytes ->
         check(path == WearProtocol.REQUEST_PATH)
         check(bridge.handleMessage(source, bytes)) { "Phone bridge did not deliver response" }

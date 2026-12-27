@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct TalkSpeechLocaleTests {
     @Test func `system voice keeps BCP 47 locale separate from provider language`() {

@@ -72,7 +72,7 @@ final class GatewaysMainMenu: NSObject, NSMenuDelegate {
         }
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "GatewaysMainMenu")
+    private let logger = Logger(subsystem: "ai.max", category: "GatewaysMainMenu")
     var localHealth: DashboardGatewayHealth {
         self.store.facts[.local]?.health ?? .unknown
     }

@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { booleanFlag, intFlag, parseFlagArgs, stringFlag } from "./lib/arg-utils.mts";
 import { budgetFloatFlag, readBudgetEnvNumber } from "./lib/budget-number-args.mts";
@@ -117,7 +117,7 @@ if (process.argv.slice(2).includes("--help")) {
       "",
       "Non-x64 runs skip fixture regression checks by default because the",
       "checked-in startup fixture is a canonical x64 budget. Response contracts still run. Set",
-      "AUROTRONE_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH=1 to force them.",
+      "MAX_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH=1 to force them.",
       "  --help                        Show this help text",
       "",
       "Example:",
@@ -134,17 +134,17 @@ function parseOptions() {
       {
         baseline: CLI_STARTUP_BENCH_FIXTURE_PATH,
         report: "",
-        entry: "aurotrone.mjs",
+        entry: "max.mjs",
         preset: "all",
         runs: 1,
         warmup: 0,
         timeoutMs: 30_000,
         maxDurationRegressionPct:
-          readBudgetEnvNumber("AUROTRONE_STARTUP_BENCH_MAX_DURATION_REGRESSION_PCT") ?? 20,
+          readBudgetEnvNumber("MAX_STARTUP_BENCH_MAX_DURATION_REGRESSION_PCT") ?? 20,
         maxFirstOutputRegressionPct:
-          readBudgetEnvNumber("AUROTRONE_STARTUP_BENCH_MAX_FIRST_OUTPUT_REGRESSION_PCT") ?? 20,
+          readBudgetEnvNumber("MAX_STARTUP_BENCH_MAX_FIRST_OUTPUT_REGRESSION_PCT") ?? 20,
         maxRssRegressionPct:
-          readBudgetEnvNumber("AUROTRONE_STARTUP_BENCH_MAX_RSS_REGRESSION_PCT") ?? 20,
+          readBudgetEnvNumber("MAX_STARTUP_BENCH_MAX_RSS_REGRESSION_PCT") ?? 20,
         skipBaseline: false,
         skipResponseBudgets: false,
       },
@@ -171,10 +171,10 @@ function parseOptions() {
 let opts = parseOptions();
 
 const shouldAutoSkipNonCanonicalBaselineChecks =
-  process.arch !== "x64" && process.env.AUROTRONE_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH !== "1";
+  process.arch !== "x64" && process.env.MAX_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH !== "1";
 if (shouldAutoSkipNonCanonicalBaselineChecks && !opts.skipBaseline) {
   console.warn(
-    `[test-cli-startup-bench-budget] skipping x64 startup fixture budgets on ${process.arch}; response contracts and sample output validation still ran. Set AUROTRONE_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH=1 to force fixture checks.`,
+    `[test-cli-startup-bench-budget] skipping x64 startup fixture budgets on ${process.arch}; response contracts and sample output validation still ran. Set MAX_STARTUP_BENCH_ENFORCE_NONCANONICAL_ARCH=1 to force fixture checks.`,
   );
   opts = {
     ...opts,

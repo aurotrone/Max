@@ -1,4 +1,4 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -84,7 +84,7 @@ class GatewayDiagnosticsTest {
   }
 
   private fun authProblem(code: String) =
-    ai.aurotrone.app.GatewayConnectionProblem(
+    ai.max.app.GatewayConnectionProblem(
       code = code,
       message = "Authentication failed.",
       reason = null,

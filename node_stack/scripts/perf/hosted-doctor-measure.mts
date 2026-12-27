@@ -63,7 +63,7 @@ function assertDiskHeadroom(requiredBytes = 8 * 1024 ** 3) {
 const diskAvailableBefore = assertDiskHeadroom(
   Math.max(manifest.stateDatabaseBytes, ...manifest.agentDatabaseBytes) + 8 * 1024 ** 3,
 );
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const config = JSON.parse(fs.readFileSync(configPath, "utf8").replaceAll(fixture, root));
 const providerRequests: Array<{ streaming: boolean; tools: string[]; toolOutput: boolean }> = [];
 let issuedDoctor = false;
@@ -91,12 +91,12 @@ const server = createHttpServer((request, response) => {
         object: true,
         completed: true,
       });
-    } else if (tools.includes("aurotrone") && !issuedDoctor) {
+    } else if (tools.includes("max") && !issuedDoctor) {
       issuedDoctor = true;
       writeRestartToolCall(
         response,
         randomUUID(),
-        "aurotrone",
+        "max",
         { action: "doctor" },
         providerRequests.length,
       );
@@ -134,7 +134,7 @@ config.models = {
     openai: {
       baseUrl: provider.baseUrl,
       api: "openai-responses",
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
       apiKey: "synthetic-doctor-key",
       request: { allowPrivateNetwork: true },
       models: [
@@ -142,7 +142,7 @@ config.models = {
           id: "synthetic-doctor",
           name: "Synthetic Doctor probe",
           api: "openai-responses",
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           reasoning: false,
           input: ["text"],
           contextWindow: 128000,
@@ -159,7 +159,7 @@ config.agents.defaults = {
   utilityModel: model,
   models: {
     [model]: {
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
       params: { transport: "sse", openaiWsWarmup: false },
     },
   },
@@ -189,11 +189,11 @@ fs.writeFileSync(
     "const record = row => append(target, JSON.stringify({at:Date.now(),pid:process.pid,ppid:process.ppid,threadId,...row})+'\\n');",
     "record({kind:'process',argv:process.argv.slice(1)});",
     "const mkdtemp = fs.mkdtempSync;",
-    "fs.mkdtempSync = function(...args) { const result=Reflect.apply(mkdtemp,this,args); if(result.includes('aurotrone-sqlite-readonly-'))record({kind:'snapshot',path:result}); return result; };",
+    "fs.mkdtempSync = function(...args) { const result=Reflect.apply(mkdtemp,this,args); if(result.includes('max-sqlite-readonly-'))record({kind:'snapshot',path:result}); return result; };",
     "const mkdtempAsync=fs.promises.mkdtemp;",
-    "fs.promises.mkdtemp=async function(...args){const result=await Reflect.apply(mkdtempAsync,this,args);if(result.includes('aurotrone-sqlite-readonly-'))record({kind:'snapshot',path:result});return result;};",
+    "fs.promises.mkdtemp=async function(...args){const result=await Reflect.apply(mkdtempAsync,this,args);if(result.includes('max-sqlite-readonly-'))record({kind:'snapshot',path:result});return result;};",
     "const rename=fs.renameSync;",
-    "fs.renameSync=function(from,to){const result=Reflect.apply(rename,this,[from,to]);if(String(to).includes('aurotrone-sqlite-readonly-')&&/database\\.sqlite(?:-wal)?$/.test(String(to)))record({kind:'publication',path:to,bytes:fs.statSync(to).size});return result;};",
+    "fs.renameSync=function(from,to){const result=Reflect.apply(rename,this,[from,to]);if(String(to).includes('max-sqlite-readonly-')&&/database\\.sqlite(?:-wal)?$/.test(String(to)))record({kind:'publication',path:to,bytes:fs.statSync(to).size});return result;};",
     "syncBuiltinESMExports();",
     "if(isMainThread&&process.argv.some(arg=>arg.endsWith('/doctor.worker.js'))){",
     "const inspector=new Session(); inspector.connect();",
@@ -234,8 +234,8 @@ const env = {
   TMPDIR: path.join(workRoot, "tmp"),
   TMP: path.join(workRoot, "tmp"),
   TEMP: path.join(workRoot, "tmp"),
-  AUROTRONE_PROFILE: "doctor-measure-" + port,
-  AUROTRONE_SKIP_CRON: "1",
+  MAX_PROFILE: "doctor-measure-" + port,
+  MAX_SKIP_CRON: "1",
   NODE_OPTIONS: "--import=" + preload,
 };
 const log = fs.openSync(path.join(output, "gateway.log"), "w");
@@ -395,7 +395,7 @@ try {
   });
   try {
     const response = await client.request(
-      "aurotrone.chat",
+      "max.chat",
       { sessionId: "synthetic-doctor-" + port, message: "doctor" },
       Number(values["timeout-ms"]),
     );

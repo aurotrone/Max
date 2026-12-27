@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 /// The Control UI runs the same cases, so both platforms shorten the same names.
 struct ChatModelCompactNameTests {

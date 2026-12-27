@@ -23,7 +23,7 @@ export async function prepareTestRuntime(
   options: { requireCurrentHead?: boolean; withAiPackage?: boolean } = {},
 ): Promise<number> {
   signal?.throwIfAborted();
-  const runtimeEnv = options.withAiPackage ? { ...env, AUROTRONE_BUILD_PRIVATE_QA: "1" } : env;
+  const runtimeEnv = options.withAiPackage ? { ...env, MAX_BUILD_PRIVATE_QA: "1" } : env;
   let builtAi = false;
   const initial = resolveRunNodePreparation(cwd, runtimeEnv, {
     allowEquivalentInputs: !options.requireCurrentHead,
@@ -90,7 +90,7 @@ export async function prepareTestRuntime(
   if (
     status !== 0 ||
     !options.withAiPackage ||
-    (builtAi && env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD !== undefined)
+    (builtAi && env.MAX_RUN_NODE_SKIP_DTS_BUILD !== undefined)
   ) {
     return status;
   }

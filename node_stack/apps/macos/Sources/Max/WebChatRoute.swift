@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 struct WebChatRoute: Equatable, Sendable {
     let sessionKey: String
@@ -38,13 +38,13 @@ extension WebChatRoute {
     }
 
     private static let returnPathQueryKeys: Set = [
-        "dashboard", "draft", "aurotrone_mount_recovery",
-        "__aurotroneSessionFacePreference", "__aurotroneSessionKey", "__aurotroneComposerFocus",
+        "dashboard", "draft", "max_mount_recovery",
+        "__maxSessionFacePreference", "__maxSessionKey", "__maxComposerFocus",
     ]
 
     private static func sessionEntryURL(route: URLComponents, baseURL: URL) -> URL? {
         guard let entry = DashboardRouteMap.dashboardURL(
-            byAppendingSameAppPath: "/__aurotrone__/session-entry", to: baseURL),
+            byAppendingSameAppPath: "/__max__/session-entry", to: baseURL),
             var components = URLComponents(url: entry, resolvingAgainstBaseURL: false)
         else { return nil }
         let search = route.percentEncodedQuery.map { "?" + $0 } ?? ""
@@ -103,7 +103,7 @@ extension WebChatRoute {
         guard draft != nil || focusComposer else { return nil }
         var query = URLComponents()
         query.queryItems = (draft.map { [URLQueryItem(name: "draft", value: $0)] } ?? []) +
-            [URLQueryItem(name: "__aurotroneComposerFocus", value: "1")]
+            [URLQueryItem(name: "__maxComposerFocus", value: "1")]
         // URLSearchParams decodes '+' as a space; Foundation leaves it literal.
         return query.percentEncodedQuery.map { "?" + $0.replacingOccurrences(of: "+", with: "%2B") }
     }

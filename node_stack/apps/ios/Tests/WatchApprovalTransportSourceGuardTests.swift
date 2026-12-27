@@ -1,10 +1,10 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct WatchApprovalTransportSourceGuardTests {
     @Test func `watch app admits approvals before sending and reads back uncertain delivery`() throws {
-        let source = try Self.readWatchSource("AurotroneWatchApp.swift")
+        let source = try Self.readWatchSource("MaxWatchApp.swift")
         let resolveFlow = try Self.extract(
             source,
             from: "guard let attemptID = self.inboxStore.beginExecApprovalDecision(",
@@ -33,7 +33,7 @@ struct WatchApprovalTransportSourceGuardTests {
     }
 
     @Test func `forced watch refresh waits for its exact request and owner snapshot`() throws {
-        let appSource = try Self.readWatchSource("AurotroneWatchApp.swift")
+        let appSource = try Self.readWatchSource("MaxWatchApp.swift")
         let receiverSource = try Self.readWatchSource("WatchConnectivityReceiver.swift")
         let refresh = try Self.extract(
             appSource,

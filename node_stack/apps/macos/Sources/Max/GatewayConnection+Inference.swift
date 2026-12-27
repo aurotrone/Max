@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 
 extension GatewayConnection {
     struct ConfiguredInferenceModels {
@@ -21,7 +21,7 @@ extension GatewayConnection {
         timeoutMs: Double = 15000) async throws -> ConfiguredInferenceModels
     {
         let data = try await request(
-            AurotroneChatGatewayRequests.agentsList(timeoutMs: timeoutMs),
+            MaxChatGatewayRequests.agentsList(timeoutMs: timeoutMs),
             ifCurrentRoute: route)
         guard await self.isCurrentRoute(route) else {
             throw CancellationError()

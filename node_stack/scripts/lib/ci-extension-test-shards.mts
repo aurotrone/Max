@@ -108,7 +108,7 @@ export function createChangedExtensionConfigShards(
     }
     return chunks.map((includePatterns) => {
       const env = canOverlapTelegramSingletonProcesses(config, includePatterns)
-        ? { AUROTRONE_VITEST_MAX_WORKERS: "2", AUROTRONE_TEST_PROJECTS_PARALLEL: "2" }
+        ? { MAX_VITEST_MAX_WORKERS: "2", MAX_TEST_PROJECTS_PARALLEL: "2" }
         : undefined;
       return {
         config,

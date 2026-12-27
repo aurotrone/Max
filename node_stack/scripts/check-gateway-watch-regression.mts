@@ -48,16 +48,16 @@ const NUMERIC_FLAGS = Object.entries({
 } as const);
 
 const WATCH_GATEWAY_SKIP_ENV = {
-  AUROTRONE_DISABLE_BONJOUR: "1",
-  AUROTRONE_SKIP_ACPX_RUNTIME: "1",
-  AUROTRONE_SKIP_ACPX_RUNTIME_PROBE: "1",
-  AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-  AUROTRONE_SKIP_CANVAS_HOST: "1",
-  AUROTRONE_SKIP_CHANNELS: "1",
-  AUROTRONE_SKIP_CRON: "1",
-  AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-  AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS: "0",
-  AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+  MAX_DISABLE_BONJOUR: "1",
+  MAX_SKIP_ACPX_RUNTIME: "1",
+  MAX_SKIP_ACPX_RUNTIME_PROBE: "1",
+  MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+  MAX_SKIP_CANVAS_HOST: "1",
+  MAX_SKIP_CHANNELS: "1",
+  MAX_SKIP_CRON: "1",
+  MAX_SKIP_GMAIL_WATCHER: "1",
+  MAX_RUNTIME_POSTBUILD_STATIC_ASSETS: "0",
+  MAX_TEST_MINIMAL_GATEWAY: "1",
   NODE_ENV: "test",
 };
 
@@ -146,7 +146,7 @@ export function appendBoundedWatchLog(
 
 function formatCapturedWatchLog(text: string, truncated: boolean): string {
   return truncated
-    ? `[aurotrone] log truncated to last ${WATCH_LOG_CAPTURE_MAX_CHARS} chars\n${text}`
+    ? `[max] log truncated to last ${WATCH_LOG_CAPTURE_MAX_CHARS} chars\n${text}`
     : text;
 }
 
@@ -463,7 +463,7 @@ export function buildTimedWatchCommand(
     nodeExecPath?: string;
   } = {},
 ) {
-  const isolatedStateDir = path.join(isolatedHomeDir, ".aurotrone");
+  const isolatedStateDir = path.join(isolatedHomeDir, ".max");
   const configJson = JSON.stringify({
     gateway: { controlUi: { enabled: false } },
     logging: { file: path.join(isolatedStateDir, "gateway.log") },
@@ -472,14 +472,14 @@ export function buildTimedWatchCommand(
   const shellPath = deps.shellPath ?? resolveTimedWatchShell(deps);
   const nodeExecPath = deps.nodeExecPath ?? process.execPath;
   const shellSource = [
-    'echo "$$" > "$AUROTRONE_WATCH_PID_FILE"',
-    'mkdir -p "$AUROTRONE_STATE_DIR"',
-    `printf '%s\n' ${shellQuote(configJson)} > "$AUROTRONE_CONFIG_PATH"`,
+    'echo "$$" > "$MAX_WATCH_PID_FILE"',
+    'mkdir -p "$MAX_STATE_DIR"',
+    `printf '%s\n' ${shellQuote(configJson)} > "$MAX_CONFIG_PATH"`,
     `exec ${shellQuote(nodeExecPath)} scripts/watch-node.mjs gateway --force --allow-unconfigured --port ${String(port)} --token watch-regression-token`,
   ].join("\n");
   const nodeBinDir = path.dirname(nodeExecPath);
   const env = {
-    AUROTRONE_WATCH_PID_FILE: pidFilePath,
+    MAX_WATCH_PID_FILE: pidFilePath,
     ...createBuildSmokeEnv(isolatedHomeDir, {}),
     PATH: `${nodeBinDir}${path.delimiter}${process.env.PATH ?? ""}`,
     ...WATCH_GATEWAY_SKIP_ENV,
@@ -550,7 +550,7 @@ export async function runTimedWatch(
   const waitReady = deps.waitForGatewayReady ?? waitForGatewayReady;
   const pidFilePath = path.join(outputDir, "watch.pid");
   const timeFilePath = path.join(outputDir, "watch.time.log");
-  const isolatedHomeDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-gateway-watch-"));
+  const isolatedHomeDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-gateway-watch-"));
   fs.writeFileSync(path.join(outputDir, "watch.home.txt"), `${isolatedHomeDir}\n`, "utf8");
   let retainIsolatedHome = false;
   try {

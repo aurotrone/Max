@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatStatusStripTests {
@@ -14,23 +14,23 @@ struct ChatStatusStripTests {
         priority: Int,
         text: String? = nil,
         action: Bool = false,
-        clearing: AurotroneChatStatus.Clearing = .byOwner,
-        scope: AurotroneChatStatus.Scope = .chat,
-        delay: Duration = .zero) -> AurotroneChatStatus
+        clearing: MaxChatStatus.Clearing = .byOwner,
+        scope: MaxChatStatus.Scope = .chat,
+        delay: Duration = .zero) -> MaxChatStatus
     {
-        AurotroneChatStatus(
+        MaxChatStatus(
             id: id,
             priority: priority,
             text: text ?? id,
             tone: .info,
-            action: action ? AurotroneChatStatus.Action(title: "Try again") {} : nil,
+            action: action ? MaxChatStatus.Action(title: "Try again") {} : nil,
             clearing: clearing,
             scope: scope,
             appearDelay: delay)
     }
 
-    private func makeStrip(_ clock: Clock, voiceOver: Bool = false) -> AurotroneChatStatusStrip {
-        AurotroneChatStatusStrip(now: { clock.now }, voiceOverRunning: { voiceOver })
+    private func makeStrip(_ clock: Clock, voiceOver: Bool = false) -> MaxChatStatusStrip {
+        MaxChatStatusStrip(now: { clock.now }, voiceOverRunning: { voiceOver })
     }
 
     @Test
@@ -38,7 +38,7 @@ struct ChatStatusStripTests {
         let clock = Clock()
         let strip = self.makeStrip(clock)
         strip.post(self.status("note", priority: 20, clearing: .onSend))
-        strip.post(self.status("connection", priority: AurotroneChatStatusPriority.unreachable, action: true))
+        strip.post(self.status("connection", priority: MaxChatStatusPriority.unreachable, action: true))
         #expect(strip.current?.id == "connection")
 
         strip.clear("connection")
@@ -50,7 +50,7 @@ struct ChatStatusStripTests {
         let clock = Clock()
         let strip = self.makeStrip(clock)
         strip.post(self.status("note", priority: 20, clearing: .onSend))
-        strip.post(self.status("connection", priority: AurotroneChatStatusPriority.reconnecting, scope: .app))
+        strip.post(self.status("connection", priority: MaxChatStatusPriority.reconnecting, scope: .app))
         strip.didSend()
         strip.clear("connection")
         #expect(strip.current == nil)
@@ -60,8 +60,8 @@ struct ChatStatusStripTests {
     func `one slot per owner: a repost replaces, and equal priorities go to the later post`() {
         let clock = Clock()
         let strip = self.makeStrip(clock)
-        strip.post(self.status("connection", priority: AurotroneChatStatusPriority.reconnecting, text: "Reconnecting"))
-        strip.post(self.status("connection", priority: AurotroneChatStatusPriority.unreachable, text: "Can’t reach"))
+        strip.post(self.status("connection", priority: MaxChatStatusPriority.reconnecting, text: "Reconnecting"))
+        strip.post(self.status("connection", priority: MaxChatStatusPriority.unreachable, text: "Can’t reach"))
         #expect(strip.entries.count == 1)
         #expect(strip.current?.text == "Can’t reach")
 
@@ -77,7 +77,7 @@ struct ChatStatusStripTests {
         let strip = self.makeStrip(clock)
         let reconnecting = self.status(
             "connection",
-            priority: AurotroneChatStatusPriority.reconnecting,
+            priority: MaxChatStatusPriority.reconnecting,
             delay: .seconds(1))
         strip.post(reconnecting)
         #expect(strip.current == nil)
@@ -128,7 +128,7 @@ struct ChatStatusStripTests {
     func `a sheet that shows its own error is known to be open until it closes, without touching the strip`() {
         let clock = Clock()
         let strip = self.makeStrip(clock)
-        strip.post(self.status("connection", priority: AurotroneChatStatusPriority.reconnecting, scope: .app))
+        strip.post(self.status("connection", priority: MaxChatStatusPriority.reconnecting, scope: .app))
         strip.surfaceDidOpen("add-sheet")
         #expect(strip.isSurfaceOpen("add-sheet"))
         #expect(strip.current?.id == "connection")
@@ -141,7 +141,7 @@ struct ChatStatusStripTests {
         let clock = Clock()
         let strip = self.makeStrip(clock)
         strip.post(self.status("note", priority: 20))
-        strip.post(self.status("connection", priority: AurotroneChatStatusPriority.reconnecting, scope: .app))
+        strip.post(self.status("connection", priority: MaxChatStatusPriority.reconnecting, scope: .app))
         strip.chatDidChange()
         #expect(strip.current?.id == "connection")
         #expect(strip.entries.count == 1)

@@ -15,14 +15,14 @@ const samples = Number(process.argv[4] ?? 5);
 const nodeHome = path.join(root, "node");
 const cacheKey = "c".repeat(64);
 const gatewayNamespace = "gateway-1";
-const ownerRoot = path.join(nodeHome, ".aurotrone-worker", "prepared", gatewayNamespace, cacheKey);
+const ownerRoot = path.join(nodeHome, ".max-worker", "prepared", gatewayNamespace, cacheKey);
 const workspaceDir = path.join(ownerRoot, "workspace");
 const homeDir = path.join(ownerRoot, "home");
 fs.mkdirSync(root, { recursive: true, mode: 0o700 });
 const runRoot = fs.mkdtempSync(path.join(root, "run-"));
 process.env.HOME = nodeHome;
-process.env.AUROTRONE_STATE_DIR = path.join(runRoot, "state");
-process.env.AUROTRONE_CONFIG_PATH = path.join(runRoot, "aurotrone.json");
+process.env.MAX_STATE_DIR = path.join(runRoot, "state");
+process.env.MAX_CONFIG_PATH = path.join(runRoot, "max.json");
 process.env.GIT_CONFIG_GLOBAL = os.devNull;
 process.env.GIT_CONFIG_NOSYSTEM = "1";
 
@@ -30,7 +30,7 @@ const { captureWorkspaceManifest } =
   await import("../../src/gateway/worker-environments/workspace-manifest-worker.js");
 const { serializeWorkerWorkspaceManifest } =
   await import("../../src/gateway/worker-environments/workspace-manifest.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const fixturePath = path.join(root, "fixture.json");
 if (!childRun) {
   assert.ok(Number.isSafeInteger(fileCount) && fileCount > 0);
@@ -63,7 +63,7 @@ if (!childRun) {
     );
     const baseCommit = git("rev-parse", "HEAD");
     const captured = await captureWorkspaceManifest({ root: workspaceDir, baseCommit });
-    const manifests = path.join(homeDir, ".aurotrone-worker", "manifests");
+    const manifests = path.join(homeDir, ".max-worker", "manifests");
     fs.mkdirSync(manifests, { recursive: true });
     fs.writeFileSync(
       path.join(manifests, `${captured.manifestRef.slice(7)}.json`),
@@ -73,7 +73,7 @@ if (!childRun) {
   }
   const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
   assert.equal(fixture.fileCount, fileCount);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const rows: unknown[] = [];
   for (let i = 0; i < samples; i++) {
     const child = fork(fileURLToPath(import.meta.url), [root, "--sample", String(i)], {
@@ -213,7 +213,7 @@ if (!childRun) {
     await supervisor.close();
     await workspace.quiescence.close();
     await workspace.processes.close();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await flushLogger();
     trace.close();
     process.disconnect!();

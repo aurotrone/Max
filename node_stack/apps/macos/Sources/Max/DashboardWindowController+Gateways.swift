@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import WebKit
 
 enum DashboardGatewaysRequest: Equatable {
@@ -14,7 +14,7 @@ enum DashboardGatewaysRequest: Equatable {
 }
 
 extension DashboardWindowController {
-    static let gatewaysMessageHandlerName = "aurotroneGateways"
+    static let gatewaysMessageHandlerName = "maxGateways"
 
     func webView(
         _ webView: WKWebView,
@@ -64,14 +64,14 @@ extension DashboardWindowController {
         }
         if let payload = message.body as? [String: Any],
            let type = payload["type"] as? String,
-           type == "aurotrone-id-sign-in" || type == "aurotrone-id-sign-in-again" || type == "close-recovery"
+           type == "max-id-sign-in" || type == "max-id-sign-in-again" || type == "close-recovery"
         {
             guard self.isShowingFailurePage, self.signedOut == nil,
                   message.frameInfo.request.url?.absoluteString == "about:blank",
                   self.webView.url?.absoluteString == "about:blank" else { return }
             switch type {
-            case "aurotrone-id-sign-in": MacAurotroneIDSignInPresenter.shared.present()
-            case "aurotrone-id-sign-in-again": self.signInToAurotroneIDAgain()
+            case "max-id-sign-in": MacMaxIDSignInPresenter.shared.present()
+            case "max-id-sign-in-again": self.signInToMaxIDAgain()
             default: self.window?.close()
             }
             return
@@ -108,14 +108,14 @@ extension DashboardWindowController {
     }
 
     /// Signs in again for this Mac's auro, then reopens the dashboard in place of the failure page.
-    private func signInToAurotroneIDAgain() {
+    private func signInToMaxIDAgain() {
         Task { @MainActor [weak self] in
             do {
-                try await MacAurotroneIDDeviceStore.shared.signInAgain()
+                try await MacMaxIDDeviceStore.shared.signInAgain()
                 guard let self, self.isWindowOpen, self.isShowingFailurePage else { return }
                 self.reloadDashboard()
             } catch {
-                guard let self, self.isWindowOpen, let message = MacAurotroneIDConnectionIssue.signInFailure(error)
+                guard let self, self.isWindowOpen, let message = MacMaxIDConnectionIssue.signInFailure(error)
                 else { return }
                 DashboardManager.shared.presentGatewayError(
                     title: String(localized: "Couldn’t Sign In"), message: message, over: self.window)
@@ -140,8 +140,8 @@ extension DashboardWindowController {
             source: ControlUIDocumentHost.scopedDashboardScript(
                 """
                 \(snapshotScript)
-                window.addEventListener('aurotrone:native-gateway-health-changed', () => {
-                  window.webkit.messageHandlers.aurotroneGateways.postMessage({type: 'connection-state-changed'});
+                window.addEventListener('max:native-gateway-health-changed', () => {
+                  window.webkit.messageHandlers.maxGateways.postMessage({type: 'connection-state-changed'});
                 });
                 """, url: url),
             injectionTime: .atDocumentStart,
@@ -155,10 +155,10 @@ extension DashboardWindowController {
         guard let data = try? JSONEncoder().encode(snapshot) else { return "" }
         let json = String(bytes: data, encoding: .utf8)!
         let event = dispatch
-            ? "window.dispatchEvent(new CustomEvent('aurotrone:native-gateways-changed'," +
-            "{detail:window.__AUROTRONE_NATIVE_GATEWAYS__}));"
+            ? "window.dispatchEvent(new CustomEvent('max:native-gateways-changed'," +
+            "{detail:window.__MAX_NATIVE_GATEWAYS__}));"
             : ""
-        return "window.__AUROTRONE_NATIVE_GATEWAYS__=\(json);\(event)"
+        return "window.__MAX_NATIVE_GATEWAYS__=\(json);\(event)"
     }
 
     static func makeSetPrimaryAlert(gatewayName: String) -> NSAlert {

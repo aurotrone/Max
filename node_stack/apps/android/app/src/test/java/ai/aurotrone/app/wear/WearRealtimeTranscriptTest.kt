@@ -1,11 +1,11 @@
-package ai.aurotrone.app.wear
+package ai.max.app.wear
 
-import ai.aurotrone.wear.shared.WearRealtimeTalkCodec
-import ai.aurotrone.wear.shared.WearRealtimeTalkRole
-import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
-import ai.aurotrone.wear.shared.WearRealtimeTalkStatus
-import ai.aurotrone.wear.shared.WearReplyText
-import ai.aurotrone.wear.shared.WearReplyTextStatus
+import ai.max.wear.shared.WearRealtimeTalkCodec
+import ai.max.wear.shared.WearRealtimeTalkRole
+import ai.max.wear.shared.WearRealtimeTalkSnapshot
+import ai.max.wear.shared.WearRealtimeTalkStatus
+import ai.max.wear.shared.WearReplyText
+import ai.max.wear.shared.WearReplyTextStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.buildJsonObject

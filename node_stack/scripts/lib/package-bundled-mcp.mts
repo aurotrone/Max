@@ -20,7 +20,7 @@ function mcpFileHashes(hashes: {
     ["build/src/TextSnapshot.js", hashes.snapshot],
     ["build/src/McpPage.js", hashes.page],
     ["build/src/third_party/index.js", hashes.thirdParty],
-    ["build/src/AUROTRONE_PATCH_NOTICE.md", hashes.patchNotice],
+    ["build/src/MAX_PATCH_NOTICE.md", hashes.patchNotice],
   ]);
   if (hashes.input) {
     files.set("build/src/tools/input.js", hashes.input);
@@ -129,7 +129,7 @@ export function collectPatchedMcpArtifactErrors({
     const pins = {
       "build/src/third_party/index.js":
         "e1752f75684b672362dc3ae77a399407c509b76471fca08f967fc44fe2cb267b",
-      "build/src/AUROTRONE_PATCH_NOTICE.md":
+      "build/src/MAX_PATCH_NOTICE.md":
         "c490fb032360cf26141c4a8d72c6ab4587613051619aa88c346662eaaa6daee5",
       "build/src/tools/input.js":
         "7a095481e38a300e8b4688697fd94ba7eebdb0e6110d357278428d43c2e00567",

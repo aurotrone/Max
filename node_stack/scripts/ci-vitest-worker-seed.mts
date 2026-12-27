@@ -25,7 +25,7 @@ function identity(root: string, env: NodeJS.ProcessEnv) {
     head.status !== 0 ||
     !/^[a-f0-9]{40}$/u.test(sha ?? "") ||
     sha !== env.CHECKOUT_SHA ||
-    env.GITHUB_REPOSITORY !== "aurotrone/aurotrone" ||
+    env.GITHUB_REPOSITORY !== "max/Max" ||
     !/^[1-9]\d*$/u.test(env.GITHUB_RUN_ID ?? "") ||
     !/^[1-9]\d*$/u.test(env.GITHUB_RUN_ATTEMPT ?? "") ||
     !/^blacksmith-(2|4|8|16|32)vcpu-ubuntu-2404$/u.test(env.WORKER_SEED_RUNNER ?? "")
@@ -224,7 +224,7 @@ if (isDirectRunUrl(process.argv[1], import.meta.url)) {
         throw new Error("Worker seed restore requires the job environment file");
       }
       if (await admitVitestWorkerSeed(root, process.env)) {
-        fs.appendFileSync(environmentFile, "AUROTRONE_VITEST_WORKER_CACHE=1\n");
+        fs.appendFileSync(environmentFile, "MAX_VITEST_WORKER_CACHE=1\n");
         if (process.env.GITHUB_OUTPUT) {
           fs.appendFileSync(process.env.GITHUB_OUTPUT, "restored=true\n");
         }

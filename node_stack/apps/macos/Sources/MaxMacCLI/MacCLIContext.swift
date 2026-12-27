@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneIPC
+import MaxIPC
 
 struct MacCLIContext {
     let arguments: [String]
@@ -29,14 +29,14 @@ struct MacCLIContext {
             index += 1
         }
         self.arguments = remaining
-        self.profile = try MacControlProfile(rawValue: profileValue ?? environment["AUROTRONE_PROFILE"])
-        self.configURL = resolveAurotroneConfigURL(
+        self.profile = try MacControlProfile(rawValue: profileValue ?? environment["MAX_PROFILE"])
+        self.configURL = resolveMaxConfigURL(
             profile: self.profile, environment: environment, homeDirectory: homeDirectory)
     }
 
     var defaultsSuites: [String] {
         // Named profiles share one app domain across release and debug bundle identities.
-        self.profile.name.map { ["ai.aurotrone.mac.profile.\($0)"] }
-            ?? ["ai.aurotrone.mac", "ai.aurotrone.mac.debug"]
+        self.profile.name.map { ["ai.max.mac.profile.\($0)"] }
+            ?? ["ai.max.mac", "ai.max.mac.debug"]
     }
 }

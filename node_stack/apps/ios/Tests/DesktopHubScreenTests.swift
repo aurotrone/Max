@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @MainActor
 struct DesktopHubScreenTests {
@@ -30,13 +30,13 @@ struct DesktopHubScreenTests {
 
     @Test func `standalone desktop URL uses document mode without credentials`() throws {
         let config = try Self.makeConfig(
-            url: #require(URL(string: "wss://gateway.example.com:8443/aurotrone/")),
+            url: #require(URL(string: "wss://gateway.example.com:8443/max/")),
             token: "secret-token",
             password: "secret-password")
 
         let url = ControlUIHubPage.desktop(source: nil, session: nil).url(config: config)
 
-        #expect(url?.absoluteString == "https://gateway.example.com:8443/aurotrone/focus/desktop")
+        #expect(url?.absoluteString == "https://gateway.example.com:8443/max/focus/desktop")
         #expect(url?.absoluteString.contains("secret-token") == false)
         #expect(url?.absoluteString.contains("secret-password") == false)
     }
@@ -104,7 +104,7 @@ struct DesktopHubScreenTests {
         #expect(url?.absoluteString == "https://gateway.example.com/focus/desktop/source/gateway")
         #expect(url?.absoluteString.contains("secret-token") == false)
         #expect(url?.absoluteString.contains("secret-password") == false)
-        #expect(script?.contains("__AUROTRONE_NATIVE_CONTROL_AUTH__") == true)
+        #expect(script?.contains("__MAX_NATIVE_CONTROL_AUTH__") == true)
         #expect(script?.contains("\"password\":\"accepted-password\"") == true)
         #expect(script?.contains("secret-token") == false)
         #expect(script?.contains("secret-password") == false)

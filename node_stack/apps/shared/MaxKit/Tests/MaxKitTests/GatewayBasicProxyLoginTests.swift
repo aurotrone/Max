@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 struct GatewayBasicProxyLoginTests {
     @Test func `login authorizes only its confirmed HTTPS mount`() throws {

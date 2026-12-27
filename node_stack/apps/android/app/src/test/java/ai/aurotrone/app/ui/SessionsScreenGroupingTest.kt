@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.PersonalSessionPinAccess
-import ai.aurotrone.app.chat.ChatSessionAgentStatus
-import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.max.app.PersonalSessionPinAccess
+import ai.max.app.chat.ChatSessionAgentStatus
+import ai.max.app.chat.ChatSessionEntry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -83,12 +83,12 @@ class SessionsScreenGroupingTest {
       ) { "Main thread" },
     )
     assertEquals(
-      "Aurotrone App · Release planning",
+      "Max App · Release planning",
       sessionPresentationTitle(
         ChatSessionEntry(
           key = dashboardKey,
           updatedAtMs = null,
-          label = "Aurotrone App · Release planning",
+          label = "Max App · Release planning",
           displayName = "Generated title",
         ),
       ) { "Main thread" },
@@ -105,19 +105,19 @@ class SessionsScreenGroupingTest {
         ChatSessionEntry(
           key = "agent:main:node-1234567890ab",
           updatedAtMs = null,
-          autoLabel = "Aurotrone App · Pixel · 1234567890ab",
+          autoLabel = "Max App · Pixel · 1234567890ab",
           displayName = "Generated title",
           localFallbackTitle = "Local device",
         ),
       ) { "Main thread" },
     )
     assertEquals(
-      "Aurotrone App · Pixel · 1234567890ab",
+      "Max App · Pixel · 1234567890ab",
       sessionPresentationTitle(
         ChatSessionEntry(
           key = "agent:main:node-1234567890ab",
           updatedAtMs = null,
-          autoLabel = "Aurotrone App · Pixel · 1234567890ab",
+          autoLabel = "Max App · Pixel · 1234567890ab",
           localFallbackTitle = "Local device",
         ),
       ) { "Main thread" },
@@ -132,10 +132,10 @@ class SessionsScreenGroupingTest {
     )
     val manualLabels =
       listOf(
-        "Aurotrone App",
-        "Aurotrone App · 1234567890ab",
-        "Aurotrone App · Pixel · 1234567890ab",
-        "Aurotrone App · Release planning · 1234567890ab",
+        "Max App",
+        "Max App · 1234567890ab",
+        "Max App · Pixel · 1234567890ab",
+        "Max App · Release planning · 1234567890ab",
       )
     for (manualLabel in manualLabels) {
       assertEquals(
@@ -145,7 +145,7 @@ class SessionsScreenGroupingTest {
             key = "agent:main:node-1234567890ab",
             updatedAtMs = null,
             label = manualLabel,
-            autoLabel = "Aurotrone App · Pixel · 1234567890ab",
+            autoLabel = "Max App · Pixel · 1234567890ab",
             displayName = "Generated title",
             localFallbackTitle = "Local device",
           ),

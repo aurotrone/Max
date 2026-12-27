@@ -1,12 +1,12 @@
 #if os(iOS)
-import AurotroneKit
+import MaxKit
 import SafariServices
 import SwiftUI
 import UIKit
 
 struct ChatMCPConnectCards: View {
     let actions: [ChatMCPConnectAction]
-    let transport: any AurotroneChatTransport
+    let transport: any MaxChatTransport
 
     @State private var logos: [String: UIImage] = [:]
     @State private var signingIn: ChatMCPConnectAction?
@@ -77,13 +77,13 @@ private struct ChatMCPConnectCard: View {
             ChatMCPPluginLogo(image: self.logo)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: self.action.serverName)
-                    .font(AurotroneChatTypography.display(size: 17, weight: .semibold, relativeTo: .headline))
-                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
+                    .font(MaxChatTypography.display(size: 17, weight: .semibold, relativeTo: .headline))
+                    .foregroundStyle(Color(uiColor: MaxIOSBrand.strongText))
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Text(verbatim: self.action.domain)
-                    .font(AurotroneChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
-                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
+                    .font(MaxChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
+                    .foregroundStyle(Color(uiColor: MaxIOSBrand.tertiaryText))
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -96,7 +96,7 @@ private struct ChatMCPConnectCard: View {
         Button(action: self.signIn) {
             Text("Sign in")
         }
-        .buttonStyle(AurotroneDecisionButtonStyle.prominent)
+        .buttonStyle(MaxDecisionButtonStyle.prominent)
         .fixedSize()
         .accessibilityLabel(Text(String(format: String(localized: "Sign in to %@"), self.action.serverName)))
         .accessibilityIdentifier("chat-mcp-connect-sign-in")
@@ -109,7 +109,7 @@ private struct ChatMCPPluginLogo: View {
     @ScaledMetric(relativeTo: .headline) private var size: CGFloat = 40
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: AurotroneDecisionCardMetrics.wellRadius, style: .continuous)
+        RoundedRectangle(cornerRadius: MaxDecisionCardMetrics.wellRadius, style: .continuous)
     }
 
     var body: some View {
@@ -121,12 +121,12 @@ private struct ChatMCPPluginLogo: View {
                     .scaledToFill()
                     .transition(.opacity)
             } else {
-                Color(uiColor: AurotroneIOSBrand.mutedSurface)
+                Color(uiColor: MaxIOSBrand.mutedSurface)
                 Image(systemName: "puzzlepiece.extension")
                     .resizable()
                     .scaledToFit()
                     .fontWeight(.medium)
-                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
+                    .foregroundStyle(Color(uiColor: MaxIOSBrand.tertiaryText))
                     .padding(self.size * 0.27)
             }
         }

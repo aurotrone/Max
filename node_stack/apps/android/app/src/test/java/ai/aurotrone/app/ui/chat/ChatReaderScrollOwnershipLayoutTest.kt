@@ -1,11 +1,11 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatMessage
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.chat.ChatPendingToolCall
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.chat.ChatMessage
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatPendingToolCall
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -763,7 +763,7 @@ class ChatReaderScrollOwnershipLayoutTest {
     val clip = transcript.fetchSemanticsNode().boundsInRoot
     val caption =
       composeRule
-        .onNodeWithText("Aurotrone · Live", useUnmergedTree = true)
+        .onNodeWithText("Max · Live", useUnmergedTree = true)
         .assertIsDisplayed()
         .fetchSemanticsNode()
         .boundsInRoot
@@ -780,7 +780,7 @@ class ChatReaderScrollOwnershipLayoutTest {
     val layout = reader.listState.layoutInfo
     val first = layout.visibleItemsInfo.single { it.index == reader.listState.firstVisibleItemIndex }
     assertEquals("stream", first.key)
-    composeRule.onNodeWithText("Aurotrone · Live", useUnmergedTree = true).assertIsDisplayed()
+    composeRule.onNodeWithText("Max · Live", useUnmergedTree = true).assertIsDisplayed()
     composeRule.onNode(hasText("S001 Synthetic", substring = true), useUnmergedTree = true).assertIsNotDisplayed()
     assertTrue("The real timeline keeps Thinking between stream and older reply", layout.visibleItemsInfo.any { it.key == "thinking" })
     val olderKey = if (collapsedUserPrompt) "message:old user" else "message:assistant 59"

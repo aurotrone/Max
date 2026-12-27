@@ -1,11 +1,11 @@
 import Foundation
 
-public enum AurotroneWatchCommand: String, Codable, Sendable {
+public enum MaxWatchCommand: String, Codable, Sendable {
     case status = "watch.status"
     case notify = "watch.notify"
 }
 
-public enum AurotroneWatchPayloadType: String, Codable, Sendable, Equatable {
+public enum MaxWatchPayloadType: String, Codable, Sendable, Equatable {
     case notify = "watch.notify"
     case directNodeSetup = "watch.node.setup"
     case reply = "watch.reply"
@@ -24,18 +24,18 @@ public enum AurotroneWatchPayloadType: String, Codable, Sendable, Equatable {
     case execApprovalSnapshotRequest = "watch.execApproval.snapshotRequest"
 }
 
-public enum AurotroneWatchRisk: String, Codable, Sendable, Equatable {
+public enum MaxWatchRisk: String, Codable, Sendable, Equatable {
     case low
     case medium
     case high
 }
 
-public enum AurotroneWatchExecApprovalDecision: String, Codable, Sendable, Equatable {
+public enum MaxWatchExecApprovalDecision: String, Codable, Sendable, Equatable {
     case allowOnce = "allow-once"
     case deny
 }
 
-public enum AurotroneWatchExecApprovalCloseReason: String, Codable, Sendable, Equatable {
+public enum MaxWatchExecApprovalCloseReason: String, Codable, Sendable, Equatable {
     case expired
     case notFound = "not-found"
     case unavailable
@@ -43,7 +43,7 @@ public enum AurotroneWatchExecApprovalCloseReason: String, Codable, Sendable, Eq
     case resolved
 }
 
-public struct AurotroneWatchAction: Codable, Sendable, Equatable, Identifiable {
+public struct MaxWatchAction: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var label: String
     public var style: String?
@@ -55,7 +55,7 @@ public struct AurotroneWatchAction: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
-public struct AurotroneWatchExecApprovalItem: Codable, Sendable, Equatable, Identifiable {
+public struct MaxWatchExecApprovalItem: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var gatewayStableID: String?
     public var commandText: String
@@ -65,8 +65,8 @@ public struct AurotroneWatchExecApprovalItem: Codable, Sendable, Equatable, Iden
     public var nodeId: String?
     public var agentId: String?
     public var expiresAtMs: Int64?
-    public var allowedDecisions: [AurotroneWatchExecApprovalDecision]
-    public var risk: AurotroneWatchRisk?
+    public var allowedDecisions: [MaxWatchExecApprovalDecision]
+    public var risk: MaxWatchRisk?
 
     public init(
         id: String,
@@ -78,8 +78,8 @@ public struct AurotroneWatchExecApprovalItem: Codable, Sendable, Equatable, Iden
         nodeId: String? = nil,
         agentId: String? = nil,
         expiresAtMs: Int64? = nil,
-        allowedDecisions: [AurotroneWatchExecApprovalDecision] = [],
-        risk: AurotroneWatchRisk? = nil)
+        allowedDecisions: [MaxWatchExecApprovalDecision] = [],
+        risk: MaxWatchRisk? = nil)
     {
         self.id = id
         self.gatewayStableID = gatewayStableID
@@ -95,14 +95,14 @@ public struct AurotroneWatchExecApprovalItem: Codable, Sendable, Equatable, Iden
     }
 }
 
-public struct AurotroneWatchExecApprovalPromptMessage: Codable, Sendable, Equatable {
-    public var type: AurotroneWatchPayloadType
-    public var approval: AurotroneWatchExecApprovalItem
+public struct MaxWatchExecApprovalPromptMessage: Codable, Sendable, Equatable {
+    public var type: MaxWatchPayloadType
+    public var approval: MaxWatchExecApprovalItem
     public var sentAtMs: Int64?
     public var resetResolutionAttemptId: String?
 
     public init(
-        approval: AurotroneWatchExecApprovalItem,
+        approval: MaxWatchExecApprovalItem,
         sentAtMs: Int64? = nil,
         resetResolutionAttemptId: String? = nil)
     {
@@ -113,18 +113,18 @@ public struct AurotroneWatchExecApprovalPromptMessage: Codable, Sendable, Equata
     }
 }
 
-public struct AurotroneWatchExecApprovalResolveMessage: Codable, Sendable, Equatable {
-    public var type: AurotroneWatchPayloadType
+public struct MaxWatchExecApprovalResolveMessage: Codable, Sendable, Equatable {
+    public var type: MaxWatchPayloadType
     public var approvalId: String
     public var gatewayStableID: String?
-    public var decision: AurotroneWatchExecApprovalDecision
+    public var decision: MaxWatchExecApprovalDecision
     public var replyId: String
     public var sentAtMs: Int64?
 
     public init(
         approvalId: String,
         gatewayStableID: String? = nil,
-        decision: AurotroneWatchExecApprovalDecision,
+        decision: MaxWatchExecApprovalDecision,
         replyId: String,
         sentAtMs: Int64? = nil)
     {
@@ -137,18 +137,18 @@ public struct AurotroneWatchExecApprovalResolveMessage: Codable, Sendable, Equat
     }
 }
 
-public enum AurotroneWatchExecApprovalOutcome: String, Codable, Sendable, Equatable {
+public enum MaxWatchExecApprovalOutcome: String, Codable, Sendable, Equatable {
     case allowedOnce
     case allowedAlways
     case denied
 }
 
-public struct AurotroneWatchExecApprovalResolvedMessage: Codable, Sendable, Equatable {
-    public var type: AurotroneWatchPayloadType
+public struct MaxWatchExecApprovalResolvedMessage: Codable, Sendable, Equatable {
+    public var type: MaxWatchPayloadType
     public var approvalId: String
     public var gatewayStableID: String?
-    public var decision: AurotroneWatchExecApprovalDecision?
-    public var outcome: AurotroneWatchExecApprovalOutcome?
+    public var decision: MaxWatchExecApprovalDecision?
+    public var outcome: MaxWatchExecApprovalOutcome?
     public var resolvedAtMs: Int64?
     public var source: String?
     public var outcomeText: String?
@@ -156,8 +156,8 @@ public struct AurotroneWatchExecApprovalResolvedMessage: Codable, Sendable, Equa
     public init(
         approvalId: String,
         gatewayStableID: String? = nil,
-        decision: AurotroneWatchExecApprovalDecision? = nil,
-        outcome: AurotroneWatchExecApprovalOutcome? = nil,
+        decision: MaxWatchExecApprovalDecision? = nil,
+        outcome: MaxWatchExecApprovalOutcome? = nil,
         resolvedAtMs: Int64? = nil,
         source: String? = nil,
         outcomeText: String? = nil)
@@ -173,17 +173,17 @@ public struct AurotroneWatchExecApprovalResolvedMessage: Codable, Sendable, Equa
     }
 }
 
-public struct AurotroneWatchExecApprovalExpiredMessage: Codable, Sendable, Equatable {
-    public var type: AurotroneWatchPayloadType
+public struct MaxWatchExecApprovalExpiredMessage: Codable, Sendable, Equatable {
+    public var type: MaxWatchPayloadType
     public var approvalId: String
     public var gatewayStableID: String?
-    public var reason: AurotroneWatchExecApprovalCloseReason
+    public var reason: MaxWatchExecApprovalCloseReason
     public var expiredAtMs: Int64?
 
     public init(
         approvalId: String,
         gatewayStableID: String? = nil,
-        reason: AurotroneWatchExecApprovalCloseReason,
+        reason: MaxWatchExecApprovalCloseReason,
         expiredAtMs: Int64? = nil)
     {
         self.type = .execApprovalExpired
@@ -194,9 +194,9 @@ public struct AurotroneWatchExecApprovalExpiredMessage: Codable, Sendable, Equat
     }
 }
 
-public struct AurotroneWatchExecApprovalSnapshotMessage: Codable, Sendable, Equatable {
-    public var type: AurotroneWatchPayloadType
-    public var approvals: [AurotroneWatchExecApprovalItem]
+public struct MaxWatchExecApprovalSnapshotMessage: Codable, Sendable, Equatable {
+    public var type: MaxWatchPayloadType
+    public var approvals: [MaxWatchExecApprovalItem]
     public var gatewayStableID: String?
     public var sentAtMs: Int64?
     public var snapshotId: String?
@@ -204,7 +204,7 @@ public struct AurotroneWatchExecApprovalSnapshotMessage: Codable, Sendable, Equa
     public var requestGatewayStableID: String?
 
     public init(
-        approvals: [AurotroneWatchExecApprovalItem],
+        approvals: [MaxWatchExecApprovalItem],
         gatewayStableID: String? = nil,
         sentAtMs: Int64? = nil,
         snapshotId: String? = nil,
@@ -221,7 +221,7 @@ public struct AurotroneWatchExecApprovalSnapshotMessage: Codable, Sendable, Equa
     }
 }
 
-public struct AurotroneWatchExecApprovalSnapshotRequestItem: Codable, Sendable, Equatable {
+public struct MaxWatchExecApprovalSnapshotRequestItem: Codable, Sendable, Equatable {
     public var approvalId: String
     public var activeResolutionAttemptId: String?
 
@@ -234,18 +234,18 @@ public struct AurotroneWatchExecApprovalSnapshotRequestItem: Codable, Sendable, 
     }
 }
 
-public struct AurotroneWatchExecApprovalSnapshotRequestMessage: Codable, Sendable, Equatable {
-    public var type: AurotroneWatchPayloadType
+public struct MaxWatchExecApprovalSnapshotRequestMessage: Codable, Sendable, Equatable {
+    public var type: MaxWatchPayloadType
     public var requestId: String
     public var sentAtMs: Int64?
     public var gatewayStableID: String?
-    public var heldApprovals: [AurotroneWatchExecApprovalSnapshotRequestItem]
+    public var heldApprovals: [MaxWatchExecApprovalSnapshotRequestItem]
 
     public init(
         requestId: String,
         sentAtMs: Int64? = nil,
         gatewayStableID: String? = nil,
-        heldApprovals: [AurotroneWatchExecApprovalSnapshotRequestItem] = [])
+        heldApprovals: [MaxWatchExecApprovalSnapshotRequestItem] = [])
     {
         self.type = .execApprovalSnapshotRequest
         self.requestId = requestId
@@ -255,7 +255,7 @@ public struct AurotroneWatchExecApprovalSnapshotRequestMessage: Codable, Sendabl
     }
 }
 
-public struct AurotroneWatchChatItem: Codable, Sendable, Equatable, Identifiable {
+public struct MaxWatchChatItem: Codable, Sendable, Equatable, Identifiable {
     public var id: String
     public var role: String
     public var text: String
@@ -274,8 +274,8 @@ public struct AurotroneWatchChatItem: Codable, Sendable, Equatable, Identifiable
     }
 }
 
-public struct AurotroneWatchChatCompletionMessage: Codable, Sendable, Equatable {
-    public var type: AurotroneWatchPayloadType
+public struct MaxWatchChatCompletionMessage: Codable, Sendable, Equatable {
+    public var type: MaxWatchPayloadType
     public var commandId: String
     public var replyText: String
     public var sentAtMs: Int64?
@@ -288,7 +288,7 @@ public struct AurotroneWatchChatCompletionMessage: Codable, Sendable, Equatable 
     }
 }
 
-public enum AurotroneWatchAppStatusCode: String, Codable, Sendable, Equatable {
+public enum MaxWatchAppStatusCode: String, Codable, Sendable, Equatable {
     case gatewayConnected
     case gatewayConnecting
     case gatewayReconnecting
@@ -313,14 +313,14 @@ public enum AurotroneWatchAppStatusCode: String, Codable, Sendable, Equatable {
     case legacy
 }
 
-public struct AurotroneWatchAppStatus: Codable, Sendable, Equatable {
-    public var code: AurotroneWatchAppStatusCode
+public struct MaxWatchAppStatus: Codable, Sendable, Equatable {
+    public var code: MaxWatchAppStatusCode
     public var localizationKey: String?
     public var arguments: [String]
     public var verbatim: String?
 
     public init(
-        code: AurotroneWatchAppStatusCode,
+        code: MaxWatchAppStatusCode,
         localizationKey: String? = nil,
         arguments: [String] = [],
         verbatim: String? = nil)
@@ -334,7 +334,7 @@ public struct AurotroneWatchAppStatus: Codable, Sendable, Equatable {
     public static func decode<Key: CodingKey>(
         from container: KeyedDecodingContainer<Key>,
         forKey key: Key,
-        fallbackText: String?) -> AurotroneWatchAppStatus?
+        fallbackText: String?) -> MaxWatchAppStatus?
     {
         if let status = try? container.decode(Self.self, forKey: key) {
             return status
@@ -345,63 +345,63 @@ public struct AurotroneWatchAppStatus: Codable, Sendable, Equatable {
 
     public static func decodeLegacyGateway(
         text: String?,
-        connected: Bool) -> AurotroneWatchAppStatus
+        connected: Bool) -> MaxWatchAppStatus
     {
         if connected {
-            return AurotroneWatchAppStatus(code: .gatewayConnected)
+            return MaxWatchAppStatus(code: .gatewayConnected)
         }
         guard let text, !text.isEmpty else {
-            return AurotroneWatchAppStatus(code: .gatewayOffline)
+            return MaxWatchAppStatus(code: .gatewayOffline)
         }
-        return AurotroneWatchAppStatus(code: .legacy, verbatim: text)
+        return MaxWatchAppStatus(code: .legacy, verbatim: text)
     }
 
     public static func decodeLegacyTalk(
         text: String?,
         enabled: Bool,
         listening: Bool,
-        speaking: Bool) -> AurotroneWatchAppStatus
+        speaking: Bool) -> MaxWatchAppStatus
     {
         if speaking {
-            return AurotroneWatchAppStatus(code: .talkSpeaking)
+            return MaxWatchAppStatus(code: .talkSpeaking)
         }
         if listening {
-            return AurotroneWatchAppStatus(code: .talkListening)
+            return MaxWatchAppStatus(code: .talkListening)
         }
         if !enabled {
-            return AurotroneWatchAppStatus(code: .talkOff)
+            return MaxWatchAppStatus(code: .talkOff)
         }
         guard let text, !text.isEmpty else {
-            return AurotroneWatchAppStatus(code: .talkReady)
+            return MaxWatchAppStatus(code: .talkReady)
         }
-        return AurotroneWatchAppStatus(code: .legacy, verbatim: text)
+        return MaxWatchAppStatus(code: .legacy, verbatim: text)
     }
 
     public static func decodeLegacyChat(
         code: String?,
-        text: String?) -> AurotroneWatchAppStatus?
+        text: String?) -> MaxWatchAppStatus?
     {
-        let statusCode: AurotroneWatchAppStatusCode? = switch code {
+        let statusCode: MaxWatchAppStatusCode? = switch code {
         case "connectIPhone":
-            AurotroneWatchAppStatusCode.chatConnectIPhone
+            MaxWatchAppStatusCode.chatConnectIPhone
         case "noMessages":
-            AurotroneWatchAppStatusCode.chatNoMessages
+            MaxWatchAppStatusCode.chatNoMessages
         case "unavailable":
-            AurotroneWatchAppStatusCode.chatUnavailable
+            MaxWatchAppStatusCode.chatUnavailable
         default:
             nil
         }
         if let statusCode {
-            return AurotroneWatchAppStatus(code: statusCode)
+            return MaxWatchAppStatus(code: statusCode)
         }
         guard let text, !text.isEmpty else { return nil }
-        return AurotroneWatchAppStatus(code: .legacy, verbatim: text)
+        return MaxWatchAppStatus(code: .legacy, verbatim: text)
     }
 }
 
-public struct AurotroneWatchAppSnapshotMessage: Codable, Sendable, Equatable {
-    public var type: AurotroneWatchPayloadType
-    public var gatewayStatus: AurotroneWatchAppStatus
+public struct MaxWatchAppSnapshotMessage: Codable, Sendable, Equatable {
+    public var type: MaxWatchPayloadType
+    public var gatewayStatus: MaxWatchAppStatus
     public var gatewayStatusText: String
     public var gatewayConnected: Bool
     public var agentName: String
@@ -409,21 +409,21 @@ public struct AurotroneWatchAppSnapshotMessage: Codable, Sendable, Equatable {
     public var agentAvatarText: String?
     public var sessionKey: String
     public var gatewayStableID: String?
-    public var talkStatus: AurotroneWatchAppStatus
+    public var talkStatus: MaxWatchAppStatus
     public var talkStatusText: String
     public var talkEnabled: Bool
     public var talkListening: Bool
     public var talkSpeaking: Bool
     public var pendingApprovalCount: Int
-    public var chatItems: [AurotroneWatchChatItem]?
-    public var chatStatus: AurotroneWatchAppStatus?
+    public var chatItems: [MaxWatchChatItem]?
+    public var chatStatus: MaxWatchAppStatus?
     public var chatStatusText: String?
     public var sentAtMs: Int64?
     public var snapshotId: String?
-    public var chatDeliveryContext: AurotroneWatchChatDeliveryContext?
+    public var chatDeliveryContext: MaxWatchChatDeliveryContext?
 
     public init(
-        gatewayStatus: AurotroneWatchAppStatus,
+        gatewayStatus: MaxWatchAppStatus,
         gatewayStatusText: String,
         gatewayConnected: Bool,
         agentName: String,
@@ -431,18 +431,18 @@ public struct AurotroneWatchAppSnapshotMessage: Codable, Sendable, Equatable {
         agentAvatarText: String? = nil,
         sessionKey: String,
         gatewayStableID: String? = nil,
-        talkStatus: AurotroneWatchAppStatus,
+        talkStatus: MaxWatchAppStatus,
         talkStatusText: String,
         talkEnabled: Bool,
         talkListening: Bool,
         talkSpeaking: Bool,
         pendingApprovalCount: Int,
-        chatItems: [AurotroneWatchChatItem]? = nil,
-        chatStatus: AurotroneWatchAppStatus? = nil,
+        chatItems: [MaxWatchChatItem]? = nil,
+        chatStatus: MaxWatchAppStatus? = nil,
         chatStatusText: String? = nil,
         sentAtMs: Int64? = nil,
         snapshotId: String? = nil,
-        chatDeliveryContext: AurotroneWatchChatDeliveryContext? = nil)
+        chatDeliveryContext: MaxWatchChatDeliveryContext? = nil)
     {
         self.type = .appSnapshot
         self.gatewayStatus = gatewayStatus
@@ -480,14 +480,14 @@ public struct AurotroneWatchAppSnapshotMessage: Codable, Sendable, Equatable {
         talkListening: Bool,
         talkSpeaking: Bool,
         pendingApprovalCount: Int,
-        chatItems: [AurotroneWatchChatItem]? = nil,
+        chatItems: [MaxWatchChatItem]? = nil,
         chatStatusText: String? = nil,
         sentAtMs: Int64? = nil,
         snapshotId: String? = nil,
-        chatDeliveryContext: AurotroneWatchChatDeliveryContext? = nil)
+        chatDeliveryContext: MaxWatchChatDeliveryContext? = nil)
     {
         self.init(
-            gatewayStatus: AurotroneWatchAppStatus.decodeLegacyGateway(
+            gatewayStatus: MaxWatchAppStatus.decodeLegacyGateway(
                 text: gatewayStatusText,
                 connected: gatewayConnected),
             gatewayStatusText: gatewayStatusText,
@@ -497,7 +497,7 @@ public struct AurotroneWatchAppSnapshotMessage: Codable, Sendable, Equatable {
             agentAvatarText: agentAvatarText,
             sessionKey: sessionKey,
             gatewayStableID: gatewayStableID,
-            talkStatus: AurotroneWatchAppStatus.decodeLegacyTalk(
+            talkStatus: MaxWatchAppStatus.decodeLegacyTalk(
                 text: talkStatusText,
                 enabled: talkEnabled,
                 listening: talkListening,
@@ -508,7 +508,7 @@ public struct AurotroneWatchAppSnapshotMessage: Codable, Sendable, Equatable {
             talkSpeaking: talkSpeaking,
             pendingApprovalCount: pendingApprovalCount,
             chatItems: chatItems,
-            chatStatus: AurotroneWatchAppStatus.decodeLegacyChat(code: nil, text: chatStatusText),
+            chatStatus: MaxWatchAppStatus.decodeLegacyChat(code: nil, text: chatStatusText),
             chatStatusText: chatStatusText,
             sentAtMs: sentAtMs,
             snapshotId: snapshotId,
@@ -521,7 +521,7 @@ public struct AurotroneWatchAppSnapshotMessage: Codable, Sendable, Equatable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.type = try container.decode(AurotroneWatchPayloadType.self, forKey: .type)
+        self.type = try container.decode(MaxWatchPayloadType.self, forKey: .type)
         self.gatewayConnected = try container.decode(Bool.self, forKey: .gatewayConnected)
         self.agentName = try container.decode(String.self, forKey: .agentName)
         self.agentAvatarURL = try container.decodeIfPresent(String.self, forKey: .agentAvatarURL)
@@ -532,25 +532,25 @@ public struct AurotroneWatchAppSnapshotMessage: Codable, Sendable, Equatable {
         self.talkListening = try container.decode(Bool.self, forKey: .talkListening)
         self.talkSpeaking = try container.decode(Bool.self, forKey: .talkSpeaking)
         self.pendingApprovalCount = try container.decode(Int.self, forKey: .pendingApprovalCount)
-        self.chatItems = try container.decodeIfPresent([AurotroneWatchChatItem].self, forKey: .chatItems)
+        self.chatItems = try container.decodeIfPresent([MaxWatchChatItem].self, forKey: .chatItems)
         self.sentAtMs = try container.decodeIfPresent(Int64.self, forKey: .sentAtMs)
         self.snapshotId = try container.decodeIfPresent(String.self, forKey: .snapshotId)
         self.chatDeliveryContext = try container.decodeIfPresent(
-            AurotroneWatchChatDeliveryContext.self, forKey: .chatDeliveryContext)
+            MaxWatchChatDeliveryContext.self, forKey: .chatDeliveryContext)
 
         let gatewayStatusText = try container.decodeIfPresent(String.self, forKey: .gatewayStatusText)
-        self.gatewayStatus = AurotroneWatchAppStatus.decode(
+        self.gatewayStatus = MaxWatchAppStatus.decode(
             from: container,
             forKey: .gatewayStatus,
-            fallbackText: gatewayStatusText) ?? AurotroneWatchAppStatus.decodeLegacyGateway(
+            fallbackText: gatewayStatusText) ?? MaxWatchAppStatus.decodeLegacyGateway(
             text: gatewayStatusText,
             connected: self.gatewayConnected)
         self.gatewayStatusText = gatewayStatusText ?? Self.legacyText(for: self.gatewayStatus)
         let talkStatusText = try container.decodeIfPresent(String.self, forKey: .talkStatusText)
-        self.talkStatus = AurotroneWatchAppStatus.decode(
+        self.talkStatus = MaxWatchAppStatus.decode(
             from: container,
             forKey: .talkStatus,
-            fallbackText: talkStatusText) ?? AurotroneWatchAppStatus.decodeLegacyTalk(
+            fallbackText: talkStatusText) ?? MaxWatchAppStatus.decodeLegacyTalk(
             text: talkStatusText,
             enabled: self.talkEnabled,
             listening: self.talkListening,
@@ -560,14 +560,14 @@ public struct AurotroneWatchAppSnapshotMessage: Codable, Sendable, Equatable {
         let chatStatusCode = try decoder.container(keyedBy: LegacyCodingKeys.self)
             .decodeIfPresent(String.self, forKey: .chatStatusCode)
         self.chatStatus = (try? container.decode(
-            AurotroneWatchAppStatus.self,
-            forKey: .chatStatus)) ?? AurotroneWatchAppStatus.decodeLegacyChat(
+            MaxWatchAppStatus.self,
+            forKey: .chatStatus)) ?? MaxWatchAppStatus.decodeLegacyChat(
             code: chatStatusCode,
             text: chatStatusText)
         self.chatStatusText = chatStatusText ?? self.chatStatus.map(Self.legacyText)
     }
 
-    private static func legacyText(for status: AurotroneWatchAppStatus) -> String {
+    private static func legacyText(for status: MaxWatchAppStatus) -> String {
         let defaultText = switch status.code {
         case .gatewayConnected: "Connected"
         case .gatewayConnecting: "Connecting…"
@@ -596,8 +596,8 @@ public struct AurotroneWatchAppSnapshotMessage: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneWatchAppSnapshotRequestMessage: Codable, Sendable, Equatable {
-    public var type: AurotroneWatchPayloadType
+public struct MaxWatchAppSnapshotRequestMessage: Codable, Sendable, Equatable {
+    public var type: MaxWatchPayloadType
     public var requestId: String
     public var sentAtMs: Int64?
 
@@ -608,7 +608,7 @@ public struct AurotroneWatchAppSnapshotRequestMessage: Codable, Sendable, Equata
     }
 }
 
-public enum AurotroneWatchAppCommand: String, Codable, Sendable, Equatable {
+public enum MaxWatchAppCommand: String, Codable, Sendable, Equatable {
     case refresh
     case openChat = "open-chat"
     case sendChat = "send-chat"
@@ -616,9 +616,9 @@ public enum AurotroneWatchAppCommand: String, Codable, Sendable, Equatable {
     case stopTalk = "stop-talk"
 }
 
-public struct AurotroneWatchAppCommandMessage: Codable, Sendable, Equatable {
-    public var type: AurotroneWatchPayloadType
-    public var command: AurotroneWatchAppCommand
+public struct MaxWatchAppCommandMessage: Codable, Sendable, Equatable {
+    public var type: MaxWatchPayloadType
+    public var command: MaxWatchAppCommand
     public var commandId: String
     public var sessionKey: String?
     public var gatewayStableID: String?
@@ -626,7 +626,7 @@ public struct AurotroneWatchAppCommandMessage: Codable, Sendable, Equatable {
     public var sentAtMs: Int64?
 
     public init(
-        command: AurotroneWatchAppCommand,
+        command: MaxWatchAppCommand,
         commandId: String,
         sessionKey: String? = nil,
         gatewayStableID: String? = nil,
@@ -643,7 +643,7 @@ public struct AurotroneWatchAppCommandMessage: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneWatchStatusPayload: Codable, Sendable, Equatable {
+public struct MaxWatchStatusPayload: Codable, Sendable, Equatable {
     public var supported: Bool
     public var paired: Bool
     public var appInstalled: Bool
@@ -665,31 +665,31 @@ public struct AurotroneWatchStatusPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneWatchNotifyParams: Codable, Sendable, Equatable {
+public struct MaxWatchNotifyParams: Codable, Sendable, Equatable {
     public var title: String
     public var body: String
-    public var priority: AurotroneNotificationPriority?
+    public var priority: MaxNotificationPriority?
     public var promptId: String?
     public var sessionKey: String?
     public var gatewayStableID: String?
     public var kind: String?
     public var details: String?
     public var expiresAtMs: Int64?
-    public var risk: AurotroneWatchRisk?
-    public var actions: [AurotroneWatchAction]?
+    public var risk: MaxWatchRisk?
+    public var actions: [MaxWatchAction]?
 
     public init(
         title: String,
         body: String,
-        priority: AurotroneNotificationPriority? = nil,
+        priority: MaxNotificationPriority? = nil,
         promptId: String? = nil,
         sessionKey: String? = nil,
         gatewayStableID: String? = nil,
         kind: String? = nil,
         details: String? = nil,
         expiresAtMs: Int64? = nil,
-        risk: AurotroneWatchRisk? = nil,
-        actions: [AurotroneWatchAction]? = nil)
+        risk: MaxWatchRisk? = nil,
+        actions: [MaxWatchAction]? = nil)
     {
         self.title = title
         self.body = body
@@ -705,7 +705,7 @@ public struct AurotroneWatchNotifyParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneWatchNotifyPayload: Codable, Sendable, Equatable {
+public struct MaxWatchNotifyPayload: Codable, Sendable, Equatable {
     public var deliveredImmediately: Bool
     public var queuedForDelivery: Bool
     public var transport: String

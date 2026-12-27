@@ -1,6 +1,6 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
-import ai.aurotrone.app.SecurePrefs
+import ai.max.app.SecurePrefs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -268,7 +268,7 @@ class GatewaySocketPublicationTest {
           caps = emptyList(),
           commands = emptyList(),
           permissions = emptyMap(),
-          client = GatewayClientInfo("aurotrone-android", "Test", "1.0.0-test", "android", "ui", "factory-retirement", "android", "test"),
+          client = GatewayClientInfo("max-android", "Test", "1.0.0-test", "android", "ui", "factory-retirement", "android", "test"),
         ),
     )
   }
@@ -352,7 +352,7 @@ class GatewaySocketPublicationTest {
               caps = emptyList(),
               commands = emptyList(),
               permissions = emptyMap(),
-              client = GatewayClientInfo("aurotrone-android", "Test", "1.0.0-test", "android", "ui", "socket-publication", "android", "test"),
+              client = GatewayClientInfo("max-android", "Test", "1.0.0-test", "android", "ui", "socket-publication", "android", "test"),
             ),
         )
         withTimeout(5_000) {

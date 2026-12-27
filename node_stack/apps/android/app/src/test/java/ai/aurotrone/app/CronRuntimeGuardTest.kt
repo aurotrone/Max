@@ -1,7 +1,7 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.i18n.nativeText
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.i18n.nativeText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -34,7 +34,7 @@ class CronRuntimeGuardTest {
   fun clearPlainPrefs() {
     RuntimeEnvironment
       .getApplication()
-      .getSharedPreferences("aurotrone.node", android.content.Context.MODE_PRIVATE)
+      .getSharedPreferences("max.node", android.content.Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -324,7 +324,7 @@ class CronRuntimeGuardTest {
     val app = RuntimeEnvironment.getApplication()
     val securePrefs =
       app.getSharedPreferences(
-        "aurotrone.node.cron.guard.test.${UUID.randomUUID()}",
+        "max.node.cron.guard.test.${UUID.randomUUID()}",
         android.content.Context.MODE_PRIVATE,
       )
     return NodeRuntime(app, SecurePrefs(app, securePrefsOverride = securePrefs)).also(runtimes::add)

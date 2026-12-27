@@ -1,27 +1,27 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 extension WatchInboxStore {
-    var chatDeliveryContext: AurotroneWatchChatDeliveryContext? {
+    var chatDeliveryContext: MaxWatchChatDeliveryContext? {
         self.appSnapshot?.validatedChatDeliveryContext
     }
 
-    var savedChatDeliveryReceipts: [AurotroneWatchChatDeliveryReceipt] {
+    var savedChatDeliveryReceipts: [MaxWatchChatDeliveryReceipt] {
         guard let latest = self.chatDeliveryEntries.lastIndex(where: { $0.receipt?.isFinal == true }) else { return [] }
         return self.chatDeliveryEntries[...latest].enumerated().compactMap { index, entry in
             index == latest || entry.receipt?.terminal?.isSideAnswer == true ? entry.receipt : nil
         }
     }
 
-    var savedPromptDeliveryReceipt: AurotroneWatchChatDeliveryReceipt? {
+    var savedPromptDeliveryReceipt: MaxWatchChatDeliveryReceipt? {
         self.promptChatDeliveryEntries.last(where: { $0.receipt?.isFinal == true })?.receipt
     }
 
     /// Capture the prompt owner at the button tap, before any asynchronous admission work.
-    func makeQuickReplyCommand(action: WatchPromptAction) -> AurotroneWatchChatDeliveryCommand? {
+    func makeQuickReplyCommand(action: WatchPromptAction) -> MaxWatchChatDeliveryCommand? {
         guard let context = self.promptChatDeliveryContext,
-              (try? AurotroneWatchChatDeliveryCodec.validateContext(context)) != nil,
+              (try? MaxWatchChatDeliveryCodec.validateContext(context)) != nil,
               self.gatewayStableID?.utf8.elementsEqual(context.gatewayStableID.utf8) == true,
               self.sessionKey?.utf8.elementsEqual(context.sessionKey.utf8) == true,
               let promptId = self.promptId,
@@ -35,7 +35,7 @@ extension WatchInboxStore {
             self.persistState()
             return nil
         }
-        return AurotroneWatchChatDeliveryCommand(
+        return MaxWatchChatDeliveryCommand(
             context: context,
             commandId: UUID().uuidString,
             submittedAtMs: WatchVoiceTurnState.nowMs(),
@@ -49,7 +49,7 @@ extension WatchInboxStore {
             return nil
         }
         let attempt = self.markAppCommandSending(.sendChat)
-        let command = AurotroneWatchChatDeliveryCommand(
+        let command = MaxWatchChatDeliveryCommand(
             context: context,
             commandId: attempt.uuidString,
             submittedAtMs: WatchVoiceTurnState.nowMs(),
@@ -65,7 +65,7 @@ extension WatchInboxStore {
         return result.queuedForDelivery ? command.commandId : nil
     }
 
-    func enqueueQuickReply(_ command: AurotroneWatchChatDeliveryCommand) async -> Bool {
+    func enqueueQuickReply(_ command: MaxWatchChatDeliveryCommand) async -> Bool {
         guard case let .quickReply(promptId, actionId, actionLabel, _) = command.body else { return false }
         let isCurrent = command.context == self.promptChatDeliveryContext
             && promptId.utf8.elementsEqual((self.promptId ?? "").utf8)
@@ -80,14 +80,14 @@ extension WatchInboxStore {
         return result.queuedForDelivery
     }
 
-    private func enqueueChatDeliveryCommand(_ command: AurotroneWatchChatDeliveryCommand) async -> WatchReplySendResult {
+    private func enqueueChatDeliveryCommand(_ command: MaxWatchChatDeliveryCommand) async -> WatchReplySendResult {
         self.chatDeliveryReloadID = nil
         do {
             try await self.maintainChatDeliveryJournal()
             try await self.chatDeliveryJournal.enqueue(command, nowMs: WatchVoiceTurnState.nowMs())
             return WatchReplySendResult(delivery: .queued, errorMessage: nil, requiresCanonicalReadback: false)
         } catch {
-            let message = (error as? AurotroneWatchChatDeliveryError)?.message
+            let message = (error as? MaxWatchChatDeliveryError)?.message
                 ?? String(localized: "Couldn't save this Watch message. Try again when storage is available.")
             return WatchReplySendResult(delivery: .notSent, errorMessage: message, requiresCanonicalReadback: false)
         }
@@ -103,12 +103,12 @@ extension WatchInboxStore {
         let replyWasSending = self.isReplySending
         let expired = try await self.chatDeliveryJournal.expiredEntries(nowMs: nowMs)
         guard !expired.isEmpty else { return }
-        let chatEntries: [AurotroneWatchChatDeliveryStore.Entry] = if let context {
+        let chatEntries: [MaxWatchChatDeliveryStore.Entry] = if let context {
             try await self.chatDeliveryJournal.entries(context: context, nowMs: nowMs)
         } else {
             []
         }
-        let promptEntries: [AurotroneWatchChatDeliveryStore.Entry] = if promptContext == context {
+        let promptEntries: [MaxWatchChatDeliveryStore.Entry] = if promptContext == context {
             chatEntries
         } else if let promptContext {
             try await self.chatDeliveryJournal.entries(context: promptContext, nowMs: nowMs)
@@ -121,11 +121,11 @@ extension WatchInboxStore {
               self.chatDeliveryContext == context, self.promptChatDeliveryContext == promptContext,
               self.promptId?.utf8.elementsEqual((promptID ?? "").utf8) ?? (promptID == nil)
         else { return }
-        func matchesPrompt(_ entry: AurotroneWatchChatDeliveryStore.Entry) -> Bool {
+        func matchesPrompt(_ entry: MaxWatchChatDeliveryStore.Entry) -> Bool {
             guard case let .quickReply(id, _, _, _) = entry.command.body else { return false }
             return entry.command.context == promptContext && id.utf8.elementsEqual((promptID ?? "").utf8)
         }
-        var projections: [AurotroneWatchChatDeliveryStore.Entry] = []
+        var projections: [MaxWatchChatDeliveryStore.Entry] = []
         if !chatWasSending, self.appCommandStatus?.code != .sending,
            self.appCommandStatus == nil || self.appCommandStatus?.command == .sendChat,
            !chatEntries.contains(where: { $0.command.kind == .chat }),
@@ -157,7 +157,7 @@ extension WatchInboxStore {
             }
         }
         self.persistState()
-        Logger(subsystem: "ai.aurotrone.watch", category: "chat-delivery")
+        Logger(subsystem: "ai.max.watch", category: "chat-delivery")
             .notice("Expired \(expired.count) saved Watch messages at their original deadline")
         // No receipt or duplicate command extends this deadline. Display state is not replay authority.
         self.chatDeliveryReloadID = nil
@@ -173,12 +173,12 @@ extension WatchInboxStore {
         let promptID = self.promptId
         let chatWasSending = self.appCommandStatus?.code == .sending
         let replyWasSending = self.isReplySending
-        let entries: [AurotroneWatchChatDeliveryStore.Entry] = if let context {
+        let entries: [MaxWatchChatDeliveryStore.Entry] = if let context {
             try await self.chatDeliveryJournal.entries(context: context, nowMs: nowMs)
         } else {
             []
         }
-        let promptEntries: [AurotroneWatchChatDeliveryStore.Entry] = if promptContext == context {
+        let promptEntries: [MaxWatchChatDeliveryStore.Entry] = if promptContext == context {
             entries
         } else if let promptContext {
             try await self.chatDeliveryJournal.entries(context: promptContext, nowMs: nowMs)
@@ -195,7 +195,7 @@ extension WatchInboxStore {
             guard case let .quickReply(id, _, _, _) = entry.command.body else { return false }
             return id.utf8.elementsEqual((promptID ?? "").utf8)
         }
-        func status(_ entry: AurotroneWatchChatDeliveryStore.Entry) -> (WatchDeliveryStatusCode, String?) {
+        func status(_ entry: MaxWatchChatDeliveryStore.Entry) -> (WatchDeliveryStatusCode, String?) {
             if let outcome = entry.receipt?.outcome {
                 switch outcome {
                 case let .failed(_, message), let .uncertain(message): return (.failed, message)
@@ -224,15 +224,15 @@ extension WatchInboxStore {
     }
 
     func recordChatDeliveryReceipt(
-        _ receipt: AurotroneWatchChatDeliveryReceipt,
-        nowMs: Int64 = WatchVoiceTurnState.nowMs()) async throws -> AurotroneWatchChatDeliveryReceiptAck?
+        _ receipt: MaxWatchChatDeliveryReceipt,
+        nowMs: Int64 = WatchVoiceTurnState.nowMs()) async throws -> MaxWatchChatDeliveryReceiptAck?
     {
         self.chatDeliveryReloadID = nil
-        let acknowledgment: AurotroneWatchChatDeliveryReceiptAck?
+        let acknowledgment: MaxWatchChatDeliveryReceiptAck?
         do {
             acknowledgment = try await self.chatDeliveryJournal.record(receipt, nowMs: nowMs)
         } catch {
-            if let deliveryError = error as? AurotroneWatchChatDeliveryError, deliveryError.code == "expired" {
+            if let deliveryError = error as? MaxWatchChatDeliveryError, deliveryError.code == "expired" {
                 try await self.maintainChatDeliveryJournal(nowMs: nowMs)
             }
             await self.refreshChatDeliveryAfterAttempt(nowMs: nowMs)
@@ -240,7 +240,7 @@ extension WatchInboxStore {
         }
         self.chatDeliveryReloadID = nil
         if case let .rejected(code, message) = receipt.state,
-           code == AurotroneWatchChatDeliveryCodec.staleRouteCode
+           code == MaxWatchChatDeliveryCodec.staleRouteCode
         {
             self.chatDeliveryMaintenanceID = nil
             if let current = self.chatDeliveryContext,
@@ -294,7 +294,7 @@ extension WatchInboxStore {
             try await self.reloadChatDeliveryEntries(nowMs: nowMs)
         } catch {
             // Admission is already settled; a failed read must not relabel saved input as Not sent.
-            Logger(subsystem: "ai.aurotrone.watch", category: "chat-delivery")
+            Logger(subsystem: "ai.max.watch", category: "chat-delivery")
                 .notice("Saved Watch message projection will refresh when storage is available")
         }
     }

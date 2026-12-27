@@ -8,25 +8,25 @@ import { runManagedCommand } from "./lib/managed-child-process.mts";
 
 const hosted = process.env.CACHE_WARM_PLATFORM === "linux-hosted";
 const runtimePolicy = resolveCiTestRuntimePolicy({
-  AUROTRONE_CI_TEST_RUNTIME_POLICY: process.env.AUROTRONE_CI_TEST_RUNTIME_POLICY?.trim() || "bun-all",
+  MAX_CI_TEST_RUNTIME_POLICY: process.env.MAX_CI_TEST_RUNTIME_POLICY?.trim() || "bun-all",
 });
 const groups = createVitestCacheWarmGroups(hosted ? "hybrid-hosted" : "full");
 const ui = groups.find((group) => group.shard_name === "cache-warm:ui-package");
 if (!ui?.includePatterns) {
   throw new Error("Missing UI cache seed");
 }
-const scratch = mkdtempSync(join(tmpdir(), "aurotrone-cache-warm-"));
+const scratch = mkdtempSync(join(tmpdir(), "max-cache-warm-"));
 const collectionArgs = ["--testNamePattern=(?!)"];
 const baseEnv: NodeJS.ProcessEnv = {
   ...process.env,
-  AUROTRONE_CI_TEST_RUNTIME_POLICY: "node",
-  AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(collectionArgs),
-  AUROTRONE_NODE_TEST_PLAN_CONCURRENCY: "1",
-  AUROTRONE_VITEST_FS_MODULE_CACHE_WRITER: "0",
-  AUROTRONE_NODE_COMPILE_CACHE_WRITER: "0",
+  MAX_CI_TEST_RUNTIME_POLICY: "node",
+  MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(collectionArgs),
+  MAX_NODE_TEST_PLAN_CONCURRENCY: "1",
+  MAX_VITEST_FS_MODULE_CACHE_WRITER: "0",
+  MAX_NODE_COMPILE_CACHE_WRITER: "0",
 };
-delete baseEnv.AUROTRONE_VITEST_INCLUDE_FILE;
-delete baseEnv.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE;
+delete baseEnv.MAX_VITEST_INCLUDE_FILE;
+delete baseEnv.MAX_VITEST_POST_SHARD_INCLUDE_FILE;
 let exitCode = 0;
 let interrupted = false;
 let completed = false;
@@ -54,7 +54,7 @@ try {
     }
     await collect("pnpm", ["test", ...tooling.includePatterns, ...collectionArgs], {
       ...baseEnv,
-      AUROTRONE_TEST_PROJECTS_PARALLEL: "3",
+      MAX_TEST_PROJECTS_PARALLEL: "3",
     });
     for (const [script, prefix, concurrency] of [
       ["test:contracts:plugins", "cache-warm:hosted-contracts-plugin", "1"],
@@ -71,20 +71,20 @@ try {
       );
       await collect("pnpm", [script, ...collectionArgs], {
         ...baseEnv,
-        AUROTRONE_TEST_PROJECTS_PARALLEL: concurrency,
-        AUROTRONE_VITEST_INCLUDE_FILE: includeFile,
+        MAX_TEST_PROJECTS_PARALLEL: concurrency,
+        MAX_VITEST_INCLUDE_FILE: includeFile,
       });
     }
     await collect(process.execPath, ["--import", "tsx", "scripts/ci-run-node-test-shard.mts"], {
       ...baseEnv,
-      AUROTRONE_CI_TEST_RUNTIME_POLICY: "bun-all",
-      AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify([tooling]),
+      MAX_CI_TEST_RUNTIME_POLICY: "bun-all",
+      MAX_NODE_TEST_GROUPS_JSON: JSON.stringify([tooling]),
     });
   } else {
     await collect(process.execPath, ["--import", "tsx", "scripts/ci-run-node-test-shard.mts"], {
       ...baseEnv,
-      AUROTRONE_CI_TEST_RUNTIME_POLICY: runtimePolicy,
-      AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify(groups.filter((group) => group !== ui)),
+      MAX_CI_TEST_RUNTIME_POLICY: runtimePolicy,
+      MAX_NODE_TEST_GROUPS_JSON: JSON.stringify(groups.filter((group) => group !== ui)),
     });
   }
 
@@ -95,8 +95,8 @@ try {
     0,
     { runtime: "bun", cacheSlot: 0 },
   );
-  bunEnv.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE = bunEnv.AUROTRONE_VITEST_INCLUDE_FILE;
-  delete bunEnv.AUROTRONE_VITEST_INCLUDE_FILE;
+  bunEnv.MAX_VITEST_POST_SHARD_INCLUDE_FILE = bunEnv.MAX_VITEST_INCLUDE_FILE;
+  delete bunEnv.MAX_VITEST_INCLUDE_FILE;
   await collect(
     process.execPath,
     ["scripts/run-vitest.mjs", "run", "--config", ...ui.configs, ...collectionArgs],
@@ -105,9 +105,9 @@ try {
   await collect(process.execPath, ["--import", "tsx", "scripts/ci-run-node-test-shard.mts"], {
     ...baseEnv,
     NODE_OPTIONS: undefined,
-    AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify([ui]),
-    AUROTRONE_VITEST_FS_MODULE_CACHE_WRITER: process.env.AUROTRONE_VITEST_FS_MODULE_CACHE_WRITER,
-    AUROTRONE_NODE_COMPILE_CACHE_WRITER: process.env.AUROTRONE_NODE_COMPILE_CACHE_WRITER,
+    MAX_NODE_TEST_GROUPS_JSON: JSON.stringify([ui]),
+    MAX_VITEST_FS_MODULE_CACHE_WRITER: process.env.MAX_VITEST_FS_MODULE_CACHE_WRITER,
+    MAX_NODE_COMPILE_CACHE_WRITER: process.env.MAX_NODE_COMPILE_CACHE_WRITER,
   });
   process.exitCode = exitCode;
   completed = true;

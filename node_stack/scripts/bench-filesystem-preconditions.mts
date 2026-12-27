@@ -3,18 +3,18 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-const root = await mkdtemp(path.join(tmpdir(), "aurotrone-fs-preconditions-"));
+const root = await mkdtemp(path.join(tmpdir(), "max-fs-preconditions-"));
 const workspace = path.join(root, "workspace");
 const state = path.join(root, "state");
 const fixture = path.join(workspace, "fixture.md");
 const text = "Synthetic filesystem benchmark fixture.\n";
-const keys = ["HOME", "AUROTRONE_HOME", "AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH"] as const;
+const keys = ["HOME", "MAX_HOME", "MAX_STATE_DIR", "MAX_CONFIG_PATH"] as const;
 const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
 Object.assign(process.env, {
   HOME: root,
-  AUROTRONE_HOME: root,
-  AUROTRONE_STATE_DIR: state,
-  AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
+  MAX_HOME: root,
+  MAX_STATE_DIR: state,
+  MAX_CONFIG_PATH: path.join(state, "max.json"),
 });
 try {
   await mkdir(workspace);

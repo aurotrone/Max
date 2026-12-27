@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
 struct AutomationFormDraft: Equatable {
     enum Key: Hashable {

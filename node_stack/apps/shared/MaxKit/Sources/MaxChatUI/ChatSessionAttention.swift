@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-public struct AurotroneChatAttentionRequest: Identifiable, Equatable, Sendable {
+public struct MaxChatAttentionRequest: Identifiable, Equatable, Sendable {
     public enum Kind: String, Hashable, Sendable {
         case question
         case approval
@@ -46,19 +46,19 @@ public struct AurotroneChatAttentionRequest: Identifiable, Equatable, Sendable {
     }
 }
 
-public struct AurotroneChatAttentionSummary: Identifiable, Equatable, Sendable {
+public struct MaxChatAttentionSummary: Identifiable, Equatable, Sendable {
     public struct DisclosureIdentity: Hashable, Sendable {
         let ownerID: Data?
-        let kind: AurotroneChatAttentionRequest.Kind
+        let kind: MaxChatAttentionRequest.Kind
         let requestID: Data
         let sessionKey: Data?
         let createdAtMs: Double
     }
 
-    public let kind: AurotroneChatAttentionRequest.Kind
-    public let oldest: AurotroneChatAttentionRequest
+    public let kind: MaxChatAttentionRequest.Kind
+    public let oldest: MaxChatAttentionRequest
     public let count: Int
-    public var id: AurotroneChatAttentionRequest.Kind {
+    public var id: MaxChatAttentionRequest.Kind {
         self.kind
     }
 
@@ -102,7 +102,7 @@ extension ChatSessionSidebarModel {
         sessionRoutingContract: String?) -> Bool
     {
         self.isSessionInActiveAgentScope(key: source, agentID: sourceAgentID, activeAgentID: agentID) &&
-            AurotroneChatViewModel.matchesCurrentSessionKey(
+            MaxChatViewModel.matchesCurrentSessionKey(
                 incoming: source,
                 agentId: sourceAgentID,
                 current: sessionKey,
@@ -113,12 +113,12 @@ extension ChatSessionSidebarModel {
 
     @MainActor
     public static func attentionSummary(
-        requests: [AurotroneChatAttentionRequest],
-        sessions: [AurotroneChatSessionEntry],
+        requests: [MaxChatAttentionRequest],
+        sessions: [MaxChatSessionEntry],
         mainSessionKey: String,
         activeAgentID: String?,
         sessionRoutingContract: String?,
-        now: Date = Date()) -> AurotroneChatAttentionSummary?
+        now: Date = Date()) -> MaxChatAttentionSummary?
     {
         let nowMs = now.timeIntervalSince1970 * 1000
         let pending = requests.filter { request in
@@ -142,18 +142,18 @@ extension ChatSessionSidebarModel {
         guard let oldest = pending.first else { return nil }
         var seen = Set<Data>()
         let requests = pending.filter { $0.kind == oldest.kind && seen.insert(Data($0.id.utf8)).inserted }
-        return AurotroneChatAttentionSummary(
+        return MaxChatAttentionSummary(
             kind: oldest.kind, oldest: oldest, count: requests.reduce(0) { $0 + $1.count })
     }
 }
 
-extension AurotroneChatViewModel {
-    public var pendingQuestionAttentionRequests: [AurotroneChatAttentionRequest] {
+extension MaxChatViewModel {
+    public var pendingQuestionAttentionRequests: [MaxChatAttentionRequest] {
         self.questionCards.compactMap { card in
             guard card.status() == .pending || card.status() == .submitting else { return nil }
             let record = card.record
             let preview = ChatPayloadDecoding.trimmedNonEmptyString(record.questions.first?.question)
-            return AurotroneChatAttentionRequest(
+            return MaxChatAttentionRequest(
                 id: record.id,
                 kind: .question,
                 sessionKey: record.sessionkey,
@@ -167,26 +167,26 @@ extension AurotroneChatViewModel {
     }
 }
 
-public struct AurotroneChatAttentionPresentation: Equatable, Sendable {
+public struct MaxChatAttentionPresentation: Equatable, Sendable {
     private let targetID: Data
-    private let requestID: AurotroneChatAttentionSummary.DisclosureIdentity
+    private let requestID: MaxChatAttentionSummary.DisclosureIdentity
 
-    public init(targetID: String, requestID: AurotroneChatAttentionSummary.DisclosureIdentity) {
+    public init(targetID: String, requestID: MaxChatAttentionSummary.DisclosureIdentity) {
         self.targetID = Data(targetID.utf8)
         self.requestID = requestID
     }
 }
 
-public struct AurotroneChatAttentionBadge: View {
-    public let summary: AurotroneChatAttentionSummary
+public struct MaxChatAttentionBadge: View {
+    public let summary: MaxChatAttentionSummary
     private let targetID: String
-    @Binding private var presentation: AurotroneChatAttentionPresentation?
+    @Binding private var presentation: MaxChatAttentionPresentation?
     private let showsCount: Bool
 
     public init(
-        summary: AurotroneChatAttentionSummary,
+        summary: MaxChatAttentionSummary,
         targetID: String,
-        presentation: Binding<AurotroneChatAttentionPresentation?>,
+        presentation: Binding<MaxChatAttentionPresentation?>,
         showsCount: Bool = false)
     {
         self.summary = summary
@@ -195,8 +195,8 @@ public struct AurotroneChatAttentionBadge: View {
         self.showsCount = showsCount
     }
 
-    private var selection: AurotroneChatAttentionPresentation {
-        AurotroneChatAttentionPresentation(targetID: self.targetID, requestID: self.summary.disclosureIdentity)
+    private var selection: MaxChatAttentionPresentation {
+        MaxChatAttentionPresentation(targetID: self.targetID, requestID: self.summary.disclosureIdentity)
     }
 
     private var isPresented: Binding<Bool> {
@@ -218,7 +218,7 @@ public struct AurotroneChatAttentionBadge: View {
         } label: {
             Image(systemName: self.summary.kind == .question ? "hand.raised.fill" : "checkmark.shield")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(AurotroneChatTheme.warning)
+                .foregroundStyle(MaxChatTheme.warning)
                 #if os(iOS)
                 .frame(width: 44, height: 44)
                 #else
@@ -227,11 +227,11 @@ public struct AurotroneChatAttentionBadge: View {
                 .overlay(alignment: .topTrailing) {
                     if self.showsCount {
                         Text(self.summary.count, format: .number)
-                            .font(AurotroneChatTypography.body(size: 9, weight: .bold, relativeTo: .caption))
+                            .font(MaxChatTypography.body(size: 9, weight: .bold, relativeTo: .caption))
                             .monospacedDigit()
                             .padding(.horizontal, 3)
                             .frame(minWidth: 14, minHeight: 14)
-                            .background(AurotroneChatTheme.warning.opacity(0.2), in: Capsule())
+                            .background(MaxChatTheme.warning.opacity(0.2), in: Capsule())
                     }
                 }
                 .contentShape(Rectangle())
@@ -244,7 +244,7 @@ public struct AurotroneChatAttentionBadge: View {
         .popover(isPresented: self.isPresented) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(self.summary.title)
-                    .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .body))
+                    .font(MaxChatTypography.body(size: 14, weight: .semibold, relativeTo: .body))
                     .lineLimit(nil)
                 ViewThatFits(in: .vertical) {
                     self.preview
@@ -253,7 +253,7 @@ public struct AurotroneChatAttentionBadge: View {
                 .frame(maxHeight: 280)
                 if let additional = self.summary.additionalRequestsText {
                     Text(additional)
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(nil)
                 }
@@ -274,7 +274,7 @@ public struct AurotroneChatAttentionBadge: View {
 
     private var preview: some View {
         Text(verbatim: self.summary.oldest.preview)
-            .font(AurotroneChatTypography.body)
+            .font(MaxChatTypography.body)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
             .lineLimit(nil)

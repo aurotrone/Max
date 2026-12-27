@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 
 /// Answers for the shared chat fixture's multiplayer requests. Screenshots and UI tests only.
 extension LocalFixtureChatStore {
@@ -8,7 +8,7 @@ extension LocalFixtureChatStore {
     }
 
     /// One entry per Gateway method the fixture answers.
-    private static var collaborationAnswers: [String: @Sendable (AurotroneChatGatewayRequest) throws -> Data] {
+    private static var collaborationAnswers: [String: @Sendable (MaxChatGatewayRequest) throws -> Data] {
         [
             "system-presence": { _ in Data(Self.sharedChatRoster.utf8) },
             "sessions.viewers.set": { _ in Data(#"{"sessionKeys":["agent:main:main"]}"#.utf8) },
@@ -22,9 +22,9 @@ extension LocalFixtureChatStore {
         ]
     }
 
-    /// `--aurotrone-shared-chat-single-user`: the same chat on a Gateway only one person signs in to.
+    /// `--max-shared-chat-single-user`: the same chat on a Gateway only one person signs in to.
     static var sharedChatSingleUser: Bool {
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-shared-chat-single-user")
+        ProcessInfo.processInfo.arguments.contains("--max-shared-chat-single-user")
     }
 
     /// You own the chat; obviyus can send, josh can suggest, Mariana and Priya can read.
@@ -43,7 +43,7 @@ extension LocalFixtureChatStore {
     """#
 
     /// The Gateway takes every access change.
-    private static func memberChange(_ request: AurotroneChatGatewayRequest) throws -> Data {
+    private static func memberChange(_ request: MaxChatGatewayRequest) throws -> Data {
         let identity = request.params["identityId"]?.value as? String ?? ""
         return Data(#"{"ok":true,"sessionKey":"agent:main:main","identityId":"\#(identity)"}"#.utf8)
     }
@@ -63,11 +63,11 @@ extension LocalFixtureChatStore {
         return "[" + rows.joined(separator: ",") + "]"
     }
 
-    /// `--aurotrone-shared-chat-typing <n>`: the first n of obviyus, josh and Mariana keep typing.
+    /// `--max-shared-chat-typing <n>`: the first n of obviyus, josh and Mariana keep typing.
     func startSharedChatTyping() {
         let arguments = ProcessInfo.processInfo.arguments
         guard Self.sharedChatFixture, !self.sharedChatTypingStarted,
-              let flag = arguments.firstIndex(of: "--aurotrone-shared-chat-typing"), flag + 1 < arguments.count,
+              let flag = arguments.firstIndex(of: "--max-shared-chat-typing"), flag + 1 < arguments.count,
               let count = Int(arguments[flag + 1])
         else { return }
         self.sharedChatTypingStarted = true
@@ -79,7 +79,7 @@ extension LocalFixtureChatStore {
                 for (id, name) in typists.prefix(count) {
                     let wire = #"{"sessionKey":"agent:main:main","sessionId":"\#(sessionID ?? "")","agentId":"main","#
                         + #""actor":{"type":"profile","id":"\#(id)","label":"\#(name)"},"typing":true,"ts":1}"#
-                    if let event = try? JSONDecoder().decode(AurotroneSessionTypingEvent.self, from: Data(wire.utf8)) {
+                    if let event = try? JSONDecoder().decode(MaxSessionTypingEvent.self, from: Data(wire.utf8)) {
                         self.publish(.sessionTyping(event))
                     }
                 }
@@ -89,7 +89,7 @@ extension LocalFixtureChatStore {
     }
 
     /// josh, obviyus and Mariana, filtered by the typed name.
-    private static func mentionable(_ request: AurotroneChatGatewayRequest) throws -> Data {
+    private static func mentionable(_ request: MaxChatGatewayRequest) throws -> Data {
         let query = (request.params["query"]?.value as? String ?? "").lowercased()
         let people = [
             ("mock-user-josh", "josh"),
@@ -102,12 +102,12 @@ extension LocalFixtureChatStore {
         return Data(#"{"users":[\#(users.joined(separator: ","))],"truncated":false}"#.utf8)
     }
 
-    func collaborationResponse(_ request: AurotroneChatGatewayRequest) async throws -> Data {
+    func collaborationResponse(_ request: MaxChatGatewayRequest) async throws -> Data {
         guard let answer = Self.collaborationAnswers[request.method] else { throw URLError(.unsupportedURL) }
-        // `--aurotrone-slow-suggestion-fixture`: the Gateway takes a few seconds to decide a suggestion,
+        // `--max-slow-suggestion-fixture`: the Gateway takes a few seconds to decide a suggestion,
         // so the tapped action's spinner can be captured.
         if request.method == "session.suggestions.resolve",
-           ProcessInfo.processInfo.arguments.contains("--aurotrone-slow-suggestion-fixture")
+           ProcessInfo.processInfo.arguments.contains("--max-slow-suggestion-fixture")
         {
             try await Task.sleep(for: .seconds(6))
         }

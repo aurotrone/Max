@@ -1,9 +1,9 @@
 import Darwin
 import Foundation
-import AurotroneKit
-import AurotroneMLXTTSProtocol
+import MaxKit
+import MaxMLXTTSProtocol
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 #if arch(arm64)
 @Suite(.serialized, .testWaitLimit)
@@ -11,10 +11,10 @@ struct TalkMLXSpeechSynthesizerTests {
     @Test @MainActor
     func `shutdown reaps a TERM-resistant helper before returning`() async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-mlx-tts-lifecycle-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-mlx-tts-lifecycle-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let helper = directory.appendingPathComponent("aurotrone-mlx-tts-test-helper")
+        let helper = directory.appendingPathComponent("max-mlx-tts-test-helper")
         let pidFile = directory.appendingPathComponent("helper.pid")
         let readyFrame = directory.appendingPathComponent("ready.frame")
         let requestByte = directory.appendingPathComponent("request.byte")
@@ -23,18 +23,18 @@ struct TalkMLXSpeechSynthesizerTests {
         try Data("""
         #!/bin/sh
         trap '' TERM
-        printf '%s\\n' "$$" > "$AUROTRONE_MLX_TTS_PID_FILE"
-        /bin/cat "$AUROTRONE_MLX_TTS_READY_FILE"
-        /bin/dd bs=1 count=1 of="$AUROTRONE_MLX_TTS_REQUEST_FILE" 2>/dev/null
+        printf '%s\\n' "$$" > "$MAX_MLX_TTS_PID_FILE"
+        /bin/cat "$MAX_MLX_TTS_READY_FILE"
+        /bin/dd bs=1 count=1 of="$MAX_MLX_TTS_REQUEST_FILE" 2>/dev/null
         exec /bin/sleep 30
         """.utf8).write(to: helper)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: helper.path)
 
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_MLX_TTS_BIN": helper.path,
-            "AUROTRONE_MLX_TTS_PID_FILE": pidFile.path,
-            "AUROTRONE_MLX_TTS_READY_FILE": readyFrame.path,
-            "AUROTRONE_MLX_TTS_REQUEST_FILE": requestByte.path,
+            "MAX_MLX_TTS_BIN": helper.path,
+            "MAX_MLX_TTS_PID_FILE": pidFile.path,
+            "MAX_MLX_TTS_READY_FILE": readyFrame.path,
+            "MAX_MLX_TTS_REQUEST_FILE": requestByte.path,
         ]) {
             let synthesizer = TalkMLXSpeechSynthesizer.shared
             await synthesizer.shutdown()

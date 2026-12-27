@@ -118,7 +118,7 @@ function runOxfmt(files: string[], repoRoot: string) {
 }
 
 function copyDocsToTemp(root: string, files: string[]) {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-docs-format-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-docs-format-"));
   for (const relativePath of files) {
     const source = path.join(root, relativePath);
     const target = path.join(tempRoot, relativePath);

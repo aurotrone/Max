@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 export const mlxSettingsManifestPath = "apps/macos/Package.swift";
-const targetName = "AurotroneIPCTests";
+const targetName = "MaxIPCTests";
 const testSources = ["MLXSettingsUpgradeTests.swift"];
 
 export function projectMlxSettingsManifest(original: string): string {

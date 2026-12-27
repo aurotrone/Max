@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 import UserNotifications
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 private final class DeviceSettingsDocumentLoadObserver: NSObject, WKScriptMessageHandler {
@@ -126,9 +126,9 @@ struct IOSDeviceSettingsBridgeTests {
         fixture.httpResponse = { _ in
             .init(headers: ["Content-Type": "text/html"], body: Data("""
             <!doctype html><script>
-            window.inlineSeed = window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__ ?? null;
-            window.inlineAuth = window.__AUROTRONE_NATIVE_CONTROL_AUTH__?.token;
-            window.inlineEmbed = window.__AUROTRONE_NATIVE_EMBED__?.platform;
+            window.inlineSeed = window.__MAX_NATIVE_DEVICE_SETTINGS__ ?? null;
+            window.inlineAuth = window.__MAX_NATIVE_CONTROL_AUTH__?.token;
+            window.inlineEmbed = window.__MAX_NATIVE_EMBED__?.platform;
             window.webkit.messageHandlers.settingsTestLoaded.postMessage(null);
             </script>
             """.utf8))
@@ -180,11 +180,11 @@ struct IOSDeviceSettingsBridgeTests {
         let requestScript = """
         let event;
         const capture = e => { event = e.detail; };
-        window.addEventListener('aurotrone:native-device-settings-changed', capture);
-        const reply = await window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage(
+        window.addEventListener('max:native-device-settings-changed', capture);
+        const reply = await window.webkit.messageHandlers.maxDeviceSettings.postMessage(
             { type: 'set', key: 'app.appearance', value: 'dark' });
-        window.removeEventListener('aurotrone:native-device-settings-changed', capture);
-        return { event, reply, current: window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__ };
+        window.removeEventListener('max:native-device-settings-changed', capture);
+        return { event, reply, current: window.__MAX_NATIVE_DEVICE_SETTINGS__ };
         """
         let result = try await webView.callAsyncJavaScript(requestScript, arguments: [:], in: nil, contentWorld: .page)
         let values = try #require(result as? [String: Any])
@@ -281,7 +281,7 @@ struct IOSDeviceSettingsBridgeTests {
     @Test func `changed control UI authentication rejects ownership and recreates the browser`() throws {
         let original = try Self.controlUIConfig()
         var replacements = try [
-            Self.controlUIConfig(url: "wss://replacement.example/aurotrone"),
+            Self.controlUIConfig(url: "wss://replacement.example/max"),
             Self.controlUIConfig(stableID: "gateway-e\u{301}"),
             Self.controlUIConfig(tls: nil),
             Self.controlUIConfig(tls: GatewayTLSParams(
@@ -330,7 +330,7 @@ struct IOSDeviceSettingsBridgeTests {
     }
 
     private static func controlUIConfig(
-        url: String = "wss://gateway.example/aurotrone",
+        url: String = "wss://gateway.example/max",
         stableID: String = "gateway-\u{e9}",
         tls: GatewayTLSParams? = GatewayTLSParams(
             required: true, expectedFingerprint: "pin-a", allowTOFU: false, storeKey: "gateway"),
@@ -352,14 +352,14 @@ struct IOSDeviceSettingsBridgeTests {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "aurotrone-ios",
+                clientId: "max-ios",
                 clientMode: "node",
                 clientDisplayName: "Synthetic device"))
     }
 
     @Test func `device settings trust requires the hosting main frame and gateway authority`() throws {
-        let gateway = try #require(URL(string: "https://gateway.example:8443/aurotrone/"))
-        let settings = try #require(URL(string: "https://gateway.example:8443/aurotrone/settings/device"))
+        let gateway = try #require(URL(string: "https://gateway.example:8443/max/"))
+        let settings = try #require(URL(string: "https://gateway.example:8443/max/settings/device"))
         func trusted(_ source: URL?, mainFrame: Bool = true, hostingView: Bool = true) -> Bool {
             IOSDeviceSettingsBridge.isTrustedSource(
                 source,
@@ -373,11 +373,11 @@ struct IOSDeviceSettingsBridgeTests {
         #expect(!trusted(settings, hostingView: false))
         #expect(!trusted(nil))
         for value in [
-            "https://other.example:8443/aurotrone/settings",
-            "http://gateway.example:8443/aurotrone/settings",
-            "https://gateway.example/aurotrone/settings",
-            "https://gateway.example:8443/aurotrone-other/settings",
-            "https://gateway.example:8443/aurotrone%2Fsettings",
+            "https://other.example:8443/max/settings",
+            "http://gateway.example:8443/max/settings",
+            "https://gateway.example/max/settings",
+            "https://gateway.example:8443/max-other/settings",
+            "https://gateway.example:8443/max%2Fsettings",
             "about:blank",
         ] {
             #expect(!trusted(URL(string: value)))
@@ -427,7 +427,7 @@ struct IOSDeviceSettingsBridgeTests {
         let script = try #require(controller.userScripts.first)
         #expect(script.injectionTime == .atDocumentStart)
         #expect(script.isForMainFrameOnly)
-        #expect(script.source.contains("__AUROTRONE_NATIVE_EMBED__"))
+        #expect(script.source.contains("__MAX_NATIVE_EMBED__"))
         #expect(script.source.contains("location.origin"))
         #expect(AuthenticatedControlUIWebViewCoordinator.embedScript(url: url, isPad: false)?
             .contains("'phone'") == true)

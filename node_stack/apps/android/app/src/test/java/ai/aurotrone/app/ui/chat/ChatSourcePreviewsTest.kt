@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatMessage
-import ai.aurotrone.app.chat.createChatController
-import ai.aurotrone.app.gateway.resolveGatewaySourcePreviewConfig
+import ai.max.app.chat.ChatMessage
+import ai.max.app.chat.createChatController
+import ai.max.app.gateway.resolveGatewaySourcePreviewConfig
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -157,7 +157,7 @@ class ChatSourcePreviewsTest {
           listOf(JsonObject(valid + ("isError" to JsonPrimitive(true)))),
           listOf(call, valid),
           listOf(result(JsonObject(search() - "externalContent"))),
-          listOf(JsonObject(valid + ("__aurotrone" to buildJsonObject { put("runId", JsonPrimitive("other-run")) }))),
+          listOf(JsonObject(valid + ("__max" to buildJsonObject { put("runId", JsonPrimitive("other-run")) }))),
           listOf(JsonObject(valid + ("provenance" to buildJsonObject { put("kind", JsonPrimitive("internal_system")) }))),
         )
       for (rows in invalid) assertTrue(rows.toString(), previews(rows).isEmpty())
@@ -314,7 +314,7 @@ class ChatSourcePreviewsTest {
       assertEquals("A quiet route beside the inlet.", snippet.excerpt)
       assertEquals(false, snippet.pageExcerpt)
       // A spilled fetch's bare notice and a clipped envelope are not page prose.
-      val notice = "[Full output: /tmp/aurotrone-web-fetch-${"x".repeat(60)}.txt]"
+      val notice = "[Full output: /tmp/max-web-fetch-${"x".repeat(60)}.txt]"
       val spilled =
         JsonObject(
           fetch() + ("text" to JsonPrimitive(notice)) + ("spill" to buildJsonObject { put("path", JsonPrimitive("/tmp/x")) }),
@@ -388,10 +388,10 @@ class ChatSourcePreviewsTest {
   @Test
   fun dedicatedLinksAndUnsafeUrlsDoNotConsumeTheEightSourceSlots() =
     runTest {
-      val issue = "https://github.com/aurotrone/aurotrone/issues/123"
+      val issue = "https://github.com/max/Max/issues/123"
       val session = "https://gateway.example/app/chat/main/session"
       val redirect = "https://example.net/redirect"
-      val ordinary = listOf("https://github.com/aurotrone/aurotrone", "https://outside.example/chat/main") + (1..8).map { "https://example.com/source-$it" }
+      val ordinary = listOf("https://github.com/max/Max", "https://outside.example/chat/main") + (1..8).map { "https://example.com/source-$it" }
       val urls = listOf(issue, session, redirect, "https://user:password@example.com/guide", "javascript:alert(1)") + ordinary
       val result =
         previews(

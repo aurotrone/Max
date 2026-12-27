@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 
 @MainActor
 final class CanvasManager {
@@ -18,7 +18,7 @@ final class CanvasManager {
 
     private nonisolated static let canvasRoot: URL = {
         let base = FileManager().urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return base.appendingPathComponent("Aurotrone/canvas", isDirectory: true)
+        return base.appendingPathComponent("Max/canvas", isDirectory: true)
     }()
 
     func show(

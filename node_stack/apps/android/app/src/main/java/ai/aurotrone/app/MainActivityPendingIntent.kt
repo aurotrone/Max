@@ -1,10 +1,10 @@
-package ai.aurotrone.app
+package ai.max.app
 
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 
-/** Reuses the existing app task when a system surface brings Aurotrone forward. */
+/** Reuses the existing app task when a system surface brings Max forward. */
 internal fun mainActivityPendingIntent(
   context: Context,
   requestCode: Int,

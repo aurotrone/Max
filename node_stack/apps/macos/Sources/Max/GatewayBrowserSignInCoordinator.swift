@@ -1,12 +1,12 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 @MainActor
 final class GatewayBrowserSignInCoordinator {
     static let shared = GatewayBrowserSignInCoordinator()
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "gateway.browser-sign-in")
+    private static let logger = Logger(subsystem: "ai.max", category: "gateway.browser-sign-in")
     private var renewals: [String: Task<Void, Never>] = [:]
     private var observers: [NSObjectProtocol] = []
     private var periodicCheck: Task<Void, Never>?

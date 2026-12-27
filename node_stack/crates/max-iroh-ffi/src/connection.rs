@@ -40,8 +40,8 @@ impl Connection {
         self.inner.remote_id().to_string()
     }
     pub fn tls_exporter_binding(&self) -> Result<Vec<u8>, IrohError> {
-        if self.inner.alpn() != b"aurotrone/tunnel/2" {
-            return Err(transport("TLS channel binding requires aurotrone/tunnel/2"));
+        if self.inner.alpn() != b"max/tunnel/2" {
+            return Err(transport("TLS channel binding requires max/tunnel/2"));
         }
         let mut binding = vec![0; 32];
         self.inner

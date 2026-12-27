@@ -4,11 +4,11 @@ import SwiftUI
 struct ChatSidebarOnlineSection: View {
     @Environment(\.openAuroSidebarPeople) private var people
     @Environment(\.openAuroSidebarPeopleActions) private var actions
-    @AppStorage("aurotrone.chat.sidebar.onlineCollapsed") private var collapsed = false
+    @AppStorage("max.chat.sidebar.onlineCollapsed") private var collapsed = false
     @State private var selectedPersonID: String?
     @State private var explicitPersonID: String?
     @State private var lastOpenedAt = Date.distantPast
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
 
     var body: some View {
         Group {
@@ -45,7 +45,7 @@ struct ChatSidebarOnlineSection: View {
                                 ChatSidebarPeopleFacepile(people: people.online(expanded: false), maximum: 2)
                             }
                         }
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                     }
                     .buttonStyle(.plain)
                     .accessibilityValue(self.collapsed ? String(localized: "Collapsed") : String(localized: "Expanded"))
@@ -72,7 +72,7 @@ struct ChatSidebarSessionViewers: View {
 }
 
 private struct ChatSidebarPeopleFacepile: View {
-    let people: [AurotroneChatSidebarPeople.Person]
+    let people: [MaxChatSidebarPeople.Person]
     let maximum: Int
 
     var body: some View {
@@ -82,7 +82,7 @@ private struct ChatSidebarPeopleFacepile: View {
             }
             if self.people.count > self.maximum {
                 Text(verbatim: "+\(self.people.count - self.maximum)")
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .padding(.leading, 6)
                     .help(self.people.dropFirst(self.maximum).map(\.label).joined(separator: "\n"))
             }
@@ -95,7 +95,7 @@ private struct ChatSidebarPeopleFacepile: View {
 struct ChatSidebarPersonAvatar: View {
     @Environment(\.openAuroSidebarPeopleActions) private var actions
     @State private var image: NSImage?
-    let person: AurotroneChatSidebarPeople.Person
+    let person: MaxChatSidebarPeople.Person
     let size: CGFloat
 
     var body: some View {
@@ -133,9 +133,9 @@ private struct ChatSidebarPersonRow: View {
     @State private var cardIdentity = UUID()
     @State private var closeDelay: Duration = .milliseconds(220)
     @FocusState private var focused: Bool
-    let person: AurotroneChatSidebarPeople.Person
-    let people: AurotroneChatSidebarPeople
-    let viewModel: AurotroneChatViewModel
+    let person: MaxChatSidebarPeople.Person
+    let people: MaxChatSidebarPeople
+    let viewModel: MaxChatViewModel
     @Binding var selectedPersonID: String?
     @Binding var explicitPersonID: String?
     @Binding var lastOpenedAt: Date
@@ -170,9 +170,9 @@ private struct ChatSidebarPersonRow: View {
                         // ui/src/styles/layout.css:2594: unknown is a ring, not an idle indication.
                         Circle()
                             .fill(activity == .unknown ? Color(nsColor: .windowBackgroundColor) :
-                                activity == .active ? AurotroneChatTheme.success : AurotroneChatTheme.warning)
+                                activity == .active ? MaxChatTheme.success : MaxChatTheme.warning)
                             .overlay(Circle().strokeBorder(
-                                AurotroneChatTheme.success,
+                                MaxChatTheme.success,
                                 lineWidth: activity == .unknown ? 1 : 0))
                             .frame(width: 6, height: 6)
                     }
@@ -192,7 +192,7 @@ private struct ChatSidebarPersonRow: View {
                     }
                 }
             }
-            .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
+            .font(MaxChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -284,13 +284,13 @@ struct ChatSidebarPersonCard: View {
     @Environment(\.openAuroSidebarPeopleActions) private var actions
     @State private var recentKeys: [String]?
     @FocusState private var focusedControl: String?
-    let person: AurotroneChatSidebarPeople.Person
-    let people: AurotroneChatSidebarPeople
-    let viewModel: AurotroneChatViewModel
+    let person: MaxChatSidebarPeople.Person
+    let people: MaxChatSidebarPeople
+    let viewModel: MaxChatViewModel
     @Binding var focused: Bool
     let dismiss: () -> Void
 
-    var sessionRows: [AurotroneChatSessionEntry] {
+    var sessionRows: [MaxChatSessionEntry] {
         // ui/src/components/person-activity-card.ts:46 reads loaded roster pages, not the conversation's first page.
         if let owner = self.viewModel.sidebarData, let state = owner.queryState, state.page != nil {
             return owner.project(state.pageIDs)
@@ -308,7 +308,7 @@ struct ChatSidebarPersonCard: View {
                     HStack {
                         ChatSidebarPersonAvatar(person: self.person, size: 32)
                         VStack(alignment: .leading) {
-                            Text(verbatim: self.person.label).font(AurotroneChatTypography.body)
+                            Text(verbatim: self.person.label).font(MaxChatTypography.body)
                             Text(self.person.activity(at: context.date).label).foregroundStyle(.secondary)
                         }
                     }
@@ -363,7 +363,7 @@ struct ChatSidebarPersonCard: View {
             .frame(width: 320)
             .frame(maxHeight: 480)
         }
-        .font(AurotroneChatTypography.caption)
+        .font(MaxChatTypography.caption)
         .onChange(of: canCapture ? sessions.recentKeys : nil, initial: true) { _, keys in self.recentKeys = keys }
         .onChange(of: self.focusedControl) { _, control in self.focused = control != nil }
         .onExitCommand(perform: self.dismiss)
@@ -381,7 +381,7 @@ struct ChatSidebarPersonCard: View {
     }
 
     private func sessionLinks(
-        _ sessions: [AurotroneChatSessionEntry], keys: [String], title: LocalizedStringKey, now: Date) -> some View
+        _ sessions: [MaxChatSessionEntry], keys: [String], title: LocalizedStringKey, now: Date) -> some View
     {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).fontWeight(.semibold)
@@ -424,7 +424,7 @@ enum ChatSidebarPersonPresentation {
     }
 }
 
-extension AurotroneChatSidebarPeople.Person {
+extension MaxChatSidebarPeople.Person {
     var reportedTimeZones: [String] {
         Set(self.entries.compactMap { $0.timezone?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }).sorted()
@@ -479,17 +479,17 @@ extension AurotroneChatSidebarPeople.Person {
                 ? familyPlatform : mac != nil ? "macOS" : names[name.lowercased()] ??
                 (name == name.lowercased() ? name.prefix(1).uppercased() + name.dropFirst() : name)
             let platform = ([label] + parts).joined(separator: " ")
-            let client: String? = if entry.clientid == "aurotrone-tui" {
+            let client: String? = if entry.clientid == "max-tui" {
                 String(localized: "Terminal")
             } else if entry.mode == "webchat" ||
-                ["aurotrone-control-ui", "aurotrone-browser-copilot", "webchat-ui", "webchat"]
+                ["max-control-ui", "max-browser-copilot", "webchat-ui", "webchat"]
                 .contains(entry.clientid ?? "")
             {
                 String(localized: "Web")
             } else if entry.mode == "cli" || entry.clientid == "cli" {
                 String(localized: "Command line")
             } else if entry.mode == "ui" ||
-                ["aurotrone-macos", "aurotrone-linux", "aurotrone-ios", "aurotrone-watchos", "aurotrone-android"]
+                ["max-macos", "max-linux", "max-ios", "max-watchos", "max-android"]
                 .contains(entry.clientid ?? "")
             {
                 String(localized: "App")

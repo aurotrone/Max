@@ -141,7 +141,7 @@ function retainedRef(ref: string) {
     !ref.includes("\0") &&
     !ref.split("/").some((part) => !part || part === "." || part === "..") &&
     ![
-      "refs/aurotrone/source-capsule",
+      "refs/max/source-capsule",
       "refs/bisect/",
       "refs/rewritten/",
       "refs/worktree/",

@@ -18,7 +18,7 @@ import {
 const BUDGET_PATH = "config/env-var-count-budget.txt";
 const SOURCE_ROOTS = ["src", "packages", "extensions"];
 const SOURCE_EXTENSIONS = new Set([".cjs", ".cts", ".js", ".jsx", ".mjs", ".mts", ".ts", ".tsx"]);
-const ENV_VAR_PATTERN = /AUROTRONE_[A-Z0-9_]+/gu;
+const ENV_VAR_PATTERN = /MAX_[A-Z0-9_]+/gu;
 const generatedScriptArtifacts = new Set<string>(
   Object.values(runtimeProcessScriptEntrypoints).flatMap((entry) =>
     "buildSource" in entry ? [entry.sourceModule] : [],
@@ -103,7 +103,7 @@ export function main(argv: string[] = process.argv.slice(2), root = process.cwd(
           {
             file: BUDGET_PATH,
             title: "Environment variable count budget",
-            message: `AUROTRONE_* budget grew from ${baseBudget} to ${budget}`,
+            message: `MAX_* budget grew from ${baseBudget} to ${budget}`,
           },
         ]
       : [];
@@ -112,7 +112,7 @@ export function main(argv: string[] = process.argv.slice(2), root = process.cwd(
   }
   const names = collectEnvVarNames(root, { staged });
   if (names.length !== budget) {
-    const message = `AUROTRONE_* count ${names.length} ${names.length < budget ? "is below" : "exceeds"} budget ${budget}; update ${BUDGET_PATH}`;
+    const message = `MAX_* count ${names.length} ${names.length < budget ? "is below" : "exceeds"} budget ${budget}; update ${BUDGET_PATH}`;
     if (!reportsMainRatchets(args)) {
       throw new Error(message);
     }
@@ -120,7 +120,7 @@ export function main(argv: string[] = process.argv.slice(2), root = process.cwd(
       { title: "Environment variable count budget", entries: [message] },
     ]);
   } else if (growth.length === 0) {
-    console.log(`AUROTRONE_* count ${names.length}/${budget}`);
+    console.log(`MAX_* count ${names.length}/${budget}`);
   }
   return names.length;
 }

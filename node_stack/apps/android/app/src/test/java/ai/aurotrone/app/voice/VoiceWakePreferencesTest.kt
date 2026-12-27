@@ -1,4 +1,4 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -14,19 +14,19 @@ class VoiceWakePreferencesTest {
   @Test
   fun sanitizePreservesPhrasePunctuationAndNewlines() {
     assertEquals(
-      listOf("hey, aurotrone", "line\nbreak"),
-      VoiceWakePreferences.sanitizeTriggerWords(listOf(" hey, aurotrone ", "line\nbreak")),
+      listOf("hey, max", "line\nbreak"),
+      VoiceWakePreferences.sanitizeTriggerWords(listOf(" hey, max ", "line\nbreak")),
     )
   }
 
   @Test
   fun matcherRequiresWordBoundariesAndCommand() {
-    assertNull(VoiceWakePhraseMatcher.match("reaurotrone show status", listOf("aurotrone")))
-    assertNull(VoiceWakePhraseMatcher.match("aurotrone", listOf("aurotrone")))
-    assertNull(VoiceWakePhraseMatcher.match("tell aurotrone show status", listOf("aurotrone")))
+    assertNull(VoiceWakePhraseMatcher.match("remax show status", listOf("max")))
+    assertNull(VoiceWakePhraseMatcher.match("max", listOf("max")))
+    assertNull(VoiceWakePhraseMatcher.match("tell max show status", listOf("max")))
     assertEquals(
-      VoiceWakeMatch(trigger = "Aurotrone", command = "show status"),
-      VoiceWakePhraseMatcher.match("Hey Aurotrone, show status", listOf("aurotrone")),
+      VoiceWakeMatch(trigger = "Max", command = "show status"),
+      VoiceWakePhraseMatcher.match("Hey Max, show status", listOf("max")),
     )
   }
 
@@ -53,8 +53,8 @@ class VoiceWakePreferencesTest {
   @Test
   fun matcherNormalizesSpokenPunctuationAndWhitespace() {
     assertEquals(
-      VoiceWakeMatch(trigger = "Hey Aurotrone", command = "show status"),
-      VoiceWakePhraseMatcher.match("Hey Aurotrone show status", listOf("hey,\naurotrone")),
+      VoiceWakeMatch(trigger = "Hey Max", command = "show status"),
+      VoiceWakePhraseMatcher.match("Hey Max show status", listOf("hey,\nmax")),
     )
   }
 }

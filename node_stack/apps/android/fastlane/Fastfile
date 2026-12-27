@@ -8,14 +8,14 @@ require "tmpdir"
 default_platform(:android)
 
 ANDROID_FASTLANE_ROOT = File.expand_path(__dir__, Dir.pwd)
-DEFAULT_PLAY_PACKAGE_NAME = "ai.aurotrone.app"
+DEFAULT_PLAY_PACKAGE_NAME = "ai.max.app"
 DEFAULT_PLAY_TRACK = "internal"
 DEFAULT_PLAY_RELEASE_STATUS = "completed"
 ANDROID_RELEASE_SIGNING_GRADLE_PROPERTIES = [
-  "AUROTRONE_ANDROID_STORE_FILE",
-  "AUROTRONE_ANDROID_STORE_PASSWORD",
-  "AUROTRONE_ANDROID_KEY_ALIAS",
-  "AUROTRONE_ANDROID_KEY_PASSWORD"
+  "MAX_ANDROID_STORE_FILE",
+  "MAX_ANDROID_STORE_PASSWORD",
+  "MAX_ANDROID_KEY_ALIAS",
+  "MAX_ANDROID_KEY_PASSWORD"
 ].freeze
 
 def each_android_property(path)
@@ -107,7 +107,7 @@ def play_auth_options
 end
 
 def android_release_plan_path
-  plan_path = ENV["AUROTRONE_ANDROID_RELEASE_PLAN"].to_s
+  plan_path = ENV["MAX_ANDROID_RELEASE_PLAN"].to_s
   UI.user_error!("Missing saved Android release plan. Use `pnpm android:release:upload`.") unless env_present?(plan_path)
   File.expand_path(plan_path, repo_root)
 end
@@ -204,9 +204,9 @@ def read_android_version_metadata
   wear_version_code = parsed.fetch("wearVersionCode").to_i
   UI.user_error!("Android version helper returned incomplete metadata.") if version.empty? || version_code <= 0 || wear_version_code <= version_code
 
-  ENV["ORG_GRADLE_PROJECT_AUROTRONE_ANDROID_VERSION_NAME"] = version
-  ENV["ORG_GRADLE_PROJECT_AUROTRONE_ANDROID_VERSION_CODE"] = version_code.to_s
-  ENV["ORG_GRADLE_PROJECT_AUROTRONE_ANDROID_WEAR_VERSION_CODE"] = wear_version_code.to_s
+  ENV["ORG_GRADLE_PROJECT_MAX_ANDROID_VERSION_NAME"] = version
+  ENV["ORG_GRADLE_PROJECT_MAX_ANDROID_VERSION_CODE"] = version_code.to_s
+  ENV["ORG_GRADLE_PROJECT_MAX_ANDROID_WEAR_VERSION_CODE"] = wear_version_code.to_s
 
   { version: version, version_code: version_code, wear_version_code: wear_version_code }
 rescue JSON::ParserError => e
@@ -384,7 +384,7 @@ end
 
 def play_release_artifact_paths(version)
   %w(play wear).map do |flavor|
-    File.join(android_root, "build", "release-artifacts", "aurotrone-#{version}-#{flavor}-release.aab")
+    File.join(android_root, "build", "release-artifacts", "max-#{version}-#{flavor}-release.aab")
   end
 end
 
@@ -460,8 +460,8 @@ def validate_android_release_signing!
       "./gradlew",
       ":app:validateSigningPlayRelease",
       ":wear:validateSigningRelease",
-      "-PaurotroneBuildCommit=#{build_commit}",
-      "-PaurotroneBuildTimestamp=#{build_timestamp}"
+      "-PmaxBuildCommit=#{build_commit}",
+      "-PmaxBuildTimestamp=#{build_timestamp}"
     ].shelljoin)
   end
 end
@@ -494,7 +494,7 @@ def upload_play_store_metadata!(version_metadata)
   }
   validate_play_auth!(release_baselines: true)
 
-  Dir.mktmpdir("aurotrone-android-metadata") do |metadata_path|
+  Dir.mktmpdir("max-android-metadata") do |metadata_path|
     FileUtils.cp_r(File.join(play_metadata_path, "."), metadata_path)
     Dir[File.join(metadata_path, "*", "changelogs")].each { |directory| FileUtils.rm_rf(directory) }
     changelogs = File.join(metadata_path, "en-US", "changelogs")
@@ -642,7 +642,7 @@ platform :android do
       "node", "--import", File.join(repo_root, "scripts", "tsx.mjs"),
       File.join(repo_root, "scripts", "mobile-release-notes.ts"), "generate",
       "--platform", "android", "--plan", android_release_plan_path,
-      "--output", ENV.fetch("AUROTRONE_MOBILE_RELEASE_NOTES"),
+      "--output", ENV.fetch("MAX_MOBILE_RELEASE_NOTES"),
       chdir: repo_root
     )
     begin

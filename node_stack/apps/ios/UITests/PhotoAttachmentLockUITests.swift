@@ -62,14 +62,14 @@ final class PhotoAttachmentLockUITests: XCTestCase {
     }
 
     private func launchApp() -> XCUIApplication {
-        guard ProcessInfo.processInfo.environment["AUROTRONE_IOS_LIVE_GATEWAY"] == "1" else {
+        guard ProcessInfo.processInfo.environment["MAX_IOS_LIVE_GATEWAY"] == "1" else {
             return launchFixture()
         }
         // Opt-in live runs require an app already paired with an isolated test Gateway.
         let app = XCUIApplication()
         app.launchArguments = [
-            "--aurotrone-initial-tab", "chat", "--aurotrone-initial-destination", "chat",
-            "--aurotrone-sidebar-visibility", "hidden",
+            "--max-initial-tab", "chat", "--max-initial-destination", "chat",
+            "--max-sidebar-visibility", "hidden",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         traced("launch paired isolated Gateway app") { app.launch() }
@@ -88,11 +88,11 @@ final class PhotoAttachmentLockUITests: XCTestCase {
     private func launchFixture() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
-            "--aurotrone-screenshot-mode",
-            "--aurotrone-initial-tab", "chat",
-            "--aurotrone-initial-destination", "chat",
-            "--aurotrone-sidebar-visibility", "hidden",
-            "--aurotrone-ui-test-readiness",
+            "--max-screenshot-mode",
+            "--max-initial-tab", "chat",
+            "--max-initial-destination", "chat",
+            "--max-sidebar-visibility", "hidden",
+            "--max-ui-test-readiness",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
         ]
@@ -166,7 +166,7 @@ final class PhotoAttachmentLockUITests: XCTestCase {
         traced("tap composer after Send") { input.tap() }
         traced("type next draft character") { input.typeText("z") }
         assertDraft("z", in: input)
-        let replyKey = withPhoto ? "AUROTRONE_IOS_EXPECTED_PHOTO_REPLY" : "AUROTRONE_IOS_EXPECTED_TEXT_REPLY"
+        let replyKey = withPhoto ? "MAX_IOS_EXPECTED_PHOTO_REPLY" : "MAX_IOS_EXPECTED_TEXT_REPLY"
         if let reply = ProcessInfo.processInfo.environment[replyKey] {
             let received = traced("wait for isolated Gateway provider reply") {
                 app.staticTexts[reply].waitForExistence(timeout: 45)

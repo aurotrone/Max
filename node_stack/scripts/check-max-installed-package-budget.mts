@@ -42,12 +42,12 @@ export async function measureInstalledPackageTree(root: string): Promise<Measure
     }
   } catch (error) {
     throw new UsageError(
-      `Expected an installed Aurotrone package root such as <prefix>/lib/node_modules/aurotrone with a package.json containing a string version: ${error instanceof Error ? error.message : String(error)}`,
+      `Expected an installed Max package root such as <prefix>/lib/node_modules/max with a package.json containing a string version: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
 
   const measurement: Measurement = {
-    name: "name" in manifest && typeof manifest.name === "string" ? manifest.name : "aurotrone",
+    name: "name" in manifest && typeof manifest.name === "string" ? manifest.name : "max",
     version: manifest.version,
     entries: 1,
     bytes: 0,
@@ -125,7 +125,7 @@ function formatBytes(bytes: number): string {
 async function main(): Promise<number> {
   const root = process.argv[2];
   if (process.argv.length !== 3 || root === undefined) {
-    console.error("Usage: node scripts/check-aurotrone-installed-package-budget.mts <root>");
+    console.error("Usage: node scripts/check-max-installed-package-budget.mts <root>");
     return 2;
   }
   const started = performance.now();

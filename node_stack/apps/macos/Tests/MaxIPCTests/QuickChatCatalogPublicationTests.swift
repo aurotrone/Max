@@ -1,10 +1,10 @@
 import ConcurrencyExtras
 import Foundation
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.testWaitLimit)
 @MainActor
@@ -21,9 +21,9 @@ struct QuickChatCatalogPublicationTests {
         retiresChoices: Bool,
         authChanged: Bool) async throws
     {
-        let policy: AurotroneChatModelSelectionPolicy? = if modelSelectionChanged {
+        let policy: MaxChatModelSelectionPolicy? = if modelSelectionChanged {
             try JSONDecoder().decode(
-                AurotroneChatModelSelectionPolicy.self,
+                MaxChatModelSelectionPolicy.self,
                 from: Data(#"{"restricted":true,"defaultModel":null}"#.utf8))
         } else {
             nil
@@ -144,7 +144,7 @@ struct QuickChatCatalogPublicationTests {
     func `a model change after reconnect uses the open draft's conversation`(_ olderLookupSucceeds: Bool) async throws {
         let directory = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try AurotroneClientDatabases(directoryURL: directory)
+        let databases = try MaxClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let store = databases.store(gatewayID: "test")
         let (gateway, session) = self.makeGateway()
@@ -231,7 +231,7 @@ struct QuickChatCatalogPublicationTests {
         }
         finishLookup.open()
         await overlappingRefresh.value
-        model.selectModel(AurotroneChatViewModel.defaultModelSelectionID)
+        model.selectModel(MaxChatViewModel.defaultModelSelectionID)
         try await TestWait.observed("model choice settled") { !model.isUpdatingModel }
         #expect(writes == ["agent:alpha:main"])
         #expect(model.text == "Draft for Alpha")

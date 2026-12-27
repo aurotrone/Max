@@ -1,6 +1,6 @@
 import Foundation
 import Network
-import AurotroneKit
+import MaxKit
 
 extension GatewaySettingsStore {
     struct GatewayRegistry: Codable, Equatable {

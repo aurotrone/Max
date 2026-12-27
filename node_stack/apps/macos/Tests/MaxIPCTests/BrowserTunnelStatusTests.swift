@@ -1,8 +1,8 @@
 import ConcurrencyExtras
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @MainActor
 struct BrowserTunnelStatusTests {
@@ -10,7 +10,7 @@ struct BrowserTunnelStatusTests {
         try await TestIsolation.withIsolatedState {
             let url = try #require(URL(string: "wss://auro.example.test/"))
             let endpoint = StatusEndpoint()
-            let tunnel = try AurotroneIDNodeTunnel(
+            let tunnel = try MaxIDNodeTunnel(
                 endpoint: endpoint,
                 relayURL: #require(URL(string: "https://relay.example.test/")),
                 clock: .init(),
@@ -49,7 +49,7 @@ struct BrowserTunnelStatusTests {
             #expect(await endpoint.dials == 2)
             await endpoint.rejectNextDial()
             let failure = await RemoteGatewayProbe.probeGateway(connection: gateway, timeoutMs: 5000)
-            #expect(failure == .failed(AurotroneIDNodeTransportError.wrongRoute.localizedDescription))
+            #expect(failure == .failed(MaxIDNodeTransportError.wrongRoute.localizedDescription))
             #expect(control.gatewayStatus == .disconnected)
             let restored = await RemoteGatewayProbe.probeGateway(connection: gateway, timeoutMs: 5000)
             #expect(restored == success)
@@ -66,7 +66,7 @@ struct BrowserTunnelStatusTests {
         let endpoint = StatusEndpoint()
         let serverKey = LockIsolated("server")
         let revision = LockIsolated<UInt64>(1)
-        let tunnel = try AurotroneIDNodeTunnel(
+        let tunnel = try MaxIDNodeTunnel(
             endpoint: endpoint,
             relayURL: #require(URL(string: "https://relay.example.test/")),
             clock: .init(),
@@ -88,13 +88,13 @@ struct BrowserTunnelStatusTests {
         #expect(!tunnel.isConnected)
         serverKey.setValue("reselected")
         let stale = await RemoteGatewayProbe.probeGateway(connection: gateway, timeoutMs: 5000)
-        #expect(stale == .failed(AurotroneIDNodeTransportError.closed.localizedDescription))
+        #expect(stale == .failed(MaxIDNodeTransportError.closed.localizedDescription))
         #expect(await endpoint.keys == ["server", "moved", "reselected"])
         await tunnel.shutdown()
     }
 }
 
-private actor StatusEndpoint: AurotroneIDNodeEndpoint {
+private actor StatusEndpoint: MaxIDNodeEndpoint {
     private var reject = false
     private(set) var dials = 0
     private(set) var keys: [String] = []
@@ -103,31 +103,31 @@ private actor StatusEndpoint: AurotroneIDNodeEndpoint {
         self.reject = true
     }
 
-    func connect(serverKey: String, relayURL _: URL, alpn: Data) throws -> any AurotroneIDNodeConnection {
-        #expect(alpn == Data("aurotrone/tunnel/2".utf8))
+    func connect(serverKey: String, relayURL _: URL, alpn: Data) throws -> any MaxIDNodeConnection {
+        #expect(alpn == Data("max/tunnel/2".utf8))
         self.dials += 1
         self.keys.append(serverKey)
         if self.reject {
             self.reject = false
-            throw AurotroneIDNodeTransportError.wrongRoute
+            throw MaxIDNodeTransportError.wrongRoute
         }
         return StatusConnection()
     }
 
-    func relayStatus() -> [AurotroneIDNodeRelayStatus] {
+    func relayStatus() -> [MaxIDNodeRelayStatus] {
         []
     }
 
     func shutdown() {}
 }
 
-private struct StatusConnection: AurotroneIDNodeConnection {
-    func openBi() throws -> any AurotroneIDNodeStream {
+private struct StatusConnection: MaxIDNodeConnection {
+    func openBi() throws -> any MaxIDNodeStream {
         Issue.record("Status must not open a native application stream")
-        throw AurotroneIDNodeTransportError.closed
+        throw MaxIDNodeTransportError.closed
     }
 
-    func closed() async throws -> AurotroneIDNodeClose {
+    func closed() async throws -> MaxIDNodeClose {
         try await Task.sleep(for: .seconds(3600))
         throw CancellationError()
     }

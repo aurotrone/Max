@@ -70,7 +70,7 @@ async function runTsgoCoreTestShards(
     executionGraphs.length,
   );
   const env = resolveLocalCheckEnv(options.env ?? process.env);
-  const evidenceMode = env.AUROTRONE_CI_STATIC_EVIDENCE === "1" && process.platform !== "win32";
+  const evidenceMode = env.MAX_CI_STATIC_EVIDENCE === "1" && process.platform !== "win32";
   const ci = isCiLikeEnv(env);
   const id = randomUUID();
   const leaves: string[] = [];

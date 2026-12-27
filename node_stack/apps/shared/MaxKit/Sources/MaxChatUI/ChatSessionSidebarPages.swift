@@ -31,7 +31,7 @@ struct ChatSidebarAgentReveal {
 }
 
 struct ChatSidebarTreeSummary {
-    let sessions: [AurotroneChatSessionEntry]
+    let sessions: [MaxChatSessionEntry]
     let running: Int
     let queued: Int
     let failed: Int
@@ -74,11 +74,11 @@ struct ChatSidebarTreeSummary {
 
 struct ChatSidebarSummarySignals: View {
     let summary: ChatSidebarTreeSummary
-    let attention: AurotroneChatAttentionSummary?
+    let attention: MaxChatAttentionSummary?
     let now: Date
     var showsConflicts = false
     let targetID: String
-    @Binding var presentedAttention: AurotroneChatAttentionPresentation?
+    @Binding var presentedAttention: MaxChatAttentionPresentation?
 
     var body: some View {
         let activity = self.summary.sessions.compactMap {
@@ -86,16 +86,16 @@ struct ChatSidebarSummarySignals: View {
         }.first { $0.kind == .attention }
         HStack(spacing: 5) {
             if self.summary.unread > 0 {
-                Text(self.summary.unread.formatted()).monospacedDigit().foregroundStyle(AurotroneChatTheme.unreadMark)
+                Text(self.summary.unread.formatted()).monospacedDigit().foregroundStyle(MaxChatTheme.unreadMark)
                     .accessibilityLabel(String(format: String(localized: "%lld unread threads"), self.summary.unread))
             }
             if let attention = self.attention {
-                AurotroneChatAttentionBadge(
+                MaxChatAttentionBadge(
                     summary: attention, targetID: self.targetID, presentation: self.$presentedAttention)
             } else if let activity {
-                Image(systemName: activity.symbol).foregroundStyle(AurotroneChatTheme.warning).help(activity.text)
+                Image(systemName: activity.symbol).foregroundStyle(MaxChatTheme.warning).help(activity.text)
             } else if self.summary.failed > 0 {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(AurotroneChatTheme.danger)
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(MaxChatTheme.danger)
                     .help(String(localized: "Thread failed"))
             } else if self.showsConflicts, self.summary.conflicts > 0 {
                 Image(systemName: "globe").help(String(
@@ -120,13 +120,13 @@ extension ChatSessionSidebar {
             .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    func sessionAgentID(_ session: AurotroneChatSessionEntry) -> String? {
+    func sessionAgentID(_ session: MaxChatSessionEntry) -> String? {
         ChatSessionSidebarModel.sidebarAgentID(session) ??
             (self.showsAllAgents ? self.viewModel.agentCatalog?.defaultId : self.viewModel.selectedAgentID)
     }
 
     var sidebarGatewayID: String? {
-        (self.viewModel.transcriptCache as? AurotroneChatSQLiteTranscriptCache)?.gatewayID
+        (self.viewModel.transcriptCache as? MaxChatSQLiteTranscriptCache)?.gatewayID
     }
 
     @ViewBuilder var agentScopePicker: some View {
@@ -167,7 +167,7 @@ extension ChatSessionSidebar {
     @ViewBuilder func agentRoster(
         _ sections: [ChatSessionSidebarModel.Section],
         homes: [String: ChatSessionSidebarModel.Node],
-        homeParents: [String: [AurotroneChatSessionEntry]],
+        homeParents: [String: [MaxChatSessionEntry]],
         context: RowContext) -> some View
     {
         if let error = self.viewModel.agentsErrorText {
@@ -205,7 +205,7 @@ extension ChatSessionSidebar {
     }
 
     private func agentRosterHeader(
-        _ agent: AurotroneChatAgentChoice,
+        _ agent: MaxChatAgentChoice,
         home: ChatSessionSidebarModel.Node?,
         nodes: [ChatSessionSidebarModel.Node],
         now: Date) -> some View
@@ -260,12 +260,12 @@ extension ChatSessionSidebar {
                 .fixedSize()
                 .accessibilityLabel(String(format: String(localized: "%@ options"), agent.displayName))
         }
-        .font(AurotroneChatTypography.caption)
+        .font(MaxChatTypography.caption)
         .buttonStyle(.plain)
         .contextMenu { self.agentRosterMenu(agent) }
     }
 
-    @ViewBuilder private func agentRosterMenu(_ agent: AurotroneChatAgentChoice) -> some View {
+    @ViewBuilder private func agentRosterMenu(_ agent: MaxChatAgentChoice) -> some View {
         // ui/src/components/sidebar-agent-roster.ts:198 keeps all actions scoped to this header's agent.
         Button(String(localized: "New Session")) {
             Task { await self.viewModel.startNewSession(agentID: agent.id) }
@@ -286,19 +286,19 @@ extension ChatSessionSidebar {
 
     func restoreAgentPresentation() {
         self.collapsedAgentIDs = self.sidebarGatewayID.map {
-            Set(UserDefaults.standard.stringArray(forKey: "aurotrone.chat.sidebar.collapsedAgents.\($0)") ?? [])
+            Set(UserDefaults.standard.stringArray(forKey: "max.chat.sidebar.collapsedAgents.\($0)") ?? [])
         } ?? []
         if let gatewayID = self.sidebarGatewayID {
             self.viewModel
                 .updateSidebarQuery(agentScope: UserDefaults.standard
-                    .bool(forKey: "aurotrone.chat.sidebar.allAgents.\(gatewayID)") ? .all : .selected)
+                    .bool(forKey: "max.chat.sidebar.allAgents.\(gatewayID)") ? .all : .selected)
         }
     }
 
     private func setAllAgents(_ all: Bool) {
         self.viewModel.updateSidebarQuery(agentScope: all ? .all : .selected)
         if let gatewayID = self.sidebarGatewayID {
-            UserDefaults.standard.set(all, forKey: "aurotrone.chat.sidebar.allAgents.\(gatewayID)")
+            UserDefaults.standard.set(all, forKey: "max.chat.sidebar.allAgents.\(gatewayID)")
         }
     }
 
@@ -309,7 +309,7 @@ extension ChatSessionSidebar {
         self.collapsedAgentIDs = ids
         // ui/src/components/sidebar-agent-roster.ts:76 scopes saved collapse choices to the Gateway.
         if let gatewayID = self.sidebarGatewayID {
-            UserDefaults.standard.set(ids.sorted(), forKey: "aurotrone.chat.sidebar.collapsedAgents.\(gatewayID)")
+            UserDefaults.standard.set(ids.sorted(), forKey: "max.chat.sidebar.collapsedAgents.\(gatewayID)")
         }
     }
 }

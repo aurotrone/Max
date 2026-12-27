@@ -1,15 +1,15 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatDeliveryMirror
-import ai.aurotrone.app.chat.ChatMessage
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.chat.ChatMessageCost
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.chat.ChatThinkingLevelOption
-import ai.aurotrone.app.chat.ChatThinkingLevelSelection
-import ai.aurotrone.app.chat.ChatTranscriptMarker
-import ai.aurotrone.app.i18n.NativeText
-import ai.aurotrone.app.i18n.resolveNativeText
+import ai.max.app.chat.ChatDeliveryMirror
+import ai.max.app.chat.ChatMessage
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatMessageCost
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.chat.ChatThinkingLevelOption
+import ai.max.app.chat.ChatThinkingLevelSelection
+import ai.max.app.chat.ChatTranscriptMarker
+import ai.max.app.i18n.NativeText
+import ai.max.app.i18n.resolveNativeText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -24,7 +24,7 @@ class ChatContextMeterTest {
     assertTrue(starterPrompts.all { it.subtitle is NativeText.Resource })
     assertTrue(starterPrompts.all { it.message is NativeText.Resource })
     assertEquals(
-      "Catch me up on my recent Aurotrone threads and suggest next steps.",
+      "Catch me up on my recent Max threads and suggest next steps.",
       starterPrompts.first().message.resolveNativeText(),
     )
   }
@@ -148,7 +148,7 @@ class ChatContextMeterTest {
       listOf(
         message(role = "user"),
         message(role = "assistant", cost = costs),
-        message(role = "assistant", provider = "aurotrone", model = "gateway-injected", cost = ChatMessageCost()),
+        message(role = "assistant", provider = "max", model = "gateway-injected", cost = ChatMessageCost()),
         message(role = "assistant", cost = ChatMessageCost()).copy(deliveryMirror = ChatDeliveryMirror(kind = "channel-final")),
         message(role = "assistant", cost = ChatMessageCost()).copy(isSyntheticDisplay = true),
       )

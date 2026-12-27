@@ -3,7 +3,7 @@ import SwiftUI
 @MainActor
 struct ChatDictationActivityRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let control: AurotroneChatDictationControl
+    let control: MaxChatDictationControl
     let onCancel: @MainActor () -> Void
 
     var body: some View {
@@ -21,7 +21,7 @@ struct ChatDictationActivityRow: View {
                             .accessibilityHidden(true)
                     }
                     Text(self.phase.statusText)
-                        .font(AurotroneChatTypography.captionSemiBold)
+                        .font(MaxChatTypography.captionSemiBold)
                         .accessibilityIdentifier("chat-dictation-status")
                 }
                 if !self.dynamicTypeSize.isAccessibilitySize {
@@ -29,21 +29,21 @@ struct ChatDictationActivityRow: View {
                 }
                 HStack(spacing: 8) {
                     Button(action: self.onCancel) {
-                        Text("Cancel").font(AurotroneChatTypography.caption)
+                        Text("Cancel").font(MaxChatTypography.caption)
                             .frame(minWidth: 44, minHeight: 44)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Cancel dictation")
                     if self.control.phase == .listening {
                         Button(action: self.control.finish) {
-                            Text("Done").font(AurotroneChatTypography.captionSemiBold)
+                            Text("Done").font(MaxChatTypography.captionSemiBold)
                                 .frame(minWidth: 44, minHeight: 44)
                         }
                         .buttonStyle(.plain)
                         #if os(iOS)
                         .foregroundStyle(.primary)
                         #else
-                        .foregroundStyle(AurotroneChatTheme.accent)
+                        .foregroundStyle(MaxChatTheme.accent)
                         #endif
                         .accessibilityLabel("Finish dictation")
                     }
@@ -52,25 +52,25 @@ struct ChatDictationActivityRow: View {
             }
             if !self.control.partialTranscript.isEmpty {
                 Text(self.control.partialTranscript)
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
                     .lineLimit(3)
                     .truncationMode(.head)
                     .accessibilityIdentifier("chat-dictation-transcript")
             } else if self.control.phase == .listening {
                 Text("Speak now. Tap Done to add your words to the message.")
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .padding(.horizontal, 10)
         .padding(.top, self.dynamicTypeSize.isAccessibilitySize ? 10 : 0)
         .padding(.bottom, 10)
-        .background(AurotroneChatTheme.subtleCard, in: RoundedRectangle(cornerRadius: 12))
+        .background(MaxChatTheme.subtleCard, in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("chat-dictation-activity")
     }
 
-    private var phase: AurotroneChatDictationControl.Phase {
+    private var phase: MaxChatDictationControl.Phase {
         self.control.phase == .idle ? .starting : self.control.phase
     }
 

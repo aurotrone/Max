@@ -1,6 +1,6 @@
-import AurotroneProtocol
+import MaxProtocol
 
-public enum AurotroneGatewayClientCapability {
+public enum MaxGatewayClientCapability {
     public static let agentKind = "agent-kind"
     public static let approvals = "approvals"
     public static let chatVideoUpload = "chat-video-upload"
@@ -106,20 +106,20 @@ extension GatewayConnectOptions {
     }
 
     func applyOptionalConnectParams(
-        to params: inout [String: AurotroneProtocol.AnyCodable],
+        to params: inout [String: MaxProtocol.AnyCodable],
         challenge: GatewayConnectChallenge)
     {
         if !self.commands.isEmpty {
-            params["commands"] = AurotroneProtocol.AnyCodable(self.commands)
+            params["commands"] = MaxProtocol.AnyCodable(self.commands)
         }
         if let computerUse = self.computerUse {
             params["computerUse"] = challenge.computerUse(computerUse)
         }
         if let pathEnv = self.pathEnv?.trimmedNonEmpty {
-            params["pathEnv"] = AurotroneProtocol.AnyCodable(pathEnv)
+            params["pathEnv"] = MaxProtocol.AnyCodable(pathEnv)
         }
         if !self.permissions.isEmpty {
-            params["permissions"] = AurotroneProtocol.AnyCodable(self.permissions)
+            params["permissions"] = MaxProtocol.AnyCodable(self.permissions)
         }
     }
 }

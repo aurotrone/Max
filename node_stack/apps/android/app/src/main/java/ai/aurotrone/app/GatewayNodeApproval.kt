@@ -1,12 +1,12 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.GatewayRequestNotEnqueued
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.gateway.normalizeGatewayApprovalRequestId
-import ai.aurotrone.app.i18n.NativeText
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.i18n.verbatimText
+import ai.max.app.gateway.GatewayRequestNotEnqueued
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.gateway.normalizeGatewayApprovalRequestId
+import ai.max.app.i18n.NativeText
+import ai.max.app.i18n.nativeText
+import ai.max.app.i18n.verbatimText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

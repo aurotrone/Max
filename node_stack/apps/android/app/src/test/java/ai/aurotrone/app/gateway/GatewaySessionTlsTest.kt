@@ -1,4 +1,4 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -100,7 +100,7 @@ class GatewaySessionTlsTest {
             caps = emptyList(),
             commands = emptyList(),
             permissions = emptyMap(),
-            client = GatewayClientInfo("aurotrone-android-test", "Android Test", "test", "android", "ui", "tls-test", "android", "test"),
+            client = GatewayClientInfo("max-android-test", "Android Test", "test", "android", "ui", "tls-test", "android", "test"),
           ),
       )
       if (case == TlsCase.MATCHING) {

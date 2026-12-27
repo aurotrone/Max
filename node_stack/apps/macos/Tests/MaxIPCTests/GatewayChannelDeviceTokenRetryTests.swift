@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 extension NSLock {
     fileprivate func withDeviceRetryLock<T>(_ body: () -> T) -> T {
@@ -145,9 +145,9 @@ struct GatewayChannelDeviceTokenRetryTests {
                         caps: [],
                         commands: [],
                         permissions: [:],
-                        clientId: "aurotrone-macos-test",
+                        clientId: "max-macos-test",
                         clientMode: "ui",
-                        clientDisplayName: "Aurotrone Test",
+                        clientDisplayName: "Max Test",
                         deviceAuthGatewayID: gatewayID))
                 try await channel.connect()
                 let generation = try #require(await channel.currentConnectionGeneration())
@@ -218,7 +218,7 @@ struct GatewayChannelDeviceTokenRetryTests {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "aurotrone-ios-test",
+                clientId: "max-ios-test",
                 clientMode: "ui",
                 clientDisplayName: "iOS Test",
                 includeDeviceIdentity: true)
@@ -307,7 +307,7 @@ struct GatewayChannelDeviceTokenRetryTests {
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "aurotrone-ios-test",
+                    clientId: "max-ios-test",
                     clientMode: "ui",
                     clientDisplayName: "iOS Test",
                     includeDeviceIdentity: true,
@@ -365,7 +365,7 @@ struct GatewayChannelDeviceTokenRetryTests {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "aurotrone-macos-test",
+                clientId: "max-macos-test",
                 clientMode: "ui",
                 clientDisplayName: "macOS Test",
                 includeDeviceIdentity: true))

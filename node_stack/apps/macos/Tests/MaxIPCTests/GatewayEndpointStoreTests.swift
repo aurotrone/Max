@@ -2,8 +2,8 @@ import ConcurrencyExtras
 import Foundation
 import os
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 private actor GatewayEndpointSourceGate {
     private var current: GatewayEndpointStore.SourceSnapshot
@@ -163,8 +163,8 @@ struct GatewayEndpointStoreTests {
 
         try await TestIsolation.withIsolatedState(
             env: [
-                "AUROTRONE_CONFIG_PATH": configPath,
-                "AUROTRONE_GATEWAY_PORT": nil,
+                "MAX_CONFIG_PATH": configPath,
+                "MAX_GATEWAY_PORT": nil,
             ],
             defaults: ["gatewayPort": nil])
         {
@@ -173,7 +173,7 @@ struct GatewayEndpointStoreTests {
                 state: state,
                 profile: AppProfile(environment: [:]),
                 beforeConfigRead: {})
-            let workProfile = AppProfile(environment: ["AUROTRONE_PROFILE": "work"])
+            let workProfile = AppProfile(environment: ["MAX_PROFILE": "work"])
             let work = try await GatewayEndpointStore._testLiveSourceSnapshot(
                 state: state,
                 profile: workProfile,
@@ -207,11 +207,11 @@ struct GatewayEndpointStoreTests {
     }
 
     private func makeLaunchAgentTokenSnapshot(_ token: String) -> LaunchAgentPlistSnapshot {
-        self.makeLaunchAgentSnapshot(env: ["AUROTRONE_GATEWAY_TOKEN": token], token: token)
+        self.makeLaunchAgentSnapshot(env: ["MAX_GATEWAY_TOKEN": token], token: token)
     }
 
     private func makeLaunchAgentPasswordSnapshot(_ password: String) -> LaunchAgentPlistSnapshot {
-        self.makeLaunchAgentSnapshot(env: ["AUROTRONE_GATEWAY_PASSWORD": password], password: password)
+        self.makeLaunchAgentSnapshot(env: ["MAX_GATEWAY_PASSWORD": password], password: password)
     }
 
     private func source(
@@ -400,15 +400,15 @@ struct GatewayEndpointStoreTests {
         let path = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: path) }
         try await TestIsolation.withIsolatedState(env: [
-            "AUROTRONE_CONFIG_PATH": path,
-            "AUROTRONE_GATEWAY_TOKEN": nil,
-            "AUROTRONE_GATEWAY_PASSWORD": nil,
+            "MAX_CONFIG_PATH": path,
+            "MAX_GATEWAY_TOKEN": nil,
+            "MAX_GATEWAY_PASSWORD": nil,
         ]) {
             let remote: [String: Any] = [
                 "transport": "direct", "url": "wss://gateway.example.test",
                 credential: ["source": "exec", "provider": "unavailable", "id": "gateway"],
             ]
-            try #require(AurotroneConfigFile.saveDict(["gateway": ["mode": "remote", "remote": remote]]))
+            try #require(MaxConfigFile.saveDict(["gateway": ["mode": "remote", "remote": remote]]))
             let state = AppState(preview: true)
             let source = try await GatewayEndpointStore._testLiveSourceSnapshot(state: state, beforeConfigRead: {})
             let store = self.makeStore(sourceSnapshot: { source })
@@ -438,7 +438,7 @@ struct GatewayEndpointStoreTests {
             kind,
             isRemote: isRemote,
             root: root,
-            env: ["AUROTRONE_GATEWAY_\(credential.uppercased())": "stale-environment-secret"],
+            env: ["MAX_GATEWAY_\(credential.uppercased())": "stale-environment-secret"],
             launchdSnapshot: self.makeLaunchAgentSnapshot(
                 token: "service-token",
                 password: "service-password"))
@@ -450,7 +450,7 @@ struct GatewayEndpointStoreTests {
     func `alternate local config uses its own auth fallback without borrowing service credentials`(
         matchingPlist: Bool)
     {
-        let local = ["AUROTRONE_CONFIG_PATH": "/fixture/postgres.json"]
+        let local = ["MAX_CONFIG_PATH": "/fixture/postgres.json"]
         let service = self.makeLaunchAgentSnapshot(env: matchingPlist ? local : [:], token: "service-token")
         for fallback in [nil, "configured-token"] {
             let remote = fallback.map { ["token": $0] } ?? [:]
@@ -468,7 +468,7 @@ struct GatewayEndpointStoreTests {
             .token,
             isRemote: false,
             root: [:],
-            env: ["AUROTRONE_GATEWAY_TOKEN": "env-token"],
+            env: ["MAX_GATEWAY_TOKEN": "env-token"],
             launchdSnapshot: snapshot)
         #expect(envToken == "env-token")
 
@@ -483,7 +483,7 @@ struct GatewayEndpointStoreTests {
 
     @Test func `resolve gateway token skips unresolved env template before launchd fallback`() throws {
         let snapshot = self.makeLaunchAgentTokenSnapshot("launchd-token")
-        let root = self.localAuthRoot("token", value: "${AUROTRONE_GATEWAY_TOKEN}")
+        let root = self.localAuthRoot("token", value: "${MAX_GATEWAY_TOKEN}")
 
         let token = GatewayEndpointStore.resolveGatewayCredential(
             .token,
@@ -503,7 +503,7 @@ struct GatewayEndpointStoreTests {
 
     @Test func `resolve gateway token skips unresolved env shorthand before launchd fallback`() {
         let snapshot = self.makeLaunchAgentTokenSnapshot("launchd-token")
-        let root = self.localAuthRoot("token", value: "$AUROTRONE_GATEWAY_TOKEN")
+        let root = self.localAuthRoot("token", value: "$MAX_GATEWAY_TOKEN")
 
         let token = GatewayEndpointStore.resolveGatewayCredential(
             .token,
@@ -518,7 +518,7 @@ struct GatewayEndpointStoreTests {
         let snapshot = self.makeLaunchAgentSnapshot(
             env: [
                 "CUSTOM_GATEWAY_TOKEN": "service-token",
-                "AUROTRONE_GATEWAY_TOKEN": "launchd-token",
+                "MAX_GATEWAY_TOKEN": "launchd-token",
             ],
             token: "launchd-token")
         let root = self.localAuthRoot("token", value: "${CUSTOM_GATEWAY_TOKEN}")
@@ -548,14 +548,14 @@ struct GatewayEndpointStoreTests {
 
     @Test func `resolve gateway token resolves typed env secret ref from gateway service environment`() {
         let snapshot = self.makeLaunchAgentSnapshot(
-            env: ["AUROTRONE_GATEWAY_TOKEN": "  service-token  "])
+            env: ["MAX_GATEWAY_TOKEN": "  service-token  "])
         let root: [String: Any] = [
             "gateway": [
                 "auth": [
                     "token": [
                         "source": "env",
                         "provider": "default",
-                        "id": "AUROTRONE_GATEWAY_TOKEN",
+                        "id": "MAX_GATEWAY_TOKEN",
                     ],
                 ],
             ],
@@ -576,7 +576,7 @@ struct GatewayEndpointStoreTests {
             "gateway": ["auth": ["token": [
                 "source": "env",
                 "provider": "vault",
-                "id": "AUROTRONE_GATEWAY_TOKEN",
+                "id": "MAX_GATEWAY_TOKEN",
             ]]],
         ]
 
@@ -596,7 +596,7 @@ struct GatewayEndpointStoreTests {
                 "gateway": ["auth": ["token": [
                     "source": "env",
                     "provider": "vault",
-                    "id": "AUROTRONE_GATEWAY_TOKEN",
+                    "id": "MAX_GATEWAY_TOKEN",
                 ]]],
                 "secrets": ["providers": ["vault": ["source": "file"]]],
             ],
@@ -604,7 +604,7 @@ struct GatewayEndpointStoreTests {
                 "gateway": ["auth": ["token": [
                     "source": "env",
                     "provider": "restricted",
-                    "id": "AUROTRONE_GATEWAY_TOKEN",
+                    "id": "MAX_GATEWAY_TOKEN",
                 ]]],
                 "secrets": ["providers": ["restricted": [
                     "source": "env",
@@ -652,7 +652,7 @@ struct GatewayEndpointStoreTests {
             env: [
                 "GW_TOKEN": "custom-token",
                 "GW_PASSWORD": "custom-password", // pragma: allowlist secret
-                "AUROTRONE_GATEWAY_TOKEN": "fallback-token",
+                "MAX_GATEWAY_TOKEN": "fallback-token",
             ],
             token: "fallback-token")
         let allowedRoot: [String: Any] = [
@@ -747,14 +747,14 @@ struct GatewayEndpointStoreTests {
         let serviceTokenSnapshot = self.makeLaunchAgentSnapshot(
             env: [
                 "GW_PASSWORD": "custom-password", // pragma: allowlist secret
-                "AUROTRONE_GATEWAY_TOKEN": "service-token",
+                "MAX_GATEWAY_TOKEN": "service-token",
             ],
             token: "service-token")
         let remotePasswordSnapshot = self.makeLaunchAgentSnapshot(env: ["GW_TOKEN": "custom-token"])
         let remotePasswordWithServiceTokenSnapshot = self.makeLaunchAgentSnapshot(
             env: [
                 "GW_PASSWORD": "custom-password", // pragma: allowlist secret
-                "AUROTRONE_GATEWAY_TOKEN": "service-token",
+                "MAX_GATEWAY_TOKEN": "service-token",
             ],
             token: "service-token")
         let noAuthSnapshot = self.makeLaunchAgentSnapshot(env: [:])
@@ -853,13 +853,13 @@ struct GatewayEndpointStoreTests {
         let tokenWithAmbientPassword = self.makeLaunchAgentSnapshot(
             env: [
                 "GW_TOKEN": "custom-token",
-                "AUROTRONE_GATEWAY_PASSWORD": "ambient-password",
+                "MAX_GATEWAY_PASSWORD": "ambient-password",
             ],
             password: "ambient-password")
         let passwordWithAmbientToken = self.makeLaunchAgentSnapshot(
             env: [
                 "GW_PASSWORD": "custom-password",
-                "AUROTRONE_GATEWAY_TOKEN": "ambient-token",
+                "MAX_GATEWAY_TOKEN": "ambient-token",
             ],
             token: "ambient-token")
 
@@ -883,7 +883,7 @@ struct GatewayEndpointStoreTests {
         let snapshot = self.makeLaunchAgentTokenSnapshot("service-token")
         let config = try GatewayEndpointStore._testLocalConfig(
             root: [:],
-            env: ["AUROTRONE_GATEWAY_PASSWORD": "app-password"], // pragma: allowlist secret
+            env: ["MAX_GATEWAY_PASSWORD": "app-password"], // pragma: allowlist secret
             launchdSnapshot: snapshot)
 
         #expect(config.token == "service-token")
@@ -893,8 +893,8 @@ struct GatewayEndpointStoreTests {
     @Test func `inferred gateway auth masks ambient password behind unresolved local password ref`() throws {
         let snapshot = self.makeLaunchAgentSnapshot(
             env: [
-                "AUROTRONE_GATEWAY_TOKEN": "service-token",
-                "AUROTRONE_GATEWAY_PASSWORD": "service-password", // pragma: allowlist secret
+                "MAX_GATEWAY_TOKEN": "service-token",
+                "MAX_GATEWAY_PASSWORD": "service-password", // pragma: allowlist secret
             ],
             token: "service-token",
             password: "service-password")
@@ -932,7 +932,7 @@ struct GatewayEndpointStoreTests {
             .token,
             isRemote: false,
             root: root,
-            env: ["AUROTRONE_GATEWAY_TOKEN": "app-token"],
+            env: ["MAX_GATEWAY_TOKEN": "app-token"],
             launchdSnapshot: snapshot)
         #expect(token == nil)
     }
@@ -943,7 +943,7 @@ struct GatewayEndpointStoreTests {
             "gateway": ["auth": ["token": [
                 "source": "env",
                 "provider": "default",
-                "id": "AUROTRONE_GATEWAY_TOKEN",
+                "id": "MAX_GATEWAY_TOKEN",
             ]]],
             "secrets": ["providers": ["default": ["source": "file"]]],
         ]
@@ -964,7 +964,7 @@ struct GatewayEndpointStoreTests {
             [
                 "source": "env",
                 "provider": "default",
-                "id": "AUROTRONE_GATEWAY_TOKEN",
+                "id": "MAX_GATEWAY_TOKEN",
                 "extra": true,
             ],
         ]
@@ -995,7 +995,7 @@ struct GatewayEndpointStoreTests {
     }
 
     @Test func `resolve gateway token omits unresolved env template without fallback`() throws {
-        let root = self.localAuthRoot("token", value: "${AUROTRONE_GATEWAY_TOKEN}")
+        let root = self.localAuthRoot("token", value: "${MAX_GATEWAY_TOKEN}")
 
         let token = GatewayEndpointStore.resolveGatewayCredential(
             .token,
@@ -1067,7 +1067,7 @@ struct GatewayEndpointStoreTests {
 
     @Test func `resolve gateway password skips unresolved env template before launchd fallback`() {
         let snapshot = self.makeLaunchAgentPasswordSnapshot("launchd-pass")
-        let root = self.localAuthRoot("password", value: "${AUROTRONE_GATEWAY_PASSWORD}")
+        let root = self.localAuthRoot("password", value: "${MAX_GATEWAY_PASSWORD}")
 
         let password = GatewayEndpointStore.resolveGatewayCredential(
             .password,
@@ -1080,7 +1080,7 @@ struct GatewayEndpointStoreTests {
 
     @Test func `resolve gateway password skips unresolved env shorthand before launchd fallback`() {
         let snapshot = self.makeLaunchAgentPasswordSnapshot("launchd-pass")
-        let root = self.localAuthRoot("password", value: "$AUROTRONE_GATEWAY_PASSWORD")
+        let root = self.localAuthRoot("password", value: "$MAX_GATEWAY_PASSWORD")
 
         let password = GatewayEndpointStore.resolveGatewayCredential(
             .password,
@@ -1107,14 +1107,14 @@ struct GatewayEndpointStoreTests {
 
     @Test func `resolve gateway password resolves typed env secret ref from gateway service environment`() {
         let snapshot = self.makeLaunchAgentSnapshot(
-            env: ["AUROTRONE_GATEWAY_PASSWORD": "  service-pass  "])
+            env: ["MAX_GATEWAY_PASSWORD": "  service-pass  "])
         let root: [String: Any] = [
             "gateway": [
                 "auth": [
                     "password": [
                         "source": "env",
                         "provider": "default",
-                        "id": "AUROTRONE_GATEWAY_PASSWORD",
+                        "id": "MAX_GATEWAY_PASSWORD",
                     ],
                 ],
             ],
@@ -1135,7 +1135,7 @@ struct GatewayEndpointStoreTests {
             "gateway": ["auth": ["password": [
                 "source": "store",
                 "provider": "default",
-                "id": "AUROTRONE_GATEWAY_PASSWORD",
+                "id": "MAX_GATEWAY_PASSWORD",
             ]]],
         ]
 
@@ -2045,7 +2045,7 @@ extension GatewayEndpointStoreTests {
             "gateway": [
                 "remote": [
                     "url": "ws://127.0.0.1:18789",
-                    "sshTarget": "aurotrone@192.168.0.202",
+                    "sshTarget": "max@192.168.0.202",
                 ],
             ],
         ]
@@ -2062,7 +2062,7 @@ extension GatewayEndpointStoreTests {
                 "remote": [
                     "transport": "ssh",
                     "url": "ws://127.0.0.1:18789",
-                    "sshTarget": "aurotrone@192.168.0.202",
+                    "sshTarget": "max@192.168.0.202",
                 ],
             ],
         ]

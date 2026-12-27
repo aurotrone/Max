@@ -2,20 +2,20 @@ import SwiftUI
 
 struct ChatAssistantIntroCard: View {
     let text: String
-    let prompts: [AurotroneChatView.StarterPrompt]
-    let onPrompt: (AurotroneChatView.StarterPrompt) -> Void
+    let prompts: [MaxChatView.StarterPrompt]
+    let onPrompt: (MaxChatView.StarterPrompt) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(self.text)
-                .font(AurotroneChatTypography.body)
-                .foregroundStyle(AurotroneChatTheme.assistantText)
+                .font(MaxChatTypography.body)
+                .foregroundStyle(MaxChatTheme.assistantText)
                 .multilineTextAlignment(.leading)
                 .padding(.vertical, 10)
                 .padding(.horizontal, 14)
                 .background(
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(AurotroneChatTheme.assistantBubble))
+                        .fill(MaxChatTheme.assistantBubble))
 
             ForEach(self.prompts) { prompt in
                 Button {
@@ -23,18 +23,18 @@ struct ChatAssistantIntroCard: View {
                 } label: {
                     HStack(spacing: 8) {
                         Text(prompt.title)
-                            .font(AurotroneChatTypography.body(size: 15, weight: .semibold, relativeTo: .callout))
+                            .font(MaxChatTypography.body(size: 15, weight: .semibold, relativeTo: .callout))
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: 8)
                         Image(systemName: "arrow.up.right")
-                            .font(AurotroneChatTypography.captionSemiBold)
+                            .font(MaxChatTypography.captionSemiBold)
                             .foregroundStyle(.secondary)
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 10)
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(AurotroneChatTheme.subtleCard))
+                            .fill(MaxChatTheme.subtleCard))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("chat-starter-\(prompt.id)")
@@ -74,7 +74,7 @@ struct ChatDelayedLoadingIndicator: View {
 }
 #endif
 
-/// An empty chat's notice. On iPhone it is the app's empty state (`AurotroneEmptyState`, as on the app's other empty
+/// An empty chat's notice. On iPhone it is the app's empty state (`MaxEmptyState`, as on the app's other empty
 /// pages), with the chat's type and a larger touch area around its capsule.
 struct ChatNoticeCard: View {
     let systemImage: String
@@ -90,7 +90,7 @@ struct ChatNoticeCard: View {
     private static let touchSideOutset: CGFloat = 8
 
     var body: some View {
-        AurotroneEmptyState(
+        MaxEmptyState(
             systemImage: self.systemImage,
             title: self.title,
             message: self.message,
@@ -106,7 +106,7 @@ struct ChatNoticeCard: View {
                     .buttonStyle(.plain)
                     .accessibilityHidden(true)
                     Button(action: action) {
-                        AurotroneEmptyStateActionTitle(actionTitle, typography: .chat)
+                        MaxEmptyStateActionTitle(actionTitle, typography: .chat)
                     }
                     .openAuroEmptyStateCapsule()
                     .padding(.vertical, Self.touchOutset)
@@ -120,20 +120,20 @@ struct ChatNoticeCard: View {
     var body: some View {
         ContentUnavailableView {
             Label(self.title, systemImage: self.systemImage)
-                .font(AurotroneChatTypography.headline)
+                .font(MaxChatTypography.headline)
         } description: {
             if let message {
                 Text(message)
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
             }
         } actions: {
             if let actionTitle, let action {
                 Button(action: action) {
                     Text(actionTitle)
-                        .font(AurotroneChatTypography.body(size: 15, weight: .semibold, relativeTo: .subheadline))
+                        .font(MaxChatTypography.body(size: 15, weight: .semibold, relativeTo: .subheadline))
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(AurotroneChatTheme.accent)
+                .tint(MaxChatTheme.accent)
                 .controlSize(.large)
             }
         }
@@ -152,16 +152,16 @@ struct ChatNoticeBanner: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: self.systemImage)
-                .font(AurotroneChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
+                .font(MaxChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
                 .foregroundStyle(self.tint)
                 .padding(.top, 1)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(self.title)
-                    .font(AurotroneChatTypography.captionSemiBold)
+                    .font(MaxChatTypography.captionSemiBold)
 
                 Text(self.message)
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
@@ -186,7 +186,7 @@ struct ChatNoticeBanner: View {
         .padding(.vertical, 10)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(AurotroneChatTheme.subtleCard)
+                .fill(MaxChatTheme.subtleCard)
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)))

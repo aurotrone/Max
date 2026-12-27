@@ -1050,7 +1050,7 @@ final class ChatReadingPosition {
     static let replyRoom: CGFloat = 52
 
     /// The sent turn is the last user message; finding it needs no presentation pass.
-    func turnSent(in messages: [AurotroneChatMessage], keyboardUp: Bool) {
+    func turnSent(in messages: [MaxChatMessage], keyboardUp: Bool) {
         guard let index = messages.lastIndex(where: { $0.role.lowercased() == "user" }) else {
             self.setMode(.latest)
             return
@@ -1096,7 +1096,7 @@ final class ChatReadingPosition {
             fade.toValue = 1
             fade.duration = 0.2
             fade.timingFunction = CAMediaTimingFunction(controlPoints: 0.23, 1, 0.32, 1)
-            cell.layer.add(fade, forKey: "aurotrone.sendArrival")
+            cell.layer.add(fade, forKey: "max.sendArrival")
             self.entrance = nil
         }
         self.startSendClock()
@@ -1158,7 +1158,7 @@ final class ChatReadingPosition {
             fade.fromValue = 0
             fade.toValue = 1
             fade.duration = 0.2
-            working.add(fade, forKey: "aurotrone.workingArrival")
+            working.add(fade, forKey: "max.workingArrival")
         }
         self.entrance = nil
     }

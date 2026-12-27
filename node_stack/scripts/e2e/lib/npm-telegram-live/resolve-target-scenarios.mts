@@ -98,10 +98,10 @@ export function resolveFrozenTelegramScenarioOmissions(sourceRoot: string): stri
 
 function main(): void {
   const sourceRoot = process.argv[2];
-  const selectedSha = process.env.AUROTRONE_SELECTED_SHA;
+  const selectedSha = process.env.MAX_SELECTED_SHA;
   const output = process.env.GITHUB_ENV;
   if (!sourceRoot || !selectedSha || !output) {
-    throw new Error("target source, AUROTRONE_SELECTED_SHA, and GITHUB_ENV are required");
+    throw new Error("target source, MAX_SELECTED_SHA, and GITHUB_ENV are required");
   }
   const actualSha = execFileSync("git", ["-C", sourceRoot, "rev-parse", "HEAD"], {
     encoding: "utf8",
@@ -109,18 +109,18 @@ function main(): void {
   if (actualSha !== selectedSha) {
     throw new Error("frozen Telegram source checkout does not match package source SHA");
   }
-  const allowOmissions = process.env.AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS === "1";
+  const allowOmissions = process.env.MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS === "1";
   const overlays = [
     {
       scenario: CONTEXT_SCENARIO,
       fixture: resolveFrozenTelegramContextScenario(sourceRoot),
-      env: "AUROTRONE_NPM_TELEGRAM_CONTEXT_SCENARIO",
+      env: "MAX_NPM_TELEGRAM_CONTEXT_SCENARIO",
       description: "context list breakdown",
     },
     {
       scenario: REPEATED_COMMAND_SCENARIO,
       fixture: allowOmissions ? resolveFrozenTelegramCommandScenario(sourceRoot) : undefined,
-      env: "AUROTRONE_NPM_TELEGRAM_COMMAND_SCENARIO",
+      env: "MAX_NPM_TELEGRAM_COMMAND_SCENARIO",
       description: "explicit authorization denial",
     },
   ];
@@ -141,7 +141,7 @@ function main(): void {
   if (omittedScenarios.length > 0) {
     appendFileSync(
       output,
-      `AUROTRONE_NPM_TELEGRAM_OMIT_DEFAULT_SCENARIOS=${omittedScenarios.join(",")}\n`,
+      `MAX_NPM_TELEGRAM_OMIT_DEFAULT_SCENARIOS=${omittedScenarios.join(",")}\n`,
     );
   }
 }

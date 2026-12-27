@@ -1,16 +1,16 @@
-package ai.aurotrone.app.wear
+package ai.max.app.wear
 
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.wear.shared.WearDecodeResult
-import ai.aurotrone.wear.shared.WearEventType
-import ai.aurotrone.wear.shared.WearMessage
-import ai.aurotrone.wear.shared.WearProtocol
-import ai.aurotrone.wear.shared.WearProtocolCodec
-import ai.aurotrone.wear.shared.WearRealtimeAudioFrameType
-import ai.aurotrone.wear.shared.WearRealtimeTalkCodec
-import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
-import ai.aurotrone.wear.shared.WearRealtimeTalkStatus
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.wear.shared.WearDecodeResult
+import ai.max.wear.shared.WearEventType
+import ai.max.wear.shared.WearMessage
+import ai.max.wear.shared.WearProtocol
+import ai.max.wear.shared.WearProtocolCodec
+import ai.max.wear.shared.WearRealtimeAudioFrameType
+import ai.max.wear.shared.WearRealtimeTalkCodec
+import ai.max.wear.shared.WearRealtimeTalkSnapshot
+import ai.max.wear.shared.WearRealtimeTalkStatus
 import android.util.Base64
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -152,7 +152,7 @@ class WearRealtimeTalkControllerTest {
         val second = controller.readReply("watch-a", "session-a", "attempt-a", entry.id, first.nextOffset!!, first.revision)
         assertEquals(text, first.text + second.text)
         assertEquals(
-          ai.aurotrone.wear.shared.WearReplyTextStatus.Unavailable,
+          ai.max.wear.shared.WearReplyTextStatus.Unavailable,
           controller.readReply("watch-b", "session-a", "attempt-a", entry.id, 0, null).status,
         )
       } finally {
@@ -204,7 +204,7 @@ class WearRealtimeTalkControllerTest {
           .id,
       )
       assertEquals(
-        ai.aurotrone.wear.shared.WearReplyTextStatus.Changed,
+        ai.max.wear.shared.WearReplyTextStatus.Changed,
         controller.readReply("watch-a", "session-a", "attempt-a", id, first.nextOffset!!, first.revision).status,
       )
       val fresh = controller.readReply("watch-a", "session-a", "attempt-a", id, 0, null)
@@ -213,7 +213,7 @@ class WearRealtimeTalkControllerTest {
       controller.stop("watch-a", "attempt-a")
       assertTrue(controller.start("watch-b", "session-b", "attempt-b", "de"))
       assertEquals(
-        ai.aurotrone.wear.shared.WearReplyTextStatus.Unavailable,
+        ai.max.wear.shared.WearReplyTextStatus.Unavailable,
         controller.readReply("watch-a", "session-a", "attempt-a", id, 0, null).status,
       )
       controller.stop("watch-b", "attempt-b")
@@ -240,7 +240,7 @@ class WearRealtimeTalkControllerTest {
       assertTrue(entry.textTruncated)
       assertFalse(entry.fullTextAvailable)
       assertEquals(
-        ai.aurotrone.wear.shared.WearReplyTextStatus.TooLarge,
+        ai.max.wear.shared.WearReplyTextStatus.TooLarge,
         controller.readReply("watch-a", "session-a", "attempt-a", entry.id, 0, null).status,
       )
       controller.stop("watch-a", "attempt-a")
@@ -590,7 +590,7 @@ class WearRealtimeTalkControllerTest {
           "relaySessionId":"relay-1",
           "type":"toolCall",
           "callId":"old-call",
-          "name":"aurotrone_agent_consult"
+          "name":"max_agent_consult"
         }
         """.trimIndent(),
       )
@@ -716,7 +716,7 @@ class WearRealtimeTalkControllerTest {
           "relaySessionId":"relay-1",
           "type":"toolCall",
           "callId":"call-1",
-          "name":"aurotrone_agent_consult",
+          "name":"max_agent_consult",
           "args":{"question":"Check the repository"}
         }
         """.trimIndent(),
@@ -779,7 +779,7 @@ class WearRealtimeTalkControllerTest {
 
       controller.handleGatewayEvent(
         "talk.event",
-        """{"relaySessionId":"relay-1","type":"toolCall","callId":"call-1","name":"aurotrone_agent_consult","args":{"question":"Wait"}}""",
+        """{"relaySessionId":"relay-1","type":"toolCall","callId":"call-1","name":"max_agent_consult","args":{"question":"Wait"}}""",
       )
       runCurrent()
       assertEquals(WearRealtimeTalkStatus.THINKING, controller.snapshot.value.status)
@@ -1058,7 +1058,7 @@ class WearRealtimeTalkControllerTest {
           submit = { _, _ -> CompletableDeferred<String>().also(submitResponses::add).await() },
         )
       assertTrue(controller.start("watch-a", "session-a", "attempt-a", "de"))
-      val cancelledResult = consultResult("call-1", result = """{"status":"cancelled","message":"Aurotrone cancelled this consult before completion. Do not restart it."}""")
+      val cancelledResult = consultResult("call-1", result = """{"status":"cancelled","message":"Max cancelled this consult before completion. Do not restart it."}""")
 
       controller.handleGatewayEvent("talk.event", USER_TURN)
       controller.handleGatewayEvent("talk.event", consultToolCall("call-1"))
@@ -1522,7 +1522,7 @@ class WearRealtimeTalkControllerTest {
       val bargeIn = """{"relaySessionId":"relay-1","type":"clear","reason":"barge-in"}"""
       val turnEnded = """{"relaySessionId":"relay-1","type":"audioDone"}"""
       val control =
-        """{"relaySessionId":"relay-1","type":"toolCall","callId":"control-1","name":"aurotrone_agent_control","args":{"text":"stop","mode":"cancel"}}"""
+        """{"relaySessionId":"relay-1","type":"toolCall","callId":"control-1","name":"max_agent_control","args":{"text":"stop","mode":"cancel"}}"""
 
       fun cancelled(callId: String) = """{"relaySessionId":"relay-1","type":"toolCallCancelled","callId":"$callId"}"""
 
@@ -1783,7 +1783,7 @@ class WearRealtimeTalkControllerTest {
 
       controller.handleGatewayEvent(
         "talk.event",
-        """{"relaySessionId":"relay-1","type":"toolCall","callId":"call-1","name":"aurotrone_agent_consult"}""",
+        """{"relaySessionId":"relay-1","type":"toolCall","callId":"call-1","name":"max_agent_consult"}""",
       )
       runCurrent()
       controller.handleGatewayEvent(
@@ -1831,7 +1831,7 @@ class WearRealtimeTalkControllerTest {
           "relaySessionId":"relay-1",
           "type":"toolCall",
           "callId":"control-1",
-          "name":"aurotrone_agent_control",
+          "name":"max_agent_control",
           "args":{"text":"stop","mode":"cancel"}
         }
         """.trimIndent(),
@@ -2366,7 +2366,7 @@ private fun consultToolCall(
   callId: String,
   relaySessionId: String = "relay-1",
   forced: Boolean = false,
-): String = """{"relaySessionId":"$relaySessionId","type":"toolCall","callId":"$callId","name":"aurotrone_agent_consult","forced":$forced}"""
+): String = """{"relaySessionId":"$relaySessionId","type":"toolCall","callId":"$callId","name":"max_agent_consult","forced":$forced}"""
 
 private fun consultResult(
   callId: String,

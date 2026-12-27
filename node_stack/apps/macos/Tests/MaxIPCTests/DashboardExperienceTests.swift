@@ -1,9 +1,9 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -17,12 +17,12 @@ struct DashboardExperienceTests {
         let server = try await DashboardHTTPFixture.start(
             html: """
             <!doctype html><html><body><script>
-            window.addEventListener('aurotrone:native-navigate', event => {
+            window.addEventListener('max:native-navigate', event => {
               history.replaceState({}, '', event.detail.path + (event.detail.search || ''));
               event.preventDefault();
             });
-            window.__AUROTRONE_NATIVE_COMMANDS_READY__ = true;
-            window.dispatchEvent(new Event('aurotrone:native-commands-state'));
+            window.__MAX_NATIVE_COMMANDS_READY__ = true;
+            window.dispatchEvent(new Event('max:native-commands-state'));
             </script></body></html>
             """,
             contentSecurityPolicy: "default-src 'none'; script-src 'unsafe-inline'",
@@ -354,7 +354,7 @@ struct DashboardExperienceTests {
             html: """
             <!doctype html><html><body><script>
             window.routes = [];
-            window.addEventListener('aurotrone:native-navigate', event => {
+            window.addEventListener('max:native-navigate', event => {
               window.routes.push(event.detail.path); event.preventDefault();
             });
             </script></body></html>

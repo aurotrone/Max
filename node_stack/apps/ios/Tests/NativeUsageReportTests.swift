@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 struct NativeUsageReportTests {
     private static func totals(tokens: Int, cost: Double, missing: Int = 0) -> [String: Any] {

@@ -3,7 +3,7 @@ import Foundation
 import Security
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 private final class DashboardFixtureTrust: NSObject, WKNavigationDelegate {

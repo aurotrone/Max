@@ -2,7 +2,7 @@
 import AppKit
 import SwiftUI
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatLinkPreviewRenderingTests {

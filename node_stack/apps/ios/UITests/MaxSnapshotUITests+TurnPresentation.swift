@@ -1,11 +1,11 @@
 import Vision
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func testShortDragAwayFromLatestKeepsReadingPosition() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-chat-switch-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-chat-switch-fixture"])
         let app = try XCTUnwrap(self.app)
-        let latest = app.staticTexts["AUROTRONE_SWITCH_A_LATEST"]
+        let latest = app.staticTexts["MAX_SWITCH_A_LATEST"]
         XCTAssertTrue(latest.waitForExistence(timeout: 8))
         let transcript = try self.chatTranscript(in: app)
         let start = transcript.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
@@ -24,7 +24,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testExpandingLongPromptKeepsVisibleListItemInPlace() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-numbered-prompt-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-numbered-prompt-fixture"])
         let app = try XCTUnwrap(self.app)
         let toggle = app.buttons["chat-user-message-disclosure-toggle"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 8))
@@ -54,7 +54,7 @@ extension AurotroneSnapshotUITests {
 
     func testCountedActivityKeepsTheFailedCommandOutsideLaunches() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-turn-presentation-fixture", "--aurotrone-counted-activity-fixture",
+            "--max-turn-presentation-fixture", "--max-counted-activity-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["One lint check needs attention."].waitForExistence(timeout: 8))
@@ -67,7 +67,7 @@ extension AurotroneSnapshotUITests {
 
     func testIndividualOutcomesStayNextToTheirOperation() throws {
         self.launchApp(for: Self.chatScreenshotTarget, appearance: "light", additionalArguments: [
-            "--aurotrone-activity-outcomes-fixture",
+            "--max-activity-outcomes-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["I checked the release files."].waitForExistence(timeout: 8))
@@ -100,7 +100,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testCompletedCommandsExpandInsideTheirOwnStretch() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-command-group-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-command-group-fixture"])
         let app = try XCTUnwrap(self.app)
         let answer = app.staticTexts["One service is ready. Two still need attention."]
         XCTAssertTrue(answer.waitForExistence(timeout: 8))
@@ -140,7 +140,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testFinishedCommandsSeparatedByEmptyThinkingShareOneSheet() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-image-review-tools-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--max-image-review-tools-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["All three images are ready."].waitForExistence(timeout: 8))
         let groups = app.buttons.matching(identifier: "chat-tool-group")
@@ -157,8 +157,8 @@ extension AurotroneSnapshotUITests {
     /// hid the launch the Control UI shows. Both commands share one row, and the launch keeps its own.
     func testRunningCLITurnGroupsCommandsAndShowsItsLaunch() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--aurotrone-cli-live-turn-fixture",
-            "--aurotrone-goal-running-fixture",
+            "--max-cli-live-turn-fixture",
+            "--max-goal-running-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let launch = app.staticTexts.containing(
@@ -177,7 +177,7 @@ extension AurotroneSnapshotUITests {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             appearance: "light",
-            additionalArguments: ["--aurotrone-turn-presentation-fixture"])
+            additionalArguments: ["--max-turn-presentation-fixture"])
         let app = try XCTUnwrap(self.app)
         let answer = app.staticTexts.containing(
             NSPredicate(format: "label CONTAINS %@", "Fixing it now")).firstMatch

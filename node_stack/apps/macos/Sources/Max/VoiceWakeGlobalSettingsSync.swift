@@ -1,12 +1,12 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 @MainActor
 final class VoiceWakeGlobalSettingsSync {
     static let shared = VoiceWakeGlobalSettingsSync()
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "voicewake.sync")
+    private let logger = Logger(subsystem: "ai.max", category: "voicewake.sync")
     private let gateway: GatewayConnection
     private var task: Task<Void, Never>?
     private var refreshTask: Task<Void, Never>?

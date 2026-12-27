@@ -44,7 +44,7 @@ export interface PublicationSourceRequest extends PublicationIntent {
   coverage: Record<string, string>;
 }
 export interface PublicationSourceFact extends PublicationSourceRequest {
-  kind: "aurotrone.full-release-source-admission/v1";
+  kind: "max.full-release-source-admission/v1";
   contract: "1";
   status: "source-admitted" | "not-applicable";
   inventoryDigest: string | null;
@@ -153,7 +153,7 @@ export interface PublicationObservationCollection {
   };
 }
 export interface PublicationObservations extends PublicationObservationCollection {
-  kind: "aurotrone.full-release-publication-observations/v1";
+  kind: "max.full-release-publication-observations/v1";
   contract: "1";
 }
 export interface PublicationObservationArtifact {
@@ -165,7 +165,7 @@ export interface PublicationObservationArtifact {
 export interface PublicationAdmission {
   observations: PublicationObservations;
   binding: {
-    kind: "aurotrone.full-release-publication-admission/v1";
+    kind: "max.full-release-publication-admission/v1";
     contract: "1";
     repository: string;
     parentRunId: string;

@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import * as ts from "typescript/ast";
 import {
   SignatureKind,
@@ -186,33 +186,33 @@ const defaultPublicDeprecatedExportsByEntrypointBudget = Object.freeze({
 export function readPluginSdkSurfaceBudgets(env: NodeJS.ProcessEnv = process.env) {
   const budgets = {
     publicEntrypoints: readPluginSdkSurfaceBudgetEnv(
-      "AUROTRONE_PLUGIN_SDK_MAX_PUBLIC_ENTRYPOINTS",
+      "MAX_PLUGIN_SDK_MAX_PUBLIC_ENTRYPOINTS",
       167,
       env,
     ),
     publicExports: readPluginSdkSurfaceBudgetEnv(
-      "AUROTRONE_PLUGIN_SDK_MAX_PUBLIC_EXPORTS",
+      "MAX_PLUGIN_SDK_MAX_PUBLIC_EXPORTS",
       3985,
       env,
     ),
     publicFunctionExports: readPluginSdkSurfaceBudgetEnv(
-      "AUROTRONE_PLUGIN_SDK_MAX_PUBLIC_FUNCTION_EXPORTS",
+      "MAX_PLUGIN_SDK_MAX_PUBLIC_FUNCTION_EXPORTS",
       2294,
       env,
     ),
     publicDeprecatedExports: readPluginSdkSurfaceBudgetEnv(
-      "AUROTRONE_PLUGIN_SDK_MAX_PUBLIC_DEPRECATED_EXPORTS",
+      "MAX_PLUGIN_SDK_MAX_PUBLIC_DEPRECATED_EXPORTS",
       222,
       env,
     ),
     publicWildcardReexports: readPluginSdkSurfaceBudgetEnv(
-      "AUROTRONE_PLUGIN_SDK_MAX_PUBLIC_WILDCARD_REEXPORTS",
+      "MAX_PLUGIN_SDK_MAX_PUBLIC_WILDCARD_REEXPORTS",
       0,
       env,
     ),
   };
   const publicDeprecatedExportsByEntrypointBudget = readPluginSdkEntrypointBudgetEnv(
-    "AUROTRONE_PLUGIN_SDK_MAX_PUBLIC_DEPRECATED_EXPORTS_BY_ENTRYPOINT",
+    "MAX_PLUGIN_SDK_MAX_PUBLIC_DEPRECATED_EXPORTS_BY_ENTRYPOINT",
     defaultPublicDeprecatedExportsByEntrypointBudget,
     env,
   );
@@ -610,7 +610,7 @@ async function main(argv: string[] = process.argv.slice(2), env = process.env) {
       inventory,
       report.typedPublicSurface,
       listPluginCompatRecords(),
-      env.AUROTRONE_PLUGIN_SDK_SURFACE_NOW ?? new Date().toISOString().slice(0, 10),
+      env.MAX_PLUGIN_SDK_SURFACE_NOW ?? new Date().toISOString().slice(0, 10),
     );
     failures.push(...formatPluginSdkShippedSurfaceFailures(inventory, shippedFailures));
     if (shippedFailures.length === 0) {

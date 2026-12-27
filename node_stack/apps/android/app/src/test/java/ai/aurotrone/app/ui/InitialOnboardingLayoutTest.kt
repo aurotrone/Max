@@ -1,22 +1,22 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayNodeCapabilityApproval
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.R
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.SensitiveFeatureConfig
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.drainWithMainLooper
-import ai.aurotrone.app.gateway.DeviceIdentityStore
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayTlsProbeFailure
-import ai.aurotrone.app.node.readAndroidPermissionSnapshot
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.MascotMood
+import ai.max.app.GatewayNodeCapabilityApproval
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.R
+import ai.max.app.SecurePrefs
+import ai.max.app.SensitiveFeatureConfig
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.drainWithMainLooper
+import ai.max.app.gateway.DeviceIdentityStore
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayTlsProbeFailure
+import ai.max.app.node.readAndroidPermissionSnapshot
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.MascotMood
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -248,7 +248,7 @@ class InitialOnboardingLayoutTest {
       composeRule.runOnIdle {
         assertTrue(model.onboardingCompleted.value)
         assertFalse(model.cameraEnabled.value)
-        assertEquals(ai.aurotrone.app.LocationMode.Off, model.locationMode.value)
+        assertEquals(ai.max.app.LocationMode.Off, model.locationMode.value)
       }
     }
   }
@@ -345,7 +345,7 @@ class InitialOnboardingLayoutTest {
           composeRule.onNode(hasText(title) and hasText(status)).assertIsDisplayed()
           composeRule.runOnIdle {
             assertFalse(model.cameraEnabled.value)
-            assertEquals(ai.aurotrone.app.LocationMode.Off, model.locationMode.value)
+            assertEquals(ai.max.app.LocationMode.Off, model.locationMode.value)
           }
         }
       } finally {
@@ -479,7 +479,7 @@ class InitialOnboardingLayoutTest {
         composeRule.runOnIdle {
           assertTrue(shadowOf(activity).nextStartedActivity == null)
           assertFalse(model.cameraEnabled.value)
-          assertEquals(ai.aurotrone.app.LocationMode.Off, model.locationMode.value)
+          assertEquals(ai.max.app.LocationMode.Off, model.locationMode.value)
         }
       } finally {
         requester.detach(activity)
@@ -521,13 +521,13 @@ class InitialOnboardingLayoutTest {
           assertFalse(permissions.contains(Manifest.permission.ACCESS_BACKGROUND_LOCATION))
           assertEquals(android.os.Build.VERSION.SDK_INT >= 33, permissions.contains(Manifest.permission.POST_NOTIFICATIONS))
           assertEquals(SensitiveFeatureConfig.callLogEnabled, permissions.contains(Manifest.permission.READ_CALL_LOG))
-          assertEquals(SensitiveFeatureConfig.photosEnabled, permissions.any { it in ai.aurotrone.app.photoReadPermissionsForRequest() })
+          assertEquals(SensitiveFeatureConfig.photosEnabled, permissions.any { it in ai.max.app.photoReadPermissionsForRequest() })
           assertEquals(
             SensitiveFeatureConfig.smsEnabled && app.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY),
             permissions.contains(Manifest.permission.SEND_SMS),
           )
           assertFalse(model.cameraEnabled.value)
-          assertEquals(ai.aurotrone.app.LocationMode.Off, model.locationMode.value)
+          assertEquals(ai.max.app.LocationMode.Off, model.locationMode.value)
 
           val granted =
             when (outcome) {
@@ -612,7 +612,7 @@ class InitialOnboardingLayoutTest {
         composeRule.runOnIdle {
           assertTrue(model.onboardingCompleted.value)
           assertFalse(model.cameraEnabled.value)
-          assertEquals(ai.aurotrone.app.LocationMode.Off, model.locationMode.value)
+          assertEquals(ai.max.app.LocationMode.Off, model.locationMode.value)
           assertFalse(model.notificationForwardingEnabled.value)
         }
       } finally {
@@ -622,7 +622,7 @@ class InitialOnboardingLayoutTest {
   }
 
   private fun capturePermissions(name: String) {
-    System.getenv("AUROTRONE_PERMISSION_PROOF_DIR")?.let { directory ->
+    System.getenv("MAX_PERMISSION_PROOF_DIR")?.let { directory ->
       val bitmap = composeRule.onNodeWithTag(OnboardingViewportTag).captureToImage().asAndroidBitmap()
       File(directory, "$name.png").apply { checkNotNull(parentFile).mkdirs() }.outputStream().use {
         assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
@@ -727,7 +727,7 @@ class InitialOnboardingLayoutTest {
         }
       }
       composeRule.mainClock.advanceTimeByFrame()
-      composeRule.onNodeWithText("aurotrone nodes pending").performScrollTo().assertIsDisplayed()
+      composeRule.onNodeWithText("max nodes pending").performScrollTo().assertIsDisplayed()
 
       gateway.holdNodeLists(afterApproval = true)
       composeRule.onNodeWithText("Approve access and continue").assertIsEnabled().performClick()

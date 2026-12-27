@@ -1,5 +1,5 @@
 #if os(iOS)
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 struct ChatRunFailure: Hashable {
@@ -9,7 +9,7 @@ struct ChatRunFailure: Hashable {
         let provider: String?
         let reason: String?
 
-        init?(_ message: AurotroneChatMessage) {
+        init?(_ message: MaxChatMessage) {
             guard message.role == "custom", message.customType == "run-failed-before-reply",
                   let notice = message.runFailureNotice?.dictionaryValue,
                   let runID = ChatPayloadDecoding.trimmedNonEmptyString(notice["runId"]?.stringValue),
@@ -28,7 +28,7 @@ struct ChatRunFailure: Hashable {
     let latest: Attempt
     let summaries: [String]
 
-    init?(_ messages: [AurotroneChatMessage]) {
+    init?(_ messages: [MaxChatMessage]) {
         guard let last = messages.last, let latest = Attempt(last) else { return nil }
         self.latest = latest
         var seen: Set = [latest.runID]
@@ -64,7 +64,7 @@ struct ChatRunFailure: Hashable {
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     var replyFailure: ChatRunFailure? {
         guard let failure = ChatRunFailure(self.messages), failure.latest.runID != self.resolvedFailureRunID
         else { return nil }
@@ -82,9 +82,9 @@ extension AurotroneChatViewModel {
             self.resolvedFailureRunID = previous.runID
         }
         self.statusStrip.clear(ChatRunFailure.receiptStripID)
-        self.statusStrip.post(AurotroneChatStatus(
+        self.statusStrip.post(MaxChatStatus(
             id: ChatRunFailure.stripID,
-            priority: AurotroneChatStatusPriority.runBlocked - 1,
+            priority: MaxChatStatusPriority.runBlocked - 1,
             text: String(localized: "Couldn’t finish this reply"),
             tone: .error,
             clearing: .onSend))
@@ -111,7 +111,7 @@ struct ChatRunFailureDetails: View {
             }
             .navigationTitle(Text(verbatim: self.failure.title))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { AurotroneSheetCloseItem(identifier: "chat-run-failure-close") { self.dismiss() } }
+            .toolbar { MaxSheetCloseItem(identifier: "chat-run-failure-close") { self.dismiss() } }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)

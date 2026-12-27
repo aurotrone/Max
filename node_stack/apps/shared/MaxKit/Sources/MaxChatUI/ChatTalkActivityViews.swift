@@ -25,7 +25,7 @@ struct ChatTalkTranscriptStripModel: Equatable {
 
 @MainActor
 struct ChatTalkActivityStrip: View {
-    let control: AurotroneChatTalkControl
+    let control: MaxChatTalkControl
 
     @State private var isExpanded = false
 
@@ -55,9 +55,9 @@ struct ChatTalkActivityStrip: View {
                     if let toggleMicrophone = self.control.toggleMicrophone {
                         Button(action: toggleMicrophone) {
                             Image(systemName: "mic.slash")
-                                .font(.system(size: AurotroneChatTypography.scaled(17), weight: .medium))
+                                .font(.system(size: MaxChatTypography.scaled(17), weight: .medium))
                                 .foregroundStyle(self.control.isMicrophoneMuted
-                                    ? AurotroneChatTheme.warning : AurotroneChatTheme.muted)
+                                    ? MaxChatTheme.warning : MaxChatTheme.muted)
                                 .frame(minWidth: 44, minHeight: 44)
                                 .contentShape(Rectangle())
                         }
@@ -77,14 +77,14 @@ struct ChatTalkActivityStrip: View {
                         VStack(alignment: .leading, spacing: 5) {
                             ForEach(Array(model.recentTranscript.enumerated()), id: \.offset) { _, line in
                                 Text(line)
-                                    .font(AurotroneChatTypography.caption)
+                                    .font(MaxChatTypography.caption)
                                     .foregroundStyle(.primary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             if !model.partialTranscript.isEmpty {
                                 Text(model.partialTranscript)
-                                    .font(AurotroneChatTypography.caption.italic())
-                                    .foregroundStyle(AurotroneChatTheme.accent)
+                                    .font(MaxChatTypography.caption.italic())
+                                    .foregroundStyle(MaxChatTheme.accent)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                         }
@@ -97,10 +97,10 @@ struct ChatTalkActivityStrip: View {
             .padding(.vertical, self.control.toggleMicrophone == nil || self.isExpanded ? 7 : 2)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(AurotroneChatTheme.subtleCard))
+                    .fill(MaxChatTheme.subtleCard))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
+                    .strokeBorder(MaxChatTheme.composerBorder, lineWidth: 1))
             .padding(.horizontal, 14)
             .accessibilityIdentifier("chat-talk-activity")
         }
@@ -118,22 +118,22 @@ struct ChatTalkActivityStrip: View {
     private func header(model: ChatTalkTranscriptStripModel, showsDisclosure: Bool) -> some View {
         HStack(spacing: 7) {
             Circle()
-                .fill(AurotroneChatTheme.accent)
+                .fill(MaxChatTheme.accent)
                 .frame(width: 7, height: 7)
             VStack(alignment: .leading, spacing: 2) {
                 Text(self.statusText)
-                    .font(AurotroneChatTypography.captionSemiBold)
+                    .font(MaxChatTypography.captionSemiBold)
                     .lineLimit(1)
                 if self.control.isMicrophoneMuted {
                     Text("Microphone muted")
-                        .font(AurotroneChatTypography.captionSemiBold)
-                        .foregroundStyle(AurotroneChatTheme.warning)
+                        .font(MaxChatTypography.captionSemiBold)
+                        .foregroundStyle(MaxChatTheme.warning)
                 }
             }
             if let collapsedText = model.collapsedText, !self.isExpanded {
                 Text(collapsedText)
-                    .font(AurotroneChatTypography.caption)
-                    .foregroundStyle(model.partialTranscript.isEmpty ? .secondary : AurotroneChatTheme.accent)
+                    .font(MaxChatTypography.caption)
+                    .foregroundStyle(model.partialTranscript.isEmpty ? .secondary : MaxChatTheme.accent)
                     .italic(!model.partialTranscript.isEmpty)
                     .lineLimit(1)
             }
@@ -149,7 +149,7 @@ struct ChatTalkActivityStrip: View {
 }
 
 struct ChatTalkButtonGlyph: View {
-    let control: AurotroneChatTalkControl
+    let control: MaxChatTalkControl
 
     private static let activePalette = TalkWaveformPalette(
         active: [.white, .white.opacity(0.78), .white.opacity(0.55)],

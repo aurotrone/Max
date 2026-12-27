@@ -47,7 +47,7 @@ enum AudioInputDeviceSelectionResolver {
 }
 
 final class AudioInputDeviceObserver: @unchecked Sendable {
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "audio.devices")
+    private let logger = Logger(subsystem: "ai.max", category: "audio.devices")
     private var isActive = false
     private var observations: [AudioPropertyObservation] = []
 

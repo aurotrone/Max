@@ -1,4 +1,4 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -8,7 +8,7 @@ internal data class ToolDisplayCall(
   val args: JsonObject?,
 )
 
-private val catalogToolId = Regex("^(?:aurotrone|mcp|client):[^:]+:(.+)$")
+private val catalogToolId = Regex("^(?:max|mcp|client):[^:]+:(.+)$")
 private val dispatcherNames = setOf("dispatch_action", "tool_call")
 
 internal fun unwrapToolCallForDisplay(

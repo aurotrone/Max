@@ -8,7 +8,7 @@ enum NodeDisplayName {
         "iPhone Node",
         "iPad",
         "iPad Node",
-        "Aurotrone Mac App",
+        "Max Mac App",
     ]
 
     static func isGeneric(_ name: String) -> Bool {
@@ -20,7 +20,7 @@ enum NodeDisplayName {
         isIOSAppOnMac: Bool = ProcessInfo.processInfo.isiOSAppOnMac) -> String
     {
         if isIOSAppOnMac {
-            return "Aurotrone Mac App"
+            return "Max Mac App"
         }
         return switch interfaceIdiom {
         case .phone:

@@ -1,7 +1,7 @@
 #if os(macOS)
 import AVFoundation
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 
 struct TalkChimeAudioProofTests {
@@ -9,7 +9,7 @@ struct TalkChimeAudioProofTests {
     func `chime assets decode to audible audio`(_ cue: TalkChimeLifecycle.Cue) throws {
         let url = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/AurotroneKit/Resources/chime_\(cue.rawValue).caf")
+            .appendingPathComponent("Sources/MaxKit/Resources/chime_\(cue.rawValue).caf")
         let file = try AVAudioFile(forReading: url)
         let buffer = try #require(AVAudioPCMBuffer(
             pcmFormat: file.processingFormat,

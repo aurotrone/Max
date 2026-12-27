@@ -1,7 +1,7 @@
 #if os(macOS)
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatTranscriptSearchTests {
     @Test func `find searches message text without exposing reasoning or tool payloads`() {
@@ -72,7 +72,7 @@ struct ChatTranscriptSearchTests {
         #expect(ChatTranscriptSearchResults(rows: rows, query: source).messageIDs == [formatted.id])
     }
 
-    private func message(_ text: String, role: String = "assistant") -> AurotroneChatMessage {
+    private func message(_ text: String, role: String = "assistant") -> MaxChatMessage {
         testChatText(role: role, text: text, at: 1)
     }
 }

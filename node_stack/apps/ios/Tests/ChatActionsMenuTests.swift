@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ChatActionsMenuTests {
     @Test func `a saved chat with an info page still ends with Archive`() {

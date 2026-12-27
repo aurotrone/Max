@@ -24,8 +24,8 @@ const declarations = new Map(
     entry,
   ]),
 );
-export const VITEST_WORKER_PREPARE_REQUEST = "aurotrone:prepare-test-subprocesses";
-export const VITEST_WORKER_PREPARE_REPLY = "aurotrone:test-subprocesses-prepared";
+export const VITEST_WORKER_PREPARE_REQUEST = "max:prepare-test-subprocesses";
+export const VITEST_WORKER_PREPARE_REPLY = "max:test-subprocesses-prepared";
 
 function readArtifact(filename: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -195,8 +195,8 @@ export function requestVitestWorkerArtifacts(
     }
     process.channel?.ref();
     const request =
-      process.env.AUROTRONE_VITEST_OBSERVATION_DIR &&
-      process.env.AUROTRONE_VITEST_OBSERVATION_AUDIT_ONLY !== "1"
+      process.env.MAX_VITEST_OBSERVATION_DIR &&
+      process.env.MAX_VITEST_OBSERVATION_AUDIT_ONLY !== "1"
         ? { type: VITEST_WORKER_PREPARE_REQUEST, sourceDependencies: true }
         : VITEST_WORKER_PREPARE_REQUEST;
     process.send(request, (error) => {

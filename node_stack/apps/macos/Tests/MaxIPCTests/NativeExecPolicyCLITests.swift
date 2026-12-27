@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct NativeExecPolicyCLITests {
     @Test(arguments: [false, true])
@@ -10,13 +10,13 @@ struct NativeExecPolicyCLITests {
         let bundle = try self.makeBundle(in: root)
         let state = root.appendingPathComponent("remote-only-state")
         let external = try self.makeExternalCLI(in: root)
-        let selectedConfig = state.appendingPathComponent(explicitConfig ? "selected.json" : "aurotrone.json")
+        let selectedConfig = state.appendingPathComponent(explicitConfig ? "selected.json" : "max.json")
         var environment = [
-            "AUROTRONE_PROFILE": "remote-policy",
-            "AUROTRONE_SQLITE_LIBRARY": "/stale/libsqlite3.dylib",
+            "MAX_PROFILE": "remote-policy",
+            "MAX_SQLITE_LIBRARY": "/stale/libsqlite3.dylib",
             "PRESERVED": "inherited value",
         ]
-        environment["AUROTRONE_CONFIG_PATH"] = explicitConfig ? selectedConfig.path : " \n"
+        environment["MAX_CONFIG_PATH"] = explicitConfig ? selectedConfig.path : " \n"
         let launch = try await NativeExecPolicyOwner.launch(
             stateDirectory: state,
             bundle: bundle,
@@ -72,7 +72,7 @@ struct NativeExecPolicyCLITests {
         let bundle = try self.makeBundle(in: root)
         let runtime = bundle.bundleURL.appendingPathComponent("Contents/Resources/runtime")
         try FileManager.default.removeItem(at: runtime.appendingPathComponent(
-            failure == "build" ? "lib/node_modules/aurotrone/dist/build-info.json" : "bin/bun"))
+            failure == "build" ? "lib/node_modules/max/dist/build-info.json" : "bin/bun"))
         let external = try self.makeExternalCLI(in: root)
         await #expect(throws: MacNodeHostWorker.WorkerError.self) {
             try await NativeExecPolicyOwner.launch(
@@ -88,7 +88,7 @@ struct NativeExecPolicyCLITests {
     private func makeExternalCLI(in root: URL) throws -> URL {
         let bin = root.appendingPathComponent("old-nvm-bin")
         try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
-        let cli = bin.appendingPathComponent("aurotrone")
+        let cli = bin.appendingPathComponent("max")
         try """
         #!/bin/sh
         /usr/bin/touch "$(/usr/bin/dirname "$0")/invoked"
@@ -104,7 +104,7 @@ struct NativeExecPolicyCLITests {
         let app = root.appendingPathComponent("Relocated.app")
         let contents = app.appendingPathComponent("Contents")
         let runtime = contents.appendingPathComponent("Resources/runtime")
-        let package = runtime.appendingPathComponent("lib/node_modules/aurotrone")
+        let package = runtime.appendingPathComponent("lib/node_modules/max")
         try FileManager.default.createDirectory(
             at: contents.appendingPathComponent("MacOS"),
             withIntermediateDirectories: true)
@@ -116,12 +116,12 @@ struct NativeExecPolicyCLITests {
             withIntermediateDirectories: true)
         let commit = String(repeating: "a", count: 40)
         let info: [String: Any] = [
-            "CFBundleIdentifier": "ai.aurotrone.policy-fixture",
+            "CFBundleIdentifier": "ai.max.policy-fixture",
             "CFBundlePackageType": "APPL",
             "CFBundleShortVersionString": "2026.11.2",
-            "AurotroneGitCommit": commit,
-            "AurotroneBuildTimestamp": "2026-11-02T00:00:00Z",
-            "AurotroneRuntimeBuildID": "policy-fixture",
+            "MaxGitCommit": commit,
+            "MaxBuildTimestamp": "2026-11-02T00:00:00Z",
+            "MaxRuntimeBuildID": "policy-fixture",
         ]
         try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
             .write(to: contents.appendingPathComponent("Info.plist"))
@@ -137,9 +137,9 @@ struct NativeExecPolicyCLITests {
         try """
         IFS= read -r request
         printf 'diagnostic\\n' >&2
-        printf '%s\\n' "$request" "$AUROTRONE_STATE_DIR" "$AUROTRONE_CONFIG_PATH" \\
-          "$AUROTRONE_PROFILE" "$AUROTRONE_SQLITE_LIBRARY" "$PRESERVED" "$@"
-        """.write(to: package.appendingPathComponent("aurotrone.mjs"), atomically: true, encoding: .utf8)
+        printf '%s\\n' "$request" "$MAX_STATE_DIR" "$MAX_CONFIG_PATH" \\
+          "$MAX_PROFILE" "$MAX_SQLITE_LIBRARY" "$PRESERVED" "$@"
+        """.write(to: package.appendingPathComponent("max.mjs"), atomically: true, encoding: .utf8)
         return try #require(Bundle(url: app))
     }
 }

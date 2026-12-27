@@ -49,7 +49,7 @@ mod window_chrome_linux;
 #[cfg(target_os = "macos")]
 mod window_chrome_macos;
 
-use cli::{CliError, AurotroneCli};
+use cli::{CliError, MaxCli};
 use gateway::{GatewayAction, GatewaySnapshot, ReadyGateway};
 use gateway_operation_queue::{GatewayOperation, GatewayOperationError, GatewayOperationQueue};
 use installer::InstallChannel;
@@ -72,7 +72,7 @@ const CONNECTED_WATCH_INTERVAL: Duration = Duration::from_secs(15);
 const RECONNECT_INTERVAL: Duration = Duration::from_secs(3);
 #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 pub(crate) struct RuntimeAction {
-    cli: AurotroneCli,
+    cli: MaxCli,
     observation: runtime_action::Observation,
 }
 fn external_browser_url_allowed(url: &Url) -> bool {
@@ -112,7 +112,7 @@ pub(crate) fn native_auth_initialization_script(
     if (location.origin !== {origin}) return;
     const base = {path};
     if (base !== "/" && location.pathname !== base && !location.pathname.startsWith(`${{base}}/`)) return;
-    Object.defineProperty(window, "__AUROTRONE_NATIVE_CONTROL_AUTH__", {{
+    Object.defineProperty(window, "__MAX_NATIVE_CONTROL_AUTH__", {{
       value: {auth},
       configurable: true,
     }});
@@ -190,9 +190,9 @@ fn is_release_version(version: &str) -> bool {
 // The renderer never receives external URLs, only a validated review destination.
 fn handle_deep_links(app: &AppHandle, urls: Vec<Url>) {
     let scheme = if test_profile::enabled() {
-        "aurotrone-aot"
+        "max-aot"
     } else {
-        "aurotrone"
+        "max"
     };
     for url in urls {
         match deep_links::route(&url, scheme) {
@@ -237,7 +237,7 @@ mod native_browser_tests {
             ("file:///etc/passwd", false),
             ("javascript:alert(1)", false),
             ("data:text/html,fixture", false),
-            ("aurotrone://dashboard", false),
+            ("max://dashboard", false),
         ] {
             assert_eq!(
                 external_browser_url_allowed(&Url::parse(candidate).expect("URL")),
@@ -256,15 +256,15 @@ mod native_browser_tests {
     fn native_password_handoff_is_origin_scoped_and_consumed_before_page_code() {
         let request = RemoteGatewayRequest {
             transport: "direct".to_string(),
-            url: Some("https://gateway.example.com/aurotrone".to_string()),
+            url: Some("https://gateway.example.com/max".to_string()),
             ssh_target: None,
             token: None,
             password: Some("fixture-password".to_string()),
             remote_port: None,
             tls_fingerprint: None,
         };
-        let dashboard = Url::parse("https://gateway.example.com/aurotrone").expect("dashboard");
-        let gateway = Url::parse("wss://gateway.example.com/aurotrone").expect("Gateway");
+        let dashboard = Url::parse("https://gateway.example.com/max").expect("dashboard");
+        let gateway = Url::parse("wss://gateway.example.com/max").expect("Gateway");
         let initialization_script =
             native_auth_initialization_script(&dashboard, &gateway, &request, false)
                 .expect("auth script");
@@ -274,18 +274,18 @@ mod native_browser_tests {
         let runner = r#"
             const init = new Function('window', 'location', process.argv[1]);
             const cases = [
-              ['https://gateway.example.com', '/aurotrone', true],
-              ['https://gateway.example.com', '/aurotrone/settings/model-setup', true],
-              ['https://attacker.example.com', '/aurotrone', false],
-              ['https://gateway.example.com', '/aurotrone-other', false],
+              ['https://gateway.example.com', '/max', true],
+              ['https://gateway.example.com', '/max/settings/model-setup', true],
+              ['https://attacker.example.com', '/max', false],
+              ['https://gateway.example.com', '/max-other', false],
               ['https://gateway.example.com', '/other', false],
             ];
             for (const [origin, pathname, allowed] of cases) {
               const window = {};
               init(window, {origin, pathname});
-              const auth = window.__AUROTRONE_NATIVE_CONTROL_AUTH__;
+              const auth = window.__MAX_NATIVE_CONTROL_AUTH__;
               if (Boolean(auth) !== allowed) throw new Error('origin/path policy failed');
-              if (allowed && (auth.gatewayUrl !== 'wss://gateway.example.com/aurotrone' || auth.password !== 'fixture-password')) {
+              if (allowed && (auth.gatewayUrl !== 'wss://gateway.example.com/max' || auth.password !== 'fixture-password')) {
                 throw new Error('native password was not delivered');
               }
             }
@@ -293,7 +293,7 @@ mod native_browser_tests {
         let output = Command::new("node")
             .args(["-e", runner, &initialization_script])
             .output()
-            .expect("Node is required by the Aurotrone workspace");
+            .expect("Node is required by the Max workspace");
         assert!(
             output.status.success(),
             "native auth handoff failed: {}",
@@ -319,11 +319,11 @@ mod native_browser_tests {
             const window = {addEventListener() {}, __TAURI_INTERNALS__: {invoke() {}}};
             window.top = window;
             new Function('window', 'location', process.argv[1])(window, {origin: 'https://gateway.example.com', pathname: '/control/chat'});
-            const auth = window.__AUROTRONE_NATIVE_CONTROL_AUTH__;
+            const auth = window.__MAX_NATIVE_CONTROL_AUTH__;
             if (!auth?.nativeConnectAuth || auth.gatewayUrl !== 'wss://gateway.example.com/control' || 'token' in auth || 'password' in auth) {
               throw new Error('Primary must use native challenge authentication, not bootstrap credentials');
             }
-            if (typeof window.AurotroneNativeGatewayAuth?.postMessage !== 'function') throw new Error('native challenge bridge missing');
+            if (typeof window.MaxNativeGatewayAuth?.postMessage !== 'function') throw new Error('native challenge bridge missing');
         "#;
         let result = Command::new("node")
             .args(["-e", runner, &script])
@@ -340,13 +340,13 @@ mod native_browser_tests {
     fn pinned_remote_gateway_never_receives_credentials_through_an_unpinned_webview() {
         let request: RemoteGatewayRequest = serde_json::from_value(serde_json::json!({
             "transport": "direct",
-            "url": "https://gateway.example.com/aurotrone",
+            "url": "https://gateway.example.com/max",
             "token": "fixture-token",
             "tlsFingerprint": "ab".repeat(32),
         }))
         .expect("pinned remote request");
-        let dashboard = Url::parse("https://gateway.example.com/aurotrone").expect("dashboard");
-        let gateway = Url::parse("wss://gateway.example.com/aurotrone").expect("Gateway");
+        let dashboard = Url::parse("https://gateway.example.com/max").expect("dashboard");
+        let gateway = Url::parse("wss://gateway.example.com/max").expect("Gateway");
         let result = native_auth_initialization_script(&dashboard, &gateway, &request, false);
 
         assert!(
@@ -666,7 +666,7 @@ impl NavigationState {
 }
 
 struct DesktopInner {
-    cli: Mutex<Option<AurotroneCli>>,
+    cli: Mutex<Option<MaxCli>>,
     chrome_setup: chrome_setup::ChromeSetup,
     navigation: Mutex<NavigationState>,
     operation: Mutex<()>,
@@ -926,18 +926,18 @@ impl DesktopState {
         #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
         let cli = {
             let runtime = bundled_runtime::seed(app)?;
-            let cli = match AurotroneCli::discover() {
+            let cli = match MaxCli::discover() {
                 Ok(cli) => cli,
                 Err(CliError::Missing) => {
-                    if std::env::var_os("AUROTRONE_DESKTOP_CLI").is_some()
+                    if std::env::var_os("MAX_DESKTOP_CLI").is_some()
                         || !installer::managed_launcher_absent(
-                            &cli::aurotrone_home().map_err(|error| error.to_string())?,
+                            &cli::max_home().map_err(|error| error.to_string())?,
                         )?
                     {
                         return Err("The existing CLI launcher is unavailable. Repair it before installing a Gateway.".into());
                     }
                     installer::install(app, channel, true)?;
-                    let cli = AurotroneCli::discover().map_err(|error| error.to_string())?;
+                    let cli = MaxCli::discover().map_err(|error| error.to_string())?;
                     runtime_action::bind_runtime(&cli, &runtime, runtime_action::Purpose::Gateway)?;
                     cli
                 }
@@ -951,17 +951,17 @@ impl DesktopState {
         #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
         let cli = {
             installer::install(app, channel, false)?;
-            let cli = AurotroneCli::discover().map_err(|error| {
-                format!("Aurotrone is installed, but the CLI could not be found: {error}")
+            let cli = MaxCli::discover().map_err(|error| {
+                format!("Max is installed, but the CLI could not be found: {error}")
             })?;
             // Other Tauri platforms retain their existing installer/Doctor behavior.
             let repair_error = match cli.output(["doctor", "--fix", "--non-interactive"]) {
                 Ok(output) if !output.status.success() => {
                     Some(cli::output_tail(&output.stderr).unwrap_or_else(|| {
-                        format!("Aurotrone repair exited with {}", output.status)
+                        format!("Max repair exited with {}", output.status)
                     }))
                 }
-                Err(error) => Some(format!("Aurotrone repair could not start: {error}")),
+                Err(error) => Some(format!("Max repair could not start: {error}")),
                 _ => None,
             };
             if let Some(error) = repair_error {
@@ -983,7 +983,7 @@ impl DesktopState {
             .navigation
             .lock()
             .map_err(|_| {
-                "Aurotrone is installed, but preparing the window failed: \
+                "Max is installed, but preparing the window failed: \
                  the navigation lock is unavailable."
                     .to_string()
             })?
@@ -994,10 +994,10 @@ impl DesktopState {
         #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
         let readiness = gateway::ensure_ready(&cli);
         let ready = readiness.map_err(|error| {
-            format!("Aurotrone is installed, but connecting to the Gateway failed: {error}")
+            format!("Max is installed, but connecting to the Gateway failed: {error}")
         })?;
         self.finish_local_connection(app, cli, ready, false)
-            .map_err(|error| format!("Aurotrone is installed, but opening it failed: {error}"))
+            .map_err(|error| format!("Max is installed, but opening it failed: {error}"))
     }
 
     pub fn gateway_action(
@@ -1066,7 +1066,7 @@ impl DesktopState {
     fn finish_local_connection(
         &self,
         app: &AppHandle,
-        cli: AurotroneCli,
+        cli: MaxCli,
         ready: ReadyGateway,
         replace_document: bool,
     ) -> Result<GatewaySnapshot, String> {
@@ -1185,7 +1185,7 @@ impl DesktopState {
         promotion: Option<gateway_windows::PromotionGuard>,
     ) -> Result<GatewaySnapshot, String> {
         if self.is_quitting() {
-            return Err("Aurotrone is quitting.".to_string());
+            return Err("Max is quitting.".to_string());
         }
         if promotion.as_ref().is_some_and(|guard| !guard.current(app)) {
             return Err("The Primary Gateway change was cancelled.".into());
@@ -1251,7 +1251,7 @@ impl DesktopState {
         let commit_pending = Arc::clone(&pending);
         let result = self.on_main(app, move |state, app| {
             if state.is_quitting() {
-                return Err("Aurotrone is quitting.".to_string());
+                return Err("Max is quitting.".to_string());
             }
             let mut navigation = state.inner.navigation.lock().expect("navigation");
             let snapshot = app
@@ -1419,7 +1419,7 @@ impl DesktopState {
 
     fn enter_connection_settings(&self, app: &AppHandle, navigate: bool) -> Result<(), String> {
         if self.is_quitting() {
-            return Err("Aurotrone is quitting.".to_string());
+            return Err("Max is quitting.".to_string());
         }
         let mut navigation = self.inner.navigation.lock().expect("navigation");
         let operations = app.state::<GatewayOperationQueue>();
@@ -1512,7 +1512,7 @@ impl DesktopState {
                 }
                 main_window(app)?
                     .navigate(url)
-                    .map_err(|_| "Could not return to Aurotrone. Try again.".to_string())?;
+                    .map_err(|_| "Could not return to Max. Try again.".to_string())?;
             }
         }
         let monitor = navigation.finish_settings_return();
@@ -1771,12 +1771,12 @@ impl DesktopState {
         self.inner.quitting.load(Ordering::SeqCst)
     }
 
-    pub(crate) fn resolve_cli(&self) -> Result<AurotroneCli, CliError> {
+    pub(crate) fn resolve_cli(&self) -> Result<MaxCli, CliError> {
         let mut cached = self.inner.cli.lock().expect("CLI mutex poisoned");
-        if let Some(cli) = cached.clone().filter(AurotroneCli::is_available) {
+        if let Some(cli) = cached.clone().filter(MaxCli::is_available) {
             return Ok(cli);
         }
-        let cli = AurotroneCli::discover()?;
+        let cli = MaxCli::discover()?;
         *cached = Some(cli.clone());
         Ok(cli)
     }
@@ -1836,7 +1836,7 @@ impl DesktopState {
         navigation.map(|_| snapshot)
     }
 
-    fn poll_pending_approvals(&self, app: &AppHandle, cli: &AurotroneCli, generation: u64) {
+    fn poll_pending_approvals(&self, app: &AppHandle, cli: &MaxCli, generation: u64) {
         let pending = match pending_approvals::fetch(cli) {
             Ok(pending) => pending,
             Err(error) => {
@@ -1859,7 +1859,7 @@ impl DesktopState {
         }
         // Notifications are a doorbell only; approval stays in the dashboard or CLI.
         for request in diff.new {
-            notify::notify(app, "Aurotrone", &request.notification_body());
+            notify::notify(app, "Max", &request.notification_body());
         }
     }
 
@@ -1876,7 +1876,7 @@ impl DesktopState {
             .navigate_document(&view, url.clone())?
         {
             view.navigate(url)
-                .map_err(|error| format!("Could not open Aurotrone: {error}"))?;
+                .map_err(|error| format!("Could not open Max: {error}"))?;
         }
         if reveal_window {
             tray::show_window(app);
@@ -2005,7 +2005,7 @@ impl DesktopState {
     fn restore_healthy_local_dashboard(
         &self,
         app: &AppHandle,
-        cli: &AurotroneCli,
+        cli: &MaxCli,
         snapshot: GatewaySnapshot,
         generation: u64,
     ) -> Result<(), String> {
@@ -2063,7 +2063,7 @@ impl DesktopState {
         }
     }
 
-    fn watch_local(&self, app: AppHandle, mut cli: AurotroneCli, generation: u64) {
+    fn watch_local(&self, app: AppHandle, mut cli: MaxCli, generation: u64) {
         let state = self.clone();
         thread::spawn(move || loop {
             thread::sleep(CONNECTED_WATCH_INTERVAL);
@@ -2292,7 +2292,7 @@ mod navigation_tests {
                 true,
             ),
             (
-                "http://127.0.0.1/aurotrone/settings/model-setup/?tab=ai&firstRun=1#token=redacted",
+                "http://127.0.0.1/max/settings/model-setup/?tab=ai&firstRun=1#token=redacted",
                 true,
             ),
             ("http://127.0.0.1/settings/model-setup", false),
@@ -2304,7 +2304,7 @@ mod navigation_tests {
             ("http://127.0.0.1/settings/providers?firstRun=1", false),
             ("http://127.0.0.1/custodian?onboarding=1", true),
             (
-                "http://127.0.0.1/aurotrone/custodian/?tab=chat&onboarding=YES",
+                "http://127.0.0.1/max/custodian/?tab=chat&onboarding=YES",
                 true,
             ),
             ("http://127.0.0.1/custodian", false),
@@ -2955,11 +2955,11 @@ mod navigation_tests {
 
         let url = navigation
             .prepare_dashboard_url(
-                "http://127.0.0.1:18789/aurotrone/?foo=bar&firstRun=1#token=secret",
+                "http://127.0.0.1:18789/max/?foo=bar&firstRun=1#token=secret",
             )
             .expect("dashboard URL");
 
-        assert_eq!(url.path(), "/aurotrone/settings/model-setup");
+        assert_eq!(url.path(), "/max/settings/model-setup");
         assert_eq!(url.query(), Some("foo=bar&firstRun=explicit"));
         assert_eq!(url.fragment(), Some("token=secret"));
     }
@@ -3221,7 +3221,7 @@ fn replace_main_webview_for_target(
             window_chrome::observe_history(&view);
             Ok(view)
         })
-        .map_err(|error| format!("Could not open Aurotrone: {error}"))?;
+        .map_err(|error| format!("Could not open Max: {error}"))?;
     if let Some(registration) = startup_registration {
         registration.start(view.clone(), move |view| {
             dashboard_document_ready(view, readiness_token.as_deref(), remote_generation);
@@ -3439,7 +3439,7 @@ fn main() {
 
     // AppIndicator uses the GTK application name for the tray menu heading.
     #[cfg(target_os = "linux")]
-    gtk::glib::set_application_name("Aurotrone");
+    gtk::glib::set_application_name("Max");
 
     let global_shortcuts_supported = !test_profile::enabled() && tray::global_shortcuts_supported();
     let quickchat_state = quickchat::QuickChatState::new(global_shortcuts_supported);
@@ -3747,7 +3747,7 @@ fn main() {
             }
         })
         .build(context)
-        .expect("Aurotrone desktop app failed");
+        .expect("Max desktop app failed");
     app.run(|app, event| {
         if let Err(error) = test_profile::handle_run_event(&event) {
             eprintln!("{error}");
@@ -3822,7 +3822,7 @@ mod linux_webkit_renderer_tests {
 
     #[test]
     fn detects_nvidia_driver_when_any_marker_path_exists() {
-        let missing = Path::new("/nonexistent-aurotrone-nvidia-marker");
+        let missing = Path::new("/nonexistent-max-nvidia-marker");
         assert!(!nvidia_driver_present_at(&[missing]));
 
         let temp_dir = std::env::temp_dir();

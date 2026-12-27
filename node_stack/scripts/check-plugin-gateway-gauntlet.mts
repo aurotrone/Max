@@ -132,8 +132,8 @@ export function parseArgs(argv: string[]) {
       new Date().toISOString().replace(/[:.]/g, "-"),
     ),
     pluginIds,
-    shardTotal: readOptionalPositiveIntEnv("AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_TOTAL") ?? 1,
-    shardIndex: readOptionalNonNegativeIntEnv("AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_INDEX") ?? 0,
+    shardTotal: readOptionalPositiveIntEnv("MAX_PLUGIN_GATEWAY_GAUNTLET_TOTAL") ?? 1,
+    shardIndex: readOptionalNonNegativeIntEnv("MAX_PLUGIN_GATEWAY_GAUNTLET_INDEX") ?? 0,
     limit: undefined as number | undefined,
     skipPrebuild: false,
     skipLifecycle: false,
@@ -153,10 +153,10 @@ export function parseArgs(argv: string[]) {
     buildTimeoutMs: 600_000,
     qaTimeoutMs: 900_000,
     allowEmpty: false,
-    failOnObservation: process.env.AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_FAIL_ON_OBSERVATION === "1",
-    keepRunRoot: process.env.AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_KEEP_RUN_ROOT === "1",
+    failOnObservation: process.env.MAX_PLUGIN_GATEWAY_GAUNTLET_FAIL_ON_OBSERVATION === "1",
+    keepRunRoot: process.env.MAX_PLUGIN_GATEWAY_GAUNTLET_KEEP_RUN_ROOT === "1",
   };
-  const envIds = normalizeCsvOrLooseStringList(process.env.AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_IDS);
+  const envIds = normalizeCsvOrLooseStringList(process.env.MAX_PLUGIN_GATEWAY_GAUNTLET_IDS);
   options.pluginIds.push(...envIds);
   const numericFlags = Object.entries(NUMERIC_FLAGS);
   const seenSingleValueFlags = new Set<string>();
@@ -273,12 +273,12 @@ Options:
   --keep-run-root               Preserve isolated HOME/state/log temp root after success
 
 Environment:
-  AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_IDS   Comma-separated plugin ids to include
-  AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_TOTAL Total plugin shards
-  AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_INDEX Zero-based shard index
-  AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_FAIL_ON_OBSERVATION=1
-  AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_KEEP_RUN_ROOT=1
-  AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_QA_SUMMARY_MAX_BYTES  QA summary read ceiling
+  MAX_PLUGIN_GATEWAY_GAUNTLET_IDS   Comma-separated plugin ids to include
+  MAX_PLUGIN_GATEWAY_GAUNTLET_TOTAL Total plugin shards
+  MAX_PLUGIN_GATEWAY_GAUNTLET_INDEX Zero-based shard index
+  MAX_PLUGIN_GATEWAY_GAUNTLET_FAIL_ON_OBSERVATION=1
+  MAX_PLUGIN_GATEWAY_GAUNTLET_KEEP_RUN_ROOT=1
+  MAX_PLUGIN_GATEWAY_GAUNTLET_QA_SUMMARY_MAX_BYTES  QA summary read ceiling
 `);
 }
 
@@ -331,7 +331,7 @@ export function createGauntletPrebuildCommand(repoRoot: string) {
   };
 }
 
-function aurotroneCommand(repoRoot: string, args: string[]) {
+function maxCommand(repoRoot: string, args: string[]) {
   return {
     command: process.execPath,
     args: [path.join(repoRoot, "dist", "entry.js"), ...args],
@@ -368,19 +368,19 @@ export function toRepoRelativePath(repoRoot: string, absolutePath: string) {
 function createIsolatedEnv(repoRoot: string, runRoot: string) {
   const home = path.join(runRoot, "home");
   const stateDir = path.join(runRoot, "state");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   fs.mkdirSync(home, { recursive: true });
   fs.mkdirSync(stateDir, { recursive: true });
   fs.writeFileSync(
     configPath,
-    `${JSON.stringify({ logging: { file: path.join(runRoot, "logs", "aurotrone.log") } })}\n`,
+    `${JSON.stringify({ logging: { file: path.join(runRoot, "logs", "max.log") } })}\n`,
     { encoding: "utf8", mode: 0o600, flag: "wx" },
   );
   return {
     ...createBuildSmokeEnv(home, process.env),
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_QA_SUITE_PROGRESS: process.env.AUROTRONE_QA_SUITE_PROGRESS ?? "1",
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_QA_SUITE_PROGRESS: process.env.MAX_QA_SUITE_PROGRESS ?? "1",
     PATH: process.env.PATH,
     PWD: repoRoot,
   };
@@ -650,7 +650,7 @@ function buildSlashHelpProbe(
     cwd: params.repoRoot,
     env: params.env,
     logDir: path.join(params.outputDir, "logs", "slash-help"),
-    ...aurotroneCommand(params.repoRoot, [command, "--help"]),
+    ...maxCommand(params.repoRoot, [command, "--help"]),
     label: `${params.plugin.id}-slash-${params.alias.name}`,
     phase: "slash:help",
     pluginId: params.plugin.id,
@@ -673,7 +673,7 @@ async function runPluginLifecycleCommand(
       cwd: params.repoRoot,
       env: params.env,
       logDir: path.join(params.outputDir, "logs", "lifecycle"),
-      ...aurotroneCommand(params.repoRoot, ["plugins", ...params.args]),
+      ...maxCommand(params.repoRoot, ["plugins", ...params.args]),
       label: params.label,
       phase: `lifecycle:${params.phase}`,
       pluginId: params.pluginId,
@@ -831,7 +831,7 @@ async function main() {
     toRepoRelativePath(repoRoot, path.join(options.outputDir, "qa-suite"));
   }
   fs.mkdirSync(options.outputDir, { recursive: true });
-  const runRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-gauntlet-"));
+  const runRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-plugin-gauntlet-"));
   let preserveRunRoot = options.keepRunRoot;
   try {
     const env = createIsolatedEnv(repoRoot, runRoot);

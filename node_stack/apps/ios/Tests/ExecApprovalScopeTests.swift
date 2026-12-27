@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ExecApprovalScopeTests {
     private static let scopes: [(json: String?, summary: String?, command: String?)] = [

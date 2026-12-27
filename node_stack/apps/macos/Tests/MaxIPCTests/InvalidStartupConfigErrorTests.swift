@@ -1,17 +1,17 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct InvalidStartupConfigErrorTests {
-    private let reported = "Cannot prepare client credentials with invalid config at /tmp/aurotrone.json. " +
+    private let reported = "Cannot prepare client credentials with invalid config at /tmp/max.json. " +
         "meta.migrations: Unrecognized key: \"unsupportedMarker\""
 
     @Test func `keeps the reported problems and ignores surrounding output`() throws {
-        let diagnostic = "warning: unrelated\n\(self.reported)\n[aurotrone] trailing line"
+        let diagnostic = "warning: unrelated\n\(self.reported)\n[max] trailing line"
 
         let error = try #require(InvalidStartupConfigError(diagnostic: diagnostic))
 
         #expect(error.detail ==
-            "/tmp/aurotrone.json. meta.migrations: Unrecognized key: \"unsupportedMarker\"")
+            "/tmp/max.json. meta.migrations: Unrecognized key: \"unsupportedMarker\"")
         #expect(error.localizedDescription.contains("unsupportedMarker"))
         #expect(!error.localizedDescription.contains("trailing line"))
     }
@@ -19,8 +19,8 @@ struct InvalidStartupConfigErrorTests {
     @Test func `offers both a compatible app and a doctor repair`() throws {
         let error = try #require(InvalidStartupConfigError(diagnostic: self.reported))
 
-        #expect(error.localizedDescription.contains("install a compatible Aurotrone app"))
-        #expect(error.localizedDescription.contains("aurotrone doctor --fix"))
+        #expect(error.localizedDescription.contains("install a compatible Max app"))
+        #expect(error.localizedDescription.contains("max doctor --fix"))
     }
 
     @Test func `bounds a very long report`() throws {

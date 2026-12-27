@@ -236,13 +236,13 @@ try {
     },
   });
   Object.assign(process.env, {
-    AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_HOME: fixture,
+    MAX_STATE_DIR: env.MAX_STATE_DIR,
+    MAX_CONFIG_PATH: configPath,
+    MAX_HOME: fixture,
   });
   const { createPluginStateKeyedStoreV2 } =
     await import("../../src/plugin-state/plugin-state-store.ts");
-  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
+  const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.ts");
   try {
     const seed = (
       namespace: string,
@@ -341,7 +341,7 @@ try {
       });
     }
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
   const networkGuard = path.join(fixture, "loopback-only.mjs");
   writeFileSync(
@@ -520,7 +520,7 @@ try {
         ),
       );
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
   }
   const phases = new Map<string, { requests: number; main: number; shapes: Map<string, number> }>();

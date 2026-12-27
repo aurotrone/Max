@@ -95,7 +95,7 @@ def prepare_owned_forum(identity):
         raise RuntimeError("LEASED_SUT_LOOKUP_MISMATCH")
     nonce = secrets.token_hex(6)
     creation = {
-        "@type": "createNewSupergroupChat", "title": f"Aurotrone binding {spec['runId']} {nonce}",
+        "@type": "createNewSupergroupChat", "title": f"Max binding {spec['runId']} {nonce}",
         "is_channel": False, "is_forum": False,
         "description": "Run-owned Telegram Test Server binding proof.",
         "location": None, "message_auto_delete_time": 0, "for_import": False,

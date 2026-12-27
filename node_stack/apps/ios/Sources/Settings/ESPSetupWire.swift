@@ -36,7 +36,7 @@ struct ESPSetupDiscovery: Codable, Equatable {
         else { throw ESPSetupError.unavailable("Enter the service name and proof shown on the device.") }
         self.ver = "v1"
         self.name = name
-        self.username = "aurotrone"
+        self.username = "max"
         self.pop = pop
         self.transport = "ble"
     }
@@ -48,7 +48,7 @@ struct ESPSetupDiscovery: Codable, Equatable {
     static func parse(_ input: String) -> Self? {
         guard input.utf8.count <= 512, let data = input.data(using: .utf8),
               let value = try? JSONDecoder().decode(Self.self, from: data),
-              value.ver == "v1", value.username == "aurotrone", value.transport == "ble",
+              value.ver == "v1", value.username == "max", value.transport == "ble",
               let checked = try? Self(name: value.name, pop: value.pop)
         else { return nil }
         return checked

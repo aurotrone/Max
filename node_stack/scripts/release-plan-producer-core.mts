@@ -68,9 +68,9 @@ type ReleasePlanProducerRequest =
     }
   | { operation: "verify-lock"; lockJson: string; params: ReleasePlanSource };
 
-const REPOSITORY = "aurotrone/aurotrone";
+const REPOSITORY = "max/Max";
 const VALIDATION_WORKFLOW_PATH = ".github/workflows/full-release-validation.yml";
-const PUBLICATION_WORKFLOW_PATH = ".github/workflows/aurotrone-release-publish.yml";
+const PUBLICATION_WORKFLOW_PATH = ".github/workflows/max-release-publish.yml";
 const NPM_CORE_PACKAGE_POLICY_PATH = "scripts/lib/npm-core-release-packages.json";
 const YAML_PACKAGE_VERSION = "2.9.1";
 const YAML_PACKAGE_INTEGRITY =
@@ -201,7 +201,7 @@ function withCandidateSnapshot<T>(
   candidateSha: string,
   callback: (snapshotRoot: string) => T,
 ): T {
-  const snapshotRoot = mkdtempSync(join(tmpdir(), "aurotrone-release-candidate-"));
+  const snapshotRoot = mkdtempSync(join(tmpdir(), "max-release-candidate-"));
   try {
     const patterns = [
       "package.json",
@@ -320,7 +320,7 @@ function collectCorePackagePolicy(document: unknown): CorePackagePolicy[] {
         !entry ||
         typeof entry !== "object" ||
         !/^packages\/[a-z0-9-]+$/u.test(entry.path) ||
-        !/^@aurotrone\/[a-z0-9-]+$/u.test(entry.name) ||
+        !/^@max\/[a-z0-9-]+$/u.test(entry.name) ||
         (entry.dependency !== undefined && entry.dependency !== entry.name),
     ) ||
     new Set(document.map((entry) => entry.path)).size !== document.length ||
@@ -368,7 +368,7 @@ function collectPackageInventory(
     }
     packages.set(manifest.name, entry);
   };
-  addPackage({ name: "aurotrone", version }, ["npm"], "package.json");
+  addPackage({ name: "max", version }, ["npm"], "package.json");
   const pluginCandidates = collectExtensionPackageJsonCandidates(snapshotRoot);
   for (const [target, plugins] of [
     ["aurohub", collectPublishablePluginPackagesFromCandidates(pluginCandidates, "aurohub")],
@@ -396,11 +396,11 @@ function collectPackageInventory(
     if (policy.dependency && typeof rootManifest.dependencies?.[policy.dependency] !== "string") {
       continue;
     }
-    if (!policy.dependency && manifest.aurotrone?.release?.publishToNpm !== true) {
+    if (!policy.dependency && manifest.max?.release?.publishToNpm !== true) {
       continue;
     }
     if (manifest.version !== version) {
-      throw new Error(`${policy.path} version must match aurotrone ${version}`);
+      throw new Error(`${policy.path} version must match max ${version}`);
     }
     if (manifest.name !== policy.name) {
       throw new Error(`${policy.path} must publish ${policy.name}`);

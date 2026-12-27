@@ -2,9 +2,9 @@ import Darwin
 import Foundation
 import SQLite3
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
-@testable import AurotroneNativeState
+@testable import Max
+@testable import MaxKit
+@testable import MaxNativeState
 
 @Suite(.testWaitLimit)
 @MainActor
@@ -13,10 +13,10 @@ struct ClientCredentialStartupTests {
         let fixture = try Fixture()
         defer { fixture.remove() }
         let refusal = "Refusing a forward database schema migration: this CLI is 2026.10.5 but the Gateway " +
-            "service runs 2026.10.4 from /opt/aurotrone; run aurotrone update (or the CLI from /opt/aurotrone)."
+            "service runs 2026.10.4 from /opt/max; run max update (or the CLI from /opt/max)."
         var environment = fixture.environment
         environment["TEST_EXIT_CODE"] = "1"
-        environment["TEST_STDERR"] = "[aurotrone] Reason: \(refusal)\nother diagnostic"
+        environment["TEST_STDERR"] = "[max] Reason: \(refusal)\nother diagnostic"
         do {
             try await ClientCredentialStartup.prepare(
                 root: fixture.executionRoot,
@@ -34,7 +34,7 @@ struct ClientCredentialStartupTests {
     func `startup uses the matching bundled owner and explicit execution root`(_ profileName: String) async throws {
         let fixture = try Fixture()
         defer { fixture.remove() }
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": profileName])
+        let profile = AppProfile(environment: ["MAX_PROFILE": profileName])
         try await ClientCredentialStartup.prepare(
             root: fixture.executionRoot,
             configURL: fixture.configURL,
@@ -68,7 +68,7 @@ struct ClientCredentialStartupTests {
                 profile: AppProfile(environment: [:]),
                 environment: environment)
             Issue.record("Failed credential preparation was reported as ready")
-        } catch let error as AurotroneNativeStateError {
+        } catch let error as MaxNativeStateError {
             #expect(error.message.contains("synthetic preparation failure"))
             #expect(error.code == .failure)
         }
@@ -82,8 +82,8 @@ struct ClientCredentialStartupTests {
         var environment = fixture.environment
         environment["TEST_EXIT_CODE"] = "1"
         environment["TEST_STDERR"] = """
-        [aurotrone] The CLI command failed.
-        [aurotrone] Another Aurotrone process is using the local client credentials. Wait for it to finish before trying again.
+        [max] The CLI command failed.
+        [max] Another Max process is using the local client credentials. Wait for it to finish before trying again.
         """
         do {
             try await ClientCredentialStartup.prepare(
@@ -93,12 +93,12 @@ struct ClientCredentialStartupTests {
                 profile: AppProfile(environment: [:]),
                 environment: environment)
             Issue.record("A busy credential database was reported as prepared")
-        } catch let error as AurotroneNativeStateError {
+        } catch let error as MaxNativeStateError {
             #expect(error.code == .busy)
             #expect(!error.isStateOwnerBusy)
             let alert = AppDelegate.credentialStartupAlert(for: error, installedService: nil)
-            #expect(alert.title == "Aurotrone client credentials are in use")
-            #expect(alert.message == "Reopen Aurotrone when the other operation finishes.")
+            #expect(alert.title == "Max client credentials are in use")
+            #expect(alert.message == "Reopen Max when the other operation finishes.")
         }
         #expect(!FileManager.default.fileExists(atPath: fixture.externalMarker.path))
     }
@@ -146,7 +146,7 @@ struct ClientCredentialStartupTests {
         var environment = fixture.environment
         environment["TEST_EXIT_CODE"] = "1"
         environment["TEST_STDERR"] =
-            "Aurotrone state database /fixture/state/aurotrone.sqlite uses newer schema version 40; " +
+            "Max state database /fixture/state/max.sqlite uses newer schema version 40; " +
             "this build supports 36."
 
         do {
@@ -158,11 +158,11 @@ struct ClientCredentialStartupTests {
                 environment: environment)
             Issue.record("An incompatible build was admitted to credential startup")
         } catch {
-            #expect(error.localizedDescription.contains("Install a compatible Aurotrone app"))
+            #expect(error.localizedDescription.contains("Install a compatible Max app"))
             #expect(error.localizedDescription.contains("schema 40"))
             #expect(error.localizedDescription.contains("schema 36"))
             let alert = AppDelegate.credentialStartupAlert(for: error, installedService: nil)
-            #expect(alert.title == "Aurotrone app update required")
+            #expect(alert.title == "Max app update required")
             #expect(alert.message == error.localizedDescription)
         }
         #expect(!FileManager.default.fileExists(atPath: fixture.externalMarker.path))
@@ -171,9 +171,9 @@ struct ClientCredentialStartupTests {
     @Test func `startup waits out state maintenance and admits unchanged credentials`() async throws {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let socket = AurotroneClientCredentialStore.SocketCredentials(
+        let socket = MaxClientCredentialStore.SocketCredentials(
             path: "~/fixture.sock", token: "synthetic-retained", updatedAtMs: 7)
-        let seeded = try AurotroneClientCredentialStore(rootURL: root)
+        let seeded = try MaxClientCredentialStore(rootURL: root)
         _ = try seeded.createSocketCredentials(socket)
         seeded.close()
         let maintenance = try Self.holdStateMaintenance(root: root)
@@ -217,13 +217,13 @@ struct ClientCredentialStartupTests {
         do {
             try await startup.value
             Issue.record("Expired maintenance wait was reported as admitted")
-        } catch let error as AurotroneNativeStateError {
+        } catch let error as MaxNativeStateError {
             #expect(error.code == .busy)
             #expect(error.isStateOwnerBusy)
             // Background launches print this and exit, so it must name the next step, not a wait.
             let alert = AppDelegate.credentialStartupAlert(for: error, installedService: nil)
-            #expect(alert.title == "Aurotrone state maintenance is still running")
-            #expect(alert.message == "Reopen Aurotrone after maintenance finishes.")
+            #expect(alert.title == "Max state maintenance is still running")
+            #expect(alert.message == "Reopen Max after maintenance finishes.")
             #expect(AppDelegate.credentialMaintenanceRetryPrompt.message == "Choose Retry when maintenance finishes.")
         }
         #expect(clock.sleepRegistrations == UInt64(ClientCredentialStartup.maintenanceRetryLimit))
@@ -240,8 +240,8 @@ struct ClientCredentialStartupTests {
     }
 
     @Test func `maintenance prompts require an interactive launch that permits activation`() {
-        let busy = AurotroneNativeStateError(stateOwnerBusy: "Maintenance")
-        let failure = AurotroneNativeStateError("Preparation failed")
+        let busy = MaxNativeStateError(stateOwnerBusy: "Maintenance")
+        let failure = MaxNativeStateError("Preparation failed")
         let launches: [[String]] = [
             [],
             ["--no-activate"],
@@ -259,17 +259,17 @@ struct ClientCredentialStartupTests {
     @Test func `a busy credential database does not enter the state maintenance wait`() async throws {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let owner = try AurotroneClientCredentialStore(rootURL: root)
+        let owner = try MaxClientCredentialStore(rootURL: root)
         defer { owner.close() }
         let clock = ManualTestClock()
         do {
             try await ClientCredentialStartup.admitAppRoots(identityRoot: root, executionRoot: root, clock: clock)
             Issue.record("A second credential owner was admitted")
-        } catch let error as AurotroneNativeStateError {
+        } catch let error as MaxNativeStateError {
             #expect(error.code == .busy)
             #expect(!error.isStateOwnerBusy)
             let alert = AppDelegate.credentialStartupAlert(for: error, installedService: nil)
-            #expect(alert.title == "Aurotrone client credentials are in use")
+            #expect(alert.title == "Max client credentials are in use")
         }
         #expect(clock.sleepRegistrations == 0)
         #expect(!DeviceCredentialAccess.owns(root: root))
@@ -279,9 +279,9 @@ struct ClientCredentialStartupTests {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
         // A real store left by a newer build: admission must refuse it at once, not wait.
-        try AurotroneClientCredentialStore(rootURL: root).close()
+        try MaxClientCredentialStore(rootURL: root).close()
         var handle: OpaquePointer?
-        try #require(sqlite3_open(AurotroneClientCredentialStore.databaseURL(rootURL: root).path, &handle) == SQLITE_OK)
+        try #require(sqlite3_open(MaxClientCredentialStore.databaseURL(rootURL: root).path, &handle) == SQLITE_OK)
         defer { sqlite3_close(handle) }
         try #require(sqlite3_exec(handle, "PRAGMA user_version=99", nil, nil, nil) == SQLITE_OK)
         sqlite3_close(handle)
@@ -291,9 +291,9 @@ struct ClientCredentialStartupTests {
             try await ClientCredentialStartup.admitAppRoots(identityRoot: root, executionRoot: root, clock: clock)
             Issue.record("An unsupported credential store was admitted")
         } catch {
-            #expect((error as? AurotroneNativeStateError)?.message.contains("schema version 99") == true)
+            #expect((error as? MaxNativeStateError)?.message.contains("schema version 99") == true)
             let recovery = AppDelegate.credentialStartupAlert(for: error, installedService: nil)
-            #expect(recovery.title == "Aurotrone client credentials need recovery")
+            #expect(recovery.title == "Max client credentials need recovery")
         }
         #expect(clock.sleepRegistrations == 0)
         #expect(!DeviceCredentialAccess.owns(root: root))
@@ -301,13 +301,13 @@ struct ClientCredentialStartupTests {
 
     /// The owner record a live CLI writes while it holds offline state maintenance.
     private static func holdStateMaintenance(root: URL) throws -> URL {
-        let owner = try AurotroneNativeStateAdmission.processOwnerURL(
-            databaseURL: root.appendingPathComponent("state/aurotrone.sqlite"), uid: getuid())
+        let owner = try MaxNativeStateAdmission.processOwnerURL(
+            databaseURL: root.appendingPathComponent("state/max.sqlite"), uid: getuid())
         try FileManager.default.createDirectory(
             at: owner.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONSerialization.data(withJSONObject: [
             "pid": getpid(), "createdAt": "2026-12-08T00:00:00.000Z",
-            "configPath": root.appendingPathComponent("aurotrone.json").path, "role": "sqlite-maintenance",
+            "configPath": root.appendingPathComponent("max.json").path, "role": "sqlite-maintenance",
         ]).write(to: owner)
         return owner
     }
@@ -315,25 +315,25 @@ struct ClientCredentialStartupTests {
     @Test func `Gateway replacement failure retains its update error`() {
         let failure = StaleGatewayServiceReplacement.Failure(message: "The replacement Gateway did not start.")
         let alert = AppDelegate.credentialStartupAlert(for: failure, installedService: nil)
-        #expect(alert.title == "Aurotrone could not update its Gateway")
+        #expect(alert.title == "Max could not update its Gateway")
         #expect(alert.message == failure.message)
     }
 
     @Test func `only a separately managed service is offered the CLI update`() {
         let refusal = ClientCredentialStartup.GatewayServiceSchemaRefusal(
             message: "Refusing a forward database schema migration: this CLI is 2026.10.5 but the Gateway " +
-                "service runs 2026.10.4 from /opt/aurotrone; run aurotrone update (or the CLI from /opt/aurotrone).")
+                "service runs 2026.10.4 from /opt/max; run max update (or the CLI from /opt/max).")
         let external = GatewayLaunchAgentManager.InstalledServiceCLI(
-            prefix: ["/opt/homebrew/bin/node", "/opt/homebrew/lib/node_modules/aurotrone/aurotrone.mjs"],
+            prefix: ["/opt/homebrew/bin/node", "/opt/homebrew/lib/node_modules/max/Max.mjs"],
             sqliteLibrary: nil)
         let alert = AppDelegate.credentialStartupAlert(for: refusal, installedService: external)
         #expect(alert.title == "The macOS app and Gateway are on different versions")
-        #expect(alert.message == "Run aurotrone update.")
+        #expect(alert.message == "Run max update.")
         let unknownService = AppDelegate.credentialStartupAlert(for: refusal, installedService: nil)
-        #expect(unknownService.title == "Aurotrone client credentials need recovery")
-        #expect(unknownService.message.contains("aurotrone doctor --fix"))
+        #expect(unknownService.title == "Max client credentials need recovery")
+        #expect(unknownService.message.contains("max doctor --fix"))
         let nativeError = AppDelegate.credentialStartupAlert(
-            for: AurotroneNativeStateError("Local client credential schema does not match version 1"),
+            for: MaxNativeStateError("Local client credential schema does not match version 1"),
             installedService: external)
         #expect(nativeError.title == unknownService.title)
         #expect(nativeError.message == unknownService.message)
@@ -345,7 +345,7 @@ struct ClientCredentialStartupTests {
         let installed = GatewayLaunchAgentManager.InstalledServiceCLI(
             prefix: [
                 root.appendingPathComponent("bin/bun").path,
-                root.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs").path,
+                root.appendingPathComponent("lib/node_modules/max/Max.mjs").path,
             ],
             sqliteLibrary: nil)
         #expect(installed.usesAppManagedCLI)
@@ -354,10 +354,10 @@ struct ClientCredentialStartupTests {
             launchAgentUsesManagedCLI: installed.usesAppManagedCLI,
             gatewayUpdateChannel: paused ? nil : "extended-stable", installPolicy: nil,
             launchAgentWriteDisabled: false))
-        let refusal = ClientCredentialStartup.GatewayServiceSchemaRefusal(message: "run aurotrone update")
+        let refusal = ClientCredentialStartup.GatewayServiceSchemaRefusal(message: "run max update")
         let alert = AppDelegate.credentialStartupAlert(for: refusal, installedService: installed)
-        #expect(alert.title == "Aurotrone client credentials need recovery")
-        #expect(alert.message.contains("aurotrone doctor --fix"))
+        #expect(alert.title == "Max client credentials need recovery")
+        #expect(alert.message.contains("max doctor --fix"))
     }
 
     private struct Fixture {
@@ -376,11 +376,11 @@ struct ClientCredentialStartupTests {
             do {
                 let app = root.appendingPathComponent("Moved App.app")
                 let runtime = app.appendingPathComponent("Contents/Resources/runtime")
-                let package = runtime.appendingPathComponent("lib/node_modules/aurotrone")
+                let package = runtime.appendingPathComponent("lib/node_modules/max")
                 let executionRoot = root.appendingPathComponent("execution root")
                 let configURL = root.appendingPathComponent("selected config.json")
                 let capture = root.appendingPathComponent("preparation.txt")
-                let external = root.appendingPathComponent("external/aurotrone")
+                let external = root.appendingPathComponent("external/max")
                 let externalMarker = root.appendingPathComponent("external-called")
                 for directory in [
                     app.appendingPathComponent("Contents/MacOS"),
@@ -393,14 +393,14 @@ struct ClientCredentialStartupTests {
                 }
                 let commit = String(repeating: "a", count: 40)
                 let info: [String: Any] = [
-                    "CFBundleIdentifier": "ai.aurotrone.credential-startup-tests",
-                    "CFBundleExecutable": "Aurotrone",
+                    "CFBundleIdentifier": "ai.max.credential-startup-tests",
+                    "CFBundleExecutable": "Max",
                     "CFBundlePackageType": "APPL",
                     "CFBundleShortVersionString": "2026.10.5",
                     "CFBundleVersion": "1",
-                    "AurotroneGitCommit": commit,
-                    "AurotroneBuildTimestamp": "2026-10-20T00:00:00.000Z",
-                    "AurotroneRuntimeBuildID": "credential-fixture",
+                    "MaxGitCommit": commit,
+                    "MaxBuildTimestamp": "2026-10-20T00:00:00.000Z",
+                    "MaxRuntimeBuildID": "credential-fixture",
                 ]
                 try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
                     .write(to: app.appendingPathComponent("Contents/Info.plist"))
@@ -418,13 +418,13 @@ struct ClientCredentialStartupTests {
                 }
                 try Data().write(to: runtime.appendingPathComponent("lib/libsqlite3.dylib"))
                 try """
-                printf '%s\\n' "$AUROTRONE_STATE_DIR" "$AUROTRONE_CONFIG_PATH" "$AUROTRONE_PROFILE" \\
-                  "$AUROTRONE_SQLITE_LIBRARY" "$@" > "$TEST_CAPTURE"
+                printf '%s\\n' "$MAX_STATE_DIR" "$MAX_CONFIG_PATH" "$MAX_PROFILE" \\
+                  "$MAX_SQLITE_LIBRARY" "$@" > "$TEST_CAPTURE"
                 if [ "${TEST_EXIT_CODE:-0}" != 0 ]; then
                   printf '%s\\n' "${TEST_STDERR:-synthetic preparation failure}" >&2
                   exit "$TEST_EXIT_CODE"
                 fi
-                """.write(to: package.appendingPathComponent("aurotrone.mjs"), atomically: true, encoding: .utf8)
+                """.write(to: package.appendingPathComponent("max.mjs"), atomically: true, encoding: .utf8)
                 self.root = root
                 self.app = app
                 self.bundle = try #require(Bundle(url: app))
@@ -436,9 +436,9 @@ struct ClientCredentialStartupTests {
                 self.environment = [
                     "HOME": root.path,
                     "PATH": external.deletingLastPathComponent().path,
-                    "AUROTRONE_PROFILE": "wrong-inherited-profile",
-                    "AUROTRONE_STATE_DIR": root.appendingPathComponent("wrong-state").path,
-                    "AUROTRONE_CONFIG_PATH": root.appendingPathComponent("wrong-config").path,
+                    "MAX_PROFILE": "wrong-inherited-profile",
+                    "MAX_STATE_DIR": root.appendingPathComponent("wrong-state").path,
+                    "MAX_CONFIG_PATH": root.appendingPathComponent("wrong-config").path,
                     "TEST_CAPTURE": capture.path,
                     "TEST_EXTERNAL_MARKER": externalMarker.path,
                 ]

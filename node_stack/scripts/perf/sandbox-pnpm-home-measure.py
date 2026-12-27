@@ -3,7 +3,7 @@
 
 Prerequisites: a disposable Docker sandbox with a writable btrfs workspace, its
 privileged fixture container exposing that workspace, GNU time, the pinned pnpm,
-and a trusted git archive of Aurotrone. The sandbox must already have its normal
+and a trusted git archive of Max. The sandbox must already have its normal
 workspace-HOME store warmed by one full install. No production data is needed.
 
 Pass before/after JSON captures of resolvePreparedExecEnvironment as arrays of
@@ -71,7 +71,7 @@ def main():
     rig_workspace = pathlib.PurePosixPath(args.rig_workspace)
     campaign_name = "pnpm-home-" + output.name
     assert campaign_name.replace("-", "").replace("_", "").isalnum()
-    relative = pathlib.PurePosixPath(".aurotrone/tmp") / campaign_name
+    relative = pathlib.PurePosixPath(".max/tmp") / campaign_name
     campaign = rig_workspace / relative
     run(rig + ["mkdir", str(campaign)])
     run(rig + ["chown", args.uid, str(campaign)])

@@ -1,7 +1,7 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.chat.ChatFastMode
-import ai.aurotrone.app.chat.ChatThinkingLevelOption
+import ai.max.app.chat.ChatFastMode
+import ai.max.app.chat.ChatThinkingLevelOption
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -38,7 +38,7 @@ data class GatewayModelSummary(
         "codex", "codex-cli" -> "Codex"
         "claude-cli" -> "Claude CLI"
         "google-gemini-cli" -> "Gemini CLI"
-        "aurotrone" -> "Aurotrone"
+        "max" -> "Max"
         else -> null
       }
     }

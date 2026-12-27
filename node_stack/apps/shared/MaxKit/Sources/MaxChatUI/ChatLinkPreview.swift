@@ -810,21 +810,21 @@ struct ChatLinkPreviewContent: View {
                 Text(verbatim: String(
                     format: String(localized: "Preview · %@"),
                     self.domain))
-                    .font(AurotroneChatTypography.captionSemiBold)
-                    .foregroundStyle(AurotroneChatTheme.assistantText.opacity(0.65))
+                    .font(MaxChatTypography.captionSemiBold)
+                    .foregroundStyle(MaxChatTheme.assistantText.opacity(0.65))
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.down")
-                    .foregroundStyle(AurotroneChatTheme.assistantText.opacity(0.65))
+                    .foregroundStyle(MaxChatTheme.assistantText.opacity(0.65))
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(AurotroneChatTheme.subtleCard)
+            .background(MaxChatTheme.subtleCard)
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(AurotroneChatTheme.divider, lineWidth: 1))
+                    .strokeBorder(MaxChatTheme.divider, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(
@@ -848,29 +848,29 @@ struct ChatLinkPreviewContent: View {
                         .accessibilityHidden(true)
                 }
                 Text(self.domain)
-                    .font(AurotroneChatTypography.caption2)
-                    .foregroundStyle(AurotroneChatTheme.assistantText.opacity(0.65))
+                    .font(MaxChatTypography.caption2)
+                    .foregroundStyle(MaxChatTheme.assistantText.opacity(0.65))
                     .lineLimit(1)
                 switch self.currentModel?.result {
                 case nil:
                     Text("Loading preview…")
-                        .font(AurotroneChatTypography.caption)
-                        .foregroundStyle(AurotroneChatTheme.assistantText.opacity(0.65))
+                        .font(MaxChatTypography.caption)
+                        .foregroundStyle(MaxChatTheme.assistantText.opacity(0.65))
                 case .failed:
                     Text("No preview available")
-                        .font(AurotroneChatTypography.callout)
-                        .foregroundStyle(AurotroneChatTheme.assistantText.opacity(0.65))
+                        .font(MaxChatTypography.callout)
+                        .foregroundStyle(MaxChatTheme.assistantText.opacity(0.65))
                 case let .loaded(metadata):
                     if let title = metadata.title {
                         Text(title)
-                            .font(AurotroneChatTypography.footnoteSemiBold)
-                            .foregroundStyle(AurotroneChatTheme.assistantText)
+                            .font(MaxChatTypography.footnoteSemiBold)
+                            .foregroundStyle(MaxChatTheme.assistantText)
                             .lineLimit(2)
                     }
                     if let description = metadata.description {
                         Text(description)
-                            .font(AurotroneChatTypography.caption)
-                            .foregroundStyle(AurotroneChatTheme.assistantText.opacity(0.65))
+                            .font(MaxChatTypography.caption)
+                            .foregroundStyle(MaxChatTheme.assistantText.opacity(0.65))
                             .lineLimit(1)
                     }
                 }
@@ -878,11 +878,11 @@ struct ChatLinkPreviewContent: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
-            .background(AurotroneChatTheme.subtleCard)
+            .background(MaxChatTheme.subtleCard)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(AurotroneChatTheme.divider, lineWidth: 1))
+                    .strokeBorder(MaxChatTheme.divider, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(

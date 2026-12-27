@@ -1,11 +1,11 @@
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct QRScannerResultHandoffTests {
     @Test func `scanner purposes keep device discovery out of Gateway setup`() throws {
-        let payload = #"{"ver":"v1","name":"PROV_OC_1234ABCD","username":"aurotrone","pop":"00112233445566778899AABBCCDDEEFF","transport":"ble"}"#
+        let payload = #"{"ver":"v1","name":"PROV_OC_1234ABCD","username":"max","pop":"00112233445566778899AABBCCDDEEFF","transport":"ble"}"#
         let discovery = try #require(ESPSetupDiscovery.parse(payload))
         #expect(QRScannerPurpose.gateway.parse(payload) == nil)
         #expect(QRScannerPurpose.espDevice.parse("wss://gateway.example.com:443") == nil)
@@ -84,7 +84,7 @@ struct OnboardingQRCodeCompletionTests {
         host: "gateway.example.com",
         port: 443,
         tls: true,
-        contextPath: "/aurotrone",
+        contextPath: "/max",
         bootstrapToken: "bootstrap",
         token: nil,
         password: nil)
@@ -94,9 +94,9 @@ struct OnboardingQRCodeCompletionTests {
         completion.stage(Self.link)
 
         #expect(completion.destination(
-            connectedStableID: "manual|gateway.example.com|443|/aurotrone") == .mainUI)
+            connectedStableID: "manual|gateway.example.com|443|/max") == .mainUI)
         #expect(completion.destination(
-            connectedStableID: "manual|gateway.example.com|443|/aurotrone") == .successScreen)
+            connectedStableID: "manual|gateway.example.com|443|/max") == .successScreen)
     }
 
     @Test func `different gateway falls back to success screen and consumes scanned completion`() {
@@ -106,7 +106,7 @@ struct OnboardingQRCodeCompletionTests {
         #expect(completion.destination(
             connectedStableID: "manual|different.example.com|443") == .successScreen)
         #expect(completion.destination(
-            connectedStableID: "manual|gateway.example.com|443|/aurotrone") == .successScreen)
+            connectedStableID: "manual|gateway.example.com|443|/max") == .successScreen)
     }
 
     @Test func `cancelled scanned completion retains success screen for same gateway`() {
@@ -115,7 +115,7 @@ struct OnboardingQRCodeCompletionTests {
         completion.cancel()
 
         #expect(completion.destination(
-            connectedStableID: "manual|gateway.example.com|443|/aurotrone") == .successScreen)
+            connectedStableID: "manual|gateway.example.com|443|/max") == .successScreen)
     }
 
     @Test func `manual connection retains success screen`() {

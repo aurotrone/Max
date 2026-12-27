@@ -1,25 +1,25 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 
 /// The server stores message subscriptions on the operator socket, not on a SwiftUI presentation.
 actor IOSChatMessageSubscriptions {
-    private var owners: [UUID: AurotroneChatSessionTarget] = [:]
+    private var owners: [UUID: MaxChatSessionTarget] = [:]
     private var route: GatewayNodeSessionRoute?
-    private var subscribed: Set<AurotroneChatSessionTarget> = []
+    private var subscribed: Set<MaxChatSessionTarget> = []
     private var tail: Task<Void, Error>?
     private var rejectsOpeningPage = false
 
     @discardableResult
     func update(
         owner: UUID,
-        target: AurotroneChatSessionTarget?,
+        target: MaxChatSessionTarget?,
         gateway: GatewayNodeSession,
-        requestingOpeningPage: Bool = false) async throws -> AurotroneChatOpeningPage?
+        requestingOpeningPage: Bool = false) async throws -> MaxChatOpeningPage?
     {
         let previous = self.tail
-        let attach = Task<(page: AurotroneChatOpeningPage?, retired: Set<AurotroneChatSessionTarget>), Error> {
+        let attach = Task<(page: MaxChatOpeningPage?, retired: Set<MaxChatSessionTarget>), Error> {
             _ = await previous?.result
             self.owners[owner] = target
             guard let route = await gateway.currentRoute() else {
@@ -33,11 +33,11 @@ actor IOSChatMessageSubscriptions {
                 self.rejectsOpeningPage = false
                 self.subscribed.removeAll()
             }
-            var page: AurotroneChatOpeningPage?
+            var page: MaxChatOpeningPage?
             let desired = Set(self.owners.values)
             // Attach before retiring: the visible chat must receive its events even if release fails.
             for scope in desired.subtracting(self.subscribed) {
-                let request = AurotroneChatGatewayRequests.subscribeSessionMessages(
+                let request = MaxChatGatewayRequests.subscribeSessionMessages(
                     sessionKey: scope.sessionKey, agentID: scope.agentID)
                 let approvals = await Self.mayReceiveApprovals(gateway: gateway, route: route)
                 var params = request.params
@@ -90,7 +90,7 @@ actor IOSChatMessageSubscriptions {
             let retired = try await attach.value.retired
             guard let route = self.route else { return }
             for scope in retired {
-                let subscription = AurotroneChatGatewayRequests.subscribeSessionMessages(
+                let subscription = MaxChatGatewayRequests.subscribeSessionMessages(
                     sessionKey: scope.sessionKey, agentID: scope.agentID)
                 _ = try await gateway.request(
                     method: "sessions.messages.unsubscribe",
@@ -106,11 +106,11 @@ actor IOSChatMessageSubscriptions {
         return nil
     }
 
-    private static func decodeOpeningPage(_ data: Data) -> AurotroneChatHistoryPayload? {
+    private static func decodeOpeningPage(_ data: Data) -> MaxChatHistoryPayload? {
         struct Response: Decodable {
             struct History: Decodable {
                 let ok: Bool
-                let payload: AurotroneChatHistoryPayload?
+                let payload: MaxChatHistoryPayload?
             }
 
             let subscribed: Bool

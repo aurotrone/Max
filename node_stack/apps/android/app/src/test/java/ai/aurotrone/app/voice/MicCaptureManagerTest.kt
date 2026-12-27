@@ -1,6 +1,6 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
-import ai.aurotrone.app.gateway.ChatSendAck
+import ai.max.app.gateway.ChatSendAck
 import android.Manifest
 import android.media.AudioRecord
 import kotlinx.coroutines.CancellationException

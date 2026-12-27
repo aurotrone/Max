@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct DashboardGatewaySetupCoordinatorTests {
@@ -53,7 +53,7 @@ struct DashboardGatewaySetupCoordinatorTests {
     @Test func `accept persists primary and opens connection settings`() async {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             let state = AppState(preview: true)
             state._testEnableGatewayConfigSync()
             var openedSettings = 0
@@ -72,7 +72,7 @@ struct DashboardGatewaySetupCoordinatorTests {
 
             await coordinator.handle(link)
 
-            let root = AurotroneConfigFile.loadDict()
+            let root = MaxConfigFile.loadDict()
             #expect(GatewayRemoteConfig.resolveGatewayUrl(root: root) == link.websocketURL)
             #expect(GatewayRemoteConfig.resolveTokenString(root: root) == "fixture-token")
             #expect(openedSettings == 1)
@@ -118,8 +118,8 @@ struct DashboardGatewaySetupCoordinatorTests {
     func `setup confirmation cannot replace a newer primary selection`(fileEdit: Bool) async {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(AurotroneConfigFile.saveDict([
+        await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
+            #expect(MaxConfigFile.saveDict([
                 "gateway": ["mode": "remote", "remote": [
                     "transport": "direct", "url": "wss://previous.example:443", "token": "previous-token",
                 ]],
@@ -132,15 +132,15 @@ struct DashboardGatewaySetupCoordinatorTests {
                 adapter: DashboardPrimaryGatewayAdapter(state: state),
                 confirm: { _, _ in
                     if fileEdit {
-                        var root = AurotroneConfigFile.loadDict()
+                        var root = MaxConfigFile.loadDict()
                         var gateway = root["gateway"] as? [String: Any] ?? [:]
                         var remote = gateway["remote"] as? [String: Any] ?? [:]
                         remote["url"] = "wss://newer.example:443"
                         remote["token"] = "newer-token"
                         gateway["remote"] = remote
                         root["gateway"] = gateway
-                        #expect(AurotroneConfigFile.saveDict(root))
-                        #expect(GatewayRemoteConfig.resolveUrlString(root: AurotroneConfigFile.loadDict()) ==
+                        #expect(MaxConfigFile.saveDict(root))
+                        #expect(GatewayRemoteConfig.resolveUrlString(root: MaxConfigFile.loadDict()) ==
                             "wss://newer.example:443")
                     } else {
                         state.remoteUrl = "wss://newer.example:443"
@@ -163,7 +163,7 @@ struct DashboardGatewaySetupCoordinatorTests {
             #expect(errors.count == 1)
             #expect(!errors.contains { $0.contains("fixture-token") })
             #expect(openedSettings == 0)
-            let root = AurotroneConfigFile.loadDict()
+            let root = MaxConfigFile.loadDict()
             #expect(GatewayRemoteConfig.resolveUrlString(root: root) == "wss://newer.example:443")
         }
     }

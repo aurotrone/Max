@@ -1,15 +1,15 @@
 import Foundation
 import GRDB
-import AurotroneChatUI
+import MaxChatUI
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 final class SettingsAccountCacheTests: XCTestCase {
     func testOpeningCacheWithoutSettingsTableKeepsExistingSessions() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        _ = try AurotroneClientDatabases(directoryURL: directory)
-        let cacheURL = directory.appendingPathComponent(AurotroneClientDatabases.gatewayCacheFilename)
+        _ = try MaxClientDatabases(directoryURL: directory)
+        let cacheURL = directory.appendingPathComponent(MaxClientDatabases.gatewayCacheFilename)
         do {
             let oldCache = try DatabaseQueue(path: cacheURL.path)
             try oldCache.write { db in
@@ -21,7 +21,7 @@ final class SettingsAccountCacheTests: XCTestCase {
             }
         }
 
-        let reopened = try AurotroneClientDatabases(directoryURL: directory)
+        let reopened = try MaxClientDatabases(directoryURL: directory)
         XCTAssertNil(try reopened.store(gatewayID: "home").settingsProfile(binding: "pair-a", profileID: nil))
         let cache = try DatabaseQueue(path: cacheURL.path)
         let savedKey = try cache.read { db in
@@ -33,11 +33,11 @@ final class SettingsAccountCacheTests: XCTestCase {
     func testRestoresOnlyTheSamePairingAndProfileUntilClearCache() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let saved = AurotroneCachedSettingsProfile(
+        let saved = MaxCachedSettingsProfile(
             id: "avery", name: "Avery", detail: nil, avatarRevision: 1, avatar: Data([1]))
-        let db = try AurotroneClientDatabases(directoryURL: directory)
+        let db = try MaxClientDatabases(directoryURL: directory)
         try await db.store(gatewayID: "home").storeSettingsProfile(saved, binding: "pair-a")
-        let reopened = try AurotroneClientDatabases(directoryURL: directory)
+        let reopened = try MaxClientDatabases(directoryURL: directory)
         let home = reopened.store(gatewayID: "home")
         XCTAssertEqual(try home.settingsProfile(binding: "pair-a", profileID: "avery"), saved)
         XCTAssertEqual(try home.settingsProfile(binding: "pair-a", profileID: nil), saved)

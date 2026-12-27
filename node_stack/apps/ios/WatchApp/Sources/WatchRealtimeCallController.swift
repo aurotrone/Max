@@ -1,7 +1,7 @@
 import Foundation
 import Observation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import Synchronization
 
 @MainActor
@@ -99,7 +99,7 @@ final class WatchRealtimeCallController {
         return self
             .end(
                 message: String(
-                    localized: "Connection stopped in the background. Keep Aurotrone on screen until connected."))
+                    localized: "Connection stopped in the background. Keep Max on screen until connected."))
     }
 
     private func resetPresentation() {
@@ -185,9 +185,9 @@ final class WatchRealtimeCallController {
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "aurotrone-watchos",
+            clientId: "max-watchos",
             clientMode: "node",
-            clientDisplayName: "Aurotrone Watch Voice",
+            clientDisplayName: "Max Watch Voice",
             deviceIdentityProfile: .primary,
             deviceAuthGatewayID: attempt.call.connection.gatewayID)
         let events = attempt.continuation
@@ -206,7 +206,7 @@ final class WatchRealtimeCallController {
                         BridgeInvokeResponse(
                             id: request.id,
                             ok: false,
-                            error: AurotroneNodeError(
+                            error: MaxNodeError(
                                 code: .unavailable,
                                 message: "Voice connection has no node commands."))
                     },

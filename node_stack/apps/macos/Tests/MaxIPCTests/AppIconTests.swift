@@ -1,5 +1,5 @@
 import AppKit
-@testable import Aurotrone
+@testable import Max
 import Testing
 
 @MainActor

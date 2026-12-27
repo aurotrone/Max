@@ -1,14 +1,14 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatSessionSidebarModelTests {
-    private typealias SessionRow = AurotroneChatSessionEntry
+    private typealias SessionRow = MaxChatSessionEntry
 
     @Test func `conversation clock prefers the latest valid activity`() {
-        var row = AurotroneChatSessionEntry(key: "draft", updatedAt: 900)
+        var row = MaxChatSessionEntry(key: "draft", updatedAt: 900)
         row.createdAt = 50
         row.lastActivityAt = 300
         row.lastInteractionAt = 500
@@ -23,7 +23,7 @@ struct ChatSessionSidebarModelTests {
     }
 
     @Test func `explicit group placement wins over ancestry while folding stays within each section`() throws {
-        let sessions = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
+        let sessions = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"parent","category":"A","childSessions":["child"]},
           {"key":"child","category":"B","parentSessionKey":"parent","childSessions":["grandchild"]},
@@ -44,8 +44,8 @@ struct ChatSessionSidebarModelTests {
         #expect(recent.first?.children.map(\.id) == ["grandchild"])
     }
 
-    private func mixedRoster() throws -> [AurotroneChatSessionEntry] {
-        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
+    private func mixedRoster() throws -> [MaxChatSessionEntry] {
+        try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"agent:main:main","createdAt":900,"updatedAt":900,"childSessions":["child"]},
           {"key":"older","createdAt":100,"updatedAt":800},
@@ -121,11 +121,11 @@ struct ChatSessionSidebarModelTests {
             sessions[index].category = "Work"
         }
         var order = ChatSessionSidebarModel.ObservedOrder()
-        order.observe(sessions.map(AurotroneChatSessionSidebarData.identity))
+        order.observe(sessions.map(MaxChatSessionSidebarData.identity))
         // A transient paging gap and a reordered refresh must not reverse tied rows.
-        order.observe([AurotroneChatSessionSidebarData.identity(SessionRow(key: "older"))])
+        order.observe([MaxChatSessionSidebarData.identity(SessionRow(key: "older"))])
         sessions.reverse()
-        order.observe(sessions.map(AurotroneChatSessionSidebarData.identity))
+        order.observe(sessions.map(MaxChatSessionSidebarData.identity))
         for (sort, expected) in [
             (ChatSessionSidebarModel.Sort.created, ["newer", "older", "z-tie", "a-tie", "missing"]),
             (.updated, ["missing", "older", "newer", "a-tie", "z-tie"]),
@@ -161,7 +161,7 @@ struct ChatSessionSidebarModelTests {
     }
 
     @Test func `sidebar system classification uses exact provenance and explicit names only`() throws {
-        let rows = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data(#"""
+        let rows = try JSONDecoder().decode([MaxChatSessionEntry].self, from: Data(#"""
         [
           {"key":"display","createdVia":"run","displayName":"Named"},
           {"key":"subject","createdVia":"internal","subject":"Named"},
@@ -175,7 +175,7 @@ struct ChatSessionSidebarModelTests {
             "display", "subject", "legacy", "case",
         ])
         let original = try self.mixedRoster()
-        let cached = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: JSONEncoder().encode(original))
+        let cached = try JSONDecoder().decode([MaxChatSessionEntry].self, from: JSONEncoder().encode(original))
         #expect(cached == original)
         #expect(cached.first?.createdAt == 900)
         #expect(cached.first(where: { $0.key == "probe" })?.createdActor?.type == "system")
@@ -216,7 +216,7 @@ struct ChatSessionSidebarModelTests {
     #endif
 
     @Test func `activity expires attention without mistaking child work for its finished parent`() {
-        let status = AurotroneChatSessionAgentStatus(note: "Choose a destination", expiresAt: 2000, attention: "hand")
+        let status = MaxChatSessionAgentStatus(note: "Choose a destination", expiresAt: 2000, attention: "hand")
         let parent = SessionRow(
             key: "agent:research:parent",
             agentStatus: status,
@@ -259,7 +259,7 @@ struct ChatSessionSidebarModelTests {
     }
 
     @Test func `message previews use recent visible prose and omit hidden reasoning and tool rows`() {
-        let answer = AurotroneChatMessage(role: "assistant", content: [
+        let answer = MaxChatMessage(role: "assistant", content: [
             .init(
                 type: "text",
                 text: "<think>Private reasoning</think>**Ready** to review.\nNext step.",
@@ -267,11 +267,11 @@ struct ChatSessionSidebarModelTests {
                 fileName: nil,
                 content: nil),
         ], timestamp: 1)
-        let tool = AurotroneChatMessage(role: "tool", content: [
+        let tool = MaxChatMessage(role: "tool", content: [
             .init(type: "text", text: "Internal tool output", mimeType: nil, fileName: nil, content: nil),
         ], timestamp: 2)
         #expect(ChatSessionSidebarModel.messagePreview(from: [answer, tool]) == "Ready to review. Next step.")
-        let long = AurotroneChatMessage(role: "user", content: [
+        let long = MaxChatMessage(role: "user", content: [
             .init(
                 type: "text",
                 text: String(repeating: "word ", count: 10000),
@@ -336,7 +336,7 @@ struct ChatSessionSidebarModelTests {
                 SessionRow(key: "recent", updatedAt: 50),
             ],
             currentSessionKey: "recent",
-            groups: [AurotroneChatSessionGroup(name: "Projects", position: 0)],
+            groups: [MaxChatSessionGroup(name: "Projects", position: 0)],
             query: "")
 
         #expect(sections.map(\.id) == ["group:Projects", "recent"])
@@ -362,7 +362,7 @@ struct ChatSessionSidebarModelTests {
                 SessionRow(key: "recent"),
             ],
             currentSessionKey: "recent",
-            groups: [AurotroneChatSessionGroup(name: "Projects", position: 0)],
+            groups: [MaxChatSessionGroup(name: "Projects", position: 0)],
             query: "")
 
         #expect(sections.map(\.id) == ["pinned", "group:Projects", "recent"])
@@ -378,7 +378,7 @@ struct ChatSessionSidebarModelTests {
                 SessionRow(key: "spaces", category: " Projects "),
             ],
             currentSessionKey: "exact",
-            groups: [AurotroneChatSessionGroup(name: "Projects", position: 0)],
+            groups: [MaxChatSessionGroup(name: "Projects", position: 0)],
             query: "")
 
         #expect(sections.map(\.id) == ["group:Projects", "recent"])
@@ -416,7 +416,7 @@ struct ChatSessionSidebarModelTests {
     }
 
     @Test func `archive query presentation opts in without changing default visibility`() throws {
-        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[{"key":"active","archived":false},{"key":"archived","archived":true}]}
         """#.utf8)).sessions
         func keys(_ options: ChatSessionSidebarModel.ViewOptions?) -> Set<String> {
@@ -597,7 +597,7 @@ struct ChatSessionSidebarModelTests {
             #"{"key":"agent:ops:thread","label":"agent:ops:thread","displayName":"agent:ops:thread","derivedTitle":"Derived"}"#,
             "Derived"),
         (
-            #"{"key":"agent:ops:thread","worktree":{"branch":"aurotrone/topic","repoRoot":"/repo/project/"},"derivedTitle":"Derived"}"#,
+            #"{"key":"agent:ops:thread","worktree":{"branch":"max/topic","repoRoot":"/repo/project/"},"derivedTitle":"Derived"}"#,
             "project ⎇ topic"),
         (
             #"{"key":"agent:ops:thread","repository":{"url":"https://example.test/project.git","branch":"main"},"derivedTitle":"Derived"}"#,
@@ -627,24 +627,24 @@ struct ChatSessionSidebarModelTests {
         wire: String,
         expected: String) throws
     {
-        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(wire.utf8))
+        let session = try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(wire.utf8))
         #expect(ChatSessionSidebarModel.sidebarDisplayName(for: session) == expected)
     }
 
     @Test(arguments: [
         (
-            #"{"key":"work","worktree":{"branch":"aurotrone/topic","repoRoot":"C:\\repo\\project\\"},"execNode":"node-1234567890ab"}"#,
+            #"{"key":"work","worktree":{"branch":"max/topic","repoRoot":"C:\\repo\\project\\"},"execNode":"node-1234567890ab"}"#,
             "project ⎇ topic · node-…90ab"),
         (
-            #"{"key":"work","repository":{"url":"https://example.test/project.git","branch":"aurotrone/cloud-task"}}"#,
-            "project ⎇ aurotrone/cloud-task"),
+            #"{"key":"work","repository":{"url":"https://example.test/project.git","branch":"max/cloud-task"}}"#,
+            "project ⎇ max/cloud-task"),
         (#"{"key":"work","execNode":"11c38726acc6fac280357576c87acc6fac280357"}"#, "…0357"),
     ])
     func `mac sidebar work subtitles retain repository branches and shorten node ids`(
         wire: String,
         expected: String) throws
     {
-        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(wire.utf8))
+        let session = try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(wire.utf8))
         #expect(ChatSessionSidebarModel.sidebarWorkSubtitle(for: session) == expected)
     }
     #endif
@@ -665,36 +665,36 @@ struct ChatSessionSidebarModelTests {
         let androidStamp = SessionRow(
             key: "agent:main:node-1234567890ab",
             displayName: "Generated title",
-            autoLabel: "Aurotrone App · Pixel · 1234567890ab")
+            autoLabel: "Max App · Pixel · 1234567890ab")
         #expect(ChatSessionSidebarModel.displayName(for: androidStamp) == "Generated title")
         let unnamedAndroidSession = SessionRow(
             key: "agent:main:node-1234567890ab",
-            autoLabel: "Aurotrone App · Pixel · 1234567890ab")
+            autoLabel: "Max App · Pixel · 1234567890ab")
         #expect(
             ChatSessionSidebarModel.displayName(for: unnamedAndroidSession)
-                == "Aurotrone App · Pixel · 1234567890ab")
+                == "Max App · Pixel · 1234567890ab")
 
         for label in [
-            "Aurotrone App",
-            "Aurotrone App · 1234567890ab",
-            "Aurotrone App · Pixel · 1234567890ab",
-            "Aurotrone App · Release planning · 1234567890ab",
+            "Max App",
+            "Max App · 1234567890ab",
+            "Max App · Pixel · 1234567890ab",
+            "Max App · Release planning · 1234567890ab",
         ] {
             let manuallyNamed = SessionRow(
                 key: "agent:main:node-1234567890ab",
                 displayName: "Generated title",
                 label: label,
-                autoLabel: "Aurotrone App · Pixel · 1234567890ab")
+                autoLabel: "Max App · Pixel · 1234567890ab")
             #expect(ChatSessionSidebarModel.displayName(for: manuallyNamed) == label)
         }
 
         let manualPrefix = SessionRow(
             key: "agent:main:dashboard:fresh",
             displayName: "Generated title",
-            label: "Aurotrone App · Release planning")
+            label: "Max App · Release planning")
         #expect(
             ChatSessionSidebarModel.displayName(for: manualPrefix)
-                == "Aurotrone App · Release planning")
+                == "Max App · Release planning")
     }
 
     @Test func `delete excludes main aliases and allows ordinary or selected global sessions`() {
@@ -727,12 +727,12 @@ struct ChatSessionSidebarModelTests {
           "startedAt": 1700000001000,
           "endedAt": 1700000003000,
           "runtimeMs": 2000,
-          "agentRuntime": {"id": "codex", "fallback": "aurotrone", "source": "session"},
+          "agentRuntime": {"id": "codex", "fallback": "max", "source": "session"},
           "worktree": {"id": "wt-1", "branch": "feature/chat", "repoRoot": "/repo"}
         }
         """.data(using: .utf8))
 
-        let entry = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: data)
+        let entry = try JSONDecoder().decode(MaxChatSessionEntry.self, from: data)
 
         #expect(entry.parentSessionKey == "agent:main:main")
         #expect(entry.classification == "subagent")
@@ -755,7 +755,7 @@ struct ChatSessionSidebarModelTests {
     }
 
     @Test func `inspector derives gateway metadata without composer overrides`() {
-        let session = AurotroneChatSessionEntry(
+        let session = MaxChatSessionEntry(
             key: "agent:reviewer:child",
             kind: "subagent",
             displayName: "Review",
@@ -767,12 +767,12 @@ struct ChatSessionSidebarModelTests {
             model: "gpt-5.6",
             category: "Projects",
             hasActiveRun: true,
-            worktree: AurotroneChatSessionWorktree(
+            worktree: MaxChatSessionWorktree(
                 id: "wt-1",
                 branch: "feature/review",
                 repoRoot: "/repo"),
             runtimeMs: 1500,
-            agentRuntime: AurotroneChatAgentRuntime(id: "codex", fallback: nil, source: "session"))
+            agentRuntime: MaxChatAgentRuntime(id: "codex", fallback: nil, source: "session"))
 
         let details = ChatSessionInspectorDetails(session: session)
 
@@ -1070,7 +1070,7 @@ struct ChatSessionSidebarModelTests {
     }
 
     @Test func `unknown session change requests an authoritative refetch`() {
-        let change = AurotroneChatSessionsChangedEvent(
+        let change = MaxChatSessionsChangedEvent(
             sessionKey: "agent:main:new",
             reason: "created",
             updatedAt: 200)
@@ -1081,11 +1081,11 @@ struct ChatSessionSidebarModelTests {
     }
 
     @Test func `partial session change preserves observer and status metadata`() throws {
-        let agentStatus = AurotroneChatSessionAgentStatus(
+        let agentStatus = MaxChatSessionAgentStatus(
             note: "Waiting on review",
             expiresAt: 5000,
             attention: "hand")
-        let observerDigest = AurotroneChatSessionObserverDigest(
+        let observerDigest = MaxChatSessionObserverDigest(
             runId: "run-1",
             revision: 3,
             updatedAt: 300,
@@ -1133,10 +1133,10 @@ struct ChatSessionSidebarModelTests {
     func `session color survives coding and partial events but clears on tombstone`(nested: Bool) throws {
         let decoder = JSONDecoder()
         let entry = try decoder.decode(
-            AurotroneChatSessionEntry.self,
+            MaxChatSessionEntry.self,
             from: Data(#"{"key":"agent:main:work","color":"red"}"#.utf8))
         var sessions = try [decoder.decode(
-            AurotroneChatSessionEntry.self,
+            MaxChatSessionEntry.self,
             from: JSONEncoder().encode(entry))]
         #expect(sessions[0].color == "red")
         for (field, expected) in [
@@ -1147,7 +1147,7 @@ struct ChatSessionSidebarModelTests {
         ] as [(String, String?)] {
             let row = #"{"key":"agent:main:work"\#(field)}"#
             let payload = nested ? #"{"reason":"patch","session":\#(row)}"# : row
-            let change = try decoder.decode(AurotroneChatSessionsChangedEvent.self, from: Data(payload.utf8))
+            let change = try decoder.decode(MaxChatSessionsChangedEvent.self, from: Data(payload.utf8))
             sessions = try #require(ChatSessionSidebarModel.applying(sessionChange: change, to: sessions))
             #expect(sessions[0].color == expected)
         }
@@ -1163,7 +1163,7 @@ struct ChatSessionSidebarModelTests {
         let decoder = JSONDecoder()
 
         let omitted = try decoder.decode(
-            AurotroneChatSessionsChangedEvent.self,
+            MaxChatSessionsChangedEvent.self,
             from: Data(
                 #"{"reason":"run-progress","session":{"key":"agent:main:work","updatedAt":200,"hasActiveRun":true}}"#
                     .utf8))
@@ -1173,7 +1173,7 @@ struct ChatSessionSidebarModelTests {
         #expect(retained[0].activeRunIds == ["run-exact"])
 
         let tombstoned = try decoder.decode(
-            AurotroneChatSessionsChangedEvent.self,
+            MaxChatSessionsChangedEvent.self,
             from: Data(
                 #"{"reason":"run-progress","session":{"key":"agent:main:work","updatedAt":300,"hasActiveRun":true,"activeRunIds":null}}"#
                     .utf8))
@@ -1184,13 +1184,13 @@ struct ChatSessionSidebarModelTests {
     }
 
     @Test func `subtitle precedence keeps attention and status above observer digest`() {
-        let digest = AurotroneChatSessionObserverDigest(
+        let digest = MaxChatSessionObserverDigest(
             runId: "run-1",
             revision: 1,
             updatedAt: 200,
             headline: "Observer",
             health: "on-track")
-        let agent = AurotroneChatSessionAgentStatus(
+        let agent = MaxChatSessionAgentStatus(
             note: "Agent note",
             expiresAt: 10000,
             attention: nil)
@@ -1223,7 +1223,7 @@ struct ChatSessionSidebarModelTests {
     }
 
     @Test func `idle final digest remains until its timestamp is read`() {
-        let digest = AurotroneChatSessionObserverDigest(
+        let digest = MaxChatSessionObserverDigest(
             revision: 3,
             updatedAt: 2000,
             headline: "Finished with warnings",
@@ -1236,7 +1236,7 @@ struct ChatSessionSidebarModelTests {
     }
 
     @Test func `runless terminal digest is idle only and cleared by a later run`() throws {
-        let digest = AurotroneChatSessionObserverDigest(
+        let digest = MaxChatSessionObserverDigest(
             revision: 4,
             updatedAt: 2000,
             headline: "Finished",

@@ -1,8 +1,8 @@
 import Foundation
 import Synchronization
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 struct GatewayTypedRequestTests {
     private struct TypedPayload: Decodable, Sendable {

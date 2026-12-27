@@ -3,7 +3,7 @@ import { bundledModuleRegions } from "./bundled-module-regions.mjs";
 
 export function createCompactModuleLabelsPlugin() {
   return {
-    name: "aurotrone:compact-module-labels",
+    name: "max:compact-module-labels",
     renderChunk(code: string, chunk: { fileName: string }) {
       if (/\.d\.[cm]?ts$/u.test(chunk.fileName)) {
         return null;

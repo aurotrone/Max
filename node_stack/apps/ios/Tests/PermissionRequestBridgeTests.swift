@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Photos
 import Synchronization
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized) struct PermissionRequestBridgeTests {
     @Test func `box resumes immediately when cancelled before install`() async {

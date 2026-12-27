@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private final class CameraCancellationProbe: @unchecked Sendable {
     private let lock = NSLock()

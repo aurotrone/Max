@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import UIKit
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatTranscriptTypographyTests {
@@ -16,7 +16,7 @@ struct ChatTranscriptTypographyTests {
 
         #expect(points(response.proseFont) == 15)
         #expect(points(reader.typography.proseFont) == 17)
-        #expect(points(AurotroneChatTypography.body) == 17)
+        #expect(points(MaxChatTypography.body) == 17)
         let transcriptHeadings: [CGFloat] = [28, 22, 17].map { $0 * 15 / 17 } + [15, 15, 15]
         #expect(zip((1...6).map { points(response.headingFont(level: $0)) }, transcriptHeadings)
             .allSatisfy { abs($0 - $1) < 0.5 })
@@ -51,11 +51,11 @@ struct ChatTranscriptTypographyTests {
     @Test func inlineFacesPreserveCodeWeightAndDynamicType() throws {
         let typography = ChatMarkdownRenderer.Typography.response
         let heading = typography.headingFont(level: 2)
-        let headingSpec = AurotroneChatTypography.headingSpec(level: 2, transcript: true)
-        let bodyCode = AurotroneChatTypography.inlineCode(inTextOfSize: typography.proseSize, relativeTo: .body)
-        let strongBodyCode = AurotroneChatTypography.inlineCode(
+        let headingSpec = MaxChatTypography.headingSpec(level: 2, transcript: true)
+        let bodyCode = MaxChatTypography.inlineCode(inTextOfSize: typography.proseSize, relativeTo: .body)
+        let strongBodyCode = MaxChatTypography.inlineCode(
             inTextOfSize: typography.proseSize, weight: .semibold, relativeTo: .body)
-        let headingCode = AurotroneChatTypography.inlineCode(
+        let headingCode = MaxChatTypography.inlineCode(
             inTextOfSize: headingSpec.size, weight: .semibold, relativeTo: headingSpec.relativeTo)
         let source = try AttributedString(markdown: "Plain and *italic*, then `code` and ***`strong code`***.")
 
@@ -90,17 +90,17 @@ struct ChatTranscriptTypographyTests {
         let typography = AssistantTextSegment.Kind.response.markdownTypography
         var fonts = typography.inlineFonts(base: typography.proseFont)
         _ = try #require(fonts)
-        let source = (try? AttributedString(markdown: "Run `aurotrone doctor` and **read** it.")) ?? AttributedString()
+        let source = (try? AttributedString(markdown: "Run `max doctor` and **read** it.")) ?? AttributedString()
         let styled = ChatMarkdownInlineChips.restyled(source, fonts: &fonts)
 
-        let code = try #require(styled.runs.first { String(styled[$0.range].characters) == "aurotrone doctor" })
+        let code = try #require(styled.runs.first { String(styled[$0.range].characters) == "max doctor" })
         let strong = try #require(styled.runs.first { String(styled[$0.range].characters) == "read" })
         // The system would set code in its own monospace at the prose size, and strong text at 700.
         #expect(code.inlinePresentationIntent?.contains(.code) != true)
         #expect(strong.inlinePresentationIntent?.contains(.stronglyEmphasized) != true)
         let codeSize = try #require(code.font).resolve(in: environment.fontResolutionContext).pointSize
         // Scaled sizes land on a device pixel, so the size is near 13.8 pt rather than exactly it.
-        #expect(abs(codeSize - 15 * AurotroneChatTypography.Reading.inlineCode) < 0.5)
+        #expect(abs(codeSize - 15 * MaxChatTypography.Reading.inlineCode) < 0.5)
         #expect(strong.font == typography.proseFont.weight(.semibold))
         #expect(String(styled.characters) == String(source.characters))
     }
@@ -110,7 +110,7 @@ struct ChatTranscriptTypographyTests {
         var fonts = typography.inlineFonts(base: typography.proseFont, ink: .primary)
         let source = try AttributedString(markdown: """
         `#aB12ef` and `#000000`, plain #318D85, `#fff`, `#12345678`, `#notacolor`, `#+12345`,
-        `#12345g`, `318D85`, `color: #318D85` and [`#318D85`](https://aurotrone.ai).
+        `#12345g`, `318D85`, `color: #318D85` and [`#318D85`](https://max.ai).
         """)
         let styled = ChatMarkdownInlineChips.restyled(source, fonts: &fonts)
         let samples = styled.runs[ChatInlineCodeSwatchAttribute.self].filter { $0.0 != nil }
@@ -123,7 +123,7 @@ struct ChatTranscriptTypographyTests {
 
     @Test func `answer prose pads code for its fill and marks struck text and links`() throws {
         let typography = AssistantTextSegment.Kind.response.markdownTypography
-        let source = try AttributedString(markdown: "Pin `v12`, ~~not this~~, see [the run](https://docs.aurotrone.ai).")
+        let source = try AttributedString(markdown: "Pin `v12`, ~~not this~~, see [the run](https://docs.max.ai).")
         var fonts = typography.inlineFonts(base: typography.proseFont, ink: .primary)
         let styled = ChatMarkdownInlineChips.restyled(source, fonts: &fonts)
 

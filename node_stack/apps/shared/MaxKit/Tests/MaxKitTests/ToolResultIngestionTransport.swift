@@ -1,7 +1,7 @@
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
-struct ToolResultIngestionTransport: AurotroneChatTransport {
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+struct ToolResultIngestionTransport: MaxChatTransport {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         .init(sessionKey: sessionKey, sessionId: nil, messages: [], thinkingLevel: nil)
     }
 
@@ -10,7 +10,7 @@ struct ToolResultIngestionTransport: AurotroneChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         .init(runId: idempotencyKey, status: "started")
     }
@@ -19,7 +19,7 @@ struct ToolResultIngestionTransport: AurotroneChatTransport {
         true
     }
 
-    func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }

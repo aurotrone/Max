@@ -9,22 +9,22 @@ struct GatewayDiscoveryDebugLogView: View {
         List {
             if !self.debugLogsEnabled {
                 Text("Turn on “Debug logs” to start collecting events.")
-                    .font(AurotroneType.subhead)
+                    .font(MaxType.subhead)
                     .foregroundStyle(.secondary)
             }
 
             if self.gatewayController.discoveryDebugLog.isEmpty {
                 Text("No log entries yet.")
-                    .font(AurotroneType.subhead)
+                    .font(MaxType.subhead)
                     .foregroundStyle(.secondary)
             } else {
                 ForEach(self.gatewayController.discoveryDebugLog) { entry in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(Self.timeFormatter.string(from: entry.ts))
-                            .font(AurotroneType.caption)
+                            .font(MaxType.caption)
                             .foregroundStyle(.secondary)
                         Text(entry.message)
-                            .font(AurotroneType.callout)
+                            .font(MaxType.callout)
                             .textSelection(.enabled)
                     }
                     .padding(.vertical, 4)
@@ -38,7 +38,7 @@ struct GatewayDiscoveryDebugLogView: View {
                     UIPasteboard.general.string = self.formattedLog()
                 } label: {
                     Text("Copy")
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                 }
                 .disabled(self.gatewayController.discoveryDebugLog.isEmpty)
             }

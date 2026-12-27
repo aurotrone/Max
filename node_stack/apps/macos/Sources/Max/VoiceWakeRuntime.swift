@@ -28,7 +28,7 @@ actor VoiceWakeRuntime {
         self.forward = forward
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "voicewake.runtime")
+    private let logger = Logger(subsystem: "ai.max", category: "voicewake.runtime")
 
     private let capture = SpeechCaptureResources(mode: .voiceWake)
     private var recognitionGeneration: Int = 0 // drop stale callbacks after restarts

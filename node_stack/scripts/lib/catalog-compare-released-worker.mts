@@ -40,9 +40,9 @@ const configPath = assertSandboxed(args.sandbox);
 const SYNTHETIC_KEY = "synthetic-catalog-compare";
 const SESSION_ID = "catalog-compare";
 const REQUEST_TIMEOUT_MS = 10_000;
-const packageDir = path.join(args.releaseDir, "node_modules/aurotrone");
+const packageDir = path.join(args.releaseDir, "node_modules/max");
 const dist = path.join(packageDir, "dist");
-const pluginScope = path.join(args.releaseDir, "node_modules/@aurotrone");
+const pluginScope = path.join(args.releaseDir, "node_modules/@max");
 
 function assertSandboxed(sandbox: string): string {
   const realHome = fs.realpathSync(os.userInfo().homedir);
@@ -68,10 +68,10 @@ function assertSandboxed(sandbox: string): string {
     }
     return value;
   };
-  for (const name of ["HOME", "AUROTRONE_HOME", "AUROTRONE_STATE_DIR"]) {
+  for (const name of ["HOME", "MAX_HOME", "MAX_STATE_DIR"]) {
     insideSandbox(name);
   }
-  return insideSandbox("AUROTRONE_CONFIG_PATH");
+  return insideSandbox("MAX_CONFIG_PATH");
 }
 
 const chunks = fs
@@ -388,7 +388,7 @@ type PluginManifest = {
 };
 const readManifests = (root: string) =>
   (fs.existsSync(root) ? fs.readdirSync(root) : []).flatMap((name) => {
-    const file = path.join(root, name, "aurotrone.plugin.json");
+    const file = path.join(root, name, "max.plugin.json");
     return fs.existsSync(file)
       ? [
           {
@@ -588,7 +588,7 @@ async function captureRequest(model: Entry, level: string) {
 const rows: RowObservation[] = [];
 for (const entry of catalog) {
   const ref = `${entry.provider}/${entry.id}`;
-  const profile = (runtime: "aurotrone" | "codex") => {
+  const profile = (runtime: "max" | "codex") => {
     const params = {
       provider: entry.provider,
       model: entry.id,
@@ -603,14 +603,14 @@ for (const entry of catalog) {
   };
   const row: RowObservation = {
     model: ref,
-    profiles: { aurotrone: profile("aurotrone"), codex: profile("codex") },
+    profiles: { max: profile("max"), codex: profile("codex") },
     requests: {},
   };
   try {
     const { source, model } = await runtimeModel(entry);
     row.source = source;
     row.runtimeModel = model;
-    for (const level of row.profiles.aurotrone.offered) {
+    for (const level of row.profiles.max.offered) {
       row.requests[level] = await captureRequest(model, level);
     }
   } catch (error) {

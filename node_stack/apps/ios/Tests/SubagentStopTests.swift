@@ -1,11 +1,11 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct SubagentStopTests {
     @Test func `continuations keep their tab and pill until the child finishes`() {
         let key = "agent:main:subagent:sample"
-        var row = AurotroneChatSessionEntry(key: key, status: "running")
+        var row = MaxChatSessionEntry(key: key, status: "running")
         let snapshots: [(String?, String?, Bool, Bool)] = [
             ("running", "active", true, true), ("waiting", nil, false, true),
             ("done", "paused", false, true), ("running", "active", true, true),
@@ -30,13 +30,13 @@ struct SubagentStopTests {
     }
 
     @Test func `a paused child can be stopped without an active turn ID`() throws {
-        var row = AurotroneChatSessionEntry(
+        var row = MaxChatSessionEntry(
             key: "agent:worker:subagent:paused",
             status: "done",
             activeRunIds: [],
             subagentRunState: "paused")
         row.sessionId = "sample-session"
-        let target = try #require(AurotroneChildStopTarget(row))
+        let target = try #require(MaxChildStopTarget(row))
         #expect(target.request.method == "sessions.abort")
         #expect(target.request.params["key"]?.value as? String == row.key)
         #expect(target.request.params["agentId"]?.value as? String == "worker")
@@ -45,14 +45,14 @@ struct SubagentStopTests {
         row.subagentRunState = "active"
         row.status = "running"
         row.activeRunIds = nil
-        #expect(try #require(AurotroneChildStopTarget(row)).request.params["runId"] == nil)
+        #expect(try #require(MaxChildStopTarget(row)).request.params["runId"] == nil)
         row.subagentRunState = nil
-        #expect(AurotroneChildStopTarget(row) == nil)
+        #expect(MaxChildStopTarget(row) == nil)
     }
 
     @Test func `exact child run and permission`() throws {
-        var row = AurotroneChatSessionEntry(key: "agent:worker:subagent:child", status: "running", activeRunIds: ["run"])
-        let target = try #require(AurotroneChildStopTarget(row))
+        var row = MaxChatSessionEntry(key: "agent:worker:subagent:child", status: "running", activeRunIds: ["run"])
+        let target = try #require(MaxChildStopTarget(row))
         #expect(target.request.method == "sessions.abort")
         #expect(target.request.params["key"]?.value as? String == row.key)
         #expect(target.request.params["runId"]?.value as? String == "run")
@@ -61,17 +61,17 @@ struct SubagentStopTests {
         #expect(!target.allows(scopes: ["operator.read"]))
         #expect(!target.allows(scopes: ["operator.sessions.write"]))
         row.sharingRole = .owner
-        #expect(try #require(AurotroneChildStopTarget(row)).allows(scopes: ["operator.sessions.write"]))
+        #expect(try #require(MaxChildStopTarget(row)).allows(scopes: ["operator.sessions.write"]))
         row.activeRunIds = ["run", "other"]
-        #expect(AurotroneChildStopTarget(row) == nil)
+        #expect(MaxChildStopTarget(row) == nil)
         row.activeRunIds = ["run"]
         row.status = "failed"
-        #expect(AurotroneChildStopTarget(row) == nil)
+        #expect(MaxChildStopTarget(row) == nil)
     }
 
     @Test func `already finished is not confirmed stopped`() async throws {
-        let row = AurotroneChatSessionEntry(key: "agent:main:subagent:test", status: "running", activeRunIds: ["run"])
-        let action = try AurotroneChildStopAction(target: #require(AurotroneChildStopTarget(row))) {
+        let row = MaxChatSessionEntry(key: "agent:main:subagent:test", status: "running", activeRunIds: ["run"])
+        let action = try MaxChildStopAction(target: #require(MaxChildStopTarget(row))) {
             Data(#"{"ok":true,"abortedRunId":null,"status":"no-active-run"}"#.utf8)
         }
         #expect(try await action.perform().status == .noActiveRun)

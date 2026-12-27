@@ -1,28 +1,28 @@
 #if os(macOS)
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 @MainActor
-public protocol AurotroneSidebarCatalogTransport {
-    func catalogEvents() async -> AsyncStream<AurotroneSidebarCatalogEvent>
+public protocol MaxSidebarCatalogTransport {
+    func catalogEvents() async -> AsyncStream<MaxSidebarCatalogEvent>
 }
 
-public enum AurotroneSidebarCatalogEvent: Sendable {
-    case connected(AurotroneSidebarCatalogConnection), disconnected, unavailable
+public enum MaxSidebarCatalogEvent: Sendable {
+    case connected(MaxSidebarCatalogConnection), disconnected, unavailable
 }
 
 @MainActor
-public struct AurotroneSidebarCatalogConnection {
+public struct MaxSidebarCatalogConnection {
     let profileID: String
     let allowsArchive: Bool
-    let request: (AurotroneChatGatewayRequest) async throws -> Data
+    let request: (MaxChatGatewayRequest) async throws -> Data
     let isCurrent: () -> Bool
     let openSources: () -> Void
 
     public init(
         profileID: String,
         allowsArchive: Bool,
-        request: @escaping @MainActor (AurotroneChatGatewayRequest) async throws -> Data,
+        request: @escaping @MainActor (MaxChatGatewayRequest) async throws -> Data,
         isCurrent: @escaping @MainActor () -> Bool,
         openSources: @escaping @MainActor () -> Void)
     {
@@ -34,9 +34,9 @@ public struct AurotroneSidebarCatalogConnection {
     }
 }
 
-extension AurotroneChatGatewayRequest {
+extension MaxChatGatewayRequest {
     static func catalogList(agentID: String, catalogID: String? = nil, cursors: [String: String] = [:])
-        -> AurotroneChatGatewayRequest
+        -> MaxChatGatewayRequest
     {
         var params: [String: AnyCodable] = ["agentId": .init(agentID), "limitPerHost": .init(40)]
         if let catalogID { params["catalogId"] = .init(catalogID) }
@@ -48,7 +48,7 @@ extension AurotroneChatGatewayRequest {
     }
 
     static func catalogArchive(agentID: String, catalogID: String, hostID: String, row: SessionCatalogSession)
-        -> AurotroneChatGatewayRequest
+        -> MaxChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "agentId": .init(agentID), "catalogId": .init(catalogID), "hostId": .init(hostID),

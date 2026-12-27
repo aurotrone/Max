@@ -1,22 +1,22 @@
 import CoreLocation
 import Foundation
-import AurotroneKit
+import MaxKit
 
-struct AurotroneCameraSnapResult: Encodable, Sendable {
+struct MaxCameraSnapResult: Encodable, Sendable {
     let format: String
     let base64: String
     let width: Int
     let height: Int
 }
 
-struct AurotroneCameraClipResult: Encodable, Sendable {
+struct MaxCameraClipResult: Encodable, Sendable {
     let format: String
     let base64: String
     let durationMs: Int
     let hasAudio: Bool
 }
 
-struct AurotroneCameraDeviceInfo: Codable, Sendable {
+struct MaxCameraDeviceInfo: Codable, Sendable {
     var id: String
     var name: String
     var position: String
@@ -24,13 +24,13 @@ struct AurotroneCameraDeviceInfo: Codable, Sendable {
 }
 
 protocol CameraServicing: Sendable {
-    func listDevices() async -> [AurotroneCameraDeviceInfo]
+    func listDevices() async -> [MaxCameraDeviceInfo]
     func snap(
-        params: AurotroneCameraSnapParams,
-        defaultFacing: AurotroneCameraFacing) async throws -> AurotroneCameraSnapResult
+        params: MaxCameraSnapParams,
+        defaultFacing: MaxCameraFacing) async throws -> MaxCameraSnapResult
     func clip(
-        params: AurotroneCameraClipParams,
-        defaultFacing: AurotroneCameraFacing) async throws -> AurotroneCameraClipResult
+        params: MaxCameraClipParams,
+        defaultFacing: MaxCameraFacing) async throws -> MaxCameraClipResult
 }
 
 protocol ScreenRecordingServicing: Sendable {
@@ -48,11 +48,11 @@ protocol LocationServicing: Sendable {
     func accuracyAuthorization() -> CLAccuracyAuthorization
     func authorizationSnapshot() -> LocationAuthorizationSnapshot
     func ensureAuthorization(
-        mode: AurotroneLocationMode,
+        mode: MaxLocationMode,
         isCurrent: @MainActor () -> Bool) async -> CLAuthorizationStatus
     func currentLocation(
-        params: AurotroneLocationGetParams,
-        desiredAccuracy: AurotroneLocationAccuracy,
+        params: MaxLocationGetParams,
+        desiredAccuracy: MaxLocationAccuracy,
         maxAgeMs: Int?,
         timeoutMs: Int?) async throws -> CLLocation
     func setBackgroundLocationUpdatesEnabled(_ enabled: Bool)
@@ -64,46 +64,46 @@ protocol LocationServicing: Sendable {
 
 @MainActor
 protocol DeviceStatusServicing: Sendable {
-    func status() async throws -> AurotroneDeviceStatusPayload
-    func info() -> AurotroneDeviceInfoPayload
+    func status() async throws -> MaxDeviceStatusPayload
+    func info() -> MaxDeviceInfoPayload
 }
 
 protocol PhotosServicing: Sendable {
-    func latest(params: AurotronePhotosLatestParams) async throws -> AurotronePhotosLatestPayload
+    func latest(params: MaxPhotosLatestParams) async throws -> MaxPhotosLatestPayload
 }
 
 protocol ContactsServicing: Sendable {
-    func search(params: AurotroneContactsSearchParams) async throws -> AurotroneContactsSearchPayload
-    func add(params: AurotroneContactsAddParams) async throws -> AurotroneContactsAddPayload
+    func search(params: MaxContactsSearchParams) async throws -> MaxContactsSearchPayload
+    func add(params: MaxContactsAddParams) async throws -> MaxContactsAddPayload
 }
 
 protocol CalendarServicing: Sendable {
-    func events(params: AurotroneCalendarEventsParams) async throws -> AurotroneCalendarEventsPayload
-    func add(params: AurotroneCalendarAddParams) async throws -> AurotroneCalendarAddPayload
+    func events(params: MaxCalendarEventsParams) async throws -> MaxCalendarEventsPayload
+    func add(params: MaxCalendarAddParams) async throws -> MaxCalendarAddPayload
 }
 
 protocol RemindersServicing: Sendable {
-    func list(params: AurotroneRemindersListParams) async throws -> AurotroneRemindersListPayload
-    func add(params: AurotroneRemindersAddParams) async throws -> AurotroneRemindersAddPayload
+    func list(params: MaxRemindersListParams) async throws -> MaxRemindersListPayload
+    func add(params: MaxRemindersAddParams) async throws -> MaxRemindersAddPayload
 }
 
 protocol MotionServicing: Sendable {
-    func activities(params: AurotroneMotionActivityParams) async throws -> AurotroneMotionActivityPayload
-    func pedometer(params: AurotronePedometerParams) async throws -> AurotronePedometerPayload
+    func activities(params: MaxMotionActivityParams) async throws -> MaxMotionActivityPayload
+    func pedometer(params: MaxPedometerParams) async throws -> MaxPedometerPayload
 }
 
-typealias WatchMessagingStatus = AurotroneWatchStatusPayload
+typealias WatchMessagingStatus = MaxWatchStatusPayload
 
 struct WatchExecApprovalResolveEvent: Codable, Equatable, Sendable {
     var replyId: String
     var approvalId: String
     var gatewayStableID: String?
-    var decision: AurotroneWatchExecApprovalDecision
+    var decision: MaxWatchExecApprovalDecision
     var sentAtMs: Int64?
     var transport: String
 }
 
-typealias WatchExecApprovalSnapshotRequestItem = AurotroneWatchExecApprovalSnapshotRequestItem
+typealias WatchExecApprovalSnapshotRequestItem = MaxWatchExecApprovalSnapshotRequestItem
 
 struct WatchExecApprovalSnapshotRequestEvent: Equatable, Sendable {
     var requestId: String
@@ -121,7 +121,7 @@ struct WatchAppSnapshotRequestEvent: Equatable, Sendable {
 
 struct WatchAppCommandEvent: Codable, Equatable, Sendable {
     var commandId: String
-    var command: AurotroneWatchAppCommand
+    var command: MaxWatchAppCommand
     var sessionKey: String?
     var gatewayStableID: String?
     var text: String?
@@ -129,15 +129,15 @@ struct WatchAppCommandEvent: Codable, Equatable, Sendable {
     var transport: String
 }
 
-typealias WatchNotificationSendResult = AurotroneWatchNotifyPayload
+typealias WatchNotificationSendResult = MaxWatchNotifyPayload
 
 protocol WatchMessagingServicing: AnyObject, Sendable {
     func status() async -> WatchMessagingStatus
     func setStatusHandler(_ handler: (@Sendable (WatchMessagingStatus) -> Void)?)
     func setChatDeliveryHandler(
-        _ handler: (@Sendable (AurotroneWatchChatDeliveryCommand) async throws -> Void)?)
+        _ handler: (@Sendable (MaxWatchChatDeliveryCommand) async throws -> Void)?)
     func setChatDeliveryReceiptAckHandler(
-        _ handler: (@Sendable (AurotroneWatchChatDeliveryReceiptAck) async throws -> Void)?)
+        _ handler: (@Sendable (MaxWatchChatDeliveryReceiptAck) async throws -> Void)?)
     func setLegacyChatRejectedHandler(_ handler: (@Sendable () -> Void)?)
     func setExecApprovalResolveHandler(_ handler: (@Sendable (WatchExecApprovalResolveEvent) -> Void)?)
     func setExecApprovalSnapshotRequestHandler(
@@ -147,19 +147,19 @@ protocol WatchMessagingServicing: AnyObject, Sendable {
     func sendDirectNodeSetup(setupCode: String) async throws -> WatchNotificationSendResult
     func sendNotification(
         id: String,
-        params: AurotroneWatchNotifyParams,
+        params: MaxWatchNotifyParams,
         gatewayStableID: String?,
-        chatDeliveryContext: AurotroneWatchChatDeliveryContext?) async throws -> WatchNotificationSendResult
+        chatDeliveryContext: MaxWatchChatDeliveryContext?) async throws -> WatchNotificationSendResult
     func sendExecApprovalPrompt(
-        _ message: AurotroneWatchExecApprovalPromptMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalPromptMessage) async throws -> WatchNotificationSendResult
     func sendExecApprovalResolved(
-        _ message: AurotroneWatchExecApprovalResolvedMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalResolvedMessage) async throws -> WatchNotificationSendResult
     func sendExecApprovalExpired(
-        _ message: AurotroneWatchExecApprovalExpiredMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalExpiredMessage) async throws -> WatchNotificationSendResult
     func syncExecApprovalSnapshot(
-        _ message: AurotroneWatchExecApprovalSnapshotMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalSnapshotMessage) async throws -> WatchNotificationSendResult
     func syncAppSnapshot(
-        _ message: AurotroneWatchAppSnapshotMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchAppSnapshotMessage) async throws -> WatchNotificationSendResult
     func sendChatDeliveryReceipt(
-        _ receipt: AurotroneWatchChatDeliveryReceipt) async throws -> WatchNotificationSendResult
+        _ receipt: MaxWatchChatDeliveryReceipt) async throws -> WatchNotificationSendResult
 }

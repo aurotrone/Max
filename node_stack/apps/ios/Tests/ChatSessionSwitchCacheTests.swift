@@ -2,33 +2,33 @@ import Foundation
 import GRDB
 import os
 import XCTest
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
-private actor SwitchTranscriptCache: AurotroneChatTranscriptCache {
+private actor SwitchTranscriptCache: MaxChatTranscriptCache {
     let read = DispatchSemaphore(value: 0)
     let finished = DispatchSemaphore(value: 0)
-    private let store: AurotroneChatSQLiteTranscriptCache?
+    private let store: MaxChatSQLiteTranscriptCache?
 
-    init(store: AurotroneChatSQLiteTranscriptCache? = nil) {
+    init(store: MaxChatSQLiteTranscriptCache? = nil) {
         self.store = store
     }
 
-    func loadTranscript(sessionKey: String) async -> [AurotroneChatMessage] {
+    func loadTranscript(sessionKey: String) async -> [MaxChatMessage] {
         self.read.signal()
         defer { self.finished.signal() }
         return await self.store?.loadTranscript(sessionKey: sessionKey) ?? []
     }
 
-    func loadSessions() async -> [AurotroneChatSessionEntry] {
+    func loadSessions() async -> [MaxChatSessionEntry] {
         []
     }
 
-    func storeSessions(_: [AurotroneChatSessionEntry]) async {}
+    func storeSessions(_: [MaxChatSessionEntry]) async {}
     func storeCanonicalTranscript(
         sessionKey _: String,
         agentID _: String?,
-        messages _: [AurotroneChatMessage],
+        messages _: [MaxChatMessage],
         canonicalMessageIdempotencyKeys _: Set<String>) async {}
 }
 
@@ -38,9 +38,9 @@ final class ChatSessionSwitchCacheTests: XCTestCase {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try AurotroneClientDatabases(directoryURL: directory)
+        let databases = try MaxClientDatabases(directoryURL: directory)
         let store = databases.store(gatewayID: "fixture-gateway")
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: LocalFixtureChatTransport(fixture: .appleReviewDemo),
             transcriptCache: SwitchTranscriptCache(),
@@ -53,7 +53,7 @@ final class ChatSessionSwitchCacheTests: XCTestCase {
             model.persistTranscriptToCache(
                 session: session,
                 messages: entryIDs.map {
-                    AurotroneChatMessage(role: "assistant", content: [], timestamp: nil, transcriptMessageID: $0)
+                    MaxChatMessage(role: "assistant", content: [], timestamp: nil, transcriptMessageID: $0)
                 },
                 canonicalMessageIdempotencyKeys: [])
             await model.pendingCacheWriteTask?.value
@@ -72,10 +72,10 @@ final class ChatSessionSwitchCacheTests: XCTestCase {
     func testRapidSwitchOnlyQueriesTheFinalTranscript() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try AurotroneClientDatabases(directoryURL: directory)
+        let databases = try MaxClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let cache = SwitchTranscriptCache(store: databases.store(gatewayID: "switch-test"))
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: LocalFixtureChatTransport(fixture: .appleReviewDemo),
             transcriptCache: cache)
@@ -110,27 +110,27 @@ final class ChatSessionSwitchCacheTests: XCTestCase {
     func testCachedSelectionKeepsSourcePresentationUntilDestinationRowsAreReady() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try AurotroneClientDatabases(directoryURL: directory)
+        let databases = try MaxClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let store = databases.store(gatewayID: "switch-test")
         let from = "agent:main:from"
         let to = "agent:main:to"
-        let destination = AurotroneChatMessage(
+        let destination = MaxChatMessage(
             role: "assistant",
-            content: [AurotroneChatMessageContent(type: "text", text: "Destination row")],
+            content: [MaxChatMessageContent(type: "text", text: "Destination row")],
             timestamp: nil,
             transcriptMessageID: "to-row")
         await store.storeCanonicalTranscript(
             sessionKey: to, agentID: nil, messages: [destination], canonicalMessageIdempotencyKeys: [])
         let cache = SwitchTranscriptCache(store: store)
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: from,
             transport: LocalFixtureChatTransport(fixture: .appleReviewDemo),
             transcriptCache: cache)
         defer { model.detachTransport() }
-        model.replaceMessages([AurotroneChatMessage(
+        model.replaceMessages([MaxChatMessage(
             role: "user",
-            content: [AurotroneChatMessageContent(type: "text", text: "Source row")],
+            content: [MaxChatMessageContent(type: "text", text: "Source row")],
             timestamp: nil,
             transcriptMessageID: "from-row")])
         model.input = "source draft"
@@ -148,7 +148,7 @@ final class ChatSessionSwitchCacheTests: XCTestCase {
 
     func testSwitchStartsTranscriptReadBeforeTheMainActorYields() {
         let cache = SwitchTranscriptCache()
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: LocalFixtureChatTransport(fixture: .appleReviewDemo),
             transcriptCache: cache)

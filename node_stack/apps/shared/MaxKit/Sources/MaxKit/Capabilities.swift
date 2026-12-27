@@ -1,6 +1,6 @@
 import Foundation
 
-public enum AurotroneCapability: String, Codable, Sendable {
+public enum MaxCapability: String, Codable, Sendable {
     case canvas
     case browser
     case camera

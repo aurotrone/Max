@@ -9,7 +9,7 @@ final class ConfigFileWatcher: @unchecked Sendable {
         let targetName = url.lastPathComponent
         self.watcher = CoalescingFSEventsWatcher(
             paths: [watchedDirPath],
-            queue: DispatchQueue(label: "ai.aurotrone.configwatcher"),
+            queue: DispatchQueue(label: "ai.max.configwatcher"),
             shouldNotify: { path, _ in
                 path == targetPath || path.hasSuffix("/\(targetName)") || path == watchedDirPath
             },

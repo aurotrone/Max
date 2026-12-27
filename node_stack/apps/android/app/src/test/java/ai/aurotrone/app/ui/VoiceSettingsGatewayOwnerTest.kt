@@ -1,15 +1,15 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayTalkSetupState
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeGatewayTestFixture
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.drainWithMainLooper
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.GatewayTalkSetupState
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeGatewayTestFixture
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.drainWithMainLooper
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.ui.design.AuroDesignTheme
 import android.content.Context
 import android.speech.SpeechRecognizer
 import androidx.compose.runtime.mutableStateOf
@@ -118,7 +118,7 @@ class VoiceSettingsGatewayOwnerTest {
           }
         }
       }
-      editor("aurotrone").performScrollTo().performTextReplacement("Unsent gateway A phrase")
+      editor("max").performScrollTo().performTextReplacement("Unsent gateway A phrase")
       composeRule.waitForIdle()
 
       // Connectivity and equal authoritative refreshes must not discard this owner's edits.
@@ -140,7 +140,7 @@ class VoiceSettingsGatewayOwnerTest {
       awaitRuntime { model.isConnected.first { it } }
       composeRule.waitForIdle()
       editor("Unsent gateway A phrase").assertDoesNotExist()
-      editor("aurotrone").performScrollTo().performTextReplacement("Gateway B phrase")
+      editor("max").performScrollTo().performTextReplacement("Gateway B phrase")
       composeRule.onNodeWithText("Save wake words").performScrollTo().performClick()
       composeRule.waitForIdle()
       awaitRuntime {

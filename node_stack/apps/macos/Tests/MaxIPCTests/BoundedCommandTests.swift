@@ -1,12 +1,12 @@
 import Foundation
 import Testing
-@testable import AurotroneDiscovery
+@testable import MaxDiscovery
 
 @Suite(.testWaitLimit)
 struct BoundedCommandTests {
     @Test func `force kills and reaps a command that ignores termination`() async throws {
         let pidFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-bounded-command-\(UUID().uuidString).pid")
+            .appendingPathComponent("max-bounded-command-\(UUID().uuidString).pid")
         defer { try? FileManager.default.removeItem(at: pidFile) }
 
         // BoundedCommand starts its deadline concurrently with the spawn, so the

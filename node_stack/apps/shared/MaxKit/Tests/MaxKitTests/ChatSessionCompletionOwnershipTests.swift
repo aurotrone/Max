@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 private enum SessionCompletionAction: Sendable {
     case compact
@@ -9,8 +9,8 @@ private enum SessionCompletionAction: Sendable {
     case forkAtMessage
 
     @MainActor
-    func perform(on viewModel: AurotroneChatViewModel) async {
-        let message = AurotroneChatMessage(
+    func perform(on viewModel: MaxChatViewModel) async {
+        let message = MaxChatMessage(
             role: "user", content: [], timestamp: nil, transcriptMessageID: "message-42")
         switch self {
         case .compact: await viewModel.performCompact()
@@ -68,7 +68,7 @@ private final class SessionCompletionTransport: ChatTransportStub {
         }
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         await self.calls.recordHistory(sessionKey)
         if sessionKey == "other" {
             throw NSError(
@@ -76,7 +76,7 @@ private final class SessionCompletionTransport: ChatTransportStub {
                 code: 2,
                 userInfo: [NSLocalizedDescriptionKey: "Replacement history unavailable"])
         }
-        return AurotroneChatHistoryPayload(
+        return MaxChatHistoryPayload(
             sessionKey: sessionKey, sessionId: "session-main", messages: [], thinkingLevel: "off")
     }
 
@@ -85,7 +85,7 @@ private final class SessionCompletionTransport: ChatTransportStub {
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         throw CancellationError()
     }
@@ -99,24 +99,24 @@ private final class SessionCompletionTransport: ChatTransportStub {
         return "forked"
     }
 
-    func rewindSession(sessionKey: String, entryId _: String) async throws -> AurotroneChatRewindResponse {
+    func rewindSession(sessionKey: String, entryId _: String) async throws -> MaxChatRewindResponse {
         try await self.completeAction(sessionKey)
-        return AurotroneChatRewindResponse(editorText: "Old draft", editorAttachments: [])
+        return MaxChatRewindResponse(editorText: "Old draft", editorAttachments: [])
     }
 
     func forkSessionAtMessage(
         sessionKey: String,
-        entryId _: String) async throws -> AurotroneChatForkAtMessageResponse
+        entryId _: String) async throws -> MaxChatForkAtMessageResponse
     {
         try await self.completeAction(sessionKey)
-        return AurotroneChatForkAtMessageResponse(
+        return MaxChatForkAtMessageResponse(
             sessionKey: "forked", editorText: "Old draft", editorAttachments: [])
     }
 
     func listSessions(
-        limit _: Int?, search _: String?, archived _: Bool) async throws -> AurotroneChatSessionsListResponse
+        limit _: Int?, search _: String?, archived _: Bool) async throws -> MaxChatSessionsListResponse
     {
-        AurotroneChatSessionsListResponse(ts: nil, path: nil, count: 0, defaults: nil, sessions: [])
+        MaxChatSessionsListResponse(ts: nil, path: nil, count: 0, defaults: nil, sessions: [])
     }
 }
 
@@ -140,7 +140,7 @@ struct ChatSessionCompletionOwnershipTests {
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let transport = SessionCompletionTransport(fails: fails)
-        let viewModel = AurotroneChatViewModel(
+        let viewModel = MaxChatViewModel(
             sessionKey: "main", transport: transport, modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { viewModel.detachTransport() }
         viewModel.load()

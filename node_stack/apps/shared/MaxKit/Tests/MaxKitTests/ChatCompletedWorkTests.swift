@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("Completed transcript work")
 struct ChatCompletedWorkTests {
@@ -52,7 +52,7 @@ struct ChatCompletedWorkTests {
           {"type":"text","text":"Final answer","textSignature":"{\"v\":1,\"phase\":\"final_answer\"}"}
         ]}
         """#)
-        let media = AurotroneChatMessage(
+        let media = MaxChatMessage(
             role: "assistant",
             content: [.init(type: "image", text: nil, mimeType: "image/png", fileName: "layout.png", content: nil)],
             timestamp: 6000)
@@ -73,7 +73,7 @@ struct ChatCompletedWorkTests {
 
     @Test func `an opening greeting before a reply never folds into empty work`() {
         // The screenshot-mode demo chat: two plain assistant replies and no user message yet.
-        let greeting = AurotroneChatMessage(
+        let greeting = MaxChatMessage(
             role: "assistant",
             content: [.init(
                 type: "text",
@@ -81,7 +81,7 @@ struct ChatCompletedWorkTests {
             timestamp: 1000,
             transcriptMessageID: "greeting",
             stopReason: "stop")
-        let workflow = AurotroneChatMessage(
+        let workflow = MaxChatMessage(
             role: "assistant",
             content: [.init(
                 type: "text",
@@ -121,14 +121,14 @@ struct ChatCompletedWorkTests {
         let progress = Self.message("assistant", "Checking", at: 1000, phase: "commentary")
         let final = Self.message("assistant", "First item is ready", at: 2000, phase: "final_answer")
         let failed = Self.message("toolResult", #"{"status":"failed"}"#, at: 3000)
-        let results: [AurotroneChatMessageContent] = hasFailedResult ? [.init(
+        let results: [MaxChatMessageContent] = hasFailedResult ? [.init(
             type: "tool_result",
             text: #"{"status":"failed"}"#,
             mimeType: nil,
             fileName: nil,
             content: nil,
             id: "call")] : []
-        let unfinished = AurotroneChatMessage(
+        let unfinished = MaxChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "Trying another check", mimeType: nil, fileName: nil, content: nil)] +
                 [.init(
@@ -158,7 +158,7 @@ struct ChatCompletedWorkTests {
         #expect(Self.visibleIDs(rows) == [user.id, stopped.id])
 
         let answer = Self.message("assistant", "Layout checked", at: 3000, phase: "final_answer")
-        let timedOut = AurotroneChatMessage(
+        let timedOut = MaxChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "Still saving")],
             timestamp: 4000,
@@ -231,7 +231,7 @@ struct ChatCompletedWorkTests {
         #expect(Self.work(in: rows).first?.messages.map(\.id) == [localWork.id])
         let projected = Self.message("assistant", "new run", at: 2, boundary: true, phase: "commentary")
         #expect(Self.visibleIDs(Self.collapse([work, projected, answer])).first == work.id)
-        let marker = AurotroneChatMessage(
+        let marker = MaxChatMessage(
             role: "system", content: [], timestamp: 2, historyMarker: .init(kind: "compaction"))
         let divided = Self.collapse([work, marker, localWork, answer])
         #expect(Self.visibleIDs(divided) == [work.id, answer.id])
@@ -268,16 +268,16 @@ struct ChatCompletedWorkTests {
         let spoken = Self.message("assistant", "Thirteen.", at: 3)
         let typed = Self.message("user", "Thanks", at: 4)
         let reply = Self.message("assistant", "You are welcome.", at: 5)
-        let merged = AurotroneChatViewModel.insertingRetainedMessages(
+        let merged = MaxChatViewModel.insertingRetainedMessages(
             [consult.id],
             from: [question, consult, spoken],
             into: [question, spoken, typed, reply])
         #expect(merged.map(\.id) == [question.id, consult.id, spoken.id, typed.id, reply.id])
-        let orphan = AurotroneChatViewModel.insertingRetainedMessages(
+        let orphan = MaxChatViewModel.insertingRetainedMessages(
             [consult.id], from: [consult, question], into: [question, spoken])
         #expect(orphan.map(\.id) == [consult.id, question.id, spoken.id])
         // With no surviving neighbor, retained rows are newer than the history and keep their order at the end.
-        let unanchored = AurotroneChatViewModel.insertingRetainedMessages(
+        let unanchored = MaxChatViewModel.insertingRetainedMessages(
             [typed.id, reply.id], from: [typed, reply], into: [question, spoken])
         #expect(unanchored.map(\.id) == [question.id, spoken.id, typed.id, reply.id])
     }
@@ -286,12 +286,12 @@ struct ChatCompletedWorkTests {
         // Real history projects text and tools with the same canonical ID, then
         // delivers the parent's final answer on a requester-settle run.
         let text = try Self.decode(#"""
-        {"role":"assistant","timestamp":2000,"__aurotrone":{"id":"shared","runId":"parent"},
-         "aurotroneStreamFallback":{"source":"segment","itemId":"checking-layout"},
+        {"role":"assistant","timestamp":2000,"__max":{"id":"shared","runId":"parent"},
+         "maxStreamFallback":{"source":"segment","itemId":"checking-layout"},
          "content":[{"type":"text","text":"Checking the mobile layout"}]}
         """#)
         let tool = try Self.decode(#"""
-        {"role":"assistant","timestamp":2000,"__aurotrone":{"id":"shared","runId":"parent"},
+        {"role":"assistant","timestamp":2000,"__max":{"id":"shared","runId":"parent"},
          "content":[{"type":"thinking","thinking":"Inspect layout"},
                     {"type":"toolCall","id":"read-1","name":"read"}]}
         """#)
@@ -299,10 +299,10 @@ struct ChatCompletedWorkTests {
         let final = Self.message("assistant", "Use consistent padding", at: 5000, run: "announce:requester-settle")
         let original = [text, tool, result, final]
         let raw = try original.map { try JSONDecoder().decode(AnyCodable.self, from: JSONEncoder().encode($0)) }
-        let decoded = await AurotroneChatViewModel.decodeMessages(raw)
+        let decoded = await MaxChatViewModel.decodeMessages(raw)
         #expect(decoded.count == 4)
-        let refreshed = await AurotroneChatViewModel.reconcileMessageIDs(
-            previous: decoded, incoming: AurotroneChatViewModel.decodeMessages(raw))
+        let refreshed = await MaxChatViewModel.reconcileMessageIDs(
+            previous: decoded, incoming: MaxChatViewModel.decodeMessages(raw))
         #expect(refreshed.map(\.id) == decoded.map(\.id))
         #expect(Set(refreshed.map(\.id)).count == 4)
         // The parent's narration, tool call and result fold; the settle run's answer stays visible.
@@ -312,24 +312,24 @@ struct ChatCompletedWorkTests {
         #expect(Self.work(in: collapsed).map { $0.messages.map(\.id) } == [parentIDs])
         #expect(Self.visibleIDs(collapsed) == refreshed.filter { $0.workRunID == "announce:requester-settle" }
             .map(\.id))
-        let cached = AurotroneChatSQLiteTranscriptCache.cacheableMessages(decoded)
-        #expect(AurotroneChatViewModel.dedupeMessages(cached).count == 4)
+        let cached = MaxChatSQLiteTranscriptCache.cacheableMessages(decoded)
+        #expect(MaxChatViewModel.dedupeMessages(cached).count == 4)
     }
 
     @Test @MainActor func `phase and boundary metadata survive decode cache sanitize and canonical copies`() throws {
         let raw = #"""
-        {"role":"user","phase":"commentary","__aurotrone":{"turnBoundary":true,"steerTargetRunId":"active"},
+        {"role":"user","phase":"commentary","__max":{"turnBoundary":true,"steerTargetRunId":"active"},
          "content":[{"type":"text","text":"Use blue","textSignature":"{\"v\":1,\"phase\":\"commentary\"}"}]}
         """#
         let message = try Self.decode(raw)
         let copies = [
             message,
-            AurotroneChatViewModel.stripInboundMetadata(from: message),
-            AurotroneChatViewModel.adoptingCanonicalMessage(message, over: message),
+            MaxChatViewModel.stripInboundMetadata(from: message),
+            MaxChatViewModel.adoptingCanonicalMessage(message, over: message),
         ] +
-            AurotroneChatSQLiteTranscriptCache.cacheableMessages([message])
+            MaxChatSQLiteTranscriptCache.cacheableMessages([message])
         for copy in copies {
-            let decoded = try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONEncoder().encode(copy))
+            let decoded = try JSONDecoder().decode(MaxChatMessage.self, from: JSONEncoder().encode(copy))
             #expect(decoded.phase == "commentary")
             #expect(decoded.turnBoundary == true)
             #expect(decoded.steerTargetRunID == "active")
@@ -340,34 +340,34 @@ struct ChatCompletedWorkTests {
     @Test @MainActor func `keyed commentary segments stay distinct and cannot complete failed work`() throws {
         let first = try Self.decode(#"""
         {"role":"assistant","timestamp":3000,
-         "__aurotrone":{"id":"shared-commentary","idempotencyKey":"same-parent","runId":"active"},
-         "aurotroneStreamFallback":{"source":"segment","itemId":"first","runId":"active"},
+         "__max":{"id":"shared-commentary","idempotencyKey":"same-parent","runId":"active"},
+         "maxStreamFallback":{"source":"segment","itemId":"first","runId":"active"},
          "content":[{"type":"text","text":"Checking the first file"}]}
         """#)
         let second = try Self.decode(#"""
         {"role":"assistant","timestamp":4000,
-         "__aurotrone":{"id":"shared-commentary","idempotencyKey":"same-parent","runId":"active"},
-         "aurotroneStreamFallback":{"itemId":"second"},
+         "__max":{"id":"shared-commentary","idempotencyKey":"same-parent","runId":"active"},
+         "maxStreamFallback":{"itemId":"second"},
          "content":[{"type":"text","text":"Checking the next file"}]}
         """#)
         let failed = Self.message("toolResult", #"{"status":"failed"}"#, at: 2000)
         let source = [Self.toolCall(at: 1000), failed, first, second]
-        let decoded = AurotroneChatViewModel.dedupeMessages(source)
+        let decoded = MaxChatViewModel.dedupeMessages(source)
         #expect(decoded.count == 4)
         // Without an answer nothing folds; only the adjacent tool rows share an activity log.
         #expect(Self.work(in: Self.collapse(decoded)).map(\.isActivityRun) == [true])
         #expect(Self.visibleIDs(Self.collapse(decoded)) == [first.id, second.id])
         let user = Self.message("user", "Check the files", at: 0)
-        #expect(AurotroneChatViewModel.hasUnansweredLatestUser(in: [user] + decoded))
+        #expect(MaxChatViewModel.hasUnansweredLatestUser(in: [user] + decoded))
 
-        let copies = [first, AurotroneChatViewModel.adoptingCanonicalMessage(first, over: first)] +
-            AurotroneChatSQLiteTranscriptCache.cacheableMessages([first])
+        let copies = [first, MaxChatViewModel.adoptingCanonicalMessage(first, over: first)] +
+            MaxChatSQLiteTranscriptCache.cacheableMessages([first])
         for copy in copies {
             let encoded = try JSONDecoder().decode(AnyCodable.self, from: JSONEncoder().encode(copy))
-            let marker = encoded.dictionaryValue?["aurotroneStreamFallback"]?.dictionaryValue
+            let marker = encoded.dictionaryValue?["maxStreamFallback"]?.dictionaryValue
             #expect(marker?["itemId"]?.stringValue == "first")
             #expect(marker?["runId"]?.stringValue == "active")
-            let roundTrip = try GatewayPayloadDecoding.decode(encoded, as: AurotroneChatMessage.self)
+            let roundTrip = try GatewayPayloadDecoding.decode(encoded, as: MaxChatMessage.self)
             #expect(Self.work(in: Self.collapse([failed, roundTrip])).isEmpty)
         }
         let final = Self.message("assistant", "The first read failed; the next file is ready.", at: 5000)
@@ -376,7 +376,7 @@ struct ChatCompletedWorkTests {
         #expect(Self.work(in: answered).map { $0.messages.map(\.id) } == [decoded.map(\.id)])
 
         let unkeyed = try Self.decode(#"""
-        {"role":"assistant","timestamp":5000,"aurotroneStreamFallback":{"source":"current","itemId":"  "},
+        {"role":"assistant","timestamp":5000,"maxStreamFallback":{"source":"current","itemId":"  "},
          "content":[{"type":"text","text":"A complete unkeyed reply"}]}
         """#)
         #expect(Self.visibleIDs(Self.collapse([failed, unkeyed])) == [unkeyed.id])
@@ -385,18 +385,18 @@ struct ChatCompletedWorkTests {
     @Test func `completed run folds into one summary timed from input to its last recorded row`() throws {
         // Display timestamps differ from the recorded times: the end must come from recordTimestampMs.
         let messages = try [
-            #"{"role":"user","timestamp":1000,"content":"Audit it","__aurotrone":{"runId":"run-1"}}"#,
+            #"{"role":"user","timestamp":1000,"content":"Audit it","__max":{"runId":"run-1"}}"#,
             #"""
-            {"role":"assistant","timestamp":2000,"stopReason":"toolUse","__aurotrone":{"runId":"run-1","recordTimestampMs":61000},
+            {"role":"assistant","timestamp":2000,"stopReason":"toolUse","__max":{"runId":"run-1","recordTimestampMs":61000},
              "content":[{"type":"toolCall","id":"c1","name":"exec","arguments":{"command":"ls"}}]}
             """#,
             #"""
             {"role":"toolResult","toolCallId":"c1","toolName":"exec","timestamp":3000,"content":"ok",
-             "__aurotrone":{"runId":"run-1","recordTimestampMs":120000}}
+             "__max":{"runId":"run-1","recordTimestampMs":120000}}
             """#,
             #"""
             {"role":"assistant","timestamp":900000,"stopReason":"stop","content":"Audit done",
-             "__aurotrone":{"runId":"run-1","recordTimestampMs":1656000}}
+             "__max":{"runId":"run-1","recordTimestampMs":1656000}}
             """#,
         ].map(Self.decode)
         let rows = ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: messages))
@@ -420,19 +420,19 @@ struct ChatCompletedWorkTests {
             return [
                 #"""
                 {"role":"assistant","timestamp":\#(time),"stopReason":"toolUse",
-                 "__aurotrone":{"runId":"\#(run)"\#(continuation)},
+                 "__max":{"runId":"\#(run)"\#(continuation)},
                  "content":[\#(prose){"type":"toolCall","id":"\#(id)","name":"exec","arguments":{"command":"git log"}}]}
                 """#,
                 #"""
                 {"role":"toolResult","toolCallId":"\#(id)","toolName":"exec","timestamp":\#(time + 1),"content":"ok",
-                 "__aurotrone":{"runId":"\#(run)"}}
+                 "__max":{"runId":"\#(run)"}}
                 """#,
             ]
         }
         func reply(_ text: String, run: String, at time: Int) -> String {
-            #"{"role":"assistant","timestamp":\#(time),"stopReason":"stop","content":"\#(text)","__aurotrone":{"runId":"\#(run)"}}"#
+            #"{"role":"assistant","timestamp":\#(time),"stopReason":"stop","content":"\#(text)","__max":{"runId":"\#(run)"}}"#
         }
-        let json = [#"{"role":"user","timestamp":1000,"content":"Fix it here","__aurotrone":{"runId":"a"}}"#] +
+        let json = [#"{"role":"user","timestamp":1000,"content":"Fix it here","__max":{"runId":"a"}}"#] +
             call("a1", run: "a", at: 2000) + [reply("Both problems will be fixed here.", run: "a", at: 3000)] +
             call("b1", run: "b", at: 4000, boundary: true) + [reply("I hit a snag.", run: "b", at: 5000)] +
             call("c1", run: "c", at: 6000, boundary: true) +
@@ -466,21 +466,21 @@ struct ChatCompletedWorkTests {
             _ id: String,
             tool: String = "exec",
             text: String? = nil,
-            failed: Bool = false) -> [AurotroneChatMessage]
+            failed: Bool = false) -> [MaxChatMessage]
         {
-            let prose = text.map { [AurotroneChatMessageContent(type: "text", text: $0)] } ?? []
+            let prose = text.map { [MaxChatMessageContent(type: "text", text: $0)] } ?? []
             let arguments = tool == "read" ? ["path": "notes.md"] : ["command": "ls \(id)"]
-            let call = AurotroneChatMessage(
+            let call = MaxChatMessage(
                 role: "assistant",
-                content: prose + [AurotroneChatMessageContent(
+                content: prose + [MaxChatMessageContent(
                     type: "toolCall", id: id, name: tool, arguments: AnyCodable(arguments))],
                 timestamp: 1,
                 transcriptRunID: "p",
                 stopReason: "toolUse")
             // A failed command that reports its exit status still ran.
-            let result = AurotroneChatMessage(
+            let result = MaxChatMessage(
                 role: "toolResult",
-                content: [AurotroneChatMessageContent(type: "text", text: failed ? "boom" : "ok")],
+                content: [MaxChatMessageContent(type: "text", text: failed ? "boom" : "ok")],
                 timestamp: 2,
                 transcriptRunID: "p",
                 toolCallId: id,
@@ -511,18 +511,18 @@ struct ChatCompletedWorkTests {
     }
 
     @Test func `a subagent launch stays a visible row while the tools around it collapse`() throws {
-        func step(_ id: String, tool: String, arguments: [String: String], result: String) -> [AurotroneChatMessage] {
+        func step(_ id: String, tool: String, arguments: [String: String], result: String) -> [MaxChatMessage] {
             [
-                AurotroneChatMessage(
+                MaxChatMessage(
                     role: "assistant",
-                    content: [AurotroneChatMessageContent(
+                    content: [MaxChatMessageContent(
                         type: "toolCall", id: id, name: tool, arguments: AnyCodable(arguments))],
                     timestamp: 1,
                     transcriptRunID: "p",
                     stopReason: "toolUse"),
-                AurotroneChatMessage(
+                MaxChatMessage(
                     role: "toolResult",
-                    content: [AurotroneChatMessageContent(type: "text", text: result)],
+                    content: [MaxChatMessageContent(type: "text", text: result)],
                     timestamp: 2,
                     transcriptRunID: "p",
                     toolCallId: id,
@@ -561,8 +561,8 @@ struct ChatCompletedWorkTests {
         #expect(Self.work(in: done).map(\.isActivityRun) == [false])
     }
 
-    private static func decode(_ json: String) throws -> AurotroneChatMessage {
-        try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(json.utf8))
+    private static func decode(_ json: String) throws -> MaxChatMessage {
+        try JSONDecoder().decode(MaxChatMessage.self, from: Data(json.utf8))
     }
 
     private static func message(
@@ -573,9 +573,9 @@ struct ChatCompletedWorkTests {
         boundary: Bool? = nil,
         steer: String? = nil,
         phase: String? = nil,
-        provenance: AurotroneChatInputProvenance? = nil) -> AurotroneChatMessage
+        provenance: MaxChatInputProvenance? = nil) -> MaxChatMessage
     {
-        AurotroneChatMessage(
+        MaxChatMessage(
             role: role,
             content: [.init(type: "text", text: text, mimeType: nil, fileName: nil, content: nil)],
             timestamp: timestamp,
@@ -586,15 +586,15 @@ struct ChatCompletedWorkTests {
             steerTargetRunID: steer)
     }
 
-    private static func toolCall(at timestamp: Double) -> AurotroneChatMessage {
-        AurotroneChatMessage(
+    private static func toolCall(at timestamp: Double) -> MaxChatMessage {
+        MaxChatMessage(
             role: "assistant",
             content: [.init(
                 type: "toolCall", text: nil, mimeType: nil, fileName: nil, content: nil, id: "call", name: "read")],
             timestamp: timestamp)
     }
 
-    private static func collapse(_ messages: [AurotroneChatMessage], working: Bool = false) -> [ChatTranscriptRow] {
+    private static func collapse(_ messages: [MaxChatMessage], working: Bool = false) -> [ChatTranscriptRow] {
         ChatTranscriptRow.collapseCompletedWork(
             ChatTranscriptRow.build(from: messages.answeredByOpenAI()), runWorking: working)
     }

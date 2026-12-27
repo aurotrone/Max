@@ -1,17 +1,17 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayConnectionDisplay
-import ai.aurotrone.app.GatewayConnectionProblem
-import ai.aurotrone.app.GatewayCronJobSummary
-import ai.aurotrone.app.GatewayExecApprovalSummary
-import ai.aurotrone.app.GatewayNodeCapabilityApproval
-import ai.aurotrone.app.GatewayUsageProviderSummary
-import ai.aurotrone.app.GatewayUsageWindowSummary
-import ai.aurotrone.app.LocationMode
-import ai.aurotrone.app.appearanceAccentPalette
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.i18n.verbatimText
+import ai.max.app.GatewayConnectionDisplay
+import ai.max.app.GatewayConnectionProblem
+import ai.max.app.GatewayCronJobSummary
+import ai.max.app.GatewayExecApprovalSummary
+import ai.max.app.GatewayNodeCapabilityApproval
+import ai.max.app.GatewayUsageProviderSummary
+import ai.max.app.GatewayUsageWindowSummary
+import ai.max.app.LocationMode
+import ai.max.app.appearanceAccentPalette
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.i18n.nativeText
+import ai.max.app.i18n.verbatimText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -184,7 +184,7 @@ class SettingsScreensTest {
   fun devicePairingAdminCopySeparatesPairingFromNodeApproval() {
     val text = devicePairingAdminUnavailableText()
 
-    assertEquals(true, text.contains("aurotrone devices list"))
+    assertEquals(true, text.contains("max devices list"))
     assertEquals(true, text.contains("Gateway host"))
     assertEquals(true, text.contains("Node capability approval is separate"))
     assertEquals(true, text.contains("nodes approve <request id>"))
@@ -193,11 +193,11 @@ class SettingsScreensTest {
   @Test
   fun nodeApprovalCommandUsesOnlyASafeExactRequestId() {
     assertEquals(
-      "aurotrone nodes approve request-1",
+      "max nodes approve request-1",
       gatewayNodeApprovalCommand(GatewayNodeCapabilityApproval.PendingApproval("request-1")),
     )
     assertEquals(
-      "aurotrone nodes status",
+      "max nodes status",
       gatewayNodeApprovalCommand(GatewayNodeCapabilityApproval.PendingReapproval("request-1; unsafe")),
     )
     assertEquals(null, gatewayNodeApprovalCommand(GatewayNodeCapabilityApproval.Approved))
@@ -418,8 +418,8 @@ class SettingsScreensTest {
   private fun settingsScreensSource(): String {
     val candidates =
       listOf(
-        Path.of("src/main/java/ai/aurotrone/app/ui/SettingsScreens.kt"),
-        Path.of("apps/android/app/src/main/java/ai/aurotrone/app/ui/SettingsScreens.kt"),
+        Path.of("src/main/java/ai/max/app/ui/SettingsScreens.kt"),
+        Path.of("apps/android/app/src/main/java/ai/max/app/ui/SettingsScreens.kt"),
       )
     val path = candidates.firstOrNull(Files::exists) ?: error("SettingsScreens.kt not found")
     return Files.readString(path)

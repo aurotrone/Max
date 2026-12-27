@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 /// Session-scoped dashboard rendered by the gateway Control UI.
@@ -49,7 +49,7 @@ struct SessionDashboardScreen: View {
             authScriptProvider = nil
         }
         return ZStack {
-            AurotroneProBackground()
+            MaxProBackground()
             if let url,
                accessCookieAdmission.isAvailable,
                self.failedAccessBoundaryIdentity != webContentIdentity
@@ -81,14 +81,14 @@ struct SessionDashboardScreen: View {
         .navigationTitle("Dashboard")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            AurotroneSheetCloseItem(identifier: "SessionDashboard.Close") { self.dismiss() }
+            MaxSheetCloseItem(identifier: "SessionDashboard.Close") { self.dismiss() }
             if self.appModel.isDesktopObserveAvailable {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         self.showsDesktop = true
                     } label: {
                         Image(systemName: "display")
-                            .font(AurotroneType.subheadSemiBold)
+                            .font(MaxType.subheadSemiBold)
                     }
                     .accessibilityLabel("Open Desktop")
                     .accessibilityIdentifier("SessionDashboard.Desktop")
@@ -102,10 +102,10 @@ struct SessionDashboardScreen: View {
 
     @ViewBuilder private var unavailableCard: some View {
         if GatewayStatusBuilder.buildChat(appModel: self.appModel) == .connected {
-            AurotroneUnavailableView(
+            MaxUnavailableView(
                 systemImage: "rectangle.grid.2x2",
                 title: String(localized: "Couldn’t open this dashboard"),
-                message: String(localized: "Aurotrone on your computer didn’t allow this."),
+                message: String(localized: "Max on your computer didn’t allow this."),
                 primary: .init(
                     title: String(localized: "Try Again"),
                     accessibilityIdentifier: "SessionDashboard.TryAgain",

@@ -1,20 +1,20 @@
 import CryptoKit
 import Foundation
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
-private typealias ChannelJSON = AurotroneIDCanonicalJSON
-private typealias ChannelIdentity = AurotroneIDNodeIdentity
+private typealias ChannelJSON = MaxIDCanonicalJSON
+private typealias ChannelIdentity = MaxIDNodeIdentity
 
-struct AurotroneIDV2ChannelTests {
+struct MaxIDV2ChannelTests {
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-    @Test(arguments: [AurotroneIDClientRecoveryContext.Role.member, .node])
+    @Test(arguments: [MaxIDClientRecoveryContext.Role.member, .node])
     func `member and node channels bind their grant and signing domain`(
-        role: AurotroneIDClientRecoveryContext.Role) async throws
+        role: MaxIDClientRecoveryContext.Role) async throws
     {
         let fixture = try ChannelFixture(role: role)
         let peer = ChannelPeer(fixture, .accept)
-        let tunnel = AurotroneIDNodeTunnel(
+        let tunnel = MaxIDNodeTunnel(
             endpoint: ChannelEndpoint([peer]), channel: fixture.channel, relayURL: fixture.relay)
         try await tunnel.authenticate()
         #expect(tunnel.isConnected)
@@ -30,7 +30,7 @@ struct AurotroneIDV2ChannelTests {
         let probe = ChannelPeer(moved, .accept)
         let next = ChannelPeer(moved, .accept)
         let endpoint = ChannelEndpoint([first, probe, next])
-        let tunnel = AurotroneIDNodeTunnel(
+        let tunnel = MaxIDNodeTunnel(
             endpoint: endpoint,
             verifiedChannel: { await endpoint.dials == 0 ? original.channel : moved.channel },
             relayURL: original.relay)
@@ -53,18 +53,18 @@ struct AurotroneIDV2ChannelTests {
         let probe = ChannelPeer(fixture, .wrongReceipt)
         let next = ChannelPeer(fixture, .accept)
         let endpoint = ChannelEndpoint([first, probe, next])
-        let tunnel = AurotroneIDNodeTunnel(endpoint: endpoint, channel: fixture.channel, relayURL: fixture.relay)
+        let tunnel = MaxIDNodeTunnel(endpoint: endpoint, channel: fixture.channel, relayURL: fixture.relay)
         #expect(!tunnel.isConnected)
         try await tunnel.authenticate()
         #expect(tunnel.isConnected)
         #expect(await first.opens == 1)
         #expect(await first.finished)
-        let http = try await AurotroneIDNodeHTTPStream.open(tunnel: tunnel, method: "GET", path: "/")
+        let http = try await MaxIDNodeHTTPStream.open(tunnel: tunnel, method: "GET", path: "/")
         #expect(await first.opens == 2)
-        let head = try AurotroneIDNodeTunnelCodec.requestHead(path: "/", method: "GET")
+        let head = try MaxIDNodeTunnelCodec.requestHead(path: "/", method: "GET")
         #expect(await first.httpHead == head)
         await http.cancel()
-        await #expect(throws: AurotroneIDNodeTransportError.wrongRoute) { try await tunnel.checkLiveness() }
+        await #expect(throws: MaxIDNodeTransportError.wrongRoute) { try await tunnel.checkLiveness() }
         #expect(!tunnel.isConnected)
         #expect(await probe.finished)
         #expect(await probe.didClose)
@@ -89,9 +89,9 @@ struct AurotroneIDV2ChannelTests {
         ] {
             let peer = ChannelPeer(fixture, fault)
             let endpoint = ChannelEndpoint([peer])
-            let tunnel = AurotroneIDNodeTunnel(endpoint: endpoint, channel: fixture.channel, relayURL: fixture.relay)
+            let tunnel = MaxIDNodeTunnel(endpoint: endpoint, channel: fixture.channel, relayURL: fixture.relay)
             await #expect(throws: (any Error).self) {
-                try await AurotroneIDNodeHTTPStream.open(tunnel: tunnel, method: "GET", path: "/")
+                try await MaxIDNodeHTTPStream.open(tunnel: tunnel, method: "GET", path: "/")
             }
             #expect(!tunnel.isConnected)
             #expect(await endpoint.dials == 1)
@@ -115,8 +115,8 @@ struct AurotroneIDV2ChannelTests {
         for cancel in [true, false] {
             let peer = ChannelPeer(fixture, .stall)
             let endpoint = ChannelEndpoint([peer])
-            let clock = AurotroneIDNodeClock(sleep: { _ in try await peer.waitForRead() })
-            let tunnel = AurotroneIDNodeTunnel(
+            let clock = MaxIDNodeClock(sleep: { _ in try await peer.waitForRead() })
+            let tunnel = MaxIDNodeTunnel(
                 endpoint: endpoint,
                 channel: fixture.channel,
                 relayURL: fixture.relay,
@@ -127,7 +127,7 @@ struct AurotroneIDV2ChannelTests {
                 attempt.cancel()
                 await #expect(throws: CancellationError.self) { try await attempt.value }
             } else {
-                await #expect(throws: AurotroneIDNodeTransportError.deadline) { try await attempt.value }
+                await #expect(throws: MaxIDNodeTransportError.deadline) { try await attempt.value }
             }
             #expect(await peer.didClose)
             #expect(await peer.writes == 1)
@@ -139,20 +139,20 @@ struct AurotroneIDV2ChannelTests {
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
 private struct ChannelFixture: Sendable {
     let relay: URL
-    let channel: AurotroneIDV2Channel
+    let channel: MaxIDV2Channel
     let gateway: MLDSA87.PrivateKey
 
-    init(serverByte: String = "ab", role: AurotroneIDClientRecoveryContext.Role = .owner) throws {
+    init(serverByte: String = "ab", role: MaxIDClientRecoveryContext.Role = .owner) throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../../../../../packages/aurotrone-id-protocol/fixtures/v2/grant-publication.json")
+            .appendingPathComponent("../../../../../packages/max-id-protocol/fixtures/v2/grant-publication.json")
         guard case let .object(vector) = try ChannelJSON.parse(Data(contentsOf: url.standardizedFileURL)),
               case let .string(receipt) = vector["receipt"],
               case let .object(setup) = try ChannelJSON.parse(Data(receipt.utf8)),
               case let .object(binding) = setup["binding"], case let .string(pin) = binding["rootPin"],
               case let .object(checkpoint) = vector["checkpoint"],
               case let .string(digest) = checkpoint["bindingDigest"]
-        else { throw AurotroneIDNodeEnrollmentError.malformed }
-        let context = AurotroneIDClientRecoveryContext(
+        else { throw MaxIDNodeEnrollmentError.malformed }
+        let context = MaxIDClientRecoveryContext(
             role: role,
             auroID: "test-auro",
             generation: "g1",
@@ -164,9 +164,9 @@ private struct ChannelFixture: Sendable {
             "serverKey": .string("iroh:" + String(repeating: serverByte, count: 32)), "bindingDigest": .string(digest),
             "revision": .integer(0), "predecessorDigest": .null,
         ]
-        let message = Data("aurotrone/discovery-route/v2\0".utf8) + ChannelJSON.object(route).encoded
+        let message = Data("max/discovery-route/v2\0".utf8) + ChannelJSON.object(route).encoded
         route["signature"] = try .string(ChannelIdentity.base64URL(gateway.signature(for: message)))
-        let verified = try AurotroneIDV2Route(
+        let verified = try MaxIDV2Route(
             binding: .object(binding),
             bindingDigest: digest,
             context: context,
@@ -175,8 +175,8 @@ private struct ChannelFixture: Sendable {
             previous: nil)
         self.relay = try #require(URL(string: "https://relay.invalid"))
         self.gateway = gateway
-        self.channel = try AurotroneIDV2Channel(
-            device: AurotroneIDV2Device(edSeed: Data(repeating: 2, count: 32), mlSeed: Data(repeating: 3, count: 32)),
+        self.channel = try MaxIDV2Channel(
+            device: MaxIDV2Device(edSeed: Data(repeating: 2, count: 32), mlSeed: Data(repeating: 3, count: 32)),
             context: context,
             route: verified,
             grantID: role.rawValue + "-1",
@@ -186,7 +186,7 @@ private struct ChannelFixture: Sendable {
 }
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-private actor ChannelEndpoint: AurotroneIDNodeEndpoint {
+private actor ChannelEndpoint: MaxIDNodeEndpoint {
     let peers: [ChannelPeer]
     var dials = 0
 
@@ -194,18 +194,18 @@ private actor ChannelEndpoint: AurotroneIDNodeEndpoint {
         self.peers = peers
     }
 
-    func connect(serverKey: String, relayURL: URL, alpn: Data) throws -> any AurotroneIDNodeConnection {
+    func connect(serverKey: String, relayURL: URL, alpn: Data) throws -> any MaxIDNodeConnection {
         let index = self.dials
         self.dials += 1
         try #require(self.peers.indices.contains(index))
         let peer = self.peers[index]
         try #require(serverKey == peer.fixture.channel.route.serverKey)
         try #require(relayURL == peer.fixture.relay)
-        try #require(alpn == Data("aurotrone/tunnel/2".utf8))
+        try #require(alpn == Data("max/tunnel/2".utf8))
         return peer
     }
 
-    func relayStatus() -> [AurotroneIDNodeRelayStatus] {
+    func relayStatus() -> [MaxIDNodeRelayStatus] {
         []
     }
 
@@ -213,7 +213,7 @@ private actor ChannelEndpoint: AurotroneIDNodeEndpoint {
 }
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-private actor ChannelPeer: AurotroneIDNodeChannelConnection, AurotroneIDNodeStream {
+private actor ChannelPeer: MaxIDNodeChannelConnection, MaxIDNodeStream {
     enum Fault: Sendable {
         case accept, local, remote, shortExporter, wrongExporter, oversized, shortChallenge
         case missingReceipt, wrongReceipt, trailing, stall
@@ -247,12 +247,12 @@ private actor ChannelPeer: AurotroneIDNodeChannelConnection, AurotroneIDNodeStre
             self.fault == .shortExporter ? Data() : self.exporter)
     }
 
-    func openBi() -> any AurotroneIDNodeStream {
+    func openBi() -> any MaxIDNodeStream {
         self.opens += 1
         return self
     }
 
-    func closed() async throws -> AurotroneIDNodeClose {
+    func closed() async throws -> MaxIDNodeClose {
         try await Task.sleep(for: .seconds(60))
         return .init(code: nil, kind: .timedOut)
     }
@@ -312,7 +312,7 @@ private actor ChannelPeer: AurotroneIDNodeChannelConnection, AurotroneIDNodeStre
         let nonce = Data(repeating: 5, count: 32)
         let exporter = self.fault == .wrongExporter ? Data(repeating: 0, count: 32) : self.exporter
         self.body = ChannelJSON.object([
-            "v": .integer(2), "alpn": .string("aurotrone/tunnel/2"), "profile": .string("Ed25519+ML-DSA-87"),
+            "v": .integer(2), "alpn": .string("max/tunnel/2"), "profile": .string("Ed25519+ML-DSA-87"),
             "auroId": .string("test-auro"), "generation": .string("g1"),
             "role": .string(self.fixture.channel.context.role.rawValue),
             "bindingDigest": .string(channel.route.bindingDigest), "routeDigest": .string(channel.route.routeDigest),
@@ -324,7 +324,7 @@ private actor ChannelPeer: AurotroneIDNodeChannelConnection, AurotroneIDNodeStre
             "clientChallenge": .string(ChannelIdentity.base64URL(hello)),
             "gatewayChallenge": .string(ChannelIdentity.base64URL(nonce)),
         ]).encoded
-        let signature = try self.fixture.gateway.signature(for: Data("aurotrone/gateway-channel/v2\0".utf8) + self.body)
+        let signature = try self.fixture.gateway.signature(for: Data("max/gateway-channel/v2\0".utf8) + self.body)
         switch self.fault {
         case .oversized: self.input = Data([255, 255, 255, 255])
         case .shortChallenge: self.input = Data([0, 0, 0, 32]) + nonce
@@ -340,8 +340,8 @@ private actor ChannelPeer: AurotroneIDNodeChannelConnection, AurotroneIDNodeStre
             "role": .string(self.fixture.channel.context.role.rawValue),
             "purpose": .string("channel"), "payload": .string(ChannelIdentity.base64URL(self.body)),
         ])
-        let domain = self.fixture.channel.context.role == .node ? "aurotrone/node-device/v2\0" :
-            "aurotrone/browser-device/v2\0"
+        let domain = self.fixture.channel.context.role == .node ? "max/node-device/v2\0" :
+            "max/browser-device/v2\0"
         let message = Data(domain.utf8) + statement.encoded
         let fields = try keys.fields(["ed25519", "mlDsa87"])
         let ed = try Curve25519.Signing.PublicKey(rawRepresentation: ChannelIdentity.decodeBase64URL(
@@ -352,7 +352,7 @@ private actor ChannelPeer: AurotroneIDNodeChannelConnection, AurotroneIDNodeStre
         try #require(ml.isValidSignature(Data(proof.dropFirst(64)), for: message))
         if self.fault == .missingReceipt { return }
         let digest = Data(SHA256.hash(data: self.fault == .wrongReceipt ? Data() : proof))
-        let accepted = Data("aurotrone/channel-accepted/v2\0".utf8) + self.body + Data([0]) + digest
+        let accepted = Data("max/channel-accepted/v2\0".utf8) + self.body + Data([0]) + digest
         self.input = try Data([0, 0, 18, 19]) + self.fixture.gateway.signature(for: accepted)
         if self.fault == .trailing { self.input.append(0) }
     }

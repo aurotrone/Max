@@ -1,4 +1,4 @@
-import AurotroneChatUI
+import MaxChatUI
 
 func testChatText(
     role: String,
@@ -6,9 +6,9 @@ func testChatText(
     at timestamp: Double?,
     runID: String? = nil,
     stopReason: String? = nil,
-    phase: String? = nil) -> AurotroneChatMessage
+    phase: String? = nil) -> MaxChatMessage
 {
-    AurotroneChatMessage(
+    MaxChatMessage(
         role: role,
         content: [.init(type: "text", text: text)],
         timestamp: timestamp,

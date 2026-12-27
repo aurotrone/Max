@@ -1,6 +1,6 @@
-import AurotroneChatUI
+import MaxChatUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 /// The phase the chat composer shows comes from the Talk owner, with issues reported where they happen.
 @MainActor
@@ -32,7 +32,7 @@ struct TalkChatPhaseTests {
         manager.enterChatFixture(state)
         manager.setEnabled(true)
         defer { manager.stop() }
-        let expected: AurotroneChatTalkPhase = switch state {
+        let expected: MaxChatTalkPhase = switch state {
         case .connecting: .connecting
         case .listening, .hearing, .muted: .listening
         case .thinking: .thinking

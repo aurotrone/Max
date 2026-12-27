@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct CronJobsListLiteTests {
     @Test @MainActor func `cron collector preserves page order`() async throws {

@@ -1,4 +1,4 @@
-export const RELEASE_PRIORITY_VARIABLE: "AUROTRONE_RELEASE_PRIORITY_RUN";
+export const RELEASE_PRIORITY_VARIABLE: "MAX_RELEASE_PRIORITY_RUN";
 export interface ReleasePriorityRun {
   event: string;
   headBranch: string;

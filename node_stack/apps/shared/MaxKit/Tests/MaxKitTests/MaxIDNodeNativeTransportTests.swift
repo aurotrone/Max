@@ -1,15 +1,15 @@
 #if os(macOS) || os(iOS)
 import Foundation
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
-#if AUROTRONE_IROH_NATIVE
-import AurotroneIroh
+#if MAX_IROH_NATIVE
+import MaxIroh
 
-struct AurotroneIDNodeNativeTransportTests {
+struct MaxIDNodeNativeTransportTests {
     @Test func `canceled admission wait does not cancel lifetime observation`() async throws {
         let native = NativeCloseTestConnection(noHandle: .init())
-        let connection = AurotroneIDNodeNativeConnection(native: native)
+        let connection = MaxIDNodeNativeConnection(native: native)
         // Like the tunnel's admission race, but no wall clock or real sleeps.
         try await withThrowingTaskGroup(of: Void.self) { group in
             group.addTask { _ = try await connection.closed() }
@@ -27,9 +27,9 @@ struct AurotroneIDNodeNativeTransportTests {
 }
 
 /// Models UniFFI's uncancellable Rust future; only a real close completes it.
-private final class NativeCloseTestConnection: AurotroneIroh.Connection, @unchecked Sendable {
+private final class NativeCloseTestConnection: MaxIroh.Connection, @unchecked Sendable {
     let state = NativeCloseTestState()
-    override func closed() async -> AurotroneIroh.CloseInfo {
+    override func closed() async -> MaxIroh.CloseInfo {
         await self.state.wait()
     }
 
@@ -39,17 +39,17 @@ private final class NativeCloseTestConnection: AurotroneIroh.Connection, @unchec
 }
 
 private actor NativeCloseTestState {
-    private var result: AurotroneIroh.CloseInfo?
-    private var pending: [CheckedContinuation<AurotroneIroh.CloseInfo, Never>] = []
+    private var result: MaxIroh.CloseInfo?
+    private var pending: [CheckedContinuation<MaxIroh.CloseInfo, Never>] = []
     var calls = 0
 
-    func wait() async -> AurotroneIroh.CloseInfo {
+    func wait() async -> MaxIroh.CloseInfo {
         self.calls += 1
         if let result { return result }
         return await withCheckedContinuation { self.pending.append($0) }
     }
 
-    func complete(_ result: AurotroneIroh.CloseInfo) {
+    func complete(_ result: MaxIroh.CloseInfo) {
         guard self.result == nil else { return }
         self.result = result
         let pending = self.pending
@@ -60,12 +60,12 @@ private actor NativeCloseTestState {
     }
 }
 #else
-struct AurotroneIDNodeNativeTransportTests {
+struct MaxIDNodeNativeTransportTests {
     @Test func `unpackaged transport fails before native access`() async throws {
-        let identity = try AurotroneIDNodeIdentity(seed: Data(repeating: 7, count: 32))
+        let identity = try MaxIDNodeIdentity(seed: Data(repeating: 7, count: 32))
         let relay = try #require(URL(string: "https://relay.invalid"))
-        await #expect(throws: AurotroneIDNodeNativePackagingError.notPackaged) {
-            _ = try await AurotroneIDNodeNativeEndpoint.bind(identity: identity, relayURL: relay)
+        await #expect(throws: MaxIDNodeNativePackagingError.notPackaged) {
+            _ = try await MaxIDNodeNativeEndpoint.bind(identity: identity, relayURL: relay)
         }
     }
 }

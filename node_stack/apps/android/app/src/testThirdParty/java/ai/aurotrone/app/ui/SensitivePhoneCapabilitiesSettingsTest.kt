@@ -1,19 +1,19 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.AndroidScreenshotFixture
-import ai.aurotrone.app.AndroidScreenshotScene
-import ai.aurotrone.app.AppearanceTextScale
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.accessibility.AccessibilityComponentController
-import ai.aurotrone.app.accessibility.AccessibilityDevActivity
-import ai.aurotrone.app.accessibility.AurotroneAccessibilityService
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.AndroidScreenshotFixture
+import ai.max.app.AndroidScreenshotScene
+import ai.max.app.AppearanceTextScale
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.accessibility.AccessibilityComponentController
+import ai.max.app.accessibility.AccessibilityDevActivity
+import ai.max.app.accessibility.MaxAccessibilityService
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.ui.design.AuroDesignTheme
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
@@ -113,7 +113,7 @@ class SensitivePhoneCapabilitiesSettingsTest {
     capture()
     for (label in listOf(
       "Allow control of other apps?",
-      "Enabling lets Aurotrone observe and control other apps' screens when armed. Android accessibility access is required.",
+      "Enabling lets Max observe and control other apps' screens when armed. Android accessibility access is required.",
       "Enable and Open Settings",
       "Not Now",
     )) {
@@ -161,7 +161,7 @@ class SensitivePhoneCapabilitiesSettingsTest {
       if (mounted.value) {
         activity = requireNotNull(LocalActivity.current)
         val scale by model.appearanceTextScale.collectAsState()
-        AurotroneTheme(textScale = scale) {
+        MaxTheme(textScale = scale) {
           AuroDesignTheme {
             FlavorPhoneCapabilitiesSettings(model)
           }
@@ -173,7 +173,7 @@ class SensitivePhoneCapabilitiesSettingsTest {
   private fun assertComponentsEnabled(enabled: Boolean) {
     val expected = if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
     for (component in listOf(
-      ComponentName(app, AurotroneAccessibilityService::class.java),
+      ComponentName(app, MaxAccessibilityService::class.java),
       ComponentName(app, AccessibilityDevActivity::class.java),
     )) {
       assertEquals(expected, app.packageManager.getComponentEnabledSetting(component))
@@ -181,7 +181,7 @@ class SensitivePhoneCapabilitiesSettingsTest {
   }
 
   private fun capture() {
-    val directory = System.getenv("AUROTRONE_DISCLOSURE_TEXT_PROOF_DIR") ?: return
+    val directory = System.getenv("MAX_DISCLOSURE_TEXT_PROOF_DIR") ?: return
     val target = File(directory, "disclosure-140.png")
     check(!target.exists())
     requireNotNull(target.parentFile).mkdirs()

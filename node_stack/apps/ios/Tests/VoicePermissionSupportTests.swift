@@ -1,6 +1,6 @@
 import Speech
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct VoicePermissionSupportTests {
     @Test func `speech permission messages preserve authorization detail`() {

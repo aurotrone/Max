@@ -50,7 +50,7 @@ struct GenerateGatewayProtocol: BuildToolPlugin {
         }
         var message = "Node.js is required to build the Gateway protocol models."
         if let required {
-            message += " Aurotrone requires \(required); found \(unsupported.joined(separator: ", "))."
+            message += " Max requires \(required); found \(unsupported.joined(separator: ", "))."
         }
         if !unusable.isEmpty {
             message += " Could not run \(unusable.joined(separator: ", ")) in \(root.path)."
@@ -73,7 +73,7 @@ struct GenerateGatewayProtocol: BuildToolPlugin {
     import(require("node:url").pathToFileURL(process.argv[1]).href).then((node) => console.log(JSON.stringify({
       execPath: process.execPath,
       version: process.version,
-      supported: node.isSupportedAurotroneNodeVersion(process.version),
+      supported: node.isSupportedMaxNodeVersion(process.version),
       required: node.SUPPORTED_NODE_VERSIONS,
     })));
     """

@@ -1,11 +1,11 @@
 import AppKit
 import Foundation
 import Observation
-import AurotroneProtocol
+import MaxProtocol
 import OSLog
 
 private let gatewayConnectivityLogger = Logger(
-    subsystem: "ai.aurotrone",
+    subsystem: "ai.max",
     category: "gateway.connectivity")
 
 private struct GatewaySleepPrepareResponse: Decodable {

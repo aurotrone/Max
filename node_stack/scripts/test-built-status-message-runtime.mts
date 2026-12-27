@@ -57,12 +57,12 @@ function listFindBuiltStatusMessageRuntimeFiles(distDir: string) {
 }
 
 async function main() {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-status-runtime-smoke-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-status-runtime-smoke-"));
   Object.assign(process.env, createBuildSmokeEnv(tempRoot));
   try {
     const { packageRoot } = parsePackageRootArg(
       process.argv.slice(2),
-      "AUROTRONE_STATUS_MESSAGE_RUNTIME_ROOT",
+      "MAX_STATUS_MESSAGE_RUNTIME_ROOT",
     );
     const runtimePath = findBuiltStatusMessageRuntimePath(path.join(packageRoot, "dist"));
     const runtimeModule = await import(pathToFileURL(runtimePath).href);

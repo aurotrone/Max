@@ -1,6 +1,6 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.ui.localizedInitial
+import ai.max.app.ui.localizedInitial
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

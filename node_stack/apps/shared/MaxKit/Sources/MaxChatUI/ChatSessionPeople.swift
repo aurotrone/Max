@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
 /// What one person may do in a chat (ui/src/i18n/locales/en-chat-session-sharing.ts).
-public enum AurotroneChatSessionAccess: String, Codable, Sendable, Equatable {
+public enum MaxChatSessionAccess: String, Codable, Sendable, Equatable {
     case owner, send, suggest, read
 
     public var label: String {
@@ -17,13 +17,13 @@ public enum AurotroneChatSessionAccess: String, Codable, Sendable, Equatable {
 }
 
 /// Someone in a chat: they have it open, own it, wrote in it, or were given access to it.
-public struct AurotroneChatSessionPerson: Identifiable, Equatable, Sendable {
+public struct MaxChatSessionPerson: Identifiable, Equatable, Sendable {
     public let id: String
     public let profileID: String?
     public let name: String
     public let isYou: Bool
     public let isOnline: Bool
-    public let access: AurotroneChatSessionAccess?
+    public let access: MaxChatSessionAccess?
 }
 
 /// `session.members.listEvidence`: the members and the access each one has.
@@ -52,17 +52,17 @@ struct ChatSessionMembers: Decodable, Equatable {
     var role: String?
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     /// Everyone in this chat: who has it open first, then who has access (web `chat-mobile-people.ts`).
     /// Empty on a Gateway only one person signs in to.
-    public var sessionPeople: [AurotroneChatSessionPerson] {
+    public var sessionPeople: [MaxChatSessionPerson] {
         guard self.gatewayHasMultiplePeople else { return [] }
         let presence = self.sessionPresence
         let you = presence.viewerProfileID
         var order: [String] = []
         var names: [String: String] = [:]
         var online: Set<String> = []
-        var access: [String: AurotroneChatSessionAccess] = [:]
+        var access: [String: MaxChatSessionAccess] = [:]
         func add(_ id: String?, _ name: String?) {
             guard let id = ChatPayloadDecoding.trimmedNonEmptyString(id) else { return }
             if names[id] == nil {
@@ -104,14 +104,14 @@ extension AurotroneChatViewModel {
             for member in members.members {
                 add(member.identityId, labels[member.identityId].flatMap(\.self))
                 if access[member.identityId] == nil,
-                   let level = (levels[member.identityId] ?? member.access).flatMap(AurotroneChatSessionAccess.init)
+                   let level = (levels[member.identityId] ?? member.access).flatMap(MaxChatSessionAccess.init)
                 {
                     access[member.identityId] = level
                 }
             }
         }
         let people = order.map { id in
-            AurotroneChatSessionPerson(
+            MaxChatSessionPerson(
                 id: id,
                 profileID: id,
                 name: names[id] ?? id,
@@ -135,7 +135,7 @@ extension AurotroneChatViewModel {
                   lease.supports("session.members.listEvidence") else { return }
             var params = ["sessionKey": AnyCodable(session.key)]
             if let agentID = session.deliveryAgentID { params["agentId"] = AnyCodable(agentID) }
-            let request = AurotroneChatGatewayRequest(
+            let request = MaxChatGatewayRequest(
                 method: "session.members.listEvidence",
                 params: params,
                 timeoutMs: 10000)

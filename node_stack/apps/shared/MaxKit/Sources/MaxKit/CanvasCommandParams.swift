@@ -1,6 +1,6 @@
 import Foundation
 
-public struct AurotroneCanvasNavigateParams: Codable, Sendable, Equatable {
+public struct MaxCanvasNavigateParams: Codable, Sendable, Equatable {
     public var url: String
 
     public init(url: String) {
@@ -8,18 +8,18 @@ public struct AurotroneCanvasNavigateParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneCanvasPlacement: Codable, Sendable, Equatable {
+public struct MaxCanvasPlacement: Codable, Sendable, Equatable {
     public var x: Double?
     public var y: Double?
     public var width: Double?
     public var height: Double?
 }
 
-public struct AurotroneCanvasPresentParams: Codable, Sendable, Equatable {
+public struct MaxCanvasPresentParams: Codable, Sendable, Equatable {
     public var url: String?
-    public var placement: AurotroneCanvasPlacement?
+    public var placement: MaxCanvasPlacement?
 
-    public init(url: String? = nil, placement: AurotroneCanvasPlacement? = nil) {
+    public init(url: String? = nil, placement: MaxCanvasPlacement? = nil) {
         self.url = url
         self.placement = placement
     }

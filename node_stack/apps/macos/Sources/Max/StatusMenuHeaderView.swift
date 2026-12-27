@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 @MainActor
@@ -64,14 +64,14 @@ struct StatusMenuHeaderView: View {
 
             Spacer(minLength: 4)
 
-            Toggle(String(localized: "Aurotrone active"), isOn: Binding(
+            Toggle(String(localized: "Max active"), isOn: Binding(
                 get: { !self.state.isPaused },
                 set: { self.state.isPaused = !$0 }))
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)
                 .disabled(self.state.connectionMode == .unconfigured)
-                .accessibilityLabel(String(localized: "Aurotrone active"))
+                .accessibilityLabel(String(localized: "Max active"))
         }
     }
 
@@ -180,27 +180,27 @@ struct StatusMenuHeaderView: View {
 
     private var statusTitle: String {
         if self.state.connectionMode == .unconfigured {
-            return MacAurotroneIDDeviceStore.shared.lastRemoval() == nil
-                ? String(localized: "Aurotrone Not Configured") : String(localized: "Not connected")
+            return MacMaxIDDeviceStore.shared.lastRemoval() == nil
+                ? String(localized: "Max Not Configured") : String(localized: "Not connected")
         }
         if self.state.isPaused {
-            return String(localized: "Aurotrone Paused")
+            return String(localized: "Max Paused")
         }
         if self.isSleeping {
-            return String(localized: "Aurotrone Sleeping")
+            return String(localized: "Max Sleeping")
         }
         if self.dashboardManager.gatewayEntries.count >= 2,
            let primaryName = self.dashboardManager.gatewayEntries.first(where: \.isPrimary)?.name.nonEmpty
         {
             return primaryName
         }
-        return "Aurotrone"
+        return "Max"
     }
 
     private var connectionModeLabel: String? {
         switch self.state.connectionMode {
         case .unconfigured:
-            MacAurotroneIDDeviceStore.shared.lastRemoval()?.subtitle()
+            MacMaxIDDeviceStore.shared.lastRemoval()?.subtitle()
         case .local:
             String(localized: "local")
         case .remote:
@@ -273,9 +273,9 @@ struct StatusMenuHeaderView: View {
             }
             let commands = Set(node.commands ?? [])
             let requiredCommands = [
-                AurotroneSystemCommand.notify.rawValue,
-                AurotroneSystemCommand.run.rawValue,
-                AurotroneSystemCommand.which.rawValue,
+                MaxSystemCommand.notify.rawValue,
+                MaxSystemCommand.run.rawValue,
+                MaxSystemCommand.which.rawValue,
             ]
             guard requiredCommands.allSatisfy(commands.contains) else {
                 return (String(localized: "Mac capabilities incomplete"), nil, .orange)

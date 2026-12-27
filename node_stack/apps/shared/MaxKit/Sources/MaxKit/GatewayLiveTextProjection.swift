@@ -1,4 +1,4 @@
-import AurotroneProtocol
+import MaxProtocol
 
 struct GatewayLiveTextProjection {
     private struct Run: Hashable {

@@ -25,7 +25,7 @@ const env = {
   ...process.env,
   HOME: root,
   USERPROFILE: root,
-  AUROTRONE_STATE_DIR: path.join(root, "state"),
+  MAX_STATE_DIR: path.join(root, "state"),
   XDG_CACHE_HOME: path.join(root, "cache"),
   NODE_DISABLE_COMPILE_CACHE: "1",
   TSX_DISABLE_CACHE: "1",

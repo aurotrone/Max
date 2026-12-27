@@ -1,7 +1,7 @@
 import Foundation
 import Observation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import UserNotifications
 import WatchKit
 
@@ -76,16 +76,16 @@ final class WatchDirectNode {
         }
     }
 
-    private static let keychainService = "ai.aurotrone.watch.direct-node"
+    private static let keychainService = "ai.max.watch.direct-node"
     private static let keychainAccount = "gateway"
     private static let enabledDefaultsKey = "watch.directNode.enabled"
     private static let lastSetupSentAtDefaultsKey = "watch.directNode.lastSetupSentAtMs"
     private static let maximumSetupAgeMs: Int64 = 12 * 60 * 1000
     private static let maximumSetupClockSkewMs: Int64 = 2 * 60 * 1000
     private static let commands = [
-        AurotroneDeviceCommand.info.rawValue,
-        AurotroneDeviceCommand.status.rawValue,
-        AurotroneSystemCommand.notify.rawValue,
+        MaxDeviceCommand.info.rawValue,
+        MaxDeviceCommand.status.rawValue,
+        MaxSystemCommand.notify.rawValue,
     ]
 
     private let networkMetrics: WatchURLSessionMetrics
@@ -214,7 +214,7 @@ final class WatchDirectNode {
         self.isForeground = false
         self.stopConnection()
         if self.isEnabled, self.isConfigured {
-            self.statusText = String(localized: "Reconnects when Aurotrone is active")
+            self.statusText = String(localized: "Reconnects when Max is active")
         }
     }
 
@@ -448,7 +448,7 @@ final class WatchDirectNode {
         let payload = GatewayDeviceAuthPayload.buildV3(
             fields: .init(
                 deviceId: identity.deviceId,
-                client: .init(id: "aurotrone-watchos", mode: "node"),
+                client: .init(id: "max-watchos", mode: "node"),
                 role: "node",
                 scopes: [],
                 signedAtMs: signedAtMs,
@@ -465,7 +465,7 @@ final class WatchDirectNode {
             throw HTTPError(status: 0, detail: String(localized: "Could not sign watch identity"))
         }
         var client: [String: AnyCodable] = [
-            "id": AnyCodable("aurotrone-watchos"),
+            "id": AnyCodable("max-watchos"),
             "displayName": AnyCodable(InstanceIdentity.displayName),
             "version": AnyCodable(
                 Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"),
@@ -548,11 +548,11 @@ final class WatchDirectNode {
     private func handleInvoke(_ request: InvokeRequest) async -> BridgeInvokeResponse {
         do {
             switch request.command {
-            case AurotroneDeviceCommand.info.rawValue:
+            case MaxDeviceCommand.info.rawValue:
                 return try self.encodedResponse(id: request.id, payload: self.deviceInfo())
-            case AurotroneDeviceCommand.status.rawValue:
+            case MaxDeviceCommand.status.rawValue:
                 return try self.encodedResponse(id: request.id, payload: self.deviceStatus())
-            case AurotroneSystemCommand.notify.rawValue:
+            case MaxSystemCommand.notify.rawValue:
                 return try await self.handleNotification(request)
             default:
                 return Self.errorResponse(
@@ -570,7 +570,7 @@ final class WatchDirectNode {
 
     private func handleNotification(_ request: InvokeRequest) async throws -> BridgeInvokeResponse {
         let params = try JSONDecoder().decode(
-            AurotroneSystemNotifyParams.self, from: Data((request.paramsJSON ?? "{}").utf8))
+            MaxSystemNotifyParams.self, from: Data((request.paramsJSON ?? "{}").utf8))
         let title = params.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let body = params.body.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty || !body.isEmpty else {
@@ -600,12 +600,12 @@ final class WatchDirectNode {
         return BridgeInvokeResponse(id: request.id, ok: true)
     }
 
-    private func deviceInfo() -> AurotroneDeviceInfoPayload {
+    private func deviceInfo() -> MaxDeviceInfoPayload {
         let device = WKInterfaceDevice.current()
         let info = Bundle.main.infoDictionary ?? [:]
         let appVersion = (info["CFBundleShortVersionString"] as? String) ?? "0"
         let appBuild = (info["CFBundleVersion"] as? String) ?? "0"
-        return AurotroneDeviceInfoPayload(
+        return MaxDeviceInfoPayload(
             deviceName: device.name,
             modelIdentifier: InstanceIdentity.modelIdentifier ?? "Apple Watch",
             systemName: "watchOS",
@@ -615,12 +615,12 @@ final class WatchDirectNode {
             locale: Locale.preferredLanguages.first ?? Locale.current.identifier)
     }
 
-    private func deviceStatus() -> AurotroneDeviceStatusPayload {
+    private func deviceStatus() -> MaxDeviceStatusPayload {
         let device = WKInterfaceDevice.current()
         let wasMonitoring = device.isBatteryMonitoringEnabled
         device.isBatteryMonitoringEnabled = true
         defer { device.isBatteryMonitoringEnabled = wasMonitoring }
-        let batteryState: AurotroneBatteryState = switch device.batteryState {
+        let batteryState: MaxBatteryState = switch device.batteryState {
         case .charging: .charging
         case .full: .full
         case .unplugged: .unplugged
@@ -629,15 +629,15 @@ final class WatchDirectNode {
         }
         let level = device.batteryLevel >= 0 ? Double(device.batteryLevel) : nil
         // WKInterfaceDevice.batteryLevel is a normalized 0.0–1.0 fraction, matching
-        // the shared AurotroneBatteryStatusPayload.level contract. `levelPercent`
+        // the shared MaxBatteryStatusPayload.level contract. `levelPercent`
         // mirrors it as an integer 0–100 percentage.
         let levelPercent = level.map { Int(($0 * 100).rounded()) }
-        let battery = AurotroneBatteryStatusPayload(
+        let battery = MaxBatteryStatusPayload(
             level: level,
             state: batteryState,
             lowPowerModeEnabled: ProcessInfo.processInfo.isLowPowerModeEnabled,
             levelPercent: levelPercent)
-        let thermalState: AurotroneThermalState = switch ProcessInfo.processInfo.thermalState {
+        let thermalState: MaxThermalState = switch ProcessInfo.processInfo.thermalState {
         case .nominal: .nominal
         case .fair: .fair
         case .serious: .serious
@@ -648,14 +648,14 @@ final class WatchDirectNode {
         let total = (attributes[.systemSize] as? NSNumber)?.int64Value ?? 0
         let free = (attributes[.systemFreeSize] as? NSNumber)?.int64Value ?? 0
         let networkMetrics = self.networkMetrics.snapshot()
-        return AurotroneDeviceStatusPayload(
+        return MaxDeviceStatusPayload(
             battery: battery,
-            thermal: AurotroneThermalStatusPayload(state: thermalState),
-            storage: AurotroneStorageStatusPayload(
+            thermal: MaxThermalStatusPayload(state: thermalState),
+            storage: MaxStorageStatusPayload(
                 totalBytes: total,
                 freeBytes: free,
                 usedBytes: max(0, total - free)),
-            network: AurotroneNetworkStatusPayload(
+            network: MaxNetworkStatusPayload(
                 status: self.isConnected ? .satisfied : .requiresConnection,
                 isExpensive: networkMetrics?.isExpensive ?? false,
                 isConstrained: networkMetrics?.isConstrained ?? false,
@@ -673,13 +673,13 @@ final class WatchDirectNode {
 
     private static func errorResponse(
         id: String,
-        code: AurotroneNodeErrorCode,
+        code: MaxNodeErrorCode,
         message: String) -> BridgeInvokeResponse
     {
         BridgeInvokeResponse(
             id: id,
             ok: false,
-            error: AurotroneNodeError(code: code, message: message))
+            error: MaxNodeError(code: code, message: message))
     }
 
     private static func loadConfiguration() -> WatchGatewayConfiguration? {

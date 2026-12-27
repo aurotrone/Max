@@ -1,7 +1,7 @@
 import AppKit
 import QuartzCore
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct CritterIconRendererTests {

@@ -1,11 +1,11 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct RootTabsSourceGuardTests {
     @Test func `initial scene phase reaches the model before gateway admission`() throws {
         let startup = try Self.extract(
-            Self.source("Sources/AurotroneApp.swift"),
+            Self.source("Sources/MaxApp.swift"),
             from: ".task {",
             to: ".onReceive(")
         let modelPhase = try #require(startup.range(of: "self.appModel.setScenePhase(self.scenePhase)"))

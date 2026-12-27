@@ -7,7 +7,7 @@ import OSLog
 @Observable
 final class CLIInstallPrompter {
     static let shared = CLIInstallPrompter()
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "cli.prompt")
+    private let logger = Logger(subsystem: "ai.max", category: "cli.prompt")
     private(set) var isPrompting = false
     private(set) var installStatus: String?
 
@@ -32,7 +32,7 @@ final class CLIInstallPrompter {
         guard GatewayProcessManager.shared.installation == .managed else { return }
         if BundledRuntime.isBundledApp {
             guard userInitiated else { return }
-            self.installStatus = String(localized: "Preparing Aurotrone…")
+            self.installStatus = String(localized: "Preparing Max…")
             do {
                 _ = try await CLIInstaller.prepareBundledGateway { self.installStatus = $0 }
                 let activation = await CLIInstaller.activateLocalGateway()
@@ -54,11 +54,11 @@ final class CLIInstallPrompter {
             status: managedStatus,
             launchAgentUsesManagedCLI: Self.launchAgentUsesManagedCLI(
                 programArguments: GatewayLaunchAgentManager.launchdConfigSnapshot()?.programArguments ?? []),
-            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+            gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
             installPolicy: CLIInstallPolicy.storedPolicy(),
             launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled())
         if await self.completePendingManagedRestartIfNeeded(managedStatus: managedStatus) {
-            self.installStatus = String(localized: "Aurotrone Gateway is ready.")
+            self.installStatus = String(localized: "Max Gateway is ready.")
             return
         }
         if shouldRepairManaged, !userInitiated {
@@ -81,7 +81,7 @@ final class CLIInstallPrompter {
         }
         if status.isReady {
             if userInitiated {
-                self.installStatus = String(localized: "Starting Aurotrone Gateway…")
+                self.installStatus = String(localized: "Starting Max Gateway…")
                 self.installStatus = await Self.activationMessage(CLIInstaller.activateLocalGateway())
             }
             return
@@ -119,7 +119,7 @@ final class CLIInstallPrompter {
         {
             guard confirmStable else { return target }
             let alert = NSAlert()
-            alert.messageText = "Install Aurotrone CLI?"
+            alert.messageText = "Install Max CLI?"
             alert.informativeText = "The app-managed local Gateway needs an external CLI runtime."
             alert.addButton(withTitle: "Install CLI")
             alert.addButton(withTitle: "Not Now")
@@ -149,9 +149,9 @@ final class CLIInstallPrompter {
     {
         let channels = [suggested] + CLIInstaller.Channel.allCases.filter { $0 != suggested }
         let alert = NSAlert()
-        alert.messageText = "Choose Aurotrone CLI channel"
+        alert.messageText = "Choose Max CLI channel"
         alert.informativeText =
-            "This is an unreleased Aurotrone build. " +
+            "This is an unreleased Max build. " +
             "Stable and Beta use published builds and are usually quick. " +
             "Dev (Git main) downloads and builds from source, so it can take several minutes " +
             "and needs several gigabytes free."
@@ -192,7 +192,7 @@ final class CLIInstallPrompter {
                   GatewayEnvironment.gatewayPort() == port,
                   GatewayProcessManager.shared.installation == .managed
             else {
-                self.installStatus = "Aurotrone is installed. Gateway selection changed; reconnect to continue setup."
+                self.installStatus = "Max is installed. Gateway selection changed; reconnect to continue setup."
                 return false
             }
             if restartManagedGateway {
@@ -206,7 +206,7 @@ final class CLIInstallPrompter {
                     return false
                 }
             }
-            report("Starting Aurotrone Gateway…")
+            report("Starting Max Gateway…")
             let activation = await CLIInstaller.activateLocalGateway()
             if BundledRuntime.isBundledApp { CLIInstaller.completeBundledSetup(after: activation) }
             if case .failed = activation { activated = false } else { activated = true }
@@ -234,12 +234,12 @@ final class CLIInstallPrompter {
     private static func activationMessage(_ activation: CLIInstaller.LocalGatewayActivation) -> String {
         switch activation {
         case .ready:
-            "Aurotrone Gateway is ready."
+            "Max Gateway is ready."
         case .deferred:
-            "Aurotrone is installed. The Gateway will start when This Mac is active and resumed."
+            "Max is installed. The Gateway will start when This Mac is active and resumed."
         case let .failed(reason):
             OnboardingView.gatewayStartFailureMessage(
-                prefix: "Aurotrone was installed, but the Gateway did not start. Open Settings to retry.",
+                prefix: "Max was installed, but the Gateway did not start. Open Settings to retry.",
                 reason: reason)
         }
     }

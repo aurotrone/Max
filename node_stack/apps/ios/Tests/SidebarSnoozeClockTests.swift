@@ -1,23 +1,23 @@
 import Foundation
 import Observation
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import Synchronization
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 final class SidebarSnoozeClockTests: XCTestCase {
     func testMaterialRowUpdatesKeepUnchangedSnoozeDeadline() async throws {
         let app = NodeAppModel()
         let sidebar = RootSidebarModel()
-        var row = AurotroneChatSessionEntry(
+        var row = MaxChatSessionEntry(
             key: "agent:main:b",
             kind: "direct",
             agentId: "main",
             sessionId: "b",
             label: "B")
-        var sleeper = AurotroneChatSessionEntry(
+        var sleeper = MaxChatSessionEntry(
             key: "agent:main:later",
             kind: "direct",
             agentId: "main",

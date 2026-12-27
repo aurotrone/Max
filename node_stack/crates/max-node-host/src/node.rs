@@ -1,9 +1,9 @@
-use aurotrone_gateway_client::{
+use max_gateway_client::{
     protocol::{MIN_NODE_PROTOCOL_VERSION, PROTOCOL_VERSION},
     ClientError as GatewayClientError, ConnectAttempt as GatewayConnectAttempt, GatewayClient,
     GatewayClientConfig, GatewaySession, TlsTrust,
 };
-pub use aurotrone_gateway_client::{Event, EventSubscription};
+pub use max_gateway_client::{Event, EventSubscription};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -638,7 +638,7 @@ impl NodeClient {
         make_params: F,
     ) -> Result<NodeSession, ClientError>
     where
-        F: FnOnce(aurotrone_gateway_client::ConnectChallenge) -> Fut,
+        F: FnOnce(max_gateway_client::ConnectChallenge) -> Fut,
         Fut: Future<Output = Result<Value, E>>,
         E: std::fmt::Display + Send + Sync + 'static,
     {
@@ -1236,7 +1236,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn shared_invocation_lifecycle_contract_matches_aurotrone() {
+    fn shared_invocation_lifecycle_contract_matches_max() {
         let fixture: Value = serde_json::from_str(include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../../test/fixtures/node-invoke-lifecycle-contract.json"

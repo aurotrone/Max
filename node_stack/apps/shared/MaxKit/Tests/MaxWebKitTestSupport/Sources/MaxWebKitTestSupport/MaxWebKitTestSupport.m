@@ -1,13 +1,13 @@
-#import "AurotroneWebKitTestSupport.h"
+#import "MaxWebKitTestSupport.h"
 
 #import <objc/runtime.h>
 
 static NSHashTable<WKWebView *> *suppressedWebViews;
 
-@interface AurotroneWebKitTestGuard : NSObject
+@interface MaxWebKitTestGuard : NSObject
 @end
 
-@implementation AurotroneWebKitTestGuard
+@implementation MaxWebKitTestGuard
 
 // WebKit removes Screen Time KVO on the main thread during WKWebView dealloc,
 // while ScreenTime delivers configuration on a private queue. Short-lived test
@@ -30,7 +30,7 @@ static NSHashTable<WKWebView *> *suppressedWebViews;
 
 @end
 
-BOOL AurotroneWebKitTestSupportDidSuppressScreenTime(WKWebView *webView) {
+BOOL MaxWebKitTestSupportDidSuppressScreenTime(WKWebView *webView) {
     @synchronized (suppressedWebViews) {
         return [suppressedWebViews containsObject:webView];
     }

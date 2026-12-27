@@ -1,6 +1,6 @@
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import SwiftUI
 
 struct ChatInfoMachine: Equatable {
@@ -12,7 +12,7 @@ struct ChatInfoMachine: Equatable {
     let generation: Int
     let running: Bool
 
-    init?(session: AurotroneChatSessionEntry?, pendingRuns: Int = 0) {
+    init?(session: MaxChatSessionEntry?, pendingRuns: Int = 0) {
         guard let session, let placement = session.placement,
               ![.local, .reclaimed].contains(placement.state),
               !(placement.state == .failed && placement.recoveryAction == "restart"),
@@ -66,7 +66,7 @@ struct ChatInfoMachine: Equatable {
     {
         do {
             try await machine.stop(in: app, route: route)
-            app.toasts.post(AurotroneToast(String(localized: "Session stopped on device"), systemImage: "stop.circle"))
+            app.toasts.post(MaxToast(String(localized: "Session stopped on device"), systemImage: "stop.circle"))
         } catch {
             let failure = Self.failure(error)
             guard failure.retries, await app.operatorSession.currentRoute() == route else {
@@ -148,12 +148,12 @@ struct ChatInfoMachineRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
-                Image(systemName: "desktopcomputer").foregroundStyle(AurotroneBrand.textSecondary)
+                Image(systemName: "desktopcomputer").foregroundStyle(MaxBrand.textSecondary)
                     .frame(width: self.mark).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: self.shownName ?? String(localized: "Device")).font(AurotroneType.body)
-                    Text(verbatim: self.status).font(AurotroneType.footnote)
-                        .foregroundStyle(AurotroneBrand.textSecondary)
+                    Text(verbatim: self.shownName ?? String(localized: "Device")).font(MaxType.body)
+                    Text(verbatim: self.status).font(MaxType.footnote)
+                        .foregroundStyle(MaxBrand.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 8)
@@ -166,12 +166,12 @@ struct ChatInfoMachineRow: View {
             .padding(.horizontal, 16).padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             if !self.machine.online {
-                Text("Waiting for the device to reconnect.").font(AurotroneType.footnote)
-                    .foregroundStyle(AurotroneBrand.textSecondary)
+                Text("Waiting for the device to reconnect.").font(MaxType.footnote)
+                    .foregroundStyle(MaxBrand.textSecondary)
                     .padding(.horizontal, 16).padding(.bottom, 12)
             } else if self.machine.running {
-                Text("Stop the current reply in the chat to stop this session.").font(AurotroneType.footnote)
-                    .foregroundStyle(AurotroneBrand.textSecondary)
+                Text("Stop the current reply in the chat to stop this session.").font(MaxType.footnote)
+                    .foregroundStyle(MaxBrand.textSecondary)
                     .padding(.horizontal, 16).padding(.bottom, 12)
             }
         }
@@ -191,16 +191,16 @@ struct ChatInfoMachineRow: View {
             }
             .disabled(self.disabled || !self.machine.online || self.machine.running)
         } label: {
-            Image(systemName: "ellipsis").font(AurotroneType.body).foregroundStyle(AurotroneBrand.textStrong)
+            Image(systemName: "ellipsis").font(MaxType.body).foregroundStyle(MaxBrand.textStrong)
                 .frame(width: 44, height: 44).contentShape(.rect)
         }
         .accessibilityLabel(Text("Device actions"))
         .accessibilityIdentifier("chat-info-machine-menu")
         .confirmationDialog(self.title, isPresented: self.$confirms, titleVisibility: .visible) {
-            Button(role: .destructive) { self.stop() } label: { Text("Stop session").font(AurotroneType.body) }
-            Button(role: .cancel) {} label: { Text("Cancel").font(AurotroneType.body) }
+            Button(role: .destructive) { self.stop() } label: { Text("Stop session").font(MaxType.body) }
+            Button(role: .cancel) {} label: { Text("Cancel").font(MaxType.body) }
         } message: {
-            Text(verbatim: self.message).font(AurotroneType.body)
+            Text(verbatim: self.message).font(MaxType.body)
         }
     }
 

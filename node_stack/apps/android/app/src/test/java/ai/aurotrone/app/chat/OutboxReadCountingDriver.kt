@@ -1,4 +1,4 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver

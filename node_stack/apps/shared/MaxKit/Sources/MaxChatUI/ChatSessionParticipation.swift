@@ -1,7 +1,7 @@
 import Foundation
 
 /// A person as session sharing names them: suggestion authors, members, typists.
-public struct AurotroneSessionPerson: Codable, Sendable, Equatable, Hashable {
+public struct MaxSessionPerson: Codable, Sendable, Equatable, Hashable {
     public let id: String
     public let label: String?
     public let avatarUrl: String?
@@ -19,7 +19,7 @@ public struct AurotroneSessionPerson: Codable, Sendable, Equatable, Hashable {
 
 /// Your own turn waits for the session creator's approval (`session.approval`, phase `participant`).
 /// It carries no command and no way to decide; only the creator sees those.
-public struct AurotroneSessionParticipantApproval: Codable, Sendable, Equatable {
+public struct MaxSessionParticipantApproval: Codable, Sendable, Equatable {
     public let sessionKey: String
     public let approvalId: String
     public let runId: String
@@ -34,11 +34,11 @@ public struct AurotroneSessionParticipantApproval: Codable, Sendable, Equatable 
 }
 
 /// A collaborator's proposal for the session owner to send, queue, edit or dismiss.
-public struct AurotroneSessionSuggestion: Codable, Sendable, Equatable, Identifiable {
+public struct MaxSessionSuggestion: Codable, Sendable, Equatable, Identifiable {
     public let id: String
     public let sessionKey: String
     public let agentId: String
-    public let author: AurotroneSessionPerson
+    public let author: MaxSessionPerson
     public let text: String
     public let createdAt: Double
     public let state: String
@@ -48,27 +48,27 @@ public struct AurotroneSessionSuggestion: Codable, Sendable, Equatable, Identifi
     }
 }
 
-public struct AurotroneSessionSuggestionEvent: Codable, Sendable, Equatable {
+public struct MaxSessionSuggestionEvent: Codable, Sendable, Equatable {
     public let action: String
-    public let suggestion: AurotroneSessionSuggestion
+    public let suggestion: MaxSessionSuggestion
 }
 
-struct AurotroneSessionSuggestionResult: Decodable {
-    let suggestion: AurotroneSessionSuggestion
+struct MaxSessionSuggestionResult: Decodable {
+    let suggestion: MaxSessionSuggestion
 }
 
-struct AurotroneSessionSuggestionsList: Decodable {
-    let suggestions: [AurotroneSessionSuggestion]
+struct MaxSessionSuggestionsList: Decodable {
+    let suggestions: [MaxSessionSuggestion]
     let role: String?
 }
 
 /// What the chat holds of the session's suggestions: pending ones, oldest first, for the
 /// session the list was read for.
 struct ChatSessionSuggestionsState {
-    var target: AurotroneChatSessionTarget?
-    var addLease: AurotroneChatCollaborationRouteLease?
+    var target: MaxChatSessionTarget?
+    var addLease: MaxChatCollaborationRouteLease?
     var isAdding = false
-    var pending: [AurotroneSessionSuggestion] = []
+    var pending: [MaxSessionSuggestion] = []
     /// Your role in the session; only an owner or admin decides suggestions.
     var role: String?
     /// Suggestions with a decision on its way, so a second tap cannot send one twice.
@@ -82,7 +82,7 @@ struct ChatSessionSuggestionsState {
         role == "owner" || role == "admin"
     }
 
-    mutating func apply(_ suggestion: AurotroneSessionSuggestion) {
+    mutating func apply(_ suggestion: MaxSessionSuggestion) {
         self.pending.removeAll { $0.id == suggestion.id }
         if suggestion.isPending {
             self.pending.append(suggestion)

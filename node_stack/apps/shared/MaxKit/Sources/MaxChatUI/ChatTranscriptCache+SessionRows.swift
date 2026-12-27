@@ -2,9 +2,9 @@ import Foundation
 import GRDB
 import os
 
-private let sidebarCacheLogger = Logger(subsystem: "ai.aurotrone", category: "AurotroneChatTranscriptCache")
+private let sidebarCacheLogger = Logger(subsystem: "ai.max", category: "MaxChatTranscriptCache")
 
-extension AurotroneChatSQLiteTranscriptCache {
+extension MaxChatSQLiteTranscriptCache {
     public struct SidebarRoster: Codable, Sendable {
         public let profileID: String
         public let credentialBinding: String
@@ -20,7 +20,7 @@ extension AurotroneChatSQLiteTranscriptCache {
     public func loadSidebarSessions(
         agentID: String,
         credentialBinding: String,
-        profileID: String?) async -> (rows: [AurotroneChatSessionEntry], roster: SidebarRoster)?
+        profileID: String?) async -> (rows: [MaxChatSessionEntry], roster: SidebarRoster)?
     {
         guard !self.isRetired else { return nil }
         let gatewayID = self.gatewayID
@@ -38,7 +38,7 @@ extension AurotroneChatSQLiteTranscriptCache {
 
     static func readSidebarSessions(
         in db: Database, arguments: StatementArguments, credentialBinding: String, profileID: String?) throws
-        -> (rows: [AurotroneChatSessionEntry], roster: SidebarRoster)?
+        -> (rows: [MaxChatSessionEntry], roster: SidebarRoster)?
     {
         guard let json = try String.fetchOne(
             db,
@@ -60,7 +60,7 @@ extension AurotroneChatSQLiteTranscriptCache {
         guard roster.credentialBinding == credentialBinding,
               profileID == nil || roster.profileID == profileID else { return nil }
         let rows = try Self.readCachedRows(
-            AurotroneChatSessionEntry.self,
+            MaxChatSessionEntry.self,
             in: db,
             select: """
             SELECT rowid, CAST(payload_json AS BLOB) AS payload_json FROM cached_agent_sessions
@@ -72,7 +72,7 @@ extension AurotroneChatSQLiteTranscriptCache {
         return (rows, roster)
     }
 
-    static func sessionCacheProjection(_ session: AurotroneChatSessionEntry) -> AurotroneChatSessionEntry {
+    static func sessionCacheProjection(_ session: MaxChatSessionEntry) -> MaxChatSessionEntry {
         // Sidebar enrichment is live-only. Decoding more Gateway facts must not
         // expand the existing offline payload or replay process-current placement.
         var row = session

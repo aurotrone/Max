@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 private func relayCreationResult(sessionID: String) -> TalkSessionCreateResult {
     TalkSessionCreateResult(

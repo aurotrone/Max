@@ -14,7 +14,7 @@ import {
 } from "../../src/infra/database-engine/sqlite-memory-search-fragments.js";
 import { loadSqliteVecExtension } from "../../src/infra/database-engine/sqlite-vec.js";
 import { extractSqliteTableSchema } from "../../src/infra/sqlite-schema-sql.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../src/state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../src/state/max-agent-db-contract.js";
 import {
   AGENT_PROGRESS_CARD_SCHEMA_SQL,
   AGENT_SCHEMA_BEFORE_COLD_CLEANUP_MARKS,
@@ -23,32 +23,32 @@ import {
   AGENT_V14_BOARD_SCHEMA_SQL,
   AGENT_V14_CORE_SCHEMA_SQL,
   AGENT_V14_SESSION_SHARING_SCHEMA_SQL,
-  getAurotroneAgentMigrationSchema,
+  getMaxAgentMigrationSchema,
   LEGACY_PARTICIPANTS_SCHEMA,
   RETIRED_AGENT_STATE_LEASE_SCHEMA_SQL,
-} from "../../src/state/aurotrone-agent-schema-history.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../src/state/aurotrone-agent-schema.js";
-import { withLegacyAgentStorageSchema } from "../../src/state/aurotrone-agent-storage-schema.js";
-import { DEPLOYED_FTS_ROWS_SCHEMA } from "../../src/state/aurotrone-agent-transcript-fts-schema-source.js";
-import { withLegacyWorkspaceBootstrapDeferred } from "../../src/state/aurotrone-state-db-schema-v40-lazy-additions.js";
-import { withLegacyWorkerProvisionSource } from "../../src/state/aurotrone-state-db-schema-v40-worker-provision-source.js";
-import { withLegacyApprovalProfile } from "../../src/state/aurotrone-state-db-schema-v41-approval-profile.js";
+} from "../../src/state/max-agent-schema-history.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../../src/state/max-agent-schema.js";
+import { withLegacyAgentStorageSchema } from "../../src/state/max-agent-storage-schema.js";
+import { DEPLOYED_FTS_ROWS_SCHEMA } from "../../src/state/max-agent-transcript-fts-schema-source.js";
+import { withLegacyWorkspaceBootstrapDeferred } from "../../src/state/max-state-db-schema-v40-lazy-additions.js";
+import { withLegacyWorkerProvisionSource } from "../../src/state/max-state-db-schema-v40-worker-provision-source.js";
+import { withLegacyApprovalProfile } from "../../src/state/max-state-db-schema-v41-approval-profile.js";
 import {
-  getAurotroneStateFeatureSchemaSql,
-  listAurotroneStateFeatureSchemas,
-} from "../../src/state/aurotrone-state-feature-schema.js";
+  getMaxStateFeatureSchemaSql,
+  listMaxStateFeatureSchemas,
+} from "../../src/state/max-state-feature-schema.js";
 import {
   RETIRED_COMMITMENTS_SCHEMA_SQL,
   SHIPPED_RETIRED_COMMITMENTS_SCHEMA_SQL,
-} from "../../src/state/aurotrone-state-schema-retired.js";
+} from "../../src/state/max-state-schema-retired.js";
 import {
-  getAurotroneStateRuntimeSchema,
-  getAurotroneStatePredecessorSchema,
+  getMaxStateRuntimeSchema,
+  getMaxStatePredecessorSchema,
   withLegacySessionInbox,
   withLegacySubagentMaintenanceProtected,
   withLegacyWorkshopActivity,
-} from "../../src/state/aurotrone-state-schema-runtime.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../src/state/aurotrone-state-schema.js";
+} from "../../src/state/max-state-schema-runtime.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../src/state/max-state-schema.js";
 
 export type SqliteSchemaInput = {
   id: string;
@@ -62,25 +62,25 @@ export function listSqliteSchemaInputs(): SqliteSchemaInput[] {
   const add = (id: string, store: SqliteSchemaInput["store"], sql: string) => {
     inputs.push({ id, store, sql });
   };
-  add("state", "state", AUROTRONE_STATE_SCHEMA_SQL);
+  add("state", "state", MAX_STATE_SCHEMA_SQL);
   for (const version of [42, 41, 40, 39, 38, 37, 36, 35, 31, 27, 26]) {
-    add(`state-before-v${version}`, "state", getAurotroneStatePredecessorSchema(version - 1));
+    add(`state-before-v${version}`, "state", getMaxStatePredecessorSchema(version - 1));
   }
   const beforeSubagentMaintenanceProtected = withLegacySubagentMaintenanceProtected(
-    getAurotroneStatePredecessorSchema(42),
+    getMaxStatePredecessorSchema(42),
   );
   add("state-before-subagent-maintenance-protected", "state", beforeSubagentMaintenanceProtected);
   const beforeSessionInbox = withLegacySessionInbox(beforeSubagentMaintenanceProtected);
   add("state-before-session-inbox", "state", beforeSessionInbox);
   const beforeWorkshopActivity = withLegacyWorkshopActivity(beforeSessionInbox);
   add("state-before-workshop-activity", "state", beforeWorkshopActivity);
-  const beforeWorkerLoss = getAurotroneStatePredecessorSchema(41);
+  const beforeWorkerLoss = getMaxStatePredecessorSchema(41);
   const beforeApprovalProfile = withLegacyApprovalProfile(beforeWorkerLoss);
   const beforeProvisionSource = withLegacyWorkerProvisionSource(beforeApprovalProfile);
   add("state-before-provision-source", "state", beforeProvisionSource);
   const beforeBootstrap = withLegacyWorkspaceBootstrapDeferred(beforeProvisionSource);
   add("state-before-bootstrap-deferred", "state", beforeBootstrap);
-  add("agent", "agent", AUROTRONE_AGENT_SCHEMA_SQL);
+  add("agent", "agent", MAX_AGENT_SCHEMA_SQL);
   add("agent-before-cold-cleanup-marks", "agent", AGENT_SCHEMA_BEFORE_COLD_CLEANUP_MARKS);
   add(
     "agent-before-optional-references-index",
@@ -151,10 +151,10 @@ export function listSqliteSchemaInputs(): SqliteSchemaInput[] {
     },
   });
 
-  for (const feature of listAurotroneStateFeatureSchemas()) {
+  for (const feature of listMaxStateFeatureSchemas()) {
     add(`fragment-${feature.id}`, "state", feature.sql());
     for (const table of feature.tables) {
-      add(`state-feature-${table}`, "state", getAurotroneStateFeatureSchemaSql(table));
+      add(`state-feature-${table}`, "state", getMaxStateFeatureSchemaSql(table));
     }
   }
 
@@ -163,7 +163,7 @@ export function listSqliteSchemaInputs(): SqliteSchemaInput[] {
       add(
         `state-runtime-${Number(includeVersionLazyAdditiveTables)}-${Number(includeAgentDeletionJournal)}`,
         "state",
-        getAurotroneStateRuntimeSchema({
+        getMaxStateRuntimeSchema({
           includeVersionLazyAdditiveTables,
           includeAgentDeletionJournal,
         }),
@@ -176,12 +176,12 @@ export function listSqliteSchemaInputs(): SqliteSchemaInput[] {
         ["before-v41", beforeApprovalProfile],
         ["before-provision-source", beforeProvisionSource],
         ["before-bootstrap-deferred", beforeBootstrap],
-        ["before-v40", getAurotroneStatePredecessorSchema(39)],
+        ["before-v40", getMaxStatePredecessorSchema(39)],
       ] as const) {
         add(
           `state-runtime-${era}-${Number(includeVersionLazyAdditiveTables)}-${Number(includeAgentDeletionJournal)}`,
           "state",
-          getAurotroneStateRuntimeSchema(
+          getMaxStateRuntimeSchema(
             { includeVersionLazyAdditiveTables, includeAgentDeletionJournal },
             schema,
           ),
@@ -203,7 +203,7 @@ export function listSqliteSchemaInputs(): SqliteSchemaInput[] {
     add(
       `state-table-${table}`,
       "state",
-      extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, table),
+      extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, table),
     );
   }
 
@@ -227,7 +227,7 @@ export function listSqliteSchemaInputs(): SqliteSchemaInput[] {
     ["update_runs", "ON update_runs(status, created_at_ms DESC, run_id);"],
   ] as const;
   for (const [table, endMarker] of featureEnds) {
-    add(`state-indexed-${table}`, "state", getAurotroneStateFeatureSchemaSql(table, { endMarker }));
+    add(`state-indexed-${table}`, "state", getMaxStateFeatureSchemaSql(table, { endMarker }));
   }
 
   for (const tables of [
@@ -240,26 +240,26 @@ export function listSqliteSchemaInputs(): SqliteSchemaInput[] {
       "state",
       tables
         .map((table) =>
-          extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, table, { endMarker: ") STRICT;" }),
+          extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, table, { endMarker: ") STRICT;" }),
         )
         .join("\n"),
     );
   }
   const lineageSchema = ["node_worker_launches", "node_worker_launch_cleanup"]
-    .map((table) => getAurotroneStateFeatureSchemaSql(table))
+    .map((table) => getMaxStateFeatureSchemaSql(table))
     .join("\n");
   add("state-node-worker-lineage", "state", lineageSchema);
   add(
     "state-node-worker-descendants",
     "state",
-    lineageSchema + "\n" + getAurotroneStateFeatureSchemaSql("node_worker_launch_process_scopes"),
+    lineageSchema + "\n" + getMaxStateFeatureSchemaSql("node_worker_launch_process_scopes"),
   );
 
   add("state-retired-commitments", "state", RETIRED_COMMITMENTS_SCHEMA_SQL);
   add("state-retired-commitments-shipped", "state", SHIPPED_RETIRED_COMMITMENTS_SCHEMA_SQL);
 
-  for (let version = 1; version <= AUROTRONE_AGENT_SCHEMA_VERSION; version += 1) {
-    add(`agent-version-${version}`, "agent", getAurotroneAgentMigrationSchema(version));
+  for (let version = 1; version <= MAX_AGENT_SCHEMA_VERSION; version += 1) {
+    add(`agent-version-${version}`, "agent", getMaxAgentMigrationSchema(version));
   }
   for (const [id, sql] of [
     ["agent-v14-core", AGENT_V14_CORE_SCHEMA_SQL],
@@ -273,7 +273,7 @@ export function listSqliteSchemaInputs(): SqliteSchemaInput[] {
     [
       "agent-legacy-transcript-events",
       extractSqliteTableSchema(
-        withLegacyAgentStorageSchema(AUROTRONE_AGENT_SCHEMA_SQL),
+        withLegacyAgentStorageSchema(MAX_AGENT_SCHEMA_SQL),
         "transcript_events",
       ),
     ],

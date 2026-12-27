@@ -24,7 +24,7 @@ enum ManagedNodeGatewayMigration {
     private nonisolated static func packageRoot(of cli: GatewayLaunchAgentManager.InstalledServiceCLI) -> URL? {
         guard let entry = cli.prefix.last else { return nil }
         let url = URL(fileURLWithPath: entry).standardizedFileURL
-        if url.lastPathComponent == "aurotrone.mjs" { return url.deletingLastPathComponent() }
+        if url.lastPathComponent == "max.mjs" { return url.deletingLastPathComponent() }
         guard url.deletingLastPathComponent().lastPathComponent == "dist",
               ["entry.js", "entry.mjs", "index.js", "index.mjs"].contains(url.lastPathComponent)
         else { return nil }
@@ -250,7 +250,7 @@ enum ManagedNodeGatewayMigration {
         guard let candidate = try await self.candidate(
             onboardingSeen: AppStateStore.shared.onboardingSeen,
             installPolicy: CLIInstallPolicy.storedPolicy(),
-            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+            gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
             retainedCLI: retainedCLI,
             allowNamedServiceRetry: allowNamedServiceRetry,
             coreRepairVerifiedCLI: coreRepairVerifiedCLI)
@@ -277,7 +277,7 @@ enum ManagedNodeGatewayMigration {
         guard self.policyAllowsMigration(
             onboardingSeen: AppStateStore.shared.onboardingSeen,
             installPolicy: CLIInstallPolicy.storedPolicy(),
-            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+            gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
             hasService: expected.snapshot != nil,
             allowNamedServiceRetry: expected.allowsNamedServiceRetry),
             GatewayLaunchAgentManager.launchdConfigSnapshot() == expected.snapshot
@@ -307,11 +307,11 @@ enum ManagedNodeGatewayMigration {
         else { return nil }
         guard let entrypoint = cli.prefix.last,
               GatewayLaunchAgentManager.isWithinState(entrypoint, stateDirectory: state),
-              snapshot.environment["AUROTRONE_STATE_DIR"].map({
+              snapshot.environment["MAX_STATE_DIR"].map({
                   URL(fileURLWithPath: $0).standardizedFileURL == state.standardizedFileURL
               }) ?? true,
-              snapshot.environment["AUROTRONE_CONFIG_PATH"].map({
-                  URL(fileURLWithPath: $0).standardizedFileURL == state.appendingPathComponent("aurotrone.json")
+              snapshot.environment["MAX_CONFIG_PATH"].map({
+                  URL(fileURLWithPath: $0).standardizedFileURL == state.appendingPathComponent("max.json")
                       .standardizedFileURL
               }) ?? true
         else { return nil }
@@ -323,7 +323,7 @@ enum ManagedNodeGatewayMigration {
                     message: "The managed Node service environment could not be read; repair it before migration.")
             }
         }
-        guard let port = snapshot.port ?? snapshot.environment["AUROTRONE_GATEWAY_PORT"].flatMap(Int.init),
+        guard let port = snapshot.port ?? snapshot.environment["MAX_GATEWAY_PORT"].flatMap(Int.init),
               (1...65535).contains(port)
         else { throw Failure(message: "The managed Node service port could not be inspected.") }
         guard try await !GatewayLaunchAgentManager.hasRuntimePin(stateDirectory: state, profile: profile)

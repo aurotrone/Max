@@ -1,9 +1,9 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 private final class DashboardCookieNavigationObserver: NSObject, WKNavigationDelegate {
@@ -49,7 +49,7 @@ struct DashboardBrowserSessionTests {
         defer { controller.closeDashboard() }
         controller.refreshNativeScripts()
         let scripts = controller.webView.configuration.userContentController.userScripts
-            .filter { $0.source.contains("__AUROTRONE_TEMPORARY_WEBKIT_STORAGE__") }
+            .filter { $0.source.contains("__MAX_TEMPORARY_WEBKIT_STORAGE__") }
         #expect(scripts.count == 1)
         let script = try #require(scripts.first)
         #expect(script.isForMainFrameOnly)
@@ -470,11 +470,11 @@ struct DashboardBrowserSessionTests {
     }
 
     @Test func `named app registries isolate persisted cookies for the same Gateway`() async throws {
-        let service = "aurotrone.browser-isolation-test.\(UUID().uuidString)"
+        let service = "max.browser-isolation-test.\(UUID().uuidString)"
         let identifiers = ["work", "personal"].map { name in
             DashboardBrowserSessionStore.identifier(
                 profileID: "same-gateway",
-                registryNamespace: AppProfile(environment: ["AUROTRONE_PROFILE": name]).keychainService(base: service))
+                registryNamespace: AppProfile(environment: ["MAX_PROFILE": name]).keychainService(base: service))
         }
         let result: Result<Void, Error>
         do {
@@ -573,7 +573,7 @@ struct DashboardBrowserSessionTests {
     }
 }
 
-/// These tests compile the shared aurotrone.gateway-cookie-origin identifier in WKContentRuleListStore.default().
+/// These tests compile the shared max.gateway-cookie-origin identifier in WKContentRuleListStore.default().
 @Suite(.serialized)
 @MainActor
 struct DashboardEmbedCookieTests {

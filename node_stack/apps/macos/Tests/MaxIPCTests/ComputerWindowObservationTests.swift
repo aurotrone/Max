@@ -1,11 +1,11 @@
 import CoreGraphics
 import Darwin
 import Foundation
-import AurotroneKit
+import MaxKit
 import PeekabooAutomationKit
 import PeekabooFoundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct ComputerWindowObservationTests {
@@ -15,20 +15,20 @@ struct ComputerWindowObservationTests {
         let ref = service.issueWindowRef(
             app: ServiceApplicationInfo(
                 processIdentifier: getpid(),
-                bundleIdentifier: "ai.aurotrone.mac",
-                name: "Aurotrone",
+                bundleIdentifier: "ai.max.mac",
+                name: "Max",
                 windowCount: 1),
             window: ServiceWindowInfo(windowID: 77, title: "Chat", bounds: .zero))
 
-        for action in [AurotroneComputerAction.getWindowState, .bringToFront, .getAccessibilityTree] {
+        for action in [MaxComputerAction.getWindowState, .bringToFront, .getAccessibilityTree] {
             do {
                 _ = try await service.perform(
-                    AurotroneComputerActParams(action: action, windowRef: ref),
+                    MaxComputerActParams(action: action, windowRef: ref),
                     lifecycleGeneration: 0,
                     checkExecutionAllowed: {})
                 Issue.record("Expected same-process refusal for \(action)")
             } catch {
-                #expect(error.localizedDescription.contains("Peekaboo cannot inspect Aurotrone's own windows"))
+                #expect(error.localizedDescription.contains("Peekaboo cannot inspect Max's own windows"))
             }
         }
     }
@@ -37,7 +37,7 @@ struct ComputerWindowObservationTests {
         let service = ComputerWindowActionExecutor()
         do {
             _ = try await service.perform(
-                AurotroneComputerActParams(action: .getWindowState, windowRef: "window-1", includeScreenshot: false),
+                MaxComputerActParams(action: .getWindowState, windowRef: "window-1", includeScreenshot: false),
                 lifecycleGeneration: 0,
                 checkExecutionAllowed: {})
             Issue.record("Expected unsupported screenshot omission")
@@ -62,7 +62,7 @@ struct ComputerWindowObservationTests {
         let windowRef = executor.issueWindowRef(app: fixture.app, window: fixture.window)
 
         let result = try await executor.perform(
-            AurotroneComputerActParams(action: .getWindowState, windowRef: windowRef),
+            MaxComputerActParams(action: .getWindowState, windowRef: windowRef),
             lifecycleGeneration: 1,
             checkExecutionAllowed: {})
 
@@ -156,7 +156,7 @@ struct ComputerWindowObservationTests {
 
     private static func makeDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-window-observation-test-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-window-observation-test-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         return directory
     }

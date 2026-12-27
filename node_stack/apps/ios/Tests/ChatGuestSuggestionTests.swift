@@ -1,26 +1,26 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 struct ChatGuestSuggestionTests {
     private nonisolated static let receiptJSON =
         #"{"suggestion":{"id":"s-1","sessionKey":"agent:main:weekend","agentId":"main","author":{"type":"human","id":"riley","label":"Riley"},"text":"Add a museum stop.","createdAt":1,"state":"pending"}}"#
 
-    private func invitedRow() throws -> AurotroneChatSessionEntry {
+    private func invitedRow() throws -> MaxChatSessionEntry {
         try JSONDecoder().decode(
-            AurotroneChatSessionEntry.self,
+            MaxChatSessionEntry.self,
             from: Data(
                 #"{"key":"agent:main:weekend","visibility":"shared","sharingRole":"viewer","invitedAccess":"suggest"}"#
                     .utf8))
     }
 
     private func guestChat(
-        _ row: AurotroneChatSessionEntry, store: AurotroneChatSQLiteTranscriptCache? = nil) async -> AurotroneChatViewModel
+        _ row: MaxChatSessionEntry, store: MaxChatSQLiteTranscriptCache? = nil) async -> MaxChatViewModel
     {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: row.key, transport: LocalFixtureChatTransport(fixture: .appScreenshots), outbox: store)
         model.syncComposerDraftKey()
         await model.composerDraftSync.load?.value
@@ -76,7 +76,7 @@ struct ChatGuestSuggestionTests {
     func `suggestion receipt settles only its originating draft`(_ receipt: SwitchedReceipt) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = receipt == .acceptedInMemory ? nil : try AurotroneClientDatabases(directoryURL: directory)
+        let store = receipt == .acceptedInMemory ? nil : try MaxClientDatabases(directoryURL: directory)
             .store(gatewayID: "suggestion-fixture")
         let row = try self.invitedRow()
         let model = await self.guestChat(row, store: store)
@@ -134,7 +134,7 @@ struct ChatGuestSuggestionTests {
     func `sending recalled text leaves the underlying draft intact`(switchAway: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = try AurotroneClientDatabases(directoryURL: directory).store(gatewayID: "suggestion-fixture")
+        let store = try MaxClientDatabases(directoryURL: directory).store(gatewayID: "suggestion-fixture")
         let row = try self.invitedRow()
         let model = await self.guestChat(row, store: store)
         defer { model.detachTransport() }

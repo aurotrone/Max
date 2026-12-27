@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneDiscovery
+import MaxDiscovery
 
 enum GatewayDiscoveryHelpers {
     static func sshTarget(for gateway: GatewayDiscoveryModel.DiscoveredGateway) -> String? {

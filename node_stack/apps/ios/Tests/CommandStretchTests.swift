@@ -1,20 +1,20 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 @MainActor
 struct CommandStretchTests {
     @Test(arguments: CommandStretchFixture.allCases, [false, true])
     func `consecutive commands`(shape: CommandStretchFixture, finished: Bool) async throws {
         let run = LocalFixtureChatStore.toolRunID
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
         let wire = try shape.history(finished: finished)
-        let history = await AurotroneChatViewModel.decodeMessages(wire)
+        let history = await MaxChatViewModel.decodeMessages(wire)
         model.replaceMessages(history)
         if !finished {
             model.adoptRun(runId: run, bufferedText: "")

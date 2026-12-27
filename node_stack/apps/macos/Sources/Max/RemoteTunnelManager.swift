@@ -36,7 +36,7 @@ actor RemoteTunnelManager {
         let task: Task<RemotePortTunnel?, Never>
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "remote-tunnel")
+    private let logger = Logger(subsystem: "ai.max", category: "remote-tunnel")
     private var controlTunnel: ActiveTunnel?
     /// Widget sandbox forward for the current control route, in its own SSH process.
     private var sandboxForward: RemotePortTunnel?

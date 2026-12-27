@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 
-private let gatewayCronLogger = Logger(subsystem: "ai.aurotrone", category: "gateway.connection")
+private let gatewayCronLogger = Logger(subsystem: "ai.max", category: "gateway.connection")
 
 struct CronJobsSummary {
     static let previewLimit = 8

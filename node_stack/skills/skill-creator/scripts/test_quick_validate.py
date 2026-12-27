@@ -37,7 +37,7 @@ allowed-tools:
   - gh
 metadata: |
   {
-    "owners": ["team-aurotrone"]
+    "owners": ["team-max"]
   }
 ---
 # Skill
@@ -113,7 +113,7 @@ metadata: |
                     )
                     self.assertEqual(valid, expected, message)
 
-    def test_accepts_aurotrone_invocation_frontmatter(self):
+    def test_accepts_max_invocation_frontmatter(self):
         content = """---
 name: invocable-skill
 description: A manually invoked skill

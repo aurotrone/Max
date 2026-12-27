@@ -2,7 +2,7 @@
 # Modified for this live-test container's nested Codex sandbox setup.
 #include <tunables/global>
 
-profile @AUROTRONE_CODEX_LIVE_PROFILE@ flags=(attach_disconnected,mediate_deleted) {
+profile @MAX_CODEX_LIVE_PROFILE@ flags=(attach_disconnected,mediate_deleted) {
   #include <abstractions/base>
 
   network,
@@ -12,7 +12,7 @@ profile @AUROTRONE_CODEX_LIVE_PROFILE@ flags=(attach_disconnected,mediate_delete
   signal (receive) peer=unconfined,
   signal (receive) peer=runc,
   signal (receive) peer=crun,
-  signal (send,receive) peer=@AUROTRONE_CODEX_LIVE_PROFILE@,
+  signal (send,receive) peer=@MAX_CODEX_LIVE_PROFILE@,
 
   deny @{PROC}/* w,
   deny @{PROC}/{[^1-9],[^1-9][^0-9],[^1-9s][^0-9y][^0-9s],[^1-9][^0-9][^0-9][^0-9/]*}/** w,
@@ -42,5 +42,5 @@ profile @AUROTRONE_CODEX_LIVE_PROFILE@ flags=(attach_disconnected,mediate_delete
   deny /sys/devices/virtual/powercap/** rwklx,
   deny /sys/kernel/security/** rwklx,
 
-  ptrace (trace,read,tracedby,readby) peer=@AUROTRONE_CODEX_LIVE_PROFILE@,
+  ptrace (trace,read,tracedby,readby) peer=@MAX_CODEX_LIVE_PROFILE@,
 }

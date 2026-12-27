@@ -11,8 +11,8 @@ export function combineTestHomeSelections(modes: readonly TestHomeSelection[]): 
 
 export const LIVE_TEST_TRIGGER_ENV_KEYS = [
   "LIVE",
-  "AUROTRONE_LIVE_TEST",
-  "AUROTRONE_LIVE_GATEWAY",
+  "MAX_LIVE_TEST",
+  "MAX_LIVE_GATEWAY",
 ] as const;
 
 export function isTruthyTestEnvValue(value: string | undefined): boolean {
@@ -26,7 +26,7 @@ export function resolveTestHomePolicy(
 ) {
   const hermetic = mode === "hermetic";
   const live = !hermetic && LIVE_TEST_TRIGGER_ENV_KEYS.some((key) => env[key] === "1");
-  const allowRealHome = !hermetic && isTruthyTestEnvValue(env.AUROTRONE_LIVE_USE_REAL_HOME);
+  const allowRealHome = !hermetic && isTruthyTestEnvValue(env.MAX_LIVE_USE_REAL_HOME);
   return {
     hermetic,
     live,
@@ -40,8 +40,8 @@ export function assertTestHomeSelection(env: NodeJS.ProcessEnv, mode: TestHomeSe
   if (policy.live && policy.allowRealHome && mode !== "live-aware") {
     throw new Error(
       "[vitest] explicit real-home live execution requires a known wholly live-aware selection; " +
-        `the selection is ${mode}. Run hermetic tests without LIVE, AUROTRONE_LIVE_TEST, ` +
-        "AUROTRONE_LIVE_GATEWAY and AUROTRONE_LIVE_USE_REAL_HOME " +
+        `the selection is ${mode}. Run hermetic tests without LIVE, MAX_LIVE_TEST, ` +
+        "MAX_LIVE_GATEWAY and MAX_LIVE_USE_REAL_HOME " +
         "(node scripts/run-vitest.mjs <test-path>), then run the intended live selection " +
         "separately with node scripts/test-live.mts -- <live-test-path>. " +
         "Custom configs are not evaluated to establish home policy.",

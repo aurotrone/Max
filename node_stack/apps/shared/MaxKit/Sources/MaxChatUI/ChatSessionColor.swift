@@ -5,7 +5,7 @@ import UIKit
 
 /// Gateway color names also match Claude Code's /color palette. These are
 /// decorative session hues, independent of warning/error status colors.
-public enum AurotroneSessionColor: String, CaseIterable, Sendable {
+public enum MaxSessionColor: String, CaseIterable, Sendable {
     case red, blue, green, yellow, purple, orange, pink, cyan
 
     public init?(name: String?) {
@@ -49,7 +49,7 @@ public enum AurotroneSessionColor: String, CaseIterable, Sendable {
     }
 }
 
-public struct AurotroneSessionColorStripe: View {
+public struct MaxSessionColorStripe: View {
     @Environment(\.colorScheme) private var colorScheme
     private let color: String?
 
@@ -58,7 +58,7 @@ public struct AurotroneSessionColorStripe: View {
     }
 
     public var body: some View {
-        if let color = AurotroneSessionColor(name: self.color) {
+        if let color = MaxSessionColor(name: self.color) {
             RoundedRectangle(cornerRadius: 1.5)
                 .fill(color.tint(in: self.colorScheme))
                 .frame(width: 3)
@@ -69,7 +69,7 @@ public struct AurotroneSessionColorStripe: View {
     }
 }
 
-public struct AurotroneSessionColorMenu: View {
+public struct MaxSessionColorMenu: View {
     @Environment(\.colorScheme) private var colorScheme
     private let color: String?
     private let onSelect: (String?) -> Void
@@ -82,16 +82,16 @@ public struct AurotroneSessionColorMenu: View {
     public var body: some View {
         Menu {
             Picker(selection: Binding(
-                get: { AurotroneSessionColor(name: self.color)?.rawValue },
+                get: { MaxSessionColor(name: self.color)?.rawValue },
                 set: { self.onSelect($0) }))
             {
                 Text("Default")
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
                     .tag(String?.none)
-                ForEach(AurotroneSessionColor.allCases, id: \.self) { color in
+                ForEach(MaxSessionColor.allCases, id: \.self) { color in
                     Label {
                         Text(color.label)
-                            .font(AurotroneChatTypography.body)
+                            .font(MaxChatTypography.body)
                     } icon: {
                         self.swatch(for: color)
                     }
@@ -99,17 +99,17 @@ public struct AurotroneSessionColorMenu: View {
                 }
             } label: {
                 Text("Color")
-                    .font(AurotroneChatTypography.body)
+                    .font(MaxChatTypography.body)
             }
             .pickerStyle(.inline)
         } label: {
             Label("Color", systemImage: "paintpalette")
-                .font(AurotroneChatTypography.body)
+                .font(MaxChatTypography.body)
         }
     }
 
     @ViewBuilder
-    private func swatch(for color: AurotroneSessionColor) -> some View {
+    private func swatch(for color: MaxSessionColor) -> some View {
         let tint = color.tint(in: self.colorScheme)
         #if canImport(UIKit)
         // UIKit menus consume an image snapshot and drop the SwiftUI foreground style.

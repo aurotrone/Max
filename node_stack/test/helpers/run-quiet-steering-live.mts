@@ -7,7 +7,7 @@ import { listKnownProviderAuthEnvVarNamesCore } from "../../src/secrets/provider
 if (!process.env.OPENAI_API_KEY?.trim()) {
   throw new Error("OPENAI_API_KEY is required");
 }
-const scratch = path.resolve(".aurotrone/tmp");
+const scratch = path.resolve(".max/tmp");
 fs.mkdirSync(scratch, { recursive: true });
 const root = fs.mkdtempSync(path.join(scratch, "quiet-launch-"));
 const home = path.join(root, "source-home");
@@ -23,24 +23,24 @@ for (const name of listKnownProviderAuthEnvVarNamesCore()) {
 for (const name of [
   "OPENAI_BASE_URL",
   "OPENAI_API_BASE",
-  "AUROTRONE_TEST_HOME",
-  "AUROTRONE_LIVE_USE_REAL_HOME",
-  "AUROTRONE_AGENT_DIR",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_GATEWAY_TOKEN",
-  "AUROTRONE_GATEWAY_PASSWORD",
-  "AUROTRONE_GATEWAY_PORT",
-  "AUROTRONE_GATEWAY_URL",
+  "MAX_TEST_HOME",
+  "MAX_LIVE_USE_REAL_HOME",
+  "MAX_AGENT_DIR",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR",
+  "MAX_GATEWAY_TOKEN",
+  "MAX_GATEWAY_PASSWORD",
+  "MAX_GATEWAY_PORT",
+  "MAX_GATEWAY_URL",
 ]) {
   delete env[name];
 }
 Object.assign(env, {
   HOME: home,
   USERPROFILE: home,
-  AUROTRONE_HOME: home,
-  AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
-  AUROTRONE_CONFIG_PATH: path.join(home, ".aurotrone/aurotrone.json"),
+  MAX_HOME: home,
+  MAX_STATE_DIR: path.join(home, ".max"),
+  MAX_CONFIG_PATH: path.join(home, ".max/Max.json"),
   XDG_CONFIG_HOME: path.join(home, ".config"),
   XDG_DATA_HOME: path.join(home, ".local/share"),
   XDG_STATE_HOME: path.join(home, ".local/state"),
@@ -48,11 +48,11 @@ Object.assign(env, {
   TMPDIR: temp,
   TMP: temp,
   TEMP: temp,
-  AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "module-cache"),
+  MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(root, "module-cache"),
   NO_PROXY: [env.NO_PROXY, "127.0.0.1", "localhost", "::1"].filter(Boolean).join(","),
   no_proxy: [env.no_proxy, "127.0.0.1", "localhost", "::1"].filter(Boolean).join(","),
   LIVE: "1",
-  AUROTRONE_LIVE_TEST_QUIET: "1",
+  MAX_LIVE_TEST_QUIET: "1",
 });
 console.error(
   "[quiet-live-launch] empty launch HOME/config/state; authorized OpenAI env credential only; attribution retained",

@@ -1,10 +1,10 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 /// The Control UI's row wording, case for case (ported from ui/src/pages/chat/components/chat-tool-purpose.test.ts
-/// at aurotrone main 1b06bd7b898e). Each case is a call as the web test mounts it and the title it expects.
+/// at max main 1b06bd7b898e). Each case is a call as the web test mounts it and the title it expects.
 @Suite("Tool wording from the Control UI")
 struct ChatToolOperationCopyTests {
     typealias Case = (
@@ -33,7 +33,7 @@ struct ChatToolOperationCopyTests {
         ("custom_tool", #"{"text":"Inspect the workspace"}"#, .succeeded, nil, nil, nil, "Custom Tool"),
         (
             "tool_call",
-            #"{"id":"aurotrone:core:wait","args":{"runId":"cm_test"}}"#,
+            #"{"id":"max:core:wait","args":{"runId":"cm_test"}}"#,
             .succeeded,
             nil,
             nil,
@@ -60,7 +60,7 @@ struct ChatToolOperationCopyTests {
             nil,
             nil,
             "Asked you a question"),
-        ("ToolSearch", #"{"query":"select:mcp__aurotrone__exec"}"#, .succeeded, nil, nil, nil, "Selected tools"),
+        ("ToolSearch", #"{"query":"select:mcp__max__exec"}"#, .succeeded, nil, nil, nil, "Selected tools"),
         ("ToolSearch", #"{"query":"find session tools"}"#, .succeeded, nil, nil, nil, "Searched tools"),
         ("tool_search", #"{"query":"session tools"}"#, .succeeded, nil, nil, nil, "Searched tools"),
         ("sessions_list", #"{"limit":200}"#, .succeeded, nil, nil, nil, "Listed chats"),
@@ -235,12 +235,12 @@ struct ChatToolOperationCopyTests {
             "Searched memory for “release checklist”"),
         (
             "wiki_get",
-            #"{"lookup":"projects/aurotrone"}"#,
+            #"{"lookup":"projects/max"}"#,
             .succeeded,
             nil,
             nil,
             nil,
-            "Read wiki page “projects/aurotrone”"),
+            "Read wiki page “projects/max”"),
         (
             "conversations_send",
             #"{"message":"Hello"}"#,
@@ -403,7 +403,7 @@ struct ChatToolOperationCopyTests {
         ("read", #"{"path":"Sources/Header.swift"}"#, .succeeded, nil, nil, nil, "Read Header.swift"),
         ("read", #"{"path":"Sources/Header.swift"}"#, .failed, nil, nil, nil, "Couldn't read Header.swift"),
         ("grep", #"{"pattern":"ChatTheme"}"#, .running, nil, nil, nil, "Searching ChatTheme"),
-        ("web_fetch", #"{"url":"https://aurotrone.ai"}"#, .succeeded, nil, nil, nil, "Fetched https://aurotrone.ai"),
+        ("web_fetch", #"{"url":"https://max.ai"}"#, .succeeded, nil, nil, nil, "Fetched https://max.ai"),
         ("apply_patch", #"{"input":"*** Begin Patch"}"#, .succeeded, nil, nil, nil, "Changed files"),
         ("view_image", #"{"path":"/tmp/a.png"}"#, .running, nil, nil, nil, "Viewing image"),
     ]
@@ -419,7 +419,7 @@ struct ChatToolOperationCopyTests {
         case .failed: .failed
         case .other: .unavailable
         }
-        for (field, prefix) in [("arguments", ""), ("input", "mcp__aurotrone__"), ("args", "mcp_aurotrone_")] {
+        for (field, prefix) in [("arguments", ""), ("input", "mcp__max__"), ("args", "mcp_max_")] {
             let name = prefix + item.name
             let input = field == "args" ? AnyCodable(item.args) : args
             let payload = AnyCodable([
@@ -428,7 +428,7 @@ struct ChatToolOperationCopyTests {
                 "name": AnyCodable(name),
                 field: input,
             ])
-            let block = try JSONDecoder().decode(AurotroneChatMessageContent.self, from: JSONEncoder().encode(payload))
+            let block = try JSONDecoder().decode(MaxChatMessageContent.self, from: JSONEncoder().encode(payload))
             let history = ChatToolActivityItem(
                 id: "id",
                 name: block.name,
@@ -442,7 +442,7 @@ struct ChatToolOperationCopyTests {
                 .finished: "completed",
                 .failed: "failed",
             ][state]
-            var live = AurotroneChatPendingToolCall(
+            var live = MaxChatPendingToolCall(
                 toolCallId: "id",
                 name: name,
                 args: input,

@@ -1,6 +1,6 @@
 import SwiftUI
 
-extension AurotroneChatComposer {
+extension MaxChatComposer {
     var thinkingPicker: some View {
         self.thinkingSelectionPicker.pickerStyle(.menu)
     }
@@ -11,18 +11,18 @@ extension AurotroneChatComposer {
             set: { next in self.viewModel.selectThinkingLevel(next) }))
         {
             Text(String(localized: "Default (inherited)"))
-                .font(AurotroneChatTypography.captionSemiBold)
-                .tag(AurotroneChatViewModel.inheritedThinkingSelectionID)
+                .font(MaxChatTypography.captionSemiBold)
+                .tag(MaxChatViewModel.inheritedThinkingSelectionID)
             ForEach(self.viewModel.thinkingLevelOptions) { option in
                 Text(String(
                     format: String(localized: "%@ (override)"),
                     option.label))
-                    .font(AurotroneChatTypography.captionSemiBold)
+                    .font(MaxChatTypography.captionSemiBold)
                     .tag(option.id)
             }
         } label: {
             Text("Thinking")
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
         }
         .controlSize(.small)
         .frame(maxWidth: 140, alignment: .leading)
@@ -35,20 +35,20 @@ extension AurotroneChatComposer {
             set: { self.viewModel.selectVerboseLevel($0) }))
         {
             Text(String(localized: "Default (inherited)"))
-                .font(AurotroneChatTypography.captionSemiBold)
-                .tag(AurotroneChatViewModel.inheritedThinkingSelectionID)
+                .font(MaxChatTypography.captionSemiBold)
+                .tag(MaxChatViewModel.inheritedThinkingSelectionID)
             Text(String(localized: "Off"))
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
                 .tag("off")
             Text(String(localized: "On"))
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
                 .tag("on")
             Text(String(localized: "Full"))
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
                 .tag("full")
         } label: {
             Text(String(localized: "Verbosity"))
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
         }
         .pickerStyle(.menu)
         .controlSize(.small)
@@ -61,19 +61,19 @@ extension AurotroneChatComposer {
             set: { self.viewModel.selectFastMode($0) }))
         {
             Text(String(localized: "Default (inherited)"))
-                .font(AurotroneChatTypography.captionSemiBold)
-                .tag(AurotroneChatViewModel.inheritedThinkingSelectionID)
+                .font(MaxChatTypography.captionSemiBold)
+                .tag(MaxChatViewModel.inheritedThinkingSelectionID)
             Text(String(localized: "On"))
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
                 .tag("on")
                 .disabled(!self.viewModel.selectedModelSupportsFastMode)
             Text(String(localized: "Off"))
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
                 .tag("off")
                 .disabled(!self.viewModel.selectedModelSupportsFastMode)
         } label: {
             Label(String(localized: "Fast"), systemImage: "bolt")
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
         }
         .pickerStyle(.menu)
         .controlSize(.small)
@@ -87,14 +87,14 @@ extension AurotroneChatComposer {
                 if self.viewModel.canSelectDefaultModel {
                     self.modelMenuOption(
                         self.viewModel.defaultModelLabel,
-                        selectionID: AurotroneChatViewModel.defaultModelSelectionID)
+                        selectionID: MaxChatViewModel.defaultModelSelectionID)
                 }
                 if !sections.pinned.isEmpty {
                     Section {
                         self.modelOptions(sections.pinned)
                     } header: {
                         Text("Pinned")
-                            .font(AurotroneChatTypography.captionSemiBold)
+                            .font(MaxChatTypography.captionSemiBold)
                     }
                 }
                 if !sections.recent.isEmpty {
@@ -102,7 +102,7 @@ extension AurotroneChatComposer {
                         self.modelOptions(sections.recent)
                     } header: {
                         Text("Recent")
-                            .font(AurotroneChatTypography.captionSemiBold)
+                            .font(MaxChatTypography.captionSemiBold)
                     }
                 }
                 ForEach(sections.providers) { provider in
@@ -113,7 +113,7 @@ extension AurotroneChatComposer {
                             Text(provider.displayName)
                             if provider.isDefaultProvider {
                                 Text(String(localized: "Default"))
-                                    .font(AurotroneChatTypography.caption)
+                                    .font(MaxChatTypography.caption)
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -121,9 +121,9 @@ extension AurotroneChatComposer {
                 }
             }
         } label: {
-            Text(self.viewModel.modelSelectionID == AurotroneChatViewModel.defaultModelSelectionID
+            Text(self.viewModel.modelSelectionID == MaxChatViewModel.defaultModelSelectionID
                 ? self.viewModel.defaultModelLabel : self.viewModel.canonicalModelSelectionID)
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
         }
         .accessibilityLabel("Model")
         .controlSize(.small)
@@ -131,7 +131,7 @@ extension AurotroneChatComposer {
         .disabled(self.viewModel.isUpdatingSessionSettings)
     }
 
-    func modelOptions(_ models: [AurotroneChatModelChoice], showsDefaultBadge: Bool = true) -> some View {
+    func modelOptions(_ models: [MaxChatModelChoice], showsDefaultBadge: Bool = true) -> some View {
         ForEach(models) { model in
             let unavailable = self.viewModel.modelUnavailableDescription(model)
             let defaultBadge = showsDefaultBadge && self.viewModel.isDefaultModel(model)
@@ -155,7 +155,7 @@ extension AurotroneChatComposer {
             set: { requested in
                 if requested { self.viewModel.selectModel(selectionID) }
             })) {
-                Text(verbatim: title).font(AurotroneChatTypography.body)
+                Text(verbatim: title).font(MaxChatTypography.body)
             }
             .accessibilityAddTraits(selected ? .isSelected : [])
         #else
@@ -172,7 +172,7 @@ extension AurotroneChatComposer {
                 Text(verbatim: title)
             }
         }
-        .font(AurotroneChatTypography.captionSemiBold)
+        .font(MaxChatTypography.captionSemiBold)
         .accessibilityLabel(title)
         .accessibilityAddTraits(selected ? .isSelected : [])
         #endif
@@ -196,12 +196,12 @@ extension AurotroneChatComposer {
         {
             ForEach(self.viewModel.sessionChoices, id: \.key) { session in
                 Text(session.displayName ?? session.key)
-                    .font(AurotroneChatTypography.mono(size: 12, relativeTo: .caption))
+                    .font(MaxChatTypography.mono(size: 12, relativeTo: .caption))
                     .tag(session.key)
             }
         } label: {
             Text("Thread")
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
         }
         .labelsHidden()
         .pickerStyle(.menu)
@@ -221,9 +221,9 @@ extension AurotroneChatComposer {
                     })) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(Self.branchTitle(branch))
-                                .font(AurotroneChatTypography.captionSemiBold)
+                                .font(MaxChatTypography.captionSemiBold)
                             Text(Self.branchMetadata(branch))
-                                .font(AurotroneChatTypography.caption)
+                                .font(MaxChatTypography.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -242,12 +242,12 @@ extension AurotroneChatComposer {
         .disabled(!self.viewModel.canSwitchSessionBranch)
     }
 
-    static func branchTitle(_ branch: AurotroneChatSessionBranch) -> String {
+    static func branchTitle(_ branch: MaxChatSessionBranch) -> String {
         let headline = branch.headline.trimmingCharacters(in: .whitespacesAndNewlines)
         return headline.isEmpty ? String(localized: "Untitled branch") : headline
     }
 
-    static func branchMetadata(_ branch: AurotroneChatSessionBranch) -> String {
+    static func branchMetadata(_ branch: MaxChatSessionBranch) -> String {
         var parts = [Self.branchMessageCount(branch.messageCount)]
         if let updatedAt = branch.updatedAt,
            let date = try? Date(updatedAt, strategy: .iso8601)

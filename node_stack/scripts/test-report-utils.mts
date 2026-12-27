@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
 
 const normalizeRepoPath = (value: string) => value.split(path.sep).join("/");
 const identity = (value: string) => value;
@@ -58,7 +58,7 @@ function defaultVitestJsonReportPath(prefix: string) {
 export function runVitestJsonReport({
   config,
   reportPath = "",
-  prefix = "aurotrone-vitest-report",
+  prefix = "max-vitest-report",
 }: {
   config: string;
   reportPath?: string;

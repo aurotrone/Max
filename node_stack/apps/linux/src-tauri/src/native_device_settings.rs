@@ -9,7 +9,7 @@ fn panel_url(base: &tauri::Url, panel: &str) -> Result<Option<tauri::Url>, Strin
         "gateways" => return Ok(None),
         "permissions" => ["settings", "device", "permissions"].as_slice(),
         "ai-setup" => ["settings", "model-setup"].as_slice(),
-        _ => return Err("This panel is not supported by Aurotrone.".into()),
+        _ => return Err("This panel is not supported by Max.".into()),
     };
     let mut url = base.clone();
     url.set_query(None);
@@ -59,7 +59,7 @@ pub(crate) fn snapshot(app: &AppHandle) -> Option<Value> {
         revision,
         status,
         &app.package_info().version.to_string(),
-        std::env::var("AUROTRONE_PROFILE").ok(),
+        std::env::var("MAX_PROFILE").ok(),
     ))
 }
 
@@ -225,7 +225,7 @@ pub async fn native_device_settings_request(
             .await
             .map_err(|_| "Desktop sharing preference could not be saved.")??;
         }
-        _ => return Err("This setting is not supported by Aurotrone.".into()),
+        _ => return Err("This setting is not supported by Max.".into()),
     }
     if !bridge
         .authorize(&webview, &token)

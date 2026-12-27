@@ -16,7 +16,7 @@ export type ReleasePublishPreflightOptions = {
   workflowSha?: string;
   releaseProfile?: string;
   publishOpenauroNpm?: boolean;
-  aurotroneNpmResumeRunId?: string;
+  maxNpmResumeRunId?: string;
   pluginSdkApiAcknowledgement?: string;
   retiredLinePublicationReason?: string;
   windowsNodeTag?: string;
@@ -52,8 +52,8 @@ export function buildReleasePublishDispatchCommand(
     plugin_publish_scope: options.pluginPublishScope,
     plugins: options.plugins,
     release_profile: options.releaseProfile ?? "from-validation",
-    publish_aurotrone_npm: String(options.publishOpenauroNpm !== false),
-    aurotrone_npm_resume_run_id: resume,
+    publish_max_npm: String(options.publishOpenauroNpm !== false),
+    max_npm_resume_run_id: resume,
     plugin_sdk_api_acknowledgement: options.pluginSdkApiAcknowledgement,
     retired_line_publication_reason: options.retiredLinePublicationReason,
     windows_node_tag: options.windowsNodeTag,
@@ -66,7 +66,7 @@ export function buildReleasePublishDispatchCommand(
         : undefined,
   };
   return [
-    `gh workflow run aurotrone-release-publish.yml --repo ${quote(options.repo)} --ref ${quote(workflowRef)}`,
+    `gh workflow run max-release-publish.yml --repo ${quote(options.repo)} --ref ${quote(workflowRef)}`,
     ...Object.entries(fields)
       .filter(([, value]) => value !== undefined && value !== "")
       .map(([key, value]) => `  -f ${quote(`${key}=${value}`)}`),
@@ -110,8 +110,8 @@ export function parsePublishPreflightArgs(argv: string[]) {
     "workflow-ref",
     "workflow-sha",
     "release-profile",
-    "publish-aurotrone-npm",
-    "aurotrone-npm-resume-run-id",
+    "publish-max-npm",
+    "max-npm-resume-run-id",
     "plugin-sdk-api-acknowledgement",
     "retired-line-publication-reason",
     "windows-node-tag",
@@ -128,7 +128,7 @@ export function parsePublishPreflightArgs(argv: string[]) {
     console.log(
       "Usage: pnpm release:publish-preflight --tag <tag> --full-release-validation-run-id <id> (--workflow-ref <protected-publish-tag> | --workflow-sha <trusted-main-sha>) [options]\n\nException preparation: pnpm release:publish-preflight fast-track request --request <immutable-request.json>. This does not dispatch or authorize publication.\n\nRead-only: evaluates publication gates and prints the exact dispatch command.\n--workflow-sha reuses or mints the protected release-publish/<sha12>-<epoch> tag at that trusted main SHA (tag-creation authority required).\n" +
         strings.map((key) => `  --${key} <value>`).join("\n") +
-        "\n  --json  Emit the report as JSON.\n\nDefaults: repo=aurotrone/aurotrone, npm-dist-tag=beta, plugin-publish-scope=all-publishable, publish-aurotrone-npm=true, release-profile=from-validation.\npreflight-run-id defaults to the full validation run when it owns a qualified npm preflight.",
+        "\n  --json  Emit the report as JSON.\n\nDefaults: repo=max/Max, npm-dist-tag=beta, plugin-publish-scope=all-publishable, publish-max-npm=true, release-profile=from-validation.\npreflight-run-id defaults to the full validation run when it owns a qualified npm preflight.",
     );
     return undefined;
   }
@@ -144,15 +144,15 @@ export function parsePublishPreflightArgs(argv: string[]) {
   if (value("workflow-sha") && !/^[a-f0-9]{40}$/u.test(value("workflow-sha"))) {
     throw new Error("--workflow-sha must be a lowercase 40-character commit SHA.");
   }
-  if (!["true", "false"].includes(value("publish-aurotrone-npm", "true"))) {
-    throw new Error("--publish-aurotrone-npm must be true or false.");
+  if (!["true", "false"].includes(value("publish-max-npm", "true"))) {
+    throw new Error("--publish-max-npm must be true or false.");
   }
   const scope = value("plugin-publish-scope", "all-publishable");
   if (scope !== "selected" && scope !== "all-publishable") {
     throw new Error("Invalid --plugin-publish-scope.");
   }
   const options: ReleasePublishPreflightOptions = {
-    repo: value("repo", "aurotrone/aurotrone"),
+    repo: value("repo", "max/Max"),
     fastTrackRequest: value("fast-track-request") || undefined,
     tag: value("tag"),
     fullReleaseValidationRunId:
@@ -165,8 +165,8 @@ export function parsePublishPreflightArgs(argv: string[]) {
     workflowRef: value("workflow-ref"),
     workflowSha: value("workflow-sha") || undefined,
     releaseProfile: value("release-profile", "from-validation"),
-    publishOpenauroNpm: value("publish-aurotrone-npm", "true") === "true",
-    aurotroneNpmResumeRunId: value("aurotrone-npm-resume-run-id"),
+    publishOpenauroNpm: value("publish-max-npm", "true") === "true",
+    maxNpmResumeRunId: value("max-npm-resume-run-id"),
     pluginSdkApiAcknowledgement: value("plugin-sdk-api-acknowledgement"),
     retiredLinePublicationReason: value("retired-line-publication-reason") || undefined,
     windowsNodeTag: value("windows-node-tag"),

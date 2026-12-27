@@ -23,15 +23,15 @@ pub(crate) fn host_command(program: impl AsRef<std::ffi::OsStr>) -> Command {
 pub(crate) type SpawnCommand<'a> = dyn Fn(&mut Command) -> Result<Child, String> + 'a;
 
 const DEFAULT_EXECUTABLE: &str = if cfg!(target_os = "windows") {
-    "aurotrone.cmd"
+    "max.cmd"
 } else {
-    "aurotrone"
+    "max"
 };
 
 #[derive(Clone, Debug)]
-pub struct AurotroneCli {
+pub struct MaxCli {
     executable: PathBuf,
-    aurotrone_home: PathBuf,
+    max_home: PathBuf,
     available: Arc<AtomicBool>,
     allow_runtime_management: bool,
     bundled: Option<(crate::runtime_action::BundledRuntime, PathBuf)>,
@@ -49,7 +49,7 @@ pub enum CliError {
 impl fmt::Display for CliError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Missing => write!(formatter, "Aurotrone CLI not found"),
+            Self::Missing => write!(formatter, "Max CLI not found"),
             Self::Environment(message)
             | Self::Spawn(message)
             | Self::CommandFailed(message)
@@ -60,7 +60,7 @@ impl fmt::Display for CliError {
 
 impl std::error::Error for CliError {}
 
-impl AurotroneCli {
+impl MaxCli {
     pub fn discover() -> Result<Self, CliError> {
         let cli = Self::locate()?;
         match cli.verify() {
@@ -72,11 +72,11 @@ impl AurotroneCli {
 
     /// Resolve the executable for an owner that supplies cancellable process supervision.
     pub(crate) fn locate() -> Result<Self, CliError> {
-        let home = aurotrone_home()?;
+        let home = max_home()?;
         if crate::test_profile::enabled() {
             return crate::test_profile::cli().map_err(CliError::Environment);
         }
-        if let Some(override_path) = env::var_os("AUROTRONE_DESKTOP_CLI") {
+        if let Some(override_path) = env::var_os("MAX_DESKTOP_CLI") {
             let mut cli = Self::new(PathBuf::from(override_path), home);
             cli.allow_runtime_management = false;
             return Ok(cli);
@@ -90,10 +90,10 @@ impl AurotroneCli {
         Ok(Self::new(PathBuf::from(DEFAULT_EXECUTABLE), home))
     }
 
-    fn new(executable: PathBuf, aurotrone_home: PathBuf) -> Self {
+    fn new(executable: PathBuf, max_home: PathBuf) -> Self {
         Self {
             executable,
-            aurotrone_home,
+            max_home,
             available: Arc::new(AtomicBool::new(true)),
             allow_runtime_management: true,
             bundled: None,
@@ -136,7 +136,7 @@ impl AurotroneCli {
         self.output(["--version"]).is_ok_and(|output| {
             let stdout = String::from_utf8_lossy(&output.stdout);
             let reported = stdout.trim();
-            let reported = reported.strip_prefix("Aurotrone ").unwrap_or(reported);
+            let reported = reported.strip_prefix("Max ").unwrap_or(reported);
             output.status.success() && reported.split_whitespace().next() == Some(version)
         })
     }
@@ -151,7 +151,7 @@ impl AurotroneCli {
             return Ok(());
         }
         Err(CliError::Spawn(format!(
-            "Aurotrone CLI exited with {}",
+            "Max CLI exited with {}",
             output.status
         )))
     }
@@ -194,10 +194,10 @@ impl AurotroneCli {
         command.stdout(Stdio::piped()).stderr(Stdio::piped());
         let child = command.spawn().map_err(|error| {
             self.available.store(false, Ordering::Release);
-            CliError::Spawn(format!("Failed to run Aurotrone CLI: {error}"))
+            CliError::Spawn(format!("Failed to run Max CLI: {error}"))
         })?;
         child.wait_with_output().map_err(|error| {
-            CliError::Spawn(format!("Failed to read Aurotrone CLI output: {error}"))
+            CliError::Spawn(format!("Failed to read Max CLI output: {error}"))
         })
     }
 
@@ -213,11 +213,11 @@ impl AurotroneCli {
         if !output.status.success() {
             let message = output_tail(&output.stderr)
                 .or_else(|| output_tail(&output.stdout))
-                .unwrap_or_else(|| format!("Aurotrone CLI exited with {}", output.status));
+                .unwrap_or_else(|| format!("Max CLI exited with {}", output.status));
             return Err(CliError::CommandFailed(message));
         }
         serde_json::from_slice(&output.stdout).map_err(|error| {
-            CliError::InvalidJson(format!("Aurotrone CLI returned invalid JSON: {error}"))
+            CliError::InvalidJson(format!("Max CLI returned invalid JSON: {error}"))
         })
     }
 
@@ -235,7 +235,7 @@ impl AurotroneCli {
             .try_clone()
             .map_err(|error| CliError::Spawn(format!("Could not capture Chrome setup: {error}")))?;
         command
-            .env("AUROTRONE_NO_RESPAWN", "1")
+            .env("MAX_NO_RESPAWN", "1")
             .stdout(Stdio::from(stdout))
             .stderr(Stdio::null());
         let mut child = spawn(&mut command).map_err(CliError::Spawn)?;
@@ -261,7 +261,7 @@ impl AurotroneCli {
                 Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(50)),
                 Ok(None) => {
                     break Err(CliError::CommandFailed(
-                        "Chrome setup timed out; retry with aurotrone browser extension install."
+                        "Chrome setup timed out; retry with max browser extension install."
                             .into(),
                     ))
                 }
@@ -296,14 +296,14 @@ impl AurotroneCli {
     }
 
     pub(crate) fn managed_wrapper(&self) -> Option<PathBuf> {
-        let managed = managed_launcher(&self.aurotrone_home);
+        let managed = managed_launcher(&self.max_home);
         (self.allow_runtime_management && self.executable == managed).then_some(managed)
     }
 
     fn command_path(&self) -> Result<OsString, CliError> {
         let mut paths = vec![
-            self.aurotrone_home.join("bin"),
-            self.aurotrone_home.join("tools/node/bin"),
+            self.max_home.join("bin"),
+            self.max_home.join("tools/node/bin"),
         ];
         if let Some(current) = env::var_os("PATH") {
             paths.extend(env::split_paths(&current));
@@ -316,9 +316,9 @@ impl AurotroneCli {
 /// Keep discovery, installation, and runtime binding on the same launcher path.
 pub(crate) fn managed_launcher(prefix: &Path) -> PathBuf {
     prefix.join(if cfg!(target_os = "windows") {
-        "bin/aurotrone.cmd"
+        "bin/max.cmd"
     } else {
-        "bin/aurotrone"
+        "bin/max"
     })
 }
 
@@ -329,7 +329,7 @@ struct ChromeSetupOutput {
 
 impl ChromeSetupOutput {
     fn new() -> std::io::Result<Self> {
-        let path = env::temp_dir().join(format!("aurotrone-chrome-{}.log", uuid::Uuid::new_v4()));
+        let path = env::temp_dir().join(format!("max-chrome-{}.log", uuid::Uuid::new_v4()));
         let mut options = OpenOptions::new();
         options.read(true).write(true).create_new(true);
         #[cfg(unix)]
@@ -361,7 +361,7 @@ pub(crate) fn output_tail(output: &[u8]) -> Option<String> {
     (!tail.is_empty()).then(|| tail.join("\n"))
 }
 
-pub fn aurotrone_home() -> Result<PathBuf, CliError> {
+pub fn max_home() -> Result<PathBuf, CliError> {
     if crate::test_profile::enabled() {
         return crate::test_profile::state_root().map_err(CliError::Environment);
     }
@@ -372,12 +372,12 @@ pub fn aurotrone_home() -> Result<PathBuf, CliError> {
     #[cfg(not(target_os = "windows"))]
     let home = env::var_os("HOME").filter(|value| !value.is_empty());
     let home = home.ok_or_else(|| CliError::Environment("HOME is not set".to_string()))?;
-    Ok(PathBuf::from(home).join(".aurotrone"))
+    Ok(PathBuf::from(home).join(".max"))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{output_tail, AurotroneCli};
+    use super::{output_tail, MaxCli};
     use std::path::PathBuf;
 
     #[test]
@@ -415,17 +415,17 @@ mod tests {
             }
         }
         let fixture = Fixture(
-            std::env::temp_dir().join(format!("aurotrone-chrome-setup-{}", uuid::Uuid::new_v4())),
+            std::env::temp_dir().join(format!("max-chrome-setup-{}", uuid::Uuid::new_v4())),
         );
         fs::create_dir_all(&fixture.0).unwrap();
-        let executable = fixture.0.join("aurotrone");
+        let executable = fixture.0.join("max");
         // A concurrent test's fork can inherit a script writer and make execve fail with ETXTBSY.
         symlink(
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/chrome-setup-cli.sh"),
             &executable,
         )
         .unwrap();
-        let cli = AurotroneCli::new(executable, fixture.0.clone());
+        let cli = MaxCli::new(executable, fixture.0.clone());
         let spawn = |command: &mut Command| command.spawn().map_err(|error| error.to_string());
         assert!(cli.matches_version("2026.9.4"));
         assert!(!cli.matches_version("2026.9.3"));
@@ -478,8 +478,8 @@ mod tests {
 
     #[test]
     fn missing_executable_invalidates_the_cached_cli() {
-        let cli = AurotroneCli::new(
-            PathBuf::from("aurotrone-test-executable-that-does-not-exist"),
+        let cli = MaxCli::new(
+            PathBuf::from("max-test-executable-that-does-not-exist"),
             PathBuf::new(),
         );
 
@@ -491,7 +491,7 @@ mod tests {
     /// and LD_LIBRARY_PATH; returns true in the child, which runs the body.
     #[cfg(not(target_os = "windows"))]
     fn in_child_process_with(appdir: Option<&str>, library_path: &str) -> bool {
-        const CHILD: &str = "AUROTRONE_HOST_LIBRARIES_CHILD";
+        const CHILD: &str = "MAX_HOST_LIBRARIES_CHILD";
         if std::env::var_os(CHILD).is_some() {
             return true;
         }
@@ -517,7 +517,7 @@ mod tests {
 
     #[cfg(not(target_os = "windows"))]
     fn library_path_seen_by_cli_program() -> String {
-        let cli = AurotroneCli::new(PathBuf::from("/bin/sh"), PathBuf::new());
+        let cli = MaxCli::new(PathBuf::from("/bin/sh"), PathBuf::new());
         let output = cli
             .output(["-c", "printf '%s' \"${LD_LIBRARY_PATH-unset}\""])
             .unwrap();

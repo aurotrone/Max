@@ -12,7 +12,7 @@ assert(
   revision,
   "usage: node --import tsx scripts/perf/ui-e2e-worker-affinity-measure.mts REV [--plan-only]",
 );
-Object.assign(process.env, { CI: "true", AUROTRONE_VITEST_WORKER_CACHE: "0" });
+Object.assign(process.env, { CI: "true", MAX_VITEST_WORKER_CACHE: "0" });
 if (process.argv.includes("--prepare-worker")) {
   const { createVitestWorkerRun } = await import("../lib/vitest-worker-run.mts");
   const preset =
@@ -87,9 +87,9 @@ const temporaryModule = path.join(root, "test/vitest", `.worker-affinity-${rando
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "ui-worker-affinity-"));
 Object.assign(process.env, {
   CI: "true",
-  AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY: "1",
-  AUROTRONE_UI_E2E_SKIP_PRODUCTION_ARTIFACT: "1",
-  AUROTRONE_VITEST_MAX_WORKERS: "4",
+  MAX_UI_E2E_SKIP_REAL_GATEWAY: "1",
+  MAX_UI_E2E_SKIP_PRODUCTION_ARTIFACT: "1",
+  MAX_VITEST_MAX_WORKERS: "4",
 });
 try {
   fs.writeFileSync(

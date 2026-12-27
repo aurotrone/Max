@@ -20,7 +20,7 @@ export function readReleaseManifestWaivers(
   return readReleaseValidationWaivers((sourcePath) =>
     readSource
       ? readSource(qualificationSha, sourcePath)
-      : createReleaseEvidenceClient("aurotrone/aurotrone").getWorkflowSource(
+      : createReleaseEvidenceClient("max/Max").getWorkflowSource(
           qualificationSha,
           sourcePath,
         ),

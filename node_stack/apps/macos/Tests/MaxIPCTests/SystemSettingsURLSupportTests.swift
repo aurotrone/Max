@@ -1,6 +1,6 @@
-import AurotroneIPC
+import MaxIPC
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct SystemSettingsURLSupportTests {
     @Test(arguments: [

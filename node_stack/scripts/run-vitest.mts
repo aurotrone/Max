@@ -941,7 +941,7 @@ export async function runVitest(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<void> {
   if (argv[0] === "--native-bun") {
-    if (env.AUROTRONE_NATIVE_BUN_PARENT_IPC === "1" && !process.connected) {
+    if (env.MAX_NATIVE_BUN_PARENT_IPC === "1" && !process.connected) {
       throw new Error("Native Bun test parent IPC disconnected before admission");
     }
     const spawnEnv = resolveRunVitestSpawnEnv(env, ["run"]);
@@ -1026,7 +1026,7 @@ export async function runVitest(
   try {
     vitestCliEntry = resolveVitestCliEntry({ baseDir: repoRoot });
   } catch (error) {
-    if (isErrorWithCode(error, "AUROTRONE_MISSING_VITEST")) {
+    if (isErrorWithCode(error, "MAX_MISSING_VITEST")) {
       console.error(error.message);
       process.exitCode = VITEST_INFRASTRUCTURE_EXIT_CODE;
       return;
@@ -1058,21 +1058,21 @@ export async function runVitest(
       const hostInput = Object.keys(env).find(
         (key) =>
           env[key] &&
-          (key.startsWith("AUROTRONE_UI_E2E_") ||
-            key.startsWith("AUROTRONE_CONTROL_UI_E2E_") ||
-            /^(?:AUROTRONE|DAYBREAK)_(?:.*_)?(?:CAPTURE|PROOF|LIVE|SHOT|SCREENSHOTS?|VIDEO_DIR|OUTPUT_DIR)(?:_|$)/u.test(
+          (key.startsWith("MAX_UI_E2E_") ||
+            key.startsWith("MAX_CONTROL_UI_E2E_") ||
+            /^(?:MAX|DAYBREAK)_(?:.*_)?(?:CAPTURE|PROOF|LIVE|SHOT|SCREENSHOTS?|VIDEO_DIR|OUTPUT_DIR)(?:_|$)/u.test(
               key,
             ) ||
-            key.startsWith("AUROTRONE_DESKTOP_REAL_") ||
-            key.startsWith("AUROTRONE_GITHUB_TOOL_") ||
+            key.startsWith("MAX_DESKTOP_REAL_") ||
+            key.startsWith("MAX_GITHUB_TOOL_") ||
             key.startsWith("OCID_") ||
             [
-              "AUROTRONE_TERMINAL_UPLOAD_EXPECT_PRESENT",
-              "AUROTRONE_CATALOG_DASHBOARD_MS",
-              "AUROTRONE_DEEPSEEK_UI_PACKAGE",
-              "AUROTRONE_MEMBER_DEVICES_UI_ROOT",
-              "AUROTRONE_E2E_USE_PREBUILT_DIST",
-              "AUROTRONE_VITEST_INCLUDE_FILE",
+              "MAX_TERMINAL_UPLOAD_EXPECT_PRESENT",
+              "MAX_CATALOG_DASHBOARD_MS",
+              "MAX_DEEPSEEK_UI_PACKAGE",
+              "MAX_MEMBER_DEVICES_UI_ROOT",
+              "MAX_E2E_USE_PREBUILT_DIST",
+              "MAX_VITEST_INCLUDE_FILE",
               "BUN_BIN",
               "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH",
             ].includes(key)),
@@ -1216,7 +1216,7 @@ export async function runVitest(
           nonRunCommand: hasNonRunVitestSubcommand(guardedVitestArgs),
           ...(!sourceMode &&
           config &&
-          !spawnEnv.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH?.trim() &&
+          !spawnEnv.MAX_VITEST_FS_MODULE_CACHE_PATH?.trim() &&
           execution?.options.fsModuleCachePath === undefined
             ? {
                 cacheAssignment: {

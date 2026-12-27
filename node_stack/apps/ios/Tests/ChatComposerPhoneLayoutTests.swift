@@ -2,7 +2,7 @@ import SwiftUI
 import Synchronization
 import UIKit
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 final class ChatComposerPhoneLayoutTests: XCTestCase {

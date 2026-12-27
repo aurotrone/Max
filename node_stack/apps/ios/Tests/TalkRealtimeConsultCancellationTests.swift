@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 @preconcurrency import WebRTC
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 final class TalkRealtimeConsultCancellationTests: XCTestCase {
@@ -45,7 +45,7 @@ final class TalkRealtimeConsultCancellationTests: XCTestCase {
         try await Self.withSubmittedConsult(url: fixture.url(), delegate: delegate) { _ in
             let finished = await XCTWaiter.fulfillment(of: [completed], timeout: 5)
             XCTAssertEqual(finished, .completed)
-            XCTAssertFalse(delegate.statuses.contains("Aurotrone unavailable"))
+            XCTAssertFalse(delegate.statuses.contains("Max unavailable"))
         }
     }
 
@@ -77,7 +77,7 @@ final class TalkRealtimeConsultCancellationTests: XCTestCase {
                         "timestamp": Date().timeIntervalSince1970 * 1000,
                         "stopReason": "stop",
                         "idempotencyKey": "owned-run",
-                        "__aurotrone": ["runId": owned ? "owned-run" : "foreign-run"],
+                        "__max": ["runId": owned ? "owned-run" : "foreign-run"],
                     ]],
                 ]
             default:
@@ -95,7 +95,7 @@ final class TalkRealtimeConsultCancellationTests: XCTestCase {
             XCTAssertEqual(finished, .completed)
             let historyReads = await requests.count(method: "chat.history")
             XCTAssertGreaterThanOrEqual(historyReads, 2, "A foreign reply must not complete the consult")
-            XCTAssertFalse(delegate.statuses.contains("Aurotrone unavailable"))
+            XCTAssertFalse(delegate.statuses.contains("Max unavailable"))
         }
     }
 
@@ -202,7 +202,7 @@ final class TalkRealtimeConsultCancellationTests: XCTestCase {
                 forLabel: "synthetic-consult",
                 configuration: RTCDataChannelConfiguration()))
             let event = #"{"type":"response.function_call_arguments.done","call_id":"call-1","#
-                + #""name":"aurotrone_agent_consult","arguments":"{\"question\":\"Keep running\"}"}"#
+                + #""name":"max_agent_consult","arguments":"{\"question\":\"Keep running\"}"}"#
             talk.dataChannel(channel, didReceiveMessageWith: RTCDataBuffer(data: Data(event.utf8), isBinary: false))
 
             let sent = await XCTWaiter.fulfillment(of: [held], timeout: 5)
@@ -505,7 +505,7 @@ final class TalkRealtimeConsultCancellationTests: XCTestCase {
                 forLabel: "synthetic-consult",
                 configuration: RTCDataChannelConfiguration()))
             let event = #"{"type":"response.function_call_arguments.done","call_id":"call-1","#
-                + #""name":"aurotrone_agent_consult","arguments":"{\"question\":\"Synthetic consult\"}"}"#
+                + #""name":"max_agent_consult","arguments":"{\"question\":\"Synthetic consult\"}"}"#
             talk.dataChannel(channel, didReceiveMessageWith: RTCDataBuffer(data: Data(event.utf8), isBinary: false))
             try await body(talk)
         } catch {

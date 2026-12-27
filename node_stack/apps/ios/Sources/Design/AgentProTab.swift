@@ -1,16 +1,16 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 struct AgentWorkspaceFilesTab: View {
     @Environment(NodeAppModel.self) private var appModel
     @Environment(\.scenePhase) private var scenePhase
 
-    let headerSidebarAction: AurotroneSidebarHeaderAction?
+    let headerSidebarAction: MaxSidebarHeaderAction?
 
     var body: some View {
         let connected = GatewayStatusBuilder.buildChat(appModel: self.appModel) == .connected
         AgentWorkspaceFilesScreen(agentId: self.activeAgentID, headerSidebarAction: self.headerSidebarAction)
-            .modifier(AurotroneSidebarRevealToolbarVisibility(action: self.headerSidebarAction) { isRevealShown in
+            .modifier(MaxSidebarRevealToolbarVisibility(action: self.headerSidebarAction) { isRevealShown in
                 isRevealShown ? .hidden : .visible
             })
             // RootTabs refreshes the overview on activation; Files handles opening and context changes.

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 struct AppHostedGatewayAuthTests {
@@ -11,7 +11,7 @@ struct AppHostedGatewayAuthTests {
             ["gateway": ["auth": ["mode": "token"]]],
             ["gateway": ["auth": ["token": " \n"]]],
             ["env": ["vars": ["OTHER": "x"]]],
-            ["env": ["vars": ["AUROTRONE_GATEWAY_TOKEN": " "]]],
+            ["env": ["vars": ["MAX_GATEWAY_TOKEN": " "]]],
         ]
         for root in persist {
             #expect(AppHostedGatewayAuth.decision(root: root, environment: [:]) == .persist)
@@ -20,26 +20,26 @@ struct AppHostedGatewayAuthTests {
             ["$include": "./base.json"],
             ["gateway": ["$include": "./gateway.json"]],
             ["gateway": ["mode": "local", "auth": ["$include": "./auth.json"]]],
-            ["env": ["vars": ["AUROTRONE_GATEWAY_PASSWORD": "test-password"]]],
-            ["env": ["AUROTRONE_GATEWAY_TOKEN": "test-token"]],
-            ["env": ["vars": ["aurotrone_gateway_token": "test-token"]]],
+            ["env": ["vars": ["MAX_GATEWAY_PASSWORD": "test-password"]]],
+            ["env": ["MAX_GATEWAY_TOKEN": "test-token"]],
+            ["env": ["vars": ["max_gateway_token": "test-token"]]],
             ["env": "invalid"],
-            ["env": ["vars": ["AUROTRONE_GATEWAY_TOKEN": ""], "AUROTRONE_GATEWAY_TOKEN": "test-token"]],
+            ["env": ["vars": ["MAX_GATEWAY_TOKEN": ""], "MAX_GATEWAY_TOKEN": "test-token"]],
             ["env": ["vars": ["$include": "./gateway-env.json"]]],
             ["env": ["$include": "./env.json"]],
             ["env": ["vars": "invalid"]],
             ["env": ["shellEnv": ["enabled": true]]],
             ["env": ["shellEnv": ["$include": "./shell.json"]]],
             ["env": ["shellEnv": "invalid"]],
-            ["env": ["vars": ["AUROTRONE_LOAD_SHELL_ENV": "yes"]]],
-            ["env": ["AUROTRONE_LOAD_SHELL_ENV": "ON"]],
-            ["env": ["vars": ["AUROTRONE_HOME": "/another-home"]]],
+            ["env": ["vars": ["MAX_LOAD_SHELL_ENV": "yes"]]],
+            ["env": ["MAX_LOAD_SHELL_ENV": "ON"]],
+            ["env": ["vars": ["MAX_HOME": "/another-home"]]],
             ["gateway": ["remote": ["token": "test-remote-token"]]],
             ["gateway": ["remote": ["password": ["source": "env", "provider": "default", "id": "PASSWORD"]]]],
             ["gateway": ["remote": ["$include": "./remote.json"]]],
             ["gateway": ["remote": "invalid"]],
             ["gateway": ["auth": ["token": "test-configured-token"]]],
-            ["gateway": ["auth": ["token": "${AUROTRONE_GATEWAY_TOKEN}"]]],
+            ["gateway": ["auth": ["token": "${MAX_GATEWAY_TOKEN}"]]],
             ["gateway": ["auth": ["token": "$OTHER_TOKEN"]]],
             ["gateway": ["auth": ["token": ["source": "env", "provider": "default", "id": "TOKEN"]]]],
             ["gateway": ["auth": ["password": "test-password"]]],
@@ -55,25 +55,25 @@ struct AppHostedGatewayAuthTests {
             #expect(AppHostedGatewayAuth.decision(root: root, environment: [:]) == .keep)
         }
         #expect(AppHostedGatewayAuth.decision(root: nil, environment: [:]) == .keep)
-        for name in ["AUROTRONE_GATEWAY_TOKEN", "AUROTRONE_GATEWAY_PASSWORD"] {
+        for name in ["MAX_GATEWAY_TOKEN", "MAX_GATEWAY_PASSWORD"] {
             #expect(AppHostedGatewayAuth.decision(root: [:], environment: [name: "test-env"]) == .keep)
             #expect(AppHostedGatewayAuth.decision(root: [:], environment: [name: " \n"]) == .persist)
         }
         for value in ["true", "1", " YES ", "On"] {
-            #expect(AppHostedGatewayAuth.decision(root: [:], environment: ["AUROTRONE_LOAD_SHELL_ENV": value]) == .keep)
+            #expect(AppHostedGatewayAuth.decision(root: [:], environment: ["MAX_LOAD_SHELL_ENV": value]) == .keep)
         }
         for value in ["false", "0", "no", "off", ""] {
             #expect(AppHostedGatewayAuth
-                .decision(root: [:], environment: ["AUROTRONE_LOAD_SHELL_ENV": value]) == .persist)
+                .decision(root: [:], environment: ["MAX_LOAD_SHELL_ENV": value]) == .persist)
         }
         let preserved: [AppHostedGatewayAuth.DotEnvFile] = [
             .unreadable,
-            .contents("AUROTRONE_GATEWAY_TOKEN=test-token"),
-            .contents("  export AUROTRONE_GATEWAY_PASSWORD = ''"),
-            .contents("export\taurotrone_gateway_token=\"quoted\""),
-            .contents("AUROTRONE_GATEWAY_TOKEN="),
-            .contents("AUROTRONE_LOAD_SHELL_ENV=yes"),
-            .contents("AUROTRONE_HOME=/another-home"),
+            .contents("MAX_GATEWAY_TOKEN=test-token"),
+            .contents("  export MAX_GATEWAY_PASSWORD = ''"),
+            .contents("export\tmax_gateway_token=\"quoted\""),
+            .contents("MAX_GATEWAY_TOKEN="),
+            .contents("MAX_LOAD_SHELL_ENV=yes"),
+            .contents("MAX_HOME=/another-home"),
         ]
         for file in preserved {
             #expect(AppHostedGatewayAuth.decision(root: [:], environment: [:], trustedDotEnvFiles: [file]) == .keep)
@@ -81,7 +81,7 @@ struct AppHostedGatewayAuthTests {
         for file in [
             AppHostedGatewayAuth.DotEnvFile.missing,
             .contents(""),
-            .contents("# AUROTRONE_GATEWAY_TOKEN=comment\nOPENAI_API_KEY=test\nAUROTRONE_GATEWAY_TOKEN_OTHER=x"),
+            .contents("# MAX_GATEWAY_TOKEN=comment\nOPENAI_API_KEY=test\nMAX_GATEWAY_TOKEN_OTHER=x"),
         ] {
             #expect(AppHostedGatewayAuth.decision(root: [:], environment: [:], trustedDotEnvFiles: [file]) == .persist)
         }
@@ -92,26 +92,26 @@ struct AppHostedGatewayAuthTests {
             try #require(AppHostedGatewayAuth.trustedDotEnvURLs(environment: environment)).map(\.path)
         }
         #expect(try paths(["HOME": "/test-home"]) == [
-            "/test-home/.aurotrone/.env", "/test-home/.config/aurotrone/gateway.env",
+            "/test-home/.max/.env", "/test-home/.config/max/gateway.env",
         ])
         #expect(try paths([
             "HOME": "/test-home",
-            "AUROTRONE_STATE_DIR": "/profile",
-            "AUROTRONE_CONFIG_PATH": "/ignored/aurotrone.json",
+            "MAX_STATE_DIR": "/profile",
+            "MAX_CONFIG_PATH": "/ignored/max.json",
         ]) == ["/profile/.env"])
-        #expect(try paths(["HOME": "/test-home", "AUROTRONE_CONFIG_PATH": "/config/aurotrone.json"]) == [
-            "/test-home/.aurotrone/.env", "/config/.env", "/test-home/.config/aurotrone/gateway.env",
+        #expect(try paths(["HOME": "/test-home", "MAX_CONFIG_PATH": "/config/max.json"]) == [
+            "/test-home/.max/.env", "/config/.env", "/test-home/.config/max/gateway.env",
         ])
         #expect(try paths([
             "HOME": "/test-home",
-            "AUROTRONE_HOME": "~/alternate",
-            "AUROTRONE_STATE_DIR": "~/.aurotrone",
+            "MAX_HOME": "~/alternate",
+            "MAX_STATE_DIR": "~/.max",
         ]) == [
-            "/test-home/alternate/.aurotrone/.env", "/test-home/alternate/.config/aurotrone/gateway.env",
+            "/test-home/alternate/.max/.env", "/test-home/alternate/.config/max/gateway.env",
         ])
         #expect(AppHostedGatewayAuth.trustedDotEnvURLs(environment: [:]) == nil)
         #expect(AppHostedGatewayAuth.trustedDotEnvURLs(environment: [
-            "HOME": "/test-home", "AUROTRONE_STATE_DIR": "relative",
+            "HOME": "/test-home", "MAX_STATE_DIR": "relative",
         ]) == nil)
     }
 
@@ -119,25 +119,25 @@ struct AppHostedGatewayAuthTests {
     @Test func `trusted dotenv and shell credentials preserve config at the write boundary`() async throws {
         enum Source { case state, unreadable, gateway }
         let cases: [(dotenv: String?, shell: Bool, persists: Bool, source: Source)] = [
-            ("AUROTRONE_GATEWAY_TOKEN=test-existing-token", false, false, .state),
+            ("MAX_GATEWAY_TOKEN=test-existing-token", false, false, .state),
             ("OPENAI_API_KEY=test", false, true, .state),
-            ("export AUROTRONE_GATEWAY_PASSWORD=x", false, false, .state),
+            ("export MAX_GATEWAY_PASSWORD=x", false, false, .state),
             (nil, true, false, .state),
             (nil, false, false, .unreadable),
-            ("AUROTRONE_GATEWAY_TOKEN=test-gateway-env-token", false, false, .gateway),
+            ("MAX_GATEWAY_TOKEN=test-gateway-env-token", false, false, .gateway),
         ]
         for fixture in cases {
             let directory = try makeFirstRunTempDirForTests()
             defer { try? FileManager.default.removeItem(at: directory) }
-            let state = fixture.source == .gateway ? directory.appendingPathComponent(".aurotrone") : directory
+            let state = fixture.source == .gateway ? directory.appendingPathComponent(".max") : directory
             try FileManager.default.createDirectory(at: state, withIntermediateDirectories: true)
-            let config = state.appendingPathComponent("aurotrone.json")
+            let config = state.appendingPathComponent("max.json")
             let original = Data((fixture.shell
                     ? #"{"gateway":{"mode":"local"},"env":{"shellEnv":{"enabled":true}}}"#
                     : #"{"gateway":{"mode":"local"}}"#).utf8)
             try original.write(to: config)
             let dotenv = fixture.source == .gateway
-                ? directory.appendingPathComponent(".config/aurotrone/gateway.env")
+                ? directory.appendingPathComponent(".config/max/gateway.env")
                 : state.appendingPathComponent(".env")
             try FileManager.default.createDirectory(
                 at: dotenv.deletingLastPathComponent(),
@@ -148,17 +148,17 @@ struct AppHostedGatewayAuthTests {
                 withIntermediateDirectories: false) }
             let environment = [
                 "HOME": directory.path,
-                "AUROTRONE_STATE_DIR": state.path,
-                "AUROTRONE_CONFIG_PATH": config.path,
+                "MAX_STATE_DIR": state.path,
+                "MAX_CONFIG_PATH": config.path,
             ]
             try await TestIsolation.withEnvValues([
-                "AUROTRONE_STATE_DIR": state.path,
-                "AUROTRONE_CONFIG_PATH": config.path,
+                "MAX_STATE_DIR": state.path,
+                "MAX_CONFIG_PATH": config.path,
             ]) {
-                try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+                try MaxConfigFile.ensureAppHostedGatewayAuth(environment: environment)
                 if fixture.persists {
                     #expect(GatewayEndpointStore.resolveGatewayCredential(
-                        .token, isRemote: false, root: AurotroneConfigFile.loadDict(), env: [:])?.count == 48)
+                        .token, isRemote: false, root: MaxConfigFile.loadDict(), env: [:])?.count == 48)
                 } else {
                     #expect(try Data(contentsOf: config) == original)
                 }
@@ -170,16 +170,16 @@ struct AppHostedGatewayAuthTests {
     @Test func `persisted first-run token resolves locally and preserves authored config`() async throws {
         let directory = try makeFirstRunTempDirForTests()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let config = directory.appendingPathComponent("aurotrone.json")
-        let environment = ["HOME": directory.path, "AUROTRONE_STATE_DIR": directory.path]
+        let config = directory.appendingPathComponent("max.json")
+        let environment = ["HOME": directory.path, "MAX_STATE_DIR": directory.path]
         try Data(#"{"gateway":{"mode":"local","auth":{"allowTailscale":false}},"custom":{"keep":42}}"#.utf8)
             .write(to: config)
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": config.path,
-            "AUROTRONE_STATE_DIR": directory.path,
+            "MAX_CONFIG_PATH": config.path,
+            "MAX_STATE_DIR": directory.path,
         ]) {
-            try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
-            let root = AurotroneConfigFile.loadDict()
+            try MaxConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+            let root = MaxConfigFile.loadDict()
             let gateway = try #require(root["gateway"] as? [String: Any])
             let auth = try #require(gateway["auth"] as? [String: Any])
             let token = try #require(auth["token"] as? String)
@@ -192,7 +192,7 @@ struct AppHostedGatewayAuthTests {
             #expect(GatewayEndpointStore.resolveGatewayCredential(
                 .token, isRemote: false, root: root, env: [:]) == token)
             let saved = try Data(contentsOf: config)
-            try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+            try MaxConfigFile.ensureAppHostedGatewayAuth(environment: environment)
             #expect(try Data(contentsOf: config) == saved)
         }
     }
@@ -201,25 +201,25 @@ struct AppHostedGatewayAuthTests {
     @Test func `missing config is initialized but invalid and unreadable configs are preserved`() async throws {
         let directory = try makeFirstRunTempDirForTests()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let config = directory.appendingPathComponent("aurotrone.json")
-        let environment = ["HOME": directory.path, "AUROTRONE_STATE_DIR": directory.path]
+        let config = directory.appendingPathComponent("max.json")
+        let environment = ["HOME": directory.path, "MAX_STATE_DIR": directory.path]
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": config.path,
-            "AUROTRONE_STATE_DIR": directory.path,
+            "MAX_CONFIG_PATH": config.path,
+            "MAX_STATE_DIR": directory.path,
         ]) {
-            #expect(AurotroneConfigFile.loadDictIfReadable()?.isEmpty == true)
-            try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+            #expect(MaxConfigFile.loadDictIfReadable()?.isEmpty == true)
+            try MaxConfigFile.ensureAppHostedGatewayAuth(environment: environment)
             #expect(GatewayEndpointStore.resolveGatewayCredential(
-                .token, isRemote: false, root: AurotroneConfigFile.loadDict(), env: [:])?.count == 48)
+                .token, isRemote: false, root: MaxConfigFile.loadDict(), env: [:])?.count == 48)
             let invalid = Data("invalid JSON".utf8)
             try invalid.write(to: config)
-            #expect(AurotroneConfigFile.loadDictIfReadable() == nil)
-            try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+            #expect(MaxConfigFile.loadDictIfReadable() == nil)
+            try MaxConfigFile.ensureAppHostedGatewayAuth(environment: environment)
             #expect(try Data(contentsOf: config) == invalid)
             try FileManager.default.removeItem(at: config)
             try FileManager.default.createDirectory(at: config, withIntermediateDirectories: false)
-            #expect(AurotroneConfigFile.loadDictIfReadable() == nil)
-            try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+            #expect(MaxConfigFile.loadDictIfReadable() == nil)
+            try MaxConfigFile.ensureAppHostedGatewayAuth(environment: environment)
             #expect(try config.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true)
         }
     }

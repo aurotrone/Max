@@ -194,7 +194,7 @@ function createDependencyEvidenceManifest({
     releaseRef,
     releaseSha,
     npmDistTag,
-    packageName: "aurotrone",
+    packageName: "max",
     packageVersion,
     workflowRunId,
     workflowRunAttempt,
@@ -467,7 +467,7 @@ export async function generateDependencyReleaseEvidence({
     await appendFile(
       githubStepSummary,
       renderDependencyEvidenceStepSummary({
-        evidenceArtifactName: `aurotrone-release-dependency-evidence-${releaseRef}`,
+        evidenceArtifactName: `max-release-dependency-evidence-${releaseRef}`,
         baseRef: dependencyChangeBaseRef,
         counts,
       }),

@@ -1,10 +1,10 @@
 import ConcurrencyExtras
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import Testing
 import WebKit
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 func gatewayBrowserSessionFixture(
     origin: String = "https://gateway.example.test/",
@@ -467,9 +467,9 @@ struct MacGatewayBrowserSessionStoreTests {
                 let firstStoreID = first.chatStoreID
                 let outboxA = try #require(MacChatTranscriptCache.store(
                     databaseDirectoryURL: directory, gatewayID: firstStoreID))
-                let attachment = AurotroneChatOutboxAttachment(
+                let attachment = MaxChatOutboxAttachment(
                     type: "file", mimeType: "text/plain", fileName: "account-a.txt", data: Data("private-a".utf8))
-                #expect(await outboxA.enqueueCommand(AurotroneChatOutboxCommand(
+                #expect(await outboxA.enqueueCommand(MaxChatOutboxCommand(
                     id: UUID().uuidString,
                     sessionKey: "main",
                     text: "Queued by account A",
@@ -739,8 +739,8 @@ struct MacGatewayBrowserSessionStoreTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         try await TestIsolation.withIsolatedState(env: [
-            "AUROTRONE_CONFIG_PATH": directory.appendingPathComponent("aurotrone.json").path,
-            "AUROTRONE_STATE_DIR": directory.path,
+            "MAX_CONFIG_PATH": directory.appendingPathComponent("max.json").path,
+            "MAX_STATE_DIR": directory.path,
         ]) {
             try await DeviceIdentityStore.withStateDirectory(directory) {
                 try await body(MacGatewayProfileStore.shared)

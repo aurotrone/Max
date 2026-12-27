@@ -1,8 +1,8 @@
 import Foundation
 
-extension AurotroneChatSQLiteTranscriptCache {
+extension MaxChatSQLiteTranscriptCache {
     nonisolated static func encodeSessionSettingsExpectation(
-        _ expectation: AurotroneChatSessionSettingsExpectation?) -> String?
+        _ expectation: MaxChatSessionSettingsExpectation?) -> String?
     {
         guard let expectation,
               let data = try? JSONEncoder().encode(expectation)
@@ -11,11 +11,11 @@ extension AurotroneChatSQLiteTranscriptCache {
     }
 
     nonisolated static func decodeSessionSettingsExpectation(
-        _ raw: String?) throws -> AurotroneChatSessionSettingsExpectation?
+        _ raw: String?) throws -> MaxChatSessionSettingsExpectation?
     {
         guard let raw, !raw.isEmpty else { return nil }
         return try JSONDecoder().decode(
-            AurotroneChatSessionSettingsExpectation.self,
+            MaxChatSessionSettingsExpectation.self,
             from: Data(raw.utf8))
     }
 }

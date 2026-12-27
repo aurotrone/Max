@@ -2,13 +2,13 @@ import CryptoKit
 import Foundation
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-struct AurotroneIDV2Target: Sendable {
-    typealias JSON = AurotroneIDCanonicalJSON
+struct MaxIDV2Target: Sendable {
+    typealias JSON = MaxIDCanonicalJSON
     let binding: JSON
-    let context: AurotroneIDClientRecoveryContext
+    let context: MaxIDClientRecoveryContext
     let hostname: String
     let relayURL: URL
-    let route: AurotroneIDV2Route
+    let route: MaxIDV2Route
     let recoveryKey: String
     private let grant: [String: JSON]
     private let grantDigest: String
@@ -17,29 +17,29 @@ struct AurotroneIDV2Target: Sendable {
         let fields = try approval.fields(["binding", "grant", "routeText", "relayUrl", "previousRoute"])
         guard let binding = fields["binding"],
               case let .object(body) = binding, let hostname = try body["hostname"]?.text(),
-              AurotroneIDNodeEnrollmentLink.validHostname(hostname), !hostname.contains(":"),
+              MaxIDNodeEnrollmentLink.validHostname(hostname), !hostname.contains(":"),
               let digest = try body["grantDigest"]?.text()
-        else { throw AurotroneIDNodeEnrollmentError.malformed }
+        else { throw MaxIDNodeEnrollmentError.malformed }
         let grant = try fields["grant"]!.fields(
             ["auroId", "generation", "accountId", "role", "rootPin", "bindingDigest", "recoveryKey"],
             optional: ["grantId", "scopeDigest"])
-        guard let role = try AurotroneIDClientRecoveryContext.Role(rawValue: grant["role"]!.text()),
+        guard let role = try MaxIDClientRecoveryContext.Role(rawValue: grant["role"]!.text()),
               (grant["grantId"] == nil) == (grant["scopeDigest"] == nil),
               role == .owner || grant["grantId"] != nil
         else {
-            throw AurotroneIDNodeEnrollmentError.notAdmitted
+            throw MaxIDNodeEnrollmentError.notAdmitted
         }
-        let context = try AurotroneIDClientRecoveryContext(
+        let context = try MaxIDClientRecoveryContext(
             role: role,
             auroID: grant["auroId"]!.text(),
             generation: grant["generation"]!.text(),
             rootPin: grant["rootPin"]!.text(),
             accountID: grant["accountId"]!.text())
         let bindingDigest = try grant["bindingDigest"]!.text()
-        var previous: AurotroneIDV2Route?
+        var previous: MaxIDV2Route?
         if let saved = fields["previousRoute"], saved != .null {
             let prior = try saved.fields(["text", "checkpoint", "serverKey", "predecessor"])
-            let verified = try AurotroneIDV2Route(
+            let verified = try MaxIDV2Route(
                 binding: binding,
                 bindingDigest: bindingDigest,
                 context: context,
@@ -47,22 +47,22 @@ struct AurotroneIDV2Target: Sendable {
                 text: prior["text"]!.text(),
                 predecessor: prior["predecessor"]!)
             guard prior["checkpoint"] == verified.checkpoint, prior["serverKey"] == .string(verified.serverKey) else {
-                throw AurotroneIDNodeEnrollmentError.rollback
+                throw MaxIDNodeEnrollmentError.rollback
             }
             previous = verified
         }
-        self.route = try AurotroneIDV2Route(
+        self.route = try MaxIDV2Route(
             binding: binding,
             bindingDigest: bindingDigest,
             context: context,
             hostname: hostname,
             text: fields["routeText"]!.text(),
             previous: previous)
-        self.relayURL = try AurotroneIDNodeEnrollmentLink.routingURL(fields["relayUrl"]!.text(), originOnly: true)
+        self.relayURL = try MaxIDNodeEnrollmentLink.routingURL(fields["relayUrl"]!.text(), originOnly: true)
         self.recoveryKey = try grant["recoveryKey"]!.text()
         if role == .owner || !self.recoveryKey.isEmpty {
-            guard role != .node else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
-            _ = try AurotroneIDNodeIdentity.decodeBase64URL(self.recoveryKey, count: 2592)
+            guard role != .node else { throw MaxIDNodeEnrollmentError.notAdmitted }
+            _ = try MaxIDNodeIdentity.decodeBase64URL(self.recoveryKey, count: 2592)
         }
         self.context = context
         self.hostname = hostname
@@ -72,11 +72,11 @@ struct AurotroneIDV2Target: Sendable {
     }
 
     func verifyGrant(id: String, scope: String) throws {
-        guard AurotroneIDClientRecoveryContext.validField(id) else { throw AurotroneIDNodeEnrollmentError.malformed }
-        _ = try AurotroneIDNodeIdentity.decodeBase64URL(scope, count: 32)
+        guard MaxIDClientRecoveryContext.validField(id) else { throw MaxIDNodeEnrollmentError.malformed }
+        _ = try MaxIDNodeIdentity.decodeBase64URL(scope, count: 32)
         if let approved = self.grant["grantId"] {
             guard approved.encoded == JSON.string(id).encoded, self.grant["scopeDigest"] == .string(scope) else {
-                throw AurotroneIDNodeEnrollmentError.notAdmitted
+                throw MaxIDNodeEnrollmentError.notAdmitted
             }
             return
         }
@@ -89,15 +89,15 @@ struct AurotroneIDV2Target: Sendable {
             "generation": .string(self.context.generation), "rootPin": .string(self.context.rootPin),
             "subjects": .array([subject]), "nodes": .array([]),
         ])
-        let digest = SHA256.hash(data: Data("aurotrone/grant-snapshot/v2\0".utf8) + snapshot.encoded)
-        guard AurotroneIDNodeIdentity.base64URL(Data(digest)) == self.grantDigest else {
-            throw AurotroneIDNodeEnrollmentError.notAdmitted
+        let digest = SHA256.hash(data: Data("max/grant-snapshot/v2\0".utf8) + snapshot.encoded)
+        guard MaxIDNodeIdentity.base64URL(Data(digest)) == self.grantDigest else {
+            throw MaxIDNodeEnrollmentError.notAdmitted
         }
     }
 
-    func verifiedRoute(_ text: String) throws -> AurotroneIDV2Route {
+    func verifiedRoute(_ text: String) throws -> MaxIDV2Route {
         if text.utf8.elementsEqual(self.route.text.utf8) { return self.route }
-        return try AurotroneIDV2Route(
+        return try MaxIDV2Route(
             binding: self.binding,
             bindingDigest: self.route.bindingDigest,
             context: self.context,

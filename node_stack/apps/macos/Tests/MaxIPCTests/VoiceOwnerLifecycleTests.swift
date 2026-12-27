@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct VoiceOwnerLifecycleTests {
@@ -60,7 +60,7 @@ struct VoiceOwnerLifecycleTests {
             do {
                 try await wake.startDiagnostic(
                     id: first,
-                    triggers: ["aurotrone"],
+                    triggers: ["max"],
                     micID: nil,
                     localeID: nil,
                     onUpdate: { _ in Issue.record("A diagnostic cannot acquire an occupied microphone") })
@@ -87,7 +87,7 @@ struct VoiceOwnerLifecycleTests {
                 await #expect(throws: CancellationError.self) {
                     try await state.voiceRuntime.wake.startDiagnostic(
                         id: UUID(),
-                        triggers: ["aurotrone"],
+                        triggers: ["max"],
                         micID: nil,
                         localeID: nil,
                         onUpdate: { _ in Issue.record("Cancelled diagnostic published a result") })

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct GatewayChildSupervisorSignalTests {
@@ -13,7 +13,7 @@ struct GatewayChildSupervisorSignalTests {
         ulimit -c 0
         printf 'fixture illegal instruction\\n' >&2
         kill -ILL $$
-        """.write(to: directory.appendingPathComponent("aurotrone.mjs"), atomically: false, encoding: .utf8)
+        """.write(to: directory.appendingPathComponent("max.mjs"), atomically: false, encoding: .utf8)
         let log = directory.appendingPathComponent("gateway.log")
         let clock = ManualTestClock()
         let supervisor = GatewayChildSupervisor(clock: clock)

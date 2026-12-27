@@ -1,21 +1,21 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.AndroidScreenshotFixture
-import ai.aurotrone.app.AndroidScreenshotScene
-import ai.aurotrone.app.AppearanceThemeMode
-import ai.aurotrone.app.GatewayNodeCapabilityApproval
-import ai.aurotrone.app.GatewayNodesDevicesSummary
-import ai.aurotrone.app.GatewayPairedDeviceSummary
-import ai.aurotrone.app.GatewayPendingDeviceSummary
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.ui.design.auroColorsForTheme
-import ai.aurotrone.app.ui.design.renderedLabelContrast
+import ai.max.app.AndroidScreenshotFixture
+import ai.max.app.AndroidScreenshotScene
+import ai.max.app.AppearanceThemeMode
+import ai.max.app.GatewayNodeCapabilityApproval
+import ai.max.app.GatewayNodesDevicesSummary
+import ai.max.app.GatewayPairedDeviceSummary
+import ai.max.app.GatewayPendingDeviceSummary
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.ui.design.auroColorsForTheme
+import ai.max.app.ui.design.renderedLabelContrast
 import android.content.Context
 import android.graphics.Bitmap
 import android.provider.Settings
@@ -61,7 +61,7 @@ import java.util.UUID
 
 /** Exercises the real shell -> Overview boundary with an isolated, in-memory runtime. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "en-rUS-w360dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+@Config(sdk = [34], qualifiers = "en-rUS-w360dp-h800dp-mdpi", instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class OverviewLayoutTest {
   private val composeRule = createComposeRule()

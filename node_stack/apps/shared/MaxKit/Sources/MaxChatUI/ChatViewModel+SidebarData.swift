@@ -1,7 +1,7 @@
 import Foundation
 
-extension AurotroneChatViewModel {
-    public internal(set) var sessions: [AurotroneChatSessionEntry] {
+extension MaxChatViewModel {
+    public internal(set) var sessions: [MaxChatSessionEntry] {
         get {
             self.sidebarData?.conversationRows(agentID: self.currentSessionSnapshot().deliveryAgentID) ?? self
                 .legacySessions
@@ -20,7 +20,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    var sidebarRosterClock: AurotroneChatSessionSnooze.RosterClock {
+    var sidebarRosterClock: MaxChatSessionSnooze.RosterClock {
         self.sidebarData?.queryState?.rosterClock ?? self.rosterClock
     }
 
@@ -37,7 +37,7 @@ extension AurotroneChatViewModel {
 
     public func enableSidebarData() {
         guard self.sidebarData == nil else { return }
-        let owner = AurotroneChatSessionSidebarData()
+        let owner = MaxChatSessionSidebarData()
         owner.replaceConversationRows(self.legacySessions, agentID: self.currentSessionSnapshot().deliveryAgentID)
         self.sidebarData = owner
         self.legacySessions = []
@@ -54,13 +54,13 @@ extension AurotroneChatViewModel {
 
     public func updateSidebarQuery(
         search: String? = nil,
-        status: AurotroneChatSidebarStatus? = nil,
-        agentScope: AurotroneChatSidebarAgentScope? = nil,
+        status: MaxChatSidebarStatus? = nil,
+        agentScope: MaxChatSidebarAgentScope? = nil,
         showAutomation: Bool? = nil,
         showSystem: Bool? = nil)
     {
         guard let owner = self.sidebarData, !self.isTransportDetached,
-              let transport = self.defaultTransport as? any AurotroneChatSidebarTransport else { return }
+              let transport = self.defaultTransport as? any MaxChatSidebarTransport else { return }
         let scope = agentScope ?? (owner.isQueryEnabled ? owner.agentScope : .selected)
         let agentID = scope == .all ? nil : self.selectedAgentID ?? self.currentSessionSnapshot().deliveryAgentID
         guard scope == .all || agentID != nil else { return }
@@ -81,13 +81,13 @@ extension AurotroneChatViewModel {
         self.sidebarData?.scheduleLoad(debounce: debounce, coalescing: coalescing, afterRosterExpiry: afterRosterExpiry)
     }
 
-    func rosterEntry(key: String, agentID: String?) -> AurotroneChatSessionEntry? {
+    func rosterEntry(key: String, agentID: String?) -> MaxChatSessionEntry? {
         if let sidebarData { return sidebarData.row(key: key, agentID: agentID) }
-        let target = AurotroneChatSessionTarget(sessionKey: key, agentID: agentID)
+        let target = MaxChatSessionTarget(sessionKey: key, agentID: agentID)
         return self.sessions.first { self.sessionMatchesTarget($0, target: target) }
     }
 
-    func handleSidebarEvent(_ event: AurotroneChatTransportEvent) {
+    func handleSidebarEvent(_ event: MaxChatTransportEvent) {
         guard let sidebarData else { return }
         switch event {
         case .routeChanged:
@@ -119,7 +119,7 @@ extension AurotroneChatViewModel {
     }
 
     func applySidebarReadReceipt(
-        _ receipt: AurotroneChatSessionPatchReceipt?, target: AurotroneChatSessionEntry?, scopeRevision: Int?) -> Bool
+        _ receipt: MaxChatSessionPatchReceipt?, target: MaxChatSessionEntry?, scopeRevision: Int?) -> Bool
     {
         guard let sidebarData, sidebarData.scopeRevision == scopeRevision, let receipt, let target,
               receipt.matches(target) else { return false }

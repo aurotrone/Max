@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -45,7 +45,7 @@ struct ConfigStoreTests {
         let notificationCenter = NotificationCenter()
         let changeCount = NotificationCount()
         let observer = notificationCenter.addObserver(
-            forName: .aurotroneConfigDidChange,
+            forName: .maxConfigDidChange,
             object: nil,
             queue: nil)
         { note in changeCount.record(note) }
@@ -58,7 +58,7 @@ struct ConfigStoreTests {
                 remoteHit = true
                 // Reproduce a concurrent AppState-style publisher overlapping this save.
                 await Task.detached {
-                    NotificationCenter.default.post(name: .aurotroneConfigDidChange, object: nil)
+                    NotificationCenter.default.post(name: .maxConfigDidChange, object: nil)
                 }.value
             },
             notificationCenter: notificationCenter))
@@ -91,7 +91,7 @@ struct ConfigStoreTests {
         let notificationCenter = NotificationCenter()
         let changeCount = NotificationCount()
         let observer = notificationCenter.addObserver(
-            forName: .aurotroneConfigDidChange,
+            forName: .maxConfigDidChange,
             object: nil,
             queue: nil)
         { note in changeCount.record(note) }
@@ -102,7 +102,7 @@ struct ConfigStoreTests {
             saveRemote: { _ in
                 // Concurrent same-name traffic must not look like a ConfigStore announcement.
                 await Task.detached {
-                    NotificationCenter.default.post(name: .aurotroneConfigDidChange, object: nil)
+                    NotificationCenter.default.post(name: .maxConfigDidChange, object: nil)
                 }.value
                 throw failure
             },
@@ -121,20 +121,20 @@ struct ConfigStoreTests {
 
     @Test func `local save does not fall back to direct write after stale gateway rejection`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
-        let configPath = stateDir.appendingPathComponent("aurotrone.json")
+            .appendingPathComponent("max-state-\(UUID().uuidString)", isDirectory: true)
+        let configPath = stateDir.appendingPathComponent("max.json")
         defer { try? FileManager().removeItem(at: stateDir) }
 
         let failure = NSError(domain: "Gateway", code: 0, userInfo: [
             NSLocalizedDescriptionKey: "config changed since last load; re-run config.get and retry",
         ])
         try await self.withOverrides(mode: .local, .init(
-            loadLocal: { AurotroneConfigFile.loadDict() },
+            loadLocal: { MaxConfigFile.loadDict() },
             saveGateway: { _ in throw failure }), env: [
-            "AUROTRONE_STATE_DIR": stateDir.path,
-            "AUROTRONE_CONFIG_PATH": configPath.path,
+            "MAX_STATE_DIR": stateDir.path,
+            "MAX_CONFIG_PATH": configPath.path,
         ]) {
-            AurotroneConfigFile.saveDict([
+            MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "local",
                     "auth": [
@@ -160,11 +160,11 @@ struct ConfigStoreTests {
 
     @Test func `gateway save timeout does not write redacted secrets to the config file`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
-        let configPath = stateDir.appendingPathComponent("aurotrone.json")
+            .appendingPathComponent("max-state-\(UUID().uuidString)", isDirectory: true)
+        let configPath = stateDir.appendingPathComponent("max.json")
         defer { try? FileManager().removeItem(at: stateDir) }
 
-        let redacted = "__AUROTRONE_REDACTED__"
+        let redacted = "__MAX_REDACTED__"
         let timeout = NSError(domain: "Gateway", code: 5, userInfo: [
             NSLocalizedDescriptionKey: "gateway request timed out after 10000ms",
         ])
@@ -176,10 +176,10 @@ struct ConfigStoreTests {
                 "browser": ["enabled": true],
             ] },
             saveGateway: { _ in throw timeout }), env: [
-            "AUROTRONE_STATE_DIR": stateDir.path,
-            "AUROTRONE_CONFIG_PATH": configPath.path,
+            "MAX_STATE_DIR": stateDir.path,
+            "MAX_CONFIG_PATH": configPath.path,
         ]) {
-            AurotroneConfigFile.saveDict([
+            MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "local",
                     "auth": ["mode": "token", "token": "test-gateway-token"], // pragma: allowlist secret

@@ -1,6 +1,6 @@
 import Foundation
 
-enum AurotroneEnv {
+enum MaxEnv {
     static func path(_ key: String) -> String? {
         // Normalize env overrides once so UI + file IO stay consistent.
         guard let raw = getenv(key) else { return nil }
@@ -8,7 +8,7 @@ enum AurotroneEnv {
     }
 }
 
-struct AurotronePaths {
+struct MaxPaths {
     let stateDirectory: URL
     let config: URL
 
@@ -17,22 +17,22 @@ struct AurotronePaths {
         let selected = profile == AppProfile(environment: environment) ? environment : [:]
         self.init(
             profile: profile,
-            statePath: selected["AUROTRONE_STATE_DIR"]?.nonEmpty,
-            configPath: selected["AUROTRONE_CONFIG_PATH"]?.nonEmpty)
+            statePath: selected["MAX_STATE_DIR"]?.nonEmpty,
+            configPath: selected["MAX_CONFIG_PATH"]?.nonEmpty)
     }
 
     private init(profile: AppProfile, statePath: String?, configPath: String?) {
         self.stateDirectory = statePath.map { URL(fileURLWithPath: $0, isDirectory: true) }
             ?? profile.stateDirectoryURL()
         self.config = configPath.map { URL(fileURLWithPath: $0) }
-            ?? self.stateDirectory.appendingPathComponent("aurotrone.json")
+            ?? self.stateDirectory.appendingPathComponent("max.json")
     }
 
     static var current: Self {
         Self(
             profile: .current,
-            statePath: AurotroneEnv.path("AUROTRONE_STATE_DIR"),
-            configPath: AurotroneEnv.path("AUROTRONE_CONFIG_PATH"))
+            statePath: MaxEnv.path("MAX_STATE_DIR"),
+            configPath: MaxEnv.path("MAX_CONFIG_PATH"))
     }
 
     static var stateDirURL: URL {

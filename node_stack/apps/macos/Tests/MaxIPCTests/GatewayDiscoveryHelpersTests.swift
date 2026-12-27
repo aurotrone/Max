@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneDiscovery
+import MaxDiscovery
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct GatewayDiscoveryHelpersTests {
     private func makeGateway(
@@ -22,7 +22,7 @@ struct GatewayDiscoveryHelpersTests {
             sshPort: sshPort,
             gatewayPort: gatewayPort,
             gatewayTls: gatewayTls,
-            cliPath: "/tmp/aurotrone",
+            cliPath: "/tmp/max",
             stableID: UUID().uuidString,
             debugID: UUID().uuidString,
             isLocal: false)

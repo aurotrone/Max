@@ -1,5 +1,5 @@
 [Unit]
-Description=Check Aurotrone auth expiry every 30 minutes
+Description=Check Max auth expiry every 30 minutes
 
 [Timer]
 OnBootSec=5min

@@ -93,7 +93,7 @@ const gateway = spawn(
     stdio: ["ignore", "pipe", "pipe"],
     env: createGatewayBenchEnv(fixture, configPath, {
       caseEnv: {
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(repo, "extensions"),
+        MAX_BUNDLED_PLUGINS_DIR: path.join(repo, "extensions"),
         NODE_DISABLE_COMPILE_CACHE: "1",
         SQLMEASURE_OUT: output,
         NODE_OPTIONS: `--require=${JSON.stringify(path.resolve(values.observer))} --enable-source-maps`,

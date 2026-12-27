@@ -40,7 +40,7 @@ async function runBuiltSourceVerifiers(env: NodeJS.ProcessEnv = process.env): Pr
     env: resolveVitestProcessEnv({
       ...env,
       NODE_OPTIONS: env.CHANNEL_NODE_OPTIONS,
-      AUROTRONE_VITEST_MAX_WORKERS: check.maxWorkers,
+      MAX_VITEST_MAX_WORKERS: check.maxWorkers,
     }),
   }));
   const compilerEnv = resolveSharedVitestCompilerEnv(checks.map((check) => check.env));
@@ -64,7 +64,7 @@ async function runBuiltSourceVerifiers(env: NodeJS.ProcessEnv = process.env): Pr
           ],
           env: {
             ...check.env,
-            AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(
+            MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(
               runnerTemp,
               "vitest-module-cache",
               check.name,

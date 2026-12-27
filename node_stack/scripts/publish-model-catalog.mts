@@ -6,8 +6,8 @@ import {
   canonicalModelFamily,
   canonicalModelKey,
   compareModelRecency,
-} from "@aurotrone/model-catalog-core";
-import { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
+} from "@max/model-catalog-core";
+import { normalizeModelCatalog } from "@max/model-catalog-core/model-catalog-normalize";
 import {
   MODEL_PRICING_SOURCES,
   MODELS_DEV_CATALOG_URL,
@@ -17,11 +17,11 @@ import {
   normalizeUpstreamModelPricing,
   type ModelPricingProvider,
   type ModelPricingSource,
-} from "@aurotrone/model-catalog-core/model-catalog-pricing";
-import { normalizeModelCatalogProviderId } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { ModelInferenceCapabilitiesSchema } from "@aurotrone/model-catalog-core/model-inference-capabilities";
-import { parseStrictFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/model-catalog-core/model-catalog-pricing";
+import { normalizeModelCatalogProviderId } from "@max/model-catalog-core/model-catalog-refs";
+import { ModelInferenceCapabilitiesSchema } from "@max/model-catalog-core/model-inference-capabilities";
+import { parseStrictFiniteNumber } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { ModelCatalogModel } from "../packages/model-catalog-core/src/model-catalog-types.js";
 import type {
   RemoteModelCatalogBundle,
@@ -202,7 +202,7 @@ export function readModelCatalogManifests(
     .filter((entry) => entry.isDirectory())
     .map((entry) => ({
       pluginId: entry.name,
-      manifestPath: path.join(extensionsDir, entry.name, "aurotrone.plugin.json"),
+      manifestPath: path.join(extensionsDir, entry.name, "max.plugin.json"),
     }))
     .filter((entry) => fs.existsSync(entry.manifestPath))
     .map((entry) => ({

@@ -252,10 +252,10 @@ export function resumeCommand(
     args.push("--from", phase);
   }
   const retained: [string, string | undefined][] = [
-    ["repo", options.repo !== "aurotrone/aurotrone" ? options.repo : undefined],
+    ["repo", options.repo !== "max/Max" ? options.repo : undefined],
     [
       "releases-repo",
-      options.releasesRepo !== "aurotrone/releases" ? options.releasesRepo : undefined,
+      options.releasesRepo !== "max/releases" ? options.releasesRepo : undefined,
     ],
     ["state-dir", options.stateDir],
     ["operator", options.operator],
@@ -514,7 +514,7 @@ export function createReleaseRunner(
         result = { stdout: "", stderr: "release command deadline exceeded", exitCode: 1 };
       }
       if (attempt + 1 < attempts) {
-        let backoff = durationFromEnv("AUROTRONE_RELEASE_STABLE_BACKOFF_MS", 2000) * 2 ** attempt;
+        let backoff = durationFromEnv("MAX_RELEASE_STABLE_BACKOFF_MS", 2000) * 2 ** attempt;
         if (deadline !== undefined) {
           backoff = Math.min(backoff, Math.max(0, deadline - Date.now()));
         }
@@ -566,7 +566,7 @@ export async function probeCapabilities(ctx: ReleaseContext, toolingSha: string)
   }
   const publisher = await ctx.run(
     "git",
-    ["show", `${toolingSha}:.github/workflows/aurotrone-release-publish.yml`],
+    ["show", `${toolingSha}:.github/workflows/max-release-publish.yml`],
     { allowFailure: true },
   );
   const children = await ctx.run(
@@ -576,7 +576,7 @@ export async function probeCapabilities(ctx: ReleaseContext, toolingSha: string)
   );
   const npmPublisher = await ctx.run(
     "git",
-    ["show", `${toolingSha}:.github/workflows/aurotrone-npm-release.yml`],
+    ["show", `${toolingSha}:.github/workflows/max-npm-release.yml`],
     { allowFailure: true },
   );
   ctx.state.capabilities = {
@@ -619,7 +619,7 @@ export async function pollRelease<T>(
     if (remaining <= 0) {
       break;
     }
-    await delay(Math.min(durationFromEnv("AUROTRONE_RELEASE_STABLE_POLL_MS", 30000), remaining));
+    await delay(Math.min(durationFromEnv("MAX_RELEASE_STABLE_POLL_MS", 30000), remaining));
   } while (Date.now() < deadline);
   throw new ReleaseRefusal(
     `Timed out waiting for ${options.label}`,

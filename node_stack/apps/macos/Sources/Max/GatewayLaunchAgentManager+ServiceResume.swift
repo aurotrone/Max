@@ -62,7 +62,7 @@ extension GatewayLaunchAgentManager {
                 fileURL: artifacts.environment,
                 wrapperURL: artifacts.wrapper)
         }
-        environment["AUROTRONE_SQLITE_LIBRARY"] = command.sqliteLibrary
+        environment["MAX_SQLITE_LIBRARY"] = command.sqliteLibrary
         let snapshot = LaunchAgentPlistSnapshot(
             programArguments: command.prefix + ["gateway"],
             environment: environment,
@@ -89,7 +89,7 @@ extension GatewayLaunchAgentManager {
             isInferredLegacyInstall: command.isInferredLegacyInstall == true,
             sourcePrefix: command.sourcePrefix,
             selectsRelease: command.sourcePrefix?.last == stateDirectory
-                .appendingPathComponent("git-install/aurotrone/aurotrone.mjs").path)
+                .appendingPathComponent("git-install/max/Max.mjs").path)
         if let error = self.serviceCommandPathError(for: cli) { throw GatewayHostingError(message: error) }
         return cli
     }
@@ -110,7 +110,7 @@ extension GatewayLaunchAgentManager {
         }
         if cli.selectsRelease { return cli }
         var environment = cli.environment
-        environment["AUROTRONE_SQLITE_LIBRARY"] = runtime.sqliteLibrary.path
+        environment["MAX_SQLITE_LIBRARY"] = runtime.sqliteLibrary.path
         // Resume reinstalls the new build on the stable service Bun, like an active-service update.
         return InstalledServiceCLI(
             prefix: [runtime.serviceBun.path] + runtime.cliCommand.dropFirst(),

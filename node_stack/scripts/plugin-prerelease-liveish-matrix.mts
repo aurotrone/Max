@@ -17,19 +17,19 @@ const LIVEISH_INPUTS = Object.freeze([
   },
   {
     probe: "channel-telegram",
-    env: ["TELEGRAM_BOT_TOKEN", "AUROTRONE_TELEGRAM_BOT_TOKEN"],
+    env: ["TELEGRAM_BOT_TOKEN", "MAX_TELEGRAM_BOT_TOKEN"],
   },
   {
     probe: "channel-discord",
-    env: ["DISCORD_TOKEN", "AUROTRONE_DISCORD_TOKEN"],
+    env: ["DISCORD_TOKEN", "MAX_DISCORD_TOKEN"],
   },
   {
     probe: "channel-slack",
-    env: ["SLACK_BOT_TOKEN", "AUROTRONE_SLACK_BOT_TOKEN"],
+    env: ["SLACK_BOT_TOKEN", "MAX_SLACK_BOT_TOKEN"],
   },
   {
     probe: "channel-whatsapp",
-    env: ["WHATSAPP_ACCESS_TOKEN", "AUROTRONE_WHATSAPP_ACCESS_TOKEN"],
+    env: ["WHATSAPP_ACCESS_TOKEN", "MAX_WHATSAPP_ACCESS_TOKEN"],
   },
 ]);
 

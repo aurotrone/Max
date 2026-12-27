@@ -1,19 +1,19 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.AndroidScreenshotFixture
-import ai.aurotrone.app.AndroidScreenshotScene
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.chat.ChatActiveRunPresentation
-import ai.aurotrone.app.chat.ChatController
-import ai.aurotrone.app.chat.ChatMessage
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.AndroidScreenshotFixture
+import ai.max.app.AndroidScreenshotScene
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.chat.ChatActiveRunPresentation
+import ai.max.app.chat.ChatController
+import ai.max.app.chat.ChatMessage
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -141,7 +141,7 @@ class ChatMediaTranscriptLayoutTest {
       composeRule.onAllNodesWithContentDescription("image/png", useUnmergedTree = true).assertCountEquals(2)
       composeRule.onNodeWithText("Which garden layout works best?", useUnmergedTree = true).assertIsDisplayed()
       composeRule.onNodeWithText("The sunny bed has room for herbs. Keep a clear path between the planters.", useUnmergedTree = true).assertIsDisplayed()
-      System.getenv("AUROTRONE_MEDIA_PROOF_DIR")?.let { directory ->
+      System.getenv("MAX_MEDIA_PROOF_DIR")?.let { directory ->
         val bitmap = composeRule.onNodeWithTag("full-chat").captureToImage().asAndroidBitmap()
         assertEquals(360, bitmap.width)
         assertEquals(800, bitmap.height)

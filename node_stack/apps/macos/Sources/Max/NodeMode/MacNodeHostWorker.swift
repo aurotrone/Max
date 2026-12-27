@@ -2,17 +2,17 @@ import ConcurrencyExtras
 import CoreFoundation
 import Darwin
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import OSLog
 import Subprocess
 
 extension Notification.Name {
-    static let aurotroneNodeHostManifestChanged = Notification.Name("aurotrone.node-host-worker.manifest-changed")
-    static let aurotroneNodeHostHostingChanged = Notification.Name("aurotrone.node-host-worker.hosting-changed")
-    static let aurotroneNodeHostWorkerFailed = Notification.Name("aurotrone.node-host-worker.failed")
-    static let aurotroneNodeHostWorkerRetryExhausted = Notification.Name(
-        "aurotrone.node-host-worker.retry-exhausted")
+    static let maxNodeHostManifestChanged = Notification.Name("max.node-host-worker.manifest-changed")
+    static let maxNodeHostHostingChanged = Notification.Name("max.node-host-worker.hosting-changed")
+    static let maxNodeHostWorkerFailed = Notification.Name("max.node-host-worker.failed")
+    static let maxNodeHostWorkerRetryExhausted = Notification.Name(
+        "max.node-host-worker.retry-exhausted")
 }
 
 struct MacNodeHostManifest: Equatable, Sendable {
@@ -102,9 +102,9 @@ final class MacNodeHostWorker: MacNodeHostWorking, @unchecked Sendable {
         }
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "node-host-worker")
-    private let queue = DispatchQueue(label: "ai.aurotrone.node-host-worker")
-    private let writerQueue = DispatchQueue(label: "ai.aurotrone.node-host-worker.writer")
+    private let logger = Logger(subsystem: "ai.max", category: "node-host-worker")
+    private let queue = DispatchQueue(label: "ai.max.node-host-worker")
+    private let writerQueue = DispatchQueue(label: "ai.max.node-host-worker.writer")
     private let session: GatewayNodeSession
     private let startupTimeout: TimeInterval
     private let onUnexpectedExit: @Sendable (UInt64) -> Void
@@ -471,11 +471,11 @@ final class MacNodeHostWorker: MacNodeHostWorking, @unchecked Sendable {
         environment.merge(launch.environment, uniquingKeysWith: { _, explicit in explicit })
         let privateRuntimePath = launch.environment["PATH"].map { $0 + ":" } ?? ""
         environment["PATH"] = privateRuntimePath + CommandResolver.preferredPaths().joined(separator: ":")
-        environment["AUROTRONE_NODE_EXEC_HOST"] = "app"
-        environment["AUROTRONE_NODE_EXEC_FALLBACK"] = "0"
+        environment["MAX_NODE_EXEC_HOST"] = "app"
+        environment["MAX_NODE_EXEC_FALLBACK"] = "0"
         // ManagedProcess owns this worker by process group. The CLI startup respawn
         // would setsid() the real worker out of that group, so it must stay in-process.
-        environment["AUROTRONE_NO_RESPAWN"] = "1"
+        environment["MAX_NO_RESPAWN"] = "1"
         self.launchedWorker = launch
         self.stdinPipe = stdinPipe
         self.processGeneration = processGeneration
@@ -600,7 +600,7 @@ final class MacNodeHostWorker: MacNodeHostWorking, @unchecked Sendable {
                 self.updateWorkerHostingLocked(Self.decodeWorkerHosting(message["workerHostingEnabled"]) ?? false)
                 self.finishStartLocked(.success(manifest))
             } else {
-                NotificationCenter.default.post(name: .aurotroneNodeHostManifestChanged, object: nil)
+                NotificationCenter.default.post(name: .maxNodeHostManifestChanged, object: nil)
             }
         case "worker-hosting":
             guard self.manifest != nil,
@@ -665,7 +665,7 @@ final class MacNodeHostWorker: MacNodeHostWorking, @unchecked Sendable {
     private func updateWorkerHostingLocked(_ enabled: Bool) {
         guard self.workerHostingEnabled != enabled else { return }
         self.workerHostingEnabled = enabled
-        NotificationCenter.default.post(name: .aurotroneNodeHostHostingChanged, object: self)
+        NotificationCenter.default.post(name: .maxNodeHostHostingChanged, object: self)
     }
 
     private static func decodeWorkerHosting(_ value: Any?) -> Bool? {
@@ -825,12 +825,12 @@ final class MacNodeHostWorker: MacNodeHostWorking, @unchecked Sendable {
         let payload = result["payload"].map(AnyCodable.init)
         let payloadJSON = result["payloadJSON"] as? String
         let rawError = result["error"] as? [String: Any]
-        let code = AurotroneNodeErrorCode(rawValue: rawError?["code"] as? String ?? "UNAVAILABLE") ?? .unavailable
-        let details = rawError?["details"].flatMap { rawDetails -> AurotronePermissionDetails? in
+        let code = MaxNodeErrorCode(rawValue: rawError?["code"] as? String ?? "UNAVAILABLE") ?? .unavailable
+        let details = rawError?["details"].flatMap { rawDetails -> MaxPermissionDetails? in
             guard let data = try? JSONSerialization.data(withJSONObject: rawDetails) else { return nil }
-            return try? JSONDecoder().decode(AurotronePermissionDetails.self, from: data)
+            return try? JSONDecoder().decode(MaxPermissionDetails.self, from: data)
         }
-        let error = ok ? nil : AurotroneNodeError(
+        let error = ok ? nil : MaxNodeError(
             code: code,
             message: rawError?["message"] as? String ?? "UNAVAILABLE: node-host worker failed",
             details: details)
@@ -841,7 +841,7 @@ final class MacNodeHostWorker: MacNodeHostWorking, @unchecked Sendable {
         BridgeInvokeResponse(
             id: id,
             ok: false,
-            error: AurotroneNodeError(code: .unavailable, message: message))
+            error: MaxNodeError(code: .unavailable, message: message))
     }
 
     private func failPendingInvokesLocked(_ message: String) {

@@ -1,11 +1,11 @@
 import AppKit
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import OSLog
 import WebKit
 
-private let dashboardManagerLogger = Logger(subsystem: "ai.aurotrone", category: "DashboardManager")
+private let dashboardManagerLogger = Logger(subsystem: "ai.max", category: "DashboardManager")
 
 @MainActor
 @Observable
@@ -47,7 +47,7 @@ final class DashboardManager {
     @ObservationIgnored private let endpointStateProvider: @Sendable () async -> GatewayEndpointState
     @ObservationIgnored let mainWindowAutosaveName: String
     @ObservationIgnored private let websiteDataStore: WKWebsiteDataStore
-    /// In-memory store for the Aurotrone ID operator dashboard, separate from every other page.
+    /// In-memory store for the Max ID operator dashboard, separate from every other page.
     @ObservationIgnored private(set) lazy var operatorDashboardStore = WKWebsiteDataStore.nonPersistent()
     @ObservationIgnored private var profileBrowserStores: [String: DashboardBrowserSessionStore] = [:]
     @ObservationIgnored private(set) var profileCredentialRevisions: [String: UInt64] = [:]
@@ -131,7 +131,7 @@ final class DashboardManager {
             let names: [Notification.Name] = [
                 MacGatewayProfileStore.willChangePrincipalNotification,
                 MacGatewayProfileStore.didChangeNotification,
-                .aurotroneConfigDidChange,
+                .maxConfigDidChange,
                 .controlChannelStateDidChange,
             ]
             self.gatewayRefreshObservers = names.map { name in
@@ -316,7 +316,7 @@ final class DashboardManager {
                 url: url,
                 connectionMode: mode,
                 configuredFingerprint: mode == .remote
-                    ? GatewayRemoteConfig.resolveTLSFingerprint(root: AurotroneConfigFile.loadDict())
+                    ? GatewayRemoteConfig.resolveTLSFingerprint(root: MaxConfigFile.loadDict())
                     : nil),
             routeAuthority: nil,
             revision: routeRevision)
@@ -334,14 +334,14 @@ final class DashboardManager {
                 endpoint: endpoint, mode: mode, target: .primary, token: authToken).configuration
         } catch {
             guard self.endpointGeneration == generation else { return }
-            let issue = MacAurotroneIDConnectionIssue.current(error)
+            let issue = MacMaxIDConnectionIssue.current(error)
             for controller in currentControllers() {
                 if let issue {
                     controller.showFailure(
                         title: issue.title, message: issue.message, present: false, offersSignIn: issue.offersSignIn)
                 } else {
                     controller.showFailure(
-                        title: "Aurotrone unavailable",
+                        title: "Max unavailable",
                         message: error.localizedDescription,
                         detail: "Reconnect to the Gateway to verify its sign-in address.",
                         present: false)
@@ -397,7 +397,7 @@ final class DashboardManager {
                 auth: .unauthenticated,
                 tlsParams: nil,
                 mode: .unconfigured,
-                displayName: "Aurotrone"),
+                displayName: "Max"),
             target: .primary,
             present: false)
         replacement?.showFailure(
@@ -637,7 +637,7 @@ final class DashboardManager {
             return .success(())
         } catch {
             if reportErrors, isCurrent(), !(error is CancellationError) {
-                self.presentGatewayError(error, title: "Could Not Open Aurotrone", over: currentSource()?.window)
+                self.presentGatewayError(error, title: "Could Not Open Max", over: currentSource()?.window)
             }
             return .failure(error)
         }
@@ -653,7 +653,7 @@ final class DashboardManager {
                 auth: .unauthenticated,
                 tlsParams: nil,
                 mode: .unconfigured,
-                displayName: "Aurotrone"),
+                displayName: "Max"),
             target: .primary,
             windowAutosaveName: self.mainWindowAutosaveName,
             auxiliary: false)
@@ -1238,7 +1238,7 @@ extension DashboardManager {
             isolatesReadingTabs: configuration.operatorDataStore != nil,
             cookieRule: configuration.operatorCookieRule,
             membershipSigner: configuration.operatorCookieRule == nil ? nil :
-                MacAurotroneIDOperatorRoute.shared.membershipSigner(for: configuration.url),
+                MacMaxIDOperatorRoute.shared.membershipSigner(for: configuration.url),
             updater: self.updater,
             updateBridgeEnabled: primaryLocal && Self.updateBridgeEnabled(mode: configuration.mode),
             tlsParams: configuration.tlsParams,

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Colors of the Live Activity. Only the status mark uses color: amber, green and red.
-enum AurotroneActivityPalette {
+enum MaxActivityPalette {
     static let ink = Color.white
     static let ink2 = Color(red: 235 / 255, green: 235 / 255, blue: 245 / 255).opacity(0.62)
     static let ink3 = Color(red: 235 / 255, green: 235 / 255, blue: 245 / 255).opacity(0.36)
@@ -14,7 +14,7 @@ enum AurotroneActivityPalette {
     /// Lock Screen card: dark glass, so white text reads on any wallpaper.
     static let lockBackground = Color(red: 24 / 255, green: 24 / 255, blue: 27 / 255).opacity(0.72)
 
-    static func tone(_ tone: AurotroneActivityPresentation.Tone) -> Color {
+    static func tone(_ tone: MaxActivityPresentation.Tone) -> Color {
         switch tone {
         case .amber: self.amber
         case .green: self.green
@@ -24,7 +24,7 @@ enum AurotroneActivityPalette {
 }
 
 /// Sizes measured from Apple's published Live Activity dimensions.
-enum AurotroneActivityMetrics {
+enum MaxActivityMetrics {
     static let compactAvatar: CGFloat = 24
     static let compactMark: CGFloat = 24
     static let expandedAvatar: CGFloat = 28
@@ -36,12 +36,12 @@ enum AurotroneActivityMetrics {
 
 // MARK: - Atoms
 
-struct AurotroneActivityAvatar: View {
+struct MaxActivityAvatar: View {
     var image: UIImage?
     var badge: String
     var size: CGFloat
     var dims = false
-    var tone: AurotroneActivityPresentation.Tone?
+    var tone: MaxActivityPresentation.Tone?
     /// The color around the tone dot, so it reads as cut out of the avatar.
     var cutout: Color = .black
 
@@ -52,10 +52,10 @@ struct AurotroneActivityAvatar: View {
                     .resizable()
                     .scaledToFill()
             } else {
-                AurotroneActivityPalette.avatarFill
+                MaxActivityPalette.avatarFill
                 Text(verbatim: self.badge)
-                    .font(AurotroneActivityType.badge(size: self.size * 0.42))
-                    .foregroundStyle(AurotroneActivityPalette.ink)
+                    .font(MaxActivityType.badge(size: self.size * 0.42))
+                    .foregroundStyle(MaxActivityPalette.ink)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .padding(self.size * 0.12)
@@ -69,7 +69,7 @@ struct AurotroneActivityAvatar: View {
         .overlay(alignment: .topTrailing) {
             if let tone {
                 Circle()
-                    .fill(AurotroneActivityPalette.tone(tone))
+                    .fill(MaxActivityPalette.tone(tone))
                     .frame(width: 9, height: 9)
                     .background(Circle().fill(self.cutout).padding(-2))
                     .offset(x: 1.5, y: -1.5)
@@ -80,7 +80,7 @@ struct AurotroneActivityAvatar: View {
 }
 
 /// Three dots for work in the compact island. They hop in a wave each time `wave` changes.
-struct AurotroneActivityDots: View {
+struct MaxActivityDots: View {
     var wave = 0
     var animates = false
     @State private var lifted = [false, false, false]
@@ -89,7 +89,7 @@ struct AurotroneActivityDots: View {
         HStack(spacing: 3) {
             ForEach(0..<3, id: \.self) { index in
                 Circle()
-                    .fill(AurotroneActivityPalette.ink)
+                    .fill(MaxActivityPalette.ink)
                     .frame(width: 4.5, height: 4.5)
                     .offset(y: self.lifted[index] ? -4.5 : 0)
             }
@@ -110,7 +110,7 @@ struct AurotroneActivityDots: View {
 }
 
 /// Audio bars. The heights follow the real levels the app sends.
-struct AurotroneActivityWave: View {
+struct MaxActivityWave: View {
     var samples: [Double]
     var muted = false
     var loud = false
@@ -119,7 +119,7 @@ struct AurotroneActivityWave: View {
         HStack(spacing: 2) {
             ForEach(Array(self.heights.enumerated()), id: \.offset) { _, height in
                 Capsule()
-                    .fill(self.muted ? AurotroneActivityPalette.ink3 : AurotroneActivityPalette.ink)
+                    .fill(self.muted ? MaxActivityPalette.ink3 : MaxActivityPalette.ink)
                     .frame(width: 2.5, height: height)
             }
         }
@@ -136,8 +136,8 @@ struct AurotroneActivityWave: View {
 }
 
 /// The chat's progress arc: a faint ring with one bright third.
-struct AurotroneActivityArc: View {
-    var size: CGFloat = AurotroneActivityMetrics.indicator
+struct MaxActivityArc: View {
+    var size: CGFloat = MaxActivityMetrics.indicator
     var spins = false
     @State private var angle = Angle.degrees(-90)
 
@@ -148,7 +148,7 @@ struct AurotroneActivityArc: View {
                 .stroke(Color.white.opacity(0.26), lineWidth: line)
             Circle()
                 .trim(from: 0, to: 0.245)
-                .stroke(AurotroneActivityPalette.ink, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                .stroke(MaxActivityPalette.ink, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(self.angle)
         }
         .padding(line)
@@ -162,8 +162,8 @@ struct AurotroneActivityArc: View {
     }
 }
 
-struct AurotroneActivityIndicatorView: View {
-    var indicator: AurotroneActivityPresentation.Indicator
+struct MaxActivityIndicatorView: View {
+    var indicator: MaxActivityPresentation.Indicator
     var samples: [Double] = []
     var spins = false
 
@@ -171,47 +171,47 @@ struct AurotroneActivityIndicatorView: View {
         Group {
             switch self.indicator {
             case .arc:
-                AurotroneActivityArc(spins: self.spins)
+                MaxActivityArc(spins: self.spins)
             case .done:
                 Image(systemName: "checkmark")
-                    .font(AurotroneActivityType.symbol(size: 11, weight: .bold))
-                    .foregroundStyle(AurotroneActivityPalette.ink2)
+                    .font(MaxActivityType.symbol(size: 11, weight: .bold))
+                    .foregroundStyle(MaxActivityPalette.ink2)
             case .upcoming:
                 Circle()
                     .stroke(
-                        AurotroneActivityPalette.ink2,
+                        MaxActivityPalette.ink2,
                         style: StrokeStyle(lineWidth: 1.5, dash: [2.7, 2.012]))
                     .padding(2)
             case .need:
                 Circle()
-                    .fill(AurotroneActivityPalette.amber)
+                    .fill(MaxActivityPalette.amber)
                     .frame(width: 10, height: 10)
             case .finished:
                 Image(systemName: "checkmark")
-                    .font(AurotroneActivityType.symbol(size: 12, weight: .bold))
-                    .foregroundStyle(AurotroneActivityPalette.green)
+                    .font(MaxActivityType.symbol(size: 12, weight: .bold))
+                    .foregroundStyle(MaxActivityPalette.green)
             case .failed:
                 Image(systemName: "exclamationmark")
-                    .font(AurotroneActivityType.symbol(size: 14, weight: .bold))
-                    .foregroundStyle(AurotroneActivityPalette.red)
+                    .font(MaxActivityType.symbol(size: 14, weight: .bold))
+                    .foregroundStyle(MaxActivityPalette.red)
             case .offline:
                 Image(systemName: "wifi.slash")
-                    .font(AurotroneActivityType.symbol(size: 12, weight: .semibold))
-                    .foregroundStyle(AurotroneActivityPalette.ink3)
+                    .font(MaxActivityType.symbol(size: 12, weight: .semibold))
+                    .foregroundStyle(MaxActivityPalette.ink3)
             case .wave:
-                AurotroneActivityWave(samples: self.samples)
+                MaxActivityWave(samples: self.samples)
             case .muted:
-                AurotroneActivityWave(samples: [], muted: true)
+                MaxActivityWave(samples: [], muted: true)
             }
         }
-        .frame(width: AurotroneActivityMetrics.indicator, height: AurotroneActivityMetrics.indicator)
+        .frame(width: MaxActivityMetrics.indicator, height: MaxActivityMetrics.indicator)
         .accessibilityHidden(true)
     }
 }
 
 /// The status mark on the right of the compact island, in a 24 pt square.
-struct AurotroneActivityMarkView: View {
-    var mark: AurotroneActivityPresentation.Mark
+struct MaxActivityMarkView: View {
+    var mark: MaxActivityPresentation.Mark
     var samples: [Double] = []
     var wave = 0
     var animates = false
@@ -220,35 +220,35 @@ struct AurotroneActivityMarkView: View {
         Group {
             switch self.mark {
             case .dots:
-                AurotroneActivityDots(wave: self.wave, animates: self.animates)
+                MaxActivityDots(wave: self.wave, animates: self.animates)
             case .need:
                 Circle()
-                    .fill(AurotroneActivityPalette.amber)
+                    .fill(MaxActivityPalette.amber)
                     .frame(width: 10, height: 10)
             case .finished:
                 Image(systemName: "checkmark")
-                    .font(AurotroneActivityType.symbol(size: 13, weight: .bold))
-                    .foregroundStyle(AurotroneActivityPalette.green)
+                    .font(MaxActivityType.symbol(size: 13, weight: .bold))
+                    .foregroundStyle(MaxActivityPalette.green)
             case .failed:
                 Image(systemName: "exclamationmark")
-                    .font(AurotroneActivityType.symbol(size: 15, weight: .bold))
-                    .foregroundStyle(AurotroneActivityPalette.red)
+                    .font(MaxActivityType.symbol(size: 15, weight: .bold))
+                    .foregroundStyle(MaxActivityPalette.red)
             case .offline:
                 Image(systemName: "wifi.slash")
-                    .font(AurotroneActivityType.symbol(size: 13, weight: .semibold))
-                    .foregroundStyle(AurotroneActivityPalette.ink3)
+                    .font(MaxActivityType.symbol(size: 13, weight: .semibold))
+                    .foregroundStyle(MaxActivityPalette.ink3)
             case .wave:
-                AurotroneActivityWave(samples: self.samples)
+                MaxActivityWave(samples: self.samples)
             case .muted:
-                AurotroneActivityWave(samples: [], muted: true)
+                MaxActivityWave(samples: [], muted: true)
             }
         }
-        .frame(width: AurotroneActivityMetrics.compactMark, height: AurotroneActivityMetrics.compactMark)
+        .frame(width: MaxActivityMetrics.compactMark, height: MaxActivityMetrics.compactMark)
     }
 }
 
 /// Fades the last 24 pt of a line that does not fit, instead of an ellipsis.
-private struct AurotroneActivityEdgeFade: ViewModifier {
+private struct MaxActivityEdgeFade: ViewModifier {
     func body(content: Content) -> some View {
         content
             .lineLimit(1)
@@ -272,19 +272,19 @@ private struct AurotroneActivityEdgeFade: ViewModifier {
 
 extension View {
     fileprivate func activityEdgeFade() -> some View {
-        self.modifier(AurotroneActivityEdgeFade())
+        self.modifier(MaxActivityEdgeFade())
     }
 }
 
 // MARK: - Body
 
 /// Which surface draws the content. The Lock Screen gives the indicator column more room.
-enum AurotroneActivitySurface {
+enum MaxActivitySurface {
     case island
     case lockScreen
 
     var indicatorColumn: CGFloat {
-        self == .lockScreen ? 28 : AurotroneActivityMetrics.indicator
+        self == .lockScreen ? 28 : MaxActivityMetrics.indicator
     }
 
     var indicatorGap: CGFloat {
@@ -292,9 +292,9 @@ enum AurotroneActivitySurface {
     }
 }
 
-struct AurotroneActivityLinesView: View {
-    var lines: [AurotroneActivityPresentation.Line]
-    var surface: AurotroneActivitySurface
+struct MaxActivityLinesView: View {
+    var lines: [MaxActivityPresentation.Line]
+    var surface: MaxActivitySurface
     var stepID: Int
     var samples: [Double] = []
     var spins = false
@@ -303,15 +303,15 @@ struct AurotroneActivityLinesView: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(self.lines) { line in
                 HStack(spacing: self.surface.indicatorGap) {
-                    AurotroneActivityIndicatorView(indicator: line.indicator, samples: self.samples, spins: self.spins)
+                    MaxActivityIndicatorView(indicator: line.indicator, samples: self.samples, spins: self.spins)
                         .frame(width: self.surface.indicatorColumn)
                     Text(verbatim: line.text)
-                        .font(line.style == .command ? AurotroneActivityType.command : AurotroneActivityType.line)
-                        .foregroundStyle(line.style == .secondary ? AurotroneActivityPalette
-                            .ink2 : AurotroneActivityPalette.ink)
+                        .font(line.style == .command ? MaxActivityType.command : MaxActivityType.line)
+                        .foregroundStyle(line.style == .secondary ? MaxActivityPalette
+                            .ink2 : MaxActivityPalette.ink)
                         .activityEdgeFade()
                 }
-                .frame(height: AurotroneActivityMetrics.lineHeight)
+                .frame(height: MaxActivityMetrics.lineHeight)
                 .opacity(line.style == .context ? 0.4 : 1)
             }
         }
@@ -320,18 +320,18 @@ struct AurotroneActivityLinesView: View {
     }
 }
 
-struct AurotroneActivityReplyView: View {
+struct MaxActivityReplyView: View {
     var text: String
-    var surface: AurotroneActivitySurface
+    var surface: MaxActivitySurface
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: self.surface.indicatorGap) {
-            AurotroneActivityIndicatorView(indicator: .finished)
+            MaxActivityIndicatorView(indicator: .finished)
                 .frame(width: self.surface.indicatorColumn)
                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
             Text(verbatim: self.text)
-                .font(AurotroneActivityType.reply)
-                .foregroundStyle(AurotroneActivityPalette.ink.opacity(0.9))
+                .font(MaxActivityType.reply)
+                .foregroundStyle(MaxActivityPalette.ink.opacity(0.9))
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -341,48 +341,48 @@ struct AurotroneActivityReplyView: View {
 
 /// A button as the activity draws it. The widget wraps it in an intent or a link; the Settings
 /// preview shows it as is.
-struct AurotroneActivityButtonLabel: View {
+struct MaxActivityButtonLabel: View {
     var title: String
     var primary: Bool
 
     var body: some View {
         Text(verbatim: self.title)
-            .font(AurotroneActivityType.button)
-            .foregroundStyle(self.primary ? Color.black : AurotroneActivityPalette.ink)
+            .font(MaxActivityType.button)
+            .foregroundStyle(self.primary ? Color.black : MaxActivityPalette.ink)
             .lineLimit(1)
             .frame(maxWidth: .infinity)
-            .frame(height: AurotroneActivityMetrics.buttonHeight)
+            .frame(height: MaxActivityMetrics.buttonHeight)
             .background(
-                self.primary ? Color.white : AurotroneActivityPalette.fill,
+                self.primary ? Color.white : MaxActivityPalette.fill,
                 in: Capsule())
             .contentShape(Capsule())
     }
 }
 
-struct AurotroneActivityRoundButtonLabel: View {
+struct MaxActivityRoundButtonLabel: View {
     enum Kind {
         case mute(on: Bool)
         case endCall
     }
 
     var kind: Kind
-    var size: CGFloat = AurotroneActivityMetrics.callButton
+    var size: CGFloat = MaxActivityMetrics.callButton
 
     private var style: (symbol: String, foreground: Color, background: Color) {
         switch self.kind {
         case let .mute(on):
             on ? ("mic.slash.fill", .black, .white) : (
                 "mic.fill",
-                AurotroneActivityPalette.ink,
-                AurotroneActivityPalette.fill)
+                MaxActivityPalette.ink,
+                MaxActivityPalette.fill)
         case .endCall:
-            ("phone.down.fill", AurotroneActivityPalette.ink, AurotroneActivityPalette.red)
+            ("phone.down.fill", MaxActivityPalette.ink, MaxActivityPalette.red)
         }
     }
 
     var body: some View {
         Image(systemName: self.style.symbol)
-            .font(AurotroneActivityType.symbol(size: 17, weight: .semibold))
+            .font(MaxActivityType.symbol(size: 17, weight: .semibold))
             .foregroundStyle(self.style.foreground)
             .frame(width: self.size, height: self.size)
             .background(self.style.background, in: Circle())
@@ -390,33 +390,33 @@ struct AurotroneActivityRoundButtonLabel: View {
     }
 }
 
-struct AurotroneActivityStopLabel: View {
+struct MaxActivityStopLabel: View {
     var body: some View {
         HStack(spacing: 7) {
             Image(systemName: "stop.fill")
-                .font(AurotroneActivityType.symbol(size: 11, weight: .semibold))
+                .font(MaxActivityType.symbol(size: 11, weight: .semibold))
             Text("Stop")
-                .font(AurotroneActivityType.button)
+                .font(MaxActivityType.button)
         }
-        .foregroundStyle(AurotroneActivityPalette.ink)
+        .foregroundStyle(MaxActivityPalette.ink)
         .padding(.leading, 16)
         .padding(.trailing, 18)
-        .frame(height: AurotroneActivityMetrics.buttonHeight)
-        .background(AurotroneActivityPalette.fill, in: Capsule())
+        .frame(height: MaxActivityMetrics.buttonHeight)
+        .background(MaxActivityPalette.fill, in: Capsule())
         .contentShape(Capsule())
     }
 }
 
 /// How the body asks for its buttons. The widget supplies intents and links; the preview supplies
 /// plain labels, so both share one layout.
-struct AurotroneActivityControls<ActionButton: View, MuteButton: View, EndButton: View, StopButton: View> {
-    var action: (AurotroneActivityPresentation.Action) -> ActionButton
+struct MaxActivityControls<ActionButton: View, MuteButton: View, EndButton: View, StopButton: View> {
+    var action: (MaxActivityPresentation.Action) -> ActionButton
     var mute: (Bool, CGFloat) -> MuteButton
     var endCall: (CGFloat) -> EndButton
     var stop: () -> StopButton
 }
 
-extension AurotroneActivityPresentation.Action {
+extension MaxActivityPresentation.Action {
     var title: String {
         switch self {
         case .deny: String(localized: "Deny")
@@ -437,14 +437,14 @@ extension AurotroneActivityPresentation.Action {
 }
 
 /// Everything below the caption: the line or lines, the reply, then the buttons.
-struct AurotroneActivityContentView<A: View, M: View, E: View, S: View>: View {
-    var presentation: AurotroneActivityPresentation
-    var surface: AurotroneActivitySurface
+struct MaxActivityContentView<A: View, M: View, E: View, S: View>: View {
+    var presentation: MaxActivityPresentation
+    var surface: MaxActivitySurface
     var samples: [Double]
-    var controls: AurotroneActivityControls<A, M, E, S>
+    var controls: MaxActivityControls<A, M, E, S>
     var spins = false
 
-    private var lines: [AurotroneActivityPresentation.Line] {
+    private var lines: [MaxActivityPresentation.Line] {
         self.surface == .lockScreen ? self.presentation.lockLines : self.presentation.islandLines
     }
 
@@ -456,23 +456,23 @@ struct AurotroneActivityContentView<A: View, M: View, E: View, S: View>: View {
                     HStack(spacing: 8) {
                         self.controls.stop()
                         Spacer(minLength: 8)
-                        self.controls.mute(call.isMuted, AurotroneActivityMetrics.buttonHeight)
-                        self.controls.endCall(AurotroneActivityMetrics.buttonHeight)
+                        self.controls.mute(call.isMuted, MaxActivityMetrics.buttonHeight)
+                        self.controls.endCall(MaxActivityMetrics.buttonHeight)
                     }
                 }
             } else {
                 HStack(spacing: 12) {
                     self.linesView
                     HStack(spacing: 8) {
-                        self.controls.mute(call.isMuted, AurotroneActivityMetrics.callButton)
-                        self.controls.endCall(AurotroneActivityMetrics.callButton)
+                        self.controls.mute(call.isMuted, MaxActivityMetrics.callButton)
+                        self.controls.endCall(MaxActivityMetrics.callButton)
                     }
                 }
             }
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 if let reply = self.presentation.reply {
-                    AurotroneActivityReplyView(text: reply, surface: self.surface)
+                    MaxActivityReplyView(text: reply, surface: self.surface)
                 } else {
                     self.linesView
                 }
@@ -488,7 +488,7 @@ struct AurotroneActivityContentView<A: View, M: View, E: View, S: View>: View {
     }
 
     private var linesView: some View {
-        AurotroneActivityLinesView(
+        MaxActivityLinesView(
             lines: self.lines,
             surface: self.surface,
             stepID: self.presentation.stepID,
@@ -497,24 +497,24 @@ struct AurotroneActivityContentView<A: View, M: View, E: View, S: View>: View {
     }
 }
 
-struct AurotroneActivityCaption: View {
+struct MaxActivityCaption: View {
     var text: String
 
     var body: some View {
         Text(verbatim: self.text)
-            .font(AurotroneActivityType.caption)
-            .foregroundStyle(AurotroneActivityPalette.ink2)
+            .font(MaxActivityType.caption)
+            .foregroundStyle(MaxActivityPalette.ink2)
             .activityEdgeFade()
     }
 }
 
 /// The Lock Screen and StandBy card.
-struct AurotroneActivityLockScreenView<A: View, M: View, E: View, S: View>: View {
-    var presentation: AurotroneActivityPresentation
+struct MaxActivityLockScreenView<A: View, M: View, E: View, S: View>: View {
+    var presentation: MaxActivityPresentation
     var avatar: UIImage?
     var badge: String
     var samples: [Double]
-    var controls: AurotroneActivityControls<A, M, E, S>
+    var controls: MaxActivityControls<A, M, E, S>
     var spins = false
 
     var body: some View {
@@ -523,16 +523,16 @@ struct AurotroneActivityLockScreenView<A: View, M: View, E: View, S: View>: View
             spacing: self.presentation.call != nil && self.presentation.call?.showsStop == false ? 4 : 8)
         {
             HStack(spacing: 10) {
-                AurotroneActivityAvatar(
+                MaxActivityAvatar(
                     image: self.avatar,
                     badge: self.badge,
-                    size: AurotroneActivityMetrics.expandedAvatar,
+                    size: MaxActivityMetrics.expandedAvatar,
                     dims: self.presentation.dimsAvatar,
                     cutout: Color(red: 30 / 255, green: 30 / 255, blue: 33 / 255))
-                AurotroneActivityCaption(text: self.presentation.caption)
+                MaxActivityCaption(text: self.presentation.caption)
             }
             .frame(height: 28)
-            AurotroneActivityContentView(
+            MaxActivityContentView(
                 presentation: self.presentation,
                 surface: .lockScreen,
                 samples: self.samples,
@@ -545,10 +545,10 @@ struct AurotroneActivityLockScreenView<A: View, M: View, E: View, S: View>: View
 }
 
 /// The expanded island's body, below the band that holds the avatar.
-struct AurotroneActivityExpandedBodyView<A: View, M: View, E: View, S: View>: View {
-    var presentation: AurotroneActivityPresentation
+struct MaxActivityExpandedBodyView<A: View, M: View, E: View, S: View>: View {
+    var presentation: MaxActivityPresentation
     var samples: [Double]
-    var controls: AurotroneActivityControls<A, M, E, S>
+    var controls: MaxActivityControls<A, M, E, S>
     var spins = false
 
     var body: some View {
@@ -556,8 +556,8 @@ struct AurotroneActivityExpandedBodyView<A: View, M: View, E: View, S: View>: Vi
             // In a call, Mute and End call sit beside the caption and the line together.
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    AurotroneActivityCaption(text: self.presentation.caption)
-                    AurotroneActivityLinesView(
+                    MaxActivityCaption(text: self.presentation.caption)
+                    MaxActivityLinesView(
                         lines: self.presentation.islandLines,
                         surface: .island,
                         stepID: self.presentation.stepID,
@@ -565,14 +565,14 @@ struct AurotroneActivityExpandedBodyView<A: View, M: View, E: View, S: View>: Vi
                         spins: self.spins)
                 }
                 HStack(spacing: 8) {
-                    self.controls.mute(call.isMuted, AurotroneActivityMetrics.callButton)
-                    self.controls.endCall(AurotroneActivityMetrics.callButton)
+                    self.controls.mute(call.isMuted, MaxActivityMetrics.callButton)
+                    self.controls.endCall(MaxActivityMetrics.callButton)
                 }
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                AurotroneActivityCaption(text: self.presentation.caption)
-                AurotroneActivityContentView(
+                MaxActivityCaption(text: self.presentation.caption)
+                MaxActivityContentView(
                     presentation: self.presentation,
                     surface: .island,
                     samples: self.samples,

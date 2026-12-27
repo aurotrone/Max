@@ -50,14 +50,14 @@ private struct NotificationPermissionGuidanceCard: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Notifications are off")
-                    .font(AurotroneType.headline)
+                    .font(MaxType.headline)
                 Text(
                     """
-                    Exec approvals can only be reviewed while Aurotrone is open and connected.
+                    Exec approvals can only be reviewed while Max is open and connected.
 
-                    Enable Notifications to receive approval notifications while Aurotrone is not open.
+                    Enable Notifications to receive approval notifications while Max is not open.
                     """)
-                    .font(AurotroneType.subhead)
+                    .font(MaxType.subhead)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -76,7 +76,7 @@ private struct NotificationPermissionGuidanceCard: View {
             .frame(maxWidth: .infinity)
         }
         .padding(18)
-        .proPanelSurface(tint: AurotroneBrand.warn, radius: 20, isProminent: true)
+        .proPanelSurface(tint: MaxBrand.warn, radius: 20, isProminent: true)
     }
 }
 
@@ -94,7 +94,7 @@ private func approvalDialogButton(
 {
     Button(role: role, action: action) {
         title
-            .font(AurotroneType.subheadSemiBold)
+            .font(MaxType.subheadSemiBold)
             .frame(maxWidth: .infinity)
     }
 }

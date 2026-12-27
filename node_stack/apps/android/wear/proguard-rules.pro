@@ -1,2 +1,2 @@
 -keepattributes *Annotation*
--keepclassmembers class ai.aurotrone.wear.** { *; }
+-keepclassmembers class ai.max.wear.** { *; }

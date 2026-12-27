@@ -1,8 +1,8 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.notifyNativeLocaleChanged
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.notifyNativeLocaleChanged
 import android.content.Context
 import android.content.res.Resources
 import androidx.appcompat.app.AppCompatDelegate
@@ -88,7 +88,7 @@ internal fun appLanguageRowSubtitle(
 ): String {
   val languageTag = language.languageTag
   if (languageTag != null) {
-    return nativeString("Aurotrone translations · \$languageTag", languageTag)
+    return nativeString("Max translations · \$languageTag", languageTag)
   }
   return nativeString("Follow Android · \$systemLanguageTag", systemLanguageTag)
 }

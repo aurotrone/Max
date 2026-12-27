@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 
 extension OnboardingView {
-    var heroIcon: GlowingAurotroneIcon {
-        GlowingAurotroneIcon(
+    var heroIcon: GlowingMaxIcon {
+        GlowingMaxIcon(
             size: 130,
             mood: self.mascotMood,
             accessory: self.mascotAccessory,
@@ -46,8 +46,8 @@ extension OnboardingView {
             minHeight: Self.minimumWindowHeight,
             maxHeight: .infinity)
         .background(Color(NSColor.windowBackgroundColor))
-        .sheet(isPresented: self.$showAurotroneID) {
-            OnboardingAurotroneIDView(model: self.openAuroID)
+        .sheet(isPresented: self.$showMaxID) {
+            OnboardingMaxIDView(model: self.openAuroID)
         }
         .onAppear {
             self.onboardingDidAppear()
@@ -126,7 +126,7 @@ extension OnboardingView {
 
     func resetGatewayBoundAIState() {
         self.openAuroID.cancel()
-        self.showAurotroneID = false
+        self.showMaxID = false
         configuredGatewayProbe.invalidate()
         // The UI attempt belongs to one route, but its durable activation lease
         // must survive A -> B -> A while the old Gateway can still be mutating.
@@ -411,13 +411,13 @@ extension OnboardingView {
 
     private func navigationTitle(for pageIndex: Int) -> LocalizedStringKey {
         switch pageIndex {
-        case self.findPageIndex: "Find your Aurotrone"
+        case self.findPageIndex: "Find your Max"
         case self.reachabilityPageIndex: "Reach it from anywhere?"
         case self.cliPageIndex: "Getting things ready"
         case self.aiPageIndex: self.aiSetup.configuredGatewayAuthIssue == nil
             ? "Connect your AI" : "Authenticate with your Gateway"
         case self.readyPageIndex: "You’re all set!"
-        default: "Welcome to Aurotrone"
+        default: "Welcome to Max"
         }
     }
 

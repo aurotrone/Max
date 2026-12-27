@@ -7,7 +7,7 @@ import UIKit
 /// then status and time right after them in the same neutral tone.
 struct ChatDelegatedActivityRow: View {
     let activity: ChatDelegatedActivity
-    let viewModel: AurotroneChatViewModel
+    let viewModel: MaxChatViewModel
     @Environment(\.openAuroOpenChildChat) private var openChildChat
     @State private var expanded = false
     @State private var showsSubagents = false
@@ -245,7 +245,7 @@ private struct ChatDelegatedLine: View {
     var detail: String?
     var marksFailure = false
     private var iconColumn = ChatTranscriptIconColumn()
-    @ScaledMetric(relativeTo: .body) private var bodySize = AurotroneChatTypography.transcriptBodySize
+    @ScaledMetric(relativeTo: .body) private var bodySize = MaxChatTypography.transcriptBodySize
 
     init(icon: Icon, title: String, chevron: Angle? = nil, detail: String? = nil, marksFailure: Bool = false) {
         self.icon = icon
@@ -256,7 +256,7 @@ private struct ChatDelegatedLine: View {
     }
 
     var body: some View {
-        let halfCap = AurotroneChatTypography.bodyUIFont.withSize(self.bodySize).capHeight / 2
+        let halfCap = MaxChatTypography.bodyUIFont.withSize(self.bodySize).capHeight / 2
         HStack(alignment: .firstTextBaseline, spacing: self.iconColumn.spacing) {
             self.glyph
                 .frame(width: self.iconColumn.width, height: self.iconColumn.width)
@@ -286,7 +286,7 @@ private struct ChatDelegatedLine: View {
                     .layoutPriority(1)
                 }
             }
-            .font(AurotroneChatTypography.transcriptBody)
+            .font(MaxChatTypography.transcriptBody)
         }
         .foregroundStyle(Color(uiColor: .secondaryLabel))
         .frame(maxWidth: .infinity, minHeight: self.chevron == nil ? nil : 44, alignment: .leading)
@@ -308,7 +308,7 @@ private struct ChatDelegatedLine: View {
                 .scaledToFit()
                 .fontWeight(.medium)
         case let .avatar(key):
-            AurotroneSubagentAvatar(key: key, size: self.iconColumn.width)
+            MaxSubagentAvatar(key: key, size: self.iconColumn.width)
         }
     }
 }

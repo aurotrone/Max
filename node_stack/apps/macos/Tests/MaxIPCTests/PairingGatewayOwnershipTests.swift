@@ -3,8 +3,8 @@ import ConcurrencyExtras
 import Foundation
 import Observation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 private final class PairingListReplyGate: @unchecked Sendable {
     let isWaiting = LockIsolated(false)
@@ -331,9 +331,9 @@ struct PairingGatewayOwnershipTests {
     {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             if let configuration {
-                try #require(AurotroneConfigFile.saveDict(configuration))
+                try #require(MaxConfigFile.saveDict(configuration))
             }
             _ = NSApplication.shared
             let fixture = PairingGatewayFixture()

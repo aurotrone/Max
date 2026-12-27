@@ -17,11 +17,11 @@ function formatRefuseMessage(params: {
   const entry = params.entrypoint ? ` (${params.entrypoint})` : "";
   const unit = params.unit ? ` unit ${params.unit}` : "";
   return (
-    `[aurotrone] Refusing to rebuild artifacts while a managed Gateway (${owners}) is still using overlapping build outputs${unit}${entry}. ` +
+    `[max] Refusing to rebuild artifacts while a managed Gateway (${owners}) is still using overlapping build outputs${unit}${entry}. ` +
     "From an external terminal, stop every listed Gateway through its original native service or Startup owner, " +
     "run `pnpm build` in this checkout, then after a successful build start those same services." +
     (params.showUpdateHint
-      ? " `aurotrone update` can apply an available update; an already-current result does not rebuild stale dist."
+      ? " `max update` can apply an available update; an already-current result does not rebuild stale dist."
       : "")
   );
 }
@@ -124,7 +124,7 @@ export async function gatewayServiceCommandOverlapsPhysicalCheckout(
   const statCache = new Map<string, Promise<Awaited<ReturnType<typeof fs.stat>> | null>>();
   if (
     !servingOutputs.some((output) => runtime.isPathInside(output, servingEntryReal)) &&
-    servingEntryReal !== path.join(servingRoot, "aurotrone.mjs")
+    servingEntryReal !== path.join(servingRoot, "max.mjs")
   ) {
     return false;
   }
@@ -182,7 +182,7 @@ export async function resolveLiveManagedGatewayDistFence(
   const unknown = {
     refuse: true,
     message:
-      "[aurotrone] Cannot verify that test preparation is separate from managed Gateway artifacts. Use the existing isolated test runner; no checkout artifacts were rebuilt.",
+      "[max] Cannot verify that test preparation is separate from managed Gateway artifacts. Use the existing isolated test runner; no checkout artifacts were rebuilt.",
   } as const;
   const bindings = await resolveFenceBindings(env, options.requireVerified);
   if (!bindings) {

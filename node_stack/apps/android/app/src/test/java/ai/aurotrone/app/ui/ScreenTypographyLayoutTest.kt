@@ -1,22 +1,22 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.AndroidScreenshotFixture
-import ai.aurotrone.app.AndroidScreenshotScene
-import ai.aurotrone.app.AppearanceTextScale
-import ai.aurotrone.app.AppearanceThemeMode
-import ai.aurotrone.app.HomeDestination
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
-import ai.aurotrone.app.ui.design.AuroTypography
+import ai.max.app.AndroidScreenshotFixture
+import ai.max.app.AndroidScreenshotScene
+import ai.max.app.AppearanceTextScale
+import ai.max.app.AppearanceThemeMode
+import ai.max.app.HomeDestination
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
+import ai.max.app.ui.design.AuroTypography
 import android.content.Context
 import android.graphics.Bitmap
 import android.provider.Settings
@@ -253,7 +253,7 @@ class ScreenTypographyLayoutTest {
     showApp { OnboardingFlow(model) }
     val layouts = mutableListOf<TextLayoutResult>()
     composeRule
-      .onNodeWithText("Welcome to Aurotrone", useUnmergedTree = true)
+      .onNodeWithText("Welcome to Max", useUnmergedTree = true)
       .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
     assertEquals(
       1.25f,
@@ -314,7 +314,7 @@ class ScreenTypographyLayoutTest {
   fun appTextSizeReachesTheNativeMessageReaderTitle() {
     model.setAppearanceTextScale(AppearanceTextScale.Largest)
     showApp {
-      ai.aurotrone.app.ui.chat
+      ai.max.app.ui.chat
         .ChatTextReaderDialog("Reader body", "Native reader scale", "Done", {})
     }
     val layouts = mutableListOf<TextLayoutResult>()
@@ -388,7 +388,7 @@ class ScreenTypographyLayoutTest {
     assertTextStyle("Threads", type.display)
     assertPhoneGutter()
     composeRule.onNodeWithText(AndroidScreenshotFixture.primarySessionTitle).performScrollTo().assertIsDisplayed()
-    assertTextStyle(composeRule.onAllNodesWithText("Aurotrone thread", useUnmergedTree = true)[0], type.caption)
+    assertTextStyle(composeRule.onAllNodesWithText("Max thread", useUnmergedTree = true)[0], type.caption)
     composeRule.onNodeWithContentDescription("Toggle thread layout").performScrollTo().performClick()
     composeRule.onNodeWithText("Layout: Compact").assertIsDisplayed()
   }
@@ -522,7 +522,7 @@ class ScreenTypographyLayoutTest {
     show { SettingsDetailScreen(model, SettingsRoute.Profile, onBack = {}) }
     capture("profile-detail-dark")
     assertTextStyle("Profile", type.display)
-    assertTextStyle("How this phone appears to Aurotrone.", type.body)
+    assertTextStyle("How this phone appears to Max.", type.body)
     composeRule.onNodeWithText("Save Profile").assertIsDisplayed()
   }
 
@@ -547,7 +547,7 @@ class ScreenTypographyLayoutTest {
   }
 
   private fun capture(name: String) {
-    val directory = System.getenv("AUROTRONE_TYPOGRAPHY_PROOF_DIR") ?: return
+    val directory = System.getenv("MAX_TYPOGRAPHY_PROOF_DIR") ?: return
     val target = File(directory, "$name.png")
     check(!target.exists()) { "Proof captures must not overwrite an earlier image" }
     requireNotNull(target.parentFile).mkdirs()
@@ -565,7 +565,7 @@ class ScreenTypographyLayoutTest {
         val scale by model.appearanceTextScale.collectAsState()
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-          AurotroneTheme(textScale = scale) {
+          MaxTheme(textScale = scale) {
             AuroDesignTheme {
               type = AuroTheme.type
               content()

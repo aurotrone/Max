@@ -2,10 +2,10 @@
 import SwiftUI
 
 /// Rows and reader use the dock's existing session-scoped snapshot and view model. Opening info does not subscribe.
-public struct AurotroneChatInfoPullRequests: View {
-    private let model: AurotroneChatViewModel
+public struct MaxChatInfoPullRequests: View {
+    private let model: MaxChatViewModel
     private let rows: [ChatActivityPullRequest]
-    public static func checkoutBranch(for model: AurotroneChatViewModel) -> AurotroneSessionPullRequestSnapshot.Branch? {
+    public static func checkoutBranch(for model: MaxChatViewModel) -> MaxSessionPullRequestSnapshot.Branch? {
         model.sessionPullRequests.flatMap { $0.key == model.sessionKey ? $0.snapshot.branch : nil }
     }
 
@@ -20,7 +20,7 @@ public struct AurotroneChatInfoPullRequests: View {
     @State private var selection: ChatActivitySheet?
     @ScaledMetric(relativeTo: .body) private var mark: CGFloat = 19
 
-    public init(model: AurotroneChatViewModel) {
+    public init(model: MaxChatViewModel) {
         self.model = model
         self.rows = model.linkedPullRequests
     }
@@ -82,14 +82,14 @@ struct ChatPRListRow: View {
                         if let state {
                             ChatPRStateGlyph(state: state, size: self.mark)
                         } else {
-                            Image(systemName: "link").foregroundStyle(AurotroneChatTheme.muted)
+                            Image(systemName: "link").foregroundStyle(MaxChatTheme.muted)
                                 .frame(width: self.mark, height: self.mark)
                         }
                     }
                     .padding(.top, self.markInset)
                     VStack(alignment: .leading, spacing: 3) {
                         if let title = self.pr.title {
-                            Text(verbatim: title).font(AurotroneChatTypography.settingsBody)
+                            Text(verbatim: title).font(MaxChatTypography.settingsBody)
                                 .lineLimit(2).truncationMode(.tail)
                         }
                         HStack(spacing: 6) {
@@ -98,14 +98,14 @@ struct ChatPRListRow: View {
                             Spacer(minLength: 0)
                             if let dateLabel { Text(verbatim: dateLabel).fixedSize() }
                         }
-                        .font(AurotroneChatTypography.settingsFootnote)
-                        .foregroundStyle(AurotroneChatTheme.muted)
+                        .font(MaxChatTypography.settingsFootnote)
+                        .foregroundStyle(MaxChatTheme.muted)
                         .lineLimit(1).truncationMode(.tail)
                         if checkMark != nil || (self.pr.details?.additions ?? 0) > 0 ||
                             (self.pr.details?.deletions ?? 0) > 0
                         {
                             HStack(spacing: 6) {
-                                AurotroneChatLineCounts(
+                                MaxChatLineCounts(
                                     additions: self.pr.details?.additions,
                                     deletions: self.pr.details?.deletions)
                                 if let checkMark { ChatPRCheckMark(kind: checkMark) }
@@ -115,7 +115,7 @@ struct ChatPRListRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
-                    .foregroundStyle(AurotroneChatTheme.placeholder)
+                    .foregroundStyle(MaxChatTheme.placeholder)
             }
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 16).padding(.vertical, 10)
@@ -133,7 +133,7 @@ struct ChatPRListRow: View {
         ].compactMap(\.self).joined(separator: ", ")))
     }
 
-    private static func lineCountsLabel(_ details: AurotroneSessionPullRequestSnapshot.PullRequest?) -> String? {
+    private static func lineCountsLabel(_ details: MaxSessionPullRequestSnapshot.PullRequest?) -> String? {
         let added = details?.additions.flatMap { n -> String? in
             guard n > 0 else { return nil }
             return n == 1 ? String(localized: "1 line added") : String(format: String(localized: "%lld lines added"), n)

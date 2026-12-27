@@ -1,6 +1,6 @@
-import AurotroneProtocol
+import MaxProtocol
 
-extension AurotroneChatSessionEntry {
+extension MaxChatSessionEntry {
     public struct Owner: Codable, Sendable, Hashable {
         public let actor: CreatedActor
         public let assignedBy: CreatedActor?

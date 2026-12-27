@@ -48,12 +48,12 @@ type JsonRecord = Record<string, unknown>;
 type ProcessEnv = Record<string, string | undefined>;
 type KitchenSinkEnv = {
   [key: string]: string | undefined;
-  AUROTRONE_CONFIG_PATH: string;
+  MAX_CONFIG_PATH: string;
 };
 type CapturedOutput = { text: string; truncatedChars: number };
 type CommandChild = ChildProcess;
 type ProcessTreeTarget = Pick<CommandChild, "exitCode" | "kill" | "pid" | "signalCode">;
-type AurotroneRunner =
+type MaxRunner =
   | { baseArgs: string[]; command: string; label?: string; pnpm?: never }
   | { baseArgs: string[]; label?: string; pnpm: true; command?: never };
 type TaskkillRunner = (
@@ -110,7 +110,7 @@ type RpcCallOptions = {
   commandResourceOptions?: RunCommandOptions;
   env: KitchenSinkEnv;
   port: number;
-  runner: AurotroneRunner;
+  runner: MaxRunner;
 };
 type GatewayChild = {
   exitCode?: number | null;
@@ -137,7 +137,7 @@ type PosixProcessRow = {
 type MalformedProcessRow = { pidRaw: string; ppidRaw: string };
 
 const PLUGIN_SPEC = resolveKitchenSinkNpmSpec();
-const PLUGIN_ID = process.env.AUROTRONE_KITCHEN_SINK_PLUGIN_ID || "aurotrone-kitchen-sink-fixture";
+const PLUGIN_ID = process.env.MAX_KITCHEN_SINK_PLUGIN_ID || "max-kitchen-sink-fixture";
 const CHANNEL_ID = "kitchen-sink-channel";
 const CHANNEL_ACCOUNT_ID = "local";
 const TOKEN = "kitchen-sink-rpc-token";
@@ -220,28 +220,28 @@ const commandSignalHandlers = new Map(
 function usage() {
   return `Usage: node --import tsx scripts/e2e/kitchen-sink-rpc-walk.mts
 
-Runs the external Kitchen Sink plugin RPC walk against a built Aurotrone entry.
+Runs the external Kitchen Sink plugin RPC walk against a built Max entry.
 
   --resource-profile <path>  Compare empty/conformance Gateway phase resources.
                             Node on Linux only; requires npm-pack:<local.tgz>,
                             built dist in cwd, and a secretless isolated runner.
 
 Environment:
-  AUROTRONE_ENTRY                         Built Aurotrone entrypoint. Defaults to dist/index.mjs or dist/index.js.
-  AUROTRONE_KITCHEN_SINK_NPM_SPEC         Plugin package spec. Default: branch-recorded npm version.
-  AUROTRONE_KITCHEN_SINK_PLUGIN_ID        Plugin id. Default: aurotrone-kitchen-sink-fixture.
-  AUROTRONE_KITCHEN_SINK_PERSONALITY      Plugin fixture personality. Default: conformance.
-  AUROTRONE_KITCHEN_SINK_RPC_PORT         Gateway loopback port. Default: OS-selected free port.
-  AUROTRONE_KITCHEN_SINK_RPC_READY_MS     Gateway readiness timeout.
-  AUROTRONE_KITCHEN_SINK_RPC_COMMAND_MS   Aurotrone command timeout.
-  AUROTRONE_KITCHEN_SINK_RPC_INSTALL_MS   Plugin install timeout.
-  AUROTRONE_KITCHEN_SINK_RPC_CALL_MS      RPC call timeout.
-  AUROTRONE_KITCHEN_SINK_RPC_FETCH_MS     HTTP readiness probe timeout.
-  AUROTRONE_KITCHEN_SINK_RPC_FETCH_BODY_BYTES  HTTP readiness probe response ceiling.
-  AUROTRONE_KITCHEN_SINK_MAX_RSS_MIB      Gateway RSS ceiling.
-  AUROTRONE_KITCHEN_SINK_COMMAND_MAX_RSS_MIB  Install/CLI command RSS ceiling.
-  AUROTRONE_KITCHEN_SINK_OUTPUT_CAPTURE_CHARS  Per-command stdout/stderr capture ceiling.
-  AUROTRONE_KITCHEN_SINK_KEEP_TMP=1       Preserve the isolated temp home.
+  MAX_ENTRY                         Built Max entrypoint. Defaults to dist/index.mjs or dist/index.js.
+  MAX_KITCHEN_SINK_NPM_SPEC         Plugin package spec. Default: branch-recorded npm version.
+  MAX_KITCHEN_SINK_PLUGIN_ID        Plugin id. Default: max-kitchen-sink-fixture.
+  MAX_KITCHEN_SINK_PERSONALITY      Plugin fixture personality. Default: conformance.
+  MAX_KITCHEN_SINK_RPC_PORT         Gateway loopback port. Default: OS-selected free port.
+  MAX_KITCHEN_SINK_RPC_READY_MS     Gateway readiness timeout.
+  MAX_KITCHEN_SINK_RPC_COMMAND_MS   Max command timeout.
+  MAX_KITCHEN_SINK_RPC_INSTALL_MS   Plugin install timeout.
+  MAX_KITCHEN_SINK_RPC_CALL_MS      RPC call timeout.
+  MAX_KITCHEN_SINK_RPC_FETCH_MS     HTTP readiness probe timeout.
+  MAX_KITCHEN_SINK_RPC_FETCH_BODY_BYTES  HTTP readiness probe response ceiling.
+  MAX_KITCHEN_SINK_MAX_RSS_MIB      Gateway RSS ceiling.
+  MAX_KITCHEN_SINK_COMMAND_MAX_RSS_MIB  Install/CLI command RSS ceiling.
+  MAX_KITCHEN_SINK_OUTPUT_CAPTURE_CHARS  Per-command stdout/stderr capture ceiling.
+  MAX_KITCHEN_SINK_KEEP_TMP=1       Preserve the isolated temp home.
 `;
 }
 
@@ -299,31 +299,31 @@ export function resolveKitchenSinkRpcConfig(env: ProcessEnv = process.env) {
   const integer = (key: string, fallback: number) => readPositiveInt(env[key], fallback, key);
   const timer = (key: string, fallback: number) => readPositiveTimerMs(env[key], fallback, key);
   const commandTimeoutMs = timer(
-    "AUROTRONE_KITCHEN_SINK_RPC_COMMAND_MS",
+    "MAX_KITCHEN_SINK_RPC_COMMAND_MS",
     DEFAULT_COMMAND_TIMEOUT_MS,
   );
   return {
     commandMaxRssMiB: integer(
-      "AUROTRONE_KITCHEN_SINK_COMMAND_MAX_RSS_MIB",
+      "MAX_KITCHEN_SINK_COMMAND_MAX_RSS_MIB",
       DEFAULT_MAX_COMMAND_RSS_MIB,
     ),
     commandTimeoutMs,
     fetchBodyMaxBytes: integer(
-      "AUROTRONE_KITCHEN_SINK_RPC_FETCH_BODY_BYTES",
+      "MAX_KITCHEN_SINK_RPC_FETCH_BODY_BYTES",
       DEFAULT_FETCH_BODY_MAX_BYTES,
     ),
-    fetchTimeoutMs: timer("AUROTRONE_KITCHEN_SINK_RPC_FETCH_MS", DEFAULT_FETCH_TIMEOUT_MS),
+    fetchTimeoutMs: timer("MAX_KITCHEN_SINK_RPC_FETCH_MS", DEFAULT_FETCH_TIMEOUT_MS),
     installTimeoutMs: timer(
-      "AUROTRONE_KITCHEN_SINK_RPC_INSTALL_MS",
+      "MAX_KITCHEN_SINK_RPC_INSTALL_MS",
       Math.max(commandTimeoutMs, DEFAULT_INSTALL_TIMEOUT_MS),
     ),
-    maxRssMiB: integer("AUROTRONE_KITCHEN_SINK_MAX_RSS_MIB", DEFAULT_MAX_RSS_MIB),
+    maxRssMiB: integer("MAX_KITCHEN_SINK_MAX_RSS_MIB", DEFAULT_MAX_RSS_MIB),
     outputCaptureChars: integer(
-      "AUROTRONE_KITCHEN_SINK_OUTPUT_CAPTURE_CHARS",
+      "MAX_KITCHEN_SINK_OUTPUT_CAPTURE_CHARS",
       DEFAULT_OUTPUT_CAPTURE_CHARS,
     ),
-    readyTimeoutMs: timer("AUROTRONE_KITCHEN_SINK_RPC_READY_MS", DEFAULT_READY_TIMEOUT_MS),
-    rpcTimeoutMs: timer("AUROTRONE_KITCHEN_SINK_RPC_CALL_MS", DEFAULT_RPC_TIMEOUT_MS),
+    readyTimeoutMs: timer("MAX_KITCHEN_SINK_RPC_READY_MS", DEFAULT_READY_TIMEOUT_MS),
+    rpcTimeoutMs: timer("MAX_KITCHEN_SINK_RPC_CALL_MS", DEFAULT_RPC_TIMEOUT_MS),
   };
 }
 
@@ -366,12 +366,12 @@ export async function resolveKitchenSinkRpcPort(
   env: ProcessEnv = process.env,
   options: { findAvailablePort?: () => Promise<number> } = {},
 ) {
-  const rawPort = (env.AUROTRONE_KITCHEN_SINK_RPC_PORT || "").trim();
+  const rawPort = (env.MAX_KITCHEN_SINK_RPC_PORT || "").trim();
   if (rawPort) {
-    const port = readPositiveInt(rawPort, 0, "AUROTRONE_KITCHEN_SINK_RPC_PORT");
+    const port = readPositiveInt(rawPort, 0, "MAX_KITCHEN_SINK_RPC_PORT");
     if (port > 65535) {
       throw new Error(
-        `AUROTRONE_KITCHEN_SINK_RPC_PORT must be a TCP port from 1 to 65535. Got: ${JSON.stringify(rawPort)}`,
+        `MAX_KITCHEN_SINK_RPC_PORT must be a TCP port from 1 to 65535. Got: ${JSON.stringify(rawPort)}`,
       );
     }
     return port;
@@ -379,12 +379,12 @@ export async function resolveKitchenSinkRpcPort(
   return await (options.findAvailablePort ?? findAvailableLoopbackPort)();
 }
 
-function resolveAurotroneRunner(): AurotroneRunner {
-  if (process.env.AUROTRONE_ENTRY) {
+function resolveMaxRunner(): MaxRunner {
+  if (process.env.MAX_ENTRY) {
     return {
       command: process.execPath,
-      baseArgs: [process.env.AUROTRONE_ENTRY],
-      label: process.env.AUROTRONE_ENTRY,
+      baseArgs: [process.env.MAX_ENTRY],
+      label: process.env.MAX_ENTRY,
     };
   }
   for (const candidate of ["dist/index.mjs", "dist/index.js"]) {
@@ -393,21 +393,21 @@ function resolveAurotroneRunner(): AurotroneRunner {
       return { command: process.execPath, baseArgs: [resolved], label: resolved };
     }
   }
-  return { pnpm: true, baseArgs: ["aurotrone"], label: "pnpm aurotrone" };
+  return { pnpm: true, baseArgs: ["max"], label: "pnpm max" };
 }
 
 export function makeEnv(baseEnv: ProcessEnv = process.env) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-kitchen-sink-rpc-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-kitchen-sink-rpc-"));
   const home = path.join(root, "home");
-  const stateDir = path.join(home, ".aurotrone");
+  const stateDir = path.join(home, ".max");
   fs.mkdirSync(stateDir, { recursive: true });
   return {
     root,
     env: {
       ...createBuildSmokeEnv(home, baseEnv),
-      AUROTRONE_NO_ONBOARD: "1",
-      AUROTRONE_SKIP_PROVIDERS: "0",
-      AUROTRONE_KITCHEN_SINK_PERSONALITY: baseEnv.AUROTRONE_KITCHEN_SINK_PERSONALITY || "conformance",
+      MAX_NO_ONBOARD: "1",
+      MAX_SKIP_PROVIDERS: "0",
+      MAX_KITCHEN_SINK_PERSONALITY: baseEnv.MAX_KITCHEN_SINK_PERSONALITY || "conformance",
     },
   };
 }
@@ -686,7 +686,7 @@ async function shutdownActiveCommands(signal: NodeJS.Signals) {
 }
 
 function resolveCommandParentSignalKillGraceMs(env: ProcessEnv) {
-  const raw = env.VITEST && env.AUROTRONE_TEST_KITCHEN_SINK_PARENT_SIGNAL_KILL_GRACE_MS;
+  const raw = env.VITEST && env.MAX_TEST_KITCHEN_SINK_PARENT_SIGNAL_KILL_GRACE_MS;
   if (!raw) {
     return COMMAND_PARENT_SIGNAL_KILL_GRACE_MS;
   }
@@ -764,8 +764,8 @@ export function signalProcessGroup(
   });
 }
 
-async function runAurotrone(
-  runner: AurotroneRunner,
+async function runMax(
+  runner: MaxRunner,
   args: string[],
   env: ProcessEnv,
   options: Pick<
@@ -779,7 +779,7 @@ async function runAurotrone(
   > = {},
 ) {
   const config = resolveKitchenSinkRpcConfig(env);
-  const command = await resolveAurotroneCommand(runner, args, env, {
+  const command = await resolveMaxCommand(runner, args, env, {
     stdio: ["ignore", "pipe", "pipe"],
   });
   return runCommand(command.command, command.args, {
@@ -791,8 +791,8 @@ async function runAurotrone(
   });
 }
 
-async function resolveAurotroneCommand(
-  runner: AurotroneRunner,
+async function resolveMaxCommand(
+  runner: MaxRunner,
   args: string[],
   env: ProcessEnv,
   options: { stdio?: StdioOptions } = {},
@@ -965,8 +965,8 @@ async function rpcCall(method: string, params: unknown, options: RpcCallOptions)
   const payload = module
     ? await module.callGateway({
         mode: "cli",
-        config: readJson(options.env.AUROTRONE_CONFIG_PATH),
-        configPath: options.env.AUROTRONE_CONFIG_PATH,
+        config: readJson(options.env.MAX_CONFIG_PATH),
+        configPath: options.env.MAX_CONFIG_PATH,
         url: `ws://127.0.0.1:${options.port}`,
         token: TOKEN,
         method,
@@ -978,8 +978,8 @@ async function rpcCall(method: string, params: unknown, options: RpcCallOptions)
   return unwrapRpcPayload(payload);
 }
 
-async function loadCallGatewayModule(runner: AurotroneRunner) {
-  if (!usesBuiltAurotroneEntry(runner)) {
+async function loadCallGatewayModule(runner: MaxRunner) {
+  if (!usesBuiltMaxEntry(runner)) {
     return null;
   }
   callGatewayModulePromise ??= importCallGatewayModule();
@@ -1002,7 +1002,7 @@ async function rpcCallViaCli(method: string, params: unknown, options: RpcCallOp
   const config = resolveKitchenSinkRpcConfig(options.env);
   let stdout;
   try {
-    ({ stdout } = await runAurotrone(
+    ({ stdout } = await runMax(
       options.runner,
       [
         "gateway",
@@ -1049,8 +1049,8 @@ export function findDistCallGatewayModuleFiles(cwd = process.cwd()) {
     : [];
 }
 
-export function usesBuiltAurotroneEntry(
-  runner: AurotroneRunner,
+export function usesBuiltMaxEntry(
+  runner: MaxRunner,
   cwd = process.cwd(),
   env: ProcessEnv = process.env,
 ) {
@@ -1058,7 +1058,7 @@ export function usesBuiltAurotroneEntry(
     return false;
   }
   const entry = runner.baseArgs[0];
-  if (env.AUROTRONE_ENTRY && entry === env.AUROTRONE_ENTRY) {
+  if (env.MAX_ENTRY && entry === env.MAX_ENTRY) {
     return true;
   }
   const relative = path.relative(path.resolve(cwd, "dist"), path.resolve(cwd, entry));
@@ -1227,7 +1227,7 @@ async function delayWithAbort(delayMs: number, signal?: AbortSignal) {
 }
 
 export function configureKitchenSink(env: KitchenSinkEnv, port: number) {
-  const configPath = env.AUROTRONE_CONFIG_PATH;
+  const configPath = env.MAX_CONFIG_PATH;
   const config = asRecord(fs.existsSync(configPath) ? readJson(configPath) : {});
   const gateway = asRecord(config.gateway);
   const plugins = asRecord(config.plugins);
@@ -1261,7 +1261,7 @@ export function configureKitchenSink(env: KitchenSinkEnv, port: number) {
         enabled: true,
         config: {
           ...asRecord(pluginEntry.config),
-          personality: env.AUROTRONE_KITCHEN_SINK_PERSONALITY,
+          personality: env.MAX_KITCHEN_SINK_PERSONALITY,
         },
         hooks: {
           ...asRecord(pluginEntry.hooks),
@@ -1295,14 +1295,14 @@ export function configureKitchenSink(env: KitchenSinkEnv, port: number) {
 }
 
 async function startGateway(
-  runner: AurotroneRunner,
+  runner: MaxRunner,
   port: number,
   env: ProcessEnv,
   logPath: string,
   profileResources = false,
 ) {
   const log = fs.openSync(logPath, "w");
-  const command = await resolveAurotroneCommand(
+  const command = await resolveMaxCommand(
     runner,
     ["gateway", "--port", String(port), "--bind", "loopback", "--allow-unconfigured"],
     env,
@@ -2029,7 +2029,7 @@ async function samplePosixProcess(
   const commandMatches = descendants.filter(matchesCommandNeedles);
   const rootCommandMatches = matchesCommandNeedles(rootRow) ? [rootRow] : [];
   const gatewayTitleMatches = descendants.filter((row) =>
-    row.command.toLowerCase().includes("aurotrone-gateway"),
+    row.command.toLowerCase().includes("max-gateway"),
   );
   const selected = selectPeakRssProcess(
     commandMatches.length > 0
@@ -2543,8 +2543,8 @@ export function kitchenSinkResourceEnv(env: ProcessEnv = process.env): ProcessEn
     LANG: "C.UTF-8",
     TZ: "UTC",
     NODE_DISABLE_COMPILE_CACHE: "1",
-    AUROTRONE_NO_RESPAWN: "1",
-    AUROTRONE_KITCHEN_SINK_PERSONALITY: "conformance",
+    MAX_NO_RESPAWN: "1",
+    MAX_KITCHEN_SINK_PERSONALITY: "conformance",
   };
 }
 
@@ -2601,13 +2601,13 @@ export function resolveResourceGatewayRuntime() {
       "Resource comparison requires Linux Node with process.threadCpuUsage; normal RPC walks also support Bun",
     );
   }
-  const runner = resolveAurotroneRunner();
-  const allowedEntries = ["aurotrone.mjs", "dist/index.mjs", "dist/index.js"].map((entry) =>
+  const runner = resolveMaxRunner();
+  const allowedEntries = ["max.mjs", "dist/index.mjs", "dist/index.js"].map((entry) =>
     path.resolve(entry),
   );
   if (runner.pnpm || !allowedEntries.includes(path.resolve(runner.baseArgs[0] ?? ""))) {
     throw new Error(
-      "Resource comparison requires a built Aurotrone entry in the current package root",
+      "Resource comparison requires a built Max entry in the current package root",
     );
   }
   const buildInfo = asRecord(readJson(path.resolve("dist/build-info.json")));
@@ -2682,7 +2682,7 @@ export async function runResourceGatewayCase(options: {
   } = options;
   delete result.error;
   const { root, env }: { root: string; env: KitchenSinkEnv } = makeEnv(kitchenSinkResourceEnv());
-  delete env.AUROTRONE_KITCHEN_SINK_PERSONALITY;
+  delete env.MAX_KITCHEN_SINK_PERSONALITY;
   const logPath = path.join(root, "gateway.log");
   let child: ChildProcess | undefined;
   const fail = (error: unknown) => {
@@ -2701,7 +2701,7 @@ export async function runResourceGatewayCase(options: {
     };
     result.fixtures = [];
     const port = await resolveKitchenSinkRpcPort();
-    writeJson(env.AUROTRONE_CONFIG_PATH, {
+    writeJson(env.MAX_CONFIG_PATH, {
       gateway: {
         bind: "loopback",
         port,
@@ -2725,11 +2725,11 @@ export async function runResourceGatewayCase(options: {
         ) {
           throw new Error("Resource fixture must be a local archive matching its SHA-256");
         }
-        const help = await runAurotrone(runner, ["plugins", "install", "--help"], env);
+        const help = await runMax(runner, ["plugins", "install", "--help"], env);
         if (help.stdoutTruncatedChars) {
           throw new Error("Plugin fixture help probe output was truncated");
         }
-        await runAurotrone(
+        await runMax(
           runner,
           [
             "plugins",
@@ -2804,7 +2804,7 @@ export async function runResourceGatewayCase(options: {
         fail(`Shutdown failed: ${String(error)}`);
       }
     }
-    if (result.status === "exercised" && process.env.AUROTRONE_KITCHEN_SINK_KEEP_TMP !== "1") {
+    if (result.status === "exercised" && process.env.MAX_KITCHEN_SINK_KEEP_TMP !== "1") {
       try {
         await cleanupKitchenSinkEnv(root, { throwOnFailure: true });
       } catch (error) {
@@ -2828,7 +2828,7 @@ async function profileKitchenSinkResources(reportPath: string) {
     !fs.statSync(fixture).isFile()
   ) {
     throw new Error(
-      "Resource comparison requires AUROTRONE_KITCHEN_SINK_NPM_SPEC=npm-pack:<local.tgz>",
+      "Resource comparison requires MAX_KITCHEN_SINK_NPM_SPEC=npm-pack:<local.tgz>",
     );
   }
   const sha256 = (file: string | URL) =>
@@ -2907,7 +2907,7 @@ async function profileKitchenSinkResources(reportPath: string) {
         result,
         runtime,
         prepare: async ({ env, port, installArchive }) => {
-          env.AUROTRONE_KITCHEN_SINK_PERSONALITY = "conformance";
+          env.MAX_KITCHEN_SINK_PERSONALITY = "conformance";
           if (enabled) {
             if (sha256(fixture) !== fixtureSha256) {
               throw new Error("Kitchen Sink fixture changed after profiling admission");
@@ -2977,11 +2977,11 @@ async function main(resourceReport?: string) {
     return;
   }
   const config = resolveKitchenSinkRpcConfig();
-  let runner = resolveAurotroneRunner();
+  let runner = resolveMaxRunner();
   const port = await resolveKitchenSinkRpcPort();
   const { root, env } = makeEnv();
   const logPath = path.join(root, "gateway.log");
-  const keepTmp = process.env.AUROTRONE_KITCHEN_SINK_KEEP_TMP === "1";
+  const keepTmp = process.env.MAX_KITCHEN_SINK_KEEP_TMP === "1";
   let failed = false;
   let child: GatewayChild | undefined;
 
@@ -2998,11 +2998,11 @@ async function main(resourceReport?: string) {
   let sampleTimer: ReturnType<typeof setInterval> | undefined;
   try {
     console.log(`Kitchen Sink RPC walk using ${PLUGIN_SPEC} via ${runner.label}`);
-    const installHelp = await runAurotrone(runner, ["plugins", "install", "--help"], env);
+    const installHelp = await runMax(runner, ["plugins", "install", "--help"], env);
     if (installHelp.stdoutTruncatedChars > 0) {
       throw new Error("Plugin fixture help probe output was truncated");
     }
-    await runAurotrone(
+    await runMax(
       runner,
       [
         "plugins",
@@ -3019,17 +3019,17 @@ async function main(resourceReport?: string) {
         timeoutMs: config.installTimeoutMs,
       },
     );
-    runner = resolveAurotroneRunner();
+    runner = resolveMaxRunner();
     console.log(`Kitchen Sink RPC runtime runner: ${runner.label}`);
     configureKitchenSink(env, port);
-    await runAurotrone(runner, ["plugins", "enable", PLUGIN_ID], env, {
+    await runMax(runner, ["plugins", "enable", PLUGIN_ID], env, {
       ...commandResourceOptions,
       resourceLabel: "plugins enable",
       timeoutMs: 60000,
     });
     const inspect = parseJsonOutput(
       (
-        await runAurotrone(runner, ["plugins", "inspect", PLUGIN_ID, "--runtime", "--json"], env, {
+        await runMax(runner, ["plugins", "inspect", PLUGIN_ID, "--runtime", "--json"], env, {
           ...commandResourceOptions,
           resourceLabel: "plugins inspect",
         })
@@ -3177,7 +3177,7 @@ async function main(resourceReport?: string) {
 
     const uiDescriptors = await retryRpcCall("plugins.uiDescriptors", {}, rpcOptions);
     assertKitchenSinkUiDescriptors(uiDescriptors, {
-      expectDescriptor: env.AUROTRONE_KITCHEN_SINK_PERSONALITY !== "conformance",
+      expectDescriptor: env.MAX_KITCHEN_SINK_PERSONALITY !== "conformance",
     });
     const stability = await retryRpcCall("diagnostics.stability", {}, rpcOptions);
     assertDiagnosticStabilityClean(stability);

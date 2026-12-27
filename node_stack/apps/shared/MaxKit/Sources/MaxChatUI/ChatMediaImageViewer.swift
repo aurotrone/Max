@@ -48,13 +48,13 @@ enum ChatImagePreviewLayout {
 #if os(macOS)
 @MainActor
 struct ChatMediaImagePreview: View {
-    let image: AurotronePlatformImage
+    let image: MaxPlatformImage
     let onClose: @MainActor () -> Void
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Color.black.ignoresSafeArea()
-            AurotronePlatformImageFactory.image(self.image)
+            MaxPlatformImageFactory.image(self.image)
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -1,9 +1,9 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
-/// What Settings shows about this Mac's Aurotrone ID access. Display data only.
-enum AurotroneIDSettingsPresentation: Equatable {
-    case signIn(removal: MacAurotroneIDRemoval?)
+/// What Settings shows about this Mac's Max ID access. Display data only.
+enum MaxIDSettingsPresentation: Equatable {
+    case signIn(removal: MacMaxIDRemoval?)
     case remoteOwner(auro: String, needsSignIn: Bool)
     /// Connected through another route (Tailscale, token, SSH); offer to switch.
     case migrate(auro: String, route: String, address: String)
@@ -17,11 +17,11 @@ enum AurotroneIDSettingsPresentation: Equatable {
     case pendingJoin(auro: String)
 }
 
-/// Settings' owner of this Mac's Aurotrone ID device actions. Every write is signed with D in this
+/// Settings' owner of this Mac's Max ID device actions. Every write is signed with D in this
 /// process and sent over the device's own tunnel; nothing here reaches the node worker.
 @MainActor
 @Observable
-final class AurotroneIDSettingsModel {
+final class MaxIDSettingsModel {
     enum Confirmation: Identifiable, Equatable {
         case migrate(auro: String, route: String, address: String)
         case stopTools(auro: String, device: String)
@@ -42,25 +42,25 @@ final class AurotroneIDSettingsModel {
     private(set) var busy = false
     private(set) var error: String?
     private(set) var revision = 0
-    private(set) var pendingTools: MacAurotroneIDOwnerTools.Pending?
+    private(set) var pendingTools: MacMaxIDOwnerTools.Pending?
 
     var runsTools: Bool {
         _ = self.revision
         return self.store.load()?.nodeEnrollmentID != nil
     }
 
-    @ObservationIgnored private let store: MacAurotroneIDDeviceStore
+    @ObservationIgnored private let store: MacMaxIDDeviceStore
     @ObservationIgnored private let completeJoin: (String) throws -> Void
 
     init(
-        store: MacAurotroneIDDeviceStore = .shared,
-        completeJoin: @escaping (String) throws -> Void = { try MacAurotroneIDJoinCompletion.finish(auro: $0) })
+        store: MacMaxIDDeviceStore = .shared,
+        completeJoin: @escaping (String) throws -> Void = { try MacMaxIDJoinCompletion.finish(auro: $0) })
     {
         self.store = store
         self.completeJoin = completeJoin
     }
 
-    func presentation(state: AppState) -> AurotroneIDSettingsPresentation? {
+    func presentation(state: AppState) -> MaxIDSettingsPresentation? {
         _ = self.revision
         if let enrolled = self.store.load() {
             return Self.enrolledPresentation(
@@ -70,7 +70,7 @@ final class AurotroneIDSettingsModel {
             return .pendingJoin(auro: join.hostname)
         }
         return Self.unenrolledPresentation(
-            available: MacAurotroneIDConfiguration.current() != nil,
+            available: MacMaxIDConfiguration.current() != nil,
             mode: state.connectionMode,
             transport: state.remoteTransport,
             target: state.remoteTarget,
@@ -79,9 +79,9 @@ final class AurotroneIDSettingsModel {
     }
 
     static func enrolledPresentation(
-        _ enrolled: MacAurotroneIDDevice,
+        _ enrolled: MacMaxIDDevice,
         device: String,
-        needsSignIn: @autoclosure () -> Bool) -> AurotroneIDSettingsPresentation
+        needsSignIn: @autoclosure () -> Bool) -> MaxIDSettingsPresentation
     {
         if enrolled.memberRole != nil || enrolled.memberAccountID != nil {
             return .member(
@@ -109,7 +109,7 @@ final class AurotroneIDSettingsModel {
         transport: AppState.RemoteTransport,
         target: String,
         url: String,
-        removal: MacAurotroneIDRemoval?) -> AurotroneIDSettingsPresentation?
+        removal: MacMaxIDRemoval?) -> MaxIDSettingsPresentation?
     {
         guard available else { return nil }
         guard mode == .remote else { return .signIn(removal: removal) }
@@ -125,7 +125,7 @@ final class AurotroneIDSettingsModel {
         self.confirmation = nil
         switch confirmation {
         case .migrate:
-            MacAurotroneIDSignInPresenter.shared.present()
+            MacMaxIDSignInPresenter.shared.present()
         case .stopTools: self.run { try await self.stopTools() }
         case .startTools: self.run { try await self.startTools() }
         case .remove: self.run { try await self.removeDevice() }
@@ -163,9 +163,9 @@ final class AurotroneIDSettingsModel {
         }
     }
 
-    private func actions(_ device: MacAurotroneIDDevice) async throws -> AurotroneIDOwnerDeviceActions {
-        let live = try await MacAurotroneIDOperatorRoute.shared.current()
-        return try await AurotroneIDOwnerDeviceActions(
+    private func actions(_ device: MacMaxIDDevice) async throws -> MaxIDOwnerDeviceActions {
+        let live = try await MacMaxIDOperatorRoute.shared.current()
+        return try await MaxIDOwnerDeviceActions(
             tunnel: live.tunnel, hostname: device.hostname, device: self.store.deviceKey(device))
     }
 
@@ -173,22 +173,22 @@ final class AurotroneIDSettingsModel {
         guard var device = self.store.load(), device.memberRole == nil, device.memberAccountID == nil,
               let nodeID = device.nodeEnrollmentID else { return }
         if device.approvedWith == .recoveryV2 {
-            try await MacAurotroneIDOwnerTools.withConnection(device: device, store: self.store) {
+            try await MacMaxIDOwnerTools.withConnection(device: device, store: self.store) {
                 try await $0.stop(id: nodeID)
             }
             guard self.store.load() == device else { return }
             device.nodeEnrollmentID = nil
             self.store.save(device)
-            MacNodeModeCoordinator.shared.deselectAurotroneIDTarget(enrollmentID: nodeID)
-            AurotroneIDV2Credential.forget(enrollmentID: nodeID)
+            MacNodeModeCoordinator.shared.deselectMaxIDTarget(enrollmentID: nodeID)
+            MaxIDV2Credential.forget(enrollmentID: nodeID)
             return
         }
-        let keys = AurotroneIDNodeIdentityKeychainStore(enrollmentID: nodeID, purpose: .node)
-        let node = try await AurotroneIDNodeIdentity.loadOrCreate(store: keys)
+        let keys = MaxIDNodeIdentityKeychainStore(enrollmentID: nodeID, purpose: .node)
+        let node = try await MaxIDNodeIdentity.loadOrCreate(store: keys)
         try await self.actions(device).removeNode(peerKey: node.peerKey)
         device.nodeEnrollmentID = nil
         self.store.save(device)
-        MacNodeModeCoordinator.shared.selectAurotroneIDTarget(nil)
+        MacNodeModeCoordinator.shared.selectMaxIDTarget(nil)
         try? await keys.delete()
     }
 
@@ -197,15 +197,15 @@ final class AurotroneIDSettingsModel {
               device.nodeEnrollmentID == nil else { return }
         if device.approvedWith == .recoveryV2 {
             let description = try await MacNodeModeCoordinator.shared.openAuroIDEnrollmentDescription()
-            self.pendingTools = try await MacAurotroneIDOwnerTools.withConnection(device: device, store: self.store) {
+            self.pendingTools = try await MacMaxIDOwnerTools.withConnection(device: device, store: self.store) {
                 try await $0.request(description: description)
             }
             return
         }
         let nodeID = UUID()
-        let node = try await AurotroneIDNodeIdentity.loadOrCreate(
-            store: AurotroneIDNodeIdentityKeychainStore(enrollmentID: nodeID, purpose: .node))
-        let peer = try await AurotroneIDNodeIdentity.loadOrCreate(store: AurotroneIDNodeIdentityKeychainStore(
+        let node = try await MaxIDNodeIdentity.loadOrCreate(
+            store: MaxIDNodeIdentityKeychainStore(enrollmentID: nodeID, purpose: .node))
+        let peer = try await MaxIDNodeIdentity.loadOrCreate(store: MaxIDNodeIdentityKeychainStore(
             enrollmentID: device.deviceEnrollmentID, purpose: .devicePeer))
         let description = try await MacNodeModeCoordinator.shared.openAuroIDEnrollmentDescription()
         try await self.actions(device).addNode(
@@ -214,12 +214,12 @@ final class AurotroneIDSettingsModel {
             label: String(InstanceIdentity.displayName.prefix(64)),
             description: description)
         // The node route re-verifies W_node in the auro's snapshot before it dials.
-        try await AurotroneIDNodeNativeTrustStore(
+        try await MaxIDNodeNativeTrustStore(
             databaseURL: self.store.databaseURL, enrollmentID: nodeID, assertCurrent: {})
             .adopt(from: device.deviceEnrollmentID, hostname: device.hostname, peerKey: node.peerKey)
         device.nodeEnrollmentID = nodeID
         self.store.save(device)
-        MacNodeModeCoordinator.shared.selectAurotroneIDTarget(self.store.nodeTarget(device))
+        MacNodeModeCoordinator.shared.selectMaxIDTarget(self.store.nodeTarget(device))
     }
 
     func approveTools() {
@@ -228,7 +228,7 @@ final class AurotroneIDSettingsModel {
                 self.pendingTools = nil
                 return
             }
-            let approved = try await MacAurotroneIDOwnerTools.withConnection(device: device, store: self.store) {
+            let approved = try await MacMaxIDOwnerTools.withConnection(device: device, store: self.store) {
                 try await $0.approve(pending)
             }
             guard approved else {
@@ -236,14 +236,14 @@ final class AurotroneIDSettingsModel {
                 return
             }
             guard self.store.load() == device else {
-                AurotroneIDV2Credential.forget(enrollmentID: pending.id)
+                MaxIDV2Credential.forget(enrollmentID: pending.id)
                 throw CancellationError()
             }
             device.nodeEnrollmentID = pending.id
             self.store.save(device)
             self.store.clearPendingNode(pending.id, owner: device.deviceEnrollmentID)
             self.pendingTools = nil
-            MacNodeModeCoordinator.shared.selectAurotroneIDTarget(self.store.nodeTarget(device))
+            MacNodeModeCoordinator.shared.selectMaxIDTarget(self.store.nodeTarget(device))
             MacNodeModeCoordinator.shared.start()
         }
     }
@@ -254,7 +254,7 @@ final class AurotroneIDSettingsModel {
                 self.pendingTools = nil
                 return
             }
-            try await MacAurotroneIDOwnerTools.withConnection(device: device, store: self.store) {
+            try await MacMaxIDOwnerTools.withConnection(device: device, store: self.store) {
                 try await $0.cancel(pending)
             }
             self.store.clearPendingNode(pending.id, owner: device.deviceEnrollmentID)
@@ -268,7 +268,7 @@ final class AurotroneIDSettingsModel {
         defer { self.store.endLocalRemoval(device) }
         do {
             try await self.actions(device).removeDevice()
-        } catch let refused as AurotroneIDOwnerDeviceActionError {
+        } catch let refused as MaxIDOwnerDeviceActionError {
             throw refused
         } catch {
             // The Gateway closes this Mac's connection as part of applying the revocation, so the
@@ -279,7 +279,7 @@ final class AurotroneIDSettingsModel {
     }
 
     /// Whether the auro's verified snapshot no longer lists this Mac's peer key.
-    private func removed(_ device: MacAurotroneIDDevice) async -> Bool {
+    private func removed(_ device: MacMaxIDDevice) async -> Bool {
         guard let enrollment = self.store.operatorEnrollment(), enrollment.id == device.deviceEnrollmentID,
               let credential = try? await enrollment.credential()
         else { return false }
@@ -287,7 +287,7 @@ final class AurotroneIDSettingsModel {
         do {
             _ = try await credential.verifiedTarget()
             return false
-        } catch AurotroneIDNodeEnrollmentError.notAdmitted {
+        } catch MaxIDNodeEnrollmentError.notAdmitted {
             return true
         } catch {
             return false
@@ -295,32 +295,32 @@ final class AurotroneIDSettingsModel {
     }
 
     nonisolated static func message(_ error: Error, auro: String?) -> String? {
-        if let issue = MacAurotroneIDConnectionIssue(error, auro: auro ?? String(localized: "your auro")) {
+        if let issue = MacMaxIDConnectionIssue(error, auro: auro ?? String(localized: "your auro")) {
             return issue.message
         }
         switch error {
-        case let refused as AurotroneIDOwnerDeviceActionError where refused.code == "seq_conflict":
+        case let refused as MaxIDOwnerDeviceActionError where refused.code == "seq_conflict":
             return "The auro changed while this was saved. Try again."
-        case is AurotroneIDOwnerDeviceActionError:
+        case is MaxIDOwnerDeviceActionError:
             return "The auro refused the change. Check that this Mac is still your device."
-        case AurotroneIDNodeEnrollmentError.rollback:
+        case MaxIDNodeEnrollmentError.rollback:
             return "This route does not follow your saved route. Import any missing signed routes in order."
-        case AurotroneIDNodeEnrollmentError.badSignature, AurotroneIDNodeEnrollmentError.rootMismatch:
+        case MaxIDNodeEnrollmentError.badSignature, MaxIDNodeEnrollmentError.rootMismatch:
             return "This route could not be verified against your saved Gateway."
-        case MacAurotroneIDSignInError.cancelled, MacAurotroneIDSignInAgainError.differentAccount:
-            return MacAurotroneIDConnectionIssue.signInFailure(error)
+        case MacMaxIDSignInError.cancelled, MacMaxIDSignInAgainError.differentAccount:
+            return MacMaxIDConnectionIssue.signInFailure(error)
         default:
             return "Couldn’t reach your auro. Check that it’s online, then try again."
         }
     }
 }
 
-struct AurotroneIDSettingsSection: View {
-    let presentation: AurotroneIDSettingsPresentation
-    @Bindable var model: AurotroneIDSettingsModel
+struct MaxIDSettingsSection: View {
+    let presentation: MaxIDSettingsPresentation
+    @Bindable var model: MaxIDSettingsModel
 
     var body: some View {
-        Section("Aurotrone ID") {
+        Section("Max ID") {
             switch self.presentation {
             case let .signIn(removal):
                 if let removal {
@@ -329,17 +329,17 @@ struct AurotroneIDSettingsSection: View {
                 }
                 HStack {
                     self.header(
-                        "Sign in with Aurotrone ID",
+                        "Sign in with Max ID",
                         detail: "Reach your auro from anywhere with your own approval, no VPN or shared token.",
                         icon: "person.crop.circle")
                     Spacer()
-                    Button("Sign in…") { MacAurotroneIDSignInPresenter.shared.present() }
+                    Button("Sign in…") { MacMaxIDSignInPresenter.shared.present() }
                 }
             case let .migrate(auro, route, address):
                 self.header(
-                    "Sign in with Aurotrone ID",
+                    "Sign in with Max ID",
                     detail: """
-                    This Mac reaches \(auro) over \(route). Switch this connection to Aurotrone ID to connect \
+                    This Mac reaches \(auro) over \(route). Switch this connection to Max ID to connect \
                     from anywhere with your own approval, without a VPN or shared token. \(route) itself \
                     keeps running.
                     """,
@@ -433,7 +433,7 @@ struct AurotroneIDSettingsSection: View {
                         detail: "An owner needs to approve this Mac. Open the request to check or cancel it.",
                         icon: "hourglass")
                     Spacer()
-                    Button("Open…") { MacAurotroneIDSignInPresenter.shared.present() }
+                    Button("Open…") { MacMaxIDSignInPresenter.shared.present() }
                 }
             }
             if let error = self.model.error {
@@ -441,7 +441,7 @@ struct AurotroneIDSettingsSection: View {
             }
         }
         .sheet(item: self.$model.confirmation) { confirmation in
-            AurotroneIDConfirmationSheet(kind: confirmation) { self.model.confirm(confirmation) }
+            MaxIDConfirmationSheet(kind: confirmation) { self.model.confirm(confirmation) }
         }
     }
 
@@ -452,7 +452,7 @@ struct AurotroneIDSettingsSection: View {
 
     private func signInAgain(_ auro: String) -> some View {
         HStack {
-            self.plain("Sign in to Aurotrone ID again to keep reaching \(auro) from this Mac.")
+            self.plain("Sign in to Max ID again to keep reaching \(auro) from this Mac.")
                 .font(.callout).foregroundStyle(.secondary)
             Spacer()
             Button("Sign in again…") { self.model.signInAgain() }.disabled(self.model.busy)
@@ -471,9 +471,9 @@ struct AurotroneIDSettingsSection: View {
     }
 }
 
-/// Confirms an Aurotrone ID change to this Mac's access before it is made.
-struct AurotroneIDConfirmationSheet: View {
-    let kind: AurotroneIDSettingsModel.Confirmation
+/// Confirms an Max ID change to this Mac's access before it is made.
+struct MaxIDConfirmationSheet: View {
+    let kind: MaxIDSettingsModel.Confirmation
     let confirm: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -481,20 +481,20 @@ struct AurotroneIDConfirmationSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             switch self.kind {
             case let .migrate(auro, route, address):
-                self.title("Switch \(auro) to Aurotrone ID?")
+                self.title("Switch \(auro) to Max ID?")
                 Text("You’ll sign in and approve this Mac as your device. When it’s approved:")
                     .foregroundStyle(.secondary)
                 self.bullet(
-                    "This Mac’s connection to \(auro) over \(route) (\(address)) is replaced by Aurotrone ID.",
+                    "This Mac’s connection to \(auro) over \(route) (\(address)) is replaced by Max ID.",
                     icon: "arrow.triangle.2.circlepath")
                 self.bullet(
                     """
                     The Gateway token or password saved on this Mac is cleared, so removing this Mac in \
-                    Aurotrone ID fully cuts it off.
+                    Max ID fully cuts it off.
                     """,
                     icon: "key.slash")
                 self.bullet(
-                    "This Mac’s existing node pairing is replaced by its Aurotrone ID node.",
+                    "This Mac’s existing node pairing is replaced by its Max ID node.",
                     icon: "desktopcomputer")
                 self.bullet(
                     """

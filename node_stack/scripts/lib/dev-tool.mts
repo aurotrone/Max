@@ -8,7 +8,7 @@ export function resolveDevTool(
   deps = { resolvePinnedBun, notice: console.error },
 ) {
   const fallback = kind === "format" ? "oxfmt" : "oxlint";
-  const name = kind === "format" ? "AUROTRONE_FORMAT_TOOL" : "AUROTRONE_LINT_TOOL";
+  const name = kind === "format" ? "MAX_FORMAT_TOOL" : "MAX_LINT_TOOL";
   const override = env[name]?.trim();
   if (override && override !== "bun" && override !== fallback) {
     throw new Error(`${name} must be bun or ${fallback}`);
@@ -29,7 +29,7 @@ export function resolveDevTool(
     if (override) {
       throw new Error(`${name}=bun: ${result.reason}`);
     }
-    deps.notice(`[aurotrone] ${result.reason}; using ${fallback}.`);
+    deps.notice(`[max] ${result.reason}; using ${fallback}.`);
   }
   const bin = resolveRepoToolBinPath(fallback);
   return kind === "format"

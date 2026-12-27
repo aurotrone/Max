@@ -45,7 +45,7 @@ const podman = async (args: string[]) =>
 const info = proofImageInspectionSchema.parse(
   JSON.parse(await podman(["image", "inspect", image])),
 )[0]!;
-if (info.Config.Labels["org.aurotrone.mantis.candidate-sha"] !== candidate) {
+if (info.Config.Labels["org.max.mantis.candidate-sha"] !== candidate) {
   throw new Error("Candidate runtime identity mismatch");
 }
 const output = path.resolve(outputArg);
@@ -91,7 +91,7 @@ try {
     "--tmpfs",
     "/root/.cache:rw,nosuid,nodev,noexec,notmpcopyup,size=16m,mode=0700",
     "--env",
-    "AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1",
+    "MAX_ALLOW_INSECURE_PRIVATE_WS=1",
     "--mount",
     `type=bind,source=${scratch},target=/out`,
     harness,
@@ -128,16 +128,16 @@ try {
     "--tmpfs",
     "/state:rw,nosuid,nodev,size=1g",
     "--env",
-    "AUROTRONE_STATE_DIR=/state",
+    "MAX_STATE_DIR=/state",
     "--env",
     "XDG_CACHE_HOME=/state/cache",
     "--env",
-    "AUROTRONE_CONFIG_PATH=/candidate-config.json",
+    "MAX_CONFIG_PATH=/candidate-config.json",
     info.Id,
     "sh",
     "-eu",
     "-c",
-    "mkdir -p /state/state && cp /candidate-pairing.sqlite /state/state/aurotrone.sqlite && exec node dist/entry.js gateway --port 19879",
+    "mkdir -p /state/state && cp /candidate-pairing.sqlite /state/state/max.sqlite && exec node dist/entry.js gateway --port 19879",
   ]);
   await podman(["cp", configPath, `${sut}:/candidate-config.json`]);
   await podman([

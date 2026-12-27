@@ -34,8 +34,8 @@ export function buildProtocolSchemaDocument(params: {
 }) {
   const document = {
     $schema: "http://json-schema.org/draft-07/schema#",
-    $id: "https://aurotrone.ai/protocol.schema.json",
-    title: "Aurotrone Gateway Protocol",
+    $id: "https://max.ai/protocol.schema.json",
+    title: "Max Gateway Protocol",
     description: "Handshake, request/response, and event frames for the Gateway WebSocket.",
     oneOf: FRAME_REFS.map((ref) => ({ $ref: ref })),
     discriminator: {

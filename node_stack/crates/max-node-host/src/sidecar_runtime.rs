@@ -1231,7 +1231,7 @@ pub enum SidecarRuntimeBridgeError {
     InvalidName(String),
     #[error("duplicate sidecar runtime name: {0}")]
     DuplicateName(String),
-    #[error("Aurotrone-owned system command namespace is reserved: {0}")]
+    #[error("Max-owned system command namespace is reserved: {0}")]
     ReservedCommand(String),
     #[error(transparent)]
     Runtime(#[from] RuntimeBuildError),
@@ -1293,7 +1293,7 @@ mod tests {
                 role,
                 name: match role {
                     SidecarPeerRole::Supervisor => "test-supervisor",
-                    SidecarPeerRole::Runtime => "aurotrone-node",
+                    SidecarPeerRole::Runtime => "max-node",
                 }
                 .into(),
                 version: "1.0.0".into(),

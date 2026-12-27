@@ -6,7 +6,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { root as openRoot } from "@aurotrone/fs-safe/root";
+import { root as openRoot } from "@max/fs-safe/root";
 import * as tar from "tar/raw";
 import { collectNodeBootstrapDependencies } from "../src/gateway/worker-environments/node-bootstrap-dependencies.js";
 import { verifyInstalledRuntimeImageInputs } from "./lib/installed-runtime-image-inputs.mjs";
@@ -153,7 +153,7 @@ async function verifyDependencyInput(options: CompositionOptions, runtimeInput: 
       target: { platform: string; arch: string };
     }>(evidence.path);
     if (
-      prior.schema !== "aurotrone.installed-runtime.v1" ||
+      prior.schema !== "max.installed-runtime.v1" ||
       !prior.compositionOnly ||
       !prior.checks.inputInventory ||
       prior.inputs.dependencyManifest.inputVerification.mode !== "full-inventory" ||
@@ -221,7 +221,7 @@ async function materializeClosure(
       ...manifest.dependencies,
       ...manifest.optionalDependencies,
     })) {
-      if (name === "aurotrone") {
+      if (name === "max") {
         continue;
       }
       if (!source) {
@@ -298,7 +298,7 @@ async function materializeClosure(
       }
     }
     const peerDependencies = { ...manifest.peerDependencies };
-    delete peerDependencies.aurotrone;
+    delete peerDependencies.max;
     roots.push({ root, manifest: { ...manifest, peerDependencies }, prefix: `extensions/${id}/` });
   }
   for (const name of dependencyRoots.keys()) {
@@ -493,7 +493,7 @@ export async function composeInstalledRuntime(input: CompositionOptions) {
     const exit = await runManagedCommand({
       bin: process.execPath,
       args: [
-        fileURLToPath(new URL("./check-aurotrone-package-tarball.mjs", import.meta.url)),
+        fileURLToPath(new URL("./check-max-package-tarball.mjs", import.meta.url)),
         "--extract-only",
         workspace,
         packageSha,
@@ -537,7 +537,7 @@ export async function composeInstalledRuntime(input: CompositionOptions) {
   const build = await readJson<RuntimeBuild>(path.join(app, "dist/build-info.json"));
   const sourceBuild = await readJson<RuntimeBuild>(path.join(sourceRoot, "dist/build-info.json"));
   if (
-    manifest.name !== "aurotrone" ||
+    manifest.name !== "max" ||
     !/^[a-f0-9]{40}$/u.test(build.commit) ||
     !build.buildId ||
     manifest.version !== sourceManifest.version ||
@@ -564,7 +564,7 @@ export async function composeInstalledRuntime(input: CompositionOptions) {
   console.error(
     `[compose] dependency closure and helpers: ${Math.round(performance.now() - closureStarted)}ms`,
   );
-  await fs.writeFile(path.join(app, ".aurotrone-lifecycle-pending"), "");
+  await fs.writeFile(path.join(app, ".max-lifecycle-pending"), "");
   await verifyDependencyInput(options, runtimeInput);
   if ((await sha256(options.package)) !== packageSha) {
     throw new Error("Portable input changed during composition");
@@ -606,7 +606,7 @@ export async function composeInstalledRuntime(input: CompositionOptions) {
   ]);
   console.error(`[compose] archive creation: ${Math.round(performance.now() - archiveStarted)}ms`);
   const result = {
-    schema: "aurotrone.installed-runtime.v1",
+    schema: "max.installed-runtime.v1",
     compositionOnly: true,
     runtime: build,
     target: {
@@ -700,7 +700,7 @@ async function resolveInstalledRuntimeComposition(
   }
   const receipt = await readJson<Awaited<ReturnType<typeof composeInstalledRuntime>>>(receiptPath);
   if (
-    receipt.schema !== "aurotrone.installed-runtime.v1" ||
+    receipt.schema !== "max.installed-runtime.v1" ||
     !receipt.compositionOnly ||
     receipt.inputs.portablePackage.sha256 !== options.portablePackageSha256 ||
     receipt.target.platform !== "linux" ||
@@ -719,7 +719,7 @@ async function resolveInstalledRuntimeComposition(
   const build = await readJson<RuntimeBuild>(path.join(appRoot, "dist/build-info.json"));
   const manifest = await readJson<Manifest>(path.join(appRoot, "package.json"));
   if (
-    manifest.name !== "aurotrone" ||
+    manifest.name !== "max" ||
     manifest.version !== build.version ||
     (["version", "commit", "buildId"] as const).some(
       (key) =>
@@ -814,11 +814,11 @@ async function resolveInstalledRuntimeComposition(
   if (errors.length) {
     throw new Error(errors.join("\n"));
   }
-  await fs.access(path.join(appRoot, ".aurotrone-lifecycle-pending"));
+  await fs.access(path.join(appRoot, ".max-lifecycle-pending"));
   return {
     schema: fullInventory
-      ? "aurotrone.installed-runtime.verification.v1"
-      : "aurotrone.installed-runtime.archive-admission.v1",
+      ? "max.installed-runtime.verification.v1"
+      : "max.installed-runtime.archive-admission.v1",
     verification: { mode: fullInventory ? "full-inventory" : "archive-bound" },
     compositionOnly: true,
     compositionRoot,
@@ -848,20 +848,20 @@ export async function resolveInstalledRuntimeImageRecipe(
   const composition = await resolveInstalledRuntimeComposition(options, !archive);
   const dockerfilePath = fileURLToPath(new URL("../Dockerfile", import.meta.url));
   return {
-    schema: "aurotrone.installed-runtime.image-recipe.v1",
+    schema: "max.installed-runtime.image-recipe.v1",
     composition,
     dockerfile: { path: dockerfilePath, sha256: await sha256(dockerfilePath) },
-    target: "aurotrone-runtime",
+    target: "max-runtime",
     buildArgs: {
-      AUROTRONE_RUNTIME_ASSETS: "installed-runtime-assets",
+      MAX_RUNTIME_ASSETS: "installed-runtime-assets",
       ...(archive
         ? {
-            AUROTRONE_INSTALLED_RUNTIME_INPUT: "installed-runtime-archive-input",
-            AUROTRONE_INSTALLED_RUNTIME_SHA256: composition.archive.sha256,
+            MAX_INSTALLED_RUNTIME_INPUT: "installed-runtime-archive-input",
+            MAX_INSTALLED_RUNTIME_SHA256: composition.archive.sha256,
           }
         : {}),
     },
-    namedContexts: { aurotrone_installed_runtime: composition.compositionRoot },
+    namedContexts: { max_installed_runtime: composition.compositionRoot },
     requiredTargetChecks: composition.requiredTargetChecks,
   };
 }

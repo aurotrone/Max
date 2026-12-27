@@ -1,4 +1,4 @@
-//! Reusable transport, security, and connection policy for Rust Aurotrone Gateway clients.
+//! Reusable transport, security, and connection policy for Rust Max Gateway clients.
 
 mod session;
 
@@ -193,7 +193,7 @@ impl ServerCertVerifier for GatewayTlsVerifier {
         ocsp_response: &[u8],
         _now: UnixTime,
     ) -> Result<ServerCertVerified, RustlsError> {
-        // A configured pin replaces CA/hostname trust, matching AurotroneKit. Signature checks
+        // A configured pin replaces CA/hostname trust, matching MaxKit. Signature checks
         // below still prove the peer owns the certificate's private key.
         match &self.trust {
             CertificateTrust::Pinned(expected) => {

@@ -1,40 +1,40 @@
 import CoreGraphics
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import OSLog
 
-struct IOSGatewayChatTransport: AurotroneChatGatewayTransport, AurotroneChatGoalTransport, AurotroneChildStopTransport,
-AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
-    func prepareChildStop(_ target: AurotroneChildStopTarget) async -> AurotroneChildStopAction? {
+struct IOSGatewayChatTransport: MaxChatGatewayTransport, MaxChatGoalTransport, MaxChildStopTransport,
+MaxWorktreeRestoreTransport, ChatPRReaderTransport {
+    func prepareChildStop(_ target: MaxChildStopTarget) async -> MaxChildStopAction? {
         guard let route = await self.currentSessionMutationRoute(),
               let scopes = await self.gateway.currentOperatorScopes(ifCurrentRoute: route),
               target.allows(scopes: scopes),
-              await self.gateway.supportsServerMethod(AurotroneChildStopTarget.method, ifCurrentRoute: route) == true
+              await self.gateway.supportsServerMethod(MaxChildStopTarget.method, ifCurrentRoute: route) == true
         else { return nil }
-        return AurotroneChildStopAction(target: target) {
+        return MaxChildStopAction(target: target) {
             try await self.requestSessionMutation(target.request, ifCurrentRoute: route)
         }
     }
 
-    func prepareComposerReplacement(_ row: AurotroneChatSessionEntry) async -> AurotroneComposerReplacementAccess {
-        let none = AurotroneComposerReplacementAccess(canUnarchive: false, restore: nil)
+    func prepareComposerReplacement(_ row: MaxChatSessionEntry) async -> MaxComposerReplacementAccess {
+        let none = MaxComposerReplacementAccess(canUnarchive: false, restore: nil)
         guard let route = await self.currentSessionMutationRoute(),
               let scopes = await self.gateway.currentOperatorScopes(ifCurrentRoute: route)
         else { return none }
         let patchAdvertised = await self.gateway.supportsServerMethod("sessions.patch", ifCurrentRoute: route) == true
         let canUnarchive = row.isArchived && patchAdvertised &&
-            AurotroneComposerReplacementAccess.allowsUnarchive(row, scopes: scopes)
-        guard let target = AurotroneWorktreeRestoreTarget(row),
+            MaxComposerReplacementAccess.allowsUnarchive(row, scopes: scopes)
+        guard let target = MaxWorktreeRestoreTarget(row),
               target.allows(scopes: scopes),
               await self.gateway.supportsServerMethod(
-                  AurotroneWorktreeRestoreTarget.method,
+                  MaxWorktreeRestoreTarget.method,
                   ifCurrentRoute: route) == true
-        else { return AurotroneComposerReplacementAccess(canUnarchive: canUnarchive, restore: nil) }
-        return AurotroneComposerReplacementAccess(
+        else { return MaxComposerReplacementAccess(canUnarchive: canUnarchive, restore: nil) }
+        return MaxComposerReplacementAccess(
             canUnarchive: canUnarchive,
-            restore: AurotroneWorktreeRestoreAction(target: target) {
+            restore: MaxWorktreeRestoreAction(target: target) {
                 try await self.requestSessionMutation(target.request, ifCurrentRoute: route)
             })
     }
@@ -51,7 +51,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         guard let route = await self.currentSessionMutationRoute(),
               await self.gateway.supportsServerMethod(method, ifCurrentRoute: route) == true else { return nil }
         var params: [String: AnyCodable] = ["url": .init(url), "section": .init("checks")]
-        if let agent = AurotroneChatSessionKey.agentID(from: sessionKey) ?? self
+        if let agent = MaxChatSessionKey.agentID(from: sessionKey) ?? self
             .chatGatewayAgentID { params["agentId"] = .init(agent) }
         if scoped { params["sessionKey"] = .init(sessionKey) }
         return try await self.gateway.request(
@@ -66,7 +66,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
               await self.gateway.supportsServerMethod(method, ifCurrentRoute: route) == true else { return nil }
         var params: [String: AnyCodable] = ["url": .init(url), "section": .init("overview")]
         if refresh { params["refresh"] = .init(true) }
-        if let agent = AurotroneChatSessionKey.agentID(from: sessionKey) ?? self
+        if let agent = MaxChatSessionKey.agentID(from: sessionKey) ?? self
             .chatGatewayAgentID { params["agentId"] = .init(agent) }
         if scoped { params["sessionKey"] = .init(sessionKey) }
         let data = try await self.gateway.request(
@@ -98,9 +98,9 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         return await (update == true, clear == true)
     }
 
-    func mutateGoal(_ mutation: AurotroneChatGoalMutation) async throws -> Data {
+    func mutateGoal(_ mutation: MaxChatGoalMutation) async throws -> Data {
         guard let route = await self.currentSessionMutationRoute() else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
         return try await self.requestSessionMutation(mutation.request, ifCurrentRoute: route)
     }
@@ -109,11 +109,11 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         self.globalAgentId
     }
 
-    func requestChatGateway(_ request: AurotroneChatGatewayRequest) async throws -> Data {
+    func requestChatGateway(_ request: MaxChatGatewayRequest) async throws -> Data {
         try await self.gateway.request(request)
     }
 
-    static let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "ios.chat.transport")
+    static let logger = Logger(subsystem: "ai.maxfoundation.app", category: "ios.chat.transport")
 
     static let historyPageMaxBytes = 256 * 1024
     let gateway: GatewayNodeSession
@@ -123,7 +123,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
     private let widgetGateway: GatewayNodeSession?
     private(set) var globalAgentId: String?
     let outboxGatewayID: String?
-    typealias ImageCacheContext = (cache: AurotroneChatMediaCache, gatewayID: String, binding: String)
+    typealias ImageCacheContext = (cache: MaxChatMediaCache, gatewayID: String, binding: String)
     typealias ImageCacheProvider = @MainActor @Sendable () async -> ImageCacheContext?
     let imageCacheProvider: ImageCacheProvider?
     let mediaArtifactLoader: IOSMediaArtifactLoader?
@@ -133,7 +133,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         true
     }
 
-    func scoped(toAgentID agentID: String) -> (any AurotroneChatTransport)? {
+    func scoped(toAgentID agentID: String) -> (any MaxChatTransport)? {
         var scoped = self
         scoped.globalAgentId = agentID.trimmedNonEmpty?.lowercased()
         return scoped
@@ -166,7 +166,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             owner: self.subscriptionOwner, target: self.sessionTarget(for: sessionKey), gateway: self.gateway)
     }
 
-    func subscribeWithOpeningPage(sessionKey: String) async throws -> AurotroneChatOpeningPage? {
+    func subscribeWithOpeningPage(sessionKey: String) async throws -> MaxChatOpeningPage? {
         try await self.subscriptions.update(
             owner: self.subscriptionOwner,
             target: self.sessionTarget(for: sessionKey),
@@ -174,7 +174,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             requestingOpeningPage: true)
     }
 
-    func setViewedSession(_ target: AurotroneChatSessionTarget?, owner: UUID) async {
+    func setViewedSession(_ target: MaxChatSessionTarget?, owner: UUID) async {
         await self.viewers.update(owner: owner, target: target, gateway: self.gateway)
     }
 
@@ -182,7 +182,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         _ = try? await self.subscriptions.update(owner: self.subscriptionOwner, target: nil, gateway: self.gateway)
     }
 
-    func acquireOutboxRouteLease() async -> AurotroneChatTransportRouteLeaseResult {
+    func acquireOutboxRouteLease() async -> MaxChatTransportRouteLeaseResult {
         guard let outboxGatewayID,
               let route = await gateway.currentRoute(ifGatewayID: outboxGatewayID)
         else { return .unavailable(reason: nil) }
@@ -192,7 +192,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         else { return .unavailable(reason: nil) }
         guard supportsRoutingContract else {
             return .unavailable(
-                reason: AurotroneChatTransportUpgradeMessage.routingContract,
+                reason: MaxChatTransportUpgradeMessage.routingContract,
                 allowsLiveSend: true)
         }
         let supportsInputCustody = await gateway.supportsServerCapability(
@@ -205,7 +205,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         guard let routingContract = try? await self.sessionRoutingContract(ifCurrentRoute: route)
         else { return .unavailable(reason: nil) }
         let limits = await gateway.currentAttachmentLimits(ifCurrentRoute: route) ?? .legacyClientFallback
-        var prepareVideo: AurotroneChatTransportRouteLease.PrepareVideo?
+        var prepareVideo: MaxChatTransportRouteLease.PrepareVideo?
         if let loader = self.sourceResourceLoader, limits.maxVideoUploadBytes != nil,
            await loader.supportsVideoUpload(route)
         {
@@ -220,7 +220,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
                     route: route)
             }
         }
-        return .available(AurotroneChatTransportRouteLease(
+        return .available(MaxChatTransportRouteLease(
             sendTargetedMessage: { key, target, text, thinking, id, attachments in
                 try await self.sendMessage(
                     sessionKey: key,
@@ -251,9 +251,9 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             prepareVideo: prepareVideo))
     }
 
-    func acquireSwarmRouteLease() async -> AurotroneChatSwarmRouteLease? {
+    func acquireSwarmRouteLease() async -> MaxChatSwarmRouteLease? {
         guard let route = await currentSessionMutationRoute() else { return nil }
-        return AurotroneChatSwarmRouteLease(
+        return MaxChatSwarmRouteLease(
             isEnabled: { sessionKey in
                 try await self.isSwarmEnabled(sessionKey: sessionKey, ifCurrentRoute: route)
             },
@@ -262,9 +262,9 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             })
     }
 
-    func acquireSessionSettingsRouteLease() async -> AurotroneChatSessionSettingsRouteLease? {
+    func acquireSessionSettingsRouteLease() async -> MaxChatSessionSettingsRouteLease? {
         guard let route = await currentSessionMutationRoute() else { return nil }
-        return AurotroneChatSessionSettingsRouteLease { sessionKey, agentID, patch in
+        return MaxChatSessionSettingsRouteLease { sessionKey, agentID, patch in
             try await self.patchSessionSettings(
                 sessionKey: sessionKey,
                 agentID: agentID,
@@ -273,12 +273,12 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         }
     }
 
-    func acquireSessionMutationRouteLease() async -> AurotroneChatSessionMutationRouteLease? {
+    func acquireSessionMutationRouteLease() async -> MaxChatSessionMutationRouteLease? {
         guard let route = await currentSessionMutationRoute() else { return nil }
         let unreadAckContract = await gateway.supportsServerCapability(
             .sessionUnreadAckContract,
             ifCurrentRoute: route)
-        return AurotroneChatSessionMutationRouteLease(
+        return MaxChatSessionMutationRouteLease(
             sessionTarget: { self.sessionTarget(for: $0) },
             unreadAckContract: unreadAckContract,
             request: { request in
@@ -286,14 +286,14 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             })
     }
 
-    func acquireNewSessionRouteLease() async -> AurotroneChatNewSessionRouteLease? {
+    func acquireNewSessionRouteLease() async -> MaxChatNewSessionRouteLease? {
         guard let route = await currentSessionMutationRoute() else { return nil }
-        let request: @Sendable (AurotroneChatGatewayRequest) async throws -> Data = { request in
+        let request: @Sendable (MaxChatGatewayRequest) async throws -> Data = { request in
             try await self.requestSessionMutation(request, ifCurrentRoute: route)
         }
-        return AurotroneChatNewSessionRouteLease(
+        return MaxChatNewSessionRouteLease(
             loadAgents: { onUpdate in
-                try await AurotroneChatAgentsListResponse.load(
+                try await MaxChatAgentsListResponse.load(
                     request: request,
                     isCurrent: { await self.gateway.currentRoute() == route },
                     onUpdate: onUpdate)
@@ -307,7 +307,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
                     worktree: worktree,
                     worktreeBaseRef: worktreeBaseRef)
                 let data = try await request(createRequest)
-                return try JSONDecoder().decode(AurotroneChatCreateSessionResponse.self, from: data)
+                return try JSONDecoder().decode(MaxChatCreateSessionResponse.self, from: data)
             })
     }
 
@@ -322,19 +322,19 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         ifCurrentRoute route: GatewayNodeSessionRoute) async throws -> String
     {
         let data = try await gateway.request(
-            AurotroneChatGatewayRequests.agentsList(),
+            MaxChatGatewayRequests.agentsList(),
             ifCurrentRoute: route)
-        return try AurotroneChatGatewayPayloadCodec.decodeSessionRoutingIdentity(data).contract
+        return try MaxChatGatewayPayloadCodec.decodeSessionRoutingIdentity(data).contract
     }
 
-    typealias SessionTarget = AurotroneChatSessionTarget
+    typealias SessionTarget = MaxChatSessionTarget
 
     static func sessionTarget(
         for rawSessionKey: String,
         selectedAgentID: String?,
         overrideAgentID: String? = nil) -> SessionTarget
     {
-        AurotroneChatSessionTarget.resolve(
+        MaxChatSessionTarget.resolve(
             rawSessionKey,
             selectedAgentID: selectedAgentID,
             overrideAgentID: overrideAgentID,
@@ -352,7 +352,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
     }
 
     private func requestSessionMutation(
-        _ request: AurotroneChatGatewayRequest,
+        _ request: MaxChatGatewayRequest,
         ifCurrentRoute route: GatewayNodeSessionRoute) async throws -> Data
     {
         try await self.gateway.request(
@@ -367,7 +367,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         agentID: String?,
         parentSessionKey: String?,
         worktree: Bool?,
-        worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
+        worktreeBaseRef: String?) async throws -> MaxChatCreateSessionResponse
     {
         let request = self.createSessionRequest(
             key: key,
@@ -377,7 +377,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             worktree: worktree,
             worktreeBaseRef: worktreeBaseRef)
         let res = try await gateway.request(request)
-        return try JSONDecoder().decode(AurotroneChatCreateSessionResponse.self, from: res)
+        return try JSONDecoder().decode(MaxChatCreateSessionResponse.self, from: res)
     }
 
     private func createSessionRequest(
@@ -386,14 +386,14 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         agentID: String?,
         parentSessionKey: String?,
         worktree: Bool?,
-        worktreeBaseRef: String?) -> AurotroneChatGatewayRequest
+        worktreeBaseRef: String?) -> MaxChatGatewayRequest
     {
         let target = self.sessionTarget(for: key, overrideAgentID: agentID)
         let parentTarget = parentSessionKey.map { self.sessionTarget(for: $0) }
         let explicitAgentID = agentID?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
-        return AurotroneChatGatewayRequests.createSession(
+        return MaxChatGatewayRequests.createSession(
             key: target.sessionKey,
             agentID: explicitAgentID?.isEmpty == false
                 ? explicitAgentID
@@ -407,7 +407,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
     func listSessions(
         limit: Int?,
         search: String?,
-        archived: Bool) async throws -> AurotroneChatSessionsListResponse
+        archived: Bool) async throws -> MaxChatSessionsListResponse
     {
         try await self.listSessions(limit: limit, search: search, archived: archived, agentID: self.globalAgentId)
     }
@@ -416,27 +416,27 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         limit: Int?,
         search: String?,
         archived: Bool,
-        agentID: String?) async throws -> AurotroneChatSessionsListResponse
+        agentID: String?) async throws -> MaxChatSessionsListResponse
     {
-        let request = AurotroneChatGatewayRequests.sessionsList(
+        let request = MaxChatGatewayRequests.sessionsList(
             limit: limit,
             search: search,
             archived: archived,
             agentID: agentID)
         let res = try await gateway.request(request)
-        return try AurotroneChatGatewayPayloadCodec.decodeSessionsList(res, agentID: agentID)
+        return try MaxChatGatewayPayloadCodec.decodeSessionsList(res, agentID: agentID)
     }
 
-    func listChildSessions(parentKey: String) async throws -> AurotroneChatChildSessionsResult {
+    func listChildSessions(parentKey: String) async throws -> MaxChatChildSessionsResult {
         try await self.listChildSessions(parentKey: parentKey, ifCurrentRoute: nil)
     }
 
     private func listChildSessions(
         parentKey: String,
-        ifCurrentRoute route: GatewayNodeSessionRoute?) async throws -> AurotroneChatChildSessionsResult
+        ifCurrentRoute route: GatewayNodeSessionRoute?) async throws -> MaxChatChildSessionsResult
     {
-        try await AurotroneChatChildSessionPager.collect { offset in
-            let request = AurotroneChatGatewayRequests.sessionsList(
+        try await MaxChatChildSessionPager.collect { offset in
+            let request = MaxChatGatewayRequests.sessionsList(
                 limit: 10000,
                 search: nil,
                 archived: false,
@@ -446,16 +446,16 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
                 offset: offset,
                 configuredAgentsOnly: true)
             let data = try await gateway.request(request, ifCurrentRoute: route)
-            return try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: data)
+            return try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: data)
         }
     }
 
-    func listModels(agentID: String?) async throws -> [AurotroneChatModelChoice] {
-        let response = try await gateway.request(AurotroneChatGatewayRequests.modelsList(agentID: agentID))
-        return try AurotroneChatGatewayPayloadCodec.decodeModelChoices(response)
+    func listModels(agentID: String?) async throws -> [MaxChatModelChoice] {
+        let response = try await gateway.request(MaxChatGatewayRequests.modelsList(agentID: agentID))
+        return try MaxChatGatewayPayloadCodec.decodeModelChoices(response)
     }
 
-    func acquireModelSignInContext(agentID: String?) async -> AurotroneChatModelSignInContext? {
+    func acquireModelSignInContext(agentID: String?) async -> MaxChatModelSignInContext? {
         guard let route = await self.currentSessionMutationRoute(),
               await self.gateway.supportsServerMethod("models.authLogin", ifCurrentRoute: route) == true,
               let agentID = agentID ?? self.globalAgentId
@@ -466,7 +466,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         async let probeMethod = gateway.supportsServerMethod("models.probe", ifCurrentRoute: route)
         async let logoutMethod = gateway.supportsServerMethod("models.authLogout", ifCurrentRoute: route)
         let (key, probe, logout) = await (keyMethod, probeMethod, logoutMethod)
-        return AurotroneChatModelSignInContext(
+        return MaxChatModelSignInContext(
             agentID: agentID,
             canRemoveSignIn: scopes.contains("operator.admin") && logout == true,
             canStartSignIn: scopes.contains("operator.admin"),
@@ -474,7 +474,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             canCheckConnection: scopes.contains("operator.admin") && probe == true,
             request: { method, params in
                 try await gateway.request(
-                    AurotroneChatGatewayRequest(method: method, params: params, timeoutMs: 26 * 60 * 1000),
+                    MaxChatGatewayRequest(method: method, params: params, timeoutMs: 26 * 60 * 1000),
                     ifCurrentRoute: route)
             },
             isCurrent: { await gateway.supportsServerMethod("models.authLogin", ifCurrentRoute: route) == true })
@@ -482,7 +482,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
 
     func loadModelCatalog(
         sessionKey: String,
-        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
+        agentID: String?) async throws -> MaxChatModelCatalogSnapshot
     {
         guard let route = await self.currentSessionMutationRoute() else {
             throw CancellationError()
@@ -491,12 +491,12 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             .publishedModelCatalog,
             ifCurrentRoute: route) == true
         else {
-            return AurotroneChatModelCatalogSnapshot(choices: [], availabilityIsSessionScoped: false)
+            return MaxChatModelCatalogSnapshot(choices: [], availabilityIsSessionScoped: false)
         }
-        let request = AurotroneChatGatewayRequests.modelsList(
+        let request = MaxChatGatewayRequests.modelsList(
             agentID: agentID ?? self.globalAgentId, sessionKey: sessionKey)
         let response = try await self.gateway.request(request, ifCurrentRoute: route)
-        return try AurotroneChatGatewayPayloadCodec.decodeModelCatalog(response)
+        return try MaxChatGatewayPayloadCodec.decodeModelCatalog(response)
     }
 
     func isSwarmEnabled(sessionKey: String) async throws -> Bool {
@@ -507,7 +507,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         sessionKey: String,
         ifCurrentRoute route: GatewayNodeSessionRoute?) async throws -> Bool
     {
-        let request = AurotroneChatGatewayRequests.chatMetadata(
+        let request = MaxChatGatewayRequests.chatMetadata(
             sessionKey: sessionKey,
             fallbackAgentID: self.globalAgentId,
             includeModels: false)
@@ -518,12 +518,12 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             where error.method == "chat.metadata" && error.code == "INVALID_REQUEST" &&
             error.message == "invalid chat.metadata params: at root: unexpected property 'includeModels'"
         {
-            let legacyRequest = AurotroneChatGatewayRequests.chatMetadata(
+            let legacyRequest = MaxChatGatewayRequests.chatMetadata(
                 sessionKey: sessionKey,
                 fallbackAgentID: self.globalAgentId)
             response = try await self.gateway.request(legacyRequest, ifCurrentRoute: route)
         }
-        return try JSONDecoder().decode(AurotroneChatMetadataCapabilities.self, from: response).swarmEnabled
+        return try JSONDecoder().decode(MaxChatMetadataCapabilities.self, from: response).swarmEnabled
     }
 
     func setSessionModel(sessionKey: String, model: String?) async throws {
@@ -533,7 +533,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
     func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
+        patch: MaxChatSessionSettingsPatch) async throws -> MaxChatModelPatchResult?
     {
         try await self.patchSessionSettings(
             sessionKey: sessionKey,
@@ -545,8 +545,8 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
     private func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: AurotroneChatSessionSettingsPatch,
-        ifCurrentRoute expectedRoute: GatewayNodeSessionRoute?) async throws -> AurotroneChatModelPatchResult?
+        patch: MaxChatSessionSettingsPatch,
+        ifCurrentRoute expectedRoute: GatewayNodeSessionRoute?) async throws -> MaxChatModelPatchResult?
     {
         let fallbackRoute: GatewayNodeSessionRoute? = if patch.requiresSessionSettingsContract, expectedRoute == nil {
             await self.currentSessionMutationRoute()
@@ -560,7 +560,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             (settingsContract: false, settingsCAS: false)
         }
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let request = try AurotroneChatGatewayRequests.patchSessionSettings(
+        let request = try MaxChatGatewayRequests.patchSessionSettings(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             patch: patch,
@@ -577,8 +577,8 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         return try Self.decodeModelPatchResult(response)
     }
 
-    static func decodeModelPatchResult(_ data: Data) throws -> AurotroneChatModelPatchResult {
-        try JSONDecoder().decode(AurotroneChatModelPatchResult.self, from: data)
+    static func decodeModelPatchResult(_ data: Data) throws -> MaxChatModelPatchResult {
+        try JSONDecoder().decode(MaxChatModelPatchResult.self, from: data)
     }
 
     func patchSession(
@@ -592,7 +592,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         unread: Bool? = nil) async throws
     {
         guard let routeLease = await acquireSessionMutationRouteLease() else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
         try await routeLease.patchSession(
             key: key,
@@ -607,37 +607,37 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
 
     func forkSession(parentKey: String, fromLastCompleted: Bool, agentID: String?) async throws -> String {
         let target = self.sessionTarget(for: parentKey, overrideAgentID: agentID)
-        let childAgentID = target.agentID ?? AurotroneChatSessionKey.agentID(from: target.sessionKey)
-        let request = AurotroneChatGatewayRequests.forkSession(
+        let childAgentID = target.agentID ?? MaxChatSessionKey.agentID(from: target.sessionKey)
+        let request = MaxChatGatewayRequests.forkSession(
             parentSessionKey: target.sessionKey,
             agentID: childAgentID,
             fromLastCompleted: fromLastCompleted)
         let response = try await gateway.request(request)
-        return try JSONDecoder().decode(AurotroneChatCreateSessionResponse.self, from: response).key
+        return try JSONDecoder().decode(MaxChatCreateSessionResponse.self, from: response).key
     }
 
     func compactSession(sessionKey: String) async throws {
         let target = self.sessionTarget(for: sessionKey)
-        let request = AurotroneChatGatewayRequests.compactSession(
+        let request = MaxChatGatewayRequests.compactSession(
             sessionKey: target.sessionKey,
             agentID: target.agentID)
         let response = try await gateway.request(request)
-        try AurotroneSessionsCompactResponse.requireSuccess(from: response)
+        try MaxSessionsCompactResponse.requireSuccess(from: response)
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         try await self.requestHistory(
             sessionKey: sessionKey, agentID: nil, maxBytes: Self.historyPageMaxBytes, ifCurrentRoute: nil)
     }
 
-    func requestHistory(sessionKey: String, cursor: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String, cursor: String) async throws -> MaxChatHistoryPayload {
         try await self.requestHistory(sessionKey: sessionKey, cursor: cursor, inputRunIDs: [])
     }
 
     func requestHistory(
         sessionKey: String,
         cursor: String?,
-        inputRunIDs: [String]) async throws -> AurotroneChatHistoryPayload
+        inputRunIDs: [String]) async throws -> MaxChatHistoryPayload
     {
         let route = cursor == nil ? nil : await self.gateway.currentRoute()
         if cursor != nil, route == nil { throw CancellationError() }
@@ -658,7 +658,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         cursor: String?,
         inputRunIDs: [String],
         maxBytes: Int? = nil,
-        route: GatewayNodeSessionRoute?) async throws -> AurotroneChatHistoryPayload
+        route: GatewayNodeSessionRoute?) async throws -> MaxChatHistoryPayload
     {
         do {
             return try await self.requestHistory(
@@ -691,12 +691,12 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         // The Gateway keys snapshots by the canonical agent-scoped key, as the Mac's hover cards send it.
         let keys = sessionKeys.map { key in
             let target = self.sessionTarget(for: key)
-            guard AurotroneChatSessionKey.agentID(from: target.sessionKey) == nil, let agent = target.agentID
+            guard MaxChatSessionKey.agentID(from: target.sessionKey) == nil, let agent = target.agentID
             else { return target.sessionKey }
             return "agent:\(agent):\(target.sessionKey)"
         }
         let data = try await self.gateway.request(
-            AurotroneChatGatewayRequests.sessionPullRequestsSubscribe(sessionKeys: keys),
+            MaxChatGatewayRequests.sessionPullRequestsSubscribe(sessionKeys: keys),
             ifCurrentRoute: route)
         struct Receipt: Decodable { let subscribed: Bool? }
         return (try? JSONDecoder().decode(Receipt.self, from: data))?.subscribed ?? true
@@ -715,17 +715,17 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
 
     func fetchProgressCard(sessionKey: String, agentID: String?) async throws -> ProgressCard? {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let data = try await self.progressCardRequest(AurotroneChatGatewayRequests.progressCardGet(
+        let data = try await self.progressCardRequest(MaxChatGatewayRequests.progressCardGet(
             sessionKey: target.sessionKey,
             agentID: target.agentID))
-        return try AurotroneChatGatewayPayloadCodec.decodeProgressCard(
+        return try MaxChatGatewayPayloadCodec.decodeProgressCard(
             data,
-            agentID: AurotroneChatSessionKey.agentID(from: target.sessionKey) ?? target.agentID)
+            agentID: MaxChatSessionKey.agentID(from: target.sessionKey) ?? target.agentID)
     }
 
     func clearProgressCard(sessionKey: String, agentID: String?, expectedRevision: Int) async throws {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        _ = try await self.progressCardRequest(AurotroneChatGatewayRequests.progressCardClear(
+        _ = try await self.progressCardRequest(MaxChatGatewayRequests.progressCardClear(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             expectedRevision: expectedRevision))
@@ -734,36 +734,36 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
     func refreshProgressCard(
         sessionKey: String,
         agentID: String?,
-        idempotencyKey: String) async throws -> AurotroneChatProgressCardRefreshResult
+        idempotencyKey: String) async throws -> MaxChatProgressCardRefreshResult
     {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let data = try await self.progressCardRequest(AurotroneChatGatewayRequests.progressCardRefresh(
+        let data = try await self.progressCardRequest(MaxChatGatewayRequests.progressCardRefresh(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             idempotencyKey: idempotencyKey))
-        return try AurotroneChatGatewayPayloadCodec.decodeProgressCardRefresh(data)
+        return try MaxChatGatewayPayloadCodec.decodeProgressCardRefresh(data)
     }
 
-    private func progressCardRequest(_ request: AurotroneChatGatewayRequest) async throws -> Data {
+    private func progressCardRequest(_ request: MaxChatGatewayRequest) async throws -> Data {
         guard let route = await self.currentSessionMutationRoute() else { throw CancellationError() }
         if request.params["agentId"] != nil {
             guard let supported = await self.gateway.supportsServerCapability(
                 .progressCardAgentScope,
                 ifCurrentRoute: route) else { throw CancellationError() }
             guard supported else {
-                throw AurotroneChatProgressCardError.ownerScopeUnavailable
+                throw MaxChatProgressCardError.ownerScopeUnavailable
             }
         }
         return try await self.gateway.request(request, ifCurrentRoute: route)
     }
 
-    func acquireReactionsRouteLease() async -> AurotroneChatReactionsRouteLease? {
+    func acquireReactionsRouteLease() async -> MaxChatReactionsRouteLease? {
         guard let route = await self.currentSessionMutationRoute(),
               let facts = await self.gateway.currentReactionAccess(ifCurrentRoute: route)
         else { return nil }
         return self.reactionsRouteLease(
             routeID: facts.routeID,
-            access: AurotroneChatReactionAccess(
+            access: MaxChatReactionAccess(
                 role: facts.role,
                 scopes: facts.scopes,
                 sessionCap: facts.sessionCap,
@@ -775,12 +775,12 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             })
     }
 
-    func acquireCollaborationRouteLease() async -> AurotroneChatCollaborationRouteLease? {
+    func acquireCollaborationRouteLease() async -> MaxChatCollaborationRouteLease? {
         guard let route = await self.currentSessionMutationRoute(),
               let facts = await self.gateway.currentReactionAccess(ifCurrentRoute: route)
         else { return nil }
         let gateway = self.gateway
-        return await AurotroneChatCollaborationRouteLease(
+        return await MaxChatCollaborationRouteLease(
             routeID: facts.routeID,
             methods: facts.methods,
             userID: facts.userID,
@@ -794,11 +794,11 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
 
     func resolveInlineWidgetResource(
         path: String,
-        replacing failedResource: AurotroneChatWidgetResource?) async -> AurotroneChatWidgetResource?
+        replacing failedResource: MaxChatWidgetResource?) async -> MaxChatWidgetResource?
     {
         let gateway = self.gateway
         let widgetGateway = self.widgetGateway
-        return await AurotroneChatWidgetURLResolver.resolveResource(
+        return await MaxChatWidgetURLResolver.resolveResource(
             target: path,
             replacing: failedResource,
             currentSurfaceRoutes: {
@@ -816,7 +816,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             })
     }
 
-    func loadSourceContext() async -> AurotroneChatSourceContext? {
+    func loadSourceContext() async -> MaxChatSourceContext? {
         guard let route = await currentSessionMutationRoute() else { return nil }
         return await self.sourceResourceLoader?.loadContext(ifCurrentRoute: route)
     }
@@ -831,8 +831,8 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         return await self.sourceResourceLoader?.loadFavicon(host: host, ifCurrentRoute: route)
     }
 
-    func loadImageThumbnail(sessionKey: String, artifactId: String) async throws -> AurotroneChatMediaData? {
-        if let source = AurotroneChatInboundMedia.canonicalSource(artifactId) {
+    func loadImageThumbnail(sessionKey: String, artifactId: String) async throws -> MaxChatMediaData? {
+        if let source = MaxChatInboundMedia.canonicalSource(artifactId) {
             guard let route = await gateway.currentRoute() else { return nil }
             let target = self.sessionTarget(for: sessionKey)
             return await self.sourceResourceLoader?.loadInboundImage(
@@ -843,12 +843,12 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
                 agentID: target.agentID,
                 ifCurrentRoute: route)
         }
-        guard AurotroneChatMediaKind.image.acceptsManagedArtifactID(artifactId), let mediaArtifactLoader,
+        guard MaxChatMediaKind.image.acceptsManagedArtifactID(artifactId), let mediaArtifactLoader,
               let route = await gateway.currentRoute(),
               let gatewayID = await gateway.currentGatewayID(ifCurrentRoute: route)
         else { return nil }
         let target = self.sessionTarget(for: sessionKey)
-        let request = AurotroneChatGatewayRequests.artifactDownload(
+        let request = MaxChatGatewayRequests.artifactDownload(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             artifactId: artifactId,
@@ -865,12 +865,12 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
     func loadMediaArtifact(
         sessionKey: String,
         artifactId: String,
-        kind: AurotroneChatMediaKind,
-        playback: AurotroneChatPlaybackMode?) async throws -> AurotroneChatLoadedMedia?
+        kind: MaxChatMediaKind,
+        playback: MaxChatPlaybackMode?) async throws -> MaxChatLoadedMedia?
     {
         // A user's upload is not an artifact; history names it `media://inbound/<id>`. The transcript
         // reads its thumbnail; `.native` asks for the bytes as uploaded, for the viewer.
-        if kind == .file, let source = AurotroneChatInboundMedia.canonicalSource(artifactId) {
+        if kind == .file, let source = MaxChatInboundMedia.canonicalSource(artifactId) {
             guard let route = await gateway.currentRoute() else { return nil }
             let target = self.sessionTarget(for: sessionKey)
             return try await self.sourceResourceLoader?.inboundMedia(
@@ -882,9 +882,9 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
                 agentID: target.agentID,
                 ifNoneMatch: nil,
                 ifCurrentRoute: route)
-                .map(AurotroneChatLoadedMedia.data)
+                .map(MaxChatLoadedMedia.data)
         }
-        if kind == .image, let source = AurotroneChatInboundMedia.canonicalSource(artifactId) {
+        if kind == .image, let source = MaxChatInboundMedia.canonicalSource(artifactId) {
             guard let route = await gateway.currentRoute() else { return nil }
             let target = self.sessionTarget(for: sessionKey)
             return await self.sourceResourceLoader?.loadInboundImage(
@@ -893,7 +893,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
                 sessionKey: target.sessionKey,
                 agentID: target.agentID,
                 ifCurrentRoute: route)
-                .map(AurotroneChatLoadedMedia.data)
+                .map(MaxChatLoadedMedia.data)
         }
         guard kind.acceptsManagedArtifactID(artifactId),
               let mediaArtifactLoader,
@@ -901,7 +901,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
               let gatewayID = await gateway.currentGatewayID(ifCurrentRoute: route)
         else { return nil }
         let target = self.sessionTarget(for: sessionKey)
-        let request = AurotroneChatGatewayRequests.artifactDownload(
+        let request = MaxChatGatewayRequests.artifactDownload(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             artifactId: artifactId)
@@ -910,7 +910,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         guard response.artifact.id == artifactId,
               await self.gateway.currentRoute() == route else { throw CancellationError() }
         if kind != .image, let context = await self.imageCacheProvider?(), context.gatewayID == gatewayID {
-            let key = AurotroneChatMediaCacheKey(
+            let key = MaxChatMediaCacheKey(
                 gatewayID: gatewayID,
                 credentialBinding: context.binding,
                 sessionKey: target.sessionKey,
@@ -921,7 +921,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             let stored = try? await context.cache.cachedMedia(key)
             let cached = stored
                 .flatMap { kind.acceptsMIMEType($0.mimeType) && $0.data.count <= kind.maximumDownloadBytes ? $0 : nil }
-            let loaded: AurotroneChatLoadedMedia
+            let loaded: MaxChatLoadedMedia
             do {
                 loaded = try await mediaArtifactLoader.load(
                     response: response,
@@ -941,7 +941,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
             }
             return loaded
         }
-        let loaded: AurotroneChatLoadedMedia = if kind == .image, playback == nil {
+        let loaded: MaxChatLoadedMedia = if kind == .image, playback == nil {
             try await mediaArtifactLoader.transcriptImage(from: response, expectedGatewayID: gatewayID)
         } else {
             try await mediaArtifactLoader.load(
@@ -954,7 +954,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
     func resolveInlineWidgetURL(path: String, replacing failedURL: URL?) async -> URL? {
         await self.resolveInlineWidgetResource(
             path: path,
-            replacing: failedURL.map { AurotroneChatWidgetResource(url: $0) })?.url
+            replacing: failedURL.map { MaxChatWidgetResource(url: $0) })?.url
     }
 
     func requestHistory(
@@ -963,10 +963,10 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         inputRunIDs: [String]? = nil,
         cursor: String? = nil,
         maxBytes: Int? = nil,
-        ifCurrentRoute expectedRoute: GatewayNodeSessionRoute?) async throws -> AurotroneChatHistoryPayload
+        ifCurrentRoute expectedRoute: GatewayNodeSessionRoute?) async throws -> MaxChatHistoryPayload
     {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let request = AurotroneChatGatewayRequests.history(
+        let request = MaxChatGatewayRequests.history(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             inputRunIDs: inputRunIDs,
@@ -986,7 +986,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
                     params: params,
                     timeoutMs: request.timeoutMs,
                     ifCurrentRoute: route,
-                    as: AurotroneChatHistoryPayload.self)
+                    as: MaxChatHistoryPayload.self)
                 if cursor == nil, params["maxBytes"] != nil,
                    Self.requiresDefaultOpeningHistoryWindow(payload)
                 {
@@ -1003,11 +1003,11 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         }
     }
 
-    static func requiresDefaultOpeningHistoryWindow(_ payload: AurotroneChatHistoryPayload) -> Bool {
+    static func requiresDefaultOpeningHistoryWindow(_ payload: MaxChatHistoryPayload) -> Bool {
         // Keep the former window when the cap clips live text, a complete display group, or unpageable rows.
         if payload.inFlightRun != nil || (payload.hasMore == true && payload.olderCursor == nil) { return true }
         return payload.messages?.contains {
-            $0.dictionaryValue?["__aurotrone"]?.dictionaryValue?["reason"]?.stringValue == "oversized"
+            $0.dictionaryValue?["__max"]?.dictionaryValue?["reason"]?.stringValue == "oversized"
         } == true
     }
 
@@ -1030,7 +1030,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
 
     func waitForRunCompletion(
         runId rawRunId: String,
-        timeoutMs: Int) async -> AurotroneChatRunObservation
+        timeoutMs: Int) async -> MaxChatRunObservation
     {
         let route = await gateway.currentRoute()
         return await self.waitForRunResult(
@@ -1043,19 +1043,19 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         runId rawRunId: String,
         timeoutMs: Int,
         ifCurrentRoute expectedRoute: GatewayNodeSessionRoute?) async
-        -> AurotroneChatGatewayPayloadCodec.AgentWaitResponse?
+        -> MaxChatGatewayPayloadCodec.AgentWaitResponse?
     {
         let runId = rawRunId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !runId.isEmpty, let expectedRoute else { return nil }
 
         do {
-            let request = AurotroneChatGatewayRequests.agentWait(runID: runId, timeoutMs: timeoutMs)
+            let request = MaxChatGatewayRequests.agentWait(runID: runId, timeoutMs: timeoutMs)
             return try await self.gateway.request(
                 method: request.method,
                 params: request.params,
                 timeoutMs: request.timeoutMs,
                 ifCurrentRoute: expectedRoute,
-                as: AurotroneChatGatewayPayloadCodec.AgentWaitResponse.self)
+                as: MaxChatGatewayPayloadCodec.AgentWaitResponse.self)
         } catch {
             Self.logger.warning("agent.wait failed \(error.localizedDescription, privacy: .public)")
             GatewayDiagnostics.log("agent.wait failed runId=\(runId) error=\(error.localizedDescription)")
@@ -1068,16 +1068,16 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
         // The session owns reconnects; a later probe can use its new live route.
         guard let route = await gateway.currentRoute() else { throw CancellationError() }
         let res = try await gateway.request(
-            AurotroneChatGatewayRequests.health(timeoutMs: timeoutMs),
+            MaxChatGatewayRequests.health(timeoutMs: timeoutMs),
             ifCurrentRoute: route)
-        return (try? JSONDecoder().decode(AurotroneGatewayHealthOK.self, from: res))?.ok ?? true
+        return (try? JSONDecoder().decode(MaxGatewayHealthOK.self, from: res))?.ok ?? true
     }
 
-    func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { continuation in
             let task = Task {
                 let subscription = await self.gateway.makeServerEventSubscription(
-                    matching: { AurotroneChatGatewayPayloadCodec.acceptsEvent($0) })
+                    matching: { MaxChatGatewayPayloadCodec.acceptsEvent($0) })
                 defer {
                     subscription.cancel()
                     continuation.finish()
@@ -1086,7 +1086,7 @@ AurotroneWorktreeRestoreTransport, ChatPRReaderTransport {
                     if Task.isCancelled {
                         return
                     }
-                    if let mapped = AurotroneChatGatewayPayloadCodec.event(from: evt) {
+                    if let mapped = MaxChatGatewayPayloadCodec.event(from: evt) {
                         switch mapped {
                         case .chatMetadataChanged, .modelSelectionChanged, .seqGap, .routeChanged:
                             await self.sourceResourceLoader?.invalidate()

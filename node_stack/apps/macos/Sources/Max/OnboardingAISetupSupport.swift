@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 
 extension OnboardingAISetupModel {
     static let setupDetectionRequestTimeoutMs = 40000
@@ -173,7 +173,7 @@ extension OnboardingAISetupModel {
         }
     }
 
-    /// Only a primary model can run the agent; a utility model opens Aurotrone help instead.
+    /// Only a primary model can run the agent; a utility model opens Max help instead.
     nonisolated static func activationHandoff(modelTarget: ModelTarget?) -> OnboardingDashboardHandoff {
         modelTarget == .utility ? .custodianOnboarding : .chat
     }
@@ -364,9 +364,9 @@ extension OnboardingAISetupModel {
 
         var startMethod: String {
             switch self {
-            case .auth: "aurotrone.setup.auth.start"
-            case .prepare: "aurotrone.setup.prepare.start"
-            case .activation: "aurotrone.setup.activate.start"
+            case .auth: "max.setup.auth.start"
+            case .prepare: "max.setup.prepare.start"
+            case .activation: "max.setup.activate.start"
             }
         }
     }
@@ -419,11 +419,11 @@ extension OnboardingAISetupModel {
         if self.phase == .testing || self.manualTesting ||
             self.phase == .detecting && self.pendingActivationVerification
         {
-            "Aurotrone is testing your AI connection."
+            "Max is testing your AI connection."
         } else if self.activeAuthOption != nil {
             self.isPreparingModel
-                ? "Aurotrone is preparing a local model."
-                : "Aurotrone is completing provider sign-in."
+                ? "Max is preparing a local model."
+                : "Max is completing provider sign-in."
         } else {
             nil
         }
@@ -476,7 +476,7 @@ extension OnboardingAISetupModel {
     }
 
     /// Once setup starts changing inference, its successful result belongs to
-    /// Aurotrone rather than the existing-Gateway onboarding bypass.
+    /// Max rather than the existing-Gateway onboarding bypass.
     var ownsInferenceTransition: Bool {
         (self.phase == .detecting && self.configuredGatewayBlocker == nil) || self.discovering ||
             self.phase == .testing || self.manualTesting || self.authBusy || self.connected ||
@@ -530,8 +530,8 @@ extension OnboardingAISetupModel {
     /// Transport/protocol failures deserve plain language, not RPC codes.
     static func friendlyTransportError(_ raw: String) -> String {
         if raw.localizedCaseInsensitiveContains("unknown method") {
-            return "The Gateway is running an older Aurotrone version that doesn’t support " +
-                "app-guided setup. Update Aurotrone on the gateway, then try again."
+            return "The Gateway is running an older Max version that doesn’t support " +
+                "app-guided setup. Update Max on the gateway, then try again."
         }
         return raw.isEmpty
             ? "The Gateway setup request failed."
@@ -543,7 +543,7 @@ extension OnboardingAISetupModel {
         gateway: GatewayConnection,
         serverLease: GatewayConnection.ServerLease) async -> Double
     {
-        await gateway.supportsServerMethod("aurotrone.setup.activate.start", ifCurrentServerLease: serverLease) == true
+        await gateway.supportsServerMethod("max.setup.activate.start", ifCurrentServerLease: serverLease) == true
             ? OnboardingSystemAgentResumeStore.maximumActivationTimeoutMs
             : self.activationRequestTimeoutMs(for: kind)
     }
@@ -582,20 +582,20 @@ extension OnboardingAISetupModel {
             return Self.setupAdmissionIsBusy(response) || code == "UNKNOWN_METHOD" ||
                 (code == "INVALID_REQUEST" &&
                     (message.contains("unknown method") ||
-                        message.contains("invalid aurotrone.setup.activate params")))
+                        message.contains("invalid max.setup.activate params")))
         }
         return error is GatewayConnectAuthError ||
             error is GatewayTLSValidationError ||
-            error is AurotroneChatTransportSendError
+            error is MaxChatTransportSendError
     }
 
     static func setupAdmissionIsBusy(_ error: Error) -> Bool {
         guard let response = error as? GatewayResponseError else { return false }
         return [
-            "aurotrone.setup.activate",
-            "aurotrone.setup.activate.start",
-            "aurotrone.setup.auth.start",
-            "aurotrone.setup.prepare.start",
+            "max.setup.activate",
+            "max.setup.activate.start",
+            "max.setup.auth.start",
+            "max.setup.prepare.start",
         ].contains(response.method) &&
             response.code.uppercased() == "UNAVAILABLE" &&
             response.details["code"]?.value as? String == "SETUP_ADMISSION_BUSY"
@@ -671,7 +671,7 @@ extension OnboardingAISetupModel {
 
     static func providerAuthCancellationUnconfirmed() -> Failure {
         Failure(
-            summary: "Aurotrone couldn’t confirm cancellation. Setup may still be running. Try Cancel again.",
+            summary: "Max couldn’t confirm cancellation. Setup may still be running. Try Cancel again.",
             detail: nil)
     }
 
@@ -684,8 +684,8 @@ extension OnboardingAISetupModel {
         case "auth":
             return "\(label) is installed, but the login didn’t work. Sign in again, then retry."
         case "unknown" where kind == "codex-cli" && detail.contains("(no native Codex app-server binary is available;"):
-            return "Aurotrone can’t find the Codex executable on the computer running your Gateway. " +
-                "Reinstall Aurotrone there, or reinstall its Codex plugin if you added it separately."
+            return "Max can’t find the Codex executable on the computer running your Gateway. " +
+                "Reinstall Max there, or reinstall its Codex plugin if you added it separately."
         case "billing":
             return "\(label) responded, but the account has a billing problem."
         case "rate_limit":
@@ -736,14 +736,14 @@ enum OnboardingAISetupError: LocalizedError {
         case .activationCancelled:
             "AI setup was cancelled. No inference route was selected. Choose a connection to try again."
         case .activationOutcomeUnavailable:
-            "AI setup ended before its result was received. Aurotrone will verify the Gateway before trying again."
+            "AI setup ended before its result was received. Max will verify the Gateway before trying again."
         case let .activationFailed(message):
             message
         case let .activationRejected(_, error, _):
             error ?? "AI setup failed."
         case .providerCatalogUnavailable:
-            "The Gateway is running an older Aurotrone version that doesn’t provide the " +
-                "supported provider list. Update Aurotrone on the gateway, then try again."
+            "The Gateway is running an older Max version that doesn’t provide the " +
+                "supported provider list. Update Max on the gateway, then try again."
         }
     }
 }

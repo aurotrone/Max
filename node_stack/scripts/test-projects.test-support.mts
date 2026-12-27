@@ -537,8 +537,8 @@ export const UI_E2E_VITEST_CONFIG = "test/vitest/vitest.ui-e2e.config.ts";
 const UI_ISOLATED_VITEST_CONFIG = "test/vitest/vitest.ui-isolated.config.ts";
 const UTILS_VITEST_CONFIG = "test/vitest/vitest.utils.config.ts";
 const WIZARD_VITEST_CONFIG = "test/vitest/vitest.wizard.config.ts";
-const INCLUDE_FILE_ENV_KEY = "AUROTRONE_VITEST_INCLUDE_FILE";
-const FS_MODULE_CACHE_PATH_ENV_KEY = "AUROTRONE_VITEST_FS_MODULE_CACHE_PATH";
+const INCLUDE_FILE_ENV_KEY = "MAX_VITEST_INCLUDE_FILE";
+const FS_MODULE_CACHE_PATH_ENV_KEY = "MAX_VITEST_FS_MODULE_CACHE_PATH";
 const FAILED_SHARD_DIGEST_LIMIT = 12;
 const CHANGED_ARGS_PATTERN = /^--changed(?:=(.+))?$/u;
 const VITEST_CONFIG_BY_KIND: Record<string, string> = {
@@ -646,7 +646,7 @@ const VITEST_CONFIG_BY_KIND: Record<string, string> = {
 const BROAD_CHANGED_FALLBACK_PATTERNS = [
   /^package\.json$/u,
   /^pnpm-lock\.yaml$/u,
-  /^test\/setup(?:\.shared|\.extensions|-aurotrone-runtime)?\.ts$/u,
+  /^test\/setup(?:\.shared|\.extensions|-max-runtime)?\.ts$/u,
   /^vitest(?:\..+)?\.(?:config\.ts|paths\.mjs)$/u,
   /^test\/vitest\/vitest\.(?:config|shared\.config|scoped-config|performance-config)\.ts$/u,
   /^test\/helpers\//u,
@@ -722,7 +722,7 @@ const RUNTIME_SIDECAR_PATH_CONSUMER_TEST_TARGETS = [
   ...RUNTIME_SIDECAR_BASELINE_OWNER_TEST_TARGETS,
   "src/infra/update-global.test.ts",
   "src/infra/update-runner.test.ts",
-  "test/aurotrone-npm-postpublish-verify.test.ts",
+  "test/max-npm-postpublish-verify.test.ts",
 ];
 const GITHUB_YAML_PINNING_GUARD_TEST_TARGETS = ["test/scripts/ci-workflow-guards.test.ts"];
 const GROUP_VISIBLE_REPLY_TEST_TARGETS = [
@@ -864,14 +864,14 @@ const SOURCE_TEST_TARGETS = new Map([
     ],
   ]),
   [
-    "extensions/copilot/aurotrone.plugin.json",
+    "extensions/copilot/max.plugin.json",
     [
-      "extensions/copilot/aurotrone.plugin.json",
+      "extensions/copilot/max.plugin.json",
       DOCS_CONFIG_EXAMPLES_TEST_TARGET,
       "src/agents/prepared-model-runtime.copilot.integration.test.ts",
     ],
   ],
-  ["src/test-utils/aurotrone-test-state.ts", ["src/test-utils/aurotrone-test-state.test.ts"]],
+  ["src/test-utils/max-test-state.ts", ["src/test-utils/max-test-state.test.ts"]],
   [
     "src/channels/plugins/contracts/test-helpers/manifest.ts",
     [
@@ -1036,9 +1036,9 @@ const TOOLING_IMPORT_GRAPH_GREP_PATHS = importGraphPathspecs(
   TOOLING_IMPORT_GRAPH_ROOTS,
   TOOLING_IMPORTABLE_FILE_EXTENSIONS,
 );
-const BROAD_CHANGED_ENV_KEY = "AUROTRONE_TEST_CHANGED_BROAD";
-const VITEST_NO_OUTPUT_TIMEOUT_ENV_KEY = "AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS";
-const VITEST_NO_OUTPUT_HEARTBEAT_ENV_KEY = "AUROTRONE_VITEST_NO_OUTPUT_HEARTBEAT_MS";
+const BROAD_CHANGED_ENV_KEY = "MAX_TEST_CHANGED_BROAD";
+const VITEST_NO_OUTPUT_TIMEOUT_ENV_KEY = "MAX_VITEST_NO_OUTPUT_TIMEOUT_MS";
+const VITEST_NO_OUTPUT_HEARTBEAT_ENV_KEY = "MAX_VITEST_NO_OUTPUT_HEARTBEAT_MS";
 const DEFAULT_TEST_PROJECTS_VITEST_NO_OUTPUT_TIMEOUT_MS = String(900_000);
 const DEFAULT_TEST_PROJECTS_VITEST_NO_OUTPUT_HEARTBEAT_MS = String(
   DEFAULT_VITEST_NO_OUTPUT_HEARTBEAT_MS,
@@ -1055,7 +1055,7 @@ export function formatNoChangedTestTargetLines(skippedBroadFallbackPaths: string
       skippedBroadFallbackPaths.length === 1 ? "" : "s"
     } require broad Vitest fallback:`,
     ...skippedBroadFallbackPaths.map((changedPath) => `[test]   ${changedPath}`),
-    "[test] run `AUROTRONE_TEST_CHANGED_BROAD=1 pnpm test:changed` for broad coverage.",
+    "[test] run `MAX_TEST_CHANGED_BROAD=1 pnpm test:changed` for broad coverage.",
   ];
 }
 
@@ -3335,7 +3335,7 @@ function resolveToolingTestTargets(
   options: ChangedTestTargetOptions = {},
 ) {
   if (
-    /^test\/scripts\/(?:ci-(?:checkout|git-owner|linux-git|platform-checkout|windows-process-census)\.test(?:-support)?\.ts|generated-publisher\.test-support\.ts|aurotrone-performance-(?:workflow\.test(?:-support)?|git-lifecycle\.test)\.ts|plugin-release-git-lifecycle\.test\.ts|release-workflow-git-lifecycle\.test\.ts|fixtures\/(?:ci-platform-checkout\.mjs|ci-checkout-auth\.py|ci-windows-process-census\.(?:mjs|py)))$/u.test(
+    /^test\/scripts\/(?:ci-(?:checkout|git-owner|linux-git|platform-checkout|windows-process-census)\.test(?:-support)?\.ts|generated-publisher\.test-support\.ts|max-performance-(?:workflow\.test(?:-support)?|git-lifecycle\.test)\.ts|plugin-release-git-lifecycle\.test\.ts|release-workflow-git-lifecycle\.test\.ts|fixtures\/(?:ci-platform-checkout\.mjs|ci-checkout-auth\.py|ci-windows-process-census\.(?:mjs|py)))$/u.test(
       changedPath,
     )
   ) {
@@ -3343,8 +3343,8 @@ function resolveToolingTestTargets(
       "ci-git-owner",
       "ci-linux-git",
       "ci-platform-checkout",
-      "aurotrone-performance-workflow",
-      "aurotrone-performance-git-lifecycle",
+      "max-performance-workflow",
+      "max-performance-git-lifecycle",
       "plugin-release-git-lifecycle",
       "release-workflow-git-lifecycle",
       workflowGuards,
@@ -3388,9 +3388,9 @@ function resolveToolingTestTargets(
     return null;
   }
   const crossOsReleaseTargets =
-    implementationPath === "scripts/aurotrone-cross-os-release-checks.ts" ||
+    implementationPath === "scripts/max-cross-os-release-checks.ts" ||
     implementationPath.startsWith("scripts/lib/cross-os-release-checks/")
-      ? ["test/scripts/aurotrone-cross-os-release-checks.test.ts"]
+      ? ["test/scripts/max-cross-os-release-checks.test.ts"]
       : null;
   const explicitTargets =
     (changedPath === "Dockerfile"
@@ -3541,7 +3541,7 @@ function resolvePreciseChangedTestTargets(
     (pluginSdkInclude
       ? pluginSdkLightTestFiles.filter((file) => path.matchesGlob(file, pluginSdkInclude))
       : null) ??
-    (/^extensions\/[^/]+\/aurotrone\.plugin\.json$/u.test(changedPath)
+    (/^extensions\/[^/]+\/max\.plugin\.json$/u.test(changedPath)
       ? [changedPath, DOCS_CONFIG_EXAMPLES_TEST_TARGET]
       : null) ??
     resolveToolingTestTargets(changedPath, cwd, options) ??
@@ -4566,7 +4566,7 @@ export function buildVitestRunPlans(
     relative: toRepoRelativeTarget(targetArg, cwd),
     kind: classifyTarget(targetArg, cwd),
   }));
-  const gatewayProjectShards = (options.env ?? process.env).AUROTRONE_GATEWAY_PROJECT_SHARDS;
+  const gatewayProjectShards = (options.env ?? process.env).MAX_GATEWAY_PROJECT_SHARDS;
   const hasGatewayAggregateTarget = classifiedTargets.some(
     ({ kind, relative }) =>
       kind === "gateway" ||
@@ -4950,23 +4950,23 @@ export function buildFullSuiteVitestRunPlans(args: string[], cwd = process.cwd()
     ];
   }
   const parallelShardCount = parseOptionalPositiveInt(
-    process.env.AUROTRONE_TEST_PROJECTS_PARALLEL,
-    "AUROTRONE_TEST_PROJECTS_PARALLEL",
+    process.env.MAX_TEST_PROJECTS_PARALLEL,
+    "MAX_TEST_PROJECTS_PARALLEL",
   );
   const expandToProjectConfigs =
-    process.env.AUROTRONE_TEST_PROJECTS_LEAF_SHARDS === "1" ||
+    process.env.MAX_TEST_PROJECTS_LEAF_SHARDS === "1" ||
     (parallelShardCount !== null && parallelShardCount > 1) ||
     !isCiLikeEnv(process.env);
   return fullSuiteVitestShards.flatMap((shard) => {
     if (
-      process.env.AUROTRONE_TEST_SKIP_FULL_EXTENSIONS_SHARD === "1" &&
+      process.env.MAX_TEST_SKIP_FULL_EXTENSIONS_SHARD === "1" &&
       shard.config === FULL_EXTENSIONS_VITEST_CONFIG
     ) {
       return [];
     }
     const expandShard =
       expandToProjectConfigs ||
-      (process.env.AUROTRONE_TESTBOX_REMOTE_RUN === "1" &&
+      (process.env.MAX_TESTBOX_REMOTE_RUN === "1" &&
         (shard.config === FULL_AGENTIC_VITEST_CONFIG ||
           shard.config === FULL_EXTENSIONS_VITEST_CONFIG));
     const configs = expandShard ? shard.projects : [shard.config];
@@ -5062,10 +5062,10 @@ export function buildFullSuiteVitestRunPlans(args: string[], cwd = process.cwd()
 
 function hasConservativeVitestWorkerBudget(env: NodeJS.ProcessEnv) {
   const workerBudget = parseOptionalPositiveInt(
-    env.AUROTRONE_VITEST_MAX_WORKERS ?? env.AUROTRONE_TEST_WORKERS,
-    env.AUROTRONE_VITEST_MAX_WORKERS === undefined
-      ? "AUROTRONE_TEST_WORKERS"
-      : "AUROTRONE_VITEST_MAX_WORKERS",
+    env.MAX_VITEST_MAX_WORKERS ?? env.MAX_TEST_WORKERS,
+    env.MAX_VITEST_MAX_WORKERS === undefined
+      ? "MAX_TEST_WORKERS"
+      : "MAX_VITEST_MAX_WORKERS",
   );
   return workerBudget !== null && workerBudget <= 1;
 }
@@ -5120,14 +5120,14 @@ export function resolveParallelFullSuiteConcurrency(
   let env = envInput;
   env ??= process.env;
   const override = parseOptionalPositiveInt(
-    env.AUROTRONE_TEST_PROJECTS_PARALLEL,
-    "AUROTRONE_TEST_PROJECTS_PARALLEL",
+    env.MAX_TEST_PROJECTS_PARALLEL,
+    "MAX_TEST_PROJECTS_PARALLEL",
   );
   if (override !== null) {
     return Math.min(override, specCount);
   }
   if (
-    env.AUROTRONE_TEST_PROJECTS_SERIAL === "1" ||
+    env.MAX_TEST_PROJECTS_SERIAL === "1" ||
     isCiLikeEnv(env) ||
     hasConservativeVitestWorkerBudget(env)
   ) {
@@ -5142,7 +5142,7 @@ export function applyParallelVitestCachePaths<T extends VitestSpecShape>(
 ): Array<CacheAssignedSpec<T>> {
   const baseEnv = params.env ?? process.env;
   const cwd = params.cwd ?? process.cwd();
-  const sharedRoot = baseEnv.AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT?.trim();
+  const sharedRoot = baseEnv.MAX_VITEST_FS_MODULE_CACHE_ROOT?.trim();
   const legacyRoot = sharedRoot ? undefined : baseEnv[FS_MODULE_CACHE_PATH_ENV_KEY]?.trim();
   const cacheRoot = legacyRoot || resolveVitestCacheRoot(baseEnv, cwd);
   const configSlots = new Map<string, number>();
@@ -5183,7 +5183,7 @@ export function applyDefaultVitestCachePaths<T extends WatchableVitestSpecShape>
   const baseEnv = params.env ?? process.env;
   const oneConfig = specs.length <= 1 || specs.every((spec) => spec.config === specs[0]?.config);
   if (
-    !baseEnv.AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT?.trim() &&
+    !baseEnv.MAX_VITEST_FS_MODULE_CACHE_ROOT?.trim() &&
     baseEnv[FS_MODULE_CACHE_PATH_ENV_KEY]?.trim() &&
     oneConfig
   ) {
@@ -5298,7 +5298,7 @@ export function createVitestRunSpecs(
   });
   return boundedPlans.map((plan, index) => {
     const includeFilePath = plan.includePatterns
-      ? path.join(os.tmpdir(), `aurotrone-vitest-include-${randomUUID()}-${index}.json`)
+      ? path.join(os.tmpdir(), `max-vitest-include-${randomUUID()}-${index}.json`)
       : null;
     return {
       config: plan.config,

@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
 
 struct PluginReloadProtocolTests {

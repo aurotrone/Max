@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 public enum GatewayDeviceAuthPayload {
     public struct Client: Sendable {
@@ -90,7 +90,7 @@ public enum GatewayDeviceAuthPayload {
         payload: String,
         identity: DeviceIdentity,
         signedAtMs: Int64,
-        nonce: String) -> [String: AurotroneProtocol.AnyCodable]?
+        nonce: String) -> [String: MaxProtocol.AnyCodable]?
     {
         guard let signature = DeviceIdentityStore.signPayload(payload, identity: identity),
               let publicKey = DeviceIdentityStore.publicKeyBase64Url(identity)
@@ -98,11 +98,11 @@ public enum GatewayDeviceAuthPayload {
             return nil
         }
         return [
-            "id": AurotroneProtocol.AnyCodable(identity.deviceId),
-            "publicKey": AurotroneProtocol.AnyCodable(publicKey),
-            "signature": AurotroneProtocol.AnyCodable(signature),
-            "signedAt": AurotroneProtocol.AnyCodable(signedAtMs),
-            "nonce": AurotroneProtocol.AnyCodable(nonce),
+            "id": MaxProtocol.AnyCodable(identity.deviceId),
+            "publicKey": MaxProtocol.AnyCodable(publicKey),
+            "signature": MaxProtocol.AnyCodable(signature),
+            "signedAt": MaxProtocol.AnyCodable(signedAtMs),
+            "nonce": MaxProtocol.AnyCodable(nonce),
         ]
     }
 }

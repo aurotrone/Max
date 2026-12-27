@@ -1,8 +1,8 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 struct WatchChatDeliveryReceiptView: View {
-    let receipt: AurotroneWatchChatDeliveryReceipt
+    let receipt: MaxWatchChatDeliveryReceipt
 
     var body: some View {
         if let outcome = self.receipt.outcome {

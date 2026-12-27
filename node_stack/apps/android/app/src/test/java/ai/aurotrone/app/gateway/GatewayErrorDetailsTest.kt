@@ -1,4 +1,4 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

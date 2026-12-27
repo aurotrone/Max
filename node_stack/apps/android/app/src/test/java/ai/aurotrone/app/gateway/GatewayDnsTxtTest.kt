@@ -1,4 +1,4 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -47,6 +47,6 @@ class GatewayDnsTxtTest {
         val text = value.toByteArray(Charsets.UTF_8)
         bytes + byteArrayOf(text.size.toByte()) + text
       }
-    return Record.newRecord(Name.fromString("Gateway._aurotrone-gw._tcp.example."), Type.TXT, DClass.IN, 60, wire) as TXTRecord
+    return Record.newRecord(Name.fromString("Gateway._max-gw._tcp.example."), Type.TXT, DClass.IN, 60, wire) as TXTRecord
   }
 }

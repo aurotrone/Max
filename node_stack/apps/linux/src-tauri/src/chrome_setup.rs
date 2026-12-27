@@ -1,5 +1,5 @@
 //! Local CLI adapter only. The browser plugin owns setup policy and result state.
-use crate::cli::{CliError, AurotroneCli, SpawnCommand};
+use crate::cli::{CliError, MaxCli, SpawnCommand};
 use serde::Deserialize;
 use serde_json::Value;
 use std::process::Command;
@@ -9,7 +9,7 @@ use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
 
 const STORE_URL: &str =
-    "https://chromewebstore.google.com/detail/aurotrone/kcdjddhmeafeomebliikmbpblkmkfoig";
+    "https://chromewebstore.google.com/detail/max/kcdjddhmeafeomebliikmbpblkmkfoig";
 type Job = Box<dyn FnOnce() + Send>;
 
 /// Startup, post-install, tray and admitted Dashboard actions share this one writer.
@@ -27,7 +27,7 @@ impl ChromeSetup {
         if sender.is_none() {
             let (tx, rx) = mpsc::channel::<Job>();
             thread::Builder::new()
-                .name("aurotrone-chrome-setup".into())
+                .name("max-chrome-setup".into())
                 .spawn(move || {
                     for job in rx {
                         job();
@@ -50,7 +50,7 @@ impl ChromeSetup {
         self.request(app, None, false);
     }
 
-    pub(crate) fn installed(&self, app: AppHandle, cli: AurotroneCli) {
+    pub(crate) fn installed(&self, app: AppHandle, cli: MaxCli) {
         self.request(app, Some(cli), false);
     }
 
@@ -58,7 +58,7 @@ impl ChromeSetup {
         self.request(app, None, true);
     }
 
-    fn request(&self, app: AppHandle, cli: Option<AurotroneCli>, open_store: bool) {
+    fn request(&self, app: AppHandle, cli: Option<MaxCli>, open_store: bool) {
         if crate::test_profile::enabled() {
             return;
         }
@@ -109,7 +109,7 @@ impl ChromeSetup {
 
 fn perform(
     app: &AppHandle,
-    cli: Option<AurotroneCli>,
+    cli: Option<MaxCli>,
     action: Action,
     document: Option<u64>,
 ) -> Result<Value, String> {
@@ -125,7 +125,7 @@ fn perform(
     let spawn = |command: &mut Command| {
         let mut spawn_current = || {
             if app.state::<crate::DesktopState>().is_quitting() {
-                return Err("Aurotrone is quitting.".into());
+                return Err("Max is quitting.".into());
             }
             command.spawn().map_err(|error| error.to_string())
         };
@@ -207,7 +207,7 @@ fn arguments(action: Action) -> [&'static str; 8] {
     ]
 }
 
-pub fn run(cli: &AurotroneCli, action: Action, spawn: &SpawnCommand<'_>) -> Result<Value, String> {
+pub fn run(cli: &MaxCli, action: Action, spawn: &SpawnCommand<'_>) -> Result<Value, String> {
     // Pending and blocked are successful canonical JSON results, not transport
     // failures. Do not infer readiness or bootstrap support from this platform.
     cli.bounded_json(&arguments(action), spawn)
@@ -218,15 +218,15 @@ pub fn cli_error(error: CliError) -> String {
     // CLI diagnostics may contain local paths or configuration. Only canonical
     // setup results cross into a potentially remote dashboard, never raw stderr.
     match error {
-        CliError::Missing => "Aurotrone CLI is not installed on this computer.",
+        CliError::Missing => "Max CLI is not installed on this computer.",
         CliError::Environment(_) | CliError::Spawn(_) => {
-            "Could not run Aurotrone CLI on this computer. Check the local CLI installation."
+            "Could not run Max CLI on this computer. Check the local CLI installation."
         }
         CliError::CommandFailed(_) => {
             "Chrome setup failed on this computer. Check the local CLI installation and try again."
         }
         CliError::InvalidJson(_) => {
-            "Aurotrone CLI returned an invalid Chrome setup result. Update the local CLI and try again."
+            "Max CLI returned an invalid Chrome setup result. Update the local CLI and try again."
         }
     }
     .into()

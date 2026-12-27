@@ -18,98 +18,98 @@ const LIVE_TEST_SUFFIX = ".live.test.ts";
 const OPENAI_LONG_CONTEXT_FILE = "src/gateway/gateway-openai-long-context.live.test.ts";
 const OPENAI_PROFILE_SUITE = "native-live-src-gateway-profiles-openai";
 const OPTIONAL_LIVE_SHARD_FILE_ENVS = new Map([
-  ["extensions/agentsapi/agentsapi-harness.live.test.ts", ["AUROTRONE_LIVE_AGENTSAPI"]],
+  ["extensions/agentsapi/agentsapi-harness.live.test.ts", ["MAX_LIVE_AGENTSAPI"]],
   ["extensions/comfy/comfy.live.test.ts", ["COMFY_LIVE_TEST"]],
-  ["extensions/anthropic/cli-output.compaction.live.test.ts", ["AUROTRONE_LIVE_CLAUDE_COMPACTION"]],
+  ["extensions/anthropic/cli-output.compaction.live.test.ts", ["MAX_LIVE_CLAUDE_COMPACTION"]],
   [
     "extensions/codex/src/app-server/approval-requester.real-binary.live.test.ts",
-    ["AUROTRONE_LIVE_CODEX_APPROVAL_REQUESTER"],
+    ["MAX_LIVE_CODEX_APPROVAL_REQUESTER"],
   ],
   [
     "extensions/codex/src/app-server/async-questions.real-binary.live.test.ts",
-    ["AUROTRONE_LIVE_CODEX_ASYNC_QUESTIONS"],
+    ["MAX_LIVE_CODEX_ASYNC_QUESTIONS"],
   ],
   [
     "extensions/codex/src/app-server/thread-lifecycle.restricted-mcp.real-binary.live.test.ts",
-    ["AUROTRONE_LIVE_CODEX_RESTRICTED_MCP"],
+    ["MAX_LIVE_CODEX_RESTRICTED_MCP"],
   ],
   [
     "extensions/codex/src/app-server/thread-lifecycle.multi-agent-version.real-binary.live.test.ts",
-    ["AUROTRONE_LIVE_CODEX_MULTI_AGENT_VERSION"],
+    ["MAX_LIVE_CODEX_MULTI_AGENT_VERSION"],
   ],
-  ["extensions/ollama/ollama.live.test.ts", ["AUROTRONE_LIVE_OLLAMA"]],
+  ["extensions/ollama/ollama.live.test.ts", ["MAX_LIVE_OLLAMA"]],
   ["extensions/twitch/src/plugin.live.test.ts", ["TWITCH_LIVE_TEST"]],
   [
     "extensions/codex/src/app-server/native-subagent-monitor.live.test.ts",
-    ["AUROTRONE_LIVE_CODEX_NATIVE_SUBAGENT"],
+    ["MAX_LIVE_CODEX_NATIVE_SUBAGENT"],
   ],
   [
     "extensions/codex/src/native-thread-coexistence.live.test.ts",
-    ["AUROTRONE_LIVE_CODEX_THREAD_COEXISTENCE"],
+    ["MAX_LIVE_CODEX_THREAD_COEXISTENCE"],
   ],
-  ["src/agents/agent-mcp-style.cache.live.test.ts", ["AUROTRONE_LIVE_CACHE_TEST"]],
-  ["src/agents/cli-runner/bundle-mcp.gemini.live.test.ts", ["AUROTRONE_LIVE_CLI_MCP_GEMINI"]],
+  ["src/agents/agent-mcp-style.cache.live.test.ts", ["MAX_LIVE_CACHE_TEST"]],
+  ["src/agents/cli-runner/bundle-mcp.gemini.live.test.ts", ["MAX_LIVE_CLI_MCP_GEMINI"]],
   [
     "src/agents/cli-runner/execute.compaction-watchdog.claude.live.test.ts",
-    ["AUROTRONE_LIVE_CLAUDE_COMPACTION"],
+    ["MAX_LIVE_CLAUDE_COMPACTION"],
   ],
-  ["src/agents/embedded-agent-runner.cache.live.test.ts", ["AUROTRONE_LIVE_CACHE_TEST"]],
-  ["src/agents/live-cache-regression.live.test.ts", ["AUROTRONE_LIVE_CACHE_TEST"]],
-  ["src/agents/provider-headers.live.test.ts", ["AUROTRONE_LIVE_CACHE_TEST"]],
-  ["src/agents/subagent-announce.live.test.ts", ["AUROTRONE_LIVE_SUBAGENT_E2E"]],
+  ["src/agents/embedded-agent-runner.cache.live.test.ts", ["MAX_LIVE_CACHE_TEST"]],
+  ["src/agents/live-cache-regression.live.test.ts", ["MAX_LIVE_CACHE_TEST"]],
+  ["src/agents/provider-headers.live.test.ts", ["MAX_LIVE_CACHE_TEST"]],
+  ["src/agents/subagent-announce.live.test.ts", ["MAX_LIVE_SUBAGENT_E2E"]],
   [
     "src/agents/sessions/agent-session.openai-compaction.live.test.ts",
-    ["AUROTRONE_LIVE_OPENAI_COMPACTION"],
+    ["MAX_LIVE_OPENAI_COMPACTION"],
   ],
-  ["src/agents/subagents/announce/subagent-announce.live.test.ts", ["AUROTRONE_LIVE_SUBAGENT_E2E"]],
-  ["test/gateway-agentsapi.live.test.ts", ["AUROTRONE_LIVE_AGENTS_API"]],
+  ["src/agents/subagents/announce/subagent-announce.live.test.ts", ["MAX_LIVE_SUBAGENT_E2E"]],
+  ["test/gateway-agentsapi.live.test.ts", ["MAX_LIVE_AGENTS_API"]],
   [
     "src/agents/subagents/announce/subagent-continuation.live.test.ts",
-    ["AUROTRONE_LIVE_SUBAGENT_E2E"],
+    ["MAX_LIVE_SUBAGENT_E2E"],
   ],
   [
     "src/agents/subagents/announce/subagent-followup-yield.live.test.ts",
-    ["AUROTRONE_LIVE_SUBAGENT_E2E"],
+    ["MAX_LIVE_SUBAGENT_E2E"],
   ],
   [
     "src/agents/subagents/announce/subagent-late-reply.live.test.ts",
-    ["AUROTRONE_LIVE_SUBAGENT_STRESS"],
+    ["MAX_LIVE_SUBAGENT_STRESS"],
   ],
   [
     "src/agents/subagents/announce/subagent-yield-pause.live.test.ts",
-    ["AUROTRONE_LIVE_SUBAGENT_STRESS"],
+    ["MAX_LIVE_SUBAGENT_STRESS"],
   ],
   [
     "src/agents/subagents/announce/subagent-yield-resume.live.test.ts",
-    ["AUROTRONE_LIVE_SUBAGENT_STRESS"],
+    ["MAX_LIVE_SUBAGENT_STRESS"],
   ],
-  ["src/agents/tools/sessions-send-peer.live.test.ts", ["AUROTRONE_LIVE_SUBAGENT_STRESS"]],
-  ["src/agents/tools/image-tool.ollama.live.test.ts", ["AUROTRONE_LIVE_OLLAMA_IMAGE"]],
-  ["src/agents/tools/image-tool.providers.live.test.ts", ["AUROTRONE_LIVE_IMAGE_TOOL_TEST"]],
-  ["extensions/openai/realtime-meeting.live.test.ts", ["AUROTRONE_LIVE_GPT_LIVE"]],
+  ["src/agents/tools/sessions-send-peer.live.test.ts", ["MAX_LIVE_SUBAGENT_STRESS"]],
+  ["src/agents/tools/image-tool.ollama.live.test.ts", ["MAX_LIVE_OLLAMA_IMAGE"]],
+  ["src/agents/tools/image-tool.providers.live.test.ts", ["MAX_LIVE_IMAGE_TOOL_TEST"]],
+  ["extensions/openai/realtime-meeting.live.test.ts", ["MAX_LIVE_GPT_LIVE"]],
   [
     "extensions/openai/realtime-quicksilver-gateway-bridge.live.test.ts",
-    ["AUROTRONE_LIVE_GPT_LIVE"],
+    ["MAX_LIVE_GPT_LIVE"],
   ],
-  ["extensions/openai/realtime-quicksilver.live.test.ts", ["AUROTRONE_LIVE_GPT_LIVE"]],
-  ["extensions/openai/realtime-talk-defaults.live.test.ts", ["AUROTRONE_LIVE_GPT_LIVE"]],
-  ["src/system-agent/rescue-channel.live.test.ts", ["AUROTRONE_LIVE_SYSTEM_AGENT_RESCUE_CHANNEL"]],
-  ["src/gateway/android-node.capabilities.live.test.ts", ["AUROTRONE_LIVE_ANDROID_NODE"]],
-  ["src/gateway/gateway-acp-bind.live.test.ts", ["AUROTRONE_LIVE_ACP_BIND"]],
-  ["src/gateway/gateway-acp-spawn-defaults.live.test.ts", ["AUROTRONE_LIVE_ACP_SPAWN_DEFAULTS"]],
-  ["src/gateway/gateway-cli-backend.live.test.ts", ["AUROTRONE_LIVE_CLI_BACKEND"]],
-  ["src/gateway/gateway-codex-bind.live.test.ts", ["AUROTRONE_LIVE_CODEX_BIND"]],
-  ["src/gateway/gateway-codex-harness.live.test.ts", ["AUROTRONE_LIVE_CODEX_HARNESS"]],
-  ["src/gateway/gateway-codex-subagent-shell.live.test.ts", ["AUROTRONE_LIVE_CODEX_SUBAGENT_SHELL"]],
+  ["extensions/openai/realtime-quicksilver.live.test.ts", ["MAX_LIVE_GPT_LIVE"]],
+  ["extensions/openai/realtime-talk-defaults.live.test.ts", ["MAX_LIVE_GPT_LIVE"]],
+  ["src/system-agent/rescue-channel.live.test.ts", ["MAX_LIVE_SYSTEM_AGENT_RESCUE_CHANNEL"]],
+  ["src/gateway/android-node.capabilities.live.test.ts", ["MAX_LIVE_ANDROID_NODE"]],
+  ["src/gateway/gateway-acp-bind.live.test.ts", ["MAX_LIVE_ACP_BIND"]],
+  ["src/gateway/gateway-acp-spawn-defaults.live.test.ts", ["MAX_LIVE_ACP_SPAWN_DEFAULTS"]],
+  ["src/gateway/gateway-cli-backend.live.test.ts", ["MAX_LIVE_CLI_BACKEND"]],
+  ["src/gateway/gateway-codex-bind.live.test.ts", ["MAX_LIVE_CODEX_BIND"]],
+  ["src/gateway/gateway-codex-harness.live.test.ts", ["MAX_LIVE_CODEX_HARNESS"]],
+  ["src/gateway/gateway-codex-subagent-shell.live.test.ts", ["MAX_LIVE_CODEX_SUBAGENT_SHELL"]],
   [
     "src/gateway/gateway-personal-native-child-abort.live.test.ts",
-    ["AUROTRONE_LIVE_CODEX_HARNESS_PERSONAL_STOP"],
+    ["MAX_LIVE_CODEX_HARNESS_PERSONAL_STOP"],
   ],
-  ["src/gateway/gateway-trajectory-export.live.test.ts", ["AUROTRONE_LIVE_CODEX_HARNESS"]],
-  ["src/gateway/node-plugin-tool-inventory.live.test.ts", ["AUROTRONE_LIVE_NODE_INVENTORY"]],
-  ["src/infra/push-apns-http2.live.test.ts", ["AUROTRONE_LIVE_APNS_REACHABILITY"]],
-  ["test/e2e/crabbox-sandbox.live.test.ts", ["AUROTRONE_E2E_CRABBOX"]],
-  ["test/image-generation.infer-cli.live.test.ts", ["AUROTRONE_LIVE_INFER_CLI_TEST"]],
+  ["src/gateway/gateway-trajectory-export.live.test.ts", ["MAX_LIVE_CODEX_HARNESS"]],
+  ["src/gateway/node-plugin-tool-inventory.live.test.ts", ["MAX_LIVE_NODE_INVENTORY"]],
+  ["src/infra/push-apns-http2.live.test.ts", ["MAX_LIVE_APNS_REACHABILITY"]],
+  ["test/e2e/crabbox-sandbox.live.test.ts", ["MAX_E2E_CRABBOX"]],
+  ["test/image-generation.infer-cli.live.test.ts", ["MAX_LIVE_INFER_CLI_TEST"]],
 ]);
 const SKIPPED_ASSERTION_STATUSES = new Set(["disabled", "pending", "skipped", "todo"]);
 const QA_RUNTIME_LIVE_TEST = "extensions/qa-lab/src/matrix-channel-driver.lifecycle.live.test.ts";
@@ -476,15 +476,15 @@ export function resolveLiveShardPreparation(
             runtimeEnv: {
               ...(suiteId === OPENAI_PROFILE_SUITE && files.includes(OPENAI_LONG_CONTEXT_FILE)
                 ? {
-                    AUROTRONE_LIVE_OPENAI_LONG_CONTEXT: "1",
-                    AUROTRONE_LIVE_OPENAI_LONG_CONTEXT_PROFILE: "full",
+                    MAX_LIVE_OPENAI_LONG_CONTEXT: "1",
+                    MAX_LIVE_OPENAI_LONG_CONTEXT_PROFILE: "full",
                   }
                 : {}),
-              AUROTRONE_DISABLE_BONJOUR: "1",
-              AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
-              AUROTRONE_LIVE_TEST_QUIET: "0",
-              AUROTRONE_LOG_LEVEL: "info",
-              AUROTRONE_PLUGIN_LIFECYCLE_TRACE: "1",
+              MAX_DISABLE_BONJOUR: "1",
+              MAX_GATEWAY_STARTUP_TRACE: "1",
+              MAX_LIVE_TEST_QUIET: "0",
+              MAX_LOG_LEVEL: "info",
+              MAX_PLUGIN_LIFECYCLE_TRACE: "1",
             },
           }
         : {}),
@@ -492,7 +492,7 @@ export function resolveLiveShardPreparation(
   }
   if (files.includes(QA_RUNTIME_LIVE_TEST)) {
     return {
-      env: { AUROTRONE_BUILD_PRIVATE_QA: "1" },
+      env: { MAX_BUILD_PRIVATE_QA: "1" },
       profile: "qaRuntime",
       requiredArtifact: QA_RUNTIME_ARTIFACT,
     };
@@ -501,7 +501,7 @@ export function resolveLiveShardPreparation(
 }
 
 export function buildLiveShardReportPath(shard: string, env = process.env) {
-  const reportDir = env.AUROTRONE_LIVE_SHARD_REPORT_DIR || ".artifacts/live-shards";
+  const reportDir = env.MAX_LIVE_SHARD_REPORT_DIR || ".artifacts/live-shards";
   return path.join(reportDir, `${shard}.vitest.json`);
 }
 
@@ -657,8 +657,8 @@ function isUnexercisedDecisionCoverage(
 ) {
   if (
     env.GITHUB_ACTIONS !== "true" ||
-    env.AUROTRONE_LIVE_SUITE_ID !== "native-live-test" ||
-    (env.AUROTRONE_LIVE_TEST && env.AUROTRONE_LIVE_TEST !== "1") ||
+    env.MAX_LIVE_SUITE_ID !== "native-live-test" ||
+    (env.MAX_LIVE_TEST && env.MAX_LIVE_TEST !== "1") ||
     env.CELERIS_API_KEY ||
     env.FASTINO_API_KEY ||
     env.NACE_API_KEY ||
@@ -699,7 +699,7 @@ function isUnexercisedDecisionCoverage(
     fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"),
   );
   return (
-    isUnknownRecord(manifest) && manifest.name === "aurotrone" && manifest.version === "2026.11.34"
+    isUnknownRecord(manifest) && manifest.name === "max" && manifest.version === "2026.11.34"
   );
 }
 
@@ -842,7 +842,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(2);
   }
 
-  const suiteId = process.env.AUROTRONE_LIVE_SUITE_ID;
+  const suiteId = process.env.MAX_LIVE_SUITE_ID;
   let files;
   try {
     files = selectLiveShardFiles(shard, undefined, suiteId);

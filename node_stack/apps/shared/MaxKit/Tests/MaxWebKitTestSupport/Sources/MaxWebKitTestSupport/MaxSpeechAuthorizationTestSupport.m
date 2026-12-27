@@ -1,5 +1,5 @@
 // Intercept only the Objective-C OS boundary, preserving the legacy callback ABI.
-#import "AurotroneWebKitTestSupport.h"
+#import "MaxWebKitTestSupport.h"
 #import <Speech/Speech.h>
 #import <objc/runtime.h>
 #import <stdatomic.h>
@@ -11,7 +11,7 @@ static IMP fixtureRequest;
 static atomic_int requests;
 static atomic_int authorization;
 
-BOOL AurotroneInstallSpeechAuthorizationFixture(void) {
+BOOL MaxInstallSpeechAuthorizationFixture(void) {
     Method status = class_getClassMethod([SFSpeechRecognizer class], @selector(authorizationStatus));
     Method request = class_getClassMethod([SFSpeechRecognizer class], @selector(requestAuthorization:));
     if (!status || !request || originalStatus || originalRequest) return NO;
@@ -33,9 +33,9 @@ BOOL AurotroneInstallSpeechAuthorizationFixture(void) {
     return YES;
 }
 
-int AurotroneSpeechAuthorizationRequestCount(void) { return atomic_load(&requests); }
+int MaxSpeechAuthorizationRequestCount(void) { return atomic_load(&requests); }
 
-void AurotroneRestoreSpeechAuthorizationFixture(void) {
+void MaxRestoreSpeechAuthorizationFixture(void) {
     if (!originalStatus || !originalRequest) return;
     method_setImplementation(class_getClassMethod([SFSpeechRecognizer class], @selector(authorizationStatus)), originalStatus);
     method_setImplementation(class_getClassMethod([SFSpeechRecognizer class], @selector(requestAuthorization:)), originalRequest);

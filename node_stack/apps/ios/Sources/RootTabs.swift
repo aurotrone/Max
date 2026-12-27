@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 import UIKit
 
@@ -122,7 +122,7 @@ struct RootTabs: View {
         if let requested = self.requestedInitialSidebarDestination(arguments: arguments) {
             return requested
         }
-        guard let value = arguments.drop(while: { $0 != "--aurotrone-initial-tab" }).dropFirst().first
+        guard let value = arguments.drop(while: { $0 != "--max-initial-tab" }).dropFirst().first
         else { return .chat }
         return switch value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
         case "control", "overview": .chat
@@ -133,7 +133,7 @@ struct RootTabs: View {
     }
 
     static func requestedInitialSidebarDestination(arguments: [String]) -> SidebarDestination? {
-        guard let value = arguments.drop(while: { $0 != "--aurotrone-initial-destination" }).dropFirst().first
+        guard let value = arguments.drop(while: { $0 != "--max-initial-destination" }).dropFirst().first
         else { return nil }
         let requested = value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return SidebarDestination.allCases.first { $0.rawValue.lowercased() == requested }
@@ -145,7 +145,7 @@ struct RootTabs: View {
 
     private static var initialChatSessionKey: String? {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let value = arguments.drop(while: { $0 != "--aurotrone-chat-session" }).dropFirst().first
+        guard let value = arguments.drop(while: { $0 != "--max-chat-session" }).dropFirst().first
         else { return nil }
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
@@ -210,7 +210,7 @@ struct RootTabs: View {
     @ViewBuilder
     private var uiTestReadinessMarker: some View {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--aurotrone-ui-test-readiness") {
+        if ProcessInfo.processInfo.arguments.contains("--max-ui-test-readiness") {
             let destination: SidebarDestination = if self.showsSettingsSheet {
                 self.settingsSheetPath.last == .gateway ? .gateway : .settings
             } else {
@@ -221,7 +221,7 @@ struct RootTabs: View {
                 .allowsHitTesting(false)
                 .accessibilityElement(children: .ignore)
                 .accessibilityIdentifier("RootTabs.Ready")
-                .accessibilityLabel(Text(verbatim: "Aurotrone test readiness"))
+                .accessibilityLabel(Text(verbatim: "Max test readiness"))
                 .accessibilityValue(
                     "\(self.scenePhase == .active ? "ready" : "inactive"):\(destination.rawValue)")
         }
@@ -359,7 +359,7 @@ struct RootTabs: View {
         .safeAreaPadding(.bottom, drawerSafeAreaInsets == nil ? 8 : 0)
         // Paints the wrapper's inset strips; RootSidebar's own background
         // stops at its bounds.
-        .background(AurotroneSidebarPalette.background)
+        .background(MaxSidebarPalette.background)
     }
 
     @ViewBuilder
@@ -381,7 +381,7 @@ struct RootTabs: View {
                     // Once turned on in Settings > Chat, pulling past the end opens Sessions or the chosen page.
                     .environment(
                         \.openAuroChatEndPull,
-                        AurotroneChatEndPull(title: SidebarDestination.sessions.title) {
+                        MaxChatEndPull(title: SidebarDestination.sessions.title) {
                             self.endPullHandoff.open(reduceMotion: self.reduceMotion) {
                                 self.selectSidebarDestination(.sessions)
                             }
@@ -459,8 +459,8 @@ struct RootTabs: View {
                     self.sidebarDetailShell
                         .background(SidebarNavigationMarginAnchor())
                         // Every page starts on the chat's background, not the system's black or white.
-                        // Lists draw their own; they use `AurotronePageList` to show this one.
-                        .containerBackground(AurotroneBrand.canvas, for: .navigation)
+                        // Lists draw their own; they use `MaxPageList` to show this one.
+                        .containerBackground(MaxBrand.canvas, for: .navigation)
                 }
             }
         }
@@ -487,11 +487,11 @@ struct RootTabs: View {
     /// Every destination header keeps this item; only split mode turns it into Hide.
     /// In drawer mode it stays a constant Show item while the drawer covers the card.
     /// The button observes presentation itself so opening never restructures the toolbar.
-    private var sidebarHeaderAction: AurotroneSidebarHeaderAction {
+    private var sidebarHeaderAction: MaxSidebarHeaderAction {
         let hidesSidebar = Self.sidebarHeaderControlHidesSidebar(
             isSidebarVisible: !self.isSidebarDrawerLayout && self.sidebarPresentation.isSettledPresented,
             layoutMode: self.isSidebarDrawerLayout ? .drawer : .split)
-        return AurotroneSidebarHeaderAction(
+        return MaxSidebarHeaderAction(
             systemName: "line.3.horizontal",
             accessibilityLabel: hidesSidebar ? Self.sidebarHideLabel : .localized("Show Sidebar"),
             accessibilityIdentifier: hidesSidebar
@@ -502,7 +502,7 @@ struct RootTabs: View {
             action: hidesSidebar ? { self.hideSidebar() } : { self.showSidebar() })
     }
 
-    static var sidebarHideLabel: AurotroneTextValue {
+    static var sidebarHideLabel: MaxTextValue {
         .localized("Hide Sidebar")
     }
 
@@ -526,12 +526,12 @@ struct RootTabs: View {
                 // when the gateway problem appears or clears outside withAnimation.
                 ZStack(alignment: .top) {
                     if let gatewayRetryFailure {
-                        AurotroneNoticeBanner(
+                        MaxNoticeBanner(
                             icon: "wifi.exclamationmark",
                             title: "Gateway reconnect failed",
                             message: .verbatim(gatewayRetryFailure),
                             ownerLabel: "Needs attention",
-                            tint: AurotroneBrand.warn,
+                            tint: MaxBrand.warn,
                             secondaryActionTitle: "Dismiss",
                             onSecondaryAction: { self.gatewayRetryFailure = nil })
                             .padding(.horizontal, 12)
@@ -619,7 +619,7 @@ struct RootTabs: View {
                 let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !trimmed.isEmpty else { return }
                 // Shows over any sheet, since the command was heard wherever the person is.
-                self.appModel.toasts.post(AurotroneToast(
+                self.appModel.toasts.post(MaxToast(
                     String(format: String(localized: "“%@”"), trimmed),
                     systemImage: "mic.fill",
                     announcement: String(format: String(localized: "Voice Wake heard “%@”."), trimmed)))
@@ -818,12 +818,12 @@ struct RootTabs: View {
 
 extension RootTabs {
     #if DEBUG
-    /// Screenshot mode only: `--aurotrone-root-sheet-fixture connection-problem|session-dashboard` opens that sheet;
+    /// Screenshot mode only: `--max-root-sheet-fixture connection-problem|session-dashboard` opens that sheet;
     /// `connection-problem-banner` shows the same problem in its banner.
     private func presentRootSheetFixtureIfRequested() {
         let arguments = ProcessInfo.processInfo.arguments
-        guard arguments.contains("--aurotrone-screenshot-mode"),
-              let index = arguments.firstIndex(of: "--aurotrone-root-sheet-fixture"),
+        guard arguments.contains("--max-screenshot-mode"),
+              let index = arguments.firstIndex(of: "--max-root-sheet-fixture"),
               arguments.indices.contains(index + 1)
         else { return }
         switch arguments[index + 1] {
@@ -840,11 +840,11 @@ extension RootTabs {
     }
     #endif
 
-    private func openSessionDashboard(_ target: AurotroneChatSessionTarget) {
+    private func openSessionDashboard(_ target: MaxChatSessionTarget) {
         self.presentedSheet = .sessionDashboard(sessionKey: target.sessionKey, agentId: target.agentID)
     }
 
-    private func selectSidebarSession(_ session: AurotroneChatSessionEntry) {
+    private func selectSidebarSession(_ session: MaxChatSessionEntry) {
         self.appModel.openChat(sessionKey: session.key, preview: session)
         self.selectSidebarDestination(.chat)
     }

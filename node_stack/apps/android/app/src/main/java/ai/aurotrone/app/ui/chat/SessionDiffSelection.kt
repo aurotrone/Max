@@ -1,7 +1,7 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.SessionDiffLine
-import ai.aurotrone.app.chat.SessionDiffLineKind
+import ai.max.app.chat.SessionDiffLine
+import ai.max.app.chat.SessionDiffLineKind
 
 /** A reference names one side of one hunk, never omitted source or mixed coordinates. */
 internal data class SessionDiffSelection(

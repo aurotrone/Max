@@ -1,4 +1,4 @@
-package ai.aurotrone.wear.shared
+package ai.max.wear.shared
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

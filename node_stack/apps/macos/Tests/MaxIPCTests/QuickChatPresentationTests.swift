@@ -1,9 +1,9 @@
 import AppKit
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import SwiftUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.testWaitLimit)
 @MainActor
@@ -11,7 +11,7 @@ struct QuickChatPresentationTests {
     func checkConnectionStatusSurvivesModelCatalogFailure() async throws {
         for (gate, message) in [
             (QuickChatConnectionGate.unconfigured, "Not configured"),
-            (.paused, "Aurotrone is paused"),
+            (.paused, "Max is paused"),
             (.disconnected, "Gateway disconnected"),
             (.available, "Couldn't load model settings."),
         ] {
@@ -41,7 +41,7 @@ struct QuickChatPresentationTests {
                     return (value as? String) ?? AppKitTestSupport.accessibilityName(of: $0)
                 })
                 let nextMessages = labels.intersection([
-                    "Not configured", "Aurotrone is paused", "Gateway disconnected", "Couldn't load model settings.",
+                    "Not configured", "Max is paused", "Gateway disconnected", "Couldn't load model settings.",
                 ])
                 if nextMessages != renderedMessages {
                     renderedMessages = nextMessages
@@ -56,14 +56,14 @@ struct QuickChatPresentationTests {
 
     func checkConversationDisclosurePreservesOneComposerAndItsDraft() async throws {
         let application = AppKitTestSupport.application
-        let suiteName = "ai.aurotrone.quickchat-proof.\(UUID().uuidString)"
+        let suiteName = "ai.max.quickchat-proof.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let transport = QuickChatPresentationTransport()
         let options = ["off", "low", "medium", "high"].map {
-            AurotroneChatThinkingLevelOption(id: $0, label: $0.capitalized)
+            MaxChatThinkingLevelOption(id: $0, label: $0.capitalized)
         }
-        let choice = AurotroneChatModelChoice(
+        let choice = MaxChatModelChoice(
             modelID: "gpt-5.5", name: "GPT-5.5", provider: "openai",
             available: true, manualSelectionAllowed: true, contextWindow: 128_000,
             reasoning: true, thinkingLevels: options)
@@ -105,7 +105,7 @@ struct QuickChatPresentationTests {
                     tokens: .init(total: 0, contextTokens: 0))]
             },
             replyViewModelFactory: {
-                AurotroneChatViewModel(
+                MaxChatViewModel(
                     sessionKey: $0.sessionKey, transport: transport, activeAgentId: $0.agentID,
                     modelPickerStore: ChatModelPickerStore(defaults: defaults))
             })
@@ -116,7 +116,7 @@ struct QuickChatPresentationTests {
             ($0.contentView as? NSHostingView<QuickChatView>)?.rootView.model === model
         })
         panel.appearance = NSAppearance(named:
-            ProcessInfo.processInfo.environment["AUROTRONE_TEST_QUICKCHAT_APPEARANCE"] == "dark" ? .darkAqua : .aqua)
+            ProcessInfo.processInfo.environment["MAX_TEST_QUICKCHAT_APPEARANCE"] == "dark" ? .darkAqua : .aqua)
         let content = try #require(panel.contentView)
         try await self.captureQuickChat(content, name: "collapsed")
         #expect(self.composerCount(in: content) == 1)
@@ -258,10 +258,10 @@ struct QuickChatPresentationTests {
     }
 
     private func captureQuickChat(_ view: NSView, name: String) async throws {
-        guard let directory = ProcessInfo.processInfo.environment["AUROTRONE_TEST_QUICKCHAT_CAPTURE_DIR"] else {
+        guard let directory = ProcessInfo.processInfo.environment["MAX_TEST_QUICKCHAT_CAPTURE_DIR"] else {
             return
         }
-        if ProcessInfo.processInfo.environment["AUROTRONE_TEST_QUICKCHAT_EXTERNAL_CAPTURE"] == "1" {
+        if ProcessInfo.processInfo.environment["MAX_TEST_QUICKCHAT_EXTERNAL_CAPTURE"] == "1" {
             let output = URL(fileURLWithPath: directory, isDirectory: true)
             try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
             try await AppKitTestSupport.recordCompositedWindow(
@@ -360,9 +360,9 @@ private enum QuickChatPresentationSendEvent: Equatable, Sendable {
     case completed(Bool)
 }
 
-private actor QuickChatPresentationTransport: AurotroneChatTransport {
-    nonisolated let stream: AsyncStream<AurotroneChatTransportEvent>
-    private let continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation
+private actor QuickChatPresentationTransport: MaxChatTransport {
+    nonisolated let stream: AsyncStream<MaxChatTransportEvent>
+    private let continuation: AsyncStream<MaxChatTransportEvent>.Continuation
     private var acceptedKey = ""
     private var heldSend: (
         entered: AsyncStream<QuickChatPresentationSendEvent>.Continuation,
@@ -393,7 +393,7 @@ private actor QuickChatPresentationTransport: AurotroneChatTransport {
         self.historyRelease = release
     }
 
-    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<MaxChatTransportEvent> {
         self.stream
     }
 
@@ -405,7 +405,7 @@ private actor QuickChatPresentationTransport: AurotroneChatTransport {
         method == "progressCard.get"
     }
 
-    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [MaxChatModelChoice] {
         [.init(
             modelID: "gpt-5.5", name: "GPT-5.5", provider: "openai",
             available: true, manualSelectionAllowed: true, contextWindow: 128_000,
@@ -414,19 +414,19 @@ private actor QuickChatPresentationTransport: AurotroneChatTransport {
     }
 
     func loadModelCatalog(
-        sessionKey _: String, agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
+        sessionKey _: String, agentID: String?) async throws -> MaxChatModelCatalogSnapshot
     {
         try await .init(choices: self.listModels(agentID: agentID), availabilityIsSessionScoped: true)
     }
 
-    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
+    func loadAgents(onUpdate: @escaping MaxChatAgentCatalogUpdate) async throws {
         await onUpdate(.init(defaultId: "main", agents: [.init(id: "main", name: "Auro", emoji: "🦞")]))
     }
 
     func listSessions(
-        limit _: Int?, search _: String?, archived _: Bool) async throws -> AurotroneChatSessionsListResponse
+        limit _: Int?, search _: String?, archived _: Bool) async throws -> MaxChatSessionsListResponse
     {
-        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data("""
+        try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: Data("""
         {"defaults":{"modelProvider":"openai","model":"gpt-5.5","contextTokens":128000,"modelSelectionTarget":"session"},
          "sessions":[{"key":"agent:main:main","agentId":"main","displayName":"Today",
           "modelProvider":"openai","model":"gpt-5.5","contextTokens":128000,"totalTokens":58400,
@@ -436,12 +436,12 @@ private actor QuickChatPresentationTransport: AurotroneChatTransport {
 
     func listSessions(
         limit: Int?, search: String?, archived: Bool,
-        agentID _: String?) async throws -> AurotroneChatSessionsListResponse
+        agentID _: String?) async throws -> MaxChatSessionsListResponse
     {
         try await self.listSessions(limit: limit, search: search, archived: archived)
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         if let historyRelease = self.historyRelease {
             await historyRelease.wait()
         }
@@ -449,7 +449,7 @@ private actor QuickChatPresentationTransport: AurotroneChatTransport {
             AnyCodable([
                 "role": "user", "content": [["type": "text", "text": "Clean up the confirmed test sessions."]],
                 "timestamp": 1_789_859_600_000,
-                "__aurotrone": ["idempotencyKey": self.acceptedKey],
+                "__max": ["idempotencyKey": self.acceptedKey],
             ]),
             AnyCodable([
                 "role": "assistant", "content": [[
@@ -467,7 +467,7 @@ private actor QuickChatPresentationTransport: AurotroneChatTransport {
 
     func sendMessage(
         sessionKey _: String, message _: String, thinking _: String, idempotencyKey _: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         throw URLError(.unsupportedURL)
     }

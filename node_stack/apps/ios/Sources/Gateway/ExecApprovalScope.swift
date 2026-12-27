@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 enum ExecApprovalScope: Codable, Equatable {
     case standingGrant(automation: String, command: String, expiresInDays: Int?)

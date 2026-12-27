@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.R
-import ai.aurotrone.app.ui.design.AuroPanel
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.R
+import ai.max.app.ui.design.AuroPanel
+import ai.max.app.ui.design.AuroTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints

@@ -1,83 +1,83 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.AndroidLicenseNotice
-import ai.aurotrone.app.AppLanguage
-import ai.aurotrone.app.AppearanceTextScale
-import ai.aurotrone.app.AppearanceThemeFamily
-import ai.aurotrone.app.AppearanceThemeMode
-import ai.aurotrone.app.BuildConfig
-import ai.aurotrone.app.CronEditorDraftState
-import ai.aurotrone.app.GatewayAgentSummary
-import ai.aurotrone.app.GatewayApprovalKind
-import ai.aurotrone.app.GatewayCronActionState
-import ai.aurotrone.app.GatewayCronJobDetail
-import ai.aurotrone.app.GatewayCronJobDetailState
-import ai.aurotrone.app.GatewayCronJobSummary
-import ai.aurotrone.app.GatewayExecApprovalNotice
-import ai.aurotrone.app.GatewayExecApprovalSummary
-import ai.aurotrone.app.GatewaySummaryState
-import ai.aurotrone.app.GatewayTalkSetupReadiness
-import ai.aurotrone.app.GatewayTalkSetupState
-import ai.aurotrone.app.GatewayUsageProviderSummary
-import ai.aurotrone.app.LocationMode
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NotificationPackageFilterMode
-import ai.aurotrone.app.SensitiveFeatureConfig
-import ai.aurotrone.app.TalkLaunchRoute
-import ai.aurotrone.app.VoiceCaptureMode
-import ai.aurotrone.app.appLanguageRowSubtitle
-import ai.aurotrone.app.appearanceAccentPalette
-import ai.aurotrone.app.appearanceAccentPreferenceValue
-import ai.aurotrone.app.chat.ChatPendingToolCall
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.currentAppLanguage
-import ai.aurotrone.app.currentSystemLanguageTag
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayProxyCredentials
-import ai.aurotrone.app.gateway.GatewayProxySaveResult
-import ai.aurotrone.app.gatewayExecApprovalTextForDisplay
-import ai.aurotrone.app.gatewayTalkSetupDescription
-import ai.aurotrone.app.gatewayTalkSetupStatusText
-import ai.aurotrone.app.hasPermission
-import ai.aurotrone.app.hasPhotoReadPermission
-import ai.aurotrone.app.i18n.NativeText
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.resolveNativeText
-import ai.aurotrone.app.i18n.resolveNativeTextResource
-import ai.aurotrone.app.isReady
-import ai.aurotrone.app.loadAndroidLicenseNotices
-import ai.aurotrone.app.locationModeAfterBackgroundSettings
-import ai.aurotrone.app.node.DeviceNotificationListenerService
-import ai.aurotrone.app.photoReadPermissionsForRequest
-import ai.aurotrone.app.reconcileRestoredAction
-import ai.aurotrone.app.setAppLanguage
-import ai.aurotrone.app.ui.chat.isOnDeviceDictationAvailable
-import ai.aurotrone.app.ui.design.AuroAgentAvatar
-import ai.aurotrone.app.ui.design.AuroIconBadge
-import ai.aurotrone.app.ui.design.AuroListItem
-import ai.aurotrone.app.ui.design.AuroListPanel
-import ai.aurotrone.app.ui.design.AuroPanel
-import ai.aurotrone.app.ui.design.AuroPlainIconButton
-import ai.aurotrone.app.ui.design.AuroPrimaryButton
-import ai.aurotrone.app.ui.design.AuroScaffold
-import ai.aurotrone.app.ui.design.AuroSecondaryButton
-import ai.aurotrone.app.ui.design.AuroSegmentedControl
-import ai.aurotrone.app.ui.design.AuroSeparatedColumn
-import ai.aurotrone.app.ui.design.AuroStatus
-import ai.aurotrone.app.ui.design.AuroStatusPill
-import ai.aurotrone.app.ui.design.AuroTextBadge
-import ai.aurotrone.app.ui.design.AuroTextField
-import ai.aurotrone.app.ui.design.AuroTheme
-import ai.aurotrone.app.ui.design.AurotroneMascot
-import ai.aurotrone.app.ui.design.TalkWaveform
-import ai.aurotrone.app.ui.design.TalkWaveformPhase
-import ai.aurotrone.app.ui.design.agentAvatarSource
-import ai.aurotrone.app.ui.design.badgeInitials
-import ai.aurotrone.app.uppercaseFirstGraphemeOrNull
-import ai.aurotrone.app.voice.AudioInputDeviceOption
-import ai.aurotrone.app.voice.TalkChime
-import ai.aurotrone.app.voice.VoiceWakePreferences
-import ai.aurotrone.app.voice.audioInputDeviceOptionFromKey
+import ai.max.app.AndroidLicenseNotice
+import ai.max.app.AppLanguage
+import ai.max.app.AppearanceTextScale
+import ai.max.app.AppearanceThemeFamily
+import ai.max.app.AppearanceThemeMode
+import ai.max.app.BuildConfig
+import ai.max.app.CronEditorDraftState
+import ai.max.app.GatewayAgentSummary
+import ai.max.app.GatewayApprovalKind
+import ai.max.app.GatewayCronActionState
+import ai.max.app.GatewayCronJobDetail
+import ai.max.app.GatewayCronJobDetailState
+import ai.max.app.GatewayCronJobSummary
+import ai.max.app.GatewayExecApprovalNotice
+import ai.max.app.GatewayExecApprovalSummary
+import ai.max.app.GatewaySummaryState
+import ai.max.app.GatewayTalkSetupReadiness
+import ai.max.app.GatewayTalkSetupState
+import ai.max.app.GatewayUsageProviderSummary
+import ai.max.app.LocationMode
+import ai.max.app.MainViewModel
+import ai.max.app.NotificationPackageFilterMode
+import ai.max.app.SensitiveFeatureConfig
+import ai.max.app.TalkLaunchRoute
+import ai.max.app.VoiceCaptureMode
+import ai.max.app.appLanguageRowSubtitle
+import ai.max.app.appearanceAccentPalette
+import ai.max.app.appearanceAccentPreferenceValue
+import ai.max.app.chat.ChatPendingToolCall
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.currentAppLanguage
+import ai.max.app.currentSystemLanguageTag
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayProxyCredentials
+import ai.max.app.gateway.GatewayProxySaveResult
+import ai.max.app.gatewayExecApprovalTextForDisplay
+import ai.max.app.gatewayTalkSetupDescription
+import ai.max.app.gatewayTalkSetupStatusText
+import ai.max.app.hasPermission
+import ai.max.app.hasPhotoReadPermission
+import ai.max.app.i18n.NativeText
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.resolveNativeText
+import ai.max.app.i18n.resolveNativeTextResource
+import ai.max.app.isReady
+import ai.max.app.loadAndroidLicenseNotices
+import ai.max.app.locationModeAfterBackgroundSettings
+import ai.max.app.node.DeviceNotificationListenerService
+import ai.max.app.photoReadPermissionsForRequest
+import ai.max.app.reconcileRestoredAction
+import ai.max.app.setAppLanguage
+import ai.max.app.ui.chat.isOnDeviceDictationAvailable
+import ai.max.app.ui.design.AuroAgentAvatar
+import ai.max.app.ui.design.AuroIconBadge
+import ai.max.app.ui.design.AuroListItem
+import ai.max.app.ui.design.AuroListPanel
+import ai.max.app.ui.design.AuroPanel
+import ai.max.app.ui.design.AuroPlainIconButton
+import ai.max.app.ui.design.AuroPrimaryButton
+import ai.max.app.ui.design.AuroScaffold
+import ai.max.app.ui.design.AuroSecondaryButton
+import ai.max.app.ui.design.AuroSegmentedControl
+import ai.max.app.ui.design.AuroSeparatedColumn
+import ai.max.app.ui.design.AuroStatus
+import ai.max.app.ui.design.AuroStatusPill
+import ai.max.app.ui.design.AuroTextBadge
+import ai.max.app.ui.design.AuroTextField
+import ai.max.app.ui.design.AuroTheme
+import ai.max.app.ui.design.MaxMascot
+import ai.max.app.ui.design.TalkWaveform
+import ai.max.app.ui.design.TalkWaveformPhase
+import ai.max.app.ui.design.agentAvatarSource
+import ai.max.app.ui.design.badgeInitials
+import ai.max.app.uppercaseFirstGraphemeOrNull
+import ai.max.app.voice.AudioInputDeviceOption
+import ai.max.app.voice.TalkChime
+import ai.max.app.voice.VoiceWakePreferences
+import ai.max.app.voice.audioInputDeviceOptionFromKey
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -283,7 +283,7 @@ private fun CronJobsSettingsScreen(
   SettingsRefreshOnConnect(isConnected) { viewModel.refreshCronJobs() }
 
   SettingsDetailFrame(
-    subtitle = nativeString("Scheduled Aurotrone work from your gateway."),
+    subtitle = nativeString("Scheduled Max work from your gateway."),
     route = SettingsRoute.CronJobs,
     onBack = onBack,
     trailingAction = {
@@ -632,9 +632,9 @@ private fun ProfileSettingsScreen(
   onBack: () -> Unit,
 ) {
   val displayName by viewModel.displayName.collectAsState()
-  var draft by remember(displayName) { mutableStateOf(displayName.ifBlank { "Aurotrone" }) }
+  var draft by remember(displayName) { mutableStateOf(displayName.ifBlank { "Max" }) }
 
-  SettingsDetailFrame(subtitle = nativeString("How this phone appears to Aurotrone."), route = SettingsRoute.Profile, onBack = onBack) {
+  SettingsDetailFrame(subtitle = nativeString("How this phone appears to Max."), route = SettingsRoute.Profile, onBack = onBack) {
     AuroPanel(verticalArrangement = Arrangement.spacedBy(AuroTheme.spacing.xxs)) {
       AuroTextField(value = draft, onValueChange = { draft = it }, placeholder = nativeString("Device name"))
       AuroPrimaryButton(text = nativeString("Save Profile"), onClick = { viewModel.setDisplayName(draft) }, enabled = draft.isNotBlank())
@@ -818,7 +818,7 @@ private fun VoiceSettingsScreen(
         onSelect = viewModel::setPreferredAudioInputDevice,
       )
       Text(text = nativeString("Audio Test"), style = AuroTheme.type.section, color = AuroTheme.colors.text)
-      Text(text = nativeString("Check that Aurotrone can speak clearly on this phone."), style = AuroTheme.type.body, color = AuroTheme.colors.textMuted)
+      Text(text = nativeString("Check that Max can speak clearly on this phone."), style = AuroTheme.type.body, color = AuroTheme.colors.textMuted)
       SettingsWaveformPanel(active = speakerEnabled, onClick = ::playVoiceSetupTone)
       VoiceSetupActionRow(
         title = if (speakerEnabled) nativeString("Mute speaker") else nativeString("Enable speaker"),
@@ -1087,14 +1087,14 @@ private fun NotificationSettingsScreen(
     }
   }
 
-  SettingsDetailFrame(subtitle = nativeString("Choose what reaches Aurotrone."), route = SettingsRoute.Notifications, onBack = onBack) {
+  SettingsDetailFrame(subtitle = nativeString("Choose what reaches Max."), route = SettingsRoute.Notifications, onBack = onBack) {
     SettingsTogglePanel(
       rows =
         listOf(
           SettingsToggleRow(
             nativeString("Forward Notifications"),
             when (mode) {
-              NotificationPackageFilterMode.Blocklist -> nativeString("Send alert previews from unblocked apps to Aurotrone.")
+              NotificationPackageFilterMode.Blocklist -> nativeString("Send alert previews from unblocked apps to Max.")
               NotificationPackageFilterMode.Allowlist -> nativeString("Send alert previews only from apps you choose.")
             },
             Icons.Default.Notifications,
@@ -1508,7 +1508,7 @@ private fun PhoneCapabilitiesScreen(
           },
           SettingsToggleRow(
             nativeString("Installed Apps"),
-            if (installedAppsSharingEnabled) nativeString("Aurotrone can list launcher-visible apps.") else nativeString("App list stays on this phone."),
+            if (installedAppsSharingEnabled) nativeString("Max can list launcher-visible apps.") else nativeString("App list stays on this phone."),
             Icons.Default.Storage,
             installedAppsSharingEnabled,
             ::setInstalledAppsSharing,
@@ -1529,7 +1529,7 @@ private fun PhoneCapabilitiesScreen(
       )
       if (backgroundLocationAvailable) {
         Text(
-          text = nativeString("Always allows requested location checks while Aurotrone is in the background; Android shows this in the persistent node notification."),
+          text = nativeString("Always allows requested location checks while Max is in the background; Android shows this in the persistent node notification."),
           style = AuroTheme.type.caption,
           color = AuroTheme.colors.textMuted,
         )
@@ -1574,7 +1574,7 @@ private fun PhoneCapabilitiesScreen(
       text = {
         Text(
           nativeString(
-            "Aurotrone only checks location when your paired Gateway requests it. On the next Android screen, choose \$backgroundPermissionLabel to allow checks while the app is in the background.",
+            "Max only checks location when your paired Gateway requests it. On the next Android screen, choose \$backgroundPermissionLabel to allow checks while the app is in the background.",
             backgroundPermissionLabel,
           ),
         )
@@ -1597,10 +1597,10 @@ private fun InstalledAppsDisclosureDialog(
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(AuroTheme.spacing.xxs)) {
         Text(
-          nativeString("Aurotrone collects and sends the names, package IDs, and status of apps visible on this phone when your paired Aurotrone Gateway asks for them. This lets your assistant answer questions and take actions using installed apps."),
+          nativeString("Max collects and sends the names, package IDs, and status of apps visible on this phone when your paired Max Gateway asks for them. This lets your assistant answer questions and take actions using installed apps."),
         )
         Text(
-          nativeString("Your phone sends this information to your Gateway, not to a server run by Aurotrone. Your Gateway may include it in requests to the AI provider you chose."),
+          nativeString("Your phone sends this information to your Gateway, not to a server run by Max. Your Gateway may include it in requests to the AI provider you chose."),
         )
       }
     },
@@ -1853,7 +1853,7 @@ private fun GatewaySettingsScreen(
   }
 
   SettingsDetailFrame(
-    subtitle = nativeString("Connection between this phone and Aurotrone."),
+    subtitle = nativeString("Connection between this phone and Max."),
     route = SettingsRoute.Gateway,
     onBack = onBack,
     trailingAction = {
@@ -2058,7 +2058,7 @@ private fun GatewaySettingsScreen(
         }
         if (showSetupCodeHelp) {
           Text(
-            text = nativeString("Android can scan or paste an existing setup code, but this gateway does not expose setup-code generation to the app yet. Generate the QR/code on the gateway host with aurotrone qr, then scan it here or paste the setup code below."),
+            text = nativeString("Android can scan or paste an existing setup code, but this gateway does not expose setup-code generation to the app yet. Generate the QR/code on the gateway host with max qr, then scan it here or paste the setup code below."),
             style = AuroTheme.type.caption,
             color = AuroTheme.colors.textMuted,
           )
@@ -2178,7 +2178,7 @@ internal fun gatewayAccessLabel(
 
 internal fun gatewayLimitedAccessUpgradeText(): String =
   nativeString(
-    "Use a secure wss:// or Tailscale Serve Gateway, generate a full-access setup code in the web app or with aurotrone qr, then scan or paste it below and reconnect to enable settings and upgrades.",
+    "Use a secure wss:// or Tailscale Serve Gateway, generate a full-access setup code in the web app or with max qr, then scan or paste it below and reconnect to enable settings and upgrades.",
   )
 
 @Composable
@@ -2432,7 +2432,7 @@ private fun AboutSettingsScreen(
   val currentGatewayVersion = updateAvailable?.currentVersion?.takeIf { it.isNotBlank() } ?: gatewayVersion
   val appLocale = LocalConfiguration.current.locales[0]
 
-  SettingsDetailFrame(subtitle = nativeString("Aurotrone for Android."), route = SettingsRoute.About, onBack = onBack) {
+  SettingsDetailFrame(subtitle = nativeString("Max for Android."), route = SettingsRoute.About, onBack = onBack) {
     AboutHeroPanel()
     AboutBuildIdentityPanel(
       versionName = BuildConfig.VERSION_NAME,
@@ -2464,7 +2464,7 @@ private fun AboutSettingsScreen(
     SettingsMessagePanel(text = aboutUpdateText(latestVersion = latestVersion))
     AboutLinksPanel()
     Text(
-      text = nativeString("© 2026 Aurotrone Foundation — MIT License."),
+      text = nativeString("© 2026 Max Foundation — MIT License."),
       style = AuroTheme.type.caption,
       color = AuroTheme.colors.textSubtle,
       modifier = Modifier.fillMaxWidth(),
@@ -2481,9 +2481,9 @@ private fun AboutHeroPanel() {
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(AuroTheme.spacing.xxs),
     ) {
-      AurotroneMascot(contentDescription = nativeString("Aurotrone logo"), modifier = Modifier.size(96.dp))
+      MaxMascot(contentDescription = nativeString("Max logo"), modifier = Modifier.size(96.dp))
       Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(text = nativeString("Aurotrone"), style = AuroTheme.type.section, color = AuroTheme.colors.text)
+        Text(text = nativeString("Max"), style = AuroTheme.type.section, color = AuroTheme.colors.text)
         Text(text = nativeString("Personal AI on your devices"), style = AuroTheme.type.caption, color = AuroTheme.colors.textMuted)
       }
     }
@@ -2499,11 +2499,11 @@ private data class AboutLink(
 
 private val aboutLinks =
   listOf(
-    AboutLink("Support", "community.aurotrone.ai", "https://community.aurotrone.ai/"),
-    AboutLink("Website", "aurotrone.ai", "https://aurotrone.ai"),
-    AboutLink("Docs", "docs.aurotrone.ai", "https://docs.aurotrone.ai"),
-    AboutLink("GitHub", "github.com/aurotrone/aurotrone", "https://github.com/aurotrone/aurotrone"),
-    AboutLink("Discord", "discord.gg/auro", "https://aurotrone.ai/discord?from=aurotrone-app-android-about"),
+    AboutLink("Support", "community.max.ai", "https://community.max.ai/"),
+    AboutLink("Website", "max.ai", "https://max.ai"),
+    AboutLink("Docs", "docs.max.ai", "https://docs.max.ai"),
+    AboutLink("GitHub", "github.com/max/Max", "https://github.com/max/Max"),
+    AboutLink("Discord", "discord.gg/auro", "https://max.ai/discord?from=max-app-android-about"),
   )
 
 @Composable
@@ -2544,7 +2544,7 @@ private fun LicensesSettingsScreen(onBack: () -> Unit) {
   }
 
   SettingsDetailFrame(
-    subtitle = if (selectedLicense == null) nativeString("Aurotrone appreciates its partners in the open-source community.") else "",
+    subtitle = if (selectedLicense == null) nativeString("Max appreciates its partners in the open-source community.") else "",
     subtitleTextAlign = TextAlign.Center,
     route = SettingsRoute.Licenses,
     onBack = backToListOrSettings,
@@ -2631,7 +2631,7 @@ private fun AboutStatusRow(
 
 private fun aboutUpdateText(latestVersion: String?): String =
   if (latestVersion == null) {
-    nativeString("Aurotrone turns this phone into a clean mobile command surface for threads, voice, providers, and Gateway.")
+    nativeString("Max turns this phone into a clean mobile command surface for threads, voice, providers, and Gateway.")
   } else {
     nativeString("A Gateway update is available. Run the update from the Web UI or CLI when you are ready.")
   }
@@ -3050,7 +3050,7 @@ private fun Modifier.copySettingsMetric(
 ): Modifier =
   if (row.copyable) {
     clickable(onClickLabel = nativeString("Copy \${row.title}", row.title)) {
-      context.copyTextWithConfirmation("Aurotrone ${row.title}", row.value, nativeString("\$title copied", row.title))
+      context.copyTextWithConfirmation("Max ${row.title}", row.value, nativeString("\$title copied", row.title))
     }
   } else {
     this

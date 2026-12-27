@@ -18,7 +18,7 @@ type ExtensionMemoryBuildParams = Omit<StartupBuildParams, "existsSync"> & {
 
 function resolveExtensionMemoryBuildTimeoutMs(env: NodeJS.ProcessEnv = process.env) {
   return readPositiveEnvInt(
-    "AUROTRONE_EXTENSION_MEMORY_BUILD_TIMEOUT_MS",
+    "MAX_EXTENSION_MEMORY_BUILD_TIMEOUT_MS",
     env,
     DEFAULT_BUILD_TIMEOUT_MS,
   );

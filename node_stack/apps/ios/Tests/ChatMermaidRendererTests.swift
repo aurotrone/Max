@@ -1,7 +1,7 @@
 #if os(iOS) && canImport(WebKit)
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatMermaidRendererTests {

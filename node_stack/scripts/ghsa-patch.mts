@@ -15,7 +15,7 @@ function usage(): void {
       "    --description-file <path>",
       "    --vulnerable-version-range <range>",
       "    --patched-versions <range-or-null>",
-      "    [--package aurotrone] [--ecosystem npm] [--cvss <vector>]",
+      "    [--package max] [--ecosystem npm] [--cvss <vector>]",
     ].join("\n"),
   );
 }
@@ -99,7 +99,7 @@ const current = JSON.parse(
 const restoredCvss = args.cvss || current?.cvss?.vector_string || null;
 
 const ecosystem = args.ecosystem || "npm";
-const packageName = args.package || "aurotrone";
+const packageName = args.package || "max";
 const vulnerableRange = args["vulnerable-version-range"];
 const patchedVersionsRaw = args["patched-versions"];
 

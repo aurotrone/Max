@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatSessionParticipationTests {
     private static func frame(_ event: String, _ payload: String) throws -> EventFrame {
@@ -14,7 +14,7 @@ struct ChatSessionParticipationTests {
         let frame = try Self.frame(
             "session.approval",
             #"{"phase":"participant","sessionKey":"agent:main:shared","updatedAtMs":5,"approvalId":"a-1","runId":"r-1","participantId":"obviyus","status":"pending","expiresAtMs":99}"#)
-        guard case let .sessionParticipantApproval(approval) = AurotroneChatGatewayPayloadCodec.event(from: frame) else {
+        guard case let .sessionParticipantApproval(approval) = MaxChatGatewayPayloadCodec.event(from: frame) else {
             Issue.record("expected a participant approval")
             return
         }
@@ -26,14 +26,14 @@ struct ChatSessionParticipationTests {
         let frame = try Self.frame(
             "session.approval",
             #"{"phase":"pending","sessionKey":"agent:main:shared","updatedAtMs":5,"approval":{}}"#)
-        #expect(AurotroneChatGatewayPayloadCodec.event(from: frame) == nil)
+        #expect(MaxChatGatewayPayloadCodec.event(from: frame) == nil)
     }
 
     @Test func `a suggestion event carries its author and state`() throws {
         let frame = try Self.frame(
             "session.suggestion",
             #"{"action":"added","suggestion":{"id":"s-1","sessionKey":"agent:main:shared","agentId":"main","author":{"type":"human","id":"obviyus","label":"obviyus"},"text":"Rerun it","createdAt":1,"state":"pending"}}"#)
-        guard case let .sessionSuggestion(event) = AurotroneChatGatewayPayloadCodec.event(from: frame) else {
+        guard case let .sessionSuggestion(event) = MaxChatGatewayPayloadCodec.event(from: frame) else {
             Issue.record("expected a suggestion event")
             return
         }
@@ -42,10 +42,10 @@ struct ChatSessionParticipationTests {
     }
 
     @Test func `resolved suggestions leave the pending list`() {
-        func suggestion(_ id: String, _ state: String, at time: Double) -> AurotroneSessionSuggestion {
-            AurotroneSessionSuggestion(
+        func suggestion(_ id: String, _ state: String, at time: Double) -> MaxSessionSuggestion {
+            MaxSessionSuggestion(
                 id: id, sessionKey: "s", agentId: "main",
-                author: AurotroneSessionPerson(id: "obviyus", label: "obviyus"),
+                author: MaxSessionPerson(id: "obviyus", label: "obviyus"),
                 text: "Rerun it", createdAt: time, state: state)
         }
         var state = ChatSessionSuggestionsState()
@@ -58,9 +58,9 @@ struct ChatSessionParticipationTests {
 
     @Test func `a suggestion notice leads the pills and opens nothing`() {
         var input = ChatActivityInput()
-        input.suggestions = [AurotroneSessionSuggestion(
+        input.suggestions = [MaxSessionSuggestion(
             id: "s-1", sessionKey: "s", agentId: "main",
-            author: AurotroneSessionPerson(id: "obviyus", label: "obviyus"),
+            author: MaxSessionPerson(id: "obviyus", label: "obviyus"),
             text: "Rerun it", createdAt: 1, state: "pending")]
         let pills = ChatActivityRules.pills(input)
         #expect(pills.map(\.kind) == [.suggestion("s-1")])
@@ -72,9 +72,9 @@ struct ChatSessionParticipationTests {
 
     @Test func `your own pending suggestion reads as yours`() {
         var input = ChatActivityInput()
-        input.suggestions = [AurotroneSessionSuggestion(
+        input.suggestions = [MaxSessionSuggestion(
             id: "s-1", sessionKey: "s", agentId: "main",
-            author: AurotroneSessionPerson(id: "you", label: "Victor"),
+            author: MaxSessionPerson(id: "you", label: "Victor"),
             text: "Rerun it", createdAt: 1, state: "pending")]
         input.viewerID = "you"
         let pill = ChatActivityRules.pills(input).first
@@ -89,7 +89,7 @@ struct ChatSessionParticipationTests {
     }
 
     @Test func `waiting for the creator is a narrow strip line without a button`() {
-        let status = AurotroneChatViewModel.participantApprovalStatus()
+        let status = MaxChatViewModel.participantApprovalStatus()
         #expect(status.text == "Waiting for the creator’s approval")
         #expect(!status.text.hasSuffix("."))
         #expect(status.action == nil)
@@ -100,28 +100,28 @@ struct ChatSessionParticipationTests {
 
     @Test @MainActor func `the connection outranks waiting for the creator, which comes back after it`() {
         let now = ContinuousClock.now
-        let strip = AurotroneChatStatusStrip(now: { now }, voiceOverRunning: { false })
-        strip.post(AurotroneChatViewModel.participantApprovalStatus())
-        strip.post(AurotroneChatStatus(
+        let strip = MaxChatStatusStrip(now: { now }, voiceOverRunning: { false })
+        strip.post(MaxChatViewModel.participantApprovalStatus())
+        strip.post(MaxChatStatus(
             id: "connection",
-            priority: AurotroneChatStatusPriority.reconnecting,
+            priority: MaxChatStatusPriority.reconnecting,
             text: "Reconnecting…",
             tone: .progress,
             scope: .app))
         #expect(strip.current?.id == "connection")
         strip.clear("connection")
-        #expect(strip.current?.id == AurotroneChatViewModel.participantApprovalStripID)
+        #expect(strip.current?.id == MaxChatViewModel.participantApprovalStripID)
         strip.chatDidChange()
-        #expect(strip.current?.id == AurotroneChatViewModel.participantApprovalStripID)
-        strip.clear(AurotroneChatViewModel.participantApprovalStripID)
+        #expect(strip.current?.id == MaxChatViewModel.participantApprovalStripID)
+        strip.clear(MaxChatViewModel.participantApprovalStripID)
         #expect(strip.current == nil)
     }
 
     @Test func `only an owner's suggestion pill opens the decision`() {
         var input = ChatActivityInput()
-        input.suggestions = [AurotroneSessionSuggestion(
+        input.suggestions = [MaxSessionSuggestion(
             id: "s-1", sessionKey: "s", agentId: "main",
-            author: AurotroneSessionPerson(id: "obviyus", label: "obviyus"),
+            author: MaxSessionPerson(id: "obviyus", label: "obviyus"),
             text: "Rerun it", createdAt: 1, state: "pending")]
         #expect(ChatActivityRules.pills(input).first?.isPassive == true)
         input.canResolveSuggestions = true

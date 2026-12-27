@@ -26,9 +26,9 @@ type QaThresholds = {
   cpuRegressionMultiplier?: number;
   wallRegressionMultiplier?: number;
 };
-const MANIFEST_NAMES = ["aurotrone.plugin.json", "aurotrone.plugin.json5"];
+const MANIFEST_NAMES = ["max.plugin.json", "max.plugin.json5"];
 const ANSI_PATTERN = new RegExp(String.raw`\u001B\[[0-9;]*m`, "gu");
-const QA_SUMMARY_MAX_BYTES_ENV = "AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_QA_SUMMARY_MAX_BYTES";
+const QA_SUMMARY_MAX_BYTES_ENV = "MAX_PLUGIN_GATEWAY_GAUNTLET_QA_SUMMARY_MAX_BYTES";
 const DEFAULT_QA_SUMMARY_MAX_BYTES = 2 * 1024 * 1024;
 
 function readPluginManifest(manifestPath: string) {
@@ -430,13 +430,13 @@ function buildGauntletPrebuildEnv(
   return {
     ...env,
     PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: env.PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN ?? "false",
-    ...(options.skipDeclarationBuild ? { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" } : {}),
+    ...(options.skipDeclarationBuild ? { MAX_RUN_NODE_SKIP_DTS_BUILD: "1" } : {}),
     ...(options.includePrivateQa
-      ? { AUROTRONE_BUILD_PRIVATE_QA: "1", AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1" }
+      ? { MAX_BUILD_PRIVATE_QA: "1", MAX_ENABLE_PRIVATE_QA_CLI: "1" }
       : {}),
     ...(buildIds.size > 0
       ? {
-          AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS: [...buildIds]
+          MAX_BUNDLED_PLUGIN_BUILD_IDS: [...buildIds]
             .toSorted((left, right) => left.localeCompare(right))
             .join(","),
         }

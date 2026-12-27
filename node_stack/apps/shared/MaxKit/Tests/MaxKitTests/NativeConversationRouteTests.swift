@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import Testing
 
 @MainActor
@@ -10,10 +10,10 @@ struct NativeConversationRouteTests {
         let original = NativeConversationContext(agentId: "main", sessionKey: "agent:main:a")
         let earlier = NativeConversationContext(agentId: "main", sessionKey: "agent:main:b")
         let latest = NativeConversationContext(agentId: "main", sessionKey: "agent:main:c")
-        let routes = AurotroneWebConversation.RouteReconciliation()
-        let ownership = AurotroneChatSendOwnership()
+        let routes = MaxWebConversation.RouteReconciliation()
+        let ownership = MaxChatSendOwnership()
         let window = UUID()
-        func scope(_ context: NativeConversationContext) -> AurotroneChatSendOwnership.Scope {
+        func scope(_ context: NativeConversationContext) -> MaxChatSendOwnership.Scope {
             .init(sessionKey: context.sessionKey, agentID: context.agentId)
         }
         defer {

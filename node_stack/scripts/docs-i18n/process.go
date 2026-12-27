@@ -164,7 +164,7 @@ func translateFrontMatter(ctx context.Context, translator docsTranslator, tm *Tr
 }
 
 func docsI18nVerboseLogs() bool {
-	value := strings.TrimSpace(os.Getenv("AUROTRONE_DOCS_I18N_VERBOSE_LOGS"))
+	value := strings.TrimSpace(os.Getenv("MAX_DOCS_I18N_VERBOSE_LOGS"))
 	switch strings.ToLower(value) {
 	case "1", "true", "yes", "on", "debug", "verbose":
 		return true

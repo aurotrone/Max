@@ -2,11 +2,11 @@ import Foundation
 
 final class OutboxChangeHub: @unchecked Sendable {
     private let lock = NSLock()
-    private var continuations: [UUID: AsyncStream<AurotroneChatOutboxChange>.Continuation] = [:]
+    private var continuations: [UUID: AsyncStream<MaxChatOutboxChange>.Continuation] = [:]
 
-    func stream() -> AsyncStream<AurotroneChatOutboxChange> {
+    func stream() -> AsyncStream<MaxChatOutboxChange> {
         let id = UUID()
-        let pair = AsyncStream<AurotroneChatOutboxChange>.makeStream()
+        let pair = AsyncStream<MaxChatOutboxChange>.makeStream()
         self.lock.withLock { self.continuations[id] = pair.continuation }
         pair.continuation.onTermination = { [weak self] _ in
             guard let self else { return }
@@ -15,7 +15,7 @@ final class OutboxChangeHub: @unchecked Sendable {
         return pair.stream
     }
 
-    func yield(_ change: AurotroneChatOutboxChange) {
+    func yield(_ change: MaxChatOutboxChange) {
         let continuations = self.lock.withLock { Array(self.continuations.values) }
         for continuation in continuations {
             continuation.yield(change)

@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 import Observation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 @MainActor
@@ -19,7 +19,7 @@ final class PostUpdateModel {
     }
 
     var phase: Phase = .checking
-    var title = String(localized: "Finishing your Aurotrone update")
+    var title = String(localized: "Finishing your Max update")
     var message = String(localized: "Checking the Mac app and Gateway…")
     var details: String?
 
@@ -30,7 +30,7 @@ final class PostUpdateModel {
         }
     }
 
-    var mood: AurotroneMascotMood {
+    var mood: MaxMascotMood {
         switch self.phase {
         case .checking, .updating, .verifying, .notifying: .working
         case .deferred: .idle
@@ -140,8 +140,8 @@ enum PostUpdateNotificationOutcome: Equatable {
 @MainActor
 final class PostUpdateController: NSObject, NSWindowDelegate {
     static let shared = PostUpdateController()
-    static let updateGuideURL = URL(string: "https://docs.aurotrone.ai/install/updating")!
-    static let supportURL = URL(string: "https://community.aurotrone.ai/")!
+    static let updateGuideURL = URL(string: "https://docs.max.ai/install/updating")!
+    static let supportURL = URL(string: "https://community.max.ai/")!
 
     let model = PostUpdateModel()
     private var receipt: PostAppUpdateReceipt?
@@ -160,7 +160,7 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
         guard !profile.isActive || BundledRuntime.isBundledApp else { return false }
         let pending = PostAppUpdateReceiptStore.pendingForLaunch(
             currentVersion: GatewayEnvironment.appVersionString(),
-            currentRuntimeBuildID: Bundle.main.infoDictionary?["AurotroneRuntimeBuildID"] as? String,
+            currentRuntimeBuildID: Bundle.main.infoDictionary?["MaxRuntimeBuildID"] as? String,
             onboardingSeen: AppStateStore.shared.onboardingSeen,
             allowsUpdateWorkflow: BundledRuntime.isBundledApp || !CLIInstallBuild.isDebug)
         // Receipts retain recovery and notification progress, not whether the current
@@ -263,7 +263,7 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
         let hosting = NSHostingController(rootView: PostUpdateView(model: model))
         let window = NSWindow(contentViewController: hosting)
         window.isRestorable = false
-        window.title = String(localized: "Aurotrone updated")
+        window.title = String(localized: "Max updated")
         window.setContentSize(NSSize(width: 560, height: 600))
         window.styleMask = OnboardingController.windowStyleMask
         window.contentMinSize = NSSize(width: 560, height: 600)
@@ -284,7 +284,7 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
         guard let receipt, task == nil else { return }
         if self.stopSupersededUpdate(receipt) { return }
         self.model.phase = .checking
-        self.model.title = String(localized: "Finishing your Aurotrone update")
+        self.model.title = String(localized: "Finishing your Max update")
         self.model.message = String(localized: "Checking the Mac app and Gateway…")
         self.model.details = nil
         self.window?.standardWindowButton(.closeButton)?.isEnabled = false
@@ -424,9 +424,9 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
         case .completeSilently:
             self.model.phase = .complete
             self.model.message = connectionMode == .local
-                ? String(format: String(localized: "Aurotrone %@ and its Gateway are ready."), receipt.toVersion)
+                ? String(format: String(localized: "Max %@ and its Gateway are ready."), receipt.toVersion)
                 : String(
-                    format: String(localized: "Aurotrone %@ and its Mac node runtime are ready."),
+                    format: String(localized: "Max %@ and its Mac node runtime are ready."),
                     receipt.toVersion)
             self.model.details = nil
             PostAppUpdateReceiptStore.clear(receipt: self.receipt ?? receipt)
@@ -637,36 +637,36 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
         self.model.phase = .complete
         self.model.title = String(localized: "Welcome back")
         self.model.message = connectionMode == .local
-            ? String(format: String(localized: "Aurotrone %@ and its Gateway are ready."), receipt.toVersion)
-            : String(format: String(localized: "Aurotrone %@ and its Mac node runtime are ready."), receipt.toVersion)
+            ? String(format: String(localized: "Max %@ and its Gateway are ready."), receipt.toVersion)
+            : String(format: String(localized: "Max %@ and its Mac node runtime are ready."), receipt.toVersion)
         self.model.details = switch (notification, notificationRetryScheduled) {
         case (.retryLater, true):
-            String(localized: "Your agent could not be notified yet. Aurotrone will retry after the next app launch.")
+            String(localized: "Your agent could not be notified yet. Max will retry after the next app launch.")
         case (.retryLater, false):
             if connectionMode == .local {
                 String(
                     localized: """
-                    Aurotrone could not notify your agent automatically. \
+                    Max could not notify your agent automatically. \
                     The app and Gateway update are complete.
                     """)
             } else {
                 String(
                     localized: """
-                    Aurotrone could not notify your agent automatically. \
+                    Max could not notify your agent automatically. \
                     The app and Mac node update are complete.
                     """)
             }
         case (.deliveryUnconfirmed, _):
             String(
                 localized: """
-                Aurotrone could not confirm the agent notification. \
+                Max could not confirm the agent notification. \
                 It will not retry, to avoid a duplicate welcome.
                 """)
         case (.skippedUnsupportedGateway, _):
             String(
-                localized: "The remote Gateway is older than this Mac app, so Aurotrone skipped the agent notification.")
+                localized: "The remote Gateway is older than this Mac app, so Max skipped the agent notification.")
         case (.skippedWhilePaused, _):
-            String(localized: "The Gateway remains paused, so Aurotrone did not wake your agent.")
+            String(localized: "The Gateway remains paused, so Max did not wake your agent.")
         default:
             nil
         }
@@ -721,16 +721,16 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
         let session: PostUpdateSession
         do {
             guard let selected = try await Self.preferredNotificationSession(loadPage: { offset in
-                var params: [String: AurotroneKit.AnyCodable] = [
-                    "limit": AurotroneKit.AnyCodable(100),
-                    "includeGlobal": AurotroneKit.AnyCodable(false),
-                    "includeUnknown": AurotroneKit.AnyCodable(false),
-                    "configuredAgentsOnly": AurotroneKit.AnyCodable(true),
-                    "requireLastInteraction": AurotroneKit.AnyCodable(true),
-                    "sortBy": AurotroneKit.AnyCodable("lastInteractionAt"),
+                var params: [String: MaxKit.AnyCodable] = [
+                    "limit": MaxKit.AnyCodable(100),
+                    "includeGlobal": MaxKit.AnyCodable(false),
+                    "includeUnknown": MaxKit.AnyCodable(false),
+                    "configuredAgentsOnly": MaxKit.AnyCodable(true),
+                    "requireLastInteraction": MaxKit.AnyCodable(true),
+                    "sortBy": MaxKit.AnyCodable("lastInteractionAt"),
                 ]
                 if offset > 0 {
-                    params["offset"] = AurotroneKit.AnyCodable(offset)
+                    params["offset"] = MaxKit.AnyCodable(offset)
                 }
                 let data = try await GatewayConnection.shared.request(
                     method: "sessions.list",
@@ -745,7 +745,7 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
         }
 
         let text =
-            "Aurotrone updated to \(receipt.toVersion). Briefly welcome the user back and say you are updated, " +
+            "Max updated to \(receipt.toVersion). Briefly welcome the user back and say you are updated, " +
             "then continue normally."
         guard let notificationReceipt = PostAppUpdateReceiptStore.setNotificationInFlight(
             true,
@@ -756,9 +756,9 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
             _ = try await GatewayConnection.shared.request(
                 method: "system-event",
                 params: [
-                    "text": AurotroneKit.AnyCodable(text),
-                    "sessionKey": AurotroneKit.AnyCodable(session.key),
-                    "wake": AurotroneKit.AnyCodable(true),
+                    "text": MaxKit.AnyCodable(text),
+                    "sessionKey": MaxKit.AnyCodable(session.key),
+                    "wake": MaxKit.AnyCodable(true),
                 ],
                 ifCurrentServerLease: serverLease)
             return .delivered
@@ -870,7 +870,7 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
     }
 
     static func notificationSendFailureOutcome(_ error: Error) -> PostUpdateNotificationOutcome {
-        if error is AurotroneChatTransportSendError || error is GatewayResponseError {
+        if error is MaxChatTransportSendError || error is GatewayResponseError {
             return .retryLater
         }
         // The request may have committed before another transport failure was
@@ -932,7 +932,7 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
                 message: String(localized: "The Gateway could not be checked."),
                 details: String(
                     localized: """
-                    Aurotrone could not read the Gateway service ownership record. \
+                    Max could not read the Gateway service ownership record. \
                     Retry after checking the Gateway LaunchAgent.
                     """))
         case .remote:
@@ -940,7 +940,7 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
                 message: String(localized: "The Mac node could not be checked."),
                 details: String(
                     localized: """
-                    Aurotrone could not read the node service ownership record. \
+                    Max could not read the node service ownership record. \
                     Retry after checking the node LaunchAgent.
                     """))
         case .unconfigured:
@@ -953,7 +953,7 @@ final class PostUpdateController: NSObject, NSWindowDelegate {
     {
         self.model.phase = .failed
         self.model.title = connectionMode == .remote
-            ? String(localized: "Finishing your Aurotrone update")
+            ? String(localized: "Finishing your Max update")
             : String(localized: "Gateway update needs help")
         self.model.message = message
         self.model.details = details
@@ -1087,7 +1087,7 @@ extension PostUpdateController {
             ownsManagedRuntime: Self.ownsManagedRuntime(
                 connectionMode: runtimeMode,
                 programArguments: programArguments,
-                gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+                gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
                 installPolicy: CLIInstallPolicy.storedPolicy(),
                 launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled()))
     }
@@ -1269,14 +1269,14 @@ extension PostUpdateController {
             message: String(localized: "The Gateway version is updated and still running on Node."),
             details: String(
                 localized: """
-                Choose Retry or relaunch Aurotrone to switch this same-version Gateway to the bundled runtime.
+                Choose Retry or relaunch Max to switch this same-version Gateway to the bundled runtime.
                 """))
     }
 
     private func deferRuntimeVerification() {
         self.model.phase = .deferred
-        self.model.message = String(localized: "The Gateway remains paused, so Aurotrone did not wake your agent.")
-        self.model.details = String(localized: "Resume Aurotrone to finish starting and verifying the Gateway.")
+        self.model.message = String(localized: "The Gateway remains paused, so Max did not wake your agent.")
+        self.model.details = String(localized: "Resume Max to finish starting and verifying the Gateway.")
     }
 
     private func shouldDeferPausedLegacyRuntime(
@@ -1389,7 +1389,7 @@ extension PostUpdateController {
             guard installed else {
                 self.fail(
                     message: String(localized: "Gateway recovery failed."),
-                    details: String(localized: "The managed Aurotrone runtime could not be reinstalled."))
+                    details: String(localized: "The managed Max runtime could not be reinstalled."))
                 return false
             }
         }
@@ -1502,7 +1502,7 @@ extension PostUpdateController {
             self.fail(
                 message: String(localized: "The Gateway could not reconnect."),
                 details: String(
-                    localized: "Aurotrone installed the update but could not verify the Gateway connection."))
+                    localized: "Max installed the update but could not verify the Gateway connection."))
             return .failed
         }
         return .verified

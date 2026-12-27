@@ -2,7 +2,7 @@ import Foundation
 import OSLog
 import SQLite3
 
-private let shareDestinationLogger = Logger(subsystem: "ai.aurotrone", category: "ShareDestinationStore")
+private let shareDestinationLogger = Logger(subsystem: "ai.max", category: "ShareDestinationStore")
 private let sqliteTransient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
 public final class ShareDestinationStore: @unchecked Sendable {
@@ -10,11 +10,11 @@ public final class ShareDestinationStore: @unchecked Sendable {
     static let schemaVersion: Int32 = 1
 
     public static let shared: ShareDestinationStore? = FileManager.default
-        .containerURL(forSecurityApplicationGroupIdentifier: AurotroneAppGroup.identifier)
+        .containerURL(forSecurityApplicationGroupIdentifier: MaxAppGroup.identifier)
         .map { ShareDestinationStore(directoryURL: $0.appendingPathComponent("Library/Caches", isDirectory: true)) }
 
     public let fileURL: URL
-    private let queue = DispatchQueue(label: "ai.aurotrone.share-destinations")
+    private let queue = DispatchQueue(label: "ai.max.share-destinations")
 
     public init(directoryURL: URL) {
         self.fileURL = directoryURL.appendingPathComponent(Self.filename, isDirectory: false)

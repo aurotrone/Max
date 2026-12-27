@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct RootSidebarPullToSearchTests {
     @Test func `a pull that starts at the top tracks the distance and opens past the threshold`() {

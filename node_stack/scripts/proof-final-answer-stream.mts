@@ -508,10 +508,10 @@ for (const boundary of ownershipChunkBoundaries) {
 for (let offset = chunkCursor; offset < cliText.length; offset += cliChunkSize) {
   cliDeltas.push(cliText.slice(offset, Math.min(offset + cliChunkSize, cliText.length)));
 }
-const tempRoot = await mkdtemp(path.join(os.tmpdir(), "aurotrone-final-answer-proof-"));
+const tempRoot = await mkdtemp(path.join(os.tmpdir(), "max-final-answer-proof-"));
 const stateDir = path.join(tempRoot, "state");
 const workspace = path.join(tempRoot, "workspace");
-const configPath = path.join(tempRoot, "aurotrone.json");
+const configPath = path.join(tempRoot, "max.json");
 await Promise.all([mkdir(stateDir), mkdir(workspace)]);
 let streamingRequests = 0;
 let responseChunks = 0;
@@ -630,10 +630,10 @@ try {
     HOME: process.env.HOME,
     LANG: process.env.LANG,
     OPENAI_API_KEY: "local-proof-key",
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_PROFILE: "proof-175328",
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_VITEST_RUNTIME: "node",
+    MAX_CONFIG_PATH: configPath,
+    MAX_PROFILE: "proof-175328",
+    MAX_STATE_DIR: stateDir,
+    MAX_VITEST_RUNTIME: "node",
     PATH: process.env.PATH,
     npm_config_manage_package_manager_versions: "false",
   };
@@ -724,10 +724,10 @@ try {
     !observations.fencedControlPreserved
   ) {
     throw new Error(
-      `Aurotrone agent exec did not meet the final-answer stream contract: ${JSON.stringify(observations)}`,
+      `Max agent exec did not meet the final-answer stream contract: ${JSON.stringify(observations)}`,
     );
   }
-  console.log("entrypoint: aurotrone agent exec via src/entry.ts");
+  console.log("entrypoint: max agent exec via src/entry.ts");
   console.log("provider: one local OpenAI Responses SSE request");
   console.log("phase: final_answer");
   console.log(

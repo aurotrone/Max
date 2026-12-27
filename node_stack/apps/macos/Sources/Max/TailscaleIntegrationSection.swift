@@ -231,7 +231,7 @@ struct TailscaleIntegrationSection: View {
             }
         } label: {
             Text("Password")
-            Text("Stored in ~/.aurotrone/aurotrone.json. Prefer AUROTRONE_GATEWAY_PASSWORD for production.")
+            Text("Stored in ~/.max/Max.json. Prefer MAX_GATEWAY_PASSWORD for production.")
         }
     }
 
@@ -269,8 +269,8 @@ struct TailscaleIntegrationSection: View {
             self.statusMessage = message
         case .saved:
             self.statusMessage = self.connectionMode == .local && !self.isPaused
-                ? "Saved to ~/.aurotrone/aurotrone.json. Restarting gateway…"
-                : "Saved to ~/.aurotrone/aurotrone.json. Restart the gateway to apply."
+                ? "Saved to ~/.max/Max.json. Restarting gateway…"
+                : "Saved to ~/.max/Max.json. Restart the gateway to apply."
             self.lastAppliedSettings = currentSettings
             self.restartGatewayIfNeeded()
         }

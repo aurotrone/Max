@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import Security
 import UserNotifications
 
@@ -29,7 +29,7 @@ struct NotificationManager {
         case failed
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "notifications")
+    private let logger = Logger(subsystem: "ai.max", category: "notifications")
     private let makeCenter: () -> (any NotificationSendCenter)?
 
     init(makeCenter: @escaping () -> (any NotificationSendCenter)? = {
@@ -49,7 +49,7 @@ struct NotificationManager {
         title: String,
         body: String,
         sound: String?,
-        priority: AurotroneNotificationPriority? = nil,
+        priority: MaxNotificationPriority? = nil,
         identifier: String = UUID().uuidString,
         requestPermission: Bool = true,
         isCurrent: () -> Bool = { true }) async -> SendResult
@@ -185,7 +185,7 @@ final class BackgroundSessionNotifications: NSObject, UNUserNotificationCenterDe
         guard let admission = self.actions.begin(sourceIdentifier: identifier, open: open) else { return }
         self.remove(admission.retired)
         let result = await NotificationManager().send(
-            title: "Aurotrone",
+            title: "Max",
             body: "A background session finished. Open it to see the result.",
             sound: nil,
             identifier: admission.identifier,
@@ -249,7 +249,7 @@ enum TestNotificationOutcome: Encodable, Equatable {
             switch self {
             case .permissionDenied:
                 String(localized:
-                    "Notifications are blocked. Allow Aurotrone in System Settings > Notifications, then try again.")
+                    "Notifications are blocked. Allow Max in System Settings > Notifications, then try again.")
             case .failed:
                 String(localized: "Couldn’t send the test notification. Try again.")
             }
@@ -279,7 +279,7 @@ enum TestNotificationOutcome: Encodable, Equatable {
 enum TestNotificationAction {
     static func send(using manager: NotificationManager = NotificationManager()) async -> TestNotificationOutcome {
         let result = await manager.send(
-            title: "Aurotrone",
+            title: "Max",
             body: "Test notification",
             sound: nil)
         switch result {

@@ -1,4 +1,4 @@
-import AurotroneChatUI
+import MaxChatUI
 import Testing
 
 struct ChatSendStatusTests {

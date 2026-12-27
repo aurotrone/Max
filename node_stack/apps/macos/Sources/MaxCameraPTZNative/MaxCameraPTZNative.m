@@ -1,4 +1,4 @@
-#import "AurotroneCameraPTZNative.h"
+#import "MaxCameraPTZNative.h"
 
 #import <CoreFoundation/CoreFoundation.h>
 #import <IOKit/IOCFPlugIn.h>
@@ -12,15 +12,15 @@
 #include <stdlib.h>
 
 enum {
-    AurotroneUVCVideoClass = 0x0e,
-    AurotroneUVCVideoControlSubclass = 0x01,
-    AurotroneUVCClassInterfaceDescriptor = 0x24,
-    AurotroneUVCInputTerminal = 0x02,
-    AurotroneUVCInputTerminalCamera = 0x0201,
-    AurotroneUVCSetCurrent = 0x01,
+    MaxUVCVideoClass = 0x0e,
+    MaxUVCVideoControlSubclass = 0x01,
+    MaxUVCClassInterfaceDescriptor = 0x24,
+    MaxUVCInputTerminal = 0x02,
+    MaxUVCInputTerminalCamera = 0x0201,
+    MaxUVCSetCurrent = 0x01,
 };
 
-struct AurotroneUVCController {
+struct MaxUVCController {
     IOUSBDeviceInterface **device;
     IOUSBInterfaceInterface220 **interface;
     uint8_t interface_number;
@@ -28,7 +28,7 @@ struct AurotroneUVCController {
     int interface_open;
 };
 
-static void AurotroneUVCReleaseInterfaces(
+static void MaxUVCReleaseInterfaces(
     IOUSBDeviceInterface **device,
     IOUSBInterfaceInterface220 **interface,
     int interface_open
@@ -44,7 +44,7 @@ static void AurotroneUVCReleaseInterfaces(
     }
 }
 
-static void AurotroneUVCSetError(char **error_out, const char *format, ...) {
+static void MaxUVCSetError(char **error_out, const char *format, ...) {
     if (error_out == NULL) {
         return;
     }
@@ -56,7 +56,7 @@ static void AurotroneUVCSetError(char **error_out, const char *format, ...) {
     va_end(args);
 }
 
-static uint32_t AurotroneUVCNumberProperty(io_service_t service, CFStringRef key) {
+static uint32_t MaxUVCNumberProperty(io_service_t service, CFStringRef key) {
     CFTypeRef property = IORegistryEntryCreateCFProperty(service, key, kCFAllocatorDefault, 0);
     if (property == NULL) {
         return 0;
@@ -69,7 +69,7 @@ static uint32_t AurotroneUVCNumberProperty(io_service_t service, CFStringRef key
     return (uint32_t)value;
 }
 
-static IOUSBDeviceInterface **AurotroneUVCCreateDeviceInterface(
+static IOUSBDeviceInterface **MaxUVCCreateDeviceInterface(
     uint32_t location_id,
     uint16_t vendor_id,
     uint16_t product_id,
@@ -92,9 +92,9 @@ static IOUSBDeviceInterface **AurotroneUVCCreateDeviceInterface(
 
         io_service_t service;
         while ((service = IOIteratorNext(iterator)) != IO_OBJECT_NULL) {
-            uint32_t found_vendor = AurotroneUVCNumberProperty(service, CFSTR(kUSBVendorID));
-            uint32_t found_product = AurotroneUVCNumberProperty(service, CFSTR(kUSBProductID));
-            uint32_t found_location = AurotroneUVCNumberProperty(service, CFSTR(kUSBDevicePropertyLocationID));
+            uint32_t found_vendor = MaxUVCNumberProperty(service, CFSTR(kUSBVendorID));
+            uint32_t found_product = MaxUVCNumberProperty(service, CFSTR(kUSBProductID));
+            uint32_t found_location = MaxUVCNumberProperty(service, CFSTR(kUSBDevicePropertyLocationID));
             if (found_vendor != vendor_id || found_product != product_id || found_location != location_id) {
                 IOObjectRelease(service);
                 continue;
@@ -143,7 +143,7 @@ static IOUSBDeviceInterface **AurotroneUVCCreateDeviceInterface(
     return NULL;
 }
 
-int aurotrone_uvc_parse_camera_terminal_descriptor(
+int max_uvc_parse_camera_terminal_descriptor(
     const uint8_t *descriptor,
     size_t descriptor_length,
     uint8_t *terminal_id_out,
@@ -153,13 +153,13 @@ int aurotrone_uvc_parse_camera_terminal_descriptor(
     // IOUSBLib's associated-descriptor iterator exposes one descriptor at a time.
     if (descriptor == NULL || terminal_id_out == NULL || controls_out == NULL || descriptor_length < 17 ||
         descriptor[0] < 17 || descriptor[0] > descriptor_length ||
-        descriptor[1] != AurotroneUVCClassInterfaceDescriptor || descriptor[2] != AurotroneUVCInputTerminal) {
+        descriptor[1] != MaxUVCClassInterfaceDescriptor || descriptor[2] != MaxUVCInputTerminal) {
         return 0;
     }
 
     uint16_t terminal_type = (uint16_t)descriptor[4] | ((uint16_t)descriptor[5] << 8);
     size_t control_size = descriptor[14];
-    if (terminal_type != AurotroneUVCInputTerminalCamera || control_size < 2 ||
+    if (terminal_type != MaxUVCInputTerminalCamera || control_size < 2 ||
         control_size > (size_t)descriptor[0] - 15) {
         return 0;
     }
@@ -169,7 +169,7 @@ int aurotrone_uvc_parse_camera_terminal_descriptor(
     return 1;
 }
 
-static void AurotroneUVCReadTerminal(
+static void MaxUVCReadTerminal(
     IOUSBInterfaceInterface220 **interface,
     uint8_t *terminal_id_out,
     uint32_t *controls_out
@@ -181,9 +181,9 @@ static void AurotroneUVCReadTerminal(
     while ((current = (*interface)->FindNextAssociatedDescriptor(
                 interface,
                 current,
-                AurotroneUVCClassInterfaceDescriptor
+                MaxUVCClassInterfaceDescriptor
             )) != NULL) {
-        if (aurotrone_uvc_parse_camera_terminal_descriptor(
+        if (max_uvc_parse_camera_terminal_descriptor(
                 (const uint8_t *)current,
                 current->bLength,
                 terminal_id_out,
@@ -194,30 +194,30 @@ static void AurotroneUVCReadTerminal(
     }
 }
 
-int aurotrone_uvc_open(
+int max_uvc_open(
     uint32_t location_id,
     uint16_t vendor_id,
     uint16_t product_id,
-    AurotroneUVCController **controller_out,
+    MaxUVCController **controller_out,
     uint32_t *controls_out,
     char **error_out
 ) {
     if (controller_out == NULL || controls_out == NULL) {
-        AurotroneUVCSetError(error_out, "invalid controller output pointers");
+        MaxUVCSetError(error_out, "invalid controller output pointers");
         return 0;
     }
     *controller_out = NULL;
     *controls_out = 0;
 
     IOReturn result = kIOReturnSuccess;
-    IOUSBDeviceInterface **device = AurotroneUVCCreateDeviceInterface(
+    IOUSBDeviceInterface **device = MaxUVCCreateDeviceInterface(
         location_id,
         vendor_id,
         product_id,
         &result
     );
     if (device == NULL) {
-        AurotroneUVCSetError(
+        MaxUVCSetError(
             error_out,
             "USB device %04x:%04x at location 0x%08x not found (%s, 0x%08x)",
             vendor_id,
@@ -230,8 +230,8 @@ int aurotrone_uvc_open(
     }
 
     IOUSBFindInterfaceRequest request = {
-        AurotroneUVCVideoClass,
-        AurotroneUVCVideoControlSubclass,
+        MaxUVCVideoClass,
+        MaxUVCVideoControlSubclass,
         kIOUSBFindInterfaceDontCare,
         kIOUSBFindInterfaceDontCare,
     };
@@ -239,7 +239,7 @@ int aurotrone_uvc_open(
     result = (*device)->CreateInterfaceIterator(device, &request, &iterator);
     if (result != kIOReturnSuccess) {
         (*device)->Release(device);
-        AurotroneUVCSetError(error_out, "find VideoControl interface: %s (0x%08x)", mach_error_string(result), result);
+        MaxUVCSetError(error_out, "find VideoControl interface: %s (0x%08x)", mach_error_string(result), result);
         return 0;
     }
 
@@ -247,7 +247,7 @@ int aurotrone_uvc_open(
     IOObjectRelease(iterator);
     if (service == IO_OBJECT_NULL) {
         (*device)->Release(device);
-        AurotroneUVCSetError(error_out, "USB device has no UVC VideoControl interface");
+        MaxUVCSetError(error_out, "USB device has no UVC VideoControl interface");
         return 0;
     }
 
@@ -266,7 +266,7 @@ int aurotrone_uvc_open(
             (*plugin)->Release(plugin);
         }
         (*device)->Release(device);
-        AurotroneUVCSetError(error_out, "create VideoControl interface: %s (0x%08x)", mach_error_string(result), result);
+        MaxUVCSetError(error_out, "create VideoControl interface: %s (0x%08x)", mach_error_string(result), result);
         return 0;
     }
 
@@ -278,16 +278,16 @@ int aurotrone_uvc_open(
     );
     (*plugin)->Release(plugin);
     if (query_result != S_OK || interface == NULL) {
-        AurotroneUVCReleaseInterfaces(device, interface, 0);
-        AurotroneUVCSetError(error_out, "query VideoControl interface: 0x%08x", (unsigned int)query_result);
+        MaxUVCReleaseInterfaces(device, interface, 0);
+        MaxUVCSetError(error_out, "query VideoControl interface: 0x%08x", (unsigned int)query_result);
         return 0;
     }
 
     uint8_t interface_number = 0;
     result = (*interface)->GetInterfaceNumber(interface, &interface_number);
     if (result != kIOReturnSuccess) {
-        AurotroneUVCReleaseInterfaces(device, interface, 0);
-        AurotroneUVCSetError(error_out, "read VideoControl interface number: %s (0x%08x)", mach_error_string(result), result);
+        MaxUVCReleaseInterfaces(device, interface, 0);
+        MaxUVCSetError(error_out, "read VideoControl interface number: %s (0x%08x)", mach_error_string(result), result);
         return 0;
     }
 
@@ -296,17 +296,17 @@ int aurotrone_uvc_open(
     if (result == kIOReturnSuccess) {
         interface_open = 1;
     } else if (result != kIOReturnExclusiveAccess) {
-        AurotroneUVCReleaseInterfaces(device, interface, 0);
-        AurotroneUVCSetError(error_out, "open VideoControl interface: %s (0x%08x)", mach_error_string(result), result);
+        MaxUVCReleaseInterfaces(device, interface, 0);
+        MaxUVCSetError(error_out, "open VideoControl interface: %s (0x%08x)", mach_error_string(result), result);
         return 0;
     }
     // AVFoundation may already own the interface. UVC class requests can still
     // succeed through the queried interface, which we must not close ourselves.
 
-    AurotroneUVCController *controller = calloc(1, sizeof(AurotroneUVCController));
+    MaxUVCController *controller = calloc(1, sizeof(MaxUVCController));
     if (controller == NULL) {
-        AurotroneUVCReleaseInterfaces(device, interface, interface_open);
-        AurotroneUVCSetError(error_out, "allocate UVC controller");
+        MaxUVCReleaseInterfaces(device, interface, interface_open);
+        MaxUVCSetError(error_out, "allocate UVC controller");
         return 0;
     }
 
@@ -314,13 +314,13 @@ int aurotrone_uvc_open(
     controller->interface = interface;
     controller->interface_number = interface_number;
     controller->interface_open = interface_open;
-    AurotroneUVCReadTerminal(interface, &controller->terminal_id, controls_out);
+    MaxUVCReadTerminal(interface, &controller->terminal_id, controls_out);
     *controller_out = controller;
     return 1;
 }
 
-int aurotrone_uvc_control(
-    AurotroneUVCController *controller,
+int max_uvc_control(
+    MaxUVCController *controller,
     uint8_t selector,
     uint8_t request,
     void *data,
@@ -328,12 +328,12 @@ int aurotrone_uvc_control(
     char **error_out
 ) {
     if (controller == NULL || controller->interface == NULL || data == NULL || length == 0) {
-        AurotroneUVCSetError(error_out, "invalid control request");
+        MaxUVCSetError(error_out, "invalid control request");
         return 0;
     }
 
     IOUSBDevRequest control_request = {
-        .bmRequestType = request == AurotroneUVCSetCurrent ? 0x21 : 0xa1,
+        .bmRequestType = request == MaxUVCSetCurrent ? 0x21 : 0xa1,
         .bRequest = request,
         .wValue = (uint16_t)selector << 8,
         .wIndex = ((uint16_t)controller->terminal_id << 8) | controller->interface_number,
@@ -343,7 +343,7 @@ int aurotrone_uvc_control(
     };
     IOReturn result = (*controller->interface)->ControlRequest(controller->interface, 0, &control_request);
     if (result != kIOReturnSuccess) {
-        AurotroneUVCSetError(
+        MaxUVCSetError(
             error_out,
             "control selector 0x%02x request 0x%02x: %s (0x%08x)",
             selector,
@@ -354,7 +354,7 @@ int aurotrone_uvc_control(
         return 0;
     }
     if (control_request.wLenDone != length) {
-        AurotroneUVCSetError(
+        MaxUVCSetError(
             error_out,
             "control selector 0x%02x request 0x%02x transferred %u of %u bytes",
             selector,
@@ -367,10 +367,10 @@ int aurotrone_uvc_control(
     return 1;
 }
 
-void aurotrone_uvc_close(AurotroneUVCController *controller) {
+void max_uvc_close(MaxUVCController *controller) {
     if (controller == NULL) {
         return;
     }
-    AurotroneUVCReleaseInterfaces(controller->device, controller->interface, controller->interface_open);
+    MaxUVCReleaseInterfaces(controller->device, controller->interface, controller->interface_open);
     free(controller);
 }

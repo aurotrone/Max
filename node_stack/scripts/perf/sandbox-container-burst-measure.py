@@ -59,7 +59,7 @@ if args.cgroup_manager:
 if args.scope:
     engine = [
         "systemd-run", "--user", "--scope", "--quiet", "--collect",
-        "--expand-environment=no", "--description=Aurotrone-sandbox-runtime", "--",
+        "--expand-environment=no", "--description=Max-sandbox-runtime", "--",
     ] + engine
 
 

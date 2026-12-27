@@ -42,7 +42,7 @@ function createSealedRecoveryBuildConfig(entry: typeof managedHandoffRuntimeEntr
       createFsSafeWindowsHelperAssetPlugin(),
       createStateSchemaInlinePlugin(),
       {
-        name: "aurotrone:managed-handoff-native-loader",
+        name: "max:managed-handoff-native-loader",
         resolveId(source, importer) {
           return source === "./freebsd-process-identity-native.ts" && importer === identityReader
             ? nativeLoader

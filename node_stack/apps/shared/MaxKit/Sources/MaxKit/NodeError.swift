@@ -1,6 +1,6 @@
 import Foundation
 
-public enum AurotroneNodeErrorCode: String, Codable, Sendable {
+public enum MaxNodeErrorCode: String, Codable, Sendable {
     case notPaired = "NOT_PAIRED"
     case unauthorized = "UNAUTHORIZED"
     case backgroundUnavailable = "NODE_BACKGROUND_UNAVAILABLE"
@@ -11,37 +11,37 @@ public enum AurotroneNodeErrorCode: String, Codable, Sendable {
     case permissionMissing = "PERMISSION_MISSING"
 }
 
-public enum AurotronePermissionState: String, Codable, Sendable {
+public enum MaxPermissionState: String, Codable, Sendable {
     case notDetermined = "not-determined"
     case denied
     case restartRequired = "restart-required"
     case staleGrant = "stale-grant"
-    case disabledInAurotrone = "disabled-in-aurotrone"
+    case disabledInMax = "disabled-in-max"
 }
 
-public struct AurotronePermissionDetails: Codable, Sendable, Equatable {
+public struct MaxPermissionDetails: Codable, Sendable, Equatable {
     public var capabilities: [String]
-    public var state: AurotronePermissionState
+    public var state: MaxPermissionState
 
-    public init(capabilities: [String], state: AurotronePermissionState) {
+    public init(capabilities: [String], state: MaxPermissionState) {
         self.capabilities = capabilities
         self.state = state
     }
 }
 
-public struct AurotroneNodeError: Error, Codable, Sendable, Equatable {
-    public var code: AurotroneNodeErrorCode
+public struct MaxNodeError: Error, Codable, Sendable, Equatable {
+    public var code: MaxNodeErrorCode
     public var message: String
     public var retryable: Bool?
     public var retryAfterMs: Int?
-    public var details: AurotronePermissionDetails?
+    public var details: MaxPermissionDetails?
 
     public init(
-        code: AurotroneNodeErrorCode,
+        code: MaxNodeErrorCode,
         message: String,
         retryable: Bool? = nil,
         retryAfterMs: Int? = nil,
-        details: AurotronePermissionDetails? = nil)
+        details: MaxPermissionDetails? = nil)
     {
         self.code = code
         self.message = message

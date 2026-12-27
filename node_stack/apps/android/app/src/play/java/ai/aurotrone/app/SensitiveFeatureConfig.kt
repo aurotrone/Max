@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 object SensitiveFeatureConfig {
   const val smsEnabled: Boolean = false

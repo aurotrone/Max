@@ -49,7 +49,7 @@ export async function buildExternalPluginLocalDist(
   const generatedAssets = listGeneratedExtensionAssetSources({ rootDir: repoRoot });
   const sourceDigests = new Map<string, string>();
   const env = params.env ?? process.env;
-  const cacheEnabled = env.AUROTRONE_BUILD_CACHE !== "0";
+  const cacheEnabled = env.MAX_BUILD_CACHE !== "0";
   const sharedSignature = cacheEnabled
     ? hashInputFiles(
         repoRoot,
@@ -83,7 +83,7 @@ export async function buildExternalPluginLocalDist(
     }
     const target = `dist/extensions/${plan.pluginDir}`;
     const browserOutput = `${packageDir}/dist/control-ui`;
-    const browserManifest = `${packageDir}/dist/aurotrone.plugin.json`;
+    const browserManifest = `${packageDir}/dist/max.plugin.json`;
     const earlyAssets = generatedAssets.includes(browserManifest);
     const sourceOutputs = earlyAssets
       ? []
@@ -177,7 +177,7 @@ export async function buildExternalPluginLocalDist(
     fs.rmSync(targetDir, { recursive: true, force: true });
     fs.mkdirSync(targetDir, { recursive: true });
     for (const entry of fs.readdirSync(result.outDir)) {
-      if (entry === "control-ui" || entry === "aurotrone.plugin.json") {
+      if (entry === "control-ui" || entry === "max.plugin.json") {
         continue;
       }
       const source = path.join(result.outDir, entry);

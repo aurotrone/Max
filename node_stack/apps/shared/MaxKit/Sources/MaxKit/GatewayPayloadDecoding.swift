@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 public enum GatewayPayloadDecoding {
     private struct Response<Value: Decodable & Sendable>: Decodable, Sendable {

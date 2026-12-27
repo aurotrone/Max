@@ -1,8 +1,8 @@
 import CryptoKit
 import Foundation
-import AurotroneDiscovery
-import AurotroneKit
-import AurotroneProtocol
+import MaxDiscovery
+import MaxKit
+import MaxProtocol
 
 struct ConnectOptions {
     var url: String?
@@ -12,7 +12,7 @@ struct ConnectOptions {
     var timeoutMs: Int = 15000
     var json: Bool = false
     var probe: Bool = false
-    var clientId: String = "aurotrone-macos"
+    var clientId: String = "max-macos"
     var clientMode: String = "ui"
     var displayName: String?
     var role: String = "operator"
@@ -102,16 +102,16 @@ func runConnect(_ args: [String], configURL: URL) async {
     let opts = ConnectOptions.parse(args)
     if opts.help {
         print("""
-        aurotrone-mac connect
+        max-mac connect
 
         Usage:
-          aurotrone-mac connect [--url <ws://host:port>] [--token <token>] [--password <password>]
+          max-mac connect [--url <ws://host:port>] [--token <token>] [--password <password>]
                                [--mode <local|remote>] [--timeout <ms>] [--probe] [--json]
                                [--client-id <id>] [--client-mode <mode>] [--display-name <name>]
                                [--role <role>] [--scopes <a,b,c>]
 
         Options:
-          --profile <name>  App profile; overrides AUROTRONE_PROFILE (default: default)
+          --profile <name>  App profile; overrides MAX_PROFILE (default: default)
           --url <url>        Gateway WebSocket URL (overrides config)
           --token <token>    Gateway token (if required)
           --password <pw>    Gateway password (if required)
@@ -119,7 +119,7 @@ func runConnect(_ args: [String], configURL: URL) async {
           --timeout <ms>     Request timeout (default: 15000)
           --probe            Force a fresh health probe
           --json             Emit JSON
-          --client-id <id>   Override client id (default: aurotrone-macos)
+          --client-id <id>   Override client id (default: max-macos)
           --client-mode <m>  Override client mode (default: ui)
           --display-name <n> Override display name
           --role <role>      Override role (default: operator)
@@ -140,7 +140,7 @@ func runConnect(_ args: [String], configURL: URL) async {
         scopes: opts.scopes)
     do {
         let endpoint = try resolveGatewayEndpoint(opts: opts, config: config)
-        let displayName = opts.displayName ?? Host.current().localizedName ?? "Aurotrone macOS Debug CLI"
+        let displayName = opts.displayName ?? Host.current().localizedName ?? "Max macOS Debug CLI"
         let connectOptions = makeGatewayConnectOptions(
             opts: opts,
             endpoint: endpoint,
@@ -192,7 +192,7 @@ private func printConnectOutput(_ output: ConnectOutput, json: Bool) {
         return
     }
 
-    print("Aurotrone macOS Gateway Connect")
+    print("Max macOS Gateway Connect")
     print("Status: \(output.status)")
     print("URL: \(output.url)")
     print("Mode: \(output.mode)")
@@ -300,7 +300,7 @@ func gatewayURLDeviceAuthOwner(_ url: URL, mode: String) -> String {
     let route = "\(mode.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())|\(endpoint)"
     let digest = SHA256.hash(data: Data(route.utf8))
     let fingerprint = digest.map { String(format: "%02x", $0) }.joined()
-    return "aurotrone-mac-cli:route:\(fingerprint)"
+    return "max-mac-cli:route:\(fingerprint)"
 }
 
 private func resolveLocalHost(bind: String?) -> String {

@@ -1,20 +1,20 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.systemagent.SystemAgentChatAccess
-import ai.aurotrone.app.systemagent.SystemAgentChatMessage
-import ai.aurotrone.app.systemagent.SystemAgentChatQuestion
-import ai.aurotrone.app.systemagent.SystemAgentChatQuestionOption
-import ai.aurotrone.app.systemagent.SystemAgentChatState
-import ai.aurotrone.app.ui.design.AuroIcons
-import ai.aurotrone.app.ui.design.AuroPanel
-import ai.aurotrone.app.ui.design.AuroPlainIconButton
-import ai.aurotrone.app.ui.design.AuroPrimaryButton
-import ai.aurotrone.app.ui.design.AuroScaffold
-import ai.aurotrone.app.ui.design.AuroSecondaryButton
-import ai.aurotrone.app.ui.design.AuroTextField
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.MainViewModel
+import ai.max.app.i18n.nativeString
+import ai.max.app.systemagent.SystemAgentChatAccess
+import ai.max.app.systemagent.SystemAgentChatMessage
+import ai.max.app.systemagent.SystemAgentChatQuestion
+import ai.max.app.systemagent.SystemAgentChatQuestionOption
+import ai.max.app.systemagent.SystemAgentChatState
+import ai.max.app.ui.design.AuroIcons
+import ai.max.app.ui.design.AuroPanel
+import ai.max.app.ui.design.AuroPlainIconButton
+import ai.max.app.ui.design.AuroPrimaryButton
+import ai.max.app.ui.design.AuroScaffold
+import ai.max.app.ui.design.AuroSecondaryButton
+import ai.max.app.ui.design.AuroTextField
+import ai.max.app.ui.design.AuroTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -86,13 +86,13 @@ internal fun SystemAgentSettingsScreen(
           onClick = onBack,
         )
         Text(
-          text = nativeString("Aurotrone"),
+          text = nativeString("Max"),
           style = AuroTheme.type.display,
           color = AuroTheme.colors.text,
           modifier = Modifier.weight(1f),
         )
         Icon(
-          imageVector = AuroIcons.Aurotrone,
+          imageVector = AuroIcons.Max,
           contentDescription = null,
           tint = AuroTheme.colors.primary,
           modifier = Modifier.size(24.dp),
@@ -134,10 +134,10 @@ private fun SystemAgentAccessGate(access: SystemAgentChatAccess) {
     }
   val detail =
     when (access) {
-      SystemAgentChatAccess.Disconnected -> nativeString("Connect this phone to a Gateway before opening Aurotrone.")
+      SystemAgentChatAccess.Disconnected -> nativeString("Connect this phone to a Gateway before opening Max.")
       SystemAgentChatAccess.MissingAdminScope -> nativeString("Reconnect with operator.admin access to review and change Gateway settings.")
-      SystemAgentChatAccess.CheckingGateway -> nativeString("Checking whether this Gateway supports the Aurotrone settings assistant.")
-      SystemAgentChatAccess.GatewayUpdateRequired -> nativeString("Update this Gateway to use the Aurotrone settings assistant.")
+      SystemAgentChatAccess.CheckingGateway -> nativeString("Checking whether this Gateway supports the Max settings assistant.")
+      SystemAgentChatAccess.GatewayUpdateRequired -> nativeString("Update this Gateway to use the Max settings assistant.")
       SystemAgentChatAccess.Ready -> ""
     }
   AuroPanel(modifier = Modifier.fillMaxWidth()) {
@@ -147,7 +147,7 @@ private fun SystemAgentAccessGate(access: SystemAgentChatAccess) {
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Icon(
-        imageVector = if (access == SystemAgentChatAccess.Disconnected) Icons.Default.Lock else AuroIcons.Aurotrone,
+        imageVector = if (access == SystemAgentChatAccess.Disconnected) Icons.Default.Lock else AuroIcons.Max,
         contentDescription = null,
         tint = AuroTheme.colors.warning,
         modifier = Modifier.size(42.dp),
@@ -244,7 +244,7 @@ private fun SystemAgentConversation(
           }
 
           SystemAgentConversationRow.Working -> {
-            Text(nativeString("Aurotrone is working…"), style = AuroTheme.type.caption, color = AuroTheme.colors.textMuted)
+            Text(nativeString("Max is working…"), style = AuroTheme.type.caption, color = AuroTheme.colors.textMuted)
           }
 
           is SystemAgentConversationRow.Message -> {
@@ -285,7 +285,7 @@ private fun SystemAgentConversation(
     state.handoff?.let {
       AuroPanel(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text(nativeString("Aurotrone is ready to continue in your ordinary chat."), style = AuroTheme.type.body, color = AuroTheme.colors.textMuted)
+          Text(nativeString("Max is ready to continue in your ordinary chat."), style = AuroTheme.type.body, color = AuroTheme.colors.textMuted)
           AuroPrimaryButton(text = nativeString("Open Chat"), onClick = onOpenChat)
         }
       }
@@ -368,7 +368,7 @@ private fun SystemAgentComposer(
         if (state.expectsSensitiveReply) {
           nativeString("Enter secret…")
         } else {
-          nativeString("Reply to Aurotrone…")
+          nativeString("Reply to Max…")
         },
       secret = state.expectsSensitiveReply,
       maxLines = 5,

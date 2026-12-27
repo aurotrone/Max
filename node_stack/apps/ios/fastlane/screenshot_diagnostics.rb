@@ -4,7 +4,7 @@ require "tempfile"
 class ScreenshotDiagnostics
   attr_reader :events
 
-  PROCESSES = %w[Aurotrone AurotroneUITests-Runner testmanagerd DTServiceHub Simulator com.apple.CoreSimulator.CoreSimulatorService].freeze
+  PROCESSES = %w[Max MaxUITests-Runner testmanagerd DTServiceHub Simulator com.apple.CoreSimulator.CoreSimulatorService].freeze
 
   def initialize(&persist)
     @events = []
@@ -34,7 +34,7 @@ class ScreenshotDiagnostics
 
   def retain_mermaid_trace(udid, app_identifier, log_path)
     # One bounded query after capture; no streaming process competes with XCTest.
-    Tempfile.create("aurotrone-mermaid-container-") do |output|
+    Tempfile.create("max-mermaid-container-") do |output|
       pid = Process.spawn("xcrun", "simctl", "get_app_container", udid, app_identifier, "data",
         out: output, err: File::NULL, pgroup: true)
       child = Process.detach(pid)

@@ -1,6 +1,6 @@
 #if os(iOS)
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatSelectableTextViewTests {
@@ -10,7 +10,7 @@ struct ChatSelectableTextViewTests {
         #expect(textView.isSelectable)
         #expect(!textView.isEditable)
         #expect(textView.adjustsFontForContentSizeCategory)
-        #expect(textView.font?.fontName == AurotroneChatTypography.bodyUIFont.fontName)
+        #expect(textView.font?.fontName == MaxChatTypography.bodyUIFont.fontName)
         #expect(textView.accessibilityIdentifier == "chat-selectable-text")
         #expect(textView.isScrollEnabled)
     }

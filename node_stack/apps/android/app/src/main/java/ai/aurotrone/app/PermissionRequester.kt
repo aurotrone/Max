@@ -1,6 +1,6 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.i18n.nativeString
+import ai.max.app.i18n.nativeString
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -368,7 +368,7 @@ class PermissionRequester internal constructor(
   private fun buildRationaleMessage(permissions: List<String>): String {
     val labels = permissions.map { permissionLabel(it) }.distinct()
     return nativeString(
-      "Aurotrone uses \${labels.joinToString(\", \")} permissions for features that need this access.",
+      "Max uses \${labels.joinToString(\", \")} permissions for features that need this access.",
       labels.joinToString(", "),
     )
   }
@@ -377,7 +377,7 @@ class PermissionRequester internal constructor(
     val labels = permissions.map { permissionLabel(it) }.distinct()
     if (permissions.any(::isSmsPermission)) {
       return nativeString(
-        "Not granted: \${labels.joinToString(\", \")}. If you denied access, review it in Android Settings. A missing or disabled SMS option may mean an installer or device-policy restriction. Check your installation source or contact your device administrator; Aurotrone cannot override these restrictions.",
+        "Not granted: \${labels.joinToString(\", \")}. If you denied access, review it in Android Settings. A missing or disabled SMS option may mean an installer or device-policy restriction. Check your installation source or contact your device administrator; Max cannot override these restrictions.",
         labels.joinToString(", "),
       )
     }

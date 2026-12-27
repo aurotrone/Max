@@ -1,6 +1,6 @@
 import Foundation
 import Network
-import AurotroneKit
+import MaxKit
 
 enum GatewayConnectionIssue: Equatable {
     case none
@@ -86,7 +86,7 @@ extension GatewayConnectionProblem {
 
 extension GatewayConnectionIssue {
     static let tailscaleSetupURL = URL(string: "https://tailscale.com/docs/install/ios")!
-    static let tailscaleServeDocsURL = URL(string: "https://docs.aurotrone.ai/gateway/tailscale")!
+    static let tailscaleServeDocsURL = URL(string: "https://docs.max.ai/gateway/tailscale")!
 
     /// These addresses suggest Tailscale, not proof of VPN state or permission to use plaintext.
     static func isTailnetEndpoint(_ host: String) -> Bool {
@@ -139,7 +139,7 @@ extension GatewayConnectionIssue {
     }
 
     /// A new setup code carries the gateway's working route.
-    static let refusedActionCommand = "aurotrone qr"
+    static let refusedActionCommand = "max qr"
 
     static func refusedDocsURL(host: String) -> URL? {
         self.isTailnetEndpoint(host) ? self.tailscaleServeDocsURL : nil

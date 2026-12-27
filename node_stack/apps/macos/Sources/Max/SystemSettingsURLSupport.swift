@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import AurotroneIPC
+import MaxIPC
 
 enum SystemSettingsURLSupport {
     static func privacySettingsCandidates(for capability: Capability) -> [String] {
@@ -43,7 +43,7 @@ enum SystemSettingsURLSupport {
 
     @MainActor static func openFirst(_ candidates: [String]) {
         guard AppLaunchRuntimePlan.current.allowsActivation else {
-            Logger(subsystem: "ai.aurotrone", category: "permissions").warning(
+            Logger(subsystem: "ai.max", category: "permissions").warning(
                 "System Settings deferred by --no-activate; relaunch without the flag to open settings, then retry.")
             return
         }

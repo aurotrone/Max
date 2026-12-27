@@ -2,11 +2,11 @@ import AppKit
 import ConcurrencyExtras
 import CryptoKit
 import Foundation
-import AurotroneDiscovery
+import MaxDiscovery
 import SwiftUI
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 /// The saved route uses the ordinary handshake fixture; a retarget uses a real socket.
 private final class DiscoverySelectionSession: WebSocketSessioning, @unchecked Sendable {
@@ -44,8 +44,8 @@ struct GatewayDiscoverySelectionFlowTests {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
         try await TestIsolation.withIsolatedState(env: [
-            "AUROTRONE_CONFIG_PATH": root.appendingPathComponent("aurotrone.json").path,
-            "AUROTRONE_STATE_DIR": root.appendingPathComponent("state").path,
+            "MAX_CONFIG_PATH": root.appendingPathComponent("max.json").path,
+            "MAX_STATE_DIR": root.appendingPathComponent("state").path,
         ]) {
             var unknownRequests: [String] = []
             let unknownBytes = LockIsolated(Data())
@@ -85,7 +85,7 @@ struct GatewayDiscoverySelectionFlowTests {
 
             let token = "saved-selection-fixture-token"
             let savedURL = try #require(URL(string: "ws://127.0.0.1:18789/saved-selection/"))
-            try #require(AurotroneConfigFile.saveDict([
+            try #require(MaxConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "remote": ["transport": "direct", "url": savedURL.absoluteString, "token": token],
@@ -222,7 +222,7 @@ struct GatewayDiscoverySelectionFlowTests {
                     intent: .inspectOnly, knownVisible: true))
                 await inspection.value
                 model.manualKey = "pending-selection-fixture-key"
-                let before = try Data(contentsOf: root.appendingPathComponent("aurotrone.json"))
+                let before = try Data(contentsOf: root.appendingPathComponent("max.json"))
                 let savedRequestCount = session.requests.value.count
                 let savedMethodCount = savedMethods.value.count
 
@@ -236,7 +236,7 @@ struct GatewayDiscoverySelectionFlowTests {
                 #expect(GatewayDiscoveryPreferences.preferredStableID() == "saved-selection")
                 #expect(GatewayDiscoveryPreferences.preferredRouteBinding() == "saved-selection-binding")
                 #expect(model.manualKey == "pending-selection-fixture-key")
-                #expect(try Data(contentsOf: root.appendingPathComponent("aurotrone.json")) == before)
+                #expect(try Data(contentsOf: root.appendingPathComponent("max.json")) == before)
                 #expect(unknownRequests.isEmpty)
                 #expect(Self.clientObjects(unknownBytes.value).isEmpty)
                 #expect(session.requests.value.count == savedRequestCount)
@@ -255,7 +255,7 @@ struct GatewayDiscoverySelectionFlowTests {
                 await cleanup()
                 #expect(unknownRequests.isEmpty)
                 #expect(Self.clientObjects(unknownBytes.value).isEmpty)
-                #expect(try Data(contentsOf: root.appendingPathComponent("aurotrone.json")) == before)
+                #expect(try Data(contentsOf: root.appendingPathComponent("max.json")) == before)
             } catch {
                 await cleanup()
                 throw error

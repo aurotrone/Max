@@ -5,21 +5,21 @@ import PackageDescription
 /// Build scripts/build-apple.sh first. The binary is intentionally not checked in;
 /// a missing artifact is a build prerequisite, never a transport fallback.
 let package = Package(
-    name: "AurotroneIroh",
+    name: "MaxIroh",
     platforms: [.macOS(.v15), .iOS(.v18)],
     products: [
-        .library(name: "AurotroneIroh", targets: ["AurotroneIroh"]),
+        .library(name: "MaxIroh", targets: ["MaxIroh"]),
     ],
     targets: [
         .binaryTarget(
-            name: "AurotroneIrohFFI",
-            path: "dist/apple/AurotroneIrohFFI.xcframework"),
+            name: "MaxIrohFFI",
+            path: "dist/apple/MaxIrohFFI.xcframework"),
         .target(
-            name: "AurotroneIroh",
-            dependencies: ["AurotroneIrohFFI"],
+            name: "MaxIroh",
+            dependencies: ["MaxIrohFFI"],
             path: "generated",
-            exclude: ["ai", "AurotroneIrohFFI.h", "AurotroneIrohFFI.modulemap"],
-            sources: ["AurotroneIroh.swift"],
+            exclude: ["ai", "MaxIrohFFI.h", "MaxIrohFFI.modulemap"],
+            sources: ["MaxIroh.swift"],
             linkerSettings: [
                 .linkedFramework("Security"),
                 .linkedFramework("SystemConfiguration"),
@@ -27,7 +27,7 @@ let package = Package(
                 .linkedFramework("CoreWLAN", .when(platforms: [.macOS])),
             ]),
         .testTarget(
-            name: "AurotroneIrohTests",
-            dependencies: ["AurotroneIroh"],
+            name: "MaxIrohTests",
+            dependencies: ["MaxIroh"],
             path: "swift-tests"),
     ])

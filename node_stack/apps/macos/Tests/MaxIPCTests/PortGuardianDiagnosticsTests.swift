@@ -1,13 +1,13 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct PortGuardianDiagnosticsTests {
     @Test(arguments: [nil as UInt16?, 49219]) @MainActor
     func `direct remote diagnostics do not invent a local tunnel listener`(activeTunnelPort: UInt16?) async throws {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             try Data(
                 #"{"gateway":{"mode":"remote","remote":{"transport":"direct","url":"wss://gateway.example.test"}}}"#
                     .utf8)
@@ -25,8 +25,8 @@ struct PortGuardianDiagnosticsTests {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
         try await TestIsolation.withIsolatedState(env: [
-            "AUROTRONE_CONFIG_PATH": configPath,
-            "AUROTRONE_GATEWAY_PORT": "49217",
+            "MAX_CONFIG_PATH": configPath,
+            "MAX_GATEWAY_PORT": "49217",
         ]) {
             let root: [String: Any] = ["gateway": [
                 "mode": "remote",

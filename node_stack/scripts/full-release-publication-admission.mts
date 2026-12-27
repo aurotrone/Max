@@ -362,7 +362,7 @@ async function admitPublicationSource(
       throw new Error(`source admission tooling bytes differ from the declared SHA: ${path}`);
     }
   }
-  const scratch = mkdtempSync(join(tmpdir(), "aurotrone-publication-source-"));
+  const scratch = mkdtempSync(join(tmpdir(), "max-publication-source-"));
   const store = join(scratch, "objects");
   const snapshot = join(scratch, "metadata");
   mkdirSync(store);

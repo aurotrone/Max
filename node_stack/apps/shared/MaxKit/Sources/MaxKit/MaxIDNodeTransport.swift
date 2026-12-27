@@ -1,28 +1,28 @@
 import Foundation
 
-public protocol AurotroneIDNodeEndpoint: Sendable {
-    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any AurotroneIDNodeConnection
-    func relayStatus() async -> [AurotroneIDNodeRelayStatus]
+public protocol MaxIDNodeEndpoint: Sendable {
+    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any MaxIDNodeConnection
+    func relayStatus() async -> [MaxIDNodeRelayStatus]
     func shutdown() async
 }
 
-public struct AurotroneIDNodeRelayStatus: Sendable, Equatable {
-    // periphery:ignore - Used only by the opt-in native iroh build (AUROTRONE_IROH_NATIVE), which the Periphery scans do not compile.
+public struct MaxIDNodeRelayStatus: Sendable, Equatable {
+    // periphery:ignore - Used only by the opt-in native iroh build (MAX_IROH_NATIVE), which the Periphery scans do not compile.
     public let connected: Bool
     public let admissionDenied: Bool
 
-    // periphery:ignore - Used only by the opt-in native iroh build (AUROTRONE_IROH_NATIVE), which the Periphery scans do not compile.
+    // periphery:ignore - Used only by the opt-in native iroh build (MAX_IROH_NATIVE), which the Periphery scans do not compile.
     public init(connected: Bool, admissionDenied: Bool) {
         self.connected = connected
         self.admissionDenied = admissionDenied
     }
 }
 
-public struct AurotroneIDNodeClose: Sendable, Equatable {
+public struct MaxIDNodeClose: Sendable, Equatable {
     public let code: Int64?
     public let kind: Kind
 
-    // periphery:ignore - Used only by the opt-in native iroh build (AUROTRONE_IROH_NATIVE), which the Periphery scans do not compile.
+    // periphery:ignore - Used only by the opt-in native iroh build (MAX_IROH_NATIVE), which the Periphery scans do not compile.
     public enum Kind: Sendable, Equatable { case application, local, timedOut, reset, transport }
 
     public init(code: Int64?, kind: Kind) {
@@ -35,17 +35,17 @@ public struct AurotroneIDNodeClose: Sendable, Equatable {
     }
 }
 
-public protocol AurotroneIDNodeConnection: Sendable {
-    func openBi() async throws -> any AurotroneIDNodeStream
-    func closed() async throws -> AurotroneIDNodeClose
+public protocol MaxIDNodeConnection: Sendable {
+    func openBi() async throws -> any MaxIDNodeStream
+    func closed() async throws -> MaxIDNodeClose
     func close(code: Int64) async
 }
 
-protocol AurotroneIDNodeChannelConnection: AurotroneIDNodeConnection {
+protocol MaxIDNodeChannelConnection: MaxIDNodeConnection {
     func channelBinding() throws -> (clientKey: String, serverKey: String, exporter: Data)
 }
 
-public protocol AurotroneIDNodeStream: Sendable {
+public protocol MaxIDNodeStream: Sendable {
     func read(maxBytes: Int) async throws -> Data?
     func write(_ bytes: Data) async throws
     func finish() async throws
@@ -53,7 +53,7 @@ public protocol AurotroneIDNodeStream: Sendable {
     func stop(code: Int64) async
 }
 
-public enum AurotroneIDNodeTransportError: LocalizedError, Sendable, Equatable {
+public enum MaxIDNodeTransportError: LocalizedError, Sendable, Equatable {
     case malformedFrame
     case oversizedFrame
     case truncatedFrame
@@ -87,10 +87,10 @@ public enum AurotroneIDNodeTransportError: LocalizedError, Sendable, Equatable {
     }
 }
 
-public enum AurotroneIDNodeTunnelProtocol {
-    public static let alpn = Data("aurotrone/tunnel/1".utf8)
-    static let channelALPN = "aurotrone/tunnel/2"
-    // periphery:ignore - Used only by the opt-in native iroh build (AUROTRONE_IROH_NATIVE), which the Periphery scans do not compile.
+public enum MaxIDNodeTunnelProtocol {
+    public static let alpn = Data("max/tunnel/1".utf8)
+    static let channelALPN = "max/tunnel/2"
+    // periphery:ignore - Used only by the opt-in native iroh build (MAX_IROH_NATIVE), which the Periphery scans do not compile.
     public static let keepAliveMilliseconds: UInt32 = 1000
     public static let maximumFrameBytes = 32 * 1024 * 1024
     public static let maximumHeadBytes = 64 * 1024

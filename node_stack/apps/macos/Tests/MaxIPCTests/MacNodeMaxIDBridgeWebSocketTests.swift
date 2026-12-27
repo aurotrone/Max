@@ -1,15 +1,15 @@
 import Darwin
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
-private struct BridgeWebSocketUnusedEndpoint: AurotroneIDNodeEndpoint {
-    func connect(serverKey _: String, relayURL _: URL, alpn _: Data) async throws -> any AurotroneIDNodeConnection {
-        throw MacNodeAurotroneIDBridgeError.unavailable
+private struct BridgeWebSocketUnusedEndpoint: MaxIDNodeEndpoint {
+    func connect(serverKey _: String, relayURL _: URL, alpn _: Data) async throws -> any MaxIDNodeConnection {
+        throw MacNodeMaxIDBridgeError.unavailable
     }
 
-    func relayStatus() async -> [AurotroneIDNodeRelayStatus] {
+    func relayStatus() async -> [MaxIDNodeRelayStatus] {
         []
     }
 
@@ -49,18 +49,18 @@ private final class BridgeWebSocketEcho: WebSocketTasking, Sendable {
     }
 }
 
-struct MacNodeAurotroneIDBridgeWebSocketTests {
-    private typealias Codec = MacNodeAurotroneIDBridgeWebSocketCodec
-    private let upgrade = Data(("GET /__aurotrone__/worker HTTP/1.1\r\nHost: localhost\r\n" +
+struct MacNodeMaxIDBridgeWebSocketTests {
+    private typealias Codec = MacNodeMaxIDBridgeWebSocketCodec
+    private let upgrade = Data(("GET /__max__/worker HTTP/1.1\r\nHost: localhost\r\n" +
             "Connection: keep-alive, Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\n" +
             "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n").utf8)
 
     @Test func `rfc upgrade vector and invalid handshakes`() throws {
-        let request = try MacNodeAurotroneIDBridgeRequest.parse(self.upgrade)
+        let request = try MacNodeMaxIDBridgeRequest.parse(self.upgrade)
         let response = try #require(String(bytes: Codec.upgrade(request), encoding: .utf8))
         #expect(response.contains("Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r\n"))
         for (old, replacement) in [
-            ("GET ", "POST "), ("/__aurotrone__/worker", "/"),
+            ("GET ", "POST "), ("/__max__/worker", "/"),
             ("Version: 13", "Version: 12"), ("dGhlIHNhbXBsZSBub25jZQ==", "YQ=="),
             ("keep-alive, Upgrade", "keep-alive"),
             ("Sec-WebSocket-Version: 13\r\n", "Sec-WebSocket-Version: 13\r\nSec-WebSocket-Version: 13\r\n"),
@@ -69,7 +69,7 @@ struct MacNodeAurotroneIDBridgeWebSocketTests {
                 of: old,
                 with: replacement)
             #expect(throws: (any Error).self) {
-                try Codec.upgrade(MacNodeAurotroneIDBridgeRequest.parse(Data(modified.utf8)))
+                try Codec.upgrade(MacNodeMaxIDBridgeRequest.parse(Data(modified.utf8)))
             }
         }
     }
@@ -78,12 +78,12 @@ struct MacNodeAurotroneIDBridgeWebSocketTests {
         // Regression: the dashboard's Control UI socket targets "/", which the worker-only
         // upgrade refused, so the dashboard never reached the Gateway.
         let text = try #require(String(bytes: self.upgrade, encoding: .utf8))
-        let root = try MacNodeAurotroneIDBridgeRequest.parse(Data(
-            text.replacingOccurrences(of: "/__aurotrone__/worker", with: "/").utf8))
+        let root = try MacNodeMaxIDBridgeRequest.parse(Data(
+            text.replacingOccurrences(of: "/__max__/worker", with: "/").utf8))
         let response = try #require(String(bytes: Codec.upgrade(root, path: "/"), encoding: .utf8))
         #expect(response.hasPrefix("HTTP/1.1 101 "))
         #expect(throws: (any Error).self) { try Codec.upgrade(root) }
-        let worker = try MacNodeAurotroneIDBridgeRequest.parse(self.upgrade)
+        let worker = try MacNodeMaxIDBridgeRequest.parse(self.upgrade)
         #expect(throws: (any Error).self) { try Codec.upgrade(worker, path: "/") }
     }
 
@@ -160,8 +160,8 @@ struct MacNodeAurotroneIDBridgeWebSocketTests {
         do {
             let handle = try self.connect(bridge.socketPath)
             defer { try? handle.close() }
-            let io = try MacNodeAurotroneIDBridgeIO(handle: handle)
-            let reader = MacNodeAurotroneIDBridgeReader(io: io)
+            let io = try MacNodeMaxIDBridgeIO(handle: handle)
+            let reader = MacNodeMaxIDBridgeReader(io: io)
             try await io.write(self.upgrade)
             var iterator = entered.stream.makeAsyncIterator()
             _ = await iterator.next()
@@ -199,8 +199,8 @@ struct MacNodeAurotroneIDBridgeWebSocketTests {
             ] {
                 let handle = try self.connect(bridge.socketPath)
                 defer { try? handle.close() }
-                let io = try MacNodeAurotroneIDBridgeIO(handle: handle)
-                let reader = MacNodeAurotroneIDBridgeReader(io: io)
+                let io = try MacNodeMaxIDBridgeIO(handle: handle)
+                let reader = MacNodeMaxIDBridgeReader(io: io)
                 try await io.write(self.upgrade)
                 _ = try await reader.through(Data([13, 10, 13, 10]), limit: 1024)
                 try await io.write(frame)
@@ -224,11 +224,11 @@ struct MacNodeAurotroneIDBridgeWebSocketTests {
             do {
                 let handle = try self.connect(bridge.socketPath)
                 defer { try? handle.close() }
-                let io = try MacNodeAurotroneIDBridgeIO(handle: handle)
-                let reader = MacNodeAurotroneIDBridgeReader(io: io)
+                let io = try MacNodeMaxIDBridgeIO(handle: handle)
+                let reader = MacNodeMaxIDBridgeReader(io: io)
                 try await io.write(self.upgrade)
                 _ = try await reader.through(Data([13, 10, 13, 10]), limit: 1024)
-                echo.messages.continuation.finish(throwing: AurotroneIDNodeTransportError.webSocketClosed(code, reason))
+                echo.messages.continuation.finish(throwing: MaxIDNodeTransportError.webSocketClosed(code, reason))
                 var payload = Data()
                 if let code {
                     payload.append(contentsOf: [UInt8(truncatingIfNeeded: code >> 8), UInt8(truncatingIfNeeded: code)])
@@ -246,7 +246,7 @@ struct MacNodeAurotroneIDBridgeWebSocketTests {
     }
 
     @Test func `invalid remote close and transport failure terminate without close frame`() async throws {
-        let failures: [AurotroneIDNodeTransportError] = [
+        let failures: [MaxIDNodeTransportError] = [
             .webSocketClosed(1005, "reserved"), .webSocketClosed(nil, "reason-without-code"),
             .webSocketClosed(1000, String(repeating: "😀", count: 31)), .closed,
         ]
@@ -256,15 +256,15 @@ struct MacNodeAurotroneIDBridgeWebSocketTests {
             do {
                 let handle = try self.connect(bridge.socketPath)
                 defer { try? handle.close() }
-                let io = try MacNodeAurotroneIDBridgeIO(handle: handle)
-                let reader = MacNodeAurotroneIDBridgeReader(io: io)
+                let io = try MacNodeMaxIDBridgeIO(handle: handle)
+                let reader = MacNodeMaxIDBridgeReader(io: io)
                 try await io.write(self.upgrade)
                 _ = try await reader.through(Data([13, 10, 13, 10]), limit: 1024)
                 echo.messages.continuation.finish(throwing: failure)
                 do {
                     _ = try await reader.exactly(1)
                     Issue.record("Malformed remote close or transport failure emitted a wire frame")
-                } catch MacNodeAurotroneIDBridgeError.closed {
+                } catch MacNodeMaxIDBridgeError.closed {
                     // Expected abnormal closure: no invented close code or reason.
                 }
             } catch {
@@ -278,13 +278,13 @@ struct MacNodeAurotroneIDBridgeWebSocketTests {
     }
 
     @Test func `upstream failure never acknowledges local upgrade`() async throws {
-        let (bridge, tunnel) = try await self.bridge { throw MacNodeAurotroneIDBridgeError.unavailable }
+        let (bridge, tunnel) = try await self.bridge { throw MacNodeMaxIDBridgeError.unavailable }
         do {
             let handle = try self.connect(bridge.socketPath)
             defer { try? handle.close() }
-            let io = try MacNodeAurotroneIDBridgeIO(handle: handle)
+            let io = try MacNodeMaxIDBridgeIO(handle: handle)
             try await io.write(self.upgrade)
-            let response = try await MacNodeAurotroneIDBridgeReader(io: io).through(Data([13, 10, 13, 10]), limit: 1024)
+            let response = try await MacNodeMaxIDBridgeReader(io: io).through(Data([13, 10, 13, 10]), limit: 1024)
             #expect(try #require(String(bytes: response, encoding: .utf8)).hasPrefix("HTTP/1.1 502 "))
         } catch {
             await bridge.shutdown()
@@ -301,18 +301,18 @@ struct MacNodeAurotroneIDBridgeWebSocketTests {
             Data(bytes.enumerated().map { $0.element ^ key[$0.offset % 4] })
     }
 
-    private func bridge(_ prepare: @escaping MacNodeAurotroneIDBridgeWebSocket.Prepare) async throws
-        -> (MacNodeAurotroneIDBridge, AurotroneIDNodeTunnel)
+    private func bridge(_ prepare: @escaping MacNodeMaxIDBridgeWebSocket.Prepare) async throws
+        -> (MacNodeMaxIDBridge, MaxIDNodeTunnel)
     {
-        let tunnel = AurotroneIDNodeTunnel(
+        let tunnel = MaxIDNodeTunnel(
             endpoint: BridgeWebSocketUnusedEndpoint(),
             verifiedServerKey: { "synthetic" },
             relayURL: URL(string: "https://relay.invalid")!)
-        let bridge = try await MacNodeAurotroneIDBridge.start(
+        let bridge = try await MacNodeMaxIDBridge.start(
             tunnel: tunnel,
             logicalOrigin: URL(string: "wss://auro.invalid")!,
             workerWebSocket: { request, reader, io in
-                try await MacNodeAurotroneIDBridgeWebSocket.serve(
+                try await MacNodeMaxIDBridgeWebSocket.serve(
                     request: request,
                     reader: reader,
                     io: io,
@@ -323,7 +323,7 @@ struct MacNodeAurotroneIDBridgeWebSocketTests {
 
     private func connect(_ path: String) throws -> FileHandle {
         let fd = socket(AF_UNIX, SOCK_STREAM, 0)
-        guard fd >= 0 else { throw MacNodeAurotroneIDBridgeError.unavailable }
+        guard fd >= 0 else { throw MacNodeMaxIDBridgeError.unavailable }
         var address = sockaddr_un()
         address.sun_family = sa_family_t(AF_UNIX)
         address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
@@ -338,7 +338,7 @@ struct MacNodeAurotroneIDBridgeWebSocketTests {
             }
         }
         guard result == 0 else { Darwin.close(fd)
-            throw MacNodeAurotroneIDBridgeError.unavailable
+            throw MacNodeMaxIDBridgeError.unavailable
         }
         var enabled: Int32 = 1
         _ = setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &enabled, socklen_t(MemoryLayout<Int32>.size))

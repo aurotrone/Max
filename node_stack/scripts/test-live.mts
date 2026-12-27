@@ -18,7 +18,7 @@ function testLiveUsage() {
   return [
     "Usage: node --import tsx scripts/test-live.mts [options] [--] [vitest targets/args...]",
     "",
-    "Runs live Vitest suites with AUROTRONE_LIVE_TEST=1.",
+    "Runs live Vitest suites with MAX_LIVE_TEST=1.",
     "",
     "Options:",
     "  --codex-harness        Enable the live Codex harness.",
@@ -79,24 +79,24 @@ export function buildTestLiveEnv(args: TestLiveArgs, baseEnv = process.env) {
     CI: baseEnv.CI || "1",
     PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: baseEnv.PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN || "false",
     pnpm_config_verify_deps_before_run: baseEnv.pnpm_config_verify_deps_before_run || "false",
-    AUROTRONE_LIVE_TEST: baseEnv.AUROTRONE_LIVE_TEST || "1",
-    AUROTRONE_LIVE_TEST_QUIET: args.quietOverride ?? baseEnv.AUROTRONE_LIVE_TEST_QUIET ?? "1",
-    ...(args.forceCodexHarness ? { AUROTRONE_LIVE_CODEX_HARNESS: "1" } : {}),
+    MAX_LIVE_TEST: baseEnv.MAX_LIVE_TEST || "1",
+    MAX_LIVE_TEST_QUIET: args.quietOverride ?? baseEnv.MAX_LIVE_TEST_QUIET ?? "1",
+    ...(args.forceCodexHarness ? { MAX_LIVE_CODEX_HARNESS: "1" } : {}),
   };
 }
 
 export function resolveTestLiveHeartbeatMs(baseEnv = process.env) {
-  const value = baseEnv.AUROTRONE_LIVE_WRAPPER_HEARTBEAT_MS;
+  const value = baseEnv.MAX_LIVE_WRAPPER_HEARTBEAT_MS;
   if (value === undefined || value === "") {
     return 20_000;
   }
   const text = value.trim();
   if (!/^\d+$/u.test(text)) {
-    throw new Error(`invalid AUROTRONE_LIVE_WRAPPER_HEARTBEAT_MS: ${text}`);
+    throw new Error(`invalid MAX_LIVE_WRAPPER_HEARTBEAT_MS: ${text}`);
   }
   const parsed = Number(text);
   if (!Number.isSafeInteger(parsed) || parsed <= 0) {
-    throw new Error(`invalid AUROTRONE_LIVE_WRAPPER_HEARTBEAT_MS: ${text}`);
+    throw new Error(`invalid MAX_LIVE_WRAPPER_HEARTBEAT_MS: ${text}`);
   }
   return parsed;
 }
@@ -115,9 +115,9 @@ export async function main(argv = process.argv.slice(2), baseEnv = process.env) 
   const runtime = resolveTestRuntime(baseEnv);
   const env = {
     ...buildTestLiveEnv(args, baseEnv),
-    AUROTRONE_VITEST_RUNTIME: runtime,
+    MAX_VITEST_RUNTIME: runtime,
     ...(runtime === "bun" && !isCiEnvironment(baseEnv)
-      ? { AUROTRONE_BUN_PATH: requirePinnedBun(baseEnv) }
+      ? { MAX_BUN_PATH: requirePinnedBun(baseEnv) }
       : {}),
   };
   const heartbeatMs = resolveTestLiveHeartbeatMs(baseEnv);

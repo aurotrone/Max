@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 /// Starter automations offered when an agent has none. Each one opens New automation already filled in;
@@ -150,11 +150,11 @@ struct AutomationExamplesSection: View {
         } header: {
             VStack(alignment: .leading, spacing: 22) {
                 Text("Your agent can run tasks for you on a schedule, even while you’re away.")
-                    .font(AurotroneType.body).foregroundStyle(AurotroneBrand.textSecondary)
+                    .font(MaxType.body).foregroundStyle(MaxBrand.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !self.examples.isEmpty {
-                    Text("Start with an example").font(AurotroneType.footnote)
-                        .foregroundStyle(AurotroneBrand.textSecondary)
+                    Text("Start with an example").font(MaxType.footnote)
+                        .foregroundStyle(MaxBrand.textSecondary)
                         .padding(.leading, 20)
                 }
             }
@@ -162,19 +162,19 @@ struct AutomationExamplesSection: View {
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 7, trailing: 0))
         } footer: {
             if !self.examples.isEmpty {
-                Text("Tap an example to edit it. Nothing runs until you save.").font(AurotroneType.footnote)
+                Text("Tap an example to edit it. Nothing runs until you save.").font(MaxType.footnote)
             }
         }
     }
 
     private func row(_ example: AutomationExample) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: example.symbol).font(AurotroneType.body).foregroundStyle(AurotroneBrand.textSecondary)
+            Image(systemName: example.symbol).font(MaxType.body).foregroundStyle(MaxBrand.textSecondary)
                 .frame(width: self.iconWidth).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: example.name).font(AurotroneType.body).foregroundStyle(Color.primary)
-                Text(verbatim: example.schedule).font(AurotroneType.subhead)
-                    .foregroundStyle(AurotroneBrand.textSecondary)
+                Text(verbatim: example.name).font(MaxType.body).foregroundStyle(Color.primary)
+                Text(verbatim: example.schedule).font(MaxType.subhead)
+                    .foregroundStyle(MaxBrand.textSecondary)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").font(.caption.weight(.semibold))

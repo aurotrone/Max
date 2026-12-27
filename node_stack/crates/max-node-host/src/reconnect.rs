@@ -1,4 +1,4 @@
-use aurotrone_gateway_client::{ConnectErrorDetails, TLS_PIN_MISMATCH_ERROR};
+use max_gateway_client::{ConnectErrorDetails, TLS_PIN_MISMATCH_ERROR};
 use serde_json::Value;
 use std::time::Duration;
 
@@ -66,7 +66,7 @@ pub enum StoredDeviceTokenRetry {
     AvailableForTrustedEndpoint,
 }
 
-/// Deterministic exponential reconnect policy matching `Aurotrone`'s client rules.
+/// Deterministic exponential reconnect policy matching `Max`'s client rules.
 #[derive(Clone, Debug)]
 pub struct ReconnectPolicy {
     initial_delay: Duration,

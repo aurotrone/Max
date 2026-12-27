@@ -12,24 +12,24 @@ import { installProcessWarningFilter } from "./process-warning-filter.mts";
 
 installProcessWarningFilter();
 
-const stateTempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-channel-entry-state-"));
+const stateTempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-channel-entry-state-"));
 const smokeEnv = createBuildSmokeEnv(stateTempRoot);
 Object.assign(process.env, smokeEnv);
 process.once("exit", () => fs.rmSync(stateTempRoot, { recursive: true, force: true }));
 
-process.env.AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK ??= "1";
+process.env.MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK ??= "1";
 
 const { packageRoot } = parsePackageRootArg(
   process.argv.slice(2),
-  "AUROTRONE_BUNDLED_CHANNEL_SMOKE_ROOT",
+  "MAX_BUNDLED_CHANNEL_SMOKE_ROOT",
 );
 const distExtensionsRoot = path.join(packageRoot, "dist", "extensions");
 const excludedPackageExtensionDirs = collectRootPackageExcludedExtensionDirs({ cwd: packageRoot });
-const installedLayoutEnv = "AUROTRONE_BUNDLED_CHANNEL_SMOKE_INSTALLED_LAYOUT";
+const installedLayoutEnv = "MAX_BUNDLED_CHANNEL_SMOKE_INSTALLED_LAYOUT";
 
 type PackageManifest = {
   files?: unknown;
-  aurotrone?: Partial<Record<"channel" | "extensions" | "setupEntry", unknown>>;
+  max?: Partial<Record<"channel" | "extensions" | "setupEntry", unknown>>;
 };
 
 type BuiltEntryFile = { id: string; kind: "channel" | "setup"; path: string };
@@ -55,13 +55,13 @@ function collectExcludedDistExtensionIds() {
 }
 
 function packageRootLooksInstalled(root: string) {
-  return root.replaceAll("\\", "/").endsWith("/node_modules/aurotrone");
+  return root.replaceAll("\\", "/").endsWith("/node_modules/max");
 }
 
 function smokeInInstalledLayout() {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-channel-entry-smoke-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-channel-entry-smoke-"));
   const nodeModulesRoot = path.join(tempRoot, "node_modules");
-  const installedPackageRoot = path.join(nodeModulesRoot, "aurotrone");
+  const installedPackageRoot = path.join(nodeModulesRoot, "max");
   try {
     fs.mkdirSync(installedPackageRoot, { recursive: true });
     fs.copyFileSync(
@@ -130,7 +130,7 @@ function collectBundledChannelEntryFiles() {
       continue;
     }
     const packageJson = readJson(packageJsonPath);
-    if (!packageJson.aurotrone?.channel) {
+    if (!packageJson.max?.channel) {
       continue;
     }
     if (excludedPackageExtensionDirs.has(dirent.name)) {
@@ -138,8 +138,8 @@ function collectBundledChannelEntryFiles() {
     }
 
     const extensionEntries =
-      Array.isArray(packageJson.aurotrone.extensions) && packageJson.aurotrone.extensions.length > 0
-        ? packageJson.aurotrone.extensions
+      Array.isArray(packageJson.max.extensions) && packageJson.max.extensions.length > 0
+        ? packageJson.max.extensions
         : ["./index.ts"];
     for (const entry of extensionEntries) {
       if (typeof entry !== "string" || entry.trim().length === 0) {
@@ -152,7 +152,7 @@ function collectBundledChannelEntryFiles() {
       });
     }
 
-    const setupEntry = packageJson.aurotrone.setupEntry;
+    const setupEntry = packageJson.max.setupEntry;
     if (typeof setupEntry === "string" && setupEntry.trim().length > 0) {
       files.push({
         id: dirent.name,

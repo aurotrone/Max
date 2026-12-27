@@ -1,10 +1,10 @@
 import Foundation
 
-public enum AurotroneChatMediaURL {
+public enum MaxChatMediaURL {
     public static func resolve(
         gatewayURL: URL,
         ticketedPath: String,
-        playback: AurotroneChatPlaybackMode?) -> URL?
+        playback: MaxChatPlaybackMode?) -> URL?
     {
         let prefix = "/api/chat/media/outgoing/"
         guard ticketedPath.hasPrefix(prefix),

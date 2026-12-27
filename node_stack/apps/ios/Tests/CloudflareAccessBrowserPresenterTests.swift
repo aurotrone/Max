@@ -1,7 +1,7 @@
 import SafariServices
 import Testing
 import UIKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct CloudflareAccessBrowserPresenterTests {

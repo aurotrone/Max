@@ -1,11 +1,11 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatSessionSnoozeTests {
     @Test func `weekday morning presets preserve local clock times and next Monday`() throws {
         let now = try Self.date("2026-09-29T10:00:00-07:00")
-        let presets = AurotroneChatSessionSnooze.presets(now: now, calendar: Self.calendar)
+        let presets = MaxChatSessionSnooze.presets(now: now, calendar: Self.calendar)
 
         #expect(presets.map(\.id) == ["hour", "three-hours", "evening", "tomorrow", "next-week"])
         #expect(presets.map(\.title) == ["In 1 hour", "In 3 hours", "This evening", "Tomorrow", "Next week"])
@@ -21,19 +21,19 @@ struct ChatSessionSnoozeTests {
     @Test(arguments: ["2026-09-29T17:00:00-07:00", "2026-09-29T17:30:00-07:00"])
     func `evening is omitted when it is no more than an hour away`(timestamp: String) throws {
         let now = try Self.date(timestamp)
-        let presets = AurotroneChatSessionSnooze.presets(now: now, calendar: Self.calendar)
+        let presets = MaxChatSessionSnooze.presets(now: now, calendar: Self.calendar)
         #expect(presets.map(\.id) == ["hour", "three-hours", "tomorrow", "next-week"])
         let tomorrow = try Self.date("2026-09-30T09:00:00-07:00")
         #expect(presets.first(where: { $0.id == "tomorrow" })?.wakeAt == tomorrow)
     }
 
     @Test func `Sunday omits the duplicate Monday preset and Monday selects the following week`() throws {
-        let sunday = try AurotroneChatSessionSnooze.presets(
+        let sunday = try MaxChatSessionSnooze.presets(
             now: Self.date("2026-09-27T10:00:00-07:00"), calendar: Self.calendar)
         #expect(sunday.map(\.id) == ["hour", "three-hours", "evening", "tomorrow"])
         #expect(try sunday.last?.wakeAt == (Self.date("2026-09-28T09:00:00-07:00")))
 
-        let monday = try AurotroneChatSessionSnooze.presets(
+        let monday = try MaxChatSessionSnooze.presets(
             now: Self.date("2026-09-28T08:00:00-07:00"), calendar: Self.calendar)
         #expect(monday.last?.id == "next-week")
         #expect(try monday.last?.wakeAt == (Self.date("2026-10-05T09:00:00-07:00")))
@@ -53,12 +53,12 @@ struct ChatSessionSnoozeTests {
         timestamp: String,
         expected: [String]) throws
     {
-        let presets = try AurotroneChatSessionSnooze.presets(now: Self.date(timestamp), calendar: Self.calendar)
+        let presets = try MaxChatSessionSnooze.presets(now: Self.date(timestamp), calendar: Self.calendar)
         #expect(try presets.map(\.wakeAt) == (expected.map(Self.date)))
     }
 
     @Test func `tomorrow does not skip a calendar day before the spring transition`() throws {
-        let presets = try AurotroneChatSessionSnooze.presets(
+        let presets = try MaxChatSessionSnooze.presets(
             now: Self.date("2026-03-07T23:30:00-08:00"), calendar: Self.calendar)
         let tomorrow = try Self.date("2026-03-08T09:00:00-07:00")
         #expect(presets.first(where: { $0.id == "tomorrow" })?.wakeAt == tomorrow)
@@ -79,7 +79,7 @@ struct ChatSessionSnoozeTests {
     @Test func `wake descriptions distinguish today tomorrow next week and later dates`() throws {
         let now = try Self.date("2026-09-29T10:00:00-07:00")
         func description(_ timestamp: String) throws -> String {
-            try AurotroneChatSessionSnooze.wakeDescription(
+            try MaxChatSessionSnooze.wakeDescription(
                 Self.date(timestamp), now: now, calendar: Self.calendar)
                 .replacingOccurrences(of: "\u{202F}", with: " ")
                 .replacingOccurrences(of: "\u{00A0}", with: " ")
@@ -105,16 +105,16 @@ struct ChatSessionSnoozeTests {
         let now = Date(timeIntervalSince1970: 1000)
         let deadlines: [Double?] = [nil, .infinity, .nan, 999_999, 1_000_000, 1_005_000, 1_002_000]
         let entries = deadlines.map { Self.entry(snoozedUntil: $0) }
-        #expect(AurotroneChatSessionSnooze.nextWake(in: entries, now: now) == Date(timeIntervalSince1970: 1002))
-        #expect(AurotroneChatSessionSnooze.nextWake(in: entries, now: Date(timeIntervalSince1970: 1005)) == nil)
-        #expect(AurotroneChatSessionSnooze.nextWake(in: [], now: now) == nil)
+        #expect(MaxChatSessionSnooze.nextWake(in: entries, now: now) == Date(timeIntervalSince1970: 1002))
+        #expect(MaxChatSessionSnooze.nextWake(in: entries, now: Date(timeIntervalSince1970: 1005)) == nil)
+        #expect(MaxChatSessionSnooze.nextWake(in: [], now: now) == nil)
     }
 
     @Test(arguments: [300.0, -300.0])
     func `remote snooze becomes eligible at the local refresh deadline despite clock skew`(skew: Double) throws {
         let server = Date(timeIntervalSince1970: 1000)
         let received = server.addingTimeInterval(skew)
-        let clock = AurotroneChatSessionSnooze.RosterClock(timestamp: 1_000_000, receivedAt: received)
+        let clock = MaxChatSessionSnooze.RosterClock(timestamp: 1_000_000, receivedAt: received)
         let row = Self.entry(snoozedUntil: 1_005_000)
         let deadline = try #require(clock.localWake(in: [row], at: received))
         #expect(deadline == received.addingTimeInterval(5))
@@ -124,10 +124,10 @@ struct ChatSessionSnoozeTests {
     }
 
     @MainActor @Test func `off-window pin schedules a roster refresh after the inclusive server boundary`() async throws {
-        let page = try AurotroneChatGatewayPayloadCodec.decodeSessionsList(Data(#"""
+        let page = try MaxChatGatewayPayloadCodec.decodeSessionsList(Data(#"""
         {"ts":1000000,"activityExpiresAt":1004999,"hasMore":true,"sessions":[{"key":"agent:main:visible"}]}
         """#.utf8), agentID: "main")
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: TestChatTransport(historyResponses: [], sessionsResponses: [page]))
         defer { model.detachTransport() }
         await model.fetchSessions(limit: 1)
@@ -145,7 +145,7 @@ struct ChatSessionSnoozeTests {
 
     @MainActor @Test func `filtered roster keeps its first-page wake through append and clears it on scope change`() async throws {
         let transport = SidebarQueryTransport()
-        let owner = AurotroneChatSessionSidebarData()
+        let owner = MaxChatSessionSidebarData()
         owner.configureQueries(transport: transport, query: .init(agentID: "research"))
         await transport.replyAutomatically(with: Data(#"{"ts":1000050,"sessions":[]}"#.utf8), after: [Data(#"""
         {"ts":1000000,"activityExpiresAt":1000099,"hasMore":true,"nextOffset":1,"sessions":[{"key":"agent:research:a"}]}
@@ -162,13 +162,13 @@ struct ChatSessionSnoozeTests {
     @Test func `stale or uncalibrated expiry cannot rearm a timer and an earlier row wakes first`() {
         let local = Date(timeIntervalSince1970: 700)
         for (ts, cutoff) in [(nil, 1_100_000.0), (1_000_000.0, 999_999.0)] as [(Double?, Double)] {
-            let clock = AurotroneChatSessionSnooze.RosterClock(
+            let clock = MaxChatSessionSnooze.RosterClock(
                 timestamp: ts,
                 activityExpiresAt: cutoff,
                 receivedAt: local)
             #expect(clock.localWake(in: [], at: local) == nil)
         }
-        let clock = AurotroneChatSessionSnooze.RosterClock(
+        let clock = MaxChatSessionSnooze.RosterClock(
             timestamp: 1_000_000,
             activityExpiresAt: 1_002_999,
             receivedAt: local)
@@ -179,7 +179,7 @@ struct ChatSessionSnoozeTests {
     }
 
     @Test func `session list decoding preserves snooze facts and omitted fields`() throws {
-        let response = try AurotroneChatGatewayPayloadCodec.decodeSessionsList(Data(#"""
+        let response = try MaxChatGatewayPayloadCodec.decodeSessionsList(Data(#"""
         {"sessions":[
           {"key":"agent:main:later","snoozedUntil":1800000000125,"snoozedAt":1799996400125},
           {"key":"agent:main:active"}
@@ -193,7 +193,7 @@ struct ChatSessionSnoozeTests {
     }
 
     @Test func `snooze patches encode integer milliseconds null and the observed identity`() throws {
-        let cases: [(AurotroneChatSnoozePatch?, String)] = [
+        let cases: [(MaxChatSnoozePatch?, String)] = [
             (
                 .until(Date(timeIntervalSince1970: 1_800_000_000.125)),
                 #"{"expectedSessionId":"session-a","key":"agent:main:work","snoozedUntil":1800000000125}"#),
@@ -203,7 +203,7 @@ struct ChatSessionSnoozeTests {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         for (patch, expected) in cases {
-            let request = AurotroneChatGatewayRequests.patchSession(
+            let request = MaxChatGatewayRequests.patchSession(
                 sessionKey: "agent:main:work",
                 agentID: nil,
                 expectedSessionID: "session-a",
@@ -229,8 +229,8 @@ struct ChatSessionSnoozeTests {
         try Date(timestamp, strategy: .iso8601)
     }
 
-    private static func entry(snoozedUntil: Double?) -> AurotroneChatSessionEntry {
-        var entry = AurotroneChatSessionEntry(key: "agent:main:work")
+    private static func entry(snoozedUntil: Double?) -> MaxChatSessionEntry {
+        var entry = MaxChatSessionEntry(key: "agent:main:work")
         entry.snoozedUntil = snoozedUntil
         return entry
     }

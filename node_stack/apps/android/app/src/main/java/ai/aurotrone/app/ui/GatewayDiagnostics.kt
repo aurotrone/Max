@@ -1,11 +1,11 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.BuildConfig
-import ai.aurotrone.app.GatewayConnectionDisplay
-import ai.aurotrone.app.GatewayConnectionProblem
-import ai.aurotrone.app.GatewayNodeCapabilityApproval
-import ai.aurotrone.app.gateway.normalizeGatewayApprovalRequestId
-import ai.aurotrone.app.i18n.nativeString
+import ai.max.app.BuildConfig
+import ai.max.app.GatewayConnectionDisplay
+import ai.max.app.GatewayConnectionProblem
+import ai.max.app.GatewayNodeCapabilityApproval
+import ai.max.app.gateway.normalizeGatewayApprovalRequestId
+import ai.max.app.i18n.nativeString
 import android.content.Context
 import android.os.Build
 
@@ -82,7 +82,7 @@ internal fun gatewayAuthRecoveryLabel(problem: GatewayConnectionProblem?): Strin
 internal fun gatewayNodeApprovalCommand(approval: GatewayNodeCapabilityApproval): String? {
   if (!nodeCapabilityApprovalNeedsUserAction(approval)) return null
   val requestId = approvalRequestId(approval)
-  return normalizeGatewayApprovalRequestId(requestId)?.let { "aurotrone nodes approve $it" } ?: "aurotrone nodes status"
+  return normalizeGatewayApprovalRequestId(requestId)?.let { "max nodes approve $it" } ?: "max nodes status"
 }
 
 /** Builds the copyable support prompt with device, endpoint, and exact status context. */
@@ -104,14 +104,14 @@ internal fun buildGatewayDiagnosticsReport(
   val endpoint = gatewayAddress.trim().ifEmpty { "unknown" }
   val status = statusText.trim().ifEmpty { "Offline" }
   return nativeString(
-    "Help diagnose this Aurotrone Android gateway connection failure.\n\n" +
+    "Help diagnose this Max Android gateway connection failure.\n\n" +
       "Please:\n" +
       "- pick one route only: same machine, same LAN, Tailscale, or public URL\n" +
       "- classify this as pairing/auth, TLS trust, wrong advertised route, wrong address/port, or gateway down\n" +
       "- remember: public routes require wss:// or Tailscale Serve; ws:// is allowed for localhost, .local hosts, the Android emulator, and private LAN IPs\n" +
       "- quote the exact app status/error below\n" +
-      "- tell me whether `aurotrone devices list` should show a pending pairing request\n" +
-      "- if more signal is needed, ask for `aurotrone qr --json`, `aurotrone devices list`, and `aurotrone nodes status`\n" +
+      "- tell me whether `max devices list` should show a pending pairing request\n" +
+      "- if more signal is needed, ask for `max qr --json`, `max devices list`, and `max nodes status`\n" +
       "- give the next exact command or tap\n\n" +
       "Debug info:\n" +
       "- screen: \$screen\n" +
@@ -138,5 +138,5 @@ internal fun copyGatewayDiagnosticsReport(
   statusText: String,
 ) {
   val report = buildGatewayDiagnosticsReport(screen = screen, gatewayAddress = gatewayAddress, statusText = statusText)
-  context.copyTextWithConfirmation("Aurotrone gateway diagnostics", report, nativeString("Copied gateway diagnostics"))
+  context.copyTextWithConfirmation("Max gateway diagnostics", report, nativeString("Copied gateway diagnostics"))
 }

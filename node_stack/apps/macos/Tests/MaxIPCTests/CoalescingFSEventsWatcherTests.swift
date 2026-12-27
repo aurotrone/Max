@@ -1,7 +1,7 @@
 import Foundation
 import os
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.testWaitLimit)
 struct CoalescingFSEventsWatcherTests {
@@ -15,7 +15,7 @@ struct CoalescingFSEventsWatcherTests {
         let releaseFirstEvent = DispatchSemaphore(value: 0)
         let holdFirstEvent = OSAllocatedUnfairLock(initialState: true)
         let pastDeadline = AsyncTestGate()
-        let queue = DispatchQueue(label: "ai.aurotrone.tests.coalescing-watcher")
+        let queue = DispatchQueue(label: "ai.max.tests.coalescing-watcher")
         let notifications = OSAllocatedUnfairLock(initialState: 0)
         let enabled = OSAllocatedUnfairLock(initialState: true)
         let watcher = CoalescingFSEventsWatcher(
@@ -78,7 +78,7 @@ struct CoalescingFSEventsWatcherTests {
         defer { try? FileManager.default.removeItem(at: dir) }
         var watcher: CoalescingFSEventsWatcher? = CoalescingFSEventsWatcher(
             paths: [dir.path],
-            queue: DispatchQueue(label: "ai.aurotrone.tests.watcher-lifetime"),
+            queue: DispatchQueue(label: "ai.max.tests.watcher-lifetime"),
             onChange: {})
         weak var releasedWatcher = watcher
         watcher?.start()

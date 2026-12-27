@@ -79,7 +79,7 @@ import {
   validateQualificationBaselines,
 } from "./lib/release-upgrade-baseline.mjs";
 import { classifyReleaseTrain, parseReleaseVersion } from "./lib/release-version.mjs";
-import { validateActiveExtendedStableLine } from "./aurotrone-npm-extended-stable-release.mjs";
+import { validateActiveExtendedStableLine } from "./max-npm-extended-stable-release.mjs";
 import { validatePackageSourceRef } from "./package-source-preflight.mjs";
 import {
   validateCandidateActorPermissionWithGithub,
@@ -94,14 +94,14 @@ import { MACOS_INFO_PLIST } from "./release-version.ts";
 
 export { dispatchInputsDigest } from "./lib/full-release-dispatch-request.mts";
 
-const REPOSITORY = "aurotrone/aurotrone";
+const REPOSITORY = "max/Max";
 const WORKFLOW = "full-release-validation.yml";
 const TRUSTED_WORKFLOW_PATH = `.github/workflows/${WORKFLOW}`;
 const RELEASE_ISOLATION_TOOLING_CONTRACT = "2";
 const RELEASE_ISOLATION_TOOLING_CONTRACT_ENV = "RELEASE_ISOLATION_TOOLING_CONTRACT";
 const RELEASE_EVIDENCE_VERIFIER_PATHS = [
   "scripts/release-ci-summary.mjs",
-  ".agents/skills/release-aurotrone-ci/scripts/release-ci-summary.mjs",
+  ".agents/skills/release-max-ci/scripts/release-ci-summary.mjs",
 ];
 const GH_READ_TIMEOUT_MS = 60_000;
 export const FULL_RELEASE_WAIT_TIMEOUT_MINUTES = 720;
@@ -112,8 +112,8 @@ const FULL_RELEASE_WITNESS_QUEUE_WAIT_MS = 3 * 60 * 60_000;
 const ACTIVE_RUN_STATUSES = new Set(["requested", "queued", "pending", "waiting", "in_progress"]);
 const RELEASE_DECISION_FILE = "full-release-decision.json";
 const GH_NO_CACHE_HEADER = "Cache-Control: max-age=0";
-const ADMISSION_WORKFLOW = "aurotrone-release-prepare.yml";
-const WITNESS_KIND = "aurotrone.full-release-dispatch-inputs/v1";
+const ADMISSION_WORKFLOW = "max-release-prepare.yml";
+const WITNESS_KIND = "max.full-release-dispatch-inputs/v1";
 const WITNESS_FILE = "dispatch-inputs.json";
 const MAX_WITNESS_ARCHIVE_BYTES = 256 * 1024;
 const MAX_LOCAL_COMMAND_OUTPUT_BYTES = 256 * 1024 * 1024;
@@ -628,7 +628,7 @@ export function parseArgs(argv: string[]) {
   }
   const targetContext = parseReleaseContextRef(args.targetRef);
   if (args.targetRef && !targetContext) {
-    throw new Error("--target-ref must be a canonical Aurotrone release branch or tag");
+    throw new Error("--target-ref must be a canonical Max release branch or tag");
   }
   args.targetRef = targetContext?.ref ?? args.targetRef;
   if (
@@ -682,7 +682,7 @@ export function resolveRemoteTargetRefSha(
 ) {
   const context = parseReleaseContextRef(targetRef);
   if (!context) {
-    throw new Error("Target ref must be a canonical Aurotrone release branch or tag");
+    throw new Error("Target ref must be a canonical Max release branch or tag");
   }
   if (context.kind !== "release tag") {
     return (
@@ -727,7 +727,7 @@ export function verifyTargetRef(
     });
   }
   if (!identity) {
-    throw new Error("Target ref must be a canonical Aurotrone release branch or tag");
+    throw new Error("Target ref must be a canonical Max release branch or tag");
   }
   const remoteSha = resolveRemoteSha(targetRef);
   if (!remoteSha) {
@@ -764,7 +764,7 @@ function fetchTargetRef(targetRef: string) {
   }
   const context = parseReleaseContextRef(targetRef);
   if (!context) {
-    throw new Error("Target ref must be a canonical Aurotrone release branch or tag");
+    throw new Error("Target ref must be a canonical Max release branch or tag");
   }
   const sourceRef = `refs/${context.kind === "release tag" ? "tags" : "heads"}/${context.ref}`;
   run("git", ["fetch", "--no-tags", "origin", sourceRef], {
@@ -790,7 +790,7 @@ function resolveTargetSha(requestedSha: string, targetRef: string) {
 }
 
 function preflightTargetShaFetch(targetSha: string) {
-  const directory = mkdtempSync(join(tmpdir(), "aurotrone-release-fetch-"));
+  const directory = mkdtempSync(join(tmpdir(), "max-release-fetch-"));
   try {
     run("git", ["-C", directory, "init", "-q"]);
     const result = runStatus(
@@ -912,7 +912,7 @@ function validatePublishCandidateChangelog(
     let currentLatest: string | undefined;
     if (selection?.publishOpenauroNpm && selection.npmDistTag === "latest") {
       const latest: unknown = JSON.parse(
-        run("npm", ["view", "aurotrone@latest", "version", "--json", "--silent", "--prefer-online"]),
+        run("npm", ["view", "max@latest", "version", "--json", "--silent", "--prefer-online"]),
       );
       const latestVersion = resolveNpmJsonString(latest);
       requireDispatch(
@@ -1980,7 +1980,7 @@ function readReleaseDecisionArtifact(
     options,
   ) => runGhStatus(args, options),
 ) {
-  const downloadDir = mkdtempSync(join(tmpdir(), "aurotrone-release-decision-"));
+  const downloadDir = mkdtempSync(join(tmpdir(), "max-release-decision-"));
   try {
     const result = runStatusImpl(
       "gh",
@@ -2146,7 +2146,7 @@ function waitForWorkflowRun(
           suite.conclusion !== "success"
         ) {
           throw new Error(
-            `Full Release Validation concluded ${stringValue(suite.conclusion).toLowerCase()}: https://github.com/aurotrone/aurotrone/actions/runs/${parentRunId}`,
+            `Full Release Validation concluded ${stringValue(suite.conclusion).toLowerCase()}: https://github.com/max/Max/actions/runs/${parentRunId}`,
           );
         }
         if (
@@ -2155,14 +2155,14 @@ function waitForWorkflowRun(
         ) {
           console.log(formatReleaseStateOutcome(releaseDecision));
           console.log(
-            `Full Release Validation remains active: https://github.com/aurotrone/aurotrone/actions/runs/${parentRunId}`,
+            `Full Release Validation remains active: https://github.com/max/Max/actions/runs/${parentRunId}`,
           );
           console.log(`Continue with: pnpm frv watch --run ${parentRunId}`);
           return "pending";
         }
         if (releaseDecision && releaseDecisionStopsForeground(releaseDecision.state)) {
           throw new Error(
-            `${formatReleaseStateOutcome(releaseDecision)}\nhttps://github.com/aurotrone/aurotrone/actions/runs/${parentRunId}`,
+            `${formatReleaseStateOutcome(releaseDecision)}\nhttps://github.com/max/Max/actions/runs/${parentRunId}`,
           );
         }
         if (releaseDecision?.state === "passed") {
@@ -2175,7 +2175,7 @@ function waitForWorkflowRun(
         return "success";
       }
       throw new Error(
-        `Full Release Validation concluded ${stringValue(suite.conclusion, "unknown").toLowerCase()}: https://github.com/aurotrone/aurotrone/actions/runs/${parentRunId}`,
+        `Full Release Validation concluded ${stringValue(suite.conclusion, "unknown").toLowerCase()}: https://github.com/max/Max/actions/runs/${parentRunId}`,
       );
     }
     const now = Date.now();
@@ -2208,7 +2208,7 @@ function waitForWorkflowRun(
     );
   }
   throw new Error(
-    `Timed out after ${FULL_RELEASE_WAIT_TIMEOUT_MINUTES} minutes waiting for Full Release Validation: https://github.com/aurotrone/aurotrone/actions/runs/${parentRunId}`,
+    `Timed out after ${FULL_RELEASE_WAIT_TIMEOUT_MINUTES} minutes waiting for Full Release Validation: https://github.com/max/Max/actions/runs/${parentRunId}`,
   );
 }
 
@@ -2350,7 +2350,7 @@ function previewEvidenceReuse({
   verifierRef: string;
   quiet?: boolean;
 }): string | undefined {
-  const root = mkdtempSync(join(tmpdir(), "aurotrone-release-reuse-preview-"));
+  const root = mkdtempSync(join(tmpdir(), "max-release-reuse-preview-"));
   try {
     const { laneInputs, ...intent } = dispatchEnvelopeFromInputs(selection.inputs);
     const inputs: Record<string, string> = {
@@ -2382,7 +2382,7 @@ function previewEvidenceReuse({
     }
     const env = plainGhAuthenticatedEnv({ ...process.env, GH_HOST: "github.com" });
     delete env.GITHUB_OUTPUT;
-    delete env.AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR;
+    delete env.MAX_RELEASE_CI_SUMMARY_VALIDATOR;
     const lookup = spawnSync(
       "bash",
       [
@@ -2464,7 +2464,7 @@ function verifyReleaseEvidence(
   trustedWorkflowRef: string,
   buildOnly = false,
 ) {
-  const verifierWorktree = mkdtempSync(join(tmpdir(), "aurotrone-release-verifier-"));
+  const verifierWorktree = mkdtempSync(join(tmpdir(), "max-release-verifier-"));
   try {
     run("git", ["worktree", "add", "--detach", verifierWorktree, workflowSha], {
       stdio: ["ignore", "ignore", "inherit"],
@@ -2683,7 +2683,7 @@ async function main() {
       "Candidate is missing its data-owned upgrade baseline policy; deliberately backport the qualification contract",
     );
     const publishedVersions: unknown = JSON.parse(
-      run("npm", ["view", "aurotrone", "versions", "--json", "--silent", "--prefer-online"]),
+      run("npm", ["view", "max", "versions", "--json", "--silent", "--prefer-online"]),
     );
     requireDispatch(
       Array.isArray(publishedVersions) &&
@@ -2704,7 +2704,7 @@ async function main() {
           });
     requireDispatch(
       selectedBaselines.upgradeSurvivorBaselines.every((spec: string) =>
-        publishedVersions.includes(spec.slice("aurotrone@".length)),
+        publishedVersions.includes(spec.slice("max@".length)),
       ),
       "Selected qualification baselines must be published stable predecessors",
     );
@@ -3022,7 +3022,7 @@ async function executeFrozenDispatch(options: {
             Buffer.byteLength(JSON.stringify(selection.wireInputs)) <= 65_535,
           "Dispatch payload exceeds its byte limit",
         );
-        payloadDirectory = mkdtempSync(join(tmpdir(), "aurotrone-release-dispatch-payload-"));
+        payloadDirectory = mkdtempSync(join(tmpdir(), "max-release-dispatch-payload-"));
         payloadPath = join(payloadDirectory, "dispatch.json");
         writeFileSync(payloadPath, payload, { flag: "wx", mode: 0o600 });
       }
@@ -3123,7 +3123,7 @@ async function executeFrozenDispatch(options: {
       console.log(`dispatch=observed: attempt=${observed.attempt}`);
     }
     if (parentRunId) {
-      console.log(`Parent run: https://github.com/aurotrone/aurotrone/actions/runs/${parentRunId}`);
+      console.log(`Parent run: https://github.com/max/Max/actions/runs/${parentRunId}`);
       parentConclusion = waitForWorkflowRun(parentRunId, workflowSha, record);
       if (parentConclusion === "success") {
         verifyReleaseEvidence(

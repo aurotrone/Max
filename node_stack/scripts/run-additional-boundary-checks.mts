@@ -513,7 +513,7 @@ Options:
 }
 
 export function parseCliArgs(args: string[], env: NodeJS.ProcessEnv = process.env) {
-  let shardSpec = env.AUROTRONE_ADDITIONAL_BOUNDARY_SHARD ?? "";
+  let shardSpec = env.MAX_ADDITIONAL_BOUNDARY_SHARD ?? "";
   let help = false;
   let coreTestBoundaryOwner: "additional" | "test-types" = "additional";
   for (let index = 0; index < args.length; index += 1) {
@@ -556,22 +556,22 @@ if (isDirectRunUrl(process.argv[1], import.meta.url)) {
       process.exitCode = 0;
     } else {
       const concurrencyRaw =
-        process.env.AUROTRONE_ADDITIONAL_BOUNDARY_CONCURRENCY ??
-        process.env.AUROTRONE_EXTENSION_BOUNDARY_CONCURRENCY;
+        process.env.MAX_ADDITIONAL_BOUNDARY_CONCURRENCY ??
+        process.env.MAX_EXTENSION_BOUNDARY_CONCURRENCY;
       const concurrencyLabel =
-        process.env.AUROTRONE_ADDITIONAL_BOUNDARY_CONCURRENCY === undefined
-          ? "AUROTRONE_EXTENSION_BOUNDARY_CONCURRENCY"
-          : "AUROTRONE_ADDITIONAL_BOUNDARY_CONCURRENCY";
+        process.env.MAX_ADDITIONAL_BOUNDARY_CONCURRENCY === undefined
+          ? "MAX_EXTENSION_BOUNDARY_CONCURRENCY"
+          : "MAX_ADDITIONAL_BOUNDARY_CONCURRENCY";
       const concurrency = resolveConcurrency(concurrencyRaw, 4, concurrencyLabel);
       const checkTimeoutMs = resolvePositiveInteger(
-        process.env.AUROTRONE_ADDITIONAL_BOUNDARY_TIMEOUT_MS,
+        process.env.MAX_ADDITIONAL_BOUNDARY_TIMEOUT_MS,
         DEFAULT_CHECK_TIMEOUT_MS,
-        "AUROTRONE_ADDITIONAL_BOUNDARY_TIMEOUT_MS",
+        "MAX_ADDITIONAL_BOUNDARY_TIMEOUT_MS",
       );
       const outputMaxBytes = resolvePositiveInteger(
-        process.env.AUROTRONE_ADDITIONAL_BOUNDARY_OUTPUT_MAX_BYTES,
+        process.env.MAX_ADDITIONAL_BOUNDARY_OUTPUT_MAX_BYTES,
         DEFAULT_OUTPUT_MAX_BYTES,
-        "AUROTRONE_ADDITIONAL_BOUNDARY_OUTPUT_MAX_BYTES",
+        "MAX_ADDITIONAL_BOUNDARY_OUTPUT_MAX_BYTES",
       );
       const shards = parseShardSelection(cliArgs.shardSpec);
       const checks = selectChecksForShard(BOUNDARY_CHECKS, shards, cliArgs.coreTestBoundaryOwner);

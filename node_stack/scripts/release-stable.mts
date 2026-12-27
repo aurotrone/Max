@@ -61,8 +61,8 @@ export function parseReleaseStableArgs(argv: string[]): ReleaseOptions | undefin
   --json                             With --watch, print the final JSON snapshot
   --poll-seconds <seconds>           Watch interval (default: 60)
   --timeout-seconds <seconds>        Watch deadline (default: 43200)
-  --repo <owner/repo>                 Default: aurotrone/aurotrone
-  --releases-repo <owner/repo>         Default: aurotrone/releases
+  --repo <owner/repo>                 Default: max/Max
+  --releases-repo <owner/repo>         Default: max/releases
   --state-dir <directory>             Default: .artifacts/release-<version>
   --operator <name>                   Name recorded for approvals
   --cut-sha <sha>                     Select the release cut
@@ -161,8 +161,8 @@ export function parseReleaseStableArgs(argv: string[]): ReleaseOptions | undefin
     watchPollSeconds: parseWatchSeconds("poll-seconds", 60),
     watchTimeoutSeconds: parseWatchSeconds("timeout-seconds", 43_200),
     approvePublication: values["approve-publication"] ?? false,
-    repo: values.repo ?? "aurotrone/aurotrone",
-    releasesRepo: values["releases-repo"] ?? "aurotrone/releases",
+    repo: values.repo ?? "max/Max",
+    releasesRepo: values["releases-repo"] ?? "max/releases",
     stateDir: values["state-dir"] ?? `.artifacts/release-${release}`,
     operator: values.operator ?? process.env.USER ?? "operator",
     cutSha: values["cut-sha"],

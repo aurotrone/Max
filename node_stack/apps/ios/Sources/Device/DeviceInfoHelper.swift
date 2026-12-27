@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 /// Shared device and platform info for Settings, gateway node payloads, and device status.
 enum DeviceInfoHelper {
@@ -22,7 +22,7 @@ enum DeviceInfoHelper {
 
     /// Canonical app version when present, otherwise the Apple marketing version.
     static func appVersion() -> String {
-        (Bundle.main.infoDictionary?["AurotroneCanonicalVersion"] as? String)
+        (Bundle.main.infoDictionary?["MaxCanonicalVersion"] as? String)
             ?? (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
             ?? "dev"
     }
@@ -48,6 +48,6 @@ enum DeviceInfoHelper {
     {
         ArtifactBuildInfo(
             infoDictionary: infoDictionary,
-            versionKeys: ["AurotroneCanonicalVersion", "CFBundleShortVersionString"])
+            versionKeys: ["MaxCanonicalVersion", "CFBundleShortVersionString"])
     }
 }

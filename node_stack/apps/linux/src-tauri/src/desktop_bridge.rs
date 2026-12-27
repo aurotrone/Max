@@ -45,7 +45,7 @@ impl Bridge {
     }
 }
 
-#[zbus::interface(name = "ai.aurotrone.Desktop1")]
+#[zbus::interface(name = "ai.max.Desktop1")]
 impl Bridge {
     fn get_state(&self) -> String {
         *self
@@ -141,7 +141,7 @@ impl Bridge {
             current.sender != sender && current.is_current(generation, Instant::now())
         }) {
             return Err(fdo::Error::Failed(
-                "Another panel is presenting Aurotrone.".into(),
+                "Another panel is presenting Max.".into(),
             ));
         }
         *presenter = Some(Presenter {
@@ -272,8 +272,8 @@ async fn run(app: AppHandle) -> zbus::Result<()> {
         last_read: last_read.clone(),
     };
     let connection = zbus::connection::Builder::session()?
-        .name("ai.aurotrone.Desktop")?
-        .serve_at("/ai/aurotrone/Desktop", bridge)?
+        .name("ai.max.Desktop")?
+        .serve_at("/ai/max/Desktop", bridge)?
         .build()
         .await?;
     let bus = fdo::DBusProxy::new(&connection).await?;

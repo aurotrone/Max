@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 #if DEBUG
@@ -72,26 +72,26 @@ struct GatewayQuickSetupSheet: View {
                                         HStack(spacing: 8) {
                                             ProgressView().progressViewStyle(.circular)
                                             Text("Connecting…")
-                                                .font(AurotroneType.subheadSemiBold)
+                                                .font(MaxType.subheadSemiBold)
                                         }
                                     } else {
                                         Text("Connect to this Gateway")
-                                            .font(AurotroneType.subheadSemiBold)
+                                            .font(MaxType.subheadSemiBold)
                                     }
                                 }
                                 .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(AurotronePrimaryActionButtonStyle())
+                            .buttonStyle(MaxPrimaryActionButtonStyle())
                             .disabled(self.connecting)
                         } else if let guidanceText = availability.guidanceText {
                             HStack(alignment: .top, spacing: 10) {
                                 Image(systemName: "lock.shield.fill")
-                                    .foregroundStyle(AurotroneBrand.warn)
+                                    .foregroundStyle(MaxBrand.warn)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(LocalizedStringKey(availability.actionTitle))
-                                        .font(AurotroneType.subheadSemiBold)
+                                        .font(MaxType.subheadSemiBold)
                                     Text(guidanceText)
-                                        .font(AurotroneType.caption)
+                                        .font(MaxType.caption)
                                         .foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -102,10 +102,10 @@ struct GatewayQuickSetupSheet: View {
                                 self.onUseManualSetup()
                             } label: {
                                 Text("Use Manual Setup")
-                                    .font(AurotroneType.subheadSemiBold)
+                                    .font(MaxType.subheadSemiBold)
                                     .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(AurotroneSecondaryActionButtonStyle())
+                            .buttonStyle(MaxSecondaryActionButtonStyle())
                         }
 
                         if let connectError {
@@ -116,10 +116,10 @@ struct GatewayQuickSetupSheet: View {
                             self.dismiss()
                         } label: {
                             Text("Not now")
-                                .font(AurotroneType.subheadSemiBold)
+                                .font(MaxType.subheadSemiBold)
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(AurotroneSecondaryActionButtonStyle())
+                        .buttonStyle(MaxSecondaryActionButtonStyle())
                         .disabled(self.connecting)
 
                         self.fullRowToggle("Don't show this again", isOn: self.$quickSetupDismissed)
@@ -131,11 +131,11 @@ struct GatewayQuickSetupSheet: View {
                 }
                 .padding(20)
             }
-            .background(AurotroneBrand.activationCanvasGradient)
+            .background(MaxBrand.activationCanvasGradient)
             .navigationTitle("Quick Setup")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                AurotroneSheetCloseItem {
+                MaxSheetCloseItem {
                     self.quickSetupDismissed = true
                     self.dismiss()
                 }
@@ -166,7 +166,7 @@ struct GatewayQuickSetupSheet: View {
     static func headerMood(
         connecting: Bool,
         hasError: Bool,
-        hasCandidate: Bool) -> AurotroneMascotMood
+        hasCandidate: Bool) -> MaxMascotMood
     {
         if connecting {
             .working
@@ -182,9 +182,9 @@ struct GatewayQuickSetupSheet: View {
     private func fullRowToggle(_ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
             Text(title)
-                .font(AurotroneType.subhead)
+                .font(MaxType.subhead)
         }
-        .tint(AurotroneBrand.switchOn)
+        .tint(MaxBrand.switchOn)
         .contentShape(Rectangle())
         .overlay {
             Button {
@@ -228,34 +228,34 @@ struct GatewayQuickSetupSheet: View {
 
 private struct GatewayQuickSetupHeader: View {
     let hasCandidate: Bool
-    let mood: AurotroneMascotMood
+    let mood: MaxMascotMood
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             ZStack(alignment: .bottomTrailing) {
-                AurotroneActivationGlyph(size: 70, mood: self.mood, interactive: true)
-                    .shadow(color: AurotroneBrand.activationGlow.opacity(0.18), radius: 10, x: 0, y: 5)
+                MaxActivationGlyph(size: 70, mood: self.mood, interactive: true)
+                    .shadow(color: MaxBrand.activationGlow.opacity(0.18), radius: 10, x: 0, y: 5)
 
                 Image(systemName: "antenna.radiowaves.left.and.right")
-                    .font(AurotroneType.caption2SemiBold)
-                    .foregroundStyle(AurotroneBrand.activationPrimaryActionText)
+                    .font(MaxType.caption2SemiBold)
+                    .foregroundStyle(MaxBrand.activationPrimaryActionText)
                     .frame(width: 28, height: 28)
                     .background {
                         Circle()
-                            .fill(AurotroneBrand.activationPrimaryGradient)
+                            .fill(MaxBrand.activationPrimaryGradient)
                     }
                     .overlay {
                         Circle()
-                            .stroke(AurotroneBrand.activationCanvas, lineWidth: 3)
+                            .stroke(MaxBrand.activationCanvas, lineWidth: 3)
                     }
                     .offset(x: 4, y: 4)
             }
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Connect a nearby Gateway")
-                    .font(AurotroneType.title2SemiBold)
+                    .font(MaxType.title2SemiBold)
                 Text(self.subtitle)
-                    .font(AurotroneType.subhead)
+                    .font(MaxType.subhead)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -265,9 +265,9 @@ private struct GatewayQuickSetupHeader: View {
 
     private var subtitle: LocalizedStringKey {
         if self.hasCandidate {
-            return "Aurotrone found a gateway on this network. Review it, then pair this iPhone as a secure node."
+            return "Max found a gateway on this network. Review it, then pair this iPhone as a secure node."
         }
-        return "Aurotrone is searching the local network and tailnet for a Gateway you can trust."
+        return "Max is searching the local network and tailnet for a Gateway you can trust."
     }
 }
 
@@ -285,19 +285,19 @@ private struct GatewayQuickSetupCandidatePanel: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "network")
-                    .font(AurotroneType.headline)
-                    .foregroundStyle(AurotroneBrand.activationPrimaryActionText)
+                    .font(MaxType.headline)
+                    .foregroundStyle(MaxBrand.activationPrimaryActionText)
                     .frame(width: 36, height: 36)
                     .background {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(AurotroneBrand.activationPrimaryGradient)
+                            .fill(MaxBrand.activationPrimaryGradient)
                     }
-                    .shadow(color: AurotroneBrand.activationGlow.opacity(0.18), radius: 6, x: 0, y: 3)
+                    .shadow(color: MaxBrand.activationGlow.opacity(0.18), radius: 6, x: 0, y: 3)
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(verbatim: self.name)
-                            .font(AurotroneType.headline)
+                            .font(MaxType.headline)
                             .foregroundStyle(.primary)
                             .lineLimit(1)
                             .truncationMode(.middle)
@@ -306,7 +306,7 @@ private struct GatewayQuickSetupCandidatePanel: View {
                     }
 
                     Text(verbatim: self.endpointSummary)
-                        .font(AurotroneType.footnote)
+                        .font(MaxType.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -338,7 +338,7 @@ private struct GatewayQuickSetupCandidatePanel: View {
 private struct GatewayQuickSetupHairlineDivider: View {
     var body: some View {
         Rectangle()
-            .fill(AurotroneBrand.activationNeutralDivider)
+            .fill(MaxBrand.activationNeutralDivider)
             .frame(height: 0.5)
             .frame(maxWidth: .infinity)
     }
@@ -349,17 +349,17 @@ private struct GatewayQuickSetupChip: View {
 
     var body: some View {
         Text(self.text)
-            .font(AurotroneType.caption2SemiBold)
-            .foregroundStyle(AurotroneBrand.activationPrimaryAction)
+            .font(MaxType.caption2SemiBold)
+            .foregroundStyle(MaxBrand.activationPrimaryAction)
             .padding(.vertical, 4)
             .padding(.horizontal, 8)
             .background {
                 Capsule(style: .continuous)
-                    .fill(AurotroneBrand.activationGlow.opacity(0.10))
+                    .fill(MaxBrand.activationGlow.opacity(0.10))
             }
             .overlay {
                 Capsule(style: .continuous)
-                    .stroke(AurotroneBrand.activationHairline, lineWidth: 0.6)
+                    .stroke(MaxBrand.activationHairline, lineWidth: 0.6)
             }
     }
 }
@@ -371,11 +371,11 @@ private struct GatewayQuickSetupStatusRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(self.title)
-                .font(AurotroneType.captionMedium)
+                .font(MaxType.captionMedium)
                 .foregroundStyle(.secondary)
                 .frame(width: 70, alignment: .leading)
             Text(verbatim: self.value)
-                .font(AurotroneType.footnote)
+                .font(MaxType.footnote)
                 .foregroundStyle(.primary)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -389,10 +389,10 @@ private struct GatewayQuickSetupErrorView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(AurotroneBrand.warn)
+                .foregroundStyle(MaxBrand.warn)
                 .padding(.top, 1)
             Text(verbatim: self.message)
-                .font(AurotroneType.footnote)
+                .font(MaxType.footnote)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
@@ -401,11 +401,11 @@ private struct GatewayQuickSetupErrorView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(AurotroneBrand.activationInsetGradient)
+                .fill(MaxBrand.activationInsetGradient)
         }
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(AurotroneBrand.activationHairline, lineWidth: 0.7)
+                .stroke(MaxBrand.activationHairline, lineWidth: 0.7)
         }
     }
 }
@@ -416,32 +416,32 @@ private struct GatewayQuickSetupEmptyState: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Image(systemName: "magnifyingglass")
-                .font(AurotroneType.title2SemiBold)
-                .foregroundStyle(AurotroneBrand.activationPrimaryAction)
+                .font(MaxType.title2SemiBold)
+                .foregroundStyle(MaxBrand.activationPrimaryAction)
                 .frame(width: 42, height: 42)
                 .background {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(AurotroneBrand.activationInsetGradient)
+                        .fill(MaxBrand.activationInsetGradient)
                 }
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Looking for a Gateway")
-                    .font(AurotroneType.headline)
+                    .font(MaxType.headline)
                 Text("Keep your iPhone on the same LAN or tailnet, then start the Gateway on your host machine.")
-                    .font(AurotroneType.subhead)
+                    .font(MaxType.subhead)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                GatewayQuickSetupInstructionRow(text: "Run aurotrone gateway --port 18789.")
+                GatewayQuickSetupInstructionRow(text: "Run max gateway --port 18789.")
                 GatewayQuickSetupInstructionRow(text: "Check that Bonjour discovery is enabled.")
                 GatewayQuickSetupInstructionRow(text: "Open Settings if you need a manual host.")
             }
             .padding(.top, 2)
 
             Text(verbatim: "Discovery: \(self.discoveryStatusText)")
-                .font(AurotroneType.footnote)
+                .font(MaxType.footnote)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
         }
@@ -457,10 +457,10 @@ private struct GatewayQuickSetupInstructionRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "arrow.right.circle.fill")
-                .font(AurotroneType.captionSemiBold)
+                .font(MaxType.captionSemiBold)
                 .foregroundStyle(.secondary)
             Text(self.text)
-                .font(AurotroneType.footnote)
+                .font(MaxType.footnote)
                 .foregroundStyle(.secondary)
         }
     }
@@ -502,15 +502,15 @@ extension GatewayDiscoveryModel.DiscoveredGateway {
     fileprivate static let previewGateway = GatewayDiscoveryModel.DiscoveredGateway(
         name: "Studio Gateway",
         endpoint: .hostPort(
-            host: .name("aurotrone.local", nil),
+            host: .name("max.local", nil),
             port: 18789),
         stableID: "preview-gateway",
-        debugID: "aurotrone.local",
-        lanHost: "aurotrone.local",
+        debugID: "max.local",
+        lanHost: "max.local",
         tailnetDns: nil,
         gatewayPort: 18789,
         tlsEnabled: true,
         tlsFingerprintSha256: "preview",
-        cliPath: "/opt/homebrew/bin/aurotrone")
+        cliPath: "/opt/homebrew/bin/max")
 }
 #endif

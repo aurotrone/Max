@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct GatewayCustomHeaderNamesTests {
     @Test func `credential recognizes service token values typed as names`() {

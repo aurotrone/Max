@@ -1,13 +1,13 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.chat.AndroidClientDatabases
-import ai.aurotrone.app.chat.ChatController
-import ai.aurotrone.app.chat.ChatOutboxEnqueueResult
-import ai.aurotrone.app.chat.ChatOutboxStatus
-import ai.aurotrone.app.chat.ChatQuestionPrompt
-import ai.aurotrone.app.chat.ChatQuestionStatus
-import ai.aurotrone.app.gateway.QuestionListResult
-import ai.aurotrone.app.gateway.QuestionRecord
+import ai.max.app.chat.AndroidClientDatabases
+import ai.max.app.chat.ChatController
+import ai.max.app.chat.ChatOutboxEnqueueResult
+import ai.max.app.chat.ChatOutboxStatus
+import ai.max.app.chat.ChatQuestionPrompt
+import ai.max.app.chat.ChatQuestionStatus
+import ai.max.app.gateway.QuestionListResult
+import ai.max.app.gateway.QuestionRecord
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
@@ -49,7 +49,7 @@ import java.time.Duration
 import java.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
+@Config(sdk = [34], instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"])
 @LooperMode(LooperMode.Mode.PAUSED)
 class AndroidScreenshotFixtureRuntimeTest {
   @After
@@ -158,7 +158,7 @@ class AndroidScreenshotFixtureRuntimeTest {
               .getValue("messages")
               .jsonArray
               .last()
-              .jsonObject["__aurotrone"]
+              .jsonObject["__max"]
               ?.jsonObject
               ?.get("id")
               ?.jsonPrimitive
@@ -289,7 +289,7 @@ class AndroidScreenshotFixtureRuntimeTest {
       assertEquals(
         leaf,
         tip
-          .getValue("__aurotrone")
+          .getValue("__max")
           .jsonObject
           .getValue("id")
           .jsonPrimitive.content,

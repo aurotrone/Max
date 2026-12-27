@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 extension TalkBufferedAudioPlaying {
     func setLevelHandler(_: (@MainActor (Double?) -> Void)?) {}

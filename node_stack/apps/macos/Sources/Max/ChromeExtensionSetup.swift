@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 @MainActor
@@ -12,7 +12,7 @@ final class ChromeExtensionSetup {
         ]
     }
 
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "ChromeExtensionSetup")
+    private static let logger = Logger(subsystem: "ai.max", category: "ChromeExtensionSetup")
     private let requests = DeviceSettingsRequestQueue()
     private let performAction: @MainActor (
         ChromeExtensionSetupAction, @escaping @MainActor () -> Bool) async throws -> Result
@@ -100,9 +100,9 @@ final class ChromeExtensionSetup {
 
         var errorDescription: String? {
             switch self {
-            case .missingCLI: "Install the Aurotrone CLI on this Mac, then try setup again."
+            case .missingCLI: "Install the Max CLI on this Mac, then try setup again."
             case .unavailable:
-                "Chrome setup could not finish. Run aurotrone browser extension setup on this Mac for details."
+                "Chrome setup could not finish. Run max browser extension setup on this Mac for details."
             case .retired: "The device settings document is no longer available."
             }
         }
@@ -132,7 +132,7 @@ final class ChromeExtensionSetup {
         // app maintains an explicitly requested setup; named profiles remain manual.
         guard !plan.isElevationHost, !profile.isActive, self.observer == nil else { return }
         self.notificationCenter = center
-        self.observer = center.addObserver(forName: .aurotroneCLIInstalled, object: nil, queue: .main) { [weak self] _ in
+        self.observer = center.addObserver(forName: .maxCLIInstalled, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.observer != nil else { return }
                 self.requestAutomaticSetup()
@@ -224,9 +224,9 @@ final class ChromeExtensionSetup {
         let privateRuntimePath = launch.environment["PATH"].map { $0 + ":" } ?? ""
         environment["PATH"] = privateRuntimePath + CommandResolver.preferredPaths().joined(separator: ":")
         // Match the node worker profile/config, not the dashboard's remote Gateway or SSH target.
-        environment["AUROTRONE_STATE_DIR"] = AurotronePaths.stateDirURL.path
-        environment["AUROTRONE_CONFIG_PATH"] = AurotronePaths.configURL.path
-        environment["AUROTRONE_NO_RESPAWN"] = "1"
+        environment["MAX_STATE_DIR"] = MaxPaths.stateDirURL.path
+        environment["MAX_CONFIG_PATH"] = MaxPaths.configURL.path
+        environment["MAX_NO_RESPAWN"] = "1"
         let output = await ShellExecutor.runDetailed(
             command: launch.command, cwd: launch.currentDirectoryURL?.path, env: environment, timeout: 60)
         guard isCurrent(), !Task.isCancelled else { throw SetupError.retired }
@@ -245,7 +245,7 @@ final class ChromeExtensionSetup {
         let executable: String? = if case let .ready(location, _) = await CLIInstaller.status() {
             location
         } else {
-            CommandResolver.findExecutable(named: "aurotrone", searchPaths: CommandResolver.preferredPaths())
+            CommandResolver.findExecutable(named: "max", searchPaths: CommandResolver.preferredPaths())
         }
         guard let executable else { throw SetupError.missingCLI }
         return MacNodeHostWorkerLaunch(

@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 import Testing
-@testable import AurotroneMacCLI
+@testable import MaxMacCLI
 
 @Suite(.serialized)
 struct ConfigureRemoteCommandTests {
@@ -20,41 +20,41 @@ struct ConfigureRemoteCommandTests {
         let home = URL(fileURLWithPath: "/synthetic-home", isDirectory: true)
         for arguments in [["--profile", "research", command], [command, "--profile", "research"]] {
             let context = try MacCLIContext(
-                arguments: arguments, environment: ["AUROTRONE_PROFILE": "other"], homeDirectory: home)
+                arguments: arguments, environment: ["MAX_PROFILE": "other"], homeDirectory: home)
             #expect(context.arguments == [command])
             #expect(context.profile.name == "research")
-            #expect(context.configURL.path == "/synthetic-home/.aurotrone-research/aurotrone.json")
-            #expect(context.defaultsSuites == ["ai.aurotrone.mac.profile.research"])
+            #expect(context.configURL.path == "/synthetic-home/.max-research/max.json")
+            #expect(context.defaultsSuites == ["ai.max.mac.profile.research"])
         }
     }
 
     @Test func `offline profile paths and suites preserve override precedence`() throws {
         let home = URL(fileURLWithPath: "/synthetic-home", isDirectory: true)
         let cases: [(arguments: [String], environment: [String: String], path: String, suites: [String])] = [
-            ([], [:], ".aurotrone/aurotrone.json", ["ai.aurotrone.mac", "ai.aurotrone.mac.debug"]),
+            ([], [:], ".max/Max.json", ["ai.max.mac", "ai.max.mac.debug"]),
             (
                 [],
-                ["AUROTRONE_PROFILE": "research"],
-                ".aurotrone-research/aurotrone.json",
-                ["ai.aurotrone.mac.profile.research"]),
+                ["MAX_PROFILE": "research"],
+                ".max-research/max.json",
+                ["ai.max.mac.profile.research"]),
             (
                 ["--profile", "default"],
-                ["AUROTRONE_PROFILE": "research"],
-                ".aurotrone/aurotrone.json",
-                ["ai.aurotrone.mac", "ai.aurotrone.mac.debug"]),
+                ["MAX_PROFILE": "research"],
+                ".max/Max.json",
+                ["ai.max.mac", "ai.max.mac.debug"]),
             (
                 ["--profile", "research"],
-                ["AUROTRONE_STATE_DIR": "/synthetic-home/state"],
-                "state/aurotrone.json",
-                ["ai.aurotrone.mac.profile.research"]),
+                ["MAX_STATE_DIR": "/synthetic-home/state"],
+                "state/max.json",
+                ["ai.max.mac.profile.research"]),
             (
                 ["--profile", "research"],
                 [
-                    "AUROTRONE_CONFIG_PATH": "/synthetic-home/explicit.json",
-                    "AUROTRONE_STATE_DIR": "/synthetic-home/state",
+                    "MAX_CONFIG_PATH": "/synthetic-home/explicit.json",
+                    "MAX_STATE_DIR": "/synthetic-home/state",
                 ],
                 "explicit.json",
-                ["ai.aurotrone.mac.profile.research"]),
+                ["ai.max.mac.profile.research"]),
         ]
         for testCase in cases {
             let context = try MacCLIContext(
@@ -74,15 +74,15 @@ struct ConfigureRemoteCommandTests {
             ? ConfigureRemoteOptions(sshTarget: "alice@gateway.example")
             : ConfigureRemoteOptions(directUrl: "wss://gateway.example")
         let output = try configureRemote(options, configURL: context.configURL, defaultsSuites: [])
-        #expect(output.configPath == home.appendingPathComponent(".aurotrone-research/aurotrone.json").path)
+        #expect(output.configPath == home.appendingPathComponent(".max-research/max.json").path)
         for command in ["connect", "wizard"] {
             let reader = try MacCLIContext(
-                arguments: [command], environment: ["AUROTRONE_PROFILE": "research"], homeDirectory: home)
+                arguments: [command], environment: ["MAX_PROFILE": "research"], homeDirectory: home)
             let config = loadGatewayConfig(from: reader.configURL)
             #expect(config.mode == "remote")
             #expect(config.remoteUrl == output.remoteUrl)
         }
-        #expect(!FileManager.default.fileExists(atPath: home.appendingPathComponent(".aurotrone").path))
+        #expect(!FileManager.default.fileExists(atPath: home.appendingPathComponent(".max").path))
     }
 
     @Test(arguments: [
@@ -118,10 +118,10 @@ struct ConfigureRemoteCommandTests {
 
     @MainActor private static func checkSecretSource(kind: String, source: String) async throws {
         let directory = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-configure-secret-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-configure-secret-\(UUID().uuidString)", isDirectory: true)
         try FileManager().createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager().removeItem(at: directory) }
-        let configURL = directory.appendingPathComponent("aurotrone.json")
+        let configURL = directory.appendingPathComponent("max.json")
         let secretURL = directory.appendingPathComponent("secret.txt")
         let secret = "synthetic-\(kind)"
         try Data("\(secret)\r\n\n".utf8).write(to: secretURL)
@@ -134,7 +134,7 @@ struct ConfigureRemoteCommandTests {
             ? ["--ssh-target", "alice@gateway.example"]
             : ["--direct-url", "wss://gateway.example"]
 
-        try await TestIsolation.withEnvValues(["AUROTRONE_CONFIG_PATH": configURL.path]) {
+        try await TestIsolation.withEnvValues(["MAX_CONFIG_PATH": configURL.path]) {
             let configure: () throws -> Void = {
                 try configureRemote(
                     ConfigureRemoteOptions.parse(transportArguments + secretArguments),
@@ -192,7 +192,7 @@ struct ConfigureRemoteCommandTests {
         localGatewayPort: Int?) async throws
     {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-configure-remote-\(UUID().uuidString).json")
+            .appendingPathComponent("max-configure-remote-\(UUID().uuidString).json")
         defer { try? FileManager().removeItem(at: configURL) }
 
         if let localGatewayPort {
@@ -213,7 +213,7 @@ struct ConfigureRemoteCommandTests {
             }
         }
 
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configURL.path]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configURL.path]) {
             let output = try configureRemote(
                 .init(
                     sshTarget: "alice@gateway.example",
@@ -224,7 +224,7 @@ struct ConfigureRemoteCommandTests {
                     password: nil,
                     identity: nil,
                     projectRoot: nil,
-                    cliPath: "/opt/homebrew/bin/aurotrone"),
+                    cliPath: "/opt/homebrew/bin/max"),
                 configURL: configURL, defaultsSuites: defaultSuites)
 
             #expect(output.status == "ok")
@@ -246,17 +246,17 @@ struct ConfigureRemoteCommandTests {
             #expect(remote["token"] as? String == "test-token") // pragma: allowlist secret
 
             for (_, defaults) in defaultsBySuite {
-                #expect(defaults.string(forKey: "aurotrone.connectionMode") == "remote")
-                #expect(defaults.string(forKey: "aurotrone.remoteTarget") == "alice@gateway.example")
-                #expect(defaults.bool(forKey: "aurotrone.onboardingSeen") == true)
-                #expect(defaults.string(forKey: "aurotrone.remoteCliPath") == "/opt/homebrew/bin/aurotrone")
+                #expect(defaults.string(forKey: "max.connectionMode") == "remote")
+                #expect(defaults.string(forKey: "max.remoteTarget") == "alice@gateway.example")
+                #expect(defaults.bool(forKey: "max.onboardingSeen") == true)
+                #expect(defaults.string(forKey: "max.remoteCliPath") == "/opt/homebrew/bin/max")
             }
         }
     }
 
     @Test @MainActor func `configure remote clears host defaults only when target changes`() async throws {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-configure-retarget-\(UUID().uuidString).json")
+            .appendingPathComponent("max-configure-retarget-\(UUID().uuidString).json")
         let suite = "ConfigureRemoteCommandTests.retarget.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer {
@@ -264,45 +264,45 @@ struct ConfigureRemoteCommandTests {
             defaults.removePersistentDomain(forName: suite)
         }
 
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configURL.path]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configURL.path]) {
             try configureRemote(
                 .init(
                     sshTarget: "alice@first.example",
                     identity: "/tmp/first-identity",
                     projectRoot: "/srv/first",
-                    cliPath: "/opt/first/aurotrone"),
+                    cliPath: "/opt/first/max"),
                 configURL: configURL, defaultsSuites: [suite])
             try configureRemote(.init(sshTarget: "alice@first.example"), configURL: configURL, defaultsSuites: [suite])
-            #expect(defaults.string(forKey: "aurotrone.remoteIdentity") == "/tmp/first-identity")
-            #expect(defaults.string(forKey: "aurotrone.remoteProjectRoot") == "/srv/first")
-            #expect(defaults.string(forKey: "aurotrone.remoteCliPath") == "/opt/first/aurotrone")
+            #expect(defaults.string(forKey: "max.remoteIdentity") == "/tmp/first-identity")
+            #expect(defaults.string(forKey: "max.remoteProjectRoot") == "/srv/first")
+            #expect(defaults.string(forKey: "max.remoteCliPath") == "/opt/first/max")
 
             try configureRemote(
-                .init(sshTarget: "alice@second.example", cliPath: "/opt/second/aurotrone"),
+                .init(sshTarget: "alice@second.example", cliPath: "/opt/second/max"),
                 configURL: configURL, defaultsSuites: [suite])
-            #expect(defaults.string(forKey: "aurotrone.remoteIdentity") == nil)
-            #expect(defaults.string(forKey: "aurotrone.remoteProjectRoot") == nil)
-            #expect(defaults.string(forKey: "aurotrone.remoteCliPath") == "/opt/second/aurotrone")
+            #expect(defaults.string(forKey: "max.remoteIdentity") == nil)
+            #expect(defaults.string(forKey: "max.remoteProjectRoot") == nil)
+            #expect(defaults.string(forKey: "max.remoteCliPath") == "/opt/second/max")
 
             try configureRemote(.init(directUrl: "wss://third.example"), configURL: configURL, defaultsSuites: [suite])
-            #expect(defaults.string(forKey: "aurotrone.remoteTarget") == nil)
-            #expect(defaults.string(forKey: "aurotrone.remoteIdentity") == nil)
-            #expect(defaults.string(forKey: "aurotrone.remoteProjectRoot") == nil)
-            #expect(defaults.string(forKey: "aurotrone.remoteCliPath") == nil)
+            #expect(defaults.string(forKey: "max.remoteTarget") == nil)
+            #expect(defaults.string(forKey: "max.remoteIdentity") == nil)
+            #expect(defaults.string(forKey: "max.remoteProjectRoot") == nil)
+            #expect(defaults.string(forKey: "max.remoteCliPath") == nil)
 
             try configureRemote(
                 .init(directUrl: "wss://third.example", projectRoot: "/srv/third"), configURL: configURL,
                 defaultsSuites: [suite])
             try configureRemote(.init(directUrl: "wss://third.example"), configURL: configURL, defaultsSuites: [suite])
-            #expect(defaults.string(forKey: "aurotrone.remoteProjectRoot") == "/srv/third")
+            #expect(defaults.string(forKey: "max.remoteProjectRoot") == "/srv/third")
             try configureRemote(.init(directUrl: "wss://fourth.example"), configURL: configURL, defaultsSuites: [suite])
-            #expect(defaults.string(forKey: "aurotrone.remoteProjectRoot") == nil)
+            #expect(defaults.string(forKey: "max.remoteProjectRoot") == nil)
         }
     }
 
     @Test @MainActor func `configure remote preserves existing optional credentials when flags omitted`() async throws {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-configure-remote-preserve-\(UUID().uuidString).json")
+            .appendingPathComponent("max-configure-remote-preserve-\(UUID().uuidString).json")
         defer { try? FileManager().removeItem(at: configURL) }
 
         let initial: [String: Any] = [
@@ -319,7 +319,7 @@ struct ConfigureRemoteCommandTests {
         try FileManager().createDirectory(at: configURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try initialData.write(to: configURL)
 
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configURL.path]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configURL.path]) {
             try configureRemote(.init(sshTarget: "alice@gateway.example"), configURL: configURL, defaultsSuites: [])
 
             let data = try Data(contentsOf: configURL)
@@ -334,7 +334,7 @@ struct ConfigureRemoteCommandTests {
 
     @Test @MainActor func `configure remote defaults SSH host key policy to strict`() async throws {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-configure-remote-strict-\(UUID().uuidString).json")
+            .appendingPathComponent("max-configure-remote-strict-\(UUID().uuidString).json")
         defer { try? FileManager().removeItem(at: configURL) }
 
         let initial: [String: Any] = [
@@ -348,7 +348,7 @@ struct ConfigureRemoteCommandTests {
         let initialData = try JSONSerialization.data(withJSONObject: initial, options: [.prettyPrinted])
         try initialData.write(to: configURL)
 
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configURL.path]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configURL.path]) {
             let output = try configureRemote(
                 .init(sshTarget: "gateway-alias"),
                 configURL: configURL,
@@ -404,7 +404,7 @@ struct ConfigureRemoteCommandTests {
     @Test(arguments: ["192.168.0.202", "127.0.0.2", "[::ffff:127.0.0.1]"])
     @MainActor func `configure remote can write direct private url`(host: String) async throws {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-configure-direct-\(UUID().uuidString).json")
+            .appendingPathComponent("max-configure-direct-\(UUID().uuidString).json")
         defer { try? FileManager().removeItem(at: configURL) }
 
         let initial: [String: Any] = [
@@ -417,7 +417,7 @@ struct ConfigureRemoteCommandTests {
         try FileManager().createDirectory(at: configURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try initialData.write(to: configURL)
 
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configURL.path]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configURL.path]) {
             let output = try configureRemote(
                 .init(
                     directUrl: "ws://\(host):18789",
@@ -447,13 +447,13 @@ struct ConfigureRemoteCommandTests {
 
     @Test @MainActor func `configure remote writes state dir config when config path is unset`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-configure-state-\(UUID().uuidString)", isDirectory: true)
-        let configURL = stateDir.appendingPathComponent("aurotrone.json")
+            .appendingPathComponent("max-configure-state-\(UUID().uuidString)", isDirectory: true)
+        let configURL = stateDir.appendingPathComponent("max.json")
         defer { try? FileManager().removeItem(at: stateDir) }
 
         try await TestIsolation.withIsolatedState(env: [
-            "AUROTRONE_CONFIG_PATH": nil,
-            "AUROTRONE_STATE_DIR": stateDir.path,
+            "MAX_CONFIG_PATH": nil,
+            "MAX_STATE_DIR": stateDir.path,
         ]) {
             try #require(MacCLIContext(arguments: []).configURL.path == configURL.path)
             let output = try configureRemote(
@@ -476,10 +476,10 @@ struct ConfigureRemoteCommandTests {
 
     @Test @MainActor func `configure remote rejects plaintext public prefix bypass`() async {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-configure-direct-reject-\(UUID().uuidString).json")
+            .appendingPathComponent("max-configure-direct-reject-\(UUID().uuidString).json")
         defer { try? FileManager().removeItem(at: configURL) }
 
-        _ = await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configURL.path]) {
+        _ = await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configURL.path]) {
             #expect(throws: Error.self) {
                 try configureRemote(
                     .init(directUrl: "ws://fd-example.com:18789"),
@@ -500,7 +500,7 @@ struct ConfigureRemoteCommandTests {
 struct GatewayConfigTests {
     @Test func `config reader rejects overflowing numeric ports and preserves representable values`() throws {
         let configURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-cli-numeric-ports-\(UUID().uuidString).json")
+            .appendingPathComponent("max-cli-numeric-ports-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: configURL) }
         let cases: [(raw: String, expected: Int?)] = [
             ("1e100", nil),
@@ -526,9 +526,9 @@ struct GatewayConfigTests {
 
     @Test @MainActor func `config path wins when both config and state dir are set`() async throws {
         let rootDir = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone-cli-config-precedence-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-cli-config-precedence-\(UUID().uuidString)", isDirectory: true)
         let explicitConfigURL = rootDir.appendingPathComponent("explicit.json")
-        let stateConfigURL = rootDir.appendingPathComponent("state/aurotrone.json")
+        let stateConfigURL = rootDir.appendingPathComponent("state/max.json")
         defer { try? FileManager().removeItem(at: rootDir) }
 
         try self.writeGatewayConfig(
@@ -543,8 +543,8 @@ struct GatewayConfigTests {
             token: "state-config-token") // pragma: allowlist secret
 
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": explicitConfigURL.path,
-            "AUROTRONE_STATE_DIR": stateConfigURL.deletingLastPathComponent().path,
+            "MAX_CONFIG_PATH": explicitConfigURL.path,
+            "MAX_STATE_DIR": stateConfigURL.deletingLastPathComponent().path,
         ]) {
             let config = try loadGatewayConfig(from: MacCLIContext(arguments: []).configURL)
 
@@ -555,11 +555,11 @@ struct GatewayConfigTests {
     }
 
     @Test @MainActor func `config path trims surrounding whitespace and expands tilde`() async throws {
-        let relativePath = ".aurotrone-cli-config-\(UUID().uuidString)/aurotrone.json"
+        let relativePath = ".max-cli-config-\(UUID().uuidString)/max.json"
 
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": "  ~/\(relativePath)\n",
-            "AUROTRONE_STATE_DIR": "/tmp/aurotrone-unused-state-dir",
+            "MAX_CONFIG_PATH": "  ~/\(relativePath)\n",
+            "MAX_STATE_DIR": "/tmp/max-unused-state-dir",
         ]) {
             let expectedURL = FileManager().homeDirectoryForCurrentUser.appendingPathComponent(relativePath)
             let configURL = try MacCLIContext(arguments: []).configURL
@@ -569,8 +569,8 @@ struct GatewayConfigTests {
 
     @Test @MainActor func `state dir trims surrounding whitespace for connect and wizard`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("aurotrone cli state profile \(UUID().uuidString)", isDirectory: true)
-        let configURL = stateDir.appendingPathComponent("aurotrone.json")
+            .appendingPathComponent("max cli state profile \(UUID().uuidString)", isDirectory: true)
+        let configURL = stateDir.appendingPathComponent("max.json")
         defer { try? FileManager().removeItem(at: stateDir) }
 
         try self.writeGatewayConfig(
@@ -581,8 +581,8 @@ struct GatewayConfigTests {
             token: "state-profile-token") // pragma: allowlist secret
 
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": nil,
-            "AUROTRONE_STATE_DIR": "\t\(stateDir.path)  ",
+            "MAX_CONFIG_PATH": nil,
+            "MAX_STATE_DIR": "\t\(stateDir.path)  ",
         ]) {
             let config = try loadGatewayConfig(from: MacCLIContext(arguments: []).configURL)
 

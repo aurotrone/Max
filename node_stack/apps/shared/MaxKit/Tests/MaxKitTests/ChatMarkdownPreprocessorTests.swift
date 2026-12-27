@@ -1,12 +1,12 @@
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("ChatMarkdownPreprocessor")
 struct ChatMarkdownPreprocessorTests {
-    // Provenance marker Aurotrone appends to every injected inbound-context header.
+    // Provenance marker Max appends to every injected inbound-context header.
     // Detection keys on this suffix, not label text. Keep byte-identical with
     // ChatMarkdownPreprocessor.inboundContextMarker / inbound-context-marker.ts.
-    static let ctx = "\u{27E6}aurotrone:ctx\u{27E7}"
+    static let ctx = "\u{27E6}max:ctx\u{27E7}"
     @Test func usesFallbackTextForUnlabeledRemoteMarkdownImages() {
         let markdown = "![](https://example.com/image.png)"
 
@@ -195,7 +195,7 @@ struct ChatMarkdownPreprocessorTests {
         ```json
         {
           "message_id": "123",
-          "sender": "aurotrone-ios"
+          "sender": "max-ios"
         }
         ```
 

@@ -1,17 +1,17 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayConnectionDisplay
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.defaultSidebarPageOrder
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.GatewayConnectionDisplay
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.defaultSidebarPageOrder
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.ui.design.AuroDesignTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.provider.Settings
@@ -93,12 +93,12 @@ class SidebarNavigationAccessibilityTest {
   fun setUp() {
     app = RuntimeEnvironment.getApplication() as NodeApp
     app
-      .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
+      .getSharedPreferences("max.node", Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
     prefs = newPrefs()
-    prefs.setDisplayName("Aurotrone")
+    prefs.setDisplayName("Max")
     previousRuntime = app.peekRuntime()
     runtime = NodeRuntime(app, prefs, NodeRuntimeMode.ScreenshotFixture)
     bindNodeRuntimeTestFixture(app, runtime)
@@ -365,7 +365,7 @@ class SidebarNavigationAccessibilityTest {
       if (mounted.value) {
         inputModeManager = LocalInputModeManager.current
         AuroDesignTheme {
-          AurotroneSidebar(
+          MaxSidebar(
             viewModel = model,
             agents = emptyList(),
             selectedAgentId = "main",
@@ -426,7 +426,7 @@ class SidebarNavigationAccessibilityTest {
     name: String,
     popup: Boolean = false,
   ) {
-    val outputPath = System.getenv("AUROTRONE_SIDEBAR_PROOF_DIR") ?: return
+    val outputPath = System.getenv("MAX_SIDEBAR_PROOF_DIR") ?: return
     val directory = File(outputPath).apply { mkdirs() }
     val root = if (popup) composeRule.onNode(isPopup()) else composeRule.onRoot()
     File(directory, "$name.png").outputStream().use {

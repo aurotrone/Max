@@ -87,7 +87,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
         host_machine="x86_64",
     ):
         appimage = self.write_elf(
-            self.root / "Aurotrone.AppImage",
+            self.root / "Max.AppImage",
             appimage_output,
             machine=machine,
         )
@@ -102,7 +102,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
             )
 
     def test_missing_bundled_runtime_requires_explicit_historical_opt_in(self):
-        appimage = self.write_elf(self.root / "Aurotrone.AppImage", version_output())
+        appimage = self.write_elf(self.root / "Max.AppImage", version_output())
         with mock.patch.object(smoke.platform, "machine", return_value="x86_64"):
             with self.assertRaisesRegex(RuntimeError, "Missing required bundled runtime"):
                 smoke.collect_abi_report(appimage, self.appdir, readelf=str(self.readelf))
@@ -245,7 +245,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
                     "GCC_99.0.0",
                 ),
             ),
-            "usr/bin/aurotrone-desktop",
+            "usr/bin/max-desktop",
             "x86_64",
         )
 
@@ -261,7 +261,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
 
     def test_report_includes_outer_runtime_and_sorts_relative_paths(self):
         appimage = self.write_elf(
-            self.root / "Aurotrone.AppImage",
+            self.root / "Max.AppImage",
             version_output(needs=("GLIBC_2.34",)),
         )
         self.write_elf(
@@ -282,7 +282,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
         self.assertEqual(
             [(entry["path"], entry["source"]) for entry in report["files"]],
             [
-                ("Aurotrone.AppImage", "appimage-runtime"),
+                ("Max.AppImage", "appimage-runtime"),
                 ("usr/bin/a", "appdir"),
                 ("usr/lib/z.so", "appdir"),
             ],
@@ -335,7 +335,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
 
     def test_readelf_errors_fail_closed(self):
         appimage = self.write_elf(
-            self.root / "Aurotrone.AppImage",
+            self.root / "Max.AppImage",
             version_output(),
         )
         Path(f"{appimage}.readelf-error").touch()
@@ -355,7 +355,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
         executable = b"\x7fELFsynthetic bun"
         resource = self.appdir / (smoke.BUNDLED_RUNTIME_PATH / "bin/bun")
         resource.parent.mkdir(parents=True, exist_ok=True)
-        resource.write_bytes(b"AUROTRONE-BUN-RUNTIME-V1\n" + executable)
+        resource.write_bytes(b"MAX-BUN-RUNTIME-V1\n" + executable)
         (resource.parent.parent / "manifest.json").write_text(json.dumps({
             "platform": "linux",
             "runtime": {"flavor": "jit", "executable": "bin/bun"},
@@ -392,7 +392,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
                     "source": "appdir",
                     "requires": {"GLIBC": ["2.36"], "GLIBCXX": ["3.4.30"], "CXXABI": [], "GCC": []},
                 })
-                self.assertNotIn("aurotrone-bun-abi-", json.dumps(report))
+                self.assertNotIn("max-bun-abi-", json.dumps(report))
                 with self.assertRaisesRegex(RuntimeError, re.escape(source_path) + r" requires GLIBC_2.36"):
                     smoke.enforce_abi_limits(report)
 
@@ -406,7 +406,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
                 manifest.write_text(json.dumps(value))
             for payload, error in (
                 (b"BROKEN\n\x7fELFsynthetic bun", "invalid runtime envelope"),
-                (b"AUROTRONE-BUN-RUNTIME-V1\n\x7fELFtampered bun", "runtime checksum mismatch"),
+                (b"MAX-BUN-RUNTIME-V1\n\x7fELFtampered bun", "runtime checksum mismatch"),
             ):
                 with self.subTest(legacy=legacy, error=error):
                     resource.write_bytes(payload)
@@ -439,7 +439,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
     def test_aot_scans_executable_and_native_sidecars_from_manifest(self):
         runtime = self.appdir / smoke.BUNDLED_RUNTIME_PATH
         payloads = {
-            "standalone/aurotrone": b"\x7fELFaot",
+            "standalone/max": b"\x7fELFaot",
             "standalone/runtime/native/addon.node": b"\x7fELFaddon",
             "standalone/manifest.json": b'{"mode":"aot"}',
         }
@@ -449,7 +449,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
             path.write_bytes(smoke.LINUX_RUNTIME_PREFIX + content)
         (runtime / "manifest.json").write_text(json.dumps({
             "platform": "linux",
-            "runtime": {"flavor": "aot", "executable": "standalone/aurotrone"},
+            "runtime": {"flavor": "aot", "executable": "standalone/max"},
             "files": {name: hashlib.sha256(content).hexdigest()
                       for name, content in payloads.items()},
         }))
@@ -466,10 +466,10 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
 
         with mock.patch.object(smoke, "run_readelf", side_effect=inspect):
             report = self.collect(version_output())
-        self.assertEqual(report["runtime"], {"flavor": "aot", "executable": "standalone/aurotrone"})
+        self.assertEqual(report["runtime"], {"flavor": "aot", "executable": "standalone/max"})
         embedded = [row for row in report["files"] if "/desktop-runtime/" in row["path"]]
         self.assertEqual([row["path"] for row in embedded], [
-            (smoke.BUNDLED_RUNTIME_PATH / "standalone/aurotrone").as_posix(),
+            (smoke.BUNDLED_RUNTIME_PATH / "standalone/max").as_posix(),
             (smoke.BUNDLED_RUNTIME_PATH / "standalone/runtime/native/addon.node").as_posix(),
         ])
         with self.assertRaisesRegex(RuntimeError, "addon.node requires GLIBC_2.36"):
@@ -515,7 +515,7 @@ class PackagedRuntimeAbiTest(unittest.TestCase):
         resource = self.write_bundled_bun()
         manifest = resource.parent.parent / "manifest.json"
         value = json.loads(manifest.read_text())
-        value["runtime"]["executable"] = "standalone/aurotrone"
+        value["runtime"]["executable"] = "standalone/max"
         manifest.write_text(json.dumps(value))
         with self.assertRaisesRegex(RuntimeError, "invalid runtime manifest"):
             self.collect(version_output())

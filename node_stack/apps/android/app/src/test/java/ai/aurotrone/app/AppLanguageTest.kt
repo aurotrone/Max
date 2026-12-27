@@ -1,16 +1,16 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.chat.ChatThinkingLevelOption
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.i18n.joinedNativeText
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.i18n.resolveNativeText
-import ai.aurotrone.app.i18n.verbatimText
-import ai.aurotrone.app.node.NodePresenceAliveBeacon
-import ai.aurotrone.app.ui.chat.chatThinkingOptionLabel
-import ai.aurotrone.app.ui.formatApprovalDuration
-import ai.aurotrone.app.ui.formatCronWake
-import ai.aurotrone.app.ui.formatUsageUpdated
+import ai.max.app.chat.ChatThinkingLevelOption
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.i18n.joinedNativeText
+import ai.max.app.i18n.nativeText
+import ai.max.app.i18n.resolveNativeText
+import ai.max.app.i18n.verbatimText
+import ai.max.app.node.NodePresenceAliveBeacon
+import ai.max.app.ui.chat.chatThinkingOptionLabel
+import ai.max.app.ui.formatApprovalDuration
+import ai.max.app.ui.formatCronWake
+import ai.max.app.ui.formatUsageUpdated
 import android.content.res.Configuration
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
@@ -91,7 +91,7 @@ class AppLanguageTest {
   @Test
   fun systemSubtitleReportsTheActualSystemLocale() {
     assertEquals("Follow Android · en-US", appLanguageRowSubtitle(AppLanguage.System, "en-US"))
-    assertEquals("Aurotrone translations · ja", appLanguageRowSubtitle(AppLanguage.Japanese, "en-US"))
+    assertEquals("Max translations · ja", appLanguageRowSubtitle(AppLanguage.Japanese, "en-US"))
   }
 
   @Test

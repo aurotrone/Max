@@ -1,4 +1,4 @@
-import AurotroneChatUI
+import MaxChatUI
 import Testing
 
 @MainActor
@@ -31,8 +31,8 @@ struct SidebarFallbackIndexTests {
     }
 
     private func sections(
-        first: AurotroneChatSessionEntry,
-        second: AurotroneChatSessionEntry) -> [ChatSessionSidebarModel.Section]
+        first: MaxChatSessionEntry,
+        second: MaxChatSessionEntry) -> [ChatSessionSidebarModel.Section]
     {
         var first = first
         var second = second
@@ -46,12 +46,12 @@ struct SidebarFallbackIndexTests {
             placesFamilies: true)
     }
 
-    private func pinnedChildren(first: AurotroneChatSessionEntry, second: AurotroneChatSessionEntry) -> [String] {
+    private func pinnedChildren(first: MaxChatSessionEntry, second: MaxChatSessionEntry) -> [String] {
         self.sections(first: first, second: second).first { $0.id == "pinned" }?.nodes
             .flatMap(\.children).map(\.id) ?? []
     }
 
-    private func recentChildren(first: AurotroneChatSessionEntry, second: AurotroneChatSessionEntry) -> [String] {
+    private func recentChildren(first: MaxChatSessionEntry, second: MaxChatSessionEntry) -> [String] {
         self.sections(first: first, second: second).first { $0.id == "recent" }?.nodes.flatMap { parent in
             parent.children.map { "\(parent.id):\($0.id)" }
         } ?? []
@@ -64,9 +64,9 @@ struct SidebarFallbackIndexTests {
         parent: String? = nil,
         spawnedBy: String? = nil,
         category: String? = nil,
-        children: [String]? = nil) -> AurotroneChatSessionEntry
+        children: [String]? = nil) -> MaxChatSessionEntry
     {
-        var session = AurotroneChatSessionEntry(key: key, updatedAt: time, label: key)
+        var session = MaxChatSessionEntry(key: key, updatedAt: time, label: key)
         session.pinned = pinned
         session.parentSessionKey = parent
         session.spawnedBy = spawnedBy

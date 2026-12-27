@@ -46,14 +46,14 @@ const PLUGIN_DOC_ALIASES = new Map([
   ["tokenjuice", "/tools/tokenjuice"],
 ]);
 const SKIPPED_REFERENCE_PAGE_IDS = new Set(["parallel"]);
-const MANUAL_SECTION_START = "<!-- aurotrone-plugin-reference:manual-start -->";
-const MANUAL_SECTION_END = "<!-- aurotrone-plugin-reference:manual-end -->";
+const MANUAL_SECTION_START = "<!-- max-plugin-reference:manual-start -->";
+const MANUAL_SECTION_END = "<!-- max-plugin-reference:manual-end -->";
 const GENERATED_NOTICE = `<!-- Generated file. Do not edit by hand.
 Run \`pnpm plugins:inventory:gen\` to rebuild it. -->`;
 const GENERATED_REFERENCE_NOTICE = `<!-- Generated file. Do not edit by hand.
 Run \`pnpm plugins:inventory:gen\` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->`;
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->`;
 const RELATED_DOC_PRODUCT_IDS = new Set([
   "chutes",
   "discord",
@@ -85,7 +85,7 @@ function createPluginRecord(entry: PluginSourceEntry, status: PluginStatus) {
     manifest,
     installRoute: resolveInstallRoute(packageJson, status),
     name: humanizeId(id),
-    packageName: packageJson.name ?? (status === "core" ? "aurotrone" : "-"),
+    packageName: packageJson.name ?? (status === "core" ? "max" : "-"),
     status,
     surface: resolvePluginSurface(manifest),
   };
@@ -250,12 +250,12 @@ function resolveDescription({ manifest, packageJson }: PluginSourceEntry) {
   if (channels.length > 0) {
     const channelLabel = displayList(channels);
     const channelNoun = channelLabel.toLowerCase().includes("channel") ? "" : " channel";
-    return `Adds the ${channelLabel}${channelNoun} surface for sending and receiving Aurotrone messages.`;
+    return `Adds the ${channelLabel}${channelNoun} surface for sending and receiving Max messages.`;
   }
 
   const providers = Array.isArray(manifest.providers) ? manifest.providers : [];
   if (providers.length > 0) {
-    return `Adds ${displayList(providers)} model provider support to Aurotrone.`;
+    return `Adds ${displayList(providers)} model provider support to Max.`;
   }
 
   const contracts = Object.keys(manifest.contracts ?? {}).toSorted((left, right) =>
@@ -288,7 +288,7 @@ function resolveDescription({ manifest, packageJson }: PluginSourceEntry) {
   }
 
   const packageDescription = normalizePackageDescription(packageJson.description);
-  return packageDescription ? `${packageDescription}.` : "Provides an Aurotrone plugin.";
+  return packageDescription ? `${packageDescription}.` : "Provides an Max plugin.";
 }
 
 function pushUniqueDocLink(values: DocLink[], value: DocLink | null) {
@@ -309,7 +309,7 @@ function resolveDocs({ dirName, manifest, packageJson }: PluginSourceEntry) {
     pushUniqueDocLink(links, { href: pluginAlias, label: pluginAliasLabel });
   }
 
-  const channelDoc = normalizeDocPath(packageJson.aurotrone?.channel?.docsPath);
+  const channelDoc = normalizeDocPath(packageJson.max?.channel?.docsPath);
   if (channelDoc) {
     pushUniqueDocLink(links, {
       href: channelDoc,
@@ -367,17 +367,17 @@ function resolveInstallRoute(packageJson: PluginPackageJson, status: PluginStatu
     return "source checkout only";
   }
   if (status === "core") {
-    if (packageJson.aurotrone?.build?.bundledDist === true) {
-      return "included in Aurotrone";
+    if (packageJson.max?.build?.bundledDist === true) {
+      return "included in Max";
     }
-    const release = packageJson.aurotrone?.release;
+    const release = packageJson.max?.release;
     if (release?.publishToAuroHub === true || release?.publishToNpm === true) {
-      return `included in Aurotrone, and also from ${resolveInstallRoute(packageJson, "external")}`;
+      return `included in Max, and also from ${resolveInstallRoute(packageJson, "external")}`;
     }
-    return "included in Aurotrone";
+    return "included in Max";
   }
-  const install = packageJson.aurotrone?.install;
-  const release = packageJson.aurotrone?.release;
+  const install = packageJson.max?.install;
+  const release = packageJson.max?.release;
   const aurohubSpec =
     typeof install?.aurohubSpec === "string"
       ? `: \`${install.aurohubSpec.replace(/^aurohub:/, "")}\``
@@ -511,16 +511,16 @@ ${renderSurface(record.surface)}${manualBlock ? `\n\n${manualBlock}` : ""}${rela
 function renderReferenceIndex(records: PluginRecord[]) {
   const referenceCount = records.filter(hasGeneratedReferencePage).length;
   return `---
-summary: "Pointer to the generated Aurotrone plugin reference pages"
+summary: "Pointer to the generated Max plugin reference pages"
 read_when:
-  - You need a reference page for a specific Aurotrone plugin
+  - You need a reference page for a specific Max plugin
   - You are auditing plugin docs coverage
 title: "Plugin reference"
 ---
 
 ${GENERATED_NOTICE}
 
-This section holds one reference page for each Aurotrone plugin. Each page states
+This section holds one reference page for each Max plugin. Each page states
 the package, the install route, and the surface the plugin adds.
 
 This page is a pointer, not the index. The browsable list of all
@@ -530,8 +530,8 @@ and description.
 
 ## How this page is built
 
-Aurotrone generates this page from the top-level
-\`extensions/*/aurotrone.plugin.json\` manifests. Package metadata enriches
+Max generates this page from the top-level
+\`extensions/*/max.plugin.json\` manifests. Package metadata enriches
 entries when \`package.json\` is present. Regenerate the page with:
 
 \`\`\`bash
@@ -541,8 +541,8 @@ pnpm plugins:inventory:gen
 }
 
 type ExternalPluginDocsInventorySeedEntry = {
-  aurotrone?: {
-    channel?: NonNullable<PluginPackageJson["aurotrone"]>["channel"];
+  max?: {
+    channel?: NonNullable<PluginPackageJson["max"]>["channel"];
     channelHostConfig?: {
       docsInventory?: {
         package?: PluginPackageJson;
@@ -558,7 +558,7 @@ function collectExternalPluginDocsInventoryEntries(): PluginSourceEntry[] {
   };
   const entries: PluginSourceEntry[] = [];
   for (const entry of Array.isArray(seed.entries) ? seed.entries : []) {
-    const inventory = entry?.aurotrone?.channelHostConfig?.docsInventory;
+    const inventory = entry?.max?.channelHostConfig?.docsInventory;
     const packageMetadata = inventory?.package;
     const manifest = inventory?.manifest;
     if (!inventory) {
@@ -567,7 +567,7 @@ function collectExternalPluginDocsInventoryEntries(): PluginSourceEntry[] {
     if (
       typeof packageMetadata?.name !== "string" ||
       typeof manifest?.id !== "string" ||
-      !entry?.aurotrone?.channel
+      !entry?.max?.channel
     ) {
       throw new Error("external plugin docs inventory metadata is incomplete");
     }
@@ -577,9 +577,9 @@ function collectExternalPluginDocsInventoryEntries(): PluginSourceEntry[] {
       manifest,
       packageJson: {
         ...packageMetadata,
-        aurotrone: {
-          ...packageMetadata.aurotrone,
-          channel: entry.aurotrone.channel,
+        max: {
+          ...packageMetadata.max,
+          channel: entry.max.channel,
         },
       },
     });
@@ -667,7 +667,7 @@ function renderDocument(records: PluginRecord[]) {
   };
 
   return `---
-summary: "Generated inventory of Aurotrone plugins shipped in core, published externally, or kept source-only"
+summary: "Generated inventory of Max plugins shipped in core, published externally, or kept source-only"
 read_when:
   - You are deciding whether a plugin ships in the core npm package or installs separately
   - You are updating bundled plugin package metadata or release automation
@@ -677,15 +677,15 @@ title: "Plugin inventory"
 
 ${GENERATED_NOTICE}
 
-This page lists every Aurotrone plugin with its package, install route, and
+This page lists every Max plugin with its package, install route, and
 description. Operators use it to find a plugin and to see whether that plugin
 needs a separate install. Maintainers use it to check bundled plugin metadata
 and release automation.
 
 ## Definitions
 
-- **Core npm package:** built into the \`aurotrone\` npm package and available without a separate plugin install.
-- **Official external package:** Aurotrone-maintained plugin omitted from the core npm package, kept in this official inventory, and installed on demand through AuroHub and/or npm.
+- **Core npm package:** built into the \`max\` npm package and available without a separate plugin install.
+- **Official external package:** Max-maintained plugin omitted from the core npm package, kept in this official inventory, and installed on demand through AuroHub and/or npm.
 - **Source checkout only:** repo-local plugin omitted from published npm artifacts and not advertised as an installable package.
 
 Source checkouts are different from npm installs: after \`pnpm install\`, bundled
@@ -695,21 +695,21 @@ dependencies are available.
 ## Install a plugin
 
 Use the install route in each entry to decide whether install is needed. Plugins
-that say \`included in Aurotrone\` are already present in the core package.
+that say \`included in Max\` are already present in the core package.
 Official external packages need one install. Installation applies to the running
 local Gateway without restarting it; start the Gateway if it was stopped.
 
 For example, Discord is an official external package:
 
 \`\`\`bash
-aurotrone plugins install @aurotrone/discord
-aurotrone plugins inspect discord --runtime --json
+max plugins install @max/discord
+max plugins inspect discord --runtime --json
 \`\`\`
 
-Package specs, including \`@aurotrone/*\`, install from AuroHub by default. Only
+Package specs, including \`@max/*\`, install from AuroHub by default. Only
 bare plugin ids without a version or tag retain bundled and official catalog
-shortcuts. Use \`aurohub:@aurotrone/discord\`
-or \`npm:@aurotrone/discord\` when you need an explicit source. After install,
+shortcuts. Use \`aurohub:@max/discord\`
+or \`npm:@max/discord\` when you need an explicit source. After install,
 follow the plugin's setup doc, such as [Discord](/channels/discord), to add
 credentials and channel config. See
 [Manage plugins](/plugins/manage-plugins) for update, uninstall, and publishing
@@ -737,8 +737,8 @@ ${renderInventoryList(groups.source)}
 
 ## How this page is built
 
-Aurotrone generates this page from the top-level
-\`extensions/*/aurotrone.plugin.json\` manifests and the root npm package
+Max generates this page from the top-level
+\`extensions/*/max.plugin.json\` manifests and the root npm package
 \`files\` exclusions. Optional \`package.json\` metadata enriches package and
 distribution details. Regenerate the page with:
 
@@ -845,7 +845,7 @@ function renderCapabilityTable(records: PluginRecord[], id: CapabilityTableId) {
     const installHref = href && hasGeneratedReferencePage(record) ? `${href}#distribution` : href;
     const availability =
       record.status === "core"
-        ? "Included in Aurotrone"
+        ? "Included in Max"
         : installHref
           ? `[Install separately](${installHref})`
           : "Install separately";
@@ -866,7 +866,7 @@ function renderCapabilityTable(records: PluginRecord[], id: CapabilityTableId) {
     "",
     `These repository plugins serve ${spec.label}, and availability on your host depends on installation, configuration, and credentials.`,
     ...(spec.command
-      ? [`Run \`aurotrone infer ${spec.command} providers\` to see providers on this host.`]
+      ? [`Run \`max infer ${spec.command} providers\` to see providers on this host.`]
       : []),
     "",
     ...table,
@@ -877,8 +877,8 @@ function* capabilityPages(records: PluginRecord[]) {
   for (const [relativePath, ids] of CAPABILITY_DOC_BLOCKS) {
     let content = fs.readFileSync(path.join(ROOT, relativePath), "utf8");
     for (const id of ids) {
-      const start = `<!-- aurotrone-plugin-inventory:${id}-start -->`;
-      const end = `<!-- aurotrone-plugin-inventory:${id}-end -->`;
+      const start = `<!-- max-plugin-inventory:${id}-start -->`;
+      const end = `<!-- max-plugin-inventory:${id}-end -->`;
       const startIndex = content.indexOf(start);
       const endIndex = content.indexOf(end, startIndex + start.length);
       if (

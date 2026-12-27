@@ -1,4 +1,4 @@
-public struct AurotroneChatSessionPatchReceipt: Decodable, Sendable {
+public struct MaxChatSessionPatchReceipt: Decodable, Sendable {
     public struct Entry: Decodable, Sendable {
         let sessionId: String
         let label: String?
@@ -9,7 +9,7 @@ public struct AurotroneChatSessionPatchReceipt: Decodable, Sendable {
         let snoozedUntil: Double?
         let snoozedAt: Double?
         let archivedAt: Double?
-        let archivedBy: AurotroneChatSessionEntry.CreatedActor?
+        let archivedBy: MaxChatSessionEntry.CreatedActor?
         let archiveReason: String?
         let updatedAt: Double?
         let createdAt: Double?
@@ -17,7 +17,7 @@ public struct AurotroneChatSessionPatchReceipt: Decodable, Sendable {
         let markedUnreadAt: Double?
         let lastInteractionAt: Double?
         let lastActivityAt: Double?
-        let agentStatus: AurotroneChatSessionAgentStatus?
+        let agentStatus: MaxChatSessionAgentStatus?
     }
 
     let key: String
@@ -27,15 +27,15 @@ public struct AurotroneChatSessionPatchReceipt: Decodable, Sendable {
 
     private enum CodingKeys: String, CodingKey { case key, entry, archiveUndoToken }
 
-    func matches(_ row: AurotroneChatSessionEntry) -> Bool {
+    func matches(_ row: MaxChatSessionEntry) -> Bool {
         self.key == row.key && self.entry.sessionId == row.sessionId &&
-            self.agentID == (AurotroneChatSessionKey.agentID(from: row.key) ?? row.agentId)
+            self.agentID == (MaxChatSessionKey.agentID(from: row.key) ?? row.agentId)
     }
 
     @MainActor
     func applying(
-        field: AurotroneChatSessionSidebarData.Field,
-        to row: AurotroneChatSessionEntry) -> AurotroneChatSessionEntry
+        field: MaxChatSessionSidebarData.Field,
+        to row: MaxChatSessionEntry) -> MaxChatSessionEntry
     {
         var row = row
         switch field {

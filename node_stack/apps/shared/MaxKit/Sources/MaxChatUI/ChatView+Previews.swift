@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
-private struct AurotroneChatPreviewTransport: AurotroneChatTransport {
+private struct MaxChatPreviewTransport: MaxChatTransport {
     enum Scenario {
         case connected
         case empty
@@ -17,30 +17,30 @@ private struct AurotroneChatPreviewTransport: AurotroneChatTransport {
         self.scenario = scenario
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         switch self.scenario {
         case .connected:
             break
         case .empty:
-            return AurotroneChatHistoryPayload(
+            return MaxChatHistoryPayload(
                 sessionKey: sessionKey,
                 sessionId: "preview-empty-session",
                 messages: [],
                 thinkingLevel: "medium")
         case .loading:
             try await Task.sleep(nanoseconds: 60_000_000_000)
-            return AurotroneChatHistoryPayload(
+            return MaxChatHistoryPayload(
                 sessionKey: sessionKey,
                 sessionId: "preview-loading-session",
                 messages: [],
                 thinkingLevel: "medium")
         case .error:
             throw NSError(
-                domain: "AurotroneChatPreviewTransport",
+                domain: "MaxChatPreviewTransport",
                 code: 1,
                 userInfo: [NSLocalizedDescriptionKey: "Gateway not connected. Check Tailscale and retry."])
         case .systemNotices:
-            return AurotroneChatHistoryPayload(
+            return MaxChatHistoryPayload(
                 sessionKey: sessionKey,
                 sessionId: "preview-system-notices",
                 messages: [
@@ -66,7 +66,7 @@ private struct AurotroneChatPreviewTransport: AurotroneChatTransport {
                 thinkingLevel: "medium")
         }
 
-        return AurotroneChatHistoryPayload(
+        return MaxChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: "preview-session",
             messages: [
@@ -94,14 +94,14 @@ private struct AurotroneChatPreviewTransport: AurotroneChatTransport {
             thinkingLevel: "medium")
     }
 
-    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [MaxChatModelChoice] {
         [
-            AurotroneChatModelChoice(
+            MaxChatModelChoice(
                 modelID: "gpt-5.6-luna",
                 name: "GPT-5.6 Luna",
                 provider: "openai",
                 contextWindow: 400_000),
-            AurotroneChatModelChoice(
+            MaxChatModelChoice(
                 modelID: "sonnet-4.6",
                 name: "Claude Sonnet 4.6",
                 provider: "anthropic",
@@ -114,28 +114,28 @@ private struct AurotroneChatPreviewTransport: AurotroneChatTransport {
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
-        AurotroneChatSendResponse(runId: idempotencyKey, status: "ok")
+        MaxChatSendResponse(runId: idempotencyKey, status: "ok")
     }
 
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
+        archived _: Bool) async throws -> MaxChatSessionsListResponse
     {
-        AurotroneChatSessionsListResponse(
+        MaxChatSessionsListResponse(
             ts: 0,
             path: nil,
             count: 2,
-            defaults: AurotroneChatSessionsDefaults(
+            defaults: MaxChatSessionsDefaults(
                 modelProvider: "openai",
                 model: "gpt-5.6-luna",
                 contextTokens: 400_000,
                 thinkingLevels: [
-                    AurotroneChatThinkingLevelOption(id: "off", label: "off"),
-                    AurotroneChatThinkingLevelOption(id: "medium", label: "medium"),
-                    AurotroneChatThinkingLevelOption(id: "high", label: "high"),
+                    MaxChatThinkingLevelOption(id: "off", label: "off"),
+                    MaxChatThinkingLevelOption(id: "medium", label: "medium"),
+                    MaxChatThinkingLevelOption(id: "high", label: "high"),
                 ],
                 thinkingDefault: "medium",
                 mainSessionKey: "main"),
@@ -154,7 +154,7 @@ private struct AurotroneChatPreviewTransport: AurotroneChatTransport {
         }
     }
 
-    func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    func events() -> AsyncStream<MaxChatTransportEvent> {
         AsyncStream { continuation in
             continuation.finish()
         }
@@ -196,7 +196,7 @@ private struct AurotroneChatPreviewTransport: AurotroneChatTransport {
             "role": "system",
             "content": [],
             "timestamp": timestamp,
-            "__aurotrone": marker,
+            "__max": marker,
         ])
     }
 
@@ -238,9 +238,9 @@ private struct AurotroneChatPreviewTransport: AurotroneChatTransport {
     private static func session(
         key: String,
         displayName: String,
-        updatedAt: Double) -> AurotroneChatSessionEntry
+        updatedAt: Double) -> MaxChatSessionEntry
     {
-        AurotroneChatSessionEntry(
+        MaxChatSessionEntry(
             key: key,
             displayName: displayName,
             surface: "ios",
@@ -257,73 +257,73 @@ private struct AurotroneChatPreviewTransport: AurotroneChatTransport {
 
 #if os(iOS)
 #Preview("Chat") {
-    AurotroneChatPreview(scenario: .connected)
+    MaxChatPreview(scenario: .connected)
 }
 
 #Preview("Chat connected") {
-    AurotroneChatPreview(scenario: .connected)
+    MaxChatPreview(scenario: .connected)
 }
 
 #Preview("Chat empty") {
-    AurotroneChatPreview(
+    MaxChatPreview(
         scenario: .empty,
         sessionKey: "empty-preview")
 }
 
 #Preview("Chat loading") {
-    AurotroneChatPreview(
+    MaxChatPreview(
         scenario: .loading,
         sessionKey: "loading-preview")
 }
 
 #Preview("Chat gateway error") {
-    AurotroneChatPreview(
+    MaxChatPreview(
         scenario: .error,
         sessionKey: "error-preview")
 }
 
 #Preview("System notices") {
-    AurotroneChatPreview(
+    MaxChatPreview(
         scenario: .systemNotices,
         sessionKey: "system-notices-preview")
 }
 
 #Preview("Onboarding chat") {
-    AurotroneOnboardingChatPreview()
+    MaxOnboardingChatPreview()
 }
 #endif
 
-private struct AurotroneOnboardingChatPreview: View {
-    @State private var viewModel = AurotroneChatViewModel(
+private struct MaxOnboardingChatPreview: View {
+    @State private var viewModel = MaxChatViewModel(
         sessionKey: "ios-preview",
-        transport: AurotroneChatPreviewTransport())
+        transport: MaxChatPreviewTransport())
 
     var body: some View {
-        AurotroneChatView(
+        MaxChatView(
             viewModel: self.viewModel,
             showsSessionSwitcher: false,
             style: .onboarding,
             markdownVariant: .standard,
-            userAccent: AurotroneChatTheme.accent)
+            userAccent: MaxChatTheme.accent)
     }
 }
 
-private struct AurotroneChatPreview: View {
-    @State private var viewModel: AurotroneChatViewModel
+private struct MaxChatPreview: View {
+    @State private var viewModel: MaxChatViewModel
 
-    init(scenario: AurotroneChatPreviewTransport.Scenario, sessionKey: String = "main") {
-        _viewModel = State(initialValue: AurotroneChatViewModel(
+    init(scenario: MaxChatPreviewTransport.Scenario, sessionKey: String = "main") {
+        _viewModel = State(initialValue: MaxChatViewModel(
             sessionKey: sessionKey,
-            transport: AurotroneChatPreviewTransport(scenario: scenario)))
+            transport: MaxChatPreviewTransport(scenario: scenario)))
     }
 
     var body: some View {
-        AurotroneChatView(
+        MaxChatView(
             viewModel: self.viewModel,
             showsSessionSwitcher: true,
             style: .standard,
             markdownVariant: .standard,
-            userAccent: AurotroneChatTheme.accent,
+            userAccent: MaxChatTheme.accent,
             showsAssistantTrace: true)
     }
 }

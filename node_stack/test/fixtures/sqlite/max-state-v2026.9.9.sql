@@ -1437,7 +1437,7 @@ CREATE TABLE worker_environments (
     )
   ),
   bootstrap_bundle_hash TEXT,
-  bootstrap_aurotrone_version TEXT,
+  bootstrap_max_version TEXT,
   bootstrap_protocol_features_json TEXT,
   bootstrap_install_kind TEXT,
   owner_epoch INTEGER NOT NULL DEFAULT 0 CHECK (owner_epoch >= 0),
@@ -1782,13 +1782,13 @@ INSERT INTO "schema_meta" ("meta_key", "role", "schema_version", "agent_id", "ap
   VALUES ('primary', 'global', 19, NULL, '2026.9.9', 1791657183428, 1791657183428);
 
 INSERT INTO "agent_databases" ("agent_id", "path", "schema_version", "last_seen_at", "size_bytes")
-  VALUES ('keeper', 'agents/keeper/agent/aurotrone-agent.sqlite', 24, 1791657198073, 4096);
+  VALUES ('keeper', 'agents/keeper/agent/max-agent.sqlite', 24, 1791657198073, 4096);
 
 INSERT INTO "agent_databases" ("agent_id", "path", "schema_version", "last_seen_at", "size_bytes")
-  VALUES ('doomed', 'agents/doomed/agent/aurotrone-agent.sqlite', 24, 1791657203026, 4096);
+  VALUES ('doomed', 'agents/doomed/agent/max-agent.sqlite', 24, 1791657203026, 4096);
 
 INSERT INTO "agent_deletion_journal" ("agent_id", "operation_id", "agent_dir", "workspace_dir", "sessions_dir", "database_paths_json", "cleanup_paths_json", "created_at", "cleanup_completed", "delete_files")
-  VALUES ('doomed', 'stable-v2026.9.9-pending-deletion', '__FIXTURE_ROOT__/state/agents/doomed/agent', '__FIXTURE_ROOT__/workspace-doomed', '__FIXTURE_ROOT__/state/agents/doomed/sessions', '["__FIXTURE_ROOT__/state/agents/doomed/agent/aurotrone-agent.sqlite","__FIXTURE_ROOT__/state/agents/doomed/agent/aurotrone-agent.sqlite-wal","__FIXTURE_ROOT__/state/agents/doomed/agent/aurotrone-agent.sqlite-shm","__FIXTURE_ROOT__/state/agents/doomed/agent/aurotrone-agent.sqlite-journal"]', '[]', 1791657204972, 0, 1);
+  VALUES ('doomed', 'stable-v2026.9.9-pending-deletion', '__FIXTURE_ROOT__/state/agents/doomed/agent', '__FIXTURE_ROOT__/workspace-doomed', '__FIXTURE_ROOT__/state/agents/doomed/sessions', '["__FIXTURE_ROOT__/state/agents/doomed/agent/max-agent.sqlite","__FIXTURE_ROOT__/state/agents/doomed/agent/max-agent.sqlite-wal","__FIXTURE_ROOT__/state/agents/doomed/agent/max-agent.sqlite-shm","__FIXTURE_ROOT__/state/agents/doomed/agent/max-agent.sqlite-journal"]', '[]', 1791657204972, 0, 1);
 
 INSERT INTO "agent_provenance" ("agent_id", "created_via", "creator_agent_id", "created_at_ms")
   VALUES ('doomed', 'operator', NULL, 1791657190364);

@@ -1,6 +1,6 @@
 import AVFoundation
 import Foundation
-import AurotroneKit
+import MaxKit
 import Speech
 
 enum VoiceWakeDeviceOptions {

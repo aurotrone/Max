@@ -202,7 +202,7 @@ function provenance(cwd: string, env: NodeJS.ProcessEnv, args: readonly string[]
     arch: process.arch,
     osRelease: os.release(),
     resources: Object.fromEntries(
-      ["AUROTRONE_LOCAL_CHECK_MODE", "GOMAXPROCS", "GOGC", "GOMEMLIMIT"].map((key) => [
+      ["MAX_LOCAL_CHECK_MODE", "GOMAXPROCS", "GOGC", "GOMEMLIMIT"].map((key) => [
         key,
         env[key] ?? null,
       ]),

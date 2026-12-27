@@ -24,7 +24,7 @@ extension GatewayNodeSession {
         onInvoke: @escaping @Sendable (BridgeInvokeRequest) async -> BridgeInvokeResponse,
         onOperationSettled: (@Sendable () async -> Void)? = nil) async -> BridgeInvokeResponse
     {
-        let timeoutLogger = Logger(subsystem: "ai.aurotrone", category: "node.gateway")
+        let timeoutLogger = Logger(subsystem: "ai.max", category: "node.gateway")
         let timeout = Self.invokeWallTimeoutMs(for: request, timeoutMs: timeoutMs)
         guard timeout > 0 else {
             let response = await onInvoke(request)
@@ -46,7 +46,7 @@ extension GatewayNodeSession {
                 })) ?? BridgeInvokeResponse(
                 id: request.id,
                 ok: false,
-                error: AurotroneNodeError(
+                error: MaxNodeError(
                     code: .unavailable,
                     message: "node invoke timed out"))
         }.value

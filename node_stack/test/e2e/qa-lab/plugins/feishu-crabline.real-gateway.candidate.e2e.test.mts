@@ -6,7 +6,7 @@ import {
   startFeishuServer,
   type ServerRequestEvent,
   type StartedFeishuServer,
-} from "@aurotrone/crabline";
+} from "@max/crabline";
 import { expect, it } from "vitest";
 import {
   createQaGatewayChild,
@@ -80,7 +80,7 @@ it("joins two native Feishu accounts through the real Gateway with raw rendering
     providerMode: "mock-openai",
     primaryModel: modelRef,
     alternateModel: modelRef,
-    forcedRuntime: "aurotrone",
+    forcedRuntime: "max",
     controlUiEnabled: false,
     enabledPluginIds: ["feishu"],
     runtimeEnvPatch: { NODE_EXTRA_CA_CERTS: caPath },

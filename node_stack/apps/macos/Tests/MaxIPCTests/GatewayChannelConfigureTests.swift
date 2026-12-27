@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import os
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct GatewayConnectionTests {
     private func makeConnection(
@@ -93,7 +93,7 @@ struct GatewayConnectionTests {
     }
 
     @Test func `first connection admits hello capabilities before lease readiness`() async throws {
-        let session = self.makeSession(serverCapabilities: ["aurotrone-setup-model-ref"])
+        let session = self.makeSession(serverCapabilities: ["max-setup-model-ref"])
         let (conn, _) = try makeConnection(session: session)
 
         let lease = try await conn.acquireServerLease()
@@ -142,12 +142,12 @@ struct GatewayConnectionTests {
         let refusedBeforeDispatch = outcome == "disconnected" || outcome == "endpoint-before"
         do {
             let data = try await conn.request(
-                method: "aurotrone.setup.activate",
+                method: "max.setup.activate",
                 params: [:],
                 ifCurrentServerLease: lease)
             #expect(outcome == "success")
             #expect(!data.isEmpty)
-        } catch AurotroneChatTransportSendError.notDispatched {
+        } catch MaxChatTransportSendError.notDispatched {
             #expect(refusedBeforeDispatch)
         } catch is CancellationError {
             #expect(outcome == "endpoint-after" || outcome == "send-cancelled")
@@ -245,14 +245,14 @@ struct GatewayConnectionTests {
                         let id = task.snapshotConnectRequestID() ?? "connect"
                         return .data(GatewayWebSocketTestSupport.connectOkData(
                             id: id,
-                            capabilities: ["aurotrone-setup-model-ref"]))
+                            capabilities: ["max-setup-model-ref"]))
                     })
             })
         let (conn, _) = try makeConnection(session: session)
         let lease = try await conn.acquireServerLease()
         let request = Task {
             try await conn.request(
-                method: "aurotrone.setup.activate",
+                method: "max.setup.activate",
                 params: [:],
                 timeoutMs: 5000,
                 ifCurrentServerLease: lease)
@@ -305,7 +305,7 @@ struct GatewayConnectionTests {
                 ifCurrentRoute: route,
                 distinguishPreDispatchRouteChange: true)
             Issue.record("expected typed stale route rejection")
-        } catch is AurotroneChatTransportSendError {}
+        } catch is MaxChatTransportSendError {}
 
         #expect(session.snapshotMakeCount() == 1)
         #expect(session.snapshotCancelCount() == 0)
@@ -406,7 +406,7 @@ struct GatewayConnectionTests {
                 return
             }
             #expect(chat.state == state)
-            #expect(AurotroneChatEventText.assistantText(from: chat) == "settled")
+            #expect(MaxChatEventText.assistantText(from: chat) == "settled")
 
             config.setToken("replacement-test-token")
             _ = try await conn.request(method: "status", params: nil)

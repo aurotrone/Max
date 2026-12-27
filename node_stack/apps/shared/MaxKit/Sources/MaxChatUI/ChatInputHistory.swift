@@ -262,9 +262,9 @@ struct ChatInputHistory: Equatable, Sendable {
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     /// Captures the admitted route for synchronous editor callbacks without invalidating them on refresh.
-    public func composerModelResolver() -> @MainActor () -> AurotroneChatViewModel? {
+    public func composerModelResolver() -> @MainActor () -> MaxChatViewModel? {
         let session = self.currentSessionSnapshot()
         return { [weak self] in
             guard let self, !self.isTransportDetached,
@@ -277,11 +277,11 @@ extension AurotroneChatViewModel {
     }
 
     func composerSessionKey(for sessionKey: String, agentID: String? = nil) -> String {
-        let qualifiedOwner = AurotroneChatSessionKey.agentID(from: sessionKey)
+        let qualifiedOwner = MaxChatSessionKey.agentID(from: sessionKey)
         guard let agentID = qualifiedOwner ?? agentID ??
             self.explicitSessionAgentID ?? self.activeAgentId ?? self.agentCatalog?.defaultId
         else { return sessionKey }
-        let routing = AurotroneChatSessionRoutingContract.parse(
+        let routing = MaxChatSessionRoutingContract.parse(
             self.agentCatalog?.sessionRoutingContract ?? self.sessionRoutingContract)
         if qualifiedOwner != nil {
             return ChatSessionNavigation.comparisonKey(
@@ -351,8 +351,8 @@ extension AurotroneChatViewModel {
         }
     }
 
-    func seedInputHistory(from messages: [AurotroneChatMessage], restoringCache: Bool = false) {
-        func prompt(_ message: AurotroneChatMessage) -> String? {
+    func seedInputHistory(from messages: [MaxChatMessage], restoringCache: Bool = false) {
+        func prompt(_ message: MaxChatMessage) -> String? {
             guard message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "user" else {
                 return nil
             }

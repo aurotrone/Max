@@ -1,5 +1,5 @@
 import EventKit
-@testable import Aurotrone
+@testable import Max
 import Testing
 
 @Suite(.serialized) struct EventKitPermissionRequesterTests {

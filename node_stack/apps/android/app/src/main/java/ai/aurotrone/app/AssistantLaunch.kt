@@ -1,4 +1,4 @@
-package ai.aurotrone.app
+package ai.max.app
 
 import android.content.ContentResolver
 import android.content.Intent
@@ -7,7 +7,7 @@ import androidx.core.content.IntentCompat
 import java.util.Locale
 
 /** Android Assistant entry point used by manifest-declared app actions. */
-const val actionAskAurotrone = "ai.aurotrone.app.action.ASK_AUROTRONE"
+const val actionAskMax = "ai.max.app.action.ASK_MAX"
 
 /** Debug action that opens the Voice tab directly for Android E2E automation. */
 val actionOpenVoiceE2e = "${BuildConfig.APPLICATION_ID}.OPEN_VOICE_E2E"
@@ -87,12 +87,12 @@ fun parseAssistantLaunchIntent(intent: Intent?): AssistantLaunchRequest? {
   val source =
     when (action) {
       Intent.ACTION_ASSIST -> "assist"
-      actionAskAurotrone -> "app_action"
+      actionAskMax -> "app_action"
       else -> return null
     }
   return AssistantLaunchRequest(
     source = source,
-    prompt = if (action == actionAskAurotrone) intent.getStringExtra(extraAssistantPrompt)?.trim()?.ifEmpty { null } else null,
+    prompt = if (action == actionAskMax) intent.getStringExtra(extraAssistantPrompt)?.trim()?.ifEmpty { null } else null,
     autoSend = false,
   )
 }
@@ -128,7 +128,7 @@ fun parseShareLaunchIntent(
       }.orEmpty()
 
   // Only provider-backed content URIs use the sender's temporary read grant. Rejecting file://
-  // prevents an external intent from turning Aurotrone into a reader for its own private files.
+  // prevents an external intent from turning Max into a reader for its own private files.
   val validUris =
     (streamUris + clipUris)
       .filter { uri -> uri.scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true) }

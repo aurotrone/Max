@@ -88,7 +88,7 @@ struct GatewayEnvironmentStatus: Equatable {
 }
 
 enum GatewayEnvironment {
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "gateway.env")
+    private static let logger = Logger(subsystem: "ai.max", category: "gateway.env")
     private static let profilePortReservation: ProfileGatewayPortReservation = .acquire(
         profile: .current,
         port: GatewayEnvironment.selectedGatewayPort())
@@ -112,10 +112,10 @@ enum GatewayEnvironment {
         AppProfile.current.isActive && self.profilePortReservation.port != self.selectedGatewayPort()
     }
 
-    private static func selectedGatewayPort(root: [String: Any] = AurotroneConfigFile.loadDict()) -> Int {
+    private static func selectedGatewayPort(root: [String: Any] = MaxConfigFile.loadDict()) -> Int {
         self.resolvedGatewayPort(
             environment: ProcessInfo.processInfo.environment,
-            configPort: AurotroneConfigFile.gatewayPort(root: root),
+            configPort: MaxConfigFile.gatewayPort(root: root),
             storedPort: AppDefaults.standard.integer(forKey: "gatewayPort"),
             profile: .current)
     }
@@ -126,7 +126,7 @@ enum GatewayEnvironment {
         storedPort: Int,
         profile: AppProfile) -> Int
     {
-        if let raw = environment["AUROTRONE_GATEWAY_PORT"] {
+        if let raw = environment["MAX_GATEWAY_PORT"] {
             let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             if let parsed = Int(trimmed), (1...65535).contains(parsed) { return parsed }
         }
@@ -269,7 +269,7 @@ enum GatewayEnvironment {
                 requiredGateway: expectedString,
                 message: RuntimeLocator.describeFailure(err))
         case let .success(runtime):
-            let gatewayBin = CommandResolver.aurotroneExecutable(searchPaths: searchPaths)
+            let gatewayBin = CommandResolver.maxExecutable(searchPaths: searchPaths)
 
             if gatewayBin == nil, projectEntrypoint == nil {
                 return GatewayEnvironmentStatus(
@@ -277,7 +277,7 @@ enum GatewayEnvironment {
                     nodeVersion: runtime.version.description,
                     gatewayVersion: nil,
                     requiredGateway: expectedString,
-                    message: "aurotrone CLI not found in PATH; install the CLI.")
+                    message: "max CLI not found in PATH; install the CLI.")
             }
 
             let installedRaw = await self.installedGatewayVersion(
@@ -285,7 +285,7 @@ enum GatewayEnvironment {
                 projectRoot: projectRoot,
                 searchPaths: searchPaths)
             if let gatewayBin, installedRaw == nil {
-                let message = "Aurotrone Gateway at \(gatewayBin) could not be verified; reinstall or repair it."
+                let message = "Max Gateway at \(gatewayBin) could not be verified; reinstall or repair it."
                 return GatewayEnvironmentStatus(
                     kind: .error(message),
                     nodeVersion: runtime.version.description,
@@ -328,8 +328,8 @@ enum GatewayEnvironment {
 
     static func normalizeGatewayVersionOutput(_ raw: String?) -> String? {
         guard var normalized = raw?.nonEmpty else { return nil }
-        if normalized.lowercased().hasPrefix("aurotrone ") {
-            normalized = String(normalized.dropFirst("aurotrone ".count))
+        if normalized.lowercased().hasPrefix("max ") {
+            normalized = String(normalized.dropFirst("max ".count))
         }
         // Strip trailing commit metadata, e.g. "2026.4.2 (d74a122)" → "2026.4.2"
         if let parenRange = normalized.range(of: #"\s*\([0-9a-fA-F]+\)\s*$"#, options: .regularExpression) {

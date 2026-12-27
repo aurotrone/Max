@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import Testing
 import UIKit
-@testable import Aurotrone
+@testable import Max
 
 struct SidebarGatewayPickerTests {
     static func entry(_ id: String, name: String? = nil) -> GatewaySettingsStore.GatewayRegistryEntry {

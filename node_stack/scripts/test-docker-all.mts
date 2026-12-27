@@ -7,12 +7,12 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { finished } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import {
   clampPositiveTimerTimeoutMs,
   resolveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   DEFAULT_E2E_BARE_IMAGE,
   DEFAULT_E2E_FUNCTIONAL_IMAGE,
@@ -26,7 +26,7 @@ import {
   laneSummary,
   laneWeight,
   lanesNeedE2eImageKind,
-  lanesNeedAurotronePackage,
+  lanesNeedMaxPackage,
   normalizeReleaseProfile,
   parseLaneSelection,
   parseLiveMode,
@@ -47,10 +47,10 @@ import {
 } from "./prepublish-plugin-registry-artifact.mjs";
 
 const SCRIPT_ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ROOT_DIR = path.resolve(process.env.AUROTRONE_DOCKER_E2E_REPO_ROOT || SCRIPT_ROOT_DIR);
+const ROOT_DIR = path.resolve(process.env.MAX_DOCKER_E2E_REPO_ROOT || SCRIPT_ROOT_DIR);
 const HARNESS_ROOT_DIR = path.resolve(
   ROOT_DIR,
-  process.env.AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR || SCRIPT_ROOT_DIR,
+  process.env.MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR || SCRIPT_ROOT_DIR,
 );
 const DEFAULT_FAILURE_TAIL_LINES = 80;
 const DEFAULT_LANE_TIMEOUT_MS = 120 * 60 * 1000;
@@ -64,13 +64,13 @@ const SHELL_TIMEOUT_KILL_GRACE_MS = 10_000;
 const SHELL_POST_FORCE_KILL_WAIT_MS = 1_000;
 const CLEANUP_FAILURE_EXIT_CODE = 2;
 const DEFAULT_TIMINGS_FILE = path.join(ROOT_DIR, ".artifacts/docker-tests/lane-timings.json");
-const DEFAULT_GITHUB_WORKFLOW = "aurotrone-live-and-e2e-checks-reusable.yml";
+const DEFAULT_GITHUB_WORKFLOW = "max-live-and-e2e-checks-reusable.yml";
 const CANDIDATE_ENV_KEYS =
-  "AUROTRONE_DOCKER_E2E_SELECTED_SHA AUROTRONE_CURRENT_PACKAGE_TGZ AUROTRONE_CURRENT_PACKAGE_VERSION AUROTRONE_CURRENT_PACKAGE_SHA256".split(
+  "MAX_DOCKER_E2E_SELECTED_SHA MAX_CURRENT_PACKAGE_TGZ MAX_CURRENT_PACKAGE_VERSION MAX_CURRENT_PACKAGE_SHA256".split(
     " ",
   );
 const REGISTRY_ENV_KEYS =
-  "AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256".split(
+  "MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256".split(
     " ",
   );
 
@@ -173,7 +173,7 @@ function dockerAllUsage() {
     "  --prepare-plugin-registry Prepare only the selected lanes' plugin registry.",
     "  -h, --help               Show this help.",
     "",
-    "Lane selection and scheduler settings are configured with AUROTRONE_DOCKER_ALL_* env vars.",
+    "Lane selection and scheduler settings are configured with MAX_DOCKER_ALL_* env vars.",
   ].join("\n");
 }
 
@@ -275,13 +275,13 @@ function describeDockerSchedulerLimits(parallelism: number, options: SchedulerLi
 
 function parseSchedulerOptions(env: NodeJS.ProcessEnv, parallelism: number) {
   const weightLimit = parseInteger(
-    env.AUROTRONE_DOCKER_ALL_WEIGHT_LIMIT,
+    env.MAX_DOCKER_ALL_WEIGHT_LIMIT,
     parallelism,
-    "AUROTRONE_DOCKER_ALL_WEIGHT_LIMIT",
+    "MAX_DOCKER_ALL_WEIGHT_LIMIT",
   );
   const resourceLimits: Record<string, number> = {};
   for (const [resource, fallback] of Object.entries(DEFAULT_RESOURCE_LIMITS)) {
-    const envName = `AUROTRONE_DOCKER_ALL_${resource.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}_LIMIT`;
+    const envName = `MAX_DOCKER_ALL_${resource.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}_LIMIT`;
     resourceLimits[resource] = parseInteger(env[envName], Math.min(parallelism, fallback), envName);
   }
   return {
@@ -346,12 +346,12 @@ function utcStamp() {
 }
 
 function appendExtension(env: NodeJS.ProcessEnv, extension: string) {
-  const current = env.AUROTRONE_DOCKER_BUILD_EXTENSIONS ?? env.AUROTRONE_EXTENSIONS ?? "";
+  const current = env.MAX_DOCKER_BUILD_EXTENSIONS ?? env.MAX_EXTENSIONS ?? "";
   const tokens = current.split(/\s+/).filter(Boolean);
   if (!tokens.includes(extension)) {
     tokens.push(extension);
   }
-  env.AUROTRONE_DOCKER_BUILD_EXTENSIONS = tokens.join(" ");
+  env.MAX_DOCKER_BUILD_EXTENSIONS = tokens.join(" ");
 }
 
 function commandEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
@@ -388,10 +388,10 @@ function readCompleteTuple(env: NodeJS.ProcessEnv, keys: readonly string[], labe
 
 function validateRegistryEnvironment(baseEnv: NodeJS.ProcessEnv, plan: DockerCandidatePlan) {
   validatePrepublishPluginRegistryArtifact({
-    artifactDir: baseEnv.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR!,
-    expectedCandidateVersion: baseEnv.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION!,
-    expectedManifestSha256: baseEnv.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256!,
-    expectedSourceSha: baseEnv.AUROTRONE_DOCKER_E2E_SELECTED_SHA!,
+    artifactDir: baseEnv.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR!,
+    expectedCandidateVersion: baseEnv.MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION!,
+    expectedManifestSha256: baseEnv.MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256!,
+    expectedSourceSha: baseEnv.MAX_DOCKER_E2E_SELECTED_SHA!,
     requiredPackages: plan.requiredPrepublishPluginPackages,
   });
 }
@@ -403,36 +403,36 @@ export function validateDockerCandidateEnvironment(
 ) {
   const strictCandidate = CANDIDATE_ENV_KEYS.slice(2).some((key) => baseEnv[key]);
   if (!strictCandidate || !plan.needs.package) {
-    baseEnv.AUROTRONE_CURRENT_PACKAGE_TGZ &&= path.resolve(baseEnv.AUROTRONE_CURRENT_PACKAGE_TGZ);
-    const registryDir = baseEnv.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR;
+    baseEnv.MAX_CURRENT_PACKAGE_TGZ &&= path.resolve(baseEnv.MAX_CURRENT_PACKAGE_TGZ);
+    const registryDir = baseEnv.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR;
     if (!registryDir) {
-      delete baseEnv.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR;
+      delete baseEnv.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR;
       return;
     }
-    baseEnv.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR = path.resolve(registryDir);
+    baseEnv.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR = path.resolve(registryDir);
     validateRegistryEnvironment(baseEnv, plan);
     return;
   }
   const candidate = readCompleteTuple(baseEnv, CANDIDATE_ENV_KEYS, "Docker candidate")!;
   const registry = readCompleteTuple(baseEnv, REGISTRY_ENV_KEYS, "Docker candidate registry");
-  const packagePath = candidate.AUROTRONE_CURRENT_PACKAGE_TGZ;
+  const packagePath = candidate.MAX_CURRENT_PACKAGE_TGZ;
   if (
     !path.isAbsolute(packagePath) ||
-    gitOutput(repoRoot, ["rev-parse", "HEAD"]) !== candidate.AUROTRONE_DOCKER_E2E_SELECTED_SHA
+    gitOutput(repoRoot, ["rev-parse", "HEAD"]) !== candidate.MAX_DOCKER_E2E_SELECTED_SHA
   ) {
     throw new Error("Docker candidate path must be absolute and selected SHA must equal HEAD");
   }
   const packed = inspectNpmPackageTarball(packagePath);
   if (
-    packed.packageJson.name !== "aurotrone" ||
+    packed.packageJson.name !== "max" ||
     packed.packageJson.version !== rootPackageVersion(repoRoot) ||
-    packed.packageJson.version !== candidate.AUROTRONE_CURRENT_PACKAGE_VERSION ||
-    packed.sha256 !== candidate.AUROTRONE_CURRENT_PACKAGE_SHA256
+    packed.packageJson.version !== candidate.MAX_CURRENT_PACKAGE_VERSION ||
+    packed.sha256 !== candidate.MAX_CURRENT_PACKAGE_SHA256
   ) {
     throw new Error("Docker candidate package identity differs from the immutable tuple");
   }
   if (registry) {
-    const registryDir = registry.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR;
+    const registryDir = registry.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR;
     assert(path.isAbsolute(registryDir), "Docker candidate registry path must be absolute");
     validateRegistryEnvironment(baseEnv, plan);
   } else if (plan.needs.prepublishPluginRegistry) {
@@ -453,14 +453,14 @@ export function githubWorkflowRerunCommand(
   ref: string,
   env: NodeJS.ProcessEnv = process.env,
 ) {
-  const workflowRef = env.AUROTRONE_DOCKER_E2E_WORKFLOW_REF || undefined;
-  const releasePath = env.AUROTRONE_DOCKER_ALL_PROFILE === RELEASE_PATH_PROFILE;
-  const allowUnreleasedChangelog = env.AUROTRONE_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG === "true";
-  const bareImage = maybeGhcrImage(env.AUROTRONE_DOCKER_E2E_BARE_IMAGE);
-  const functionalImage = maybeGhcrImage(env.AUROTRONE_DOCKER_E2E_FUNCTIONAL_IMAGE);
+  const workflowRef = env.MAX_DOCKER_E2E_WORKFLOW_REF || undefined;
+  const releasePath = env.MAX_DOCKER_ALL_PROFILE === RELEASE_PATH_PROFILE;
+  const allowUnreleasedChangelog = env.MAX_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG === "true";
+  const bareImage = maybeGhcrImage(env.MAX_DOCKER_E2E_BARE_IMAGE);
+  const functionalImage = maybeGhcrImage(env.MAX_DOCKER_E2E_FUNCTIONAL_IMAGE);
   const fields = [
     "gh workflow run",
-    shellQuote(env.AUROTRONE_DOCKER_E2E_WORKFLOW || DEFAULT_GITHUB_WORKFLOW),
+    shellQuote(env.MAX_DOCKER_E2E_WORKFLOW || DEFAULT_GITHUB_WORKFLOW),
     ...(workflowRef ? ["--ref", shellQuote(workflowRef)] : []),
     "-f",
     `ref=${shellQuote(ref)}`,
@@ -481,9 +481,9 @@ export function githubWorkflowRerunCommand(
     fields.push("-f", "allow_unreleased_changelog=true");
   }
   for (const [name, value] of [
-    ["published_upgrade_survivor_baseline", env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC],
-    ["published_upgrade_survivor_baselines", env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS],
-    ["published_upgrade_survivor_scenarios", env.AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS],
+    ["published_upgrade_survivor_baseline", env.MAX_UPGRADE_SURVIVOR_BASELINE_SPEC],
+    ["published_upgrade_survivor_baselines", env.MAX_UPGRADE_SURVIVOR_BASELINE_SPECS],
+    ["published_upgrade_survivor_scenarios", env.MAX_UPGRADE_SURVIVOR_SCENARIOS],
     ["docker_e2e_bare_image", bareImage],
     ["docker_e2e_functional_image", functionalImage],
   ]) {
@@ -500,25 +500,25 @@ export function githubWorkflowRerunCommand(
 export function buildLaneRerunCommand(name: string, baseEnv: NodeJS.ProcessEnv) {
   const poolLane = findLaneByName(name);
   const build = name.startsWith("live-") ? "1" : "0";
-  const image = poolLane ? e2eImageForLane(poolLane, baseEnv) : baseEnv.AUROTRONE_DOCKER_E2E_IMAGE;
+  const image = poolLane ? e2eImageForLane(poolLane, baseEnv) : baseEnv.MAX_DOCKER_E2E_IMAGE;
   const env: Array<readonly [string, string | undefined]> = [
-    ["AUROTRONE_DOCKER_ALL_LANES", name],
-    ["AUROTRONE_DOCKER_ALL_BUILD", build],
-    ["AUROTRONE_DOCKER_ALL_PREFLIGHT", "0"],
-    ["AUROTRONE_SKIP_DOCKER_BUILD", "1"],
-    ["AUROTRONE_DOCKER_E2E_IMAGE", image || DEFAULT_E2E_FUNCTIONAL_IMAGE],
-    ["AUROTRONE_DOCKER_E2E_BARE_IMAGE", baseEnv.AUROTRONE_DOCKER_E2E_BARE_IMAGE],
-    ["AUROTRONE_DOCKER_E2E_FUNCTIONAL_IMAGE", baseEnv.AUROTRONE_DOCKER_E2E_FUNCTIONAL_IMAGE],
-    ["AUROTRONE_DOCKER_E2E_REPO_ROOT", baseEnv.AUROTRONE_DOCKER_E2E_REPO_ROOT],
-    ["AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR", baseEnv.AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR],
+    ["MAX_DOCKER_ALL_LANES", name],
+    ["MAX_DOCKER_ALL_BUILD", build],
+    ["MAX_DOCKER_ALL_PREFLIGHT", "0"],
+    ["MAX_SKIP_DOCKER_BUILD", "1"],
+    ["MAX_DOCKER_E2E_IMAGE", image || DEFAULT_E2E_FUNCTIONAL_IMAGE],
+    ["MAX_DOCKER_E2E_BARE_IMAGE", baseEnv.MAX_DOCKER_E2E_BARE_IMAGE],
+    ["MAX_DOCKER_E2E_FUNCTIONAL_IMAGE", baseEnv.MAX_DOCKER_E2E_FUNCTIONAL_IMAGE],
+    ["MAX_DOCKER_E2E_REPO_ROOT", baseEnv.MAX_DOCKER_E2E_REPO_ROOT],
+    ["MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR", baseEnv.MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR],
     ...CANDIDATE_ENV_KEYS.map((key) => [key, baseEnv[key]] as const),
     ...REGISTRY_ENV_KEYS.map((key) => [key, baseEnv[key]] as const),
-    ["AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC", baseEnv.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC],
-    ["AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS", baseEnv.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS],
-    ["AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS", baseEnv.AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS],
+    ["MAX_UPGRADE_SURVIVOR_BASELINE_SPEC", baseEnv.MAX_UPGRADE_SURVIVOR_BASELINE_SPEC],
+    ["MAX_UPGRADE_SURVIVOR_BASELINE_SPECS", baseEnv.MAX_UPGRADE_SURVIVOR_BASELINE_SPECS],
+    ["MAX_UPGRADE_SURVIVOR_SCENARIOS", baseEnv.MAX_UPGRADE_SURVIVOR_SCENARIOS],
   ];
-  if (baseEnv.AUROTRONE_DOCKER_ALL_PNPM_COMMAND) {
-    env.push(["AUROTRONE_DOCKER_ALL_PNPM_COMMAND", baseEnv.AUROTRONE_DOCKER_ALL_PNPM_COMMAND]);
+  if (baseEnv.MAX_DOCKER_ALL_PNPM_COMMAND) {
+    env.push(["MAX_DOCKER_ALL_PNPM_COMMAND", baseEnv.MAX_DOCKER_ALL_PNPM_COMMAND]);
   }
   const envPrefix = env
     .filter(
@@ -533,7 +533,7 @@ function prepareHarnessCommand(command: string, env: NodeJS.ProcessEnv, envPrefi
   if (!/(^|\s)pnpm(?=\s)/.test(command)) {
     return command;
   }
-  const pinnedPnpm = env.AUROTRONE_DOCKER_ALL_PNPM_COMMAND?.trim();
+  const pinnedPnpm = env.MAX_DOCKER_ALL_PNPM_COMMAND?.trim();
   const executable = pinnedPnpm?.includes("/") ? path.resolve(ROOT_DIR, pinnedPnpm) : pinnedPnpm;
   const invocation = command.replace(
     /(^|\s)pnpm(?=\s)/g,
@@ -605,7 +605,7 @@ function githubRunSummary(env: NodeJS.ProcessEnv) {
       env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY && env.GITHUB_RUN_ID
         ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`
         : undefined,
-    selectedSha: env.AUROTRONE_DOCKER_E2E_SELECTED_SHA || undefined,
+    selectedSha: env.MAX_DOCKER_E2E_SELECTED_SHA || undefined,
     sha: env.GITHUB_SHA || undefined,
     workflow: env.GITHUB_WORKFLOW || undefined,
   };
@@ -615,8 +615,8 @@ function runSummaryPayload(summary: RunSummary, env: NodeJS.ProcessEnv) {
   return {
     ...summary,
     allowUnreleasedChangelog:
-      env.AUROTRONE_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG === "true" ? true : undefined,
-    packageArtifactName: env.AUROTRONE_DOCKER_E2E_PACKAGE_ARTIFACT_NAME || undefined,
+      env.MAX_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG === "true" ? true : undefined,
+    packageArtifactName: env.MAX_DOCKER_E2E_PACKAGE_ARTIFACT_NAME || undefined,
     finishedAt: new Date().toISOString(),
     github: githubRunSummary(env),
     version: 1,
@@ -661,7 +661,7 @@ function commitJoinedSummary(logDir: string, summary: RunSummary, env: NodeJS.Pr
 function failureIndexPayload(summary: RunSummary, env: NodeJS.ProcessEnv) {
   const ref =
     summary.github?.selectedSha ||
-    env.AUROTRONE_DOCKER_E2E_SELECTED_SHA ||
+    env.MAX_DOCKER_E2E_SELECTED_SHA ||
     summary.github?.sha ||
     summary.github?.ref ||
     env.GITHUB_SHA ||
@@ -699,11 +699,11 @@ function failureIndexPayload(summary: RunSummary, env: NodeJS.ProcessEnv) {
     lanes,
     note: "Targeted GitHub reruns repack the exact selected ref and reuse only GHCR-backed shared images when the generated command includes docker_e2e_*_image inputs.",
     images: summary.images,
-    packageArtifactName: env.AUROTRONE_DOCKER_E2E_PACKAGE_ARTIFACT_NAME || undefined,
+    packageArtifactName: env.MAX_DOCKER_E2E_PACKAGE_ARTIFACT_NAME || undefined,
     ref,
     runUrl: summary.github?.runUrl,
     version: 1,
-    workflow: env.AUROTRONE_DOCKER_E2E_WORKFLOW || DEFAULT_GITHUB_WORKFLOW,
+    workflow: env.MAX_DOCKER_E2E_WORKFLOW || DEFAULT_GITHUB_WORKFLOW,
   };
 }
 
@@ -747,7 +747,7 @@ function cleanupSmokeResult(
     attempts: [laneAttempt(1, startedAtMs, result)],
     elapsedSeconds: phaseElapsedSeconds(startedAtMs),
     finishedAt: new Date().toISOString(),
-    image: baseEnv.AUROTRONE_DOCKER_E2E_IMAGE,
+    image: baseEnv.MAX_DOCKER_E2E_IMAGE,
     logFile,
     name: CLEANUP_SMOKE_NAME,
     noOutputTimedOut: result.noOutputTimedOut,
@@ -807,7 +807,7 @@ export function dockerPreflightContainerNames(raw: string): string[] {
   return raw.split(/\r?\n/).flatMap((line) => {
     const name = line.trim().split(/\s+/, 1)[0];
     return name &&
-      /^(?:aurotrone-[a-z0-9-]+-e2e-\d+|aurotrone-openwebui(?:-gateway)?-\d+)$/u.test(name)
+      /^(?:max-[a-z0-9-]+-e2e-\d+|max-openwebui(?:-gateway)?-\d+)$/u.test(name)
       ? [name]
       : [];
   });
@@ -850,7 +850,7 @@ function runOwnedShellCommand({
     const child = spawn("bash", ["-c", command], {
       cwd: ROOT_DIR,
       detached: process.platform !== "win32",
-      env: captureUpgradeFailure ? { ...env, AUROTRONE_DOCKER_FAILURE_METADATA_FD: "3" } : env,
+      env: captureUpgradeFailure ? { ...env, MAX_DOCKER_FAILURE_METADATA_FD: "3" } : env,
       stdio: captureUpgradeFailure
         ? ["ignore", "pipe", "pipe", "pipe"]
         : pipeOutput
@@ -1287,27 +1287,27 @@ async function runDockerPreflight(
   console.log(`==> Docker preflight run: ${elapsedSeconds}s`);
 }
 
-async function prepareAurotronePackage(baseEnv: NodeJS.ProcessEnv, logDir: string) {
-  const existing = baseEnv.AUROTRONE_CURRENT_PACKAGE_TGZ;
+async function prepareMaxPackage(baseEnv: NodeJS.ProcessEnv, logDir: string) {
+  const existing = baseEnv.MAX_CURRENT_PACKAGE_TGZ;
   let packageTgz: string;
   if (existing) {
     packageTgz = path.resolve(existing);
   } else {
-    const packDir = path.join(logDir, "aurotrone-package");
+    const packDir = path.join(logDir, "max-package");
     await mkdir(packDir, { recursive: true });
-    packageTgz = path.join(packDir, "aurotrone-current.tgz");
+    packageTgz = path.join(packDir, "max-current.tgz");
     await runForeground(
-      "Prepare Aurotrone package once",
-      `node ${shellQuote(path.join(HARNESS_ROOT_DIR, "scripts/package-aurotrone-for-docker.mjs"))} --source-dir ${shellQuote(ROOT_DIR)} --allow-unreleased-changelog --output-dir ${shellQuote(packDir)} --output-name aurotrone-current.tgz`,
+      "Prepare Max package once",
+      `node ${shellQuote(path.join(HARNESS_ROOT_DIR, "scripts/package-max-for-docker.mjs"))} --source-dir ${shellQuote(ROOT_DIR)} --allow-unreleased-changelog --output-dir ${shellQuote(packDir)} --output-name max-current.tgz`,
       baseEnv,
     );
     await fs.promises.access(packageTgz);
-    baseEnv.AUROTRONE_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG = "true";
+    baseEnv.MAX_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG = "true";
   }
-  baseEnv.AUROTRONE_CURRENT_PACKAGE_TGZ = packageTgz;
-  baseEnv.AUROTRONE_BUNDLED_CHANNEL_HOST_BUILD = "0";
-  baseEnv.AUROTRONE_NPM_ONBOARD_HOST_BUILD = "0";
-  console.log(`==> Aurotrone package: ${baseEnv.AUROTRONE_CURRENT_PACKAGE_TGZ}`);
+  baseEnv.MAX_CURRENT_PACKAGE_TGZ = packageTgz;
+  baseEnv.MAX_BUNDLED_CHANNEL_HOST_BUILD = "0";
+  baseEnv.MAX_NPM_ONBOARD_HOST_BUILD = "0";
+  console.log(`==> Max package: ${baseEnv.MAX_CURRENT_PACKAGE_TGZ}`);
 }
 
 export function preparePrepublishPluginRegistry(
@@ -1343,11 +1343,11 @@ async function prepareDockerCandidate(
     for (const key of [...CANDIDATE_ENV_KEYS, ...REGISTRY_ENV_KEYS]) {
       delete candidateEnv[key];
     }
-    await prepareAurotronePackage(candidateEnv, logDir);
-    const packagePath = candidateEnv.AUROTRONE_CURRENT_PACKAGE_TGZ!;
+    await prepareMaxPackage(candidateEnv, logDir);
+    const packagePath = candidateEnv.MAX_CURRENT_PACKAGE_TGZ!;
     const packed = inspectNpmPackageTarball(packagePath);
     const version = rootPackageVersion(ROOT_DIR);
-    if (packed.packageJson.name !== "aurotrone" || packed.packageJson.version !== version) {
+    if (packed.packageJson.name !== "max" || packed.packageJson.version !== version) {
       throw new Error("packed Docker candidate name or version differs from the root package");
     }
     let registry = null;
@@ -1363,7 +1363,7 @@ async function prepareDockerCandidate(
   try {
     fs.writeFileSync(
       manifestPath,
-      `${JSON.stringify({ schema: "aurotrone.qa-docker-candidate/v1", schemaVersion: 1, sourceSha, candidate }, null, 2)}\n`,
+      `${JSON.stringify({ schema: "max.qa-docker-candidate/v1", schemaVersion: 1, sourceSha, candidate }, null, 2)}\n`,
     );
   } catch (error) {
     recordPublicationFailure(error);
@@ -1375,26 +1375,26 @@ function e2eImageForLane(
   baseEnv: NodeJS.ProcessEnv,
 ) {
   if (poolLane.e2eImageKind === "bare") {
-    return baseEnv.AUROTRONE_DOCKER_E2E_BARE_IMAGE;
+    return baseEnv.MAX_DOCKER_E2E_BARE_IMAGE;
   }
   if (poolLane.e2eImageKind === "functional") {
-    return baseEnv.AUROTRONE_DOCKER_E2E_FUNCTIONAL_IMAGE;
+    return baseEnv.MAX_DOCKER_E2E_FUNCTIONAL_IMAGE;
   }
   return undefined;
 }
 
 type DockerLaneEnv = {
   [key: string]: string | undefined;
-  AUROTRONE_DOCKER_CACHE_HOME_DIR: string;
-  AUROTRONE_DOCKER_CLI_TOOLS_DIR: string;
+  MAX_DOCKER_CACHE_HOME_DIR: string;
+  MAX_DOCKER_CLI_TOOLS_DIR: string;
 };
 
 async function prepareBundledPluginSweepInventory(
   lanes: PreparedDockerLane[],
   baseEnv: NodeJS.ProcessEnv,
 ) {
-  const configured = baseEnv.AUROTRONE_BUNDLED_PLUGIN_SWEEP_IDS?.trim();
-  delete baseEnv.AUROTRONE_BUNDLED_PLUGIN_SWEEP_IDS;
+  const configured = baseEnv.MAX_BUNDLED_PLUGIN_SWEEP_IDS?.trim();
+  delete baseEnv.MAX_BUNDLED_PLUGIN_SWEEP_IDS;
   const sweepLanes = lanes.filter(({ name }) =>
     name.startsWith("bundled-plugin-install-uninstall-"),
   );
@@ -1413,12 +1413,12 @@ async function prepareBundledPluginSweepInventory(
       cwd: ROOT_DIR,
       env: {
         ...baseEnv,
-        AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS: undefined,
-        AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: undefined,
+        MAX_BUNDLED_PLUGIN_BUILD_IDS: undefined,
+        MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: undefined,
       },
     });
     const expectedIds = artifacts.flatMap((artifact) => {
-      const match = /^dist\/extensions\/([^/]+)\/aurotrone\.plugin\.json$/u.exec(artifact);
+      const match = /^dist\/extensions\/([^/]+)\/max\.plugin\.json$/u.exec(artifact);
       return match?.[1] ? [match[1]] : [];
     });
     if (expectedIds.length === 0) {
@@ -1440,23 +1440,23 @@ function laneEnv(
   const cacheName = poolLane.cacheKey || name;
   const env: DockerLaneEnv = {
     ...baseEnv,
-    AUROTRONE_DOCKER_CACHE_HOME_DIR: path.resolve(
-      process.env.AUROTRONE_DOCKER_CACHE_HOME_DIR ?? path.join(logDir, `${cacheName}-cache`),
+    MAX_DOCKER_CACHE_HOME_DIR: path.resolve(
+      process.env.MAX_DOCKER_CACHE_HOME_DIR ?? path.join(logDir, `${cacheName}-cache`),
     ),
-    AUROTRONE_DOCKER_CLI_TOOLS_DIR: path.resolve(
-      process.env.AUROTRONE_DOCKER_CLI_TOOLS_DIR ?? path.join(logDir, `${cacheName}-cli-tools`),
+    MAX_DOCKER_CLI_TOOLS_DIR: path.resolve(
+      process.env.MAX_DOCKER_CLI_TOOLS_DIR ?? path.join(logDir, `${cacheName}-cli-tools`),
     ),
   };
-  env.AUROTRONE_DOCKER_ALL_LANE_NAME = name;
+  env.MAX_DOCKER_ALL_LANE_NAME = name;
   if (poolLane.bundledPluginSweepIds !== undefined) {
-    env.AUROTRONE_BUNDLED_PLUGIN_SWEEP_IDS = poolLane.bundledPluginSweepIds;
+    env.MAX_BUNDLED_PLUGIN_SWEEP_IDS = poolLane.bundledPluginSweepIds;
   }
   const image = e2eImageForLane(poolLane, baseEnv);
   if (image) {
-    env.AUROTRONE_DOCKER_E2E_IMAGE = image;
+    env.MAX_DOCKER_E2E_IMAGE = image;
   }
   if (poolLane.e2eImageKind) {
-    env.AUROTRONE_DOCKER_E2E_IMAGE_KIND = poolLane.e2eImageKind;
+    env.MAX_DOCKER_E2E_IMAGE_KIND = poolLane.e2eImageKind;
   }
   return env;
 }
@@ -1474,18 +1474,18 @@ async function runLane(
   const env = laneEnv(lane, baseEnv, logDir);
   delete env.DOCKER_E2E_CONTAINER_CIDFILE;
   const command = prepareHarnessCommand(lane.command, env);
-  await mkdir(env.AUROTRONE_DOCKER_CLI_TOOLS_DIR, { recursive: true });
-  await mkdir(env.AUROTRONE_DOCKER_CACHE_HOME_DIR, { recursive: true });
+  await mkdir(env.MAX_DOCKER_CLI_TOOLS_DIR, { recursive: true });
+  await mkdir(env.MAX_DOCKER_CACHE_HOME_DIR, { recursive: true });
   await fs.promises
     .writeFile(
       logFile,
       [
-        `==> [${name}] cli tools dir: ${env.AUROTRONE_DOCKER_CLI_TOOLS_DIR}`,
-        `==> [${name}] cache dir: ${env.AUROTRONE_DOCKER_CACHE_HOME_DIR}`,
+        `==> [${name}] cli tools dir: ${env.MAX_DOCKER_CLI_TOOLS_DIR}`,
+        `==> [${name}] cache dir: ${env.MAX_DOCKER_CACHE_HOME_DIR}`,
         `==> [${name}] timeout: ${timeoutMs}ms`,
         `==> [${name}] no output timeout: ${noOutputTimeoutMs ?? 0}ms`,
         `==> [${name}] e2e image kind: ${lane.e2eImageKind ?? "none"}`,
-        `==> [${name}] e2e image: ${env.AUROTRONE_DOCKER_E2E_IMAGE ?? ""}`,
+        `==> [${name}] e2e image: ${env.MAX_DOCKER_E2E_IMAGE ?? ""}`,
         `==> [${name}] trusted harness: ${HARNESS_ROOT_DIR}`,
         `==> [${name}] candidate source: ${ROOT_DIR}`,
         "",
@@ -1521,7 +1521,7 @@ async function runLane(
     attempts,
     ...(result.cancelled ? { cancelled: true as const } : {}),
     finishedAt: new Date().toISOString(),
-    image: env.AUROTRONE_DOCKER_E2E_IMAGE,
+    image: env.MAX_DOCKER_E2E_IMAGE,
     imageKind: lane.e2eImageKind,
     logFile,
     name,
@@ -1686,7 +1686,7 @@ async function runLanePool(
           `No Docker lanes fit scheduler limits (${describeDockerSchedulerLimits(
             parallelism,
             options,
-          )}): ${blocked}. Tune AUROTRONE_DOCKER_ALL_PARALLELISM, AUROTRONE_DOCKER_ALL_WEIGHT_LIMIT, or AUROTRONE_DOCKER_ALL_<RESOURCE>_LIMIT.`,
+          )}): ${blocked}. Tune MAX_DOCKER_ALL_PARALLELISM, MAX_DOCKER_ALL_WEIGHT_LIMIT, or MAX_DOCKER_ALL_<RESOURCE>_LIMIT.`,
         );
       }
 
@@ -1981,96 +1981,96 @@ async function main() {
   const runStartedAt = new Date().toISOString();
   const phases: Array<Record<string, unknown>> = [];
   const parallelism = parseInteger(
-    process.env.AUROTRONE_DOCKER_ALL_PARALLELISM,
+    process.env.MAX_DOCKER_ALL_PARALLELISM,
     DEFAULT_PARALLELISM,
-    "AUROTRONE_DOCKER_ALL_PARALLELISM",
+    "MAX_DOCKER_ALL_PARALLELISM",
   );
   const tailParallelism = parseInteger(
-    process.env.AUROTRONE_DOCKER_ALL_TAIL_PARALLELISM,
+    process.env.MAX_DOCKER_ALL_TAIL_PARALLELISM,
     Math.min(parallelism, DEFAULT_TAIL_PARALLELISM),
-    "AUROTRONE_DOCKER_ALL_TAIL_PARALLELISM",
+    "MAX_DOCKER_ALL_TAIL_PARALLELISM",
   );
   const tailLines = parseInteger(
-    process.env.AUROTRONE_DOCKER_ALL_FAILURE_TAIL_LINES,
+    process.env.MAX_DOCKER_ALL_FAILURE_TAIL_LINES,
     DEFAULT_FAILURE_TAIL_LINES,
-    "AUROTRONE_DOCKER_ALL_FAILURE_TAIL_LINES",
+    "MAX_DOCKER_ALL_FAILURE_TAIL_LINES",
   );
   const laneTimeoutMs = parseInteger(
-    process.env.AUROTRONE_DOCKER_ALL_LANE_TIMEOUT_MS,
+    process.env.MAX_DOCKER_ALL_LANE_TIMEOUT_MS,
     DEFAULT_LANE_TIMEOUT_MS,
-    "AUROTRONE_DOCKER_ALL_LANE_TIMEOUT_MS",
+    "MAX_DOCKER_ALL_LANE_TIMEOUT_MS",
   );
   const laneStartStaggerMs = parseInteger(
-    process.env.AUROTRONE_DOCKER_ALL_START_STAGGER_MS,
+    process.env.MAX_DOCKER_ALL_START_STAGGER_MS,
     DEFAULT_LANE_START_STAGGER_MS,
-    "AUROTRONE_DOCKER_ALL_START_STAGGER_MS",
+    "MAX_DOCKER_ALL_START_STAGGER_MS",
     0,
   );
   const statusIntervalMs = parseInteger(
-    process.env.AUROTRONE_DOCKER_ALL_STATUS_INTERVAL_MS,
+    process.env.MAX_DOCKER_ALL_STATUS_INTERVAL_MS,
     DEFAULT_STATUS_INTERVAL_MS,
-    "AUROTRONE_DOCKER_ALL_STATUS_INTERVAL_MS",
+    "MAX_DOCKER_ALL_STATUS_INTERVAL_MS",
     0,
   );
   const preflightRunTimeoutMs = parseInteger(
-    process.env.AUROTRONE_DOCKER_ALL_PREFLIGHT_RUN_TIMEOUT_MS,
+    process.env.MAX_DOCKER_ALL_PREFLIGHT_RUN_TIMEOUT_MS,
     DEFAULT_PREFLIGHT_RUN_TIMEOUT_MS,
-    "AUROTRONE_DOCKER_ALL_PREFLIGHT_RUN_TIMEOUT_MS",
+    "MAX_DOCKER_ALL_PREFLIGHT_RUN_TIMEOUT_MS",
   );
-  const failFast = parseBool(process.env.AUROTRONE_DOCKER_ALL_FAIL_FAST, true);
-  const dryRun = parseBool(process.env.AUROTRONE_DOCKER_ALL_DRY_RUN, false);
-  const preflightEnabled = parseBool(process.env.AUROTRONE_DOCKER_ALL_PREFLIGHT, true);
-  const preflightCleanup = parseBool(process.env.AUROTRONE_DOCKER_ALL_PREFLIGHT_CLEANUP, true);
-  const timingsEnabled = parseBool(process.env.AUROTRONE_DOCKER_ALL_TIMINGS, true);
-  const buildEnabled = parseBool(process.env.AUROTRONE_DOCKER_ALL_BUILD, true);
+  const failFast = parseBool(process.env.MAX_DOCKER_ALL_FAIL_FAST, true);
+  const dryRun = parseBool(process.env.MAX_DOCKER_ALL_DRY_RUN, false);
+  const preflightEnabled = parseBool(process.env.MAX_DOCKER_ALL_PREFLIGHT, true);
+  const preflightCleanup = parseBool(process.env.MAX_DOCKER_ALL_PREFLIGHT_CLEANUP, true);
+  const timingsEnabled = parseBool(process.env.MAX_DOCKER_ALL_TIMINGS, true);
+  const buildEnabled = parseBool(process.env.MAX_DOCKER_ALL_BUILD, true);
   const allowFrozenTargetScenarioOmissions = parseBool(
-    process.env.AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS,
+    process.env.MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS,
     false,
   );
   const planJson =
-    cliOptions.planJson || parseBool(process.env.AUROTRONE_DOCKER_ALL_PLAN_JSON, false);
-  const planReleaseAll = parseBool(process.env.AUROTRONE_DOCKER_ALL_PLAN_RELEASE_ALL, false);
-  const profile = parseProfile(process.env.AUROTRONE_DOCKER_ALL_PROFILE);
+    cliOptions.planJson || parseBool(process.env.MAX_DOCKER_ALL_PLAN_JSON, false);
+  const planReleaseAll = parseBool(process.env.MAX_DOCKER_ALL_PLAN_RELEASE_ALL, false);
+  const profile = parseProfile(process.env.MAX_DOCKER_ALL_PROFILE);
   const releaseProfile = normalizeReleaseProfile(
-    process.env.AUROTRONE_DOCKER_ALL_RELEASE_PROFILE || process.env.AUROTRONE_RELEASE_PROFILE,
+    process.env.MAX_DOCKER_ALL_RELEASE_PROFILE || process.env.MAX_RELEASE_PROFILE,
   );
-  const releaseChunk = process.env.AUROTRONE_DOCKER_ALL_CHUNK || process.env.DOCKER_E2E_CHUNK || "";
+  const releaseChunk = process.env.MAX_DOCKER_ALL_CHUNK || process.env.DOCKER_E2E_CHUNK || "";
   const includeOpenWebUI = parseBool(
-    process.env.AUROTRONE_DOCKER_ALL_INCLUDE_OPENWEBUI ?? process.env.INCLUDE_OPENWEBUI,
+    process.env.MAX_DOCKER_ALL_INCLUDE_OPENWEBUI ?? process.env.INCLUDE_OPENWEBUI,
     true,
   );
   const selectedLaneNamesRaw =
     cliOptions.lanes ??
-    (process.env.AUROTRONE_DOCKER_ALL_LANES || process.env.DOCKER_E2E_LANES || "");
+    (process.env.MAX_DOCKER_ALL_LANES || process.env.DOCKER_E2E_LANES || "");
   const selectedLaneNames = parseLaneSelection(selectedLaneNamesRaw);
   if (selectedLaneNamesRaw && selectedLaneNames.length === 0) {
-    throw new Error("AUROTRONE_DOCKER_ALL_LANES must include at least one lane name");
+    throw new Error("MAX_DOCKER_ALL_LANES must include at least one lane name");
   }
-  const liveMode = parseLiveMode(process.env.AUROTRONE_DOCKER_ALL_LIVE_MODE);
+  const liveMode = parseLiveMode(process.env.MAX_DOCKER_ALL_LIVE_MODE);
   const timingsFile = path.resolve(
-    process.env.AUROTRONE_DOCKER_ALL_TIMINGS_FILE || DEFAULT_TIMINGS_FILE,
+    process.env.MAX_DOCKER_ALL_TIMINGS_FILE || DEFAULT_TIMINGS_FILE,
   );
-  const runId = process.env.AUROTRONE_DOCKER_ALL_RUN_ID || utcStampForPath();
+  const runId = process.env.MAX_DOCKER_ALL_RUN_ID || utcStampForPath();
   const logDir = path.resolve(
-    process.env.AUROTRONE_DOCKER_ALL_LOG_DIR ||
+    process.env.MAX_DOCKER_ALL_LOG_DIR ||
       path.join(ROOT_DIR, ".artifacts/docker-tests", runId),
   );
 
   const baseEnv = commandEnv({
-    AUROTRONE_DOCKER_E2E_REPO_ROOT: ROOT_DIR,
-    AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR: HARNESS_ROOT_DIR,
-    AUROTRONE_LIVE_DOCKER_REPO_ROOT: ROOT_DIR,
-    AUROTRONE_DOCKER_E2E_BARE_IMAGE:
-      process.env.AUROTRONE_DOCKER_E2E_BARE_IMAGE ||
-      process.env.AUROTRONE_DOCKER_E2E_IMAGE ||
+    MAX_DOCKER_E2E_REPO_ROOT: ROOT_DIR,
+    MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR: HARNESS_ROOT_DIR,
+    MAX_LIVE_DOCKER_REPO_ROOT: ROOT_DIR,
+    MAX_DOCKER_E2E_BARE_IMAGE:
+      process.env.MAX_DOCKER_E2E_BARE_IMAGE ||
+      process.env.MAX_DOCKER_E2E_IMAGE ||
       DEFAULT_E2E_BARE_IMAGE,
-    AUROTRONE_DOCKER_E2E_FUNCTIONAL_IMAGE:
-      process.env.AUROTRONE_DOCKER_E2E_FUNCTIONAL_IMAGE ||
-      process.env.AUROTRONE_DOCKER_E2E_IMAGE ||
+    MAX_DOCKER_E2E_FUNCTIONAL_IMAGE:
+      process.env.MAX_DOCKER_E2E_FUNCTIONAL_IMAGE ||
+      process.env.MAX_DOCKER_E2E_IMAGE ||
       DEFAULT_E2E_FUNCTIONAL_IMAGE,
   });
-  baseEnv.AUROTRONE_DOCKER_E2E_IMAGE =
-    process.env.AUROTRONE_DOCKER_E2E_IMAGE || baseEnv.AUROTRONE_DOCKER_E2E_FUNCTIONAL_IMAGE;
+  baseEnv.MAX_DOCKER_E2E_IMAGE =
+    process.env.MAX_DOCKER_E2E_IMAGE || baseEnv.MAX_DOCKER_E2E_FUNCTIONAL_IMAGE;
   let summaryAttempted = false;
   const writeSummary = (summary: RunSummary) => {
     summaryAttempted = true;
@@ -2092,9 +2092,9 @@ async function main() {
       releaseProfile,
       selectedLaneNames,
       timingStore,
-      upgradeSurvivorBaselines: process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS,
-      upgradeSurvivorScenarios: process.env.AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS,
-      upgradeSurvivorTargetRoot: process.env.AUROTRONE_UPGRADE_SURVIVOR_TARGET_ROOT,
+      upgradeSurvivorBaselines: process.env.MAX_UPGRADE_SURVIVOR_BASELINE_SPECS,
+      upgradeSurvivorScenarios: process.env.MAX_UPGRADE_SURVIVOR_SCENARIOS,
+      upgradeSurvivorTargetRoot: process.env.MAX_UPGRADE_SURVIVOR_TARGET_ROOT,
       allowFrozenTargetScenarioOmissions,
     });
   if (omittedUnsupportedLaneNames.length > 0 && !allowFrozenTargetScenarioOmissions) {
@@ -2140,10 +2140,10 @@ async function main() {
   const summarySnapshot = (status: "failed" | "passed"): RunSummary => ({
     chunk: releaseChunk || undefined,
     failures,
-    image: baseEnv.AUROTRONE_DOCKER_E2E_IMAGE,
+    image: baseEnv.MAX_DOCKER_E2E_IMAGE,
     images: {
-      bare: baseEnv.AUROTRONE_DOCKER_E2E_BARE_IMAGE,
-      functional: baseEnv.AUROTRONE_DOCKER_E2E_FUNCTIONAL_IMAGE,
+      bare: baseEnv.MAX_DOCKER_E2E_BARE_IMAGE,
+      functional: baseEnv.MAX_DOCKER_E2E_FUNCTIONAL_IMAGE,
     },
     lanes: allResults,
     omittedUnsupportedLanes,
@@ -2197,8 +2197,8 @@ async function main() {
     }`,
   );
   console.log(`==> Build shared Docker images: ${buildEnabled ? "yes" : "no"}`);
-  console.log(`==> Docker E2E bare image: ${baseEnv.AUROTRONE_DOCKER_E2E_BARE_IMAGE}`);
-  console.log(`==> Docker E2E functional image: ${baseEnv.AUROTRONE_DOCKER_E2E_FUNCTIONAL_IMAGE}`);
+  console.log(`==> Docker E2E bare image: ${baseEnv.MAX_DOCKER_E2E_BARE_IMAGE}`);
+  console.log(`==> Docker E2E functional image: ${baseEnv.MAX_DOCKER_E2E_FUNCTIONAL_IMAGE}`);
   if (profile === RELEASE_PATH_PROFILE) {
     console.log(`==> Include Open WebUI: ${includeOpenWebUI ? "yes" : "no"}`);
   }
@@ -2206,7 +2206,7 @@ async function main() {
     console.log(`==> Selected lanes: ${selectedLaneNames.join(", ")}`);
   }
   console.log(`==> Docker lane timings: ${timingStore.enabled ? timingsFile : "disabled"}`);
-  console.log(`==> Live-test bundled plugins: ${baseEnv.AUROTRONE_DOCKER_BUILD_EXTENSIONS}`);
+  console.log(`==> Live-test bundled plugins: ${baseEnv.MAX_DOCKER_BUILD_EXTENSIONS}`);
   const schedulerOptions = parseSchedulerOptions(process.env, parallelism);
   const tailSchedulerOptions = parseSchedulerOptions(process.env, tailParallelism);
   console.log(
@@ -2260,14 +2260,14 @@ async function main() {
       });
     },
   );
-  if (lanesNeedAurotronePackage(scheduledLanes)) {
-    await runPhase(phases, "prepare-aurotrone-package", {}, async () => {
-      await prepareAurotronePackage(baseEnv, logDir);
+  if (lanesNeedMaxPackage(scheduledLanes)) {
+    await runPhase(phases, "prepare-max-package", {}, async () => {
+      await prepareMaxPackage(baseEnv, logDir);
     });
   } else {
-    console.log("==> Aurotrone package: not needed for selected lanes");
+    console.log("==> Max package: not needed for selected lanes");
   }
-  if (plan.needs.prepublishPluginRegistry && !baseEnv.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR) {
+  if (plan.needs.prepublishPluginRegistry && !baseEnv.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR) {
     await runPhase(phases, "prepare-prepublish-plugin-registry", {}, async () => {
       const registry = preparePrepublishPluginRegistry(
         plan,
@@ -2275,9 +2275,9 @@ async function main() {
         gitOutput(ROOT_DIR, ["rev-parse", "HEAD"]),
         rootPackageVersion(ROOT_DIR),
       );
-      baseEnv.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR = registry.dir;
-      baseEnv.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION = registry.candidateVersion;
-      baseEnv.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256 = registry.manifestSha256;
+      baseEnv.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR = registry.dir;
+      baseEnv.MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION = registry.candidateVersion;
+      baseEnv.MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256 = registry.manifestSha256;
     });
   }
 
@@ -2298,8 +2298,8 @@ async function main() {
       buildEntries.push({
         command: prepareHarnessCommand("pnpm test:docker:e2e-build", baseEnv),
         env: {
-          AUROTRONE_DOCKER_E2E_IMAGE: image,
-          AUROTRONE_DOCKER_E2E_TARGET: imageKind,
+          MAX_DOCKER_E2E_IMAGE: image,
+          MAX_DOCKER_E2E_TARGET: imageKind,
         },
         label: `shared ${imageKind} Docker E2E image once: ${image}`,
         phaseDetails: { image, imageKind },

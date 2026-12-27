@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 import Testing
 
 @Suite struct BonjourEscapesTests {
@@ -8,7 +8,7 @@ import Testing
     }
 
     @Test func decodeSpaces() {
-        #expect(BonjourEscapes.decode("Aurotrone\\032Gateway") == "Aurotrone Gateway")
+        #expect(BonjourEscapes.decode("Max\\032Gateway") == "Max Gateway")
     }
 
     @Test func decodeMultipleEscapes() {

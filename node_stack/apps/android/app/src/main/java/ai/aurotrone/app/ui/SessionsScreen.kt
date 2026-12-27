@@ -1,21 +1,21 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.PersonalSessionPinAccess
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.chat.ChatSessionPatch
-import ai.aurotrone.app.chat.SessionSnooze
-import ai.aurotrone.app.chat.isSessionRunActive
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroEmptyState
-import ai.aurotrone.app.ui.design.AuroLoadingState
-import ai.aurotrone.app.ui.design.AuroPlainIconButton
-import ai.aurotrone.app.ui.design.AuroPrimaryButton
-import ai.aurotrone.app.ui.design.AuroScaffold
-import ai.aurotrone.app.ui.design.AuroTheme
-import ai.aurotrone.app.ui.design.sessionColor
-import ai.aurotrone.app.ui.design.sessionColorNames
-import ai.aurotrone.app.ui.design.sessionColorStripe
+import ai.max.app.MainViewModel
+import ai.max.app.PersonalSessionPinAccess
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.chat.ChatSessionPatch
+import ai.max.app.chat.SessionSnooze
+import ai.max.app.chat.isSessionRunActive
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.design.AuroEmptyState
+import ai.max.app.ui.design.AuroLoadingState
+import ai.max.app.ui.design.AuroPlainIconButton
+import ai.max.app.ui.design.AuroPrimaryButton
+import ai.max.app.ui.design.AuroScaffold
+import ai.max.app.ui.design.AuroTheme
+import ai.max.app.ui.design.sessionColor
+import ai.max.app.ui.design.sessionColorNames
+import ai.max.app.ui.design.sessionColorStripe
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -638,7 +638,7 @@ private fun SessionRow(
     collapsedDescendantState?.presentationLabel()
       ?: sessionListSubtitle(
         session,
-        fallback = if (active) nativeString("Current thread") else nativeString("Aurotrone thread"),
+        fallback = if (active) nativeString("Current thread") else nativeString("Max thread"),
         nowMs = nowMs,
       )
   val metadata =
@@ -785,7 +785,7 @@ private fun SessionRow(
               Text(text = subtitle, style = AuroTheme.type.caption, color = AuroTheme.colors.textMuted, maxLines = 1)
               Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 SessionMiniTag(text = nativeString("Workspace"))
-                SessionMiniTag(text = if (active) nativeString("Current") else nativeString("Aurotrone"))
+                SessionMiniTag(text = if (active) nativeString("Current") else nativeString("Max"))
               }
             }
           }

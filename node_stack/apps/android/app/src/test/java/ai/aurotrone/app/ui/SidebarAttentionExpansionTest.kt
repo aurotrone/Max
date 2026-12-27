@@ -1,9 +1,9 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.view.inspector.WindowInspector

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private actor PendingDelay {
     private var deliveryCount = 0

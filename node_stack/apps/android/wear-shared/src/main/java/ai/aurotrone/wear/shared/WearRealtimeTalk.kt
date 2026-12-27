@@ -1,6 +1,6 @@
-package ai.aurotrone.wear.shared
+package ai.max.wear.shared
 
-import ai.aurotrone.wear.shared.WearProtocolCodec.json
+import ai.max.wear.shared.WearProtocolCodec.json
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import java.io.DataInputStream

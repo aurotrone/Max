@@ -1,4 +1,4 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

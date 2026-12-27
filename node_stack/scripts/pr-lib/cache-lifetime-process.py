@@ -92,8 +92,8 @@ def linux_scan(targets):
 
 def darwin_scan(targets):
     env = {**os.environ, "LC_ALL": "C", "TZ": "UTC0"}
-    lifetime_fds = ((7,) if env.get("AUROTRONE_PR_LIFETIME_FILE") else ()) + tuple(
-        item["fd"] for item in json.loads(env.get("AUROTRONE_PR_LIFETIME_ANCESTORS", "[]")))
+    lifetime_fds = ((7,) if env.get("MAX_PR_LIFETIME_FILE") else ()) + tuple(
+        item["fd"] for item in json.loads(env.get("MAX_PR_LIFETIME_ANCESTORS", "[]")))
     census = subprocess.run(["ps", "-axo", "pid=,uid=,lstart="], capture_output=True,
                             text=True, check=True, timeout=15, env=env, pass_fds=lifetime_fds)
     processes = {}

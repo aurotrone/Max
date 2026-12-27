@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-public enum AurotroneChatPermissionMode: String, Codable, CaseIterable, Hashable, Sendable {
+public enum MaxChatPermissionMode: String, Codable, CaseIterable, Hashable, Sendable {
     case readOnly = "read-only"
     case guarded
     case workspace
@@ -27,7 +27,7 @@ public enum AurotroneChatPermissionMode: String, Codable, CaseIterable, Hashable
     }
 }
 
-public struct AurotroneChatSessionToolOverrides: Codable, Hashable, Sendable {
+public struct MaxChatSessionToolOverrides: Codable, Hashable, Sendable {
     public var webSearch: Bool?
     public var skills: [String: Bool]
     public var mcpServers: [String: Bool]
@@ -79,7 +79,7 @@ public struct AurotroneChatSessionToolOverrides: Codable, Hashable, Sendable {
 }
 
 struct ChatComposerAddCapabilities {
-    let catalog: AurotroneChatComposerCapabilityCatalog
+    let catalog: MaxChatComposerCapabilityCatalog
     let switches: ChatComposerCapabilitySwitches
     let ownerID: String
     let rows: ChatComposerAddRows?
@@ -91,19 +91,19 @@ struct ChatComposerAddCapabilities {
 }
 
 struct ChatComposerCapabilitySwitches {
-    let overrides: AurotroneChatSessionToolOverrides
-    let confirmed: AurotroneChatViewModel.ToolOverridesState?
+    let overrides: MaxChatSessionToolOverrides
+    let confirmed: MaxChatViewModel.ToolOverridesState?
 
-    func skillEnabled(_ skill: AurotroneChatComposerSkill) -> Bool {
+    func skillEnabled(_ skill: MaxChatComposerSkill) -> Bool {
         guard skill.baseEnabled, !skill.missingDependencies, !skill.blocked else { return false }
         return self.overrides.skills[skill.key] ?? !skill.agentFiltered
     }
 
-    func connectorEnabled(_ connector: AurotroneChatComposerConnector) -> Bool {
+    func connectorEnabled(_ connector: MaxChatComposerConnector) -> Bool {
         self.overrides.mcpServers[connector.name] ?? connector.baseEnabled
     }
 
-    func toolEnabled(_ tool: AurotroneChatComposerTool, server: String) -> Bool {
+    func toolEnabled(_ tool: MaxChatComposerTool, server: String) -> Bool {
         guard tool.baseEnabled else { return false }
         if let confirmed = self.confirmed {
             return confirmed.overrides?.mcpToolsDeny[server]?.contains(tool.name) != true
@@ -112,7 +112,7 @@ struct ChatComposerCapabilitySwitches {
     }
 }
 
-public struct AurotroneChatComposerSkill: Identifiable, Equatable, Sendable {
+public struct MaxChatComposerSkill: Identifiable, Equatable, Sendable {
     public let key: String
     public let name: String
     public let description: String
@@ -144,7 +144,7 @@ public struct AurotroneChatComposerSkill: Identifiable, Equatable, Sendable {
     }
 }
 
-public struct AurotroneChatComposerTool: Identifiable, Equatable, Sendable {
+public struct MaxChatComposerTool: Identifiable, Equatable, Sendable {
     public let name: String
     public let label: String
     public let description: String
@@ -195,7 +195,7 @@ public struct AurotroneChatComposerTool: Identifiable, Equatable, Sendable {
     }
 }
 
-public enum AurotroneChatConnectorStatus: Equatable, Sendable {
+public enum MaxChatConnectorStatus: Equatable, Sendable {
     case notConnected, toolsPending, toolsListed, noTools, signInRequired, signInPending
     case error(String)
 
@@ -212,11 +212,11 @@ public enum AurotroneChatConnectorStatus: Equatable, Sendable {
     }
 }
 
-public struct AurotroneChatComposerConnector: Identifiable, Equatable, Sendable {
+public struct MaxChatComposerConnector: Identifiable, Equatable, Sendable {
     public let name: String
     public let baseEnabled: Bool
-    public let tools: [AurotroneChatComposerTool]
-    public let status: AurotroneChatConnectorStatus?
+    public let tools: [MaxChatComposerTool]
+    public let status: MaxChatConnectorStatus?
 
     public func listLabel(allowed: Bool) -> String {
         guard allowed else { return String(localized: "Blocked") }
@@ -238,8 +238,8 @@ public struct AurotroneChatComposerConnector: Identifiable, Equatable, Sendable 
     public init(
         name: String,
         baseEnabled: Bool,
-        tools: [AurotroneChatComposerTool],
-        status: AurotroneChatConnectorStatus? = nil)
+        tools: [MaxChatComposerTool],
+        status: MaxChatConnectorStatus? = nil)
     {
         self.name = name
         self.baseEnabled = baseEnabled
@@ -248,15 +248,15 @@ public struct AurotroneChatComposerConnector: Identifiable, Equatable, Sendable 
     }
 }
 
-public struct AurotroneChatComposerCapabilityCatalog: Equatable, Sendable {
+public struct MaxChatComposerCapabilityCatalog: Equatable, Sendable {
     public let sessionSettingsAvailable: Bool
     public let modelMutationAvailable: Bool
     public let effortMutationAvailable: Bool
     public let verboseMutationAvailable: Bool
     public let webSearchBaseEnabled: Bool
     public let webSearchAvailable: Bool
-    public let skills: [AurotroneChatComposerSkill]
-    public let connectors: [AurotroneChatComposerConnector]
+    public let skills: [MaxChatComposerSkill]
+    public let connectors: [MaxChatComposerConnector]
     public let skillsAvailable: Bool
     public let connectorsAvailable: Bool
     public let toolAccessAvailable: Bool
@@ -274,8 +274,8 @@ public struct AurotroneChatComposerCapabilityCatalog: Equatable, Sendable {
         verboseMutationAvailable: Bool = false,
         webSearchBaseEnabled: Bool = true,
         webSearchAvailable: Bool = false,
-        skills: [AurotroneChatComposerSkill] = [],
-        connectors: [AurotroneChatComposerConnector] = [],
+        skills: [MaxChatComposerSkill] = [],
+        connectors: [MaxChatComposerConnector] = [],
         skillsAvailable: Bool = false,
         connectorsAvailable: Bool = false,
         toolAccessAvailable: Bool = false,
@@ -312,14 +312,14 @@ struct ChatComposerAddRows: Equatable {
     let connectors: Bool
     let settings: Bool
 
-    init(_ catalog: AurotroneChatComposerCapabilityCatalog) {
+    init(_ catalog: MaxChatComposerCapabilityCatalog) {
         self.settings = catalog.sessionSettingsAvailable
         self.skills = self.settings && catalog.skillsAvailable && catalog.skills.contains(where: \.isUsable)
         self.connectors = self.settings && catalog.connectorsAvailable && !catalog.connectors.isEmpty
     }
 }
 
-extension AurotroneChatComposerSkill {
+extension MaxChatComposerSkill {
     var isUsable: Bool {
         self.baseEnabled && !self.missingDependencies && !self.blocked
     }
@@ -327,7 +327,7 @@ extension AurotroneChatComposerSkill {
 
 @MainActor
 @Observable
-final class AurotroneChatComposerCapabilityState {
+final class MaxChatComposerCapabilityState {
     enum Phase: Equatable {
         case idle
         case loading
@@ -340,7 +340,7 @@ final class AurotroneChatComposerCapabilityState {
     var mutationGeneration: UInt64 = 0
     var phase = Phase.idle
     var addRows: ChatComposerAddRows?
-    var catalog = AurotroneChatComposerCapabilityCatalog()
+    var catalog = MaxChatComposerCapabilityCatalog()
     var isMutating = false
     var notice: String?
     var errorMessage: String?

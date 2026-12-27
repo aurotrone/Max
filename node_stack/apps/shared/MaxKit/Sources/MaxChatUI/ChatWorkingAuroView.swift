@@ -61,7 +61,7 @@ struct ChatWorkingAuroView: View {
                 if self.reduceMotion || self.scenePhase != .active {
                     self.artwork(pose: .resting)
                 } else {
-                    ChatAnimatedAuro(size: self.artworkSize, color: self.tint ?? AurotroneChatTheme.accent)
+                    ChatAnimatedAuro(size: self.artworkSize, color: self.tint ?? MaxChatTheme.accent)
                         .flipsForRightToLeftLayoutDirection(true)
                         .frame(width: self.artworkSize, height: self.artworkSize)
                 }
@@ -98,9 +98,9 @@ struct ChatWorkingAuroView: View {
     private func artwork(pose: ChatWorkingAuroPose) -> some View {
         ZStack {
             ChatWorkingAuroBodyShape()
-                .fill(self.tint ?? AurotroneChatTheme.accent)
+                .fill(self.tint ?? MaxChatTheme.accent)
             ChatWorkingAuroJawShape()
-                .fill(self.tint ?? AurotroneChatTheme.accent)
+                .fill(self.tint ?? MaxChatTheme.accent)
                 .rotationEffect(.degrees(pose.jawRotation), anchor: UnitPoint(x: 8.6 / 24, y: 11 / 24))
         }
         .frame(width: self.artworkSize, height: self.artworkSize)
@@ -245,17 +245,17 @@ struct ChatWorkingStatusText: View {
         return HStack(alignment: .firstTextBaseline, spacing: 5) {
             if let status {
                 Text(verbatim: status)
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
             }
             Text(duration)
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
                 .monospacedDigit()
             if let tokensText = ChatTurnRecapText.tokens(self.outputTokens) {
                 Text("·")
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .accessibilityHidden(true)
                 Text(tokensText)
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .monospacedDigit()
             }
             if self.status == nil, let index = ChatWorkingPhrase.index(
@@ -264,9 +264,9 @@ struct ChatWorkingStatusText: View {
             {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text("·")
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                     Text(ChatWorkingPhrase.resources[index] + "…")
-                        .font(AurotroneChatTypography.caption)
+                        .font(MaxChatTypography.caption)
                 }
                 .accessibilityHidden(true)
             }
@@ -281,13 +281,13 @@ struct ChatTurnRecapRow: View {
         HStack(spacing: 7) {
             ChatWorkingAuroView(parked: true)
             Text(ChatTurnRecapText.done(runtimeMs: self.recap.runtimeMs))
-                .font(AurotroneChatTypography.caption)
+                .font(MaxChatTypography.caption)
             if let tokensText = ChatTurnRecapText.tokens(self.recap.outputTokens) {
                 Text("·")
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .accessibilityHidden(true)
                 Text(tokensText)
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
             }
         }
         .foregroundStyle(.secondary)

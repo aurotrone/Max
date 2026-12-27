@@ -1,4 +1,4 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

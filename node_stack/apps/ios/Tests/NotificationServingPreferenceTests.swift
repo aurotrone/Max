@@ -1,10 +1,10 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Synchronization
 import Testing
 import UserNotifications
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 private enum NotificationOperationProbeError: LocalizedError {
     case expected
@@ -148,7 +148,7 @@ struct NotificationServingPreferenceTests {
         defer { center.removePendingNotificationRequests(withIdentifiers: [identifier]) }
         let operation = Task { @MainActor in
             let content = UNMutableNotificationContent()
-            content.title = "Aurotrone cancellation test"
+            content.title = "Max cancellation test"
             let request = UNNotificationRequest(
                 identifier: identifier,
                 content: content,

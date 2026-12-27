@@ -2,13 +2,13 @@ import Foundation
 import GRDB
 import OSLog
 
-private let cacheLogger = Logger(subsystem: "ai.aurotrone", category: "AurotroneChatTranscriptCache")
+private let cacheLogger = Logger(subsystem: "ai.max", category: "MaxChatTranscriptCache")
 
-extension AurotroneChatSQLiteTranscriptCache {
+extension MaxChatSQLiteTranscriptCache {
     public func storeCanonicalTranscript(
         sessionKey: String,
         agentID: String?,
-        messages: [AurotroneChatMessage],
+        messages: [MaxChatMessage],
         canonicalMessageIdempotencyKeys: Set<String>) async
     {
         await self.storeCanonicalTranscript(
@@ -22,7 +22,7 @@ extension AurotroneChatSQLiteTranscriptCache {
     func storeCanonicalTranscript(
         sessionKey: String,
         agentID: String?,
-        messages: [AurotroneChatMessage],
+        messages: [MaxChatMessage],
         canonicalMessageIdempotencyKeys: Set<String>,
         confirmedOlderIDs: Set<UUID>) async
     {
@@ -62,7 +62,7 @@ extension AurotroneChatSQLiteTranscriptCache {
     public func mergeCanonicalTranscriptMessage(
         sessionKey: String,
         agentID: String?,
-        message: AurotroneChatMessage,
+        message: MaxChatMessage,
         canonicalMessageIdempotencyKey: String) async
     {
         self.observeCanonicalMessageIdempotencyKeys([canonicalMessageIdempotencyKey])
@@ -121,7 +121,7 @@ extension AurotroneChatSQLiteTranscriptCache {
     }
 }
 
-extension AurotroneChatSQLiteTranscriptCache {
+extension MaxChatSQLiteTranscriptCache {
     private struct TranscriptRecord {
         let timestamp: Double?
         let idempotencyKey: String?
@@ -148,7 +148,7 @@ extension AurotroneChatSQLiteTranscriptCache {
     private static let positionStep: Int64 = 1024
 
     private static func encodedTranscriptRecord(
-        _ message: AurotroneChatMessage,
+        _ message: MaxChatMessage,
         encoder: JSONEncoder) throws -> TranscriptRecord
     {
         try TranscriptRecord(

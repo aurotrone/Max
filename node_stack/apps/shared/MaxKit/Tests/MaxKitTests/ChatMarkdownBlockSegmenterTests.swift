@@ -4,7 +4,7 @@ import Testing
 import SwiftUI
 import UIKit
 #endif
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatMarkdownBlockSegmenterTests {
     private func segments(_ markdown: String, isComplete: Bool = true) -> [ChatMarkdownBlock] {
@@ -909,7 +909,7 @@ struct ChatMarkdownBlockSegmenterTests {
             context: .assistant,
             variant: .standard,
             typography: .thinking,
-            textColor: AurotroneChatTheme.assistantText)
+            textColor: MaxChatTheme.assistantText)
         let listView = renderer.listView(list)
         let nestedListView = listView.nestedListView(nestedList)
 
@@ -947,7 +947,7 @@ struct ChatMarkdownBlockSegmenterTests {
                 text: markdown,
                 context: .assistant,
                 variant: .standard,
-                textColor: AurotroneChatTheme.assistantText)
+                textColor: MaxChatTheme.assistantText)
                 .environment(\.dynamicTypeSize, .accessibility2)
                 .preferredColorScheme(scheme)
             let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 700))
@@ -960,7 +960,7 @@ struct ChatMarkdownBlockSegmenterTests {
 
     @Test @MainActor func `native list items reject compressed multiline heights`() {
         let samples = [
-            "The issue is not posted by an official Aurotrone organization account or a separate assistant account, so the complete author identity guidance must remain visible to the reader.",
+            "The issue is not posted by an official Max organization account or a separate assistant account, so the complete author identity guidance must remain visible to the reader.",
             "공개 이슈의 작성자에는 선택한 계정 이름이 표시되므로 회사 계정보다 개인 GitHub 계정을 사용하고 비밀번호를 공유하지 않아도 된다는 전체 안내가 화면에 보여야 합니다.",
         ]
 
@@ -971,13 +971,13 @@ struct ChatMarkdownBlockSegmenterTests {
                         text: sample,
                         context: .assistant,
                         variant: .standard,
-                        textColor: AurotroneChatTheme.assistantText)
+                        textColor: MaxChatTheme.assistantText)
                         .environment(\.dynamicTypeSize, typeSize)
                     let list = ChatMarkdownRenderer(
                         text: "- \(sample)",
                         context: .assistant,
                         variant: .standard,
-                        textColor: AurotroneChatTheme.assistantText)
+                        textColor: MaxChatTheme.assistantText)
                         .environment(\.dynamicTypeSize, typeSize)
 
                     let proseHeight = self.fittedHeight(prose, width: width)

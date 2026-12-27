@@ -1,15 +1,15 @@
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func testSystemApprovalWithRealGateway() throws {
-        let choice = ProcessInfo.processInfo.environment["AUROTRONE_IOS_SYSTEM_PROOF_DECISION"]
+        let choice = ProcessInfo.processInfo.environment["MAX_IOS_SYSTEM_PROOF_DECISION"]
         try XCTSkipUnless(choice == "deny" || choice == "allow", "Requires an isolated QA Gateway")
         self.continueAfterFailure = false
         let app = try self.launchPairedLiveGatewayApp(initialTab: "chat", initialDestination: "chat")
         let input = self.chatMessageInput(in: app)
         XCTAssertTrue(input.waitForExistence(timeout: 15))
         self.waitForEnabled(input)
-        let prompt = "tool search qa check target=aurotrone aurotrone_fixture=logging-level-info"
+        let prompt = "tool search qa check target=max max_fixture=logging-level-info"
         input.tap()
         input.typeText(prompt)
         XCTAssertEqual(input.value as? String, prompt)

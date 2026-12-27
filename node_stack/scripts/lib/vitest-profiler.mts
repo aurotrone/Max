@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { threadId } from "node:worker_threads";
 import type { TestProject } from "vitest/node";
 
-const PROFILE_ERROR_CODE = "AUROTRONE_VITEST_PROFILE_FAILED";
+const PROFILE_ERROR_CODE = "MAX_VITEST_PROFILE_FAILED";
 
 export function isVitestProfileError(error: unknown) {
   return (
@@ -19,8 +19,8 @@ export function isVitestProfileError(error: unknown) {
 
 declare module "vitest" {
   interface ProvidedContext {
-    aurotroneVitestProfileDir: string;
-    aurotroneVitestProfileRunner: string | undefined;
+    maxVitestProfileDir: string;
+    maxVitestProfileRunner: string | undefined;
   }
 }
 
@@ -30,7 +30,7 @@ export default async function setupVitestProfiles(root: TestProject) {
   state.onUnhandledError = (error) =>
     isVitestProfileError(error) || onUnhandledError?.call(state, error);
   const { normalizePath } = await import("vite");
-  const outputDir = root.getProvidedContext().aurotroneVitestProfileDir;
+  const outputDir = root.getProvidedContext().maxVitestProfileDir;
   const runner = fileURLToPath(new URL("./vitest-profile-runner.mts", import.meta.url));
   const profiler = import.meta.url;
   const preload = `data:text/javascript,${encodeURIComponent(
@@ -39,7 +39,7 @@ export default async function setupVitestProfiles(root: TestProject) {
   for (const project of root.vitest.projects) {
     if (
       project.isBrowserEnabled() ||
-      !["forks", "aurotrone-forks", "threads"].includes(project.config.pool)
+      !["forks", "max-forks", "threads"].includes(project.config.pool)
     ) {
       throw new Error("Runner profiling supports fork and thread pools only.");
     }
@@ -52,7 +52,7 @@ export default async function setupVitestProfiles(root: TestProject) {
         allowedFiles.push(file);
       }
     }
-    project.provide("aurotroneVitestProfileRunner", project.config.runner);
+    project.provide("maxVitestProfileRunner", project.config.runner);
     project.config.runner = runner;
     project.config.execArgv = [...project.config.execArgv, `--import=${preload}`];
   }
@@ -106,7 +106,7 @@ export async function startVitestProfile(outputDir: string, heap: boolean) {
   }
 }
 
-const WORKER_PROFILE = Symbol.for("aurotrone.vitestWorkerProfile");
+const WORKER_PROFILE = Symbol.for("max.vitestWorkerProfile");
 function workerProfileState() {
   return globalThis as typeof globalThis & {
     [WORKER_PROFILE]?: ReturnType<typeof startVitestProfile>;

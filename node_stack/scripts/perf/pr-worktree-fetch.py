@@ -67,7 +67,7 @@ environment = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull,
                    GIT_CONFIG_NOSYSTEM="1", GIT_TERMINAL_PROMPT="0",
                    GIT_CONFIG_PARAMETERS="'gc.auto=0' 'maintenance.auto=false'")
 for key in ("GIT_NO_LAZY_FETCH", "GIT_TRACE_PACKET", "GIT_TRACE2_EVENT",
-            "AUROTRONE_PR_GIT", "GIT_EXEC", "AUROTRONE_PR_GITHUB_SNAPSHOT_ROOT"):
+            "MAX_PR_GIT", "GIT_EXEC", "MAX_PR_GITHUB_SNAPSHOT_ROOT"):
     environment.pop(key, None)
 
 

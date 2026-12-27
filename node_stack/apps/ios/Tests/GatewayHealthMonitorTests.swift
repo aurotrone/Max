@@ -1,7 +1,7 @@
 import Foundation
 import os
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 private final class HealthMonitorCheckGate {

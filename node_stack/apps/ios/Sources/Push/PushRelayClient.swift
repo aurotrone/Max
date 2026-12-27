@@ -283,7 +283,7 @@ final class PushRelayClient: @unchecked Sendable {
     throws -> PushRelaySimulatorProofPayload? {
         guard proofPolicy == .internalSimulator else { return nil }
         #if targetEnvironment(simulator)
-        guard let secret = ProcessInfo.processInfo.environment["AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET"]?
+        guard let secret = ProcessInfo.processInfo.environment["MAX_SIMULATOR_PUSH_PROOF_SECRET"]?
             .trimmingCharacters(in: .whitespacesAndNewlines),
             !secret.isEmpty
         else {

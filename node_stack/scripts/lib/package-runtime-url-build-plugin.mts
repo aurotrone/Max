@@ -7,7 +7,7 @@ export function createPackageRuntimeUrlBuildPlugin(packageName: string) {
   const require = createRequire(import.meta.url);
   const packageRoot = path.dirname(fs.realpathSync(require.resolve(`${packageName}/package.json`)));
   return {
-    name: `aurotrone:package-runtime-url:${packageName}`,
+    name: `max:package-runtime-url:${packageName}`,
     transform: {
       filter: { ...directoryIdFilter(packageRoot, /.+\.js/u), code: "import.meta.url" },
       handler(code: string, id: string) {

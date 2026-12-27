@@ -1,17 +1,17 @@
 #if os(macOS)
-import AurotroneProtocol
+import MaxProtocol
 
-extension AurotroneChatGatewayRequests {
-    static func sessionMenuTarget(_ session: AurotroneChatSessionEntry) -> [String: AnyCodable] {
+extension MaxChatGatewayRequests {
+    static func sessionMenuTarget(_ session: MaxChatSessionEntry) -> [String: AnyCodable] {
         var params: [String: AnyCodable] = ["key": .init(session.key)]
-        if let agent = AurotroneChatSessionKey.agentID(from: session.key) ?? session.agentId {
+        if let agent = MaxChatSessionKey.agentID(from: session.key) ?? session.agentId {
             params["agentId"] = .init(agent)
         }
         return params
     }
 
     static func sessionMenu(
-        _ method: String, session: AurotroneChatSessionEntry, fields: [String: AnyCodable]) -> AurotroneChatGatewayRequest
+        _ method: String, session: MaxChatSessionEntry, fields: [String: AnyCodable]) -> MaxChatGatewayRequest
     {
         var params = self.sessionMenuTarget(session).merging(fields) { _, value in value }
         if method == "sessions.patch", let id = session.sessionId { params["expectedSessionId"] = .init(id) }

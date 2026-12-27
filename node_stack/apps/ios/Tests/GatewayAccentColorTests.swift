@@ -1,5 +1,5 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct GatewayAccentColorTests {
     @Test func `user accent wins over seam color`() {

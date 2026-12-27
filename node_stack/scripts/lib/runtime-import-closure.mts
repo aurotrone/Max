@@ -92,7 +92,7 @@ export function createRuntimeImportGraph(
   }: RuntimeImportGraphOptions = {},
 ) {
   const root = resolve(rootPath);
-  const configFileName = join(root, ".aurotrone-runtime-imports.tsconfig.json");
+  const configFileName = join(root, ".max-runtime-imports.tsconfig.json");
   const roots = new Set(
     inputs
       .filter((file) => sourceFilePattern.test(file) && (sourceImports || !isDeclaration(file)))

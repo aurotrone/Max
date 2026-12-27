@@ -5,14 +5,14 @@ import Observation
 /// `input`/`attachments` buffer only the visible key. Text with no stored
 /// draft (no store, key unresolved, load pending or unreadable, or a save
 /// that failed) stays in `draftsBySession` for this launch.
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     static let composerDraftSaveDelay: Duration = .milliseconds(300)
 
     @MainActor
     @Observable
     final class DraftStorage {
         var key: String?
-        var positions: [AurotronePendingAttachment.ID: Int] = [:]
+        var positions: [MaxPendingAttachment.ID: Int] = [:]
     }
 
     struct ComposerDraftSync {
@@ -21,23 +21,23 @@ extension AurotroneChatViewModel {
         var saveTimer: Task<Void, Never>?
         /// A send captured before its draft loaded owns that text until it settles.
         var send: Task<Void, Never>?
-        var replacementComposer: (@MainActor () -> AurotroneChatViewModel?)?
+        var replacementComposer: (@MainActor () -> MaxChatViewModel?)?
         var pendingText: (revision: UInt64, text: String, isWriting: Bool)?
         var savedRevision: UInt64?
         /// Switch-away saves still in flight or failed; their text stays in `draftsBySession`.
         var unsavedDrafts: [String: (revision: UInt64, move: NewChatComposer?)] = [:]
         /// Restored text newer than the stored row, which it replaces when the load lands.
         var replacesStoredDraftKey: String?
-        var insertingAttachmentIDs: Set<AurotronePendingAttachment.ID> = []
+        var insertingAttachmentIDs: Set<MaxPendingAttachment.ID> = []
         var isApplying = false
     }
 
     struct NewChatComposer {
         let draft: NewChatDraft?
         let input: String
-        let excerpt: AurotroneChatReplyTarget?
+        let excerpt: MaxChatReplyTarget?
         let mentions: [ChatMentionPick]
-        let attachments: [AurotronePendingAttachment]
+        let attachments: [MaxPendingAttachment]
         let storage: DraftStorage
         let revision: UInt64
     }
@@ -53,7 +53,7 @@ extension AurotroneChatViewModel {
             revision: self.composerRevisionsBySession[self.visibleComposerKey, default: 0])
     }
 
-    public func inheritNewChatDraft(from previous: AurotroneChatViewModel) {
+    public func inheritNewChatDraft(from previous: MaxChatViewModel) {
         guard previous.isTransportDetached, !self.isTransportDetached else { return }
         for (key, pending) in previous.composerDraftSync.unsavedDrafts {
             guard let move = pending.move, move.storage.key != key else { continue }
@@ -92,7 +92,7 @@ extension AurotroneChatViewModel {
     /// The presenter has kept the same editor across a transport replacement. Both late keystrokes
     /// and a send that gives back its in-memory draft belong to that editor.
     public func handOffComposerDraft(
-        to replacement: AurotroneChatViewModel) -> @MainActor () -> AurotroneChatViewModel?
+        to replacement: MaxChatViewModel) -> @MainActor () -> MaxChatViewModel?
     {
         replacement.input = self.input
         let resolve = replacement.composerModelResolver()
@@ -115,13 +115,13 @@ extension AurotroneChatViewModel {
     /// contract for `main`/`global` aliases. Earlier edits stay in memory and
     /// are appended to the stored draft once the key resolves.
     var durableComposerDraftKey: String? {
-        let qualifiedOwner = AurotroneChatSessionKey.agentID(from: self.sessionKey)
+        let qualifiedOwner = MaxChatSessionKey.agentID(from: self.sessionKey)
         guard qualifiedOwner ?? self.explicitSessionAgentID ?? self.activeAgentId ?? self.agentCatalog?.defaultId != nil
         else { return nil }
         let parts = self.sessionKey.split(separator: ":", maxSplits: 2)
         let alias = qualifiedOwner != nil && parts.count == 3 ? String(parts[2]) : self.sessionKey
         if ["main", "global"].contains(alias.lowercased()),
-           AurotroneChatSessionRoutingContract.parse(
+           MaxChatSessionRoutingContract.parse(
                self.agentCatalog?.sessionRoutingContract ?? self.sessionRoutingContract) == nil
         {
             return nil
@@ -248,13 +248,13 @@ extension AurotroneChatViewModel {
     func composerDraftConsumption(
         key: String,
         revision: UInt64?,
-        attachments: [AurotronePendingAttachment]) async -> AurotroneChatComposerDraftConsumption?
+        attachments: [MaxPendingAttachment]) async -> MaxChatComposerDraftConsumption?
     {
         guard self.composerDraftKey == key else { return nil }
         let storage = self.composerDraftStorage
         self.flushComposerDraftText()
         await self.composerDraftWrites?.value
-        return AurotroneChatComposerDraftConsumption(
+        return MaxChatComposerDraftConsumption(
             draftKey: storage.key ?? key,
             revision: revision,
             attachmentPositions: attachments.compactMap { storage.positions[$0.id] })
@@ -305,7 +305,7 @@ extension AurotroneChatViewModel {
     }
 
     /// The enqueue transaction already removed the attachments it consumed.
-    func noteComposerDraftConsumed(_ consumption: AurotroneChatComposerDraftConsumption) {
+    func noteComposerDraftConsumed(_ consumption: MaxChatComposerDraftConsumption) {
         let key = consumption.draftKey
         if let revision = consumption.revision {
             self.retireQueuedDraftText(key: key, revision: revision)
@@ -345,11 +345,11 @@ extension AurotroneChatViewModel {
     /// draft beside its row. Another composer bound to the same key (a second
     /// macOS window) keeps last-writer-wins.
     func moveOutboxCommandToComposerDraft(
-        _ command: AurotroneChatOutboxCommand,
+        _ command: MaxChatOutboxCommand,
         key: String,
-        restoring failure: AurotroneChatOutboxRetryExpectation?,
+        restoring failure: MaxChatOutboxRetryExpectation?,
         notice: String?,
-        isStillAllowed: @escaping @MainActor () -> Bool) async -> AurotroneChatOutboxMoveResult
+        isStillAllowed: @escaping @MainActor () -> Bool) async -> MaxChatOutboxMoveResult
     {
         guard let store = self.composerDraftStore else { return .unavailable }
         self.flushComposerDraftText()
@@ -366,7 +366,7 @@ extension AurotroneChatViewModel {
                 let base = history.draftForSessionSwitch(currentDraft: self.input)
                 history.resetNavigation()
                 self.inputHistoriesBySession[key] = history
-                let merged = AurotroneChatComposerDraft.appending(command.text, to: base)
+                let merged = MaxChatComposerDraft.appending(command.text, to: base)
                 let moved = zip(command.attachments, previews).map { stored, preview in
                     Self.pendingAttachment(stored, preview: preview)
                 }
@@ -443,7 +443,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    func composerAttachmentsChanged(from previous: [AurotronePendingAttachment]) {
+    func composerAttachmentsChanged(from previous: [MaxPendingAttachment]) {
         guard !self.composerDraftSync.isApplying else { return }
         self.clearComposerNotice()
         guard let store = self.composerDraftStore, !self.isTransportDetached,
@@ -464,11 +464,11 @@ extension AurotroneChatViewModel {
         }
     }
 
-    private func persistComposerDraftAttachment(_ attachment: AurotronePendingAttachment, key: String) {
+    private func persistComposerDraftAttachment(_ attachment: MaxPendingAttachment, key: String) {
         guard let store = self.composerDraftStore,
               self.composerDraftSync.insertingAttachmentIDs.insert(attachment.id).inserted
         else { return }
-        let stored = AurotroneChatOutboxAttachment(
+        let stored = MaxChatOutboxAttachment(
             type: attachment.type,
             mimeType: attachment.mimeType,
             fileName: attachment.fileName,
@@ -540,9 +540,9 @@ extension AurotroneChatViewModel {
     /// appended to the stored draft, never overwritten by it. Text restored
     /// from a switch-away save is newer than the row, so it replaces the row.
     private func applyLoadedComposerDraft(
-        _ draft: AurotroneChatComposerDraft,
+        _ draft: MaxChatComposerDraft,
         key: String,
-        previews: [AurotronePlatformImage?])
+        previews: [MaxPlatformImage?])
     {
         var history = self.inputHistoriesBySession[key] ?? ChatInputHistory()
         let typed = history.draftForSessionSwitch(currentDraft: self.input)
@@ -561,7 +561,7 @@ extension AurotroneChatViewModel {
         let textChanged = !text.utf8.elementsEqual(draft.text.utf8)
         self.composerRevisionsBySession[key] = textChanged ? revision &+ 1 : revision
         self.composerDraftSync.savedRevision = draft.revision
-        var positions: [AurotronePendingAttachment.ID: Int] = [:]
+        var positions: [MaxPendingAttachment.ID: Int] = [:]
         let loaded = zip(draft.attachments, previews).map { stored, preview in
             let attachment = Self.pendingAttachment(stored.attachment, preview: preview)
             positions[attachment.id] = stored.position
@@ -591,7 +591,7 @@ extension AurotroneChatViewModel {
 
     @concurrent
     private nonisolated static func composerPreviews(
-        for attachments: [AurotroneChatOutboxAttachment]) async -> [AurotronePlatformImage?]
+        for attachments: [MaxChatOutboxAttachment]) async -> [MaxPlatformImage?]
     {
         attachments.map { stored in
             guard !Task.isCancelled, stored.mimeType.hasPrefix("image/") else { return nil }
@@ -600,10 +600,10 @@ extension AurotroneChatViewModel {
     }
 
     private static func pendingAttachment(
-        _ stored: AurotroneChatOutboxAttachment,
-        preview: AurotronePlatformImage?) -> AurotronePendingAttachment
+        _ stored: MaxChatOutboxAttachment,
+        preview: MaxPlatformImage?) -> MaxPendingAttachment
     {
-        AurotronePendingAttachment(
+        MaxPendingAttachment(
             url: nil,
             data: stored.data,
             fileName: stored.fileName,
@@ -613,7 +613,7 @@ extension AurotroneChatViewModel {
             durationSeconds: stored.durationSeconds)
     }
 
-    private func applyComposerDraft(text: String, attachments: [AurotronePendingAttachment]) {
+    private func applyComposerDraft(text: String, attachments: [MaxPendingAttachment]) {
         self.isApplyingRecalledInput = true
         self.composerDraftSync.isApplying = true
         self.input = text

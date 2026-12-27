@@ -1,7 +1,7 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.chat.ChatComposerOwner
-import ai.aurotrone.app.i18n.nativeString
+import ai.max.app.chat.ChatComposerOwner
+import ai.max.app.i18n.nativeString
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -31,29 +31,29 @@ import java.security.MessageDigest
 import java.util.UUID
 
 internal const val actionOpenConversationNotification =
-  "ai.aurotrone.app.action.OPEN_CONVERSATION_NOTIFICATION"
+  "ai.max.app.action.OPEN_CONVERSATION_NOTIFICATION"
 internal const val actionConsumeConversationNotification =
-  "ai.aurotrone.app.action.CONSUME_CONVERSATION_NOTIFICATION"
+  "ai.max.app.action.CONSUME_CONVERSATION_NOTIFICATION"
 internal const val actionReplyConversationNotification =
-  "ai.aurotrone.app.action.REPLY_CONVERSATION_NOTIFICATION"
+  "ai.max.app.action.REPLY_CONVERSATION_NOTIFICATION"
 
-private const val extraGatewayStableId = "ai.aurotrone.app.extra.CONVERSATION_GATEWAY_ID"
-private const val extraAgentId = "ai.aurotrone.app.extra.CONVERSATION_AGENT_ID"
-private const val extraSessionKey = "ai.aurotrone.app.extra.CONVERSATION_SESSION_KEY"
-private const val extraRunId = "ai.aurotrone.app.extra.CONVERSATION_RUN_ID"
-private const val extraLaunchToken = "ai.aurotrone.app.extra.CONVERSATION_LAUNCH_TOKEN"
-private const val extraPublicationGeneration = "ai.aurotrone.app.extra.CONVERSATION_PUBLICATION_GENERATION"
-private const val remoteInputReply = "ai.aurotrone.app.remote_input.CONVERSATION_REPLY"
-private const val notificationIntentScheme = "aurotrone"
+private const val extraGatewayStableId = "ai.max.app.extra.CONVERSATION_GATEWAY_ID"
+private const val extraAgentId = "ai.max.app.extra.CONVERSATION_AGENT_ID"
+private const val extraSessionKey = "ai.max.app.extra.CONVERSATION_SESSION_KEY"
+private const val extraRunId = "ai.max.app.extra.CONVERSATION_RUN_ID"
+private const val extraLaunchToken = "ai.max.app.extra.CONVERSATION_LAUNCH_TOKEN"
+private const val extraPublicationGeneration = "ai.max.app.extra.CONVERSATION_PUBLICATION_GENERATION"
+private const val remoteInputReply = "ai.max.app.remote_input.CONVERSATION_REPLY"
+private const val notificationIntentScheme = "max"
 private const val notificationIntentAuthority = "conversation-notification"
 private const val notificationIntentOpenPath = "open"
 private const val notificationIntentReplyPath = "reply-v2"
 private const val legacyNotificationIntentReplyPath = "reply"
-private const val conversationChannelId = "aurotrone.chat.replies"
+private const val conversationChannelId = "max.chat.replies"
 private const val conversationNotificationId = 1
-private const val conversationNotificationTagPrefix = "aurotrone.chat."
-private const val conversationShortcutPrefix = "aurotrone-chat-"
-private const val conversationGroup = "aurotrone.chat"
+private const val conversationNotificationTagPrefix = "max.chat."
+private const val conversationShortcutPrefix = "max-chat-"
+private const val conversationGroup = "max.chat"
 private const val replyTimeoutMs = 5_000L
 private const val replyRecoveryTimeoutMs = 1_000L
 private const val maxTargetPartLength = 2_048
@@ -368,7 +368,7 @@ internal class ConversationReplyNotifier(
         val style =
           NotificationCompat
             .MessagingStyle(Person.Builder().setName(nativeString("You")).build())
-            .setConversationTitle(nativeString("Aurotrone"))
+            .setConversationTitle(nativeString("Max"))
             .setGroupConversation(false)
             .addMessage(text, System.currentTimeMillis(), assistant)
         post(
@@ -446,7 +446,7 @@ internal class ConversationReplyNotifier(
       conversationGenerationRequestCode,
       Intent()
         .setClass(context, ConversationReplyReceiver::class.java)
-        .setAction("ai.aurotrone.app.action.CONVERSATION_PUBLICATION_GENERATION")
+        .setAction("ai.max.app.action.CONVERSATION_PUBLICATION_GENERATION")
         .setData("$notificationIntentScheme://$notificationIntentAuthority/generation/${target.conversationDigest}".toUri()),
       flags or PendingIntent.FLAG_IMMUTABLE,
     )
@@ -462,7 +462,7 @@ internal class ConversationReplyNotifier(
       .setCategory(NotificationCompat.CATEGORY_MESSAGE)
       .setPriority(NotificationCompat.PRIORITY_HIGH)
       .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-      .setContentTitle(nativeString("Aurotrone"))
+      .setContentTitle(nativeString("Max"))
       .setContentIntent(contentIntent)
       .setPublicVersion(publicVersion(contentIntent))
       .addExtras(Bundle().apply { putParcelable(extraPublicationGeneration, generation) })
@@ -477,7 +477,7 @@ internal class ConversationReplyNotifier(
     NotificationCompat
       .Builder(context, conversationChannelId)
       .setSmallIcon(R.mipmap.ic_launcher)
-      .setContentTitle(nativeString("Aurotrone"))
+      .setContentTitle(nativeString("Max"))
       .setContentText(nativeString("Chat"))
       .setContentIntent(contentIntent)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -502,7 +502,7 @@ internal class ConversationReplyNotifier(
     val remoteInput =
       RemoteInput
         .Builder(remoteInputReply)
-        .setLabel(nativeString("Reply to Aurotrone…"))
+        .setLabel(nativeString("Reply to Max…"))
         .build()
     return NotificationCompat.Action
       .Builder(0, nativeString("Reply"), pendingIntent)
@@ -524,7 +524,7 @@ internal class ConversationReplyNotifier(
     val shortcut =
       ShortcutInfoCompat
         .Builder(context, target.shortcutId)
-        .setShortLabel(nativeString("Aurotrone"))
+        .setShortLabel(nativeString("Max"))
         .setLongLived(true)
         .setPerson(assistantPerson())
         .setLocusId(LocusIdCompat(target.shortcutId))
@@ -537,7 +537,7 @@ internal class ConversationReplyNotifier(
   private fun assistantPerson(): Person =
     Person
       .Builder()
-      .setName(nativeString("Aurotrone"))
+      .setName(nativeString("Max"))
       .setBot(true)
       .build()
 
@@ -618,10 +618,10 @@ class ConversationReplyReceiver : BroadcastReceiver() {
         val notifier = ConversationReplyNotifier(context.applicationContext)
         runCatching {
           if (!notifier.completeReply(notificationReply, reply, outcome, isCurrent)) {
-            Log.i("Aurotrone", "Inline Reply ${outcome.name}: notification update skipped")
+            Log.i("Max", "Inline Reply ${outcome.name}: notification update skipped")
           }
         }.onFailure {
-          Log.w("Aurotrone", "Inline Reply notification update failed")
+          Log.w("Max", "Inline Reply notification update failed")
         }
       } finally {
         pendingResult.finish()

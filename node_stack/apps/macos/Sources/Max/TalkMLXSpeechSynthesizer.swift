@@ -1,7 +1,7 @@
 import Dispatch
 import Foundation
-import AurotroneKit
-import AurotroneMLXTTSProtocol
+import MaxKit
+import MaxMLXTTSProtocol
 import OSLog
 import Subprocess
 
@@ -34,7 +34,7 @@ actor TalkMLXSpeechSynthesizer {
         observesMemoryPressure: true)
     static let defaultModelRepo = "mlx-community/Soprano-80M-bf16"
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "talk.mlx")
+    private let logger = Logger(subsystem: "ai.max", category: "talk.mlx")
     private let transportFactory: MLXTTSTransportFactory
     private let idleDuration: Duration
     private let cancelGraceDuration: Duration
@@ -425,7 +425,7 @@ actor TalkMLXSpeechSynthesizer {
 
     fileprivate static func helperInvocation() -> HelperInvocation {
         let fileManager = FileManager.default
-        if let override = ProcessInfo.processInfo.environment["AUROTRONE_MLX_TTS_BIN"], !override.isEmpty {
+        if let override = ProcessInfo.processInfo.environment["MAX_MLX_TTS_BIN"], !override.isEmpty {
             return HelperInvocation(
                 executableURL: URL(fileURLWithPath: override),
                 argumentPrefix: [],
@@ -433,7 +433,7 @@ actor TalkMLXSpeechSynthesizer {
         }
 
         if let executableDir = Bundle.main.executableURL?.deletingLastPathComponent() {
-            let bundled = executableDir.appendingPathComponent("aurotrone-mlx-tts")
+            let bundled = executableDir.appendingPathComponent("max-mlx-tts")
             if fileManager.isExecutableFile(atPath: bundled.path) {
                 return HelperInvocation(
                     executableURL: bundled,
@@ -444,8 +444,8 @@ actor TalkMLXSpeechSynthesizer {
 
         return HelperInvocation(
             executableURL: URL(fileURLWithPath: "/usr/bin/env"),
-            argumentPrefix: ["aurotrone-mlx-tts"],
-            displayName: "aurotrone-mlx-tts")
+            argumentPrefix: ["max-mlx-tts"],
+            displayName: "max-mlx-tts")
     }
 }
 

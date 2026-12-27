@@ -3,12 +3,12 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { shellEscapeBackslash as shellQuote } from "../src/shared/shell-quote.ts";
 import { readDockerE2eJsonArtifact } from "./lib/docker-e2e-json-artifacts.mts";
 import { groupBy } from "./lib/group-by.mts";
 
-const DEFAULT_WORKFLOW = "aurotrone-live-and-e2e-checks-reusable.yml";
+const DEFAULT_WORKFLOW = "max-live-and-e2e-checks-reusable.yml";
 
 const REUSE_INPUT_KEYS = [
   "bareImage",
@@ -191,7 +191,7 @@ function ghWorkflowCommand(
   workflow: string,
   reuseInputs: ReuseInputs = {},
 ): string {
-  const workflowRef = process.env.AUROTRONE_DOCKER_E2E_WORKFLOW_REF;
+  const workflowRef = process.env.MAX_DOCKER_E2E_WORKFLOW_REF;
   const releasePath = lanes.some(laneNeedsReleasePath);
   const fields = [
     "gh workflow run",
@@ -428,7 +428,7 @@ function safePathSegment(value: string): string {
 
 function defaultOutputDir(input: string): string {
   return fs.mkdtempSync(
-    path.join(os.tmpdir(), `aurotrone-docker-e2e-rerun-${safePathSegment(input)}-`),
+    path.join(os.tmpdir(), `max-docker-e2e-rerun-${safePathSegment(input)}-`),
   );
 }
 

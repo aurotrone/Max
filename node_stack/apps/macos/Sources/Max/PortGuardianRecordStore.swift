@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import AurotroneNativeState
+import MaxNativeState
 
 struct PortGuardianStoreError: Error, LocalizedError, Sendable {
     let message: String
@@ -15,7 +15,7 @@ struct PortGuardianStoreError: Error, LocalizedError, Sendable {
 }
 
 /// Host-global SQLite ledger for SSH tunnels spawned by macOS app instances.
-/// This intentionally ignores AUROTRONE_STATE_DIR: prod, dev, and profile-specific
+/// This intentionally ignores MAX_STATE_DIR: prod, dev, and profile-specific
 /// app processes must share one orphan-recovery owner for machine-local ports.
 final class PortGuardianRecordStore: @unchecked Sendable {
     typealias LegacyRecordResolver = (
@@ -36,20 +36,20 @@ final class PortGuardianRecordStore: @unchecked Sendable {
         let data: Data
     }
 
-    private let database: AurotroneNativeStateSQLite
+    private let database: MaxNativeStateSQLite
     private let legacyLockDescriptor: Int32?
     private let legacyCoordinationLock = NSLock()
     private let removeLegacySource: @Sendable (URL) throws -> Void
 
     static var liveRootURL: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return base.appendingPathComponent("Aurotrone", isDirectory: true)
+        return base.appendingPathComponent("Max", isDirectory: true)
     }
 
     static var liveDatabaseURL: URL {
         self.liveRootURL
             .appendingPathComponent("state", isDirectory: true)
-            .appendingPathComponent("aurotrone.sqlite", isDirectory: false)
+            .appendingPathComponent("max.sqlite", isDirectory: false)
     }
 
     static var liveLegacyRecordURL: URL {
@@ -68,9 +68,9 @@ final class PortGuardianRecordStore: @unchecked Sendable {
         }) throws
     {
         let legacyLockDescriptor = try legacyLockURL.map(Self.openLegacyLock)
-        let database: AurotroneNativeStateSQLite
+        let database: MaxNativeStateSQLite
         do {
-            database = try AurotroneNativeStateSQLite(databaseURL: databaseURL)
+            database = try MaxNativeStateSQLite(databaseURL: databaseURL)
             try database.withImmediateTransaction {
                 try database.ensureCanonicalTable(.macosPortGuardianRecords)
             }
@@ -281,7 +281,7 @@ final class PortGuardianRecordStore: @unchecked Sendable {
     }
 
     private static func decodeRecord(
-        _ statement: AurotroneNativeStateSQLiteStatement) throws -> PortGuardian.Record
+        _ statement: MaxNativeStateSQLiteStatement) throws -> PortGuardian.Record
     {
         guard statement.valueType(at: 0) == .integer,
               statement.valueType(at: 1) == .integer,
@@ -348,7 +348,7 @@ final class PortGuardianRecordStore: @unchecked Sendable {
 
     private static func bind(
         _ record: PortGuardian.Record,
-        to statement: AurotroneNativeStateSQLiteStatement) throws
+        to statement: MaxNativeStateSQLiteStatement) throws
     {
         try statement.bindInt64(Int64(record.pid), at: 1)
         try statement.bindInt64(Int64(record.port), at: 2)
@@ -366,7 +366,7 @@ final class PortGuardianRecordStore: @unchecked Sendable {
     }
 
     private static func storeError(_ error: Error) -> Error {
-        if let error = error as? AurotroneNativeStateError {
+        if let error = error as? MaxNativeStateError {
             return PortGuardianStoreError(error.message)
         }
         return error

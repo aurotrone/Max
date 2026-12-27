@@ -1,6 +1,6 @@
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func testSystemApprovalDark() async throws {
         try await self.exerciseSystemApproval(appearance: "dark")
     }
@@ -8,7 +8,7 @@ extension AurotroneSnapshotUITests {
     /// The test Gateway has an isolated, inert proposal. Its RPC reply, not the tap, determines the result.
     func exerciseSystemApproval(appearance: String) async throws {
         let environment = ProcessInfo.processInfo.environment
-        guard let fixture = environment["AUROTRONE_IOS_ATTENTION_FIXTURE_URL"].flatMap(URL.init(string:)) else {
+        guard let fixture = environment["MAX_IOS_ATTENTION_FIXTURE_URL"].flatMap(URL.init(string:)) else {
             throw XCTSkip("Requires the isolated sidebar attention test Gateway")
         }
         self.continueAfterFailure = false
@@ -91,7 +91,7 @@ extension AurotroneSnapshotUITests {
     }
 
     func testSystemApprovalFromSettings() async throws {
-        guard let fixture = ProcessInfo.processInfo.environment["AUROTRONE_IOS_ATTENTION_FIXTURE_URL"]
+        guard let fixture = ProcessInfo.processInfo.environment["MAX_IOS_ATTENTION_FIXTURE_URL"]
             .flatMap(URL.init(string:)) else { throw XCTSkip("Requires the isolated sidebar attention test Gateway") }
         let app = try self.launchPairedLiveGatewayApp(
             initialTab: "chat",

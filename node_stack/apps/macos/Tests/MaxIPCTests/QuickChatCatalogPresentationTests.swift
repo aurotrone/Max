@@ -1,10 +1,10 @@
 import AppKit
 import CoreGraphics
-import AurotroneChatUI
+import MaxChatUI
 import SwiftUI
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.testWaitLimit)
 @MainActor
@@ -28,7 +28,7 @@ struct QuickChatCatalogPresentationTests {
     private func checkRenderedPickerUsesCatalogAvailabilityReasoningAndSpeed() async throws {
         let application = AppKitTestSupport.application
         #expect(AppKitTestSupport.hasAccessoryActivationPolicy)
-        if ProcessInfo.processInfo.environment["AUROTRONE_TEST_QUICKCHAT_APPEARANCE"] == "dark" {
+        if ProcessInfo.processInfo.environment["MAX_TEST_QUICKCHAT_APPEARANCE"] == "dark" {
             application.appearance = NSAppearance(named: .darkAqua)
         }
         let fixture = QuickChatCatalogFixture()
@@ -224,7 +224,7 @@ struct QuickChatCatalogPresentationTests {
                 #expect(!menu.items.contains { $0.title == "Session default" })
                 #expect(model.displayedModelSelectionID == nil)
             }
-            model.selectModel(AurotroneChatViewModel.defaultModelSelectionID)
+            model.selectModel(MaxChatViewModel.defaultModelSelectionID)
             #expect(!model.isUpdatingModel, "An old reset action cannot bypass a null permitted default")
             try await TestWait.observed("settled model controls") {
                 !model.isUpdatingModel && !model.isLoadingModelControls
@@ -317,8 +317,8 @@ struct QuickChatCatalogPresentationTests {
 
     private func captureEffortPopover(_ window: NSWindow, name: String) async throws {
         let environment = ProcessInfo.processInfo.environment
-        guard environment["AUROTRONE_TEST_QUICKCHAT_EXTERNAL_CAPTURE"] == "1",
-              let directory = environment["AUROTRONE_TEST_MENU_CAPTURE_DIR"] else { return }
+        guard environment["MAX_TEST_QUICKCHAT_EXTERNAL_CAPTURE"] == "1",
+              let directory = environment["MAX_TEST_MENU_CAPTURE_DIR"] else { return }
         try await AppKitTestSupport.recordCompositedWindow(
             window, name: name, directory: URL(fileURLWithPath: directory, isDirectory: true))
     }

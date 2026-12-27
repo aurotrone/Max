@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 struct ShareGatewayRelayPairingTests {
     @Test(.stateDirectoryIsolated)
@@ -280,7 +280,7 @@ struct ShareGatewayRelayPairingTests {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "aurotrone-ios",
+                clientId: "max-ios",
                 clientMode: "ui",
                 clientDisplayName: "Paired iPad",
                 deviceAuthGatewayID: gatewayID),

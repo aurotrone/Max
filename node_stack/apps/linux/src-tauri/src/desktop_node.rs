@@ -1,5 +1,5 @@
 //! The companion owns a desktop-only CLI node; the CLI owns pairing and streaming.
-use crate::cli::AurotroneCli;
+use crate::cli::MaxCli;
 use crate::desktop_node_process::DesktopNodeProcess;
 use crate::gateway_profiles::GatewayProfiles;
 use crate::gateway_ws::{GatewayClient, GatewayGeneration, GatewayWsConfig};
@@ -124,7 +124,7 @@ impl DesktopNode {
             .desired
             .stopping
         {
-            return Err("Aurotrone is quitting.".into());
+            return Err("Max is quitting.".into());
         }
         let result = self.profiles.set_desktop_sharing_enabled(enabled);
         let mut shared = self
@@ -153,7 +153,7 @@ impl DesktopNode {
         match self.sender.try_send(()) {
             Ok(()) | Err(mpsc::TrySendError::Full(())) => Ok(()),
             Err(mpsc::TrySendError::Disconnected(())) => {
-                Err("Desktop sharing stopped unexpectedly. Restart Aurotrone.".into())
+                Err("Desktop sharing stopped unexpectedly. Restart Max.".into())
             }
         }
     }
@@ -264,7 +264,7 @@ fn run(
                     };
                     redactions = secrets;
                     diagnostic_tail.clear();
-                    command.env("AUROTRONE_NO_RESPAWN", "1");
+                    command.env("MAX_NO_RESPAWN", "1");
                     let generation = desired.target.as_ref().expect("prepared desktop route").0;
                     let started = app
                         .state::<GatewayClient>()
@@ -344,8 +344,8 @@ fn prepare(
             return Ok((false, None));
         }
     }
-    let cli = AurotroneCli::locate().map_err(|_| {
-        "Install or update the local Aurotrone CLI to prepare desktop sharing.".to_string()
+    let cli = MaxCli::locate().map_err(|_| {
+        "Install or update the local Max CLI to prepare desktop sharing.".to_string()
     })?;
     let mut probe = |args: &[&str]| {
         let command = cli.command(args).map_err(|error| error.to_string())?;
@@ -353,11 +353,11 @@ fn prepare(
             .ok_or_else(|| "Desktop sharing setup was superseded.".to_string())
     };
     if !probe(&["--version"])?.status.success() {
-        return Err("Install or update the local Aurotrone CLI to prepare desktop sharing.".into());
+        return Err("Install or update the local Max CLI to prepare desktop sharing.".into());
     }
     let config_file_output = probe(&["config", "file", "--json"])?;
     if !config_file_output.status.success() {
-        return Err("Could not resolve this computer's config file. Run aurotrone config file --json and try again.".into());
+        return Err("Could not resolve this computer's config file. Run max config file --json and try again.".into());
     }
     let config_file: Value = serde_json::from_slice(&config_file_output.stdout)
         .map_err(|_| "The local CLI returned an invalid config path.")?;
@@ -393,14 +393,14 @@ fn prepare(
     command
         .env_remove("CF_ACCESS_CLIENT_ID")
         .env_remove("CF_ACCESS_CLIENT_SECRET")
-        .env("AUROTRONE_STATE_DIR", state_dir)
-        .env("AUROTRONE_CONFIG_PATH", config_path)
+        .env("MAX_STATE_DIR", state_dir)
+        .env("MAX_CONFIG_PATH", config_path)
         .env(
-            "AUROTRONE_GATEWAY_TOKEN",
+            "MAX_GATEWAY_TOKEN",
             target.token.as_deref().unwrap_or(""),
         )
         .env(
-            "AUROTRONE_GATEWAY_PASSWORD",
+            "MAX_GATEWAY_PASSWORD",
             target.password.as_deref().unwrap_or(""),
         );
     let secrets = [&target.token, &target.password]
@@ -414,7 +414,7 @@ fn prepare(
 
 fn resolve_desktop_enabled(output: &Output) -> Result<bool, String> {
     let value: Value = serde_json::from_slice(&output.stdout).map_err(|_| {
-        "The local CLI returned invalid desktop settings. Update Aurotrone and try again."
+        "The local CLI returned invalid desktop settings. Update Max and try again."
     })?;
     if output.status.success() {
         return value
@@ -431,7 +431,7 @@ fn resolve_desktop_enabled(output: &Output) -> Result<bool, String> {
     {
         return Ok(true);
     }
-    Err("Could not resolve desktop sharing config. Run aurotrone config get desktop.host.enabled --json to fix the reported config error.".into())
+    Err("Could not resolve desktop sharing config. Run max config get desktop.host.enabled --json to fix the reported config error.".into())
 }
 
 fn node_arguments(target: &GatewayWsConfig) -> Result<Vec<String>, String> {
@@ -554,7 +554,7 @@ mod tests {
         )
         .unwrap();
         let root = Path::new("app-state");
-        let config = Path::new("profile/aurotrone.json");
+        let config = Path::new("profile/max.json");
         assert_eq!(
             node_state_dir(root, config, &first),
             node_state_dir(root, config, &recovered)
@@ -571,7 +571,7 @@ mod tests {
         );
         assert_ne!(
             node_state_dir(root, config, &first),
-            node_state_dir(root, Path::new("other/aurotrone.json"), &first)
+            node_state_dir(root, Path::new("other/max.json"), &first)
         );
         assert_ne!(
             node_state_dir(root, config, "wss://studio.example/team"),

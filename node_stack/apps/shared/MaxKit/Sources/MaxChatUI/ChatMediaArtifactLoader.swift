@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
-public enum AurotroneChatMediaArtifactLoader {
+public enum MaxChatMediaArtifactLoader {
     public enum LoadError: Error, Equatable {
         case invalidSource
         case invalidResponse
@@ -15,11 +15,11 @@ public enum AurotroneChatMediaArtifactLoader {
 
     public static func load(
         response: ArtifactsDownloadResult,
-        kind: AurotroneChatMediaKind,
-        playback: AurotroneChatPlaybackMode?,
+        kind: MaxChatMediaKind,
+        playback: MaxChatPlaybackMode?,
         ifNoneMatch: String? = nil,
         identifyBufferedMedia: (@Sendable (Data) -> String?)? = nil,
-        source: @Sendable (String) async throws -> Source) async throws -> AurotroneChatLoadedMedia
+        source: @Sendable (String) async throws -> Source) async throws -> MaxChatLoadedMedia
     {
         let declaredMIME = response.artifact.mimetype?.lowercased()
         if playback != .transcode,
@@ -32,14 +32,14 @@ public enum AurotroneChatMediaArtifactLoader {
                   let data = Data(base64Encoded: encoded)
             else { throw LoadError.invalidResponse }
             guard data.count <= kind.maximumDownloadBytes else { throw LoadError.payloadTooLarge }
-            return .data(AurotroneChatMediaData(data: data, mimeType: declaredMIME))
+            return .data(MaxChatMediaData(data: data, mimeType: declaredMIME))
         }
 
         let source = try await source(response.url?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
         let canStream = source.allowsStreaming && kind == .video &&
             source.url.scheme?.lowercased() == "https" && declaredMIME.map(kind.acceptsMIMEType) == true
         if canStream, playback != .transcode, let declaredMIME {
-            return .stream(AurotroneChatMediaStream(
+            return .stream(MaxChatMediaStream(
                 url: source.url, mimeType: declaredMIME, sizeBytes: response.artifact.sizebytes))
         }
 
@@ -68,11 +68,11 @@ public enum AurotroneChatMediaArtifactLoader {
             mimeType = declared
         }
         if canStream {
-            return .stream(AurotroneChatMediaStream(
+            return .stream(MaxChatMediaStream(
                 url: source.url, mimeType: mimeType, sizeBytes: response.artifact.sizebytes))
         }
         guard data.count <= kind.maximumDownloadBytes else { throw LoadError.payloadTooLarge }
-        return .data(AurotroneChatMediaData(
+        return .data(MaxChatMediaData(
             data: data,
             mimeType: mimeType,
             etag: http.value(forHTTPHeaderField: "ETag")))

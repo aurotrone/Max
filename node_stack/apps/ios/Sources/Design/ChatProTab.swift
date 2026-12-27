@@ -1,7 +1,7 @@
 import AVFAudio
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import SwiftUI
 
 struct ChatProTab: View {
@@ -22,7 +22,7 @@ struct ChatProTab: View {
     /// RootTabs provides the Sessions pull; nil in a subagent's chat, which keeps the pull off.
     @Environment(\.openAuroChatEndPull) private var sessionsEndPull
     @Environment(ChatEndPullHandoff.self) private var endPullHandoff: ChatEndPullHandoff?
-    private func chatTraceDisplayOptions(reasoningVisible: Bool) -> AurotroneChatDisplayOptions {
+    private func chatTraceDisplayOptions(reasoningVisible: Bool) -> MaxChatDisplayOptions {
         ChatPreferences.displayOptions(
             reasoning: self.showsReasoning,
             toolCalls: self.showsToolCalls,
@@ -31,7 +31,7 @@ struct ChatProTab: View {
             reasoningVisible: reasoningVisible)
     }
 
-    private var viewModel: AurotroneChatViewModel? {
+    private var viewModel: MaxChatViewModel? {
         self.appModel.chatPresentation.viewModel
     }
 
@@ -66,7 +66,7 @@ struct ChatProTab: View {
                 defer { if self.sideChatRequest == id { self.sideChatRequest = nil } }
                 do {
                     let data = try await self.appModel.operatorSession.request(request, ifCurrentRoute: supported.route)
-                    let response = try JSONDecoder().decode(AurotroneChatCreateSessionResponse.self, from: data)
+                    let response = try JSONDecoder().decode(MaxChatCreateSessionResponse.self, from: data)
                     guard self.sideChatRequest == id, supported.generation == self.sideChatGeneration,
                           self.viewModel === model, model.currentSessionTarget == target else { return }
                     guard response.ok != false, !response.key.isEmpty, response.key != target.sessionKey else {
@@ -84,10 +84,10 @@ struct ChatProTab: View {
     }
 
     @State private var linkedAutomation: AutomationLinkTarget?
-    @State private var linkedSession: AurotroneChatSessionLink?
-    @State private var unavailableSessionLinks: Set<AurotroneChatSessionLink> = []
-    var selectLinkedSession: ((AurotroneChatSessionEntry) -> Void)?
-    var openSessionDashboard: ((AurotroneChatSessionTarget) -> Void)?
+    @State private var linkedSession: MaxChatSessionLink?
+    @State private var unavailableSessionLinks: Set<MaxChatSessionLink> = []
+    var selectLinkedSession: ((MaxChatSessionEntry) -> Void)?
+    var openSessionDashboard: ((MaxChatSessionTarget) -> Void)?
     @State private var checkoutChanges: (read: ChatInfoCheckoutRead, value: ChatInfoCheckoutChanges)?
     @State private var changesAvailable: ChatChangesAvailability?
 
@@ -114,11 +114,11 @@ struct ChatProTab: View {
             branch: checkout.branch)
     }
 
-    @State private var speech: AurotroneChatSpeechController?
+    @State private var speech: MaxChatSpeechController?
     var childKey: String?
     var childName: String?
     var floatingHeaderHasVerticalToolbar: Bool?
-    let headerSidebarAction: AurotroneSidebarHeaderAction?
+    let headerSidebarAction: MaxSidebarHeaderAction?
     /// Set only while no Gateway has ever been saved or connected on this device.
     let startFirstGatewaySetup: (() -> Void)?
 
@@ -127,7 +127,7 @@ struct ChatProTab: View {
             .task {
                 if self.speech == nil {
                     let gateway = self.appModel.operatorSession
-                    self.speech = AurotroneChatSpeechController { text in
+                    self.speech = MaxChatSpeechController { text in
                         try await ChatMessageSpeechClient.synthesize(text: text, gateway: gateway)
                     }
                 }
@@ -151,11 +151,11 @@ struct ChatProTab: View {
             self.isGatewayTransitionPending
     }
 
-    private var forwardedSessionAccess: AurotroneForwardedSessionAccess? {
+    private var forwardedSessionAccess: MaxForwardedSessionAccess? {
         guard self.selectLinkedSession != nil, !self.areSessionActionsDisabled, let model = self.viewModel else {
             return nil
         }
-        return AurotroneForwardedSessionAccess(generation: self.appModel.operatorAuthorityGeneration) { link in
+        return MaxForwardedSessionAccess(generation: self.appModel.operatorAuthorityGeneration) { link in
             await (try? self.appModel.readLinkedSession(link, model: model)) != nil
         }
     }
@@ -178,7 +178,7 @@ struct ChatProTab: View {
         guard let link = self.linkedSession, let model = self.viewModel else { return }
         let source = model.currentSessionTarget
         let gatewayID = self.appModel.chatTranscriptCacheGatewayID
-        let result: Result<AurotroneChatSessionEntry?, Error>
+        let result: Result<MaxChatSessionEntry?, Error>
         do {
             result = try await .success(self.appModel.readLinkedSession(link, model: model))
         } catch {
@@ -286,9 +286,9 @@ struct ChatProTab: View {
                 .chatEndPullArrival()
             }
             .task(id: self.viewModel.map(ObjectIdentifier.init)) {
-                // Screenshots start with text in the composer: `--aurotrone-composer-text <text>`.
+                // Screenshots start with text in the composer: `--max-composer-text <text>`.
                 let arguments = ProcessInfo.processInfo.arguments
-                guard let flag = arguments.firstIndex(of: "--aurotrone-composer-text"), flag + 1 < arguments.count
+                guard let flag = arguments.firstIndex(of: "--max-composer-text"), flag + 1 < arguments.count
                 else { return }
                 try? await Task.sleep(for: .seconds(3))
                 self.viewModel?.input = arguments[flag + 1]
@@ -321,7 +321,7 @@ struct ChatProTab: View {
             }
             .task(id: self.viewModel?.sessionViewers.isEmpty) {
                 // Screenshots open People without a tap once someone else has the chat open.
-                guard ProcessInfo.processInfo.arguments.contains("--aurotrone-open-people-sheet"),
+                guard ProcessInfo.processInfo.arguments.contains("--max-open-people-sheet"),
                       self.viewModel?.sessionViewers.isEmpty == false else { return }
                 self.showsPeople = true
             }
@@ -349,8 +349,8 @@ struct ChatProTab: View {
                 self.sideChatRoute = (generation, route)
             }
             .task(id: self.viewModel?.gatewayHasMultiplePeople) {
-                // Screenshots open Share without a tap: `--aurotrone-open-share-sheet`.
-                guard ProcessInfo.processInfo.arguments.contains("--aurotrone-open-share-sheet"),
+                // Screenshots open Share without a tap: `--max-open-share-sheet`.
+                guard ProcessInfo.processInfo.arguments.contains("--max-open-share-sheet"),
                       self.viewModel?.gatewayHasMultiplePeople == true else { return }
                 self.showsShare = true
             }
@@ -388,7 +388,7 @@ struct ChatProTab: View {
 
     /// Pulling up past the end of the chat is off until it is turned on in Settings > Chat; then it goes
     /// where the setting says. A choice with nothing to open from here falls back to Sessions.
-    private var endPull: AurotroneChatEndPull? {
+    private var endPull: MaxChatEndPull? {
         guard self.endPullEnabled, let sessions = self.sessionsEndPull else { return nil }
         let shortcut = ChatEndPullShortcut.destination(
             stored: self.endPullShortcut,
@@ -399,18 +399,18 @@ struct ChatProTab: View {
         case .sessions:
             return sessions
         case .mainChat:
-            return AurotroneChatEndPull(title: shortcut.title) {
+            return MaxChatEndPull(title: shortcut.title) {
                 self.handOff { self.appModel.openChat(sessionKey: nil) }
             }
         case .chatInfo:
             // The main chat's page is the agent's profile.
             let title = self.isMainChat ? String(localized: "Agent info") : shortcut.title
-            return AurotroneChatEndPull(title: title) {
+            return MaxChatEndPull(title: title) {
                 self.handOff(waitsForArrival: true) { self.openInfo() }
             }
         case .newChat:
             // The same request as New Chat in the chat menu.
-            return AurotroneChatEndPull(title: shortcut.title) {
+            return MaxChatEndPull(title: shortcut.title) {
                 guard !self.areSessionActionsDisabled else { return }
                 self.handOff { self.appModel.requestNewChat() }
             }
@@ -430,7 +430,7 @@ struct ChatProTab: View {
         GlassEffectContainer(spacing: 8) {
             HStack(alignment: self.isMainChat ? .top : .center, spacing: 8) {
                 if self.childKey != nil {
-                    AurotroneRoundNavigationButton(action: self.dismiss.callAsFunction) {
+                    MaxRoundNavigationButton(action: self.dismiss.callAsFunction) {
                         Image(systemName: "chevron.backward")
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundStyle(.primary)
@@ -438,12 +438,12 @@ struct ChatProTab: View {
                     .accessibilityLabel("Back")
                     .disabled(self.isAttachmentOwnerPinned)
                 } else if let headerSidebarAction {
-                    AurotroneSidebarControlButton(action: headerSidebarAction)
+                    MaxSidebarControlButton(action: headerSidebarAction)
                 } else if self.isMainChat {
                     Color.clear
                         .frame(
-                            width: AurotroneProMetric.compactControlSize,
-                            height: AurotroneProMetric.compactControlSize)
+                            width: MaxProMetric.compactControlSize,
+                            height: MaxProMetric.compactControlSize)
                         .accessibilityHidden(true)
                 }
                 self.headerAgentIdentity
@@ -453,7 +453,7 @@ struct ChatProTab: View {
                 if !self.isMainChat { self.peoplePill }
                 if self.offersChatActions { self.chatActionsMenu }
             }
-            .padding(.horizontal, AurotroneProMetric.pagePadding)
+            .padding(.horizontal, MaxProMetric.pagePadding)
             .padding(.vertical, 4)
         }
         .environment(\.openAuroFloatingHeaderVerticalToolbar, self.floatingHeaderHasVerticalToolbar)
@@ -463,7 +463,7 @@ struct ChatProTab: View {
     @ToolbarContentBuilder
     private var chatToolbar: some ToolbarContent {
         if let headerSidebarAction {
-            AurotroneSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
+            MaxSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
         }
         ToolbarItem(placement: .principal) {
             self.headerAgentIdentity
@@ -490,7 +490,7 @@ struct ChatProTab: View {
         if let viewModel {
             let owner = self.appModel.chatPresentation
             let presentationID = owner.presentationID
-            AurotroneChatView(
+            MaxChatView(
                 viewModel: viewModel,
                 resolveComposerModel: owner.composerModelResolver(),
                 loadsOnAppear: false,
@@ -503,7 +503,7 @@ struct ChatProTab: View {
                 assistantRecoveryName: self.appModel.chatAgentKnownName(for: self.isAttachmentOwnerPinned
                     ? self.appModel.chatPresentation.presentationAgentID : self.currentAgentID),
                 assistantAvatarText: self.agentBadge,
-                assistantAvatarTint: AurotroneBrand.accent,
+                assistantAvatarTint: MaxBrand.accent,
                 // Narrow layouts drop the avatar column, as the web chat does at phone widths.
                 showsAssistantAvatars: self.horizontalSizeClass != .compact,
                 composerChrome: .clean,
@@ -530,11 +530,11 @@ struct ChatProTab: View {
                         !self.appModel.voiceNoteRecorder.ownsPendingChatAttachment
                 },
                 firstConnectionNotice: self.startFirstGatewaySetup.map { start in
-                    AurotroneChatFirstConnectionNotice(
+                    MaxChatFirstConnectionNotice(
                         title: String(localized: "Not connected yet"),
                         message: UIDevice.current.userInterfaceIdiom == .pad
-                            ? String(localized: "Connect this iPad to Aurotrone on your computer.")
-                            : String(localized: "Connect this iPhone to Aurotrone on your computer."),
+                            ? String(localized: "Connect this iPad to Max on your computer.")
+                            : String(localized: "Connect this iPhone to Max on your computer."),
                         actionTitle: String(localized: "Connect"),
                         action: start)
                 })
@@ -568,14 +568,14 @@ struct ChatProTab: View {
                 .environment(\.openAuroChatWrapCodeLines, self.wrapsCodeLines)
                 .environment(\.openAuroChatEndPull, self.endPull)
                 .onChange(of: self.followUpMode, initial: true) { _, mode in
-                    viewModel.defaultFollowUpMode = AurotroneChatQueueMode(rawValue: mode)
+                    viewModel.defaultFollowUpMode = MaxChatQueueMode(rawValue: mode)
                 }
                 .openAuroChatComposerPanels(viewModel: viewModel)
                 .modifier(ChatConnectionStrip(strip: viewModel.statusStrip, input: self.connectionStripInput))
                 .id(presentationID)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         } else {
-            AurotroneProBackground()
+            MaxProBackground()
                 .safeAreaBar(edge: .top, spacing: 0) {
                     if !self.usesSideToolbar { self.chatHeader.toastTopBar() }
                 }
@@ -594,7 +594,7 @@ struct ChatProTab: View {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else if showsInitials {
                     Text(self.agentBadge)
-                        .font(AurotroneType.avatar(size: self.agentBadge.count > 2 ? 12 : 16))
+                        .font(MaxType.avatar(size: self.agentBadge.count > 2 ? 12 : 16))
                         .foregroundStyle(.white)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
@@ -607,7 +607,7 @@ struct ChatProTab: View {
             .frame(width: size, height: size)
             .background {
                 if image == nil, showsInitials {
-                    Circle().fill(AurotroneBrand.carapaceElevated)
+                    Circle().fill(MaxBrand.carapaceElevated)
                 }
             }
             .clipShape(Circle())
@@ -618,13 +618,13 @@ struct ChatProTab: View {
 
     private var isMainChat: Bool {
         self.appModel.chatPresentation.activeSessionPresentation?.isMain == true ||
-            AurotroneChatSessionKey.matchesIncludingDefaultMainAlias(
+            MaxChatSessionKey.matchesIncludingDefaultMainAlias(
                 self.viewModel?.sessionKey ?? self.appModel.chatSessionKey,
                 self.appModel.mainSessionKey)
     }
 
     @ViewBuilder
-    private func newChatIdentity(viewModel: AurotroneChatViewModel) -> some View {
+    private func newChatIdentity(viewModel: MaxChatViewModel) -> some View {
         let agents = self.appModel.displayAgents
         let selectedAgent = agents.first { $0.id == self.currentAgentID }
         VStack(spacing: 10) {
@@ -640,18 +640,18 @@ struct ChatProTab: View {
                         })) {
                             ForEach(agents, id: \.id) { agent in
                                 AgentMenuLabel(agent: agent)
-                                    .font(AurotroneType.body)
+                                    .font(MaxType.body)
                                     .tag(agent.id)
                             }
                         } label: {
-                            Text("Agent").font(AurotroneType.body)
+                            Text("Agent").font(MaxType.body)
                         }
                         .pickerStyle(.inline)
                 } label: {
                     HStack(spacing: 6) {
                         Text(verbatim: selectedAgent.map(AgentIdentityPresentation.displayName(for:))
                             ?? self.agentDisplayName)
-                            .font(AurotroneType.title3SemiBold)
+                            .font(MaxType.title3SemiBold)
                         Image(systemName: "chevron.down")
                             .font(.system(size: 10, weight: .semibold))
                     }
@@ -661,18 +661,18 @@ struct ChatProTab: View {
                 .accessibilityIdentifier("chat-draft-agent-picker")
             } else {
                 Text(verbatim: self.agentDisplayName)
-                    .font(AurotroneType.title3SemiBold)
+                    .font(MaxType.title3SemiBold)
                     .allowsHitTesting(false)
             }
         }
-        .padding(.horizontal, AurotroneProMetric.pagePadding)
+        .padding(.horizontal, MaxProMetric.pagePadding)
     }
 
     private var mainChatIdentity: some View {
         let avatarSize: CGFloat = 50
         let dockOverlap: CGFloat = 5
         return Text(verbatim: self.agentDisplayName)
-            .font(AurotroneType.subheadSemiBold)
+            .font(MaxType.subheadSemiBold)
             .lineLimit(1)
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
@@ -744,7 +744,7 @@ struct ChatProTab: View {
 
     private func sessionHeaderText(title: String?, subtitle: String?) -> some View {
         let name = Text(verbatim: title ?? self.agentDisplayName)
-            .font(title == nil ? AurotroneType.subheadSemiBold : AurotroneType.subheadSemiBold(growingBelowDefaultBy: 1))
+            .font(title == nil ? MaxType.subheadSemiBold : MaxType.subheadSemiBold(growingBelowDefaultBy: 1))
         return ZStack(alignment: .leading) {
             if self.childKey != nil, !self.usesSideToolbar {
                 // At large text sizes the two-line name can be taller than either glass control.
@@ -755,7 +755,7 @@ struct ChatProTab: View {
                     .accessibilityIdentifier("chat-header-title")
                 if let subtitle {
                     Text(verbatim: subtitle)
-                        .font(AurotroneType.caption)
+                        .font(MaxType.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .accessibilityIdentifier("chat-header-subtitle")
@@ -768,13 +768,13 @@ struct ChatProTab: View {
     }
 
     private var titleHalo: Color {
-        self.usesSideToolbar ? .clear : AurotroneBrand.canvas
+        self.usesSideToolbar ? .clear : MaxBrand.canvas
     }
 
     /// Use the tapped row while the chat's own facts have no title yet.
     private var headerNonMainSession: IOSChatViewModelOwner.ActiveSessionPresentation.Header? {
         let key = self.viewModel?.sessionKey ?? self.appModel.chatSessionKey
-        guard !AurotroneChatSessionKey.matchesIncludingDefaultMainAlias(key, self.appModel.mainSessionKey) else {
+        guard !MaxChatSessionKey.matchesIncludingDefaultMainAlias(key, self.appModel.mainSessionKey) else {
             return nil
         }
         let live = self.appModel.chatPresentation.activeSessionPresentation?.header
@@ -807,8 +807,8 @@ struct ChatProTab: View {
         return "\(self.agentDisplayName), \(state)"
     }
 
-    static func talkControl(appModel: NodeAppModel) -> AurotroneChatTalkControl {
-        var control = AurotroneChatTalkControl(
+    static func talkControl(appModel: NodeAppModel) -> MaxChatTalkControl {
+        var control = MaxChatTalkControl(
             isEnabled: appModel.talkMode.isEnabled,
             isListening: appModel.talkMode.isListening,
             isSpeaking: appModel.talkMode.isSpeaking,
@@ -856,9 +856,9 @@ struct ChatProTab: View {
         return control
     }
 
-    private static var talkInputDevices: [AurotroneChatAudioInputDevice] {
+    private static var talkInputDevices: [MaxChatAudioInputDevice] {
         (AVAudioSession.sharedInstance().availableInputs ?? []).map { input in
-            AurotroneChatAudioInputDevice(id: input.uid, name: input.portName)
+            MaxChatAudioInputDevice(id: input.uid, name: input.portName)
         }
     }
 
@@ -869,8 +869,8 @@ struct ChatProTab: View {
         return preferredID
     }
 
-    static func dictationControl(appModel: NodeAppModel) -> AurotroneChatDictationControl {
-        AurotroneChatDictationControl(
+    static func dictationControl(appModel: NodeAppModel) -> MaxChatDictationControl {
+        MaxChatDictationControl(
             phase: appModel.chatDictationPhase,
             isAvailable: !appModel.isTalkCaptureActive || appModel.chatDictationPhase != .idle,
             partialTranscript: appModel.chatDictationPartialTranscript,
@@ -887,8 +887,8 @@ struct ChatProTab: View {
             })
     }
 
-    private var voiceNoteControl: AurotroneChatVoiceNoteControl {
-        AurotroneChatVoiceNoteControl(
+    private var voiceNoteControl: MaxChatVoiceNoteControl {
+        MaxChatVoiceNoteControl(
             recorder: self.appModel.voiceNoteRecorder,
             isTalkActive: self.appModel.isTalkCaptureActive)
     }
@@ -978,7 +978,7 @@ struct ChatProTab: View {
     }
 
     private var chatUserAccent: Color {
-        ColorHexSupport.color(fromHex: self.appModel.gatewayAccentColorHex) ?? AurotroneBrand.accent
+        ColorHexSupport.color(fromHex: self.appModel.gatewayAccentColorHex) ?? MaxBrand.accent
     }
 
     private var isAttachmentOwnerPinned: Bool {
@@ -1033,7 +1033,7 @@ private struct ChatHeaderTitlePlaceholder: View {
     var body: some View {
         // A blank title in the title's font gives the bar the title's line box and baseline.
         Text(verbatim: " ")
-            .font(AurotroneType.subheadSemiBold)
+            .font(MaxType.subheadSemiBold)
             .frame(width: self.width, alignment: .leading)
             .overlay(alignment: Alignment(horizontal: .leading, vertical: .firstTextBaseline)) {
                 RoundedRectangle(cornerRadius: self.capHeight / 2.5, style: .continuous)

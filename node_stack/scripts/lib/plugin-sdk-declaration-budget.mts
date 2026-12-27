@@ -2,7 +2,7 @@ export const MAX_PUBLIC_PLUGIN_SDK_DECLARATION_BYTES = 5_320_000;
 export const PLUGIN_SDK_DECLARATION_OUTPUT_VARIANCE_BYTES = 64 * 1024;
 
 export function isPrivateQaPluginSdkBuild(env: NodeJS.ProcessEnv): boolean {
-  return env.AUROTRONE_BUILD_PRIVATE_QA === "1";
+  return env.MAX_BUILD_PRIVATE_QA === "1";
 }
 
 export function evaluatePluginSdkDeclarationBudget({

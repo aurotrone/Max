@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 /// Adapts the existing menu catalog; the window's admitted target owns every route.
@@ -12,7 +12,7 @@ struct MacSidebarIdentityMenu: ViewModifier {
         let current = gateways.first { $0.target == self.target }
         content.environment(
             \.openAuroSidebarIdentityMenu,
-            AurotroneSidebarIdentityMenu(
+            MaxSidebarIdentityMenu(
                 gatewayName: current?.name,
                 isPrimary: current?.isPrimary == true)
             {
@@ -39,12 +39,12 @@ struct MacSidebarIdentityMenu: ViewModifier {
                         Button("Manage Gateways…") { AppNavigationActions.openConnection(tab: .gateways) }
                     }
                     Section {
-                        Button("Open Aurotrone") { self.openRoute("/", target: target) }
+                        Button("Open Max") { self.openRoute("/", target: target) }
                         Button("Settings…") { self.openRoute(DashboardRouteMap.appearanceSettingsPath, target: target) }
                         Button("Usage") { self.openRoute(DashboardRouteMap.usagePagePath, target: target) }
                     }
                 }
-                Button("About Aurotrone") { AppNavigationActions.openAbout() }
+                Button("About Max") { AppNavigationActions.openAbout() }
             })
             .task(id: self.target) {
                 guard self.target != nil else { return }

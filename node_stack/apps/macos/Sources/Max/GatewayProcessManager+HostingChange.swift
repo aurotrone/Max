@@ -90,12 +90,12 @@ extension GatewayProcessManager {
         guard !self.isTerminating, isAuthorized() else { throw CancellationError() }
         try self.loadRetainedServiceForResume()
         guard self.keepGatewayRunningAvailable else {
-            throw GatewayHostingError(message: "This Gateway is not hosted by Aurotrone.app.")
+            throw GatewayHostingError(message: "This Gateway is not hosted by Max.app.")
         }
         guard self.gatewayHosting != hosting else { return }
-        guard AurotronePaths.current.usesServicePaths(for: .current) else {
+        guard MaxPaths.current.usesServicePaths(for: .current) else {
             throw GatewayHostingError(
-                message: "To switch hosting modes, select the database in your profile’s standard aurotrone.json " +
+                message: "To switch hosting modes, select the database in your profile’s standard max.json " +
                     "and relaunch the app with its standard state directory.")
         }
         self.hostingChangeInProgress = true
@@ -373,7 +373,7 @@ extension GatewayProcessManager {
             throw GatewayHostingError(message:
                 "Gateway settings exist only in its service definition. Keep background hosting enabled. " +
                     "Move the settings into the profile's persistent configuration or .env file, " +
-                    "then run aurotrone gateway install --force and try again.")
+                    "then run max gateway install --force and try again.")
         }
     }
 

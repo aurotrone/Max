@@ -1,7 +1,7 @@
 import Testing
 import UIKit
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 /// A send with the keyboard down holds the new turn (`.turn`). Its row's marker registers after
 /// the layout pass that added the row; that pass found no row to place.
@@ -37,15 +37,15 @@ struct ChatReadingPositionSendTests {
     }
 
     @Test func reidentification() throws {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
         defer { model.detachTransport() }
         let history = ChatAssistantListCell.History()
-        let input = AurotroneChatMessage(
+        let input = MaxChatMessage(
             role: "user", content: [.init(type: "text", text: "Route?")], timestamp: 1, transcriptRunID: "run")
         let answerID = UUID()
         func project(_ phase: String) throws -> ChatAssistantListCell {
-            let reply = AurotroneChatMessage(
+            let reply = MaxChatMessage(
                 id: answerID,
                 role: "assistant",
                 content: [.init(type: "text", text: "Follow the river.")],

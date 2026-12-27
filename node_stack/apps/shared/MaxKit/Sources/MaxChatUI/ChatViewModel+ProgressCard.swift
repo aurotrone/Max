@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     private struct ProgressCardRequest {
         let session: SessionSnapshot
         let id: UInt64
@@ -54,7 +54,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    func refreshProgressCard(from info: AurotroneChatSessionInfo?, for request: HistoryRequest) {
+    func refreshProgressCard(from info: MaxChatSessionInfo?, for request: HistoryRequest) {
         // History may finish on an old physical route. Its canonical target is
         // reusable only within the session and progress generation that admitted it.
         guard request.progressCardGeneration == self.progressCardGeneration,
@@ -62,14 +62,14 @@ extension AurotroneChatViewModel {
         else { return }
         self.preparedProgressCardTarget = nil
         if let key = info?.key,
-           let owner = info?.agentId ?? AurotroneChatSessionKey.agentID(from: key),
+           let owner = info?.agentId ?? MaxChatSessionKey.agentID(from: key),
            request.session.deliveryAgentID == nil || request.session.deliveryAgentID == owner,
-           key == "global" || AurotroneChatSessionKey.agentID(from: key) == owner
+           key == "global" || MaxChatSessionKey.agentID(from: key) == owner
         {
             self.preparedProgressCardTarget = (
                 request.session,
                 request.progressCardGeneration,
-                AurotroneChatSessionTarget(sessionKey: key, agentID: owner))
+                MaxChatSessionTarget(sessionKey: key, agentID: owner))
         }
         self.scheduleProgressCardFetch(for: request.session)
         self.watchSessionPullRequests()
@@ -172,7 +172,7 @@ extension AurotroneChatViewModel {
         self.applyProgressCard(nil)
     }
 
-    private func progressCardTarget(for session: SessionSnapshot) -> AurotroneChatSessionTarget? {
+    private func progressCardTarget(for session: SessionSnapshot) -> MaxChatSessionTarget? {
         if let prepared = self.preparedProgressCardTarget,
            prepared.generation == self.progressCardGeneration,
            self.isCurrentSession(prepared.session)
@@ -182,7 +182,7 @@ extension AurotroneChatViewModel {
         // A literal global key and selected owner are already canonical;
         // aliases wait for admitted history instead of guessing a main key.
         guard session.key == "global", let owner = session.deliveryAgentID else { return nil }
-        return AurotroneChatSessionTarget(sessionKey: "global", agentID: owner)
+        return MaxChatSessionTarget(sessionKey: "global", agentID: owner)
     }
 
     private func fetchProgressCard(_ request: ProgressCardRequest) async {
@@ -202,7 +202,7 @@ extension AurotroneChatViewModel {
                 return
             }
             self.applyProgressCard(card)
-            if self.errorText == AurotroneChatTransportUpgradeMessage.progressCardAgentScope {
+            if self.errorText == MaxChatTransportUpgradeMessage.progressCardAgentScope {
                 self.errorText = nil
             }
         } catch {
@@ -212,7 +212,7 @@ extension AurotroneChatViewModel {
             {
                 self.applyProgressCard(nil)
             }
-            if error is AurotroneChatProgressCardError, self.errorText == nil {
+            if error is MaxChatProgressCardError, self.errorText == nil {
                 self.errorText = error.localizedDescription
             }
             // Unsupported or transient refresh failures retain the last durable card.
@@ -288,7 +288,7 @@ extension AurotroneChatViewModel {
 }
 
 /// Session-run activity indicator for runs without a chat snapshot.
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     func updateActiveSessionRunWithoutChatSnapshot(_ active: Bool) {
         guard self.hasActiveSessionRunWithoutChatSnapshot != active else { return }
         self.hasActiveSessionRunWithoutChatSnapshot = active

@@ -105,7 +105,7 @@ fi
             environment = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}",
                                GIT_METRICS_DIR=str(metrics),
                                GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
-                               AUROTRONE_STATE_DIR=str(arm_root / "state"))
+                               MAX_STATE_DIR=str(arm_root / "state"))
             command = ["node", "--import", "./scripts/tsx.mjs",
                        "scripts/perf/worktree-size-measure.ts", "--repo", str(clone)]
             if creation:

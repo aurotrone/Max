@@ -1,7 +1,7 @@
 .git
 .worktrees
 
-# Sensitive files – scripts/docker/setup.sh writes .env with AUROTRONE_GATEWAY_TOKEN
+# Sensitive files – scripts/docker/setup.sh writes .env with MAX_GATEWAY_TOKEN
 # into the project root; keep it out of the build context.
 .env
 .env.*
@@ -18,8 +18,8 @@
 **/.local
 .pi
 **/.pi
-__aurotrone_vitest__
-**/__aurotrone_vitest__
+__max_vitest__
+**/__max_vitest__
 .tmp
 **/.tmp
 .DS_Store
@@ -52,7 +52,7 @@ tmp
 **/tmp
 dist-runtime
 **/dist-runtime
-aurotrone-path-alias-*
+max-path-alias-*
 
 # build artifacts
 /packages/gateway-protocol/src/compiled/protocol.generated/
@@ -71,8 +71,8 @@ vendor/
 
 # Keep the tool display catalog available without including the native app trees.
 !apps/shared/
-!apps/shared/AurotroneKit/
-!apps/shared/AurotroneKit/Sources/
-!apps/shared/AurotroneKit/Sources/AurotroneKit/
-!apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/
-!apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json
+!apps/shared/MaxKit/
+!apps/shared/MaxKit/Sources/
+!apps/shared/MaxKit/Sources/MaxKit/
+!apps/shared/MaxKit/Sources/MaxKit/Resources/
+!apps/shared/MaxKit/Sources/MaxKit/Resources/tool-display.json

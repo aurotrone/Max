@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 import Observation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import OSLog
 
 @MainActor
@@ -10,7 +10,7 @@ import OSLog
 final class DevicePairingApprovalPrompter {
     static let shared = DevicePairingApprovalPrompter()
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "device-pairing")
+    private let logger = Logger(subsystem: "ai.max", category: "device-pairing")
     private let gateway: GatewayConnection
     private let center: PairingApprovalCenter
     private var source: PairingPromptSupport.Source?

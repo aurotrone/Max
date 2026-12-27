@@ -1,8 +1,8 @@
 import AVFAudio
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import OSLog
 @preconcurrency import WebRTC
 
@@ -159,12 +159,12 @@ struct TalkRealtimeVoiceSessionOwner: Equatable {
 
 @MainActor
 final class TalkRealtimeWebRTCSession: NSObject {
-    private static let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "TalkRealtimeWebRTC")
-    private static let consultToolName = "aurotrone_agent_consult"
-    private static let controlToolName = "aurotrone_agent_control"
+    private static let logger = Logger(subsystem: "ai.maxfoundation.app", category: "TalkRealtimeWebRTC")
+    private static let consultToolName = "max_agent_consult"
+    private static let controlToolName = "max_agent_control"
     private static let defaultOfferURL = "https://api.openai.com/v1/realtime/calls"
-    private static let mediaStreamID = "aurotrone-ios-realtime"
-    private static let audioTrackID = "aurotrone-ios-audio"
+    private static let mediaStreamID = "max-ios-realtime"
+    private static let audioTrackID = "max-ios-audio"
     private static let dataChannelLabel = "oai-events"
     private static let toolCallTimeoutSeconds = 12
     private static let toolResultTimeoutSeconds = 45
@@ -200,7 +200,7 @@ final class TalkRealtimeWebRTCSession: NSObject {
     private var session: TalkRealtimeClientSession?
     private var toolBuffers: [String: ToolBuffer] = [:]
     private var activeToolTasks: [String: Task<Void, Never>] = [:]
-    private typealias ConsultRun = (id: String, target: AurotroneChatSessionTarget)
+    private typealias ConsultRun = (id: String, target: MaxChatSessionTarget)
     private var activeToolRuns: [String: ConsultRun] = [:]
     private var stopped = false
     private var peerReady = false
@@ -592,7 +592,7 @@ final class TalkRealtimeWebRTCSession: NSObject {
         self.assistantAudioFinishTask = nil
         self.delegate?.realtimeSession(
             self,
-            didChangeStatus: name == Self.controlToolName ? "Updating Aurotrone" : "Asking Aurotrone")
+            didChangeStatus: name == Self.controlToolName ? "Updating Max" : "Asking Max")
         let task = Task { @MainActor [weak self] in
             guard let self else { return }
             if name == Self.controlToolName {
@@ -612,7 +612,7 @@ final class TalkRealtimeWebRTCSession: NSObject {
         let statusTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(Self.stillWorkingDelaySeconds) * 1_000_000_000)
             guard let self, !Task.isCancelled, !self.stopped else { return }
-            self.delegate?.realtimeSession(self, didChangeStatus: "Still asking Aurotrone")
+            self.delegate?.realtimeSession(self, didChangeStatus: "Still asking Max")
         }
         defer {
             statusTask.cancel()
@@ -655,7 +655,7 @@ final class TalkRealtimeWebRTCSession: NSObject {
                 throw Self.failure(8, "Gateway did not return a realtime tool run id")
             }
             // v2026.8.1 Gateways returned only run ids; retain their original-key contract.
-            let run: ConsultRun = (runId, AurotroneChatSessionTarget(
+            let run: ConsultRun = (runId, MaxChatSessionTarget(
                 sessionKey: response.agentSessionKey ?? self.sessionKey,
                 agentID: response.agentId))
             if Task.isCancelled || self.stopped {
@@ -683,11 +683,11 @@ final class TalkRealtimeWebRTCSession: NSObject {
             let confirmationInstruction = Self.voiceConfirmationInstruction(from: error)
             self.delegate?.realtimeSession(
                 self,
-                didChangeStatus: confirmationInstruction == nil ? "Aurotrone unavailable" : "Confirmation needed")
+                didChangeStatus: confirmationInstruction == nil ? "Max unavailable" : "Confirmation needed")
             let fallbackMessage = confirmationInstruction ?? [
-                "Aurotrone consult did not finish quickly enough.",
+                "Max consult did not finish quickly enough.",
                 "Give a brief spoken fallback from the realtime conversation",
-                "and ask the user to try again if they need Aurotrone-specific context.",
+                "and ask the user to try again if they need Max-specific context.",
             ].joined(separator: " ")
             self.submitToolResult(callId: callId, result: [
                 "error": fallbackMessage,
@@ -708,7 +708,7 @@ final class TalkRealtimeWebRTCSession: NSObject {
                 method: "talk.client.steer",
                 paramsJSON: json,
                 timeoutSeconds: Self.toolCallTimeoutSeconds)
-            let message = Self.controlResultMessage(from: res) ?? "Aurotrone updated the active run."
+            let message = Self.controlResultMessage(from: res) ?? "Max updated the active run."
             self.submitToolResult(callId: callId, result: ["result": message])
         } catch is CancellationError {
             return
@@ -718,7 +718,7 @@ final class TalkRealtimeWebRTCSession: NSObject {
             }
             Self.logger.error("realtime control tool failed: \(error.localizedDescription, privacy: .public)")
             self.submitToolResult(callId: callId, result: [
-                "error": "Aurotrone could not update the active run.",
+                "error": "Max could not update the active run.",
             ])
         }
         guard !Task.isCancelled, !self.stopped else { return }
@@ -735,7 +735,7 @@ final class TalkRealtimeWebRTCSession: NSObject {
             ?? (record["request"] as? String)?.trimmedNonEmpty
             ?? (record["query"] as? String)?.trimmedNonEmpty
         guard let text else {
-            throw Self.failure(20, "Aurotrone control tool call missing text")
+            throw Self.failure(20, "Max control tool call missing text")
         }
         var params: [String: Any] = [
             "sessionKey": sessionKey,
@@ -761,7 +761,7 @@ final class TalkRealtimeWebRTCSession: NSObject {
             else { continue }
             return [
                 "\(marker)\(confirmationId) The requested action was not executed.",
-                "Ask the user for explicit spoken confirmation, then call aurotrone_agent_consult again",
+                "Ask the user for explicit spoken confirmation, then call max_agent_consult again",
                 "with confirmationId \(confirmationId).",
             ].joined(separator: " ")
         }
@@ -778,7 +778,7 @@ final class TalkRealtimeWebRTCSession: NSObject {
     private static func abortChatRun(gateway: GatewayNodeSession, run: ConsultRun) -> Task<Void, Never> {
         // Cleanup must dispatch even when the consult task that awaits it was cancelled.
         Task {
-            let request = AurotroneChatGatewayRequests.abortRun(
+            let request = MaxChatGatewayRequests.abortRun(
                 sessionKey: run.target.sessionKey,
                 agentID: run.target.agentID,
                 runID: run.id,
@@ -809,12 +809,12 @@ final class TalkRealtimeWebRTCSession: NSObject {
                     else { continue }
                     guard let chatEvent = try? GatewayPayloadDecoding.decode(
                         payload,
-                        as: AurotroneChatEventPayload.self)
+                        as: MaxChatEventPayload.self)
                     else {
                         continue
                     }
                     if let eventSessionKey = chatEvent.sessionKey,
-                       !AurotroneChatSessionKey.matchesIncludingDefaultMainAlias(eventSessionKey, target.sessionKey)
+                       !MaxChatSessionKey.matchesIncludingDefaultMainAlias(eventSessionKey, target.sessionKey)
                     {
                         continue
                     }
@@ -824,16 +824,16 @@ final class TalkRealtimeWebRTCSession: NSObject {
                         continue
                     }
                     if chatEvent.state == "final" {
-                        return AurotroneChatEventText.assistantText(from: chatEvent) ?? "Aurotrone finished with no text."
+                        return MaxChatEventText.assistantText(from: chatEvent) ?? "Max finished with no text."
                     }
                     if chatEvent.state == "aborted" {
-                        throw Self.failure(9, "Aurotrone realtime tool call aborted")
+                        throw Self.failure(9, "Max realtime tool call aborted")
                     }
                     if chatEvent.state == "error" {
-                        throw Self.failure(10, "Aurotrone realtime tool call failed")
+                        throw Self.failure(10, "Max realtime tool call failed")
                     }
                 }
-                throw Self.failure(11, "Aurotrone realtime tool event stream ended")
+                throw Self.failure(11, "Max realtime tool event stream ended")
             }
             group.addTask { [gateway, target] in
                 try await Self.waitForAgentResult(
@@ -844,10 +844,10 @@ final class TalkRealtimeWebRTCSession: NSObject {
             }
             group.addTask {
                 try await Task.sleep(nanoseconds: UInt64(timeoutSeconds) * 1_000_000_000)
-                throw Self.failure(12, "Aurotrone realtime tool call timed out")
+                throw Self.failure(12, "Max realtime tool call timed out")
             }
             guard let result = try await group.next() else {
-                throw Self.failure(13, "Aurotrone realtime tool call did not finish")
+                throw Self.failure(13, "Max realtime tool call did not finish")
             }
             group.cancelAll()
             return result
@@ -856,7 +856,7 @@ final class TalkRealtimeWebRTCSession: NSObject {
 
     private static func waitForAgentResult(
         gateway: GatewayNodeSession,
-        target: AurotroneChatSessionTarget,
+        target: MaxChatSessionTarget,
         runId: String,
         timeoutSeconds: Int) async throws -> String
     {
@@ -889,15 +889,15 @@ final class TalkRealtimeWebRTCSession: NSObject {
                     return text
                 }
             case "error":
-                throw Self.failure(14, wait.error ?? "Aurotrone realtime tool call failed")
+                throw Self.failure(14, wait.error ?? "Max realtime tool call failed")
             case "aborted", "cancelled", "canceled":
-                throw Self.failure(15, wait.stopReason ?? "Aurotrone realtime tool call aborted")
+                throw Self.failure(15, wait.stopReason ?? "Max realtime tool call aborted")
             default:
                 break
             }
         }
         let phase = sawProviderStart ? "provider" : "queue"
-        throw Self.failure(16, "Aurotrone realtime tool call timed out in \(phase)")
+        throw Self.failure(16, "Max realtime tool call timed out in \(phase)")
     }
 
     private static func agentWait(
@@ -906,7 +906,7 @@ final class TalkRealtimeWebRTCSession: NSObject {
         timeoutSeconds: Int) async throws -> AgentWaitResponse
     {
         let timeoutMs = max(1, timeoutSeconds) * 1000
-        let request = AurotroneChatGatewayRequests.agentWait(
+        let request = MaxChatGatewayRequests.agentWait(
             runID: runId,
             timeoutMs: timeoutMs,
             requestGraceMs: Self.agentWaitRequestGraceSeconds * 1000)
@@ -916,21 +916,21 @@ final class TalkRealtimeWebRTCSession: NSObject {
 
     private static func waitForAssistantTextFromHistory(
         gateway: GatewayNodeSession,
-        target: AurotroneChatSessionTarget,
+        target: MaxChatSessionTarget,
         runID: String,
         inputRunIDs: inout [String]?,
         deadline: Date) async throws -> String?
     {
         while Date() < deadline {
             try Task.checkCancellation()
-            let request = AurotroneChatGatewayRequests.history(
+            let request = MaxChatGatewayRequests.history(
                 sessionKey: target.sessionKey,
                 agentID: target.agentID,
                 inputRunIDs: inputRunIDs)
             do {
                 let response = try await gateway.request(request)
-                let history = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: response)
-                if let text = AurotroneChatHistoryPresentation.replyText(
+                let history = try JSONDecoder().decode(MaxChatHistoryPayload.self, from: response)
+                if let text = MaxChatHistoryPresentation.replyText(
                     from: history.messages ?? [],
                     runID: runID,
                     inputConsumptions: history.inputConsumptions)

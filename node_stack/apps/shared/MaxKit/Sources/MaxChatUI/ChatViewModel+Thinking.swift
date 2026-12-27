@@ -1,10 +1,10 @@
 import Foundation
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     func performSelectThinkingLevel(_ level: String) {
         let clearsOverride = level == Self.inheritedThinkingSelectionID
         let next = clearsOverride
-            ? (Self.normalizedThinkingLevel(AurotroneChatThinkingProfile.resolve(
+            ? (Self.normalizedThinkingLevel(MaxChatThinkingProfile.resolve(
                 session: self.currentSessionEntry(),
                 defaults: self.sessionDefaults,
                 model: self.selectedModelChoice(for: self.currentSessionEntry()))?.defaultLevel)
@@ -28,7 +28,7 @@ extension AurotroneChatViewModel {
             // Later optimistic selections must not become rollback truth.
             acceptedPreferredThinkingLevelsByTarget[target] = preferredThinkingLevel
             let session = currentSessionEntry()
-            acceptedSettingsPatchResultsByTarget[target] = AurotroneChatModelPatchResult(
+            acceptedSettingsPatchResultsByTarget[target] = MaxChatModelPatchResult(
                 key: session?.key ?? target.canonicalSessionKey,
                 modelProvider: session?.modelProvider,
                 model: session?.model,
@@ -64,12 +64,12 @@ extension AurotroneChatViewModel {
             }
             var patchError: Error?
             do {
-                guard let routeLease else { throw AurotroneChatTransportSendError.notDispatched }
+                guard let routeLease else { throw MaxChatTransportSendError.notDispatched }
                 let patchResult = try await Self.retryingOnce {
                     try await routeLease.patchSessionSettings(
                         target.canonicalSessionKey,
                         target.agentID,
-                        AurotroneChatSessionSettingsPatch(
+                        MaxChatSessionSettingsPatch(
                             thinkingLevel: .some(clearsOverride ? nil : next)))
                 }
                 let acceptedLevel = Self.normalizedThinkingLevel(patchResult?.thinkingLevel) ?? next
@@ -138,15 +138,15 @@ extension AurotroneChatViewModel {
     }
 
     private func mergedThinkingPatchSuccess(
-        _ patchResult: AurotroneChatModelPatchResult?,
+        _ patchResult: MaxChatModelPatchResult?,
         acceptedLevel: String,
-        target: ModelPatchTarget) -> AurotroneChatModelPatchResult
+        target: ModelPatchTarget) -> MaxChatModelPatchResult
     {
         // Rollback truth can contain newer refreshed model metadata,
         // while the common success snapshot carries fast/verbosity patches.
         let accepted = self.acceptedSettingsPatchResultsByTarget[target]
         let successful = self.lastSuccessfulSettingsPatchResultsByTarget[target]
-        return AurotroneChatModelPatchResult(
+        return MaxChatModelPatchResult(
             key: patchResult?.key ?? accepted?.key ?? successful?.key ?? target.canonicalSessionKey,
             modelProvider: patchResult?.modelProvider ?? accepted?.modelProvider ?? successful?.modelProvider,
             model: patchResult?.model ?? accepted?.model ?? successful?.model,
@@ -176,7 +176,7 @@ extension AurotroneChatViewModel {
     }
 
     func updateCurrentSessionThinkingLevels(
-        _ thinkingLevels: [AurotroneChatThinkingLevelOption]?,
+        _ thinkingLevels: [MaxChatThinkingLevelOption]?,
         sessionKey: String,
         exactMatchOnly: Bool = false)
     {
@@ -191,7 +191,7 @@ extension AurotroneChatViewModel {
     /// contract changes. Bare aliases cannot safely identify an inactive row.
     func inactiveSettingsStateKey(for target: ModelPatchTarget) -> String? {
         if target.agentID != nil || target.sessionRoutingContract != nil {
-            guard AurotroneChatSessionKey.agentID(from: target.canonicalSessionKey) != nil else { return nil }
+            guard MaxChatSessionKey.agentID(from: target.canonicalSessionKey) != nil else { return nil }
         }
         return target.canonicalSessionKey
     }
@@ -215,8 +215,8 @@ extension AurotroneChatViewModel {
     {
         let usesCurrentSession = sessionKey == nil ||
             (sessionKey == self.sessionKey && canonicalSessionKey == nil && agentID == nil)
-        let session: AurotroneChatSessionEntry?
-        let modelChoice: AurotroneChatModelChoice?
+        let session: MaxChatSessionEntry?
+        let modelChoice: MaxChatModelChoice?
         let target: ModelPatchTarget
         if !usesCurrentSession, let sessionKey {
             target = modelPatchTarget(
@@ -244,7 +244,7 @@ extension AurotroneChatViewModel {
             modelChoice = self.selectedModelChoice(for: session)
             target = currentModelPatchTarget()
         }
-        let profile = AurotroneChatThinkingProfile.resolve(
+        let profile = MaxChatThinkingProfile.resolve(
             session: session, defaults: self.sessionDefaults, model: modelChoice)
         let options = profile?.levels ?? []
         if Self.reasoningOptOutForcesOff(modelChoice, options: options) ||
@@ -268,7 +268,7 @@ extension AurotroneChatViewModel {
     func syncThinkingLevelOptions() {
         let currentSession = currentSessionEntry()
         let modelChoice = self.selectedModelChoice(for: currentSession)
-        let profile = AurotroneChatThinkingProfile.resolve(
+        let profile = MaxChatThinkingProfile.resolve(
             session: currentSession, defaults: self.sessionDefaults, model: modelChoice)
         let options = profile?.levels ?? []
         showsThinkingPicker = options.contains { $0.id != "off" } &&
@@ -301,8 +301,8 @@ extension AurotroneChatViewModel {
     /// thinking levels include Off. Runtimes with mandatory thinking (Claude CLI) keep
     /// the opt-out on the row but advertise no Off level, and reject an Off override.
     private static func reasoningOptOutForcesOff(
-        _ modelChoice: AurotroneChatModelChoice?,
-        options: [AurotroneChatThinkingLevelOption]) -> Bool
+        _ modelChoice: MaxChatModelChoice?,
+        options: [MaxChatThinkingLevelOption]) -> Bool
     {
         modelChoice?.reasoning == false && (options.isEmpty || options.contains { $0.id == "off" })
     }
@@ -310,7 +310,7 @@ extension AurotroneChatViewModel {
     private func thinkingLevelWithoutGatewayMetadata(
         _ level: String,
         target: ModelPatchTarget,
-        session: AurotroneChatSessionEntry?) -> String?
+        session: MaxChatSessionEntry?) -> String?
     {
         let preferred = Self.normalizedThinkingLevel(level)
         guard preferred == "ultra" else { return preferred }
@@ -328,7 +328,7 @@ extension AurotroneChatViewModel {
     }
 
     func selectedModelChoice(
-        for currentSession: AurotroneChatSessionEntry?) -> AurotroneChatModelChoice?
+        for currentSession: MaxChatSessionEntry?) -> MaxChatModelChoice?
     {
         let selectionID = self.modelSelectionID
         if selectionID != Self.defaultModelSelectionID {
@@ -342,8 +342,8 @@ extension AurotroneChatViewModel {
     }
 
     func sessionModelChoice(
-        for currentSession: AurotroneChatSessionEntry?,
-        choicesByID: [String: AurotroneChatModelChoice]? = nil) -> AurotroneChatModelChoice?
+        for currentSession: MaxChatSessionEntry?,
+        choicesByID: [String: MaxChatModelChoice]? = nil) -> MaxChatModelChoice?
     {
         let useDefaults = ChatPayloadDecoding.trimmedNonEmptyString(currentSession?.model) == nil
         return self.modelChoice(
@@ -355,7 +355,7 @@ extension AurotroneChatViewModel {
     func modelChoice(
         modelID: String?,
         provider: String?,
-        choicesByID: [String: AurotroneChatModelChoice]? = nil) -> AurotroneChatModelChoice?
+        choicesByID: [String: MaxChatModelChoice]? = nil) -> MaxChatModelChoice?
     {
         guard let modelID = ChatPayloadDecoding.trimmedNonEmptyString(modelID) else { return nil }
         let provider = ChatPayloadDecoding.trimmedNonEmptyString(provider)
@@ -408,7 +408,7 @@ extension AurotroneChatViewModel {
 
     static func normalizedThinkingLevel(
         _ level: String?,
-        options: [AurotroneChatThinkingLevelOption],
+        options: [MaxChatThinkingLevelOption],
         fallback: String? = nil,
         defaultLevel: String? = nil) -> String?
     {

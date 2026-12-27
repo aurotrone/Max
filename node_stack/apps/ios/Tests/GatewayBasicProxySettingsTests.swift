@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import os
 import Testing
 import UIKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct GatewayBasicProxySettingsTests {
@@ -41,7 +41,7 @@ struct GatewayBasicProxySettingsTests {
                     url: requestURL, statusCode: missingDashboard ? 404 : 200, httpVersion: nil,
                     headerFields: ["Content-Type": "image/png"].merging(
                         dedicated && !missingDashboard
-                            ? ["X-Aurotrone-Gateway-Authorization-Accepted": "v1"] : [:],
+                            ? ["X-Max-Gateway-Authorization-Accepted": "v1"] : [:],
                         uniquingKeysWith: { _, new in new })))
                 return (png, response)
             }, basicLogin: login)
@@ -91,10 +91,10 @@ struct GatewayBasicProxySettingsTests {
         #expect(favicon.width == 32 && favicon.height == 16)
         #expect(requests.withLock { requests in
             requests.count == 1 &&
-                requests.last?.url?.path == "/auro/__aurotrone__/link-favicon/docs.example.com" &&
+                requests.last?.url?.path == "/auro/__max__/link-favicon/docs.example.com" &&
                 requests.allSatisfy { $0.value(forHTTPHeaderField: "Authorization") == "Basic YWxpY2U6Zml4dHVyZQ==" } &&
                 requests.allSatisfy {
-                    $0.value(forHTTPHeaderField: "X-Aurotrone-Gateway-Authorization") ==
+                    $0.value(forHTTPHeaderField: "X-Max-Gateway-Authorization") ==
                         (dedicated ? "Bearer synthetic-gateway-bearer" : nil)
                 }
         })
@@ -163,7 +163,7 @@ struct GatewayBasicProxySettingsTests {
     }
 
     @Test func `conversion and password rotation preserve unrelated headers and the account binding`() throws {
-        let service = "ai.aurotrone.proxy-login-test.\(UUID().uuidString)"
+        let service = "ai.max.proxy-login-test.\(UUID().uuidString)"
         let owner = "proxy-fixture"
         let url = try #require(URL(string: "https://gateway.example/auro"))
         let original = ["Authorization": "Basic YWxpY2U6b2xk", "X-Route": "fixture"]
@@ -200,7 +200,7 @@ struct GatewayBasicProxySettingsTests {
     }
 
     @Test func `non Basic Authorization cannot be converted`() throws {
-        let service = "ai.aurotrone.proxy-conflict-test.\(UUID().uuidString)"
+        let service = "ai.max.proxy-conflict-test.\(UUID().uuidString)"
         let owner = "proxy-fixture"
         defer { GatewaySettingsStore.clearGatewayCustomHeaders(service: service) }
         let headers = ["authorization": "Bearer fixture"]

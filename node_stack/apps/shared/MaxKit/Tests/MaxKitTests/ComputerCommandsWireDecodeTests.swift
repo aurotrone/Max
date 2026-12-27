@@ -1,16 +1,16 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 
 struct ComputerCommandsWireDecodeTests {
     private struct DecodeCase {
         let json: String
-        let action: AurotroneComputerAction
+        let action: MaxComputerAction
         var app: String?
         var windowRef: String?
         var elementRef: String?
         var observationId: String?
-        var deliveryMode: AurotroneComputerDeliveryMode?
+        var deliveryMode: MaxComputerDeliveryMode?
         var query: String?
         var depth: Int?
         var maxElements: Int?
@@ -22,11 +22,11 @@ struct ComputerCommandsWireDecodeTests {
         var keys: String?
     }
 
-    private func decode(_ testCase: DecodeCase) throws -> AurotroneComputerActParams {
-        try JSONDecoder().decode(AurotroneComputerActParams.self, from: Data(testCase.json.utf8))
+    private func decode(_ testCase: DecodeCase) throws -> MaxComputerActParams {
+        try JSONDecoder().decode(MaxComputerActParams.self, from: Data(testCase.json.utf8))
     }
 
-    private func expectFields(_ params: AurotroneComputerActParams, match testCase: DecodeCase) {
+    private func expectFields(_ params: MaxComputerActParams, match testCase: DecodeCase) {
         #expect(params.action == testCase.action)
         #expect(params.app == testCase.app)
         #expect(params.windowRef == testCase.windowRef)
@@ -49,7 +49,7 @@ struct ComputerCommandsWireDecodeTests {
         let json = """
         {"action":"get_window_state","windowRef":"window-1","includeScreenshot":\(includeScreenshot)}
         """
-        let params = try JSONDecoder().decode(AurotroneComputerActParams.self, from: Data(json.utf8))
+        let params = try JSONDecoder().decode(MaxComputerActParams.self, from: Data(json.utf8))
         #expect(params.includeScreenshot == includeScreenshot)
     }
 
@@ -129,7 +129,7 @@ struct ComputerCommandsWireDecodeTests {
         for action in ["totally_unknown", "browser_click", "start_recording"] {
             let data = Data(#"{"action":"\#(action)"}"#.utf8)
             #expect(throws: DecodingError.self) {
-                _ = try JSONDecoder().decode(AurotroneComputerActParams.self, from: data)
+                _ = try JSONDecoder().decode(MaxComputerActParams.self, from: data)
             }
         }
     }
@@ -147,6 +147,6 @@ struct ComputerCommandsWireDecodeTests {
             "replay_trajectory", "invoke_menu",
         ]
 
-        #expect(AurotroneComputerAction.allCases.map(\.rawValue) == frozenActionNames)
+        #expect(MaxComputerAction.allCases.map(\.rawValue) == frozenActionNames)
     }
 }

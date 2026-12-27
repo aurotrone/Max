@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.CHAT_IMAGE_MAX_BASE64_CHARS
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.chat.CHAT_IMAGE_MAX_BASE64_CHARS
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.design.AuroTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

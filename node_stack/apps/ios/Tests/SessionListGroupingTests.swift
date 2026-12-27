@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct SessionListGroupingTests {
     @Test func `sorts families by latest descendant activity`() throws {
@@ -13,7 +13,7 @@ struct SessionListGroupingTests {
             Self.session("a-parent", at: 1),
             Self.session("child", at: 2, parent: "a-parent"),
             grandchild,
-            AurotroneChatSessionEntry(key: "no-date"),
+            MaxChatSessionEntry(key: "no-date"),
             Self.session("negative", at: -1),
         ]
         let sections = SessionListGrouping.sections(sessions, knownCategories: [], needsApproval: { _ in false })
@@ -33,9 +33,9 @@ struct SessionListGroupingTests {
         running: Bool = false,
         status: String? = nil,
         category: String? = nil,
-        parent: String? = nil) -> AurotroneChatSessionEntry
+        parent: String? = nil) -> MaxChatSessionEntry
     {
-        var entry = AurotroneChatSessionEntry(key: key, updatedAt: time, label: key)
+        var entry = MaxChatSessionEntry(key: key, updatedAt: time, label: key)
         entry.parentSessionKey = parent
         entry.pinned = pinned
         entry.unread = unread
@@ -91,8 +91,8 @@ struct SessionListGroupingTests {
         #expect(Self.layout(sections) == ["#Empty: ", "recent: a"])
     }
 
-    private static func approval(_ preview: String) -> AurotroneChatAttentionRequest {
-        AurotroneChatAttentionRequest(
+    private static func approval(_ preview: String) -> MaxChatAttentionRequest {
+        MaxChatAttentionRequest(
             id: "a",
             kind: .approval,
             sessionKey: "s",
@@ -134,8 +134,8 @@ struct SessionListGroupingTests {
             [listed, Self.session("other", at: 1)],
             knownCategories: [],
             needsApproval: { $0.key == "listed" })
-        func request(_ key: String?) -> AurotroneChatAttentionRequest {
-            AurotroneChatAttentionRequest(
+        func request(_ key: String?) -> MaxChatAttentionRequest {
+            MaxChatAttentionRequest(
                 id: key ?? "none",
                 kind: .approval,
                 sessionKey: key,
@@ -144,7 +144,7 @@ struct SessionListGroupingTests {
                 expiresAtMs: 1,
                 preview: "")
         }
-        func dot(_ requests: [AurotroneChatAttentionRequest], _ sections: [SessionListSection]) -> Bool {
+        func dot(_ requests: [MaxChatAttentionRequest], _ sections: [SessionListSection]) -> Bool {
             SessionListApprovalIndex().resolve(
                 requests, sessions: sections.flatMap(\.sessions), mainSessionKey: "agent:main:main",
                 defaultAgentID: "main", routingContract: nil)
@@ -216,7 +216,7 @@ struct SessionListGroupingTests {
             "working: busy-parent,>busy-child",
             "#Work: ",
         ])
-        let request = AurotroneChatAttentionRequest(
+        let request = MaxChatAttentionRequest(
             id: "a",
             kind: .approval,
             sessionKey: "approval-child",

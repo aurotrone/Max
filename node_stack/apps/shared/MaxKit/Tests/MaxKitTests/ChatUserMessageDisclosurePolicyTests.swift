@@ -1,5 +1,5 @@
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("ChatUserMessageDisclosurePolicy")
 struct ChatUserMessageDisclosurePolicyTests {

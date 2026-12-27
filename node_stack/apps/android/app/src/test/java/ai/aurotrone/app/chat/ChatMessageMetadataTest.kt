@@ -1,9 +1,9 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.ui.chat.ChatTimelineItem
-import ai.aurotrone.app.ui.chat.buildTimeline
-import ai.aurotrone.app.ui.chat.chatMessageMetadata
-import ai.aurotrone.app.ui.chat.prepareChatHistory
+import ai.max.app.ui.chat.ChatTimelineItem
+import ai.max.app.ui.chat.buildTimeline
+import ai.max.app.ui.chat.chatMessageMetadata
+import ai.max.app.ui.chat.prepareChatHistory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -34,7 +34,7 @@ class ChatMessageMetadataTest {
         {"role":"user","content":"Second question","timestamp":4000},
         {"role":"assistant","content":"Second answer","phase":"final_answer","timestamp":5000,"model":"second-model","usage":{"input":200,"output":50,"cache_creation_input_tokens":19}},
         {"role":"assistant","content":[],"timestamp":6000,"usage":{"output":999}},
-        {"role":"assistant","content":"Delivered copy","timestamp":6100,"provider":"aurotrone","model":"delivery-mirror","usage":{"output":999},"aurotroneDeliveryMirror":{"kind":"channel-final"}},
+        {"role":"assistant","content":"Delivered copy","timestamp":6100,"provider":"max","model":"delivery-mirror","usage":{"output":999},"maxDeliveryMirror":{"kind":"channel-final"}},
         {"role":"user","content":"Unknown call","timestamp":7000},
         {"role":"assistant","content":"No metadata","timestamp":8000}
       ]
@@ -94,7 +94,7 @@ class ChatMessageMetadataTest {
           """{"content":[{"type":"file","fileName":"report.txt"}],"model":"media-model","usage":{"output":12}}""",
           """{"content":"failed","stopReason":"error","usage":{"output":3}}""",
           """{"content":"aborted","stopReason":"aborted","usage":{"output":4}}""",
-          """{"content":"projected","model":"example-model","usage":{"output":500},"aurotroneStreamFallback":{"runId":"r"}}""",
+          """{"content":"projected","model":"example-model","usage":{"output":500},"maxStreamFallback":{"runId":"r"}}""",
           """{"content":"forwarded","model":"example-model","provenance":{"kind":"inter_session","sourceTool":"sessions_send"}}""",
           """{"content":"cache only","usage":{"cacheWrite":9}}""",
         )

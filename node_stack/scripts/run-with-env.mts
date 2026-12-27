@@ -59,12 +59,12 @@ export function resolveSpawnCommand(
 }
 
 export function resolveForceKillDelayMs(env: NodeJS.ProcessEnv = process.env) {
-  const raw = env.AUROTRONE_RUN_WITH_ENV_FORCE_KILL_MS;
+  const raw = env.MAX_RUN_WITH_ENV_FORCE_KILL_MS;
   const text = raw?.trim();
   if (!text) {
     return 5_000;
   }
-  const parsed = parsePositiveInt(text, "AUROTRONE_RUN_WITH_ENV_FORCE_KILL_MS");
+  const parsed = parsePositiveInt(text, "MAX_RUN_WITH_ENV_FORCE_KILL_MS");
   return Math.min(parsed, MAX_TIMER_TIMEOUT_MS);
 }
 

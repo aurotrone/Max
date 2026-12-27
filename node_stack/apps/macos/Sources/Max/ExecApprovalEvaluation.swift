@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 struct ExecApprovalEvaluation {
     let displayCommand: String
@@ -89,7 +89,7 @@ struct ExecApprovalPolicySnapshot: Sendable, Equatable {
             allowlist: approvals.allowlist)
     }
 
-    init(portable: AurotroneSystemRunApprovalPolicySnapshot) {
+    init(portable: MaxSystemRunApprovalPolicySnapshot) {
         self.init(
             security: portable.security,
             ask: portable.ask,

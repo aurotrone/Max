@@ -1,6 +1,6 @@
 import Foundation
 import Markdown
-import AurotroneProtocol
+import MaxProtocol
 import SwiftUI
 
 private struct ChatProgressCardSurface: ViewModifier {
@@ -11,10 +11,10 @@ private struct ChatProgressCardSurface: ViewModifier {
         content
             .background(
                 RoundedRectangle(cornerRadius: self.cornerRadius, style: .continuous)
-                    .fill(AurotroneChatTheme.subtleCard))
+                    .fill(MaxChatTheme.subtleCard))
             .overlay(
                 RoundedRectangle(cornerRadius: self.cornerRadius, style: .continuous)
-                    .strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
+                    .strokeBorder(MaxChatTheme.composerBorder, lineWidth: 1))
         #else
         if #available(iOS 26.0, *) {
             content
@@ -26,7 +26,7 @@ private struct ChatProgressCardSurface: ViewModifier {
                     in: RoundedRectangle(cornerRadius: self.cornerRadius, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: self.cornerRadius, style: .continuous)
-                        .strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
+                        .strokeBorder(MaxChatTheme.composerBorder, lineWidth: 1))
         }
         #endif
     }
@@ -110,7 +110,7 @@ struct ChatProgressCard: View {
                     .modifier(ChatProgressCardMenuAnchor())
             }
         }
-        .foregroundStyle(AurotroneChatTheme.assistantText)
+        .foregroundStyle(MaxChatTheme.assistantText)
     }
 
     private var content: some View {
@@ -156,8 +156,8 @@ struct ChatProgressCard: View {
                     }
                     Button(action: self.toggle) {
                         Image(systemName: "chevron.down")
-                            .font(AurotroneChatTypography.caption2)
-                            .foregroundStyle(AurotroneChatTheme.muted)
+                            .font(MaxChatTypography.caption2)
+                            .foregroundStyle(MaxChatTheme.muted)
                             .rotationEffect(.degrees(self.isExpanded ? 180 : 0))
                             .modifier(HeaderHitArea())
                     }
@@ -168,7 +168,7 @@ struct ChatProgressCard: View {
 
             if self.isExpanded {
                 Divider()
-                    .overlay(AurotroneChatTheme.divider)
+                    .overlay(MaxChatTheme.divider)
                     .padding(.horizontal, 12)
                 VStack(alignment: .leading, spacing: 9) {
                     let parsed = self.parsedMarkdown
@@ -176,7 +176,7 @@ struct ChatProgressCard: View {
                         VStack(alignment: .leading, spacing: 4) {
                             if let label = bar.label {
                                 Text(verbatim: label)
-                                    .font(AurotroneChatTypography.caption)
+                                    .font(MaxChatTypography.caption)
                                     .foregroundStyle(.secondary)
                             }
                             ProgressView(value: bar.value, total: bar.total)
@@ -188,7 +188,7 @@ struct ChatProgressCard: View {
                             text: parsed.text,
                             context: .assistant,
                             variant: .compact,
-                            textColor: AurotroneChatTheme.assistantText)
+                            textColor: MaxChatTheme.assistantText)
                     }
                     VStack(alignment: .leading, spacing: 7) {
                         ForEach(Array(self.steps.enumerated()), id: \.offset) { _, step in
@@ -272,24 +272,24 @@ struct ChatProgressCard: View {
         HStack(spacing: 8) {
             if self.isInline, !self.steps.isEmpty, self.completedCount == self.steps.count {
                 Image(systemName: "checkmark")
-                    .font(AurotroneChatTypography.caption)
-                    .foregroundStyle(AurotroneChatTheme.success)
+                    .font(MaxChatTypography.caption)
+                    .foregroundStyle(MaxChatTheme.success)
                 Text(verbatim: self.completedCount == 1
                     ? String(localized: "1 step completed")
                     : String(format: String(localized: "%lld steps completed"), self.completedCount))
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .foregroundStyle(.secondary)
             } else if let currentStep {
                 Text(Self.marker(for: currentStep.status))
-                    .font(AurotroneChatTypography.captionSemiBold)
+                    .font(MaxChatTypography.captionSemiBold)
                     .foregroundStyle(Self.markerColor(for: currentStep.status))
                 Text(currentStep.step)
-                    .font(AurotroneChatTypography.footnoteSemiBold)
+                    .font(MaxChatTypography.footnoteSemiBold)
                     .lineLimit(1)
                     .truncationMode(.tail)
             } else if let markdownSummary {
                 Text(markdownSummary)
-                    .font(AurotroneChatTypography.footnoteSemiBold)
+                    .font(MaxChatTypography.footnoteSemiBold)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -298,13 +298,13 @@ struct ChatProgressCard: View {
             }
             if !self.steps.isEmpty, !self.isInline || self.completedCount != self.steps.count {
                 Text(verbatim: "\(self.completedCount)/\(self.steps.count)")
-                    .font(AurotroneChatTypography.captionSemiBold)
-                    .foregroundStyle(AurotroneChatTheme.muted)
+                    .font(MaxChatTypography.captionSemiBold)
+                    .foregroundStyle(MaxChatTheme.muted)
             }
             if self.isInline {
                 Image(systemName: "chevron.right")
-                    .font(AurotroneChatTypography.caption2)
-                    .foregroundStyle(AurotroneChatTheme.muted)
+                    .font(MaxChatTypography.caption2)
+                    .foregroundStyle(MaxChatTheme.muted)
                     .rotationEffect(.degrees(self.isExpanded ? 90 : 0))
                 Spacer(minLength: 0)
             }
@@ -314,15 +314,15 @@ struct ChatProgressCard: View {
     private func stepRow(_ step: ProgressCardStep) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(Self.marker(for: step.status))
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
                 .foregroundStyle(Self.markerColor(for: step.status))
                 .frame(width: 12, alignment: .center)
             Text(step.step)
-                .font(AurotroneChatTypography.footnote)
+                .font(MaxChatTypography.footnote)
                 .foregroundStyle(
                     step.status == .pending
-                        ? AurotroneChatTheme.muted
-                        : AurotroneChatTheme.assistantText)
+                        ? MaxChatTheme.muted
+                        : MaxChatTheme.assistantText)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
@@ -339,8 +339,8 @@ struct ChatProgressCard: View {
 
     private static func markerColor(for status: ProgressCardStepStatus) -> Color {
         switch status {
-        case .completed, .inProgress: AurotroneChatTheme.accent
-        case .pending: AurotroneChatTheme.muted
+        case .completed, .inProgress: MaxChatTheme.accent
+        case .pending: MaxChatTheme.muted
         }
     }
 

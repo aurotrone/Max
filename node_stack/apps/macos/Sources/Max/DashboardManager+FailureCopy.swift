@@ -2,8 +2,8 @@ import Foundation
 
 extension DashboardManager {
     func showRemovalIfNeeded(in controller: DashboardWindowController, present: Bool) -> Bool {
-        guard MacAurotroneIDFeature.isEnabled, AppStateStore.shared.connectionMode == .unconfigured,
-              let removal = MacAurotroneIDDeviceStore.shared.lastRemoval() else { return false }
+        guard MacMaxIDFeature.isEnabled, AppStateStore.shared.connectionMode == .unconfigured,
+              let removal = MacMaxIDDeviceStore.shared.lastRemoval() else { return false }
         controller.showRemoval(removal, present: present)
         return true
     }
@@ -12,17 +12,17 @@ extension DashboardManager {
         let state = AppStateStore.shared
         return Self.failureCopy(
             error: error,
-            joinedAuro: MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
+            joinedAuro: MacMaxIDJoinCompletion.primaryIsJoinedAuro(
                 mode: state.connectionMode, remoteUrl: state.remoteUrl),
-            issue: MacAurotroneIDConnectionIssue.current(error))
+            issue: MacMaxIDConnectionIssue.current(error))
     }
 
     /// A route or lease superseded while opening surfaces as CancellationError; the failure page
     /// keeps observing the endpoint and reopens the dashboard, so it reads as reconnecting. The SSH
-    /// tunnel reset does not apply to a auro reached over Aurotrone ID. An ended Aurotrone ID sign-in
+    /// tunnel reset does not apply to a auro reached over Max ID. An ended Max ID sign-in
     /// offers Sign In instead of Reload.
     nonisolated static func failureCopy(
-        error: Error, joinedAuro: Bool, issue: MacAurotroneIDConnectionIssue? = nil) -> DashboardFailureCopy
+        error: Error, joinedAuro: Bool, issue: MacMaxIDConnectionIssue? = nil) -> DashboardFailureCopy
     {
         if let issue {
             let detail: String? = switch issue {
@@ -36,7 +36,7 @@ extension DashboardManager {
             return .init(
                 title: "Dashboard unavailable",
                 message: String(localized:
-                    "Aurotrone can't connect because this app can't read its saved sign-in details."),
+                    "Max can't connect because this app can't read its saved sign-in details."),
                 detail: String(localized: "Choose Reload to try again now."),
                 offersSignIn: false)
         }
@@ -46,7 +46,7 @@ extension DashboardManager {
             ? "The connection changed while the dashboard was opening. It reopens when the connection is ready."
             : (error as NSError).localizedDescription
         let detail = joinedAuro
-            ? "This Mac reaches its auro over Aurotrone ID. Check that the auro is online and that this Mac is " +
+            ? "This Mac reaches its auro over Max ID. Check that the auro is online and that this Mac is " +
             "still allowed on its Access page."
             : "Open Connection or use Debug → Reset Remote Tunnel, then try again."
         return .init(title: title, message: message, detail: detail, offersSignIn: false)

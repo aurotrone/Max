@@ -1,9 +1,9 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.i18n.joinedNativeText
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.i18n.verbatimText
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.i18n.joinedNativeText
+import ai.max.app.i18n.nativeText
+import ai.max.app.i18n.verbatimText
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -87,7 +87,7 @@ class ProviderAuthControllerTest {
             assertEquals(404 to null, get(target))
           }
           val current = "/oauth2callback?code=test&state=s1"
-          assertEquals(302 to "ai.aurotrone.signin://done", get(current))
+          assertEquals(302 to "ai.max.signin://done", get(current))
           assertEquals("http://127.0.0.1:$port$current", answer.await())
           assertTrue(server.isClosed)
         }
@@ -130,7 +130,7 @@ class ProviderAuthControllerTest {
               .bufferedReader()
               .use { it.readText() }
           }
-        assertTrue(body.contains("Return to Aurotrone to check your sign-in."))
+        assertTrue(body.contains("Return to Max to check your sign-in."))
         assertEquals(denial, answer.await())
       }
     }

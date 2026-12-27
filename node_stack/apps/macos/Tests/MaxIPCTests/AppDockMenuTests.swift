@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct AppDockMenuTests {
@@ -37,7 +37,7 @@ struct AppDockMenuTests {
             openSettings: { settingsOpens += 1 })
         let menu = owner.menu(entries: entries, selectedTarget: .profile("work"))
         let actions = menu.items.filter { !$0.isSeparatorItem }
-        #expect(actions.map(\.title) == ["Open Aurotrone", "Local", "Work", "Backup", "Settings…"])
+        #expect(actions.map(\.title) == ["Open Max", "Local", "Work", "Backup", "Settings…"])
         #expect(actions.filter { $0.state == .on }.map(\.title) == ["Work"])
         for item in actions {
             let target = try #require(item.target as? NSObject)
@@ -48,7 +48,7 @@ struct AppDockMenuTests {
         #expect(targets == [.primary, .profile("work"), .profile("backup")])
         for limited in [[], Array(entries.prefix(1))] {
             let single = owner.menu(entries: limited, selectedTarget: .primary)
-            #expect(single.items.filter { !$0.isSeparatorItem }.map(\.title) == ["Open Aurotrone", "Settings…"])
+            #expect(single.items.filter { !$0.isSeparatorItem }.map(\.title) == ["Open Max", "Settings…"])
         }
     }
 }

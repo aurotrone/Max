@@ -3,10 +3,10 @@ import { isCiEnvironment, resolvePinnedBun } from "./pinned-bun.mts";
 let fallbackReported = false;
 
 export function resolveTestRuntime(env: NodeJS.ProcessEnv = process.env): "node" | "bun" {
-  const runtime = env.AUROTRONE_VITEST_RUNTIME?.trim();
+  const runtime = env.MAX_VITEST_RUNTIME?.trim();
   if (runtime) {
     if (runtime !== "node" && runtime !== "bun") {
-      throw new Error(`Invalid AUROTRONE_VITEST_RUNTIME: ${runtime}; expected node or bun`);
+      throw new Error(`Invalid MAX_VITEST_RUNTIME: ${runtime}; expected node or bun`);
     }
     return runtime;
   }
@@ -20,7 +20,7 @@ export function resolveTestRuntime(env: NodeJS.ProcessEnv = process.env): "node"
   if (!fallbackReported) {
     fallbackReported = true;
     console.error(
-      `[aurotrone] Bun fork unavailable (${bun.reason}); using Node. Set AUROTRONE_VITEST_RUNTIME=node to silence.`,
+      `[max] Bun fork unavailable (${bun.reason}); using Node. Set MAX_VITEST_RUNTIME=node to silence.`,
     );
   }
   return "node";

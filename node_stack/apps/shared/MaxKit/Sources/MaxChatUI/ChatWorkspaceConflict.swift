@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 struct ChatWorkspaceConflict {
     static let customType = "cloud-workspace-conflict"
@@ -27,7 +27,7 @@ struct ChatWorkspaceConflict {
             String(format: String(localized: "%lld paths"), self.totalCount)
     }
 
-    init?(_ message: AurotroneChatMessage) {
+    init?(_ message: MaxChatMessage) {
         guard message.role == "custom", message.customType == Self.customType,
               let details = message.details?.dictionaryValue,
               let entries = details["paths"]?.arrayValue, !entries.isEmpty,

@@ -1,8 +1,8 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.BuildConfig
-import ai.aurotrone.app.gateway.InvokeResult
-import ai.aurotrone.app.takeUtf16Safe
+import ai.max.app.BuildConfig
+import ai.max.app.gateway.InvokeResult
+import ai.max.app.takeUtf16Safe
 import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -133,7 +133,7 @@ class CameraHandler(
       if (BuildConfig.DEBUG) {
         val time = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
         file?.appendText("[$prefix$time] $message\n")
-        android.util.Log.w("aurotrone", "$command: $message")
+        android.util.Log.w("max", "$command: $message")
       }
     }
 }

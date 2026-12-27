@@ -1,6 +1,6 @@
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     /// "Copy Message" leaves no trace once the menu closes, so the toast confirms it, under the
     /// top bar, and leaves on its own.
     func testToastConfirmsCopyMessage() throws {
@@ -32,7 +32,7 @@ extension AurotroneSnapshotUITests {
     func testToastOffersTryAgainWhenExportFails() throws {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "toast-export"),
-            additionalArguments: ["--aurotrone-export-failure-fixture"])
+            additionalArguments: ["--max-export-failure-fixture"])
         let app = try XCTUnwrap(self.app)
         let identity = app.buttons["chat-agent-identity"]
         XCTAssertTrue(identity.waitForExistence(timeout: 8))
@@ -64,7 +64,7 @@ extension AurotroneSnapshotUITests {
     func testToastShowsAboveAnOpenSheet() throws {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "toast-over-sheet"),
-            additionalArguments: ["--aurotrone-voice-wake-fixture", "Summarize today’s calendar"])
+            additionalArguments: ["--max-voice-wake-fixture", "Summarize today’s calendar"])
         let app = try XCTUnwrap(self.app)
         let sidebar = app.buttons["RootTabs.Sidebar.Show"]
         XCTAssertTrue(sidebar.waitForExistence(timeout: 8))

@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.MainActivity
-import ai.aurotrone.app.extraAndroidScreenshotMode
-import ai.aurotrone.app.extraAndroidScreenshotScene
+import ai.max.app.MainActivity
+import ai.max.app.extraAndroidScreenshotMode
+import ai.max.app.extraAndroidScreenshotScene
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
 import android.os.SystemClock

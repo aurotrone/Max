@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A quarter arc turning once a second on a quiet track. The enclosing control names the activity.
-public struct AurotroneRingSpinner: View {
+public struct MaxRingSpinner: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let lineWidth: CGFloat
 

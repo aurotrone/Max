@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 /// An unsaved connection form. Only AppState publishes the accepted route and authentication bundle.
@@ -73,7 +73,7 @@ final class PrimaryGatewayConnectionDraft {
         self.projectRoot = settings.projectRoot
         self.cliPath = settings.cliPath
         self.hostKeyPolicy = settings.sshHostKeyPolicy
-        self.hasEnvironmentAuthOverride = ["AUROTRONE_GATEWAY_TOKEN", "AUROTRONE_GATEWAY_PASSWORD"].contains {
+        self.hasEnvironmentAuthOverride = ["MAX_GATEWAY_TOKEN", "MAX_GATEWAY_PASSWORD"].contains {
             !(ProcessInfo.processInfo.environment[$0]?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
         }
     }

@@ -1,10 +1,10 @@
 #if os(iOS)
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 /// A decision that waits in the chat: a question, an approval or a plan. The title says what is being decided;
 /// the content holds the choices or the request; the footer holds at most one quiet action and one filled one.
-public struct AurotroneDecisionCard<Trailing: View, Content: View, Footer: View>: View {
+public struct MaxDecisionCard<Trailing: View, Content: View, Footer: View>: View {
     private let title: Text
     private let error: String?
     private let trailing: Trailing
@@ -29,18 +29,18 @@ public struct AurotroneDecisionCard<Trailing: View, Content: View, Footer: View>
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 self.title
-                    .font(AurotroneChatTypography.display(
-                        size: AurotroneDecisionCardMetrics.textSize,
+                    .font(MaxChatTypography.display(
+                        size: MaxDecisionCardMetrics.textSize,
                         weight: .semibold,
                         relativeTo: .subheadline))
-                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
+                    .foregroundStyle(Color(uiColor: MaxIOSBrand.strongText))
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                 self.trailing
-                    .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
+                    .font(MaxChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
                     .monospacedDigit()
-                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
+                    .foregroundStyle(Color(uiColor: MaxIOSBrand.tertiaryText))
             }
             .padding(.horizontal, 2)
             .padding(.top, 2)
@@ -52,10 +52,10 @@ public struct AurotroneDecisionCard<Trailing: View, Content: View, Footer: View>
                         .font(.system(size: 12, weight: .medium))
                         .accessibilityHidden(true)
                     Text(verbatim: error)
-                        .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
+                        .font(MaxChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .foregroundStyle(Color(uiColor: AurotroneIOSBrand.danger))
+                .foregroundStyle(Color(uiColor: MaxIOSBrand.danger))
                 .padding(.horizontal, 2)
                 .padding(.top, 10)
             }
@@ -69,24 +69,24 @@ public struct AurotroneDecisionCard<Trailing: View, Content: View, Footer: View>
     }
 }
 
-public enum AurotroneDecisionCardMetrics {
+public enum MaxDecisionCardMetrics {
     /// The card's corner. The cell inside it keeps 10, so the corners stay concentric over the 12 pt margin.
     public static let cornerRadius: CGFloat = 22
     public static let wellRadius: CGFloat = 10
     public static let rowHeight: CGFloat = 44
     /// The card reads at the transcript's size, like the message beside it.
-    public static let textSize: CGFloat = AurotroneChatTypography.transcriptBodySize
+    public static let textSize: CGFloat = MaxChatTypography.transcriptBodySize
     public static let buttonHeight: CGFloat = 34
 }
 
 extension View {
     func openAuroDecisionSurface() -> some View {
         self.background(
-            Color(uiColor: AurotroneIOSBrand.raisedSurface),
-            in: RoundedRectangle(cornerRadius: AurotroneDecisionCardMetrics.cornerRadius, style: .continuous))
+            Color(uiColor: MaxIOSBrand.raisedSurface),
+            in: RoundedRectangle(cornerRadius: MaxDecisionCardMetrics.cornerRadius, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: AurotroneDecisionCardMetrics.cornerRadius, style: .continuous)
-                    .strokeBorder(Color(uiColor: AurotroneIOSBrand.border), lineWidth: 1)
+                RoundedRectangle(cornerRadius: MaxDecisionCardMetrics.cornerRadius, style: .continuous)
+                    .strokeBorder(Color(uiColor: MaxIOSBrand.border), lineWidth: 1)
                     .allowsHitTesting(false)
             }
     }
@@ -94,14 +94,14 @@ extension View {
     /// The card's inner cell: the choices, the command or the request.
     public func openAuroDecisionWell() -> some View {
         self.background(
-            Color(uiColor: AurotroneIOSBrand.mutedSurface),
-            in: RoundedRectangle(cornerRadius: AurotroneDecisionCardMetrics.wellRadius, style: .continuous))
-            .clipShape(RoundedRectangle(cornerRadius: AurotroneDecisionCardMetrics.wellRadius, style: .continuous))
+            Color(uiColor: MaxIOSBrand.mutedSurface),
+            in: RoundedRectangle(cornerRadius: MaxDecisionCardMetrics.wellRadius, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: MaxDecisionCardMetrics.wellRadius, style: .continuous))
     }
 }
 
 /// The footer's two buttons at the transcript's size: the quiet one is text only, the filled one is ink.
-public struct AurotroneDecisionButtonStyle: ButtonStyle {
+public struct MaxDecisionButtonStyle: ButtonStyle {
     private let isProminent: Bool
     @Environment(\.isEnabled) private var isEnabled
 
@@ -119,24 +119,24 @@ public struct AurotroneDecisionButtonStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(AurotroneChatTypography.body(
-                size: AurotroneDecisionCardMetrics.textSize,
+            .font(MaxChatTypography.body(
+                size: MaxDecisionCardMetrics.textSize,
                 weight: .medium,
                 relativeTo: .subheadline))
             .lineLimit(1)
             .padding(.horizontal, self.isProminent ? 14 : 10)
-            .frame(minHeight: AurotroneDecisionCardMetrics.buttonHeight)
-            .foregroundStyle(Color(uiColor: self.isProminent ? AurotroneIOSBrand.prominentForeground : AurotroneIOSBrand
+            .frame(minHeight: MaxDecisionCardMetrics.buttonHeight)
+            .foregroundStyle(Color(uiColor: self.isProminent ? MaxIOSBrand.prominentForeground : MaxIOSBrand
                     .strongText))
             .background {
                 if self.isProminent {
-                    Capsule().fill(Color(uiColor: AurotroneIOSBrand.prominentFill))
+                    Capsule().fill(Color(uiColor: MaxIOSBrand.prominentFill))
                 }
             }
             // The touch area stays 44 pt tall over the smaller capsule; the layout keeps the capsule's height.
-            .frame(minHeight: AurotroneDecisionCardMetrics.rowHeight)
+            .frame(minHeight: MaxDecisionCardMetrics.rowHeight)
             .contentShape(Rectangle())
-            .padding(.vertical, (AurotroneDecisionCardMetrics.buttonHeight - AurotroneDecisionCardMetrics.rowHeight) / 2)
+            .padding(.vertical, (MaxDecisionCardMetrics.buttonHeight - MaxDecisionCardMetrics.rowHeight) / 2)
             .opacity(self.isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.38)
     }
 }

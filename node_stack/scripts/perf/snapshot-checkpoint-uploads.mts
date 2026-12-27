@@ -22,7 +22,7 @@ const { createNodeWorkerWorkspaceActions: baselineActions } = await import(
 const scratch = path.resolve(process.argv[2]!);
 await fs.mkdir(scratch, { recursive: true });
 const root = await fs.mkdtemp(path.join(scratch, "checkpoint-uploads-"));
-process.env.AUROTRONE_STATE_DIR = path.join(root, "gateway-state");
+process.env.MAX_STATE_DIR = path.join(root, "gateway-state");
 const environmentId = "environment-perf";
 const sessionId = "session-perf";
 const ownerSignal = new AbortController().signal;
@@ -125,7 +125,7 @@ try {
       kind: "repository",
       url: pathToFileURL(origin).href,
       ref: "HEAD",
-      branch: "aurotrone/perf",
+      branch: "max/perf",
     },
   });
   assert(synced.mode === "repository");

@@ -1,7 +1,7 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
-extension AurotroneChatComposer {
+extension MaxChatComposer {
     /// The composer's primary control. On iOS one button that is Talk, Send or Stop; elsewhere the
     /// iMessage-style Talk affordance while the draft is empty, swapping to Send once the user types.
     @ViewBuilder
@@ -47,9 +47,9 @@ extension AurotroneChatComposer {
 
     var stopButtonFill: Color {
         #if os(iOS)
-        AurotroneChatTheme.accent
+        MaxChatTheme.accent
         #else
-        AurotroneChatTheme.danger
+        MaxChatTheme.danger
         #endif
     }
 
@@ -57,7 +57,7 @@ extension AurotroneChatComposer {
         #if os(iOS)
         CleanChatComposerMetrics.sendFill
         #else
-        self.userAccent ?? AurotroneChatTheme.userBubble
+        self.userAccent ?? MaxChatTheme.userBubble
         #endif
     }
 
@@ -75,7 +75,7 @@ extension AurotroneChatComposer {
         return CleanChatComposerMetrics.sendInk(enabled: self.canSendMessage || self.composerChrome == .full)
         #else
         let disabledInk: Color = self.composerChrome == .full ? .white : .secondary.opacity(0.55)
-        return self.canSendMessage ? AurotroneChatTheme.userText(on: self.userAccent) : disabledInk
+        return self.canSendMessage ? MaxChatTheme.userText(on: self.userAccent) : disabledInk
         #endif
     }
 
@@ -110,7 +110,7 @@ extension AurotroneChatComposer {
             stop: .init(
                 canStop: self.viewModel.hasAbortableRun,
                 isAborting: self.viewModel.isAborting,
-                ink: Color(uiColor: AurotroneIOSBrand.danger),
+                ink: Color(uiColor: MaxIOSBrand.danger),
                 action: { self.viewModel.abort() }),
             talkControl: self.talkControl,
             sessionKey: self.viewModel.sessionKey,
@@ -196,8 +196,8 @@ struct ChatComposerPrimaryButton: View {
         let disabledFill: Color
         let ink: Color
         let borderOpacity: Double
-        let queueModes: [AurotroneChatQueueMode]
-        let action: (AurotroneChatQueueMode?) -> Void
+        let queueModes: [MaxChatQueueMode]
+        let action: (MaxChatQueueMode?) -> Void
     }
 
     struct Stop {
@@ -211,7 +211,7 @@ struct ChatComposerPrimaryButton: View {
     let role: ChatComposerPrimaryRole
     let send: Send
     let stop: Stop
-    let talkControl: AurotroneChatTalkControl?
+    let talkControl: MaxChatTalkControl?
     let sessionKey: String
     let controlSize: CGFloat
     let visualSize: CGFloat
@@ -298,10 +298,10 @@ struct ChatComposerPrimaryButton: View {
                     switch mode {
                     case .steer:
                         Label("Steer Now", systemImage: "arrow.turn.up.right")
-                            .font(AurotroneChatTypography.body)
+                            .font(MaxChatTypography.body)
                     case .followup:
                         Label("Queue Next", systemImage: "clock")
-                            .font(AurotroneChatTypography.body)
+                            .font(MaxChatTypography.body)
                     }
                 }
             }
@@ -382,9 +382,9 @@ struct ChatComposerPrimaryButton: View {
 
     private func symbolFont(for role: ChatComposerPrimaryRole) -> Font {
         switch role {
-        case .talk: AurotroneChatTypography.composerPrimaryGlyph
-        case .send: .system(size: AurotroneChatTypography.scaled(18), weight: .semibold)
-        case .stop: .system(size: AurotroneChatTypography.scaled(17), weight: .semibold)
+        case .talk: MaxChatTypography.composerPrimaryGlyph
+        case .send: .system(size: MaxChatTypography.scaled(18), weight: .semibold)
+        case .stop: .system(size: MaxChatTypography.scaled(17), weight: .semibold)
         }
     }
 
@@ -399,7 +399,7 @@ struct ChatComposerPrimaryButton: View {
     private func fill(for role: ChatComposerPrimaryRole) -> AnyShapeStyle {
         switch role {
         case .talk:
-            AnyShapeStyle(AurotroneChatTheme.accent.opacity(self.talkControl?.isGatewayConnected == true ? 1 : 0.4))
+            AnyShapeStyle(MaxChatTheme.accent.opacity(self.talkControl?.isGatewayConnected == true ? 1 : 0.4))
         case .send:
             AnyShapeStyle(self.send.isEnabled ? self.send.fill : self.send.disabledFill)
         case .stop:

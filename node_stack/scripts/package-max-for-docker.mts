@@ -23,11 +23,11 @@ import {
   PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH,
 } from "./lib/package-lifecycle-marker.mjs";
 import {
-  cleanPackedAurotroneTarballs,
+  cleanPackedMaxTarballs,
   DEFAULT_PACKAGE_PACK_TIMEOUT_MS,
-  newestAurotroneTarball,
+  newestMaxTarball,
   validatePackedTarballOutputName,
-} from "./lib/packed-aurotrone-tarballs.mts";
+} from "./lib/packed-max-tarballs.mts";
 import { isRecord } from "./lib/record-shared.mjs";
 import { resolveNpmRunner } from "./npm-runner.mts";
 import { preparePackageChangelog, restorePackageChangelog } from "./package-changelog.mjs";
@@ -42,8 +42,8 @@ const DEFAULT_TIMEOUT_KILL_AFTER_MS = 5_000;
 const PROCESS_GROUP_EXIT_POLL_MS = 25;
 const POST_FORCE_KILL_WAIT_MS = 1_000;
 const DEFAULT_CAPTURED_STDOUT_MAX_BYTES = 1024 * 1024;
-const AI_RUNTIME_PACKAGE = "@aurotrone/ai";
-const AI_RUNTIME_BACKUP_DIR = ".aurotrone-ai-package-backup";
+const AI_RUNTIME_PACKAGE = "@max/ai";
+const AI_RUNTIME_BACKUP_DIR = ".max-ai-package-backup";
 
 type KillChild = (signal: NodeJS.Signals) => void;
 type RunOptions = {
@@ -108,10 +108,10 @@ function hasErrorCode(error: unknown, code: string) {
 
 const ACTIVE_CHILD_KILLERS = new Set<KillChild>();
 const PACKAGE_BUILD_PLUGIN_SELECTION_ENV_NAMES = [
-  "AUROTRONE_EXTENSIONS",
-  "AUROTRONE_DOCKER_BUILD_EXTENSIONS",
+  "MAX_EXTENSIONS",
+  "MAX_DOCKER_BUILD_EXTENSIONS",
   DOCKER_SELECTED_PLUGIN_BUILD_IDS_ENV,
-  "AUROTRONE_BUILD_PRIVATE_QA",
+  "MAX_BUILD_PRIVATE_QA",
 ];
 const SIGNAL_EXIT_CODES = {
   SIGHUP: 129,
@@ -403,8 +403,8 @@ export async function buildPackageArtifacts(
   const runImpl = packageOptions.runImpl ?? run;
   const buildEnv: NodeJS.ProcessEnv = {
     ...process.env,
-    AUROTRONE_BUILD_ALL_NO_PNPM: "1",
-    AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: packageOptions.runtimeOnly ? "1" : "0",
+    MAX_BUILD_ALL_NO_PNPM: "1",
+    MAX_RUN_NODE_SKIP_DTS_BUILD: packageOptions.runtimeOnly ? "1" : "0",
   };
   for (const envName of PACKAGE_BUILD_PLUGIN_SELECTION_ENV_NAMES) {
     delete buildEnv[envName];
@@ -415,15 +415,15 @@ export async function buildPackageArtifacts(
     buildEnv[DOCKER_SELECTED_PLUGIN_BUILD_IDS_ENV] = selectedPlugins.map(({ id }) => id).join(",");
   }
   const timeoutMs = resolveTimeoutMs(
-    "AUROTRONE_DOCKER_PACKAGE_BUILD_TIMEOUT_MS",
+    "MAX_DOCKER_PACKAGE_BUILD_TIMEOUT_MS",
     DEFAULT_PACKAGE_BUILD_TIMEOUT_MS,
   );
   const distDir = path.join(sourceDir, "dist");
   assertRealOutputRoot(distDir);
-  console.error("==> Cleaning Aurotrone package artifacts");
+  console.error("==> Cleaning Max package artifacts");
   await fs.rm(distDir, { force: true, recursive: true });
 
-  console.error("==> Building Aurotrone package artifacts");
+  console.error("==> Building Max package artifacts");
   await runImpl("pnpm", ["run", "build"], sourceDir, { env: buildEnv, timeoutMs });
 }
 
@@ -461,7 +461,7 @@ async function writePackJson(
 }
 
 function isPackedAiRuntimeTarball(filename: string) {
-  return /^aurotrone-ai-[A-Za-z0-9._-]+\.tgz$/u.test(filename);
+  return /^max-ai-[A-Za-z0-9._-]+\.tgz$/u.test(filename);
 }
 
 function runPackageTar(
@@ -484,7 +484,7 @@ function runPackageTar(
           }
         : { stdinFilePath: tarballPath }),
       timeoutMs: resolveTimeoutMs(
-        "AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS",
+        "MAX_DOCKER_PACKAGE_PACK_TIMEOUT_MS",
         DEFAULT_PACKAGE_PACK_TIMEOUT_MS,
       ),
     },
@@ -500,11 +500,11 @@ export async function prepareBundledAiRuntimePackage(
   const packageJsonPath = path.join(sourceDir, "package.json");
   const aiRuntimePackageJsonPath = path.join(sourceDir, "packages", "ai", "package.json");
   const aiRuntimeSourceDir = path.dirname(aiRuntimePackageJsonPath);
-  const aiRuntimePath = path.join(sourceDir, "node_modules", "@aurotrone", "ai");
+  const aiRuntimePath = path.join(sourceDir, "node_modules", "@max", "ai");
   const aiRuntimeBackupPath = path.join(
     sourceDir,
     "node_modules",
-    "@aurotrone",
+    "@max",
     AI_RUNTIME_BACKUP_DIR,
   );
   const extractAiRuntime =
@@ -537,10 +537,10 @@ export async function prepareBundledAiRuntimePackage(
     return async () => {};
   }
   if (!hasAiRuntimeWorkspace) {
-    throw new Error("@aurotrone/ai dependency requires the packages/ai workspace");
+    throw new Error("@max/ai dependency requires the packages/ai workspace");
   }
   if (typeof aiRuntimeDependency !== "string") {
-    throw new Error("root package.json must declare @aurotrone/ai as a dependency");
+    throw new Error("root package.json must declare @max/ai as a dependency");
   }
 
   try {
@@ -605,7 +605,7 @@ export async function prepareBundledAiRuntimePackage(
         sourceDir,
         {
           timeoutMs: resolveTimeoutMs(
-            "AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS",
+            "MAX_DOCKER_PACKAGE_PACK_TIMEOUT_MS",
             DEFAULT_PACKAGE_PACK_TIMEOUT_MS,
           ),
         },
@@ -627,7 +627,7 @@ export async function prepareBundledAiRuntimePackage(
       .map((filename) => path.join(outputDir, filename));
     if (packedAiTarballs.length !== 1) {
       throw new Error(
-        `expected one packed @aurotrone/ai tarball in ${outputDir}, found ${packedAiTarballs.length}`,
+        `expected one packed @max/ai tarball in ${outputDir}, found ${packedAiTarballs.length}`,
       );
     }
 
@@ -654,11 +654,11 @@ export async function prepareBundledAiRuntimePackage(
       version?: unknown;
     };
     if (typeof stagedPackageJson.version !== "string" || !stagedPackageJson.version) {
-      throw new Error("packed @aurotrone/ai package must declare a version");
+      throw new Error("packed @max/ai package must declare a version");
     }
     const alignedDependencies = validateBundledPackageDependencyAlignment({
       bundledDependencies: stagedPackageJson.dependencies,
-      bundledPackageLabel: "packed @aurotrone/ai",
+      bundledPackageLabel: "packed @max/ai",
       rootDependencies: packageJson.dependencies,
     });
     for (const [name, version] of alignedDependencies) {
@@ -686,13 +686,13 @@ export async function prepareBundledAiRuntimePackage(
   }
 }
 
-async function normalizeAurotroneTarballModes(
+async function normalizeMaxTarballModes(
   tarballPath: string,
   sourceDir: string,
   normalizeModes: boolean,
   bundleOwners: ReadonlyMap<string, string>,
 ) {
-  const stageDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-package-modes-"));
+  const stageDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-package-modes-"));
   try {
     await runPackageTar("extract", tarballPath, stageDir);
     const { materializeMissingBundledDependencies } =
@@ -700,7 +700,7 @@ async function normalizeAurotroneTarballModes(
     const repaired = await materializeMissingBundledDependencies(
       sourceDir,
       path.join(stageDir, "package"),
-      resolveTimeoutMs("AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS", DEFAULT_PACKAGE_PACK_TIMEOUT_MS),
+      resolveTimeoutMs("MAX_DOCKER_PACKAGE_PACK_TIMEOUT_MS", DEFAULT_PACKAGE_PACK_TIMEOUT_MS),
       bundleOwners,
     );
     if (!normalizeModes && !repaired) {
@@ -730,7 +730,7 @@ async function normalizeAurotroneTarballModes(
     };
     await normalizeStagedModes(stageDir);
     if (stagedFileCount === 0) {
-      throw new Error(`packed Aurotrone tarball has no file entries: ${tarballPath}`);
+      throw new Error(`packed Max tarball has no file entries: ${tarballPath}`);
     }
     const stageRootEntries = await fs.readdir(stageDir);
     const normalizedPath = `${tarballPath}.modes-tmp`;
@@ -787,7 +787,7 @@ function packagePreparationRestoreError(error: unknown, restoreError: unknown) {
   });
 }
 
-export async function packAurotronePackageForDocker(
+export async function packMaxPackageForDocker(
   sourcePath: string,
   outputPath: string,
   packageOptions: PackageOptions = {},
@@ -868,7 +868,7 @@ export async function packAurotronePackageForDocker(
   if (packageOptions.packJsonPath && packageOptions.pnpmPack) {
     throw new Error("packJsonPath cannot be combined with pnpmPack");
   }
-  console.error("==> Packing Aurotrone package");
+  console.error("==> Packing Max package");
   await prepareDocsMap(sourcePath);
   const deferSignalExit: KillChild = () => {};
   ACTIVE_CHILD_KILLERS.add(deferSignalExit);
@@ -881,7 +881,7 @@ export async function packAurotronePackageForDocker(
   try {
     await prepareWorkerBundle(sourcePath);
     await sourcePluginAssets?.preparePackagedPluginAssets(sourcePath);
-    console.error("==> Writing Aurotrone package inventory");
+    console.error("==> Writing Max package inventory");
     await writePackageInventoryForDocker(sourcePath, packageOptions.runImpl ?? run);
 
     await prepareManifest(sourcePath);
@@ -912,7 +912,7 @@ export async function packAurotronePackageForDocker(
     const cleanupFailures = new Set<unknown>();
     const onCleanupFailure = (error: unknown) => void cleanupFailures.add(error);
     try {
-      await cleanPackedAurotroneTarballs(outputPath);
+      await cleanPackedMaxTarballs(outputPath);
       if (packageOptions.bundlePlugins?.length) {
         const { preparePackageBundledPlugins } = await import("./lib/package-bundled-plugins.mts");
         const prepared = await preparePackageBundledPlugins(
@@ -944,7 +944,7 @@ export async function packAurotronePackageForDocker(
         ...(packTool === "npm" ? ["--json=false"] : []),
       ];
       const timeoutMs = resolveTimeoutMs(
-        "AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS",
+        "MAX_DOCKER_PACKAGE_PACK_TIMEOUT_MS",
         DEFAULT_PACKAGE_PACK_TIMEOUT_MS,
       );
       const runPack = async () => {
@@ -977,7 +977,7 @@ export async function packAurotronePackageForDocker(
           throw error;
         }
         console.error("==> npm exited before completing pack; retrying once");
-        await cleanPackedAurotroneTarballs(outputPath);
+        await cleanPackedMaxTarballs(outputPath);
         packOutput = await runPack();
       }
     } catch (error) {
@@ -1008,7 +1008,7 @@ export async function packAurotronePackageForDocker(
         restoreChangelog,
       );
     }
-    let tarball = await newestAurotroneTarball(
+    let tarball = await newestMaxTarball(
       outputPath,
       packageOptions.pnpmPack ? "" : packOutput,
     );
@@ -1029,7 +1029,7 @@ export async function packAurotronePackageForDocker(
       if (packageOptions.normalizeTarballModes) {
         await packageOptions.normalizeTarballModes(tarball);
       } else {
-        await normalizeAurotroneTarballModes(
+        await normalizeMaxTarballModes(
           tarball,
           sourcePath,
           !packageOptions.pnpmPack,
@@ -1038,7 +1038,7 @@ export async function packAurotronePackageForDocker(
       }
     }
     if (packageOptions.packJsonPath) {
-      packReceiptDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-npm-pack-receipt-"));
+      packReceiptDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-npm-pack-receipt-"));
       const packReceiptPath = path.join(packReceiptDir, "pack.json");
       await runCaptureImpl(
         "npm",
@@ -1057,7 +1057,7 @@ export async function packAurotronePackageForDocker(
         {
           stdoutFilePath: packReceiptPath,
           timeoutMs: resolveTimeoutMs(
-            "AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS",
+            "MAX_DOCKER_PACKAGE_PACK_TIMEOUT_MS",
             DEFAULT_PACKAGE_PACK_TIMEOUT_MS,
           ),
         },
@@ -1103,7 +1103,7 @@ export async function writePackageInventoryForDocker(
     sourceDir,
     {
       timeoutMs: resolveTimeoutMs(
-        "AUROTRONE_DOCKER_PACKAGE_INVENTORY_TIMEOUT_MS",
+        "MAX_DOCKER_PACKAGE_INVENTORY_TIMEOUT_MS",
         DEFAULT_PACKAGE_INVENTORY_TIMEOUT_MS,
       ),
     },
@@ -1126,7 +1126,7 @@ async function main() {
     });
   }
 
-  const tarball = await packAurotronePackageForDocker(sourceDir, outputDir, {
+  const tarball = await packMaxPackageForDocker(sourceDir, outputDir, {
     bundlePlugins: options.bundlePlugins,
     allowUnreleasedChangelog: options.allowUnreleasedChangelog,
     outputName: options.outputName,
@@ -1135,25 +1135,25 @@ async function main() {
     runtimeOnly: options.runtimeOnly,
   });
 
-  console.error("==> Checking Aurotrone package tarball");
+  console.error("==> Checking Max package tarball");
   const checkStartedAt = Date.now();
   await run(
     "node",
     [
-      path.join(ROOT_DIR, "scripts/check-aurotrone-package-tarball.mjs"),
+      path.join(ROOT_DIR, "scripts/check-max-package-tarball.mjs"),
       "--require-bundled-workspace-deps",
       tarball,
     ],
     sourceDir,
     {
       timeoutMs: resolveTimeoutMs(
-        "AUROTRONE_DOCKER_PACKAGE_TARBALL_CHECK_TIMEOUT_MS",
+        "MAX_DOCKER_PACKAGE_TARBALL_CHECK_TIMEOUT_MS",
         DEFAULT_PACKAGE_TARBALL_CHECK_TIMEOUT_MS,
       ),
     },
   );
   console.error(
-    `==> Aurotrone package tarball check finished in ${Math.round((Date.now() - checkStartedAt) / 1000)}s`,
+    `==> Max package tarball check finished in ${Math.round((Date.now() - checkStartedAt) / 1000)}s`,
   );
 
   process.stdout.write(`${tarball}\n`);

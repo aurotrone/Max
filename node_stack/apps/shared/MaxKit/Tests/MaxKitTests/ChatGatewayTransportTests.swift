@@ -1,12 +1,12 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatGatewayTransportTests {
     @Test func `mutation receipt binds canonical fields to the captured owner and session incarnation`() async throws {
         let recorder = RequestRecorder()
-        let lease = AurotroneChatSessionMutationRouteLease(
+        let lease = MaxChatSessionMutationRouteLease(
             sessionTarget: { .init(sessionKey: $0, agentID: "research") },
             unreadAckContract: true,
             receivesPatchReceipts: true,
@@ -20,7 +20,7 @@ struct ChatGatewayTransportTests {
         let receipt = try #require(await lease.patchSession(
             key: "global", expectedSessionID: "session-a", expectedMarkedUnreadAt: .some(5),
             label: nil, category: nil, pinned: nil, archived: nil, unread: false))
-        let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(#"""
+        let row = try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(#"""
         {"key":"global","agentId":"research","sessionId":"session-a","updatedAt":10,"unread":true}
         """#.utf8))
         #expect(receipt.matches(row))
@@ -40,7 +40,7 @@ struct ChatGatewayTransportTests {
 
     @Test(arguments: [false, true])
     func `mutation receipt decoding is opt in and rejects an incomplete acknowledgement`(enabled: Bool) async throws {
-        let lease = AurotroneChatSessionMutationRouteLease(
+        let lease = MaxChatSessionMutationRouteLease(
             sessionTarget: { .init(sessionKey: $0, agentID: "research") },
             unreadAckContract: true,
             receivesPatchReceipts: enabled,
@@ -57,12 +57,12 @@ struct ChatGatewayTransportTests {
         }
     }
 
-    @Test(arguments: [AurotroneChatSessionTargetPolicy.preserveBareKeys, .scopeBareKeysToSelectedAgent])
+    @Test(arguments: [MaxChatSessionTargetPolicy.preserveBareKeys, .scopeBareKeysToSelectedAgent])
     func `shared operations preserve platform targeting through the transport protocol`(
-        policy: AurotroneChatSessionTargetPolicy) async throws
+        policy: MaxChatSessionTargetPolicy) async throws
     {
         let recorder = RequestRecorder()
-        let transport: any AurotroneChatTransport = Transport(policy: policy, request: { request in
+        let transport: any MaxChatTransport = Transport(policy: policy, request: { request in
             await recorder.append(request)
             return Data(#"{"ok":true}"#.utf8)
         })
@@ -87,7 +87,7 @@ struct ChatGatewayTransportTests {
 
     @Test func `branch operations use the platform authority hook and propagate its rejection`() async throws {
         let recorder = RequestRecorder()
-        let transport: any AurotroneChatTransport = Transport(
+        let transport: any MaxChatTransport = Transport(
             request: { _ in throw Failure.unexpectedRequest },
             actionRequest: { request in
                 await recorder.append(request)
@@ -124,12 +124,12 @@ struct ChatGatewayTransportTests {
 
     @Test func `full message reads the saved reply through the platform session target`() async throws {
         let recorder = RequestRecorder()
-        let transport: any AurotroneChatTransport = Transport(
+        let transport: any MaxChatTransport = Transport(
             policy: .scopeBareKeysToSelectedAgent,
             request: { request in
                 await recorder.append(request)
                 return Data(#"""
-                {"ok":true,"message":{"role":"assistant","__aurotrone":{"id":"reply-1"},
+                {"ok":true,"message":{"role":"assistant","__max":{"id":"reply-1"},
                   "content":[{"type":"text","text":"Full reply END-OF-REPLY"}]}}
                 """#.utf8)
             })
@@ -144,7 +144,7 @@ struct ChatGatewayTransportTests {
     }
 
     @Test func `full message is nil when the Gateway no longer has the reply`() async throws {
-        let transport: any AurotroneChatTransport = Transport(request: { _ in
+        let transport: any MaxChatTransport = Transport(request: { _ in
             Data(#"{"ok":false,"unavailableReason":"not_found"}"#.utf8)
         })
 
@@ -159,13 +159,13 @@ struct ChatGatewayTransportTests {
         let transport = Transport(
             request: { _ in throw Failure.unexpectedRequest },
             actionRequest: { request in
-                guard request.method == "aurotrone.setup.welcome.start" else { throw Failure.unexpectedRequest }
+                guard request.method == "max.setup.welcome.start" else { throw Failure.unexpectedRequest }
                 await recorder.append(request)
                 return try JSONEncoder().encode(["started": started])
             },
             history: { sessionKey in
                 let requests = await recorder.requests
-                return AurotroneChatHistoryPayload(
+                return MaxChatHistoryPayload(
                     sessionKey: sessionKey,
                     sessionId: "saved",
                     messages: requests.isEmpty ? [] : [.init([
@@ -176,7 +176,7 @@ struct ChatGatewayTransportTests {
         let suite = UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: key, transport: transport, modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { model.detachTransport() }
         #expect(model.emptyFirstRunWelcomeKey == nil)
@@ -188,7 +188,7 @@ struct ChatGatewayTransportTests {
         #expect(await recorder.requests.isEmpty)
         await model.startPresentedFirstRunWelcome(sessionKey: key)
         let requests = await recorder.requests
-        #expect(requests.map(\.method) == ["aurotrone.setup.welcome.start"])
+        #expect(requests.map(\.method) == ["max.setup.welcome.start"])
         #expect(requests.first?.params.keys.sorted() == ["sessionKey"])
         #expect(requests.first?.params["sessionKey"]?.value as? String == key)
         #expect(model.messages.first?.rawText == (started ? "Hello" : nil))
@@ -199,42 +199,42 @@ struct ChatGatewayTransportTests {
     private enum Failure: Error { case unexpectedRequest, retiredRoute }
 
     private actor RequestRecorder {
-        var requests: [AurotroneChatGatewayRequest] = []
+        var requests: [MaxChatGatewayRequest] = []
 
-        func append(_ request: AurotroneChatGatewayRequest) {
+        func append(_ request: MaxChatGatewayRequest) {
             self.requests.append(request)
         }
     }
 
-    private struct Transport: AurotroneChatGatewayTransport {
-        var policy: AurotroneChatSessionTargetPolicy = .preserveBareKeys
-        var request: @Sendable (AurotroneChatGatewayRequest) async throws -> Data
-        var actionRequest: (@Sendable (AurotroneChatGatewayRequest) async throws -> Data)?
-        var history: (@Sendable (String) async throws -> AurotroneChatHistoryPayload)?
+    private struct Transport: MaxChatGatewayTransport {
+        var policy: MaxChatSessionTargetPolicy = .preserveBareKeys
+        var request: @Sendable (MaxChatGatewayRequest) async throws -> Data
+        var actionRequest: (@Sendable (MaxChatGatewayRequest) async throws -> Data)?
+        var history: (@Sendable (String) async throws -> MaxChatHistoryPayload)?
         let chatGatewayAgentID: String? = "reviewer"
 
-        func sessionTarget(for sessionKey: String, overrideAgentID: String?) -> AurotroneChatSessionTarget {
-            AurotroneChatSessionTarget.resolve(
+        func sessionTarget(for sessionKey: String, overrideAgentID: String?) -> MaxChatSessionTarget {
+            MaxChatSessionTarget.resolve(
                 sessionKey, selectedAgentID: self.chatGatewayAgentID, overrideAgentID: overrideAgentID,
                 policy: self.policy)
         }
 
-        func requestChatGateway(_ request: AurotroneChatGatewayRequest) async throws -> Data {
+        func requestChatGateway(_ request: MaxChatGatewayRequest) async throws -> Data {
             try await self.request(request)
         }
 
-        func requestChatSessionAction(_ request: AurotroneChatGatewayRequest) async throws -> Data {
+        func requestChatSessionAction(_ request: MaxChatGatewayRequest) async throws -> Data {
             try await (self.actionRequest ?? self.request)(request)
         }
 
-        func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+        func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
             guard let history else { throw Failure.unexpectedRequest }
             return try await history(sessionKey)
         }
 
         func sendMessage(
             sessionKey: String, message: String, thinking: String, idempotencyKey: String,
-            attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+            attachments: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
         {
             throw Failure.unexpectedRequest
         }
@@ -243,7 +243,7 @@ struct ChatGatewayTransportTests {
             throw Failure.unexpectedRequest
         }
 
-        func events() -> AsyncStream<AurotroneChatTransportEvent> {
+        func events() -> AsyncStream<MaxChatTransportEvent> {
             AsyncStream { $0.finish() }
         }
     }

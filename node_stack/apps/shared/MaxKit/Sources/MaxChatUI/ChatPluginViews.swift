@@ -1,6 +1,6 @@
 #if os(iOS)
 import Foundation
-import AurotroneKit
+import MaxKit
 
 extension ChatTranscriptRow {
     struct PluginViews: Hashable {
@@ -21,7 +21,7 @@ extension ChatTranscriptRow {
         let runID: String?
         let items: [Item]
 
-        init?(_ message: AurotroneChatMessage, seen: inout Set<Invocation>) {
+        init?(_ message: MaxChatMessage, seen: inout Set<Invocation>) {
             guard message.isError != true else { return nil }
             var items: [Item] = []
             func append(_ details: AnyCodable?, callID: String?, name: String?, runID: String?) {

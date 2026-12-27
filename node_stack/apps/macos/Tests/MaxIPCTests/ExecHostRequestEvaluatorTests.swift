@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ExecHostRequestEvaluatorTests {
     @Test func `host policy rejects permanent approvals but permits one-time execution`() {
@@ -579,7 +579,7 @@ struct ExecHostRequestEvaluatorTests {
                 allowlist: []))
     }
 
-    private static let portablePolicySnapshot = AurotroneSystemRunApprovalPolicySnapshot(
+    private static let portablePolicySnapshot = MaxSystemRunApprovalPolicySnapshot(
         security: .full,
         ask: .off,
         askFallback: .deny,

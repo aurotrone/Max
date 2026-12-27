@@ -71,7 +71,7 @@ private struct ChatWorkspaceConflictSheet: View {
                         }
                         .chatSectionSurface()
                         Text("Local versions were kept for these paths. Other cloud changes were applied.")
-                            .font(AurotroneChatTypography.settingsFootnote)
+                            .font(MaxChatTypography.settingsFootnote)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 18)
@@ -81,7 +81,7 @@ private struct ChatWorkspaceConflictSheet: View {
                             .padding(.trailing, -14)
                     } content: {
                         Text(verbatim: self.conflict.stagedResultRef)
-                            .font(AurotroneChatTypography.mono(size: 14, relativeTo: .footnote))
+                            .font(MaxChatTypography.mono(size: 14, relativeTo: .footnote))
                             .textSelection(.enabled)
                             .chatReadingText()
                             .chatSectionSurface()
@@ -92,7 +92,7 @@ private struct ChatWorkspaceConflictSheet: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                AurotroneSheetCloseItem(identifier: "chat-workspace-conflict-close") { self.dismiss() }
+                MaxSheetCloseItem(identifier: "chat-workspace-conflict-close") { self.dismiss() }
                 ToolbarItem(placement: .principal) { self.header }
             }
         }
@@ -107,10 +107,10 @@ private struct ChatWorkspaceConflictSheet: View {
     private var header: some View {
         VStack(spacing: 1) {
             Text("Conflicts")
-                .font(AurotroneChatTypography.headline)
+                .font(MaxChatTypography.headline)
             Text(verbatim: self.conflict.pathSummary)
-                .font(AurotroneChatTypography.caption)
-                .foregroundStyle(AurotroneChatTheme.muted)
+                .font(MaxChatTypography.caption)
+                .foregroundStyle(MaxChatTheme.muted)
                 .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
@@ -124,7 +124,7 @@ private struct ChatWorkspaceConflictSheet: View {
                 .frame(width: 20)
                 .accessibilityHidden(true)
             Text(verbatim: Self.display(path))
-                .font(AurotroneChatTypography.mono(size: 14, relativeTo: .footnote))
+                .font(MaxChatTypography.mono(size: 14, relativeTo: .footnote))
                 .foregroundStyle(.primary)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)

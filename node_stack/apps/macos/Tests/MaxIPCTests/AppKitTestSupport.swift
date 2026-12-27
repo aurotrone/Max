@@ -297,7 +297,7 @@ enum AppKitTestSupport {
     }
 
     static func record(menu: NSMenu, content: NSView?, name: String) throws {
-        guard let directory = ProcessInfo.processInfo.environment["AUROTRONE_TEST_MENU_CAPTURE_DIR"] else {
+        guard let directory = ProcessInfo.processInfo.environment["MAX_TEST_MENU_CAPTURE_DIR"] else {
             throw InteractionFailure(message: "Menu capture requires the native launcher's capture directory")
         }
         let output = URL(fileURLWithPath: directory, isDirectory: true)

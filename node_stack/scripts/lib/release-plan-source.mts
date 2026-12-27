@@ -19,7 +19,7 @@ export type ReleaseInventorySource = {
   runGh?: (args: string[]) => string;
   downloadArchive?: (args: string[]) => Uint8Array;
 };
-const REPOSITORY = "aurotrone/aurotrone";
+const REPOSITORY = "max/Max";
 const git = (repoRoot: string, args: string[]) =>
   execFileSync("git", args, {
     cwd: repoRoot,

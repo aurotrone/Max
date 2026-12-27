@@ -1,10 +1,10 @@
 import AppKit
 import Foundation
 import JavaScriptCore
-import AurotroneKit
+import MaxKit
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 struct DashboardGatewayCatalogTests {
     @Test(arguments: [AppState.ConnectionMode.local, .remote, .unconfigured], [false, true])
@@ -198,8 +198,8 @@ struct DashboardGatewaysBridgeTests {
         """)
         context.evaluateScript(script)
         #expect(context.exception == nil)
-        #expect(context.objectForKeyedSubscript("publishedEvent").toString() == "aurotrone:native-gateways-changed")
-        let value = try #require(context.objectForKeyedSubscript("__AUROTRONE_NATIVE_GATEWAYS__").toDictionary())
+        #expect(context.objectForKeyedSubscript("publishedEvent").toString() == "max:native-gateways-changed")
+        let value = try #require(context.objectForKeyedSubscript("__MAX_NATIVE_GATEWAYS__").toDictionary())
         #expect(value["currentId"] as? String == "primary")
         let entries = try #require(value["gateways"] as? [[String: Any]])
         #expect(entries.count == 1)
@@ -220,7 +220,7 @@ struct DashboardGatewaysBridgeTests {
             auth: DashboardWindowAuth.unauthenticated,
             websiteDataStore: .nonPersistent(),
             tlsParams: params,
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
 
@@ -340,7 +340,7 @@ struct DashboardManagerGatewayTargetTests {
                 token: "current",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -385,7 +385,7 @@ struct DashboardManagerGatewayTargetTests {
                     token: "current",
                     password: nil),
                 websiteDataStore: dataStore,
-                windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+                windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
                 requestBrowserProfileImportOffer: { _ in false })
             defer { controller.closeDashboard() }
             let frame = NSRect(x: 180, y: 180, width: 960, height: 720)
@@ -425,7 +425,7 @@ struct DashboardManagerGatewayTargetTests {
             #expect(auxiliary.controller.window !== controller.window)
             #expect(auxiliary.controller.window?.frameAutosaveName != controller.window?.frameAutosaveName)
             let primaryAutosaveName = try #require(auxiliary.controller.window?.frameAutosaveName)
-            #expect(primaryAutosaveName.hasPrefix("AurotroneDashboardWindow-Test-"))
+            #expect(primaryAutosaveName.hasPrefix("MaxDashboardWindow-Test-"))
             #expect(!auxiliary.controller._testUpdateBridgeAvailable)
             #expect(auxiliary.controller.currentURL == replacementServer.url("/"))
             #expect(auxiliary.controller.webView.configuration.websiteDataStore === dataStore)
@@ -494,7 +494,7 @@ struct DashboardManagerGatewayTargetTests {
                 token: "current",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         let originalWindow = try #require(controller.window)
@@ -535,7 +535,7 @@ struct DashboardManagerGatewayTargetTests {
             html: """
             <html><body><script>
             window.commandEvents = [];
-            window.addEventListener('aurotrone:native-toggle-search', event => {
+            window.addEventListener('max:native-toggle-search', event => {
               event.preventDefault(); window.commandEvents.push('palette');
             });
             </script></body></html>
@@ -737,8 +737,8 @@ struct DashboardManagerGatewayTargetTests {
                 html: """
                 <html><body><script>
                 window.commandEvents = [];
-                window.addEventListener('aurotrone:native-new-session', () => window.commandEvents.push('new-session'));
-                window.addEventListener('aurotrone:native-toggle-search', event => {
+                window.addEventListener('max:native-new-session', () => window.commandEvents.push('new-session'));
+                window.addEventListener('max:native-toggle-search', event => {
                   event.preventDefault(); window.commandEvents.push('palette');
                 });
                 </script></body></html>
@@ -872,8 +872,8 @@ struct DashboardManagerGatewayTargetTests {
                 #expect(controller.canDeliverNativeCommands)
                 _ = try await controller.webView.evaluateJavaScript("""
                 window.commandEvents = [];
-                window.addEventListener('aurotrone:native-new-session', () => window.commandEvents.push('new-session'));
-                window.addEventListener('aurotrone:native-toggle-search', event => {
+                window.addEventListener('max:native-new-session', () => window.commandEvents.push('new-session'));
+                window.addEventListener('max:native-toggle-search', event => {
                   event.preventDefault(); window.commandEvents.push('palette');
                 });
                 """)
@@ -983,7 +983,7 @@ struct DashboardManagerGatewayTargetTests {
         #expect(manager.frontmostDashboardTarget == .profile(studio))
         let window = try #require(windows.first?.controller.window)
         let autosaveName = window.frameAutosaveName
-        #expect(autosaveName.hasPrefix("AurotroneDashboardWindow-Test-"))
+        #expect(autosaveName.hasPrefix("MaxDashboardWindow-Test-"))
         #expect(autosaveName.hasSuffix("-\(studio)"))
 
         await manager.openOrFocusDashboard(for: .profile(studio)).value
@@ -1000,7 +1000,7 @@ struct DashboardManagerGatewayTargetTests {
         #expect(newWindows.allSatisfy { $0.target == .profile(studio) && $0.controller.isWindowOpen })
         let newWindow = try #require(newWindows.first { $0.controller.window !== window }?.controller.window)
         #expect(newWindow.frameAutosaveName != autosaveName)
-        #expect(newWindow.frameAutosaveName.hasPrefix("AurotroneDashboardWindow-Test-"))
+        #expect(newWindow.frameAutosaveName.hasPrefix("MaxDashboardWindow-Test-"))
 
         let otherManager = DashboardManager._testMake(
             profileEndpointProvider: profileEndpoint,
@@ -1009,7 +1009,7 @@ struct DashboardManagerGatewayTargetTests {
         await otherManager._testOpenWindow(for: .profile(studio))
         let otherAutosaveName = try #require(otherManager._testAuxiliaryWindows().first?.controller.window?
             .frameAutosaveName)
-        #expect(otherAutosaveName.hasPrefix("AurotroneDashboardWindow-Test-"))
+        #expect(otherAutosaveName.hasPrefix("MaxDashboardWindow-Test-"))
         #expect(otherAutosaveName.hasSuffix("-\(studio)"))
         #expect(otherAutosaveName != autosaveName)
     }
@@ -1031,7 +1031,7 @@ struct DashboardManagerGatewayTargetTests {
             auth: DashboardWindowAuth.unauthenticated,
             websiteDataStore: store.dataStore,
             browserSessionLease: store.lease(for: session),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         let manager = DashboardManager._testMake(
             automaticGatewayProfileRefreshEnabled: false,
@@ -1083,10 +1083,10 @@ extension DashboardManagerGatewayTargetTests {
         defer { try? FileManager.default.removeItem(atPath: configPath) }
         try Data("{}".utf8).write(to: URL(fileURLWithPath: configPath))
         try await TestIsolation.withEnvValues([
-            "AUROTRONE_CONFIG_PATH": configPath,
-            "AUROTRONE_GATEWAY_PORT": nil,
-            "AUROTRONE_GATEWAY_TOKEN": nil,
-            "AUROTRONE_GATEWAY_PASSWORD": nil,
+            "MAX_CONFIG_PATH": configPath,
+            "MAX_GATEWAY_PORT": nil,
+            "MAX_GATEWAY_TOKEN": nil,
+            "MAX_GATEWAY_PASSWORD": nil,
         ]) {
             let state = AppStateStore.shared
             let previousMode = state.connectionMode
@@ -1157,7 +1157,7 @@ extension DashboardManagerGatewayTargetTests {
             html: """
             <html><body><script>
             window.commandEvents = [];
-            window.addEventListener('aurotrone:native-toggle-search', event => {
+            window.addEventListener('max:native-toggle-search', event => {
               event.preventDefault(); window.commandEvents.push('palette');
             });
             </script></body></html>
@@ -1257,16 +1257,16 @@ extension DashboardManagerGatewayTargetTests {
         let html = """
         <html><body><script>
         window.commandEvents = [];
-        window.addEventListener('aurotrone:native-new-session', () => window.commandEvents.push('new-session'));
-        window.addEventListener('aurotrone:native-toggle-search', event => {
+        window.addEventListener('max:native-new-session', () => window.commandEvents.push('new-session'));
+        window.addEventListener('max:native-toggle-search', event => {
           event.preventDefault(); window.commandEvents.push('palette');
         });
-        window.addEventListener('aurotrone:native-navigate', event => {
+        window.addEventListener('max:native-navigate', event => {
           event.preventDefault(); history.pushState({}, '', event.detail.path);
           window.commandEvents.push('navigation');
         });
-        window.__AUROTRONE_NATIVE_COMMANDS_READY__ = true;
-        window.dispatchEvent(new Event('aurotrone:native-commands-state'));
+        window.__MAX_NATIVE_COMMANDS_READY__ = true;
+        window.dispatchEvent(new Event('max:native-commands-state'));
         </script></body></html>
         """
         let server = try await DashboardHTTPFixture.start(
@@ -1416,7 +1416,7 @@ struct DashboardPrimaryGatewayAdapterTests {
     func `token profile promotion carries its authentication and TLS policy`(fingerprint: String?) async throws {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
-        try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
+        try await TestIsolation.withIsolatedState(env: ["MAX_CONFIG_PATH": configPath]) {
             let state = AppState(preview: true)
             state._testEnableGatewayConfigSync()
             let url = try #require(URL(string: "wss://studio.example:443/"))
@@ -1431,7 +1431,7 @@ struct DashboardPrimaryGatewayAdapterTests {
 
             try await adapter.apply(profileID: "studio")
 
-            let root = AurotroneConfigFile.loadDict()
+            let root = MaxConfigFile.loadDict()
             #expect(GatewayRemoteConfig.resolveGatewayUrl(root: root) == url)
             #expect(GatewayRemoteConfig.resolveTokenString(root: root) == "profile-token")
             #expect(GatewayRemoteConfig.resolvePasswordString(root: root) == nil)

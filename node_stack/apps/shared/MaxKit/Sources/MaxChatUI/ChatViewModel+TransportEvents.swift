@@ -1,20 +1,20 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
 @MainActor
 private final class PendingRunOwnerReference {
-    weak var value: AurotroneChatViewModel?
+    weak var value: MaxChatViewModel?
 
-    init(_ value: AurotroneChatViewModel) {
+    init(_ value: MaxChatViewModel) {
         self.value = value
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     /// Returns the task that settles the reconciliation this event starts, when it starts one.
     @discardableResult
-    func handleTransportEvent(_ evt: AurotroneChatTransportEvent) -> Task<Void, Never>? {
+    func handleTransportEvent(_ evt: MaxChatTransportEvent) -> Task<Void, Never>? {
         guard !self.isTransportDetached else { return nil }
         #if os(iOS)
         self.refreshForwardedAccessIfNeeded(evt)
@@ -180,7 +180,7 @@ extension AurotroneChatViewModel {
     }
 
     @discardableResult
-    private func projectSessionChange(_ change: AurotroneChatSessionsChangedEvent) -> Bool {
+    private func projectSessionChange(_ change: MaxChatSessionsChangedEvent) -> Bool {
         self.projectSessionRow(key: change.sessionKey ?? change.session?.key) { rows, agentID in
             ChatSessionSidebarModel.applying(sessionChange: change, to: rows, activeAgentId: agentID)
         }
@@ -189,7 +189,7 @@ extension AurotroneChatViewModel {
     @discardableResult
     private func projectSessionRow(
         key: String?,
-        apply: ([AurotroneChatSessionEntry], String?) -> [AurotroneChatSessionEntry]?) -> Bool
+        apply: ([MaxChatSessionEntry], String?) -> [MaxChatSessionEntry]?) -> Bool
     {
         let agentID = self.currentSessionSnapshot().deliveryAgentID
         // A global observer can need cleanup even when a different row received the event.
@@ -216,7 +216,7 @@ extension AurotroneChatViewModel {
     }
 
     func applySessionChangeProjection(
-        _ change: AurotroneChatSessionsChangedEvent,
+        _ change: MaxChatSessionsChangedEvent,
         ownedSwarmActivityNote: Bool)
     {
         if !self.projectSessionChange(change), !ownedSwarmActivityNote, change.reason != "patch",
@@ -227,7 +227,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    private func handleSessionsChangedEvent(_ change: AurotroneChatSessionsChangedEvent) -> Task<Void, Never>? {
+    private func handleSessionsChangedEvent(_ change: MaxChatSessionsChangedEvent) -> Task<Void, Never>? {
         // Broad subscribers see every agent's canonical global row. Gate
         // ownership before the shared-key projection can replace local state.
         let eventSessionKey = change.sessionKey ?? change.session?.key
@@ -251,7 +251,7 @@ extension AurotroneChatViewModel {
         }
 
         if let eventSessionKey, matchesCurrentSession(eventSessionKey), self.currentSessionEntry() == nil {
-            var entry = self.retainedActiveSession ?? AurotroneChatSessionEntry(key: eventSessionKey)
+            var entry = self.retainedActiveSession ?? MaxChatSessionEntry(key: eventSessionKey)
             entry.key = eventSessionKey
             self.retainedActiveSession = ChatSessionSidebarModel.applying(
                 sessionChange: change,
@@ -329,7 +329,7 @@ extension AurotroneChatViewModel {
     }
 
     private func handleLifecycleSessionChange(
-        _ change: AurotroneChatSessionsChangedEvent,
+        _ change: MaxChatSessionsChangedEvent,
         phase: String) -> Task<Void, Never>?
     {
         let eventSessionKey = change.sessionKey ?? change.session?.key
@@ -382,21 +382,21 @@ extension AurotroneChatViewModel {
     }
 
     private func mergeLifecycleSessionSnapshot(
-        _ change: AurotroneChatSessionsChangedEvent,
+        _ change: MaxChatSessionsChangedEvent,
         phase: String,
         runID: String?) -> Bool
     {
         guard let snapshot = change.session else { return false }
         guard self.lifecycleSnapshotMatchesEvent(snapshot, change: change) else { return false }
         let index = self.lifecycleSessionIndex(snapshot, change: change)
-        let existing: AurotroneChatSessionEntry
+        let existing: MaxChatSessionEntry
         if let index {
             existing = self.sessions[index]
         } else {
             guard self.matchesCurrentSessionKey(
                 incoming: snapshot.key, agentId: change.agentId, current: self.sessionKey)
             else { return false }
-            existing = self.retainedActiveSession ?? AurotroneChatSessionEntry(key: snapshot.key)
+            existing = self.retainedActiveSession ?? MaxChatSessionEntry(key: snapshot.key)
         }
         guard Self.canMergeLifecycleSnapshot(
             snapshot: snapshot,
@@ -423,7 +423,7 @@ extension AurotroneChatViewModel {
             self.sessions = updated // Preserve live membership order across this field-only write.
             updated = self.sessions // Only cache rows accepted by the roster owner.
         }
-        let organized = AurotroneChatSessionListOrganizer.organize(updated)
+        let organized = MaxChatSessionListOrganizer.organize(updated)
         if self.sidebarData == nil { self.sessions = organized }
         self.persistSessionsToCache(
             organized,
@@ -432,8 +432,8 @@ extension AurotroneChatViewModel {
     }
 
     private func lifecycleSnapshotMatchesEvent(
-        _ snapshot: AurotroneChatSessionEntry,
-        change: AurotroneChatSessionsChangedEvent) -> Bool
+        _ snapshot: MaxChatSessionEntry,
+        change: MaxChatSessionsChangedEvent) -> Bool
     {
         guard let eventKey = change.sessionKey, snapshot.key != eventKey else { return true }
         return self.matchesCurrentSessionKey(
@@ -443,8 +443,8 @@ extension AurotroneChatViewModel {
     }
 
     private func lifecycleSessionIndex(
-        _ snapshot: AurotroneChatSessionEntry,
-        change: AurotroneChatSessionsChangedEvent) -> Int?
+        _ snapshot: MaxChatSessionEntry,
+        change: MaxChatSessionsChangedEvent) -> Int?
     {
         if let exactIndex = self.sessions.firstIndex(where: { $0.key == snapshot.key }) {
             return exactIndex
@@ -463,8 +463,8 @@ extension AurotroneChatViewModel {
     }
 
     private static func canMergeLifecycleSnapshot(
-        snapshot: AurotroneChatSessionEntry,
-        existing: AurotroneChatSessionEntry,
+        snapshot: MaxChatSessionEntry,
+        existing: MaxChatSessionEntry,
         phase: String,
         runID: String?) -> Bool
     {
@@ -489,13 +489,13 @@ extension AurotroneChatViewModel {
     }
 
     private static func mergedLifecycleSession(
-        existing: AurotroneChatSessionEntry,
-        snapshot: AurotroneChatSessionEntry,
+        existing: MaxChatSessionEntry,
+        snapshot: MaxChatSessionEntry,
         phase: String,
         activeRunIDs: [String]?,
         activeRunIDsPresent: Bool,
         color: String?,
-        colorPresent: Bool) -> AurotroneChatSessionEntry
+        colorPresent: Bool) -> MaxChatSessionEntry
     {
         var merged = existing
         if colorPresent {
@@ -556,12 +556,12 @@ extension AurotroneChatViewModel {
         return ownedRunIDs.count == 1 ? ownedRunIDs.first : nil
     }
 
-    private func handleSessionMessageEvent(_ payload: AurotroneSessionMessageEventPayload) {
+    private func handleSessionMessageEvent(_ payload: MaxSessionMessageEventPayload) {
         let isCurrentSession = payload.sessionKey.map {
             self.matchesCurrentSessionKey(incoming: $0, agentId: payload.agentId, current: self.sessionKey)
         } ?? true
         if isCurrentSession, payload.hasActiveRun != nil || payload.activeRunIdsPresent {
-            let change = AurotroneChatSessionsChangedEvent(
+            let change = MaxChatSessionsChangedEvent(
                 sessionKey: payload.sessionKey,
                 agentId: payload.agentId,
                 reason: "message",
@@ -620,7 +620,7 @@ extension AurotroneChatViewModel {
         self.applyDeferredExternalStateIfReady()
     }
 
-    private func handleChatEvent(_ chat: AurotroneChatEventPayload) -> Task<Void, Never>? {
+    private func handleChatEvent(_ chat: MaxChatEventPayload) -> Task<Void, Never>? {
         let explicitRunID = ChatPayloadDecoding.trimmedNonEmptyString(chat.runId)
         let isOurRun = explicitRunID.map { self.pendingRuns.contains($0) } ?? false
 
@@ -651,7 +651,7 @@ extension AurotroneChatViewModel {
         if chat.state == "delta", let runID = explicitRunID {
             guard self.pendingRuns.isEmpty || self.pendingRuns.contains(runID) else { return nil }
             self.invalidateRunSnapshots()
-            let text = AurotroneChatEventText.assistantText(from: chat) ?? ""
+            let text = MaxChatEventText.assistantText(from: chat) ?? ""
             self.adoptRun(runId: runID, bufferedText: text)
             if !text.isEmpty {
                 self.reconcileRunStartup(ChatRunStartup(runID: runID, state: .answering, seq: nil))
@@ -710,7 +710,7 @@ extension AurotroneChatViewModel {
 
         guard isTerminal, let terminalRunID else { return nil }
         if chat.state == "error" { self.presentRunFailure(chat, runID: terminalRunID) }
-        let hapticEvent: AurotroneChatHaptics.Event? = switch chat.state {
+        let hapticEvent: MaxChatHaptics.Event? = switch chat.state {
         case "final": .runCompleted
         case "error": .runFailed
         default: nil
@@ -722,7 +722,7 @@ extension AurotroneChatViewModel {
         return self.clearStreamingActivityAfterHistory(context)
     }
 
-    private func presentRunFailure(_ chat: AurotroneChatEventPayload, runID: String) {
+    private func presentRunFailure(_ chat: MaxChatEventPayload, runID: String) {
         chatUILogger.error("chat run failed: \(chat.errorMessage ?? "no message", privacy: .public)")
         #if os(iOS)
         if !self.postRunBlockingFailure(chat) { self.showFailedReply(runID: runID) }
@@ -732,7 +732,7 @@ extension AurotroneChatViewModel {
     }
 
     /// A lifecycle failure already settled this client's run; its later chat error only adds the cause.
-    private func adoptLifecycleFailedRunError(_ chat: AurotroneChatEventPayload, runID: String?) {
+    private func adoptLifecycleFailedRunError(_ chat: MaxChatEventPayload, runID: String?) {
         guard chat.state == "error", let runID,
               let index = self.lifecycleFailedLocalRunIDs.firstIndex(of: runID) else { return }
         self.lifecycleFailedLocalRunIDs.remove(at: index)
@@ -743,7 +743,7 @@ extension AurotroneChatViewModel {
 
     #if os(iOS)
     /// Posts the strip line for a failure that blocks the next message; false when the failure has none.
-    private func postRunBlockingFailure(_ chat: AurotroneChatEventPayload) -> Bool {
+    private func postRunBlockingFailure(_ chat: MaxChatEventPayload) -> Bool {
         guard let failure = ChatRunBlockingFailure(chat) else { return false }
         self.statusStrip.clear(ChatRunFailure.stripID)
         self.statusStrip.clear(ChatRunFailure.receiptStripID)
@@ -755,21 +755,21 @@ extension AurotroneChatViewModel {
     }
     #endif
 
-    private func appendFinalChatMessageIfPresent(_ chat: AurotroneChatEventPayload) {
-        guard chat.state == "final", let text = AurotroneChatEventText.assistantText(from: chat) else { return }
+    private func appendFinalChatMessageIfPresent(_ chat: MaxChatEventPayload) {
+        guard chat.state == "final", let text = MaxChatEventText.assistantText(from: chat) else { return }
 
         let decoded = chat.message.flatMap {
-            try? GatewayPayloadDecoding.decode($0, as: AurotroneChatMessage.self)
+            try? GatewayPayloadDecoding.decode($0, as: MaxChatMessage.self)
         }
         let message = if let decoded,
                          Self.isAssistantMessage(decoded)
         {
             Self.messageWithTimestampIfNeeded(decoded)
         } else {
-            AurotroneChatMessage(
+            MaxChatMessage(
                 role: "assistant",
                 content: [
-                    AurotroneChatMessageContent(
+                    MaxChatMessageContent(
                         type: "text",
                         text: text),
                 ],
@@ -785,14 +785,14 @@ extension AurotroneChatViewModel {
         reason == "timeout" || reason == "timed_out"
     }
 
-    private func recordInterruption(_ chat: AurotroneChatEventPayload, run: String?) {
+    private func recordInterruption(_ chat: MaxChatEventPayload, run: String?) {
         guard chat.state == "aborted", !Self.isTimeout(chat.stopReason), let run else { return }
         self.appendInterruptedReply(run: run, event: chat)
     }
 
-    private func appendInterruptedReply(run: String, event: AurotroneChatEventPayload? = nil, started: Bool = false) {
-        let received = event?.message.flatMap { try? GatewayPayloadDecoding.decode($0, as: AurotroneChatMessage.self) }
-        let words = event.flatMap(AurotroneChatEventText.assistantText(from:)) ??
+    private func appendInterruptedReply(run: String, event: MaxChatEventPayload? = nil, started: Bool = false) {
+        let received = event?.message.flatMap { try? GatewayPayloadDecoding.decode($0, as: MaxChatMessage.self) }
+        let words = event.flatMap(MaxChatEventText.assistantText(from:)) ??
             (self.streamingAssistantRunID == run ? self.liveText(self.streamingAssistantText) : nil)
         // The Gateway leaves out text the run already saved in its own rows. Older Gateways send the whole
         // buffer, which starts with exactly that saved text when it is the reply's opening.
@@ -801,7 +801,7 @@ extension AurotroneChatViewModel {
         let saved = displayed == nil ? self.savedText(of: run) : nil
         let trimmed = receivedContent.flatMap { Self.removingSavedText(saved, from: $0) }
         let content = displayed ?? trimmed ?? receivedContent ??
-            words.map { [AurotroneChatMessageContent(type: "text", text: $0)] } ?? []
+            words.map { [MaxChatMessageContent(type: "text", text: $0)] } ?? []
         // A queued input withdrawn before it ran is also aborted, but there is no reply to mark.
         guard !content.isEmpty || started || self.runStarted(run) else {
             if self.unconfirmedStopRunIDs.count >= 32 { self.unconfirmedStopRunIDs.removeAll() }
@@ -809,7 +809,7 @@ extension AurotroneChatViewModel {
             return
         }
         self.unconfirmedStopRunIDs.remove(run)
-        var message = AurotroneChatMessage(
+        var message = MaxChatMessage(
             role: "assistant",
             content: content,
             timestamp: received?.timestamp ?? Date().timeIntervalSince1970 * 1000,
@@ -867,9 +867,9 @@ extension AurotroneChatViewModel {
     /// appears again; nil otherwise.
     static func removingSavedText(
         _ saved: [String]?,
-        from content: [AurotroneChatMessageContent]) -> [AurotroneChatMessageContent]?
+        from content: [MaxChatMessageContent]) -> [MaxChatMessageContent]?
     {
-        let isText = { (block: AurotroneChatMessageContent) in
+        let isText = { (block: MaxChatMessageContent) in
             ChatMessageVisibleText.isVisibleContentType(block.type, role: "assistant")
         }
         let text = content.filter(isText).compactMap(\.text).joined(separator: "\n")
@@ -899,17 +899,17 @@ extension AurotroneChatViewModel {
         return content.compactMap { block in
             guard isText(block) else { return block }
             defer { placed = true }
-            return placed || tail.isEmpty ? nil : AurotroneChatMessageContent(type: "text", text: String(tail))
+            return placed || tail.isEmpty ? nil : MaxChatMessageContent(type: "text", text: String(tail))
         }
     }
 
-    private static func gatewayDisplayContent(in message: AnyCodable) -> [AurotroneChatMessageContent]? {
-        guard let display = message.dictionaryValue?["aurotroneDisplayContent"] else { return nil }
-        return try? GatewayPayloadDecoding.decode(display, as: [AurotroneChatMessageContent].self)
+    private static func gatewayDisplayContent(in message: AnyCodable) -> [MaxChatMessageContent]? {
+        guard let display = message.dictionaryValue?["maxDisplayContent"] else { return nil }
+        return try? GatewayPayloadDecoding.decode(display, as: [MaxChatMessageContent].self)
     }
     #endif
 
-    private func appendTerminalReply(_ terminal: AurotroneChatMessage, runId: String?) {
+    private func appendTerminalReply(_ terminal: MaxChatMessage, runId: String?) {
         var message = terminal
         let scope = runMessageScope(for: runId)
         guard self.isCurrentSession(scope.session) else { return }
@@ -957,12 +957,12 @@ extension AurotroneChatViewModel {
         pruneRunMessageScopes()
     }
 
-    static func isAssistantMessage(_ message: AurotroneChatMessage) -> Bool {
+    static func isAssistantMessage(_ message: MaxChatMessage) -> Bool {
         message.modelFallback == nil &&
             message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "assistant"
     }
 
-    private static func messageWithTimestampIfNeeded(_ message: AurotroneChatMessage) -> AurotroneChatMessage {
+    private static func messageWithTimestampIfNeeded(_ message: MaxChatMessage) -> MaxChatMessage {
         guard message.timestamp == nil else { return message }
         var timestamped = message
         timestamped.timestamp = Date().timeIntervalSince1970 * 1000
@@ -976,7 +976,7 @@ extension AurotroneChatViewModel {
     }
 
     /// Only output the native UI accepts ends its startup label. History uses the same projection.
-    func startupState(for event: AurotroneAgentEventPayload) -> ChatRunStartup? {
+    func startupState(for event: MaxAgentEventPayload) -> ChatRunStartup? {
         let data = event.data
         switch event.stream {
         case "run_status":
@@ -1023,7 +1023,7 @@ extension AurotroneChatViewModel {
                 else { return nil }
             } else {
                 guard let item = try? GatewayPayloadDecoding.decode(
-                    AnyCodable(data), as: AurotroneAgentActivityItem.self), item.isVisible
+                    AnyCodable(data), as: MaxAgentActivityItem.self), item.isVisible
                 else { return nil }
             }
         case "plan":
@@ -1035,7 +1035,7 @@ extension AurotroneChatViewModel {
         return ChatRunStartup(runID: event.runId, state: .activity, seq: event.seq)
     }
 
-    private func handleAgentEvent(_ evt: AurotroneAgentEventPayload) -> Task<Void, Never>? {
+    private func handleAgentEvent(_ evt: MaxAgentEventPayload) -> Task<Void, Never>? {
         if evt.stream == "usage" {
             self.handleAgentUsageEvent(evt)
             return nil
@@ -1119,7 +1119,7 @@ extension AurotroneChatViewModel {
         return nil
     }
 
-    private func handleAgentUsageEvent(_ evt: AurotroneAgentEventPayload) {
+    private func handleAgentUsageEvent(_ evt: MaxAgentEventPayload) {
         guard let sequence = evt.seq,
               let outputTokens = evt.data["outputTokens"]?.value as? Int
         else {
@@ -1132,7 +1132,7 @@ extension AurotroneChatViewModel {
     }
 
     private func handleAgentLifecycleEvent(
-        _ evt: AurotroneAgentEventPayload,
+        _ evt: MaxAgentEventPayload,
         isPendingRun: Bool,
         isAdvertisedRun: Bool,
         isSelectedRun: Bool,
@@ -1263,7 +1263,7 @@ extension AurotroneChatViewModel {
     }
 
     /// Plain words for the screen; the agent's own error text goes to the log.
-    private static func agentLifecycleErrorMessage(_ evt: AurotroneAgentEventPayload, aborted: Bool) -> String {
+    private static func agentLifecycleErrorMessage(_ evt: MaxAgentEventPayload, aborted: Bool) -> String {
         if aborted {
             return String(localized: "The reply was stopped.")
         }
@@ -1278,12 +1278,12 @@ extension AurotroneChatViewModel {
         return String(localized: "Couldn’t finish the reply.")
     }
 
-    func finishPendingRunAfterTerminalOkSendAck(_ response: AurotroneChatSendResponse) {
+    func finishPendingRunAfterTerminalOkSendAck(_ response: MaxChatSendResponse) {
         self.retirePendingRun(response.runId, hapticEvent: .runCompleted)
         self.clearStreamingActivity()
     }
 
-    func finishPendingRunIfTerminalSendAck(_ response: AurotroneChatSendResponse) -> Bool {
+    func finishPendingRunIfTerminalSendAck(_ response: MaxChatSendResponse) -> Bool {
         guard response.status == "timeout" || response.status == "error" else { return false }
         self.removePendingLocalUserEcho(for: response.runId)
         self.clearStreamingActivity()
@@ -1306,7 +1306,7 @@ extension AurotroneChatViewModel {
         sessionSnapshot: SessionSnapshot,
         armID: UInt64,
         after timestamp: Double?,
-        terminalState: AurotroneChatRunTerminalState? = nil,
+        terminalState: MaxChatRunTerminalState? = nil,
         allowNoOutputCompletion: Bool = false) async -> Bool
     {
         guard self.isCurrentPendingRunOwner(
@@ -1389,12 +1389,12 @@ extension AurotroneChatViewModel {
         return true
     }
 
-    static func hasUnansweredLatestUser(in messages: [AurotroneChatMessage]) -> Bool {
+    static func hasUnansweredLatestUser(in messages: [MaxChatMessage]) -> Bool {
         guard let lastUserIndex = messages.lastIndex(where: { $0.role.lowercased() == "user" }) else { return false }
         return !self.hasAssistantMessage(after: lastUserIndex, in: messages)
     }
 
-    static func latestUserTurn(in messages: [AurotroneChatMessage]) -> LatestUserTurn? {
+    static func latestUserTurn(in messages: [MaxChatMessage]) -> LatestUserTurn? {
         guard let lastUserIndex = messages.lastIndex(where: { $0.role.lowercased() == "user" }) else {
             return nil
         }
@@ -1402,8 +1402,8 @@ extension AurotroneChatViewModel {
     }
 
     static func userTurn(
-        at userIndex: [AurotroneChatMessage].Index,
-        in messages: [AurotroneChatMessage]) -> LatestUserTurn?
+        at userIndex: [MaxChatMessage].Index,
+        in messages: [MaxChatMessage]) -> LatestUserTurn?
     {
         guard messages.indices.contains(userIndex),
               messages[userIndex].role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "user"
@@ -1423,7 +1423,7 @@ extension AurotroneChatViewModel {
 
     static func hasAnsweredUser(
         _ user: LatestUserTurn,
-        in messages: [AurotroneChatMessage])
+        in messages: [MaxChatMessage])
         -> Bool
     {
         // Hooks may transform persisted user content while preserving this key.
@@ -1439,7 +1439,7 @@ extension AurotroneChatViewModel {
         }
         guard let refreshKey = user.refreshKey else { return false }
         var occurrence = 0
-        var latestMatchingUserIndex: [AurotroneChatMessage].Index?
+        var latestMatchingUserIndex: [MaxChatMessage].Index?
         for (index, message) in messages.enumerated() {
             guard userRefreshIdentityKey(for: message) == refreshKey else { continue }
             occurrence += 1
@@ -1462,8 +1462,8 @@ extension AurotroneChatViewModel {
     }
 
     private static func hasAssistantMessage(
-        after userIndex: [AurotroneChatMessage].Index,
-        in messages: [AurotroneChatMessage]) -> Bool
+        after userIndex: [MaxChatMessage].Index,
+        in messages: [MaxChatMessage]) -> Bool
     {
         let nextIndex = messages.index(after: userIndex)
         return messages[nextIndex...].contains { message in
@@ -1475,7 +1475,7 @@ extension AurotroneChatViewModel {
     }
 
     private static func assistantHapticEvent(
-        for message: AurotroneChatMessage) -> AurotroneChatHaptics.Event?
+        for message: MaxChatMessage) -> MaxChatHaptics.Event?
     {
         guard self.isAssistantMessage(message), message.streamSegmentID == nil else { return nil }
         let text = message.content.compactMap(\.text).joined(separator: "\n")
@@ -1485,13 +1485,13 @@ extension AurotroneChatViewModel {
         return stopReason == "error" || stopReason == "aborted" ? .runFailed : .runCompleted
     }
 
-    func assistantHapticEventAfterLatestUser() -> AurotroneChatHaptics.Event? {
+    func assistantHapticEventAfterLatestUser() -> MaxChatHaptics.Event? {
         guard let userIndex = messages.lastIndex(where: { $0.role.lowercased() == "user" }) else { return nil }
         let nextIndex = self.messages.index(after: userIndex)
         return self.messages[nextIndex...].reversed().lazy.compactMap(Self.assistantHapticEvent).first
     }
 
-    private func assistantHapticEvent(after timestamp: Double) -> AurotroneChatHaptics.Event? {
+    private func assistantHapticEvent(after timestamp: Double) -> MaxChatHaptics.Event? {
         self.messages.reversed().lazy.compactMap { message in
             guard (message.timestamp ?? 0) >= timestamp else { return nil }
             return Self.assistantHapticEvent(for: message)
@@ -1503,7 +1503,7 @@ extension AurotroneChatViewModel {
     /// visible session also runs the normal reconciliation/cache pipeline.
     func refreshHistoriesAfterOutboxFlush(
         targets: [OutboxDeliveryTarget: Set<String>],
-        routeLease: AurotroneChatTransportRouteLease) async
+        routeLease: MaxChatTransportRouteLease) async
     {
         let sortedTargets = targets.keys.sorted { lhs, rhs in
             if lhs.deliverySessionKey != rhs.deliverySessionKey {
@@ -1514,7 +1514,7 @@ extension AurotroneChatViewModel {
         for target in sortedTargets {
             // chat.history accepts up to the native outbox's 50-command capacity per request.
             let inputRunIDs = Array((targets[target] ?? []).sorted()
-                .prefix(AurotroneChatSQLiteTranscriptCache.maxQueuedCommands))
+                .prefix(MaxChatSQLiteTranscriptCache.maxQueuedCommands))
             let visibleRequest = !self.usesWebConversation && matchesCurrentSessionKey(
                 incoming: target.presentationSessionKey,
                 agentId: target.agentID,
@@ -1635,7 +1635,7 @@ extension AurotroneChatViewModel {
         sessionSnapshot: SessionSnapshot,
         userMessageTimestamp: Double?,
         armID: UInt64,
-        transport: any AurotroneChatTransport) async
+        transport: any MaxChatTransport) async
     {
         await withTaskGroup(of: Void.self) { group in
             group.addTask {
@@ -1666,9 +1666,9 @@ extension AurotroneChatViewModel {
         sessionSnapshot: SessionSnapshot,
         userMessageTimestamp: Double?,
         armID: UInt64,
-        transport: any AurotroneChatTransport) async
+        transport: any MaxChatTransport) async
     {
-        var terminalState: AurotroneChatRunTerminalState?
+        var terminalState: MaxChatRunTerminalState?
         var completedObservedAtMs: Double?
         while let timeoutMs = await Self.pendingRunWaitTimeout(
             owner: owner,
@@ -1685,7 +1685,7 @@ extension AurotroneChatViewModel {
                     completedObservedAtMs = Date().timeIntervalSince1970 * 1000
                 }
             }
-            let effectiveObservation = terminalState.map(AurotroneChatRunObservation.terminal) ?? observation
+            let effectiveObservation = terminalState.map(MaxChatRunObservation.terminal) ?? observation
             guard let retryDelayMs = await Self.processPendingRunObservation(
                 owner: owner,
                 runId: runId,
@@ -1724,7 +1724,7 @@ extension AurotroneChatViewModel {
         sessionSnapshot: SessionSnapshot,
         userMessageTimestamp: Double?,
         armID: UInt64,
-        observation: AurotroneChatRunObservation,
+        observation: MaxChatRunObservation,
         completedObservedAtMs: Double?) async -> UInt64?
     {
         guard let model = owner.value,
@@ -1733,7 +1733,7 @@ extension AurotroneChatViewModel {
                   sessionSnapshot: sessionSnapshot,
                   armID: armID)
         else { return nil }
-        let terminalState: AurotroneChatRunTerminalState?
+        let terminalState: MaxChatRunTerminalState?
         switch observation {
         case let .terminal(state):
             terminalState = state
@@ -1821,7 +1821,7 @@ extension AurotroneChatViewModel {
 
     func clearPendingRun(
         _ runId: String,
-        hapticEvent: AurotroneChatHaptics.Event? = nil)
+        hapticEvent: MaxChatHaptics.Event? = nil)
     {
         self.clearLiveRunState(for: runId)
         self.removePendingRun(runId, hapticEvent: hapticEvent)
@@ -1829,7 +1829,7 @@ extension AurotroneChatViewModel {
 
     func retirePendingRun(
         _ runId: String,
-        hapticEvent: AurotroneChatHaptics.Event? = nil)
+        hapticEvent: MaxChatHaptics.Event? = nil)
     {
         self.retireTerminalRun(runId)
         self.removePendingRun(runId, hapticEvent: hapticEvent)
@@ -1837,7 +1837,7 @@ extension AurotroneChatViewModel {
 
     private func removePendingRun(
         _ runId: String,
-        hapticEvent: AurotroneChatHaptics.Event?)
+        hapticEvent: MaxChatHaptics.Event?)
     {
         let wasPending = self.pendingRuns.contains(runId)
         self.pendingRuns.remove(runId)
@@ -1852,7 +1852,7 @@ extension AurotroneChatViewModel {
         }
     }
 
-    func clearPendingRuns(hapticEvent: AurotroneChatHaptics.Event? = nil) {
+    func clearPendingRuns(hapticEvent: MaxChatHaptics.Event? = nil) {
         let hadPendingRuns = !self.pendingRuns.isEmpty
         for runId in self.pendingRuns {
             self.pendingRunOwnerTasks[runId]?.cancel()

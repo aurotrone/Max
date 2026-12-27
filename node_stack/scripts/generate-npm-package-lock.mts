@@ -53,7 +53,7 @@ type NpmLockOptions = {
 
 const SCRIPT_ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT_DIR = path.resolve(
-  process.env.AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT?.trim() || SCRIPT_ROOT_DIR,
+  process.env.MAX_NPM_PACKAGE_LOCK_REPO_ROOT?.trim() || SCRIPT_ROOT_DIR,
 );
 const EXACT_VERSION_PATTERN = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/u;
 const STABLE_VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)$/u;
@@ -1052,14 +1052,14 @@ export function createNpmLockExecOptions(
     cwd,
     env: invocation.env ?? env,
     maxBuffer: readPositiveIntEnv(
-      "AUROTRONE_NPM_LOCK_COMMAND_MAX_BUFFER_BYTES",
+      "MAX_NPM_LOCK_COMMAND_MAX_BUFFER_BYTES",
       NPM_LOCK_COMMAND_MAX_BUFFER_BYTES,
       env,
     ),
     shell: invocation.shell,
     stdio: ["ignore", "pipe", "pipe"] satisfies ["ignore", "pipe", "pipe"],
     timeout: readPositiveIntEnv(
-      "AUROTRONE_NPM_LOCK_COMMAND_TIMEOUT_MS",
+      "MAX_NPM_LOCK_COMMAND_TIMEOUT_MS",
       NPM_LOCK_COMMAND_TIMEOUT_MS,
       env,
     ),
@@ -1828,7 +1828,7 @@ export function createNpmPackageLockInstallStrategyArgs(
 }
 
 export function generateNpmPackageLock(packageDir: string, options: NpmLockOptions = {}) {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "aurotrone-npm-lock-"));
+  const tempDir = mkdtempSync(path.join(tmpdir(), "max-npm-lock-"));
   try {
     const env = options.env ?? process.env;
     const packageJson = parseJsonObject(
@@ -2274,16 +2274,16 @@ export function resolveNpmLockJobs(
   env: NodeJS.ProcessEnv = process.env,
   fallback = NPM_LOCK_DEFAULT_JOBS,
 ) {
-  const raw = rawValue ?? env.AUROTRONE_NPM_LOCK_JOBS ?? String(fallback);
+  const raw = rawValue ?? env.MAX_NPM_LOCK_JOBS ?? String(fallback);
   const rawText =
     typeof raw === "string" || typeof raw === "number" || typeof raw === "bigint"
       ? String(raw)
       : "";
-  const jobs = readPositiveIntEnv("AUROTRONE_NPM_LOCK_JOBS", rawText, {
-    AUROTRONE_NPM_LOCK_JOBS: rawText,
+  const jobs = readPositiveIntEnv("MAX_NPM_LOCK_JOBS", rawText, {
+    MAX_NPM_LOCK_JOBS: rawText,
   });
   if (jobs > NPM_LOCK_MAX_JOBS) {
-    throw new Error(`invalid AUROTRONE_NPM_LOCK_JOBS: ${rawText}; maximum is ${NPM_LOCK_MAX_JOBS}`);
+    throw new Error(`invalid MAX_NPM_LOCK_JOBS: ${rawText}; maximum is ${NPM_LOCK_MAX_JOBS}`);
   }
   return jobs;
 }
@@ -2291,7 +2291,7 @@ export function resolveNpmLockJobs(
 async function runPackageWorker(packageDir: string, rootDir: string) {
   return await new Promise<string>((resolve, reject) => {
     const worker = new Worker(resolveRuntimeToolingEntrypointUrl("npmPackageLock"), {
-      env: { ...process.env, AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT: rootDir },
+      env: { ...process.env, MAX_NPM_PACKAGE_LOCK_REPO_ROOT: rootDir },
       workerData: {
         packageDir,
       },

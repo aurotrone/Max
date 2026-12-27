@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 enum WatchMessagingInboundEvent: Sendable {
-    case chatDeliveryCommand(AurotroneWatchChatDeliveryCommand)
-    case chatDeliveryReceiptAck(AurotroneWatchChatDeliveryReceiptAck)
+    case chatDeliveryCommand(MaxWatchChatDeliveryCommand)
+    case chatDeliveryReceiptAck(MaxWatchChatDeliveryReceiptAck)
     case legacyChat
     case execApprovalResolve(WatchExecApprovalResolveEvent)
     case execApprovalSnapshotRequest(WatchExecApprovalSnapshotRequestEvent)
@@ -13,8 +13,8 @@ enum WatchMessagingInboundEvent: Sendable {
 
 enum WatchMessagingPayloadCodec {
     private static let durableSnapshotTypes = [
-        AurotroneWatchPayloadType.appSnapshot.rawValue,
-        AurotroneWatchPayloadType.execApprovalSnapshot.rawValue,
+        MaxWatchPayloadType.appSnapshot.rawValue,
+        MaxWatchPayloadType.execApprovalSnapshot.rawValue,
     ]
 
     static func nowMs() -> Int64 {
@@ -23,23 +23,23 @@ enum WatchMessagingPayloadCodec {
 
     static func encodeNotificationPayload(
         id: String,
-        params: AurotroneWatchNotifyParams,
+        params: MaxWatchNotifyParams,
         gatewayStableID: String?,
-        chatDeliveryContext: AurotroneWatchChatDeliveryContext? = nil) -> [String: Any]
+        chatDeliveryContext: MaxWatchChatDeliveryContext? = nil) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": AurotroneWatchPayloadType.notify.rawValue,
+            "type": MaxWatchPayloadType.notify.rawValue,
             "id": id,
             "title": params.title,
             "body": params.body,
-            "priority": params.priority?.rawValue ?? AurotroneNotificationPriority.active.rawValue,
+            "priority": params.priority?.rawValue ?? MaxNotificationPriority.active.rawValue,
             "sentAtMs": self.nowMs(),
         ]
         payload["promptId"] = params.promptId?.trimmedNonEmpty
         payload["sessionKey"] = params.sessionKey?.trimmedNonEmpty
         payload["gatewayStableID"] = GatewayStableIdentifier.exact(gatewayStableID)
         if let chatDeliveryContext,
-           let context = try? AurotroneWatchChatDeliveryCodec.encode(chatDeliveryContext)
+           let context = try? MaxWatchChatDeliveryCodec.encode(chatDeliveryContext)
         {
             payload["sessionKey"] = chatDeliveryContext.sessionKey
             payload["gatewayStableID"] = chatDeliveryContext.gatewayStableID
@@ -64,13 +64,13 @@ enum WatchMessagingPayloadCodec {
 
     static func encodeDirectNodeSetupPayload(setupCode: String) -> [String: Any] {
         [
-            "type": AurotroneWatchPayloadType.directNodeSetup.rawValue,
+            "type": MaxWatchPayloadType.directNodeSetup.rawValue,
             "setupCode": setupCode,
             "sentAtMs": self.nowMs(),
         ]
     }
 
-    static func encodeExecApprovalItem(_ item: AurotroneWatchExecApprovalItem) -> [String: Any] {
+    static func encodeExecApprovalItem(_ item: MaxWatchExecApprovalItem) -> [String: Any] {
         var payload: [String: Any] = [
             "id": item.id,
             "commandText": item.commandText,
@@ -88,10 +88,10 @@ enum WatchMessagingPayloadCodec {
     }
 
     static func encodeExecApprovalPromptPayload(
-        _ message: AurotroneWatchExecApprovalPromptMessage) -> [String: Any]
+        _ message: MaxWatchExecApprovalPromptMessage) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": AurotroneWatchPayloadType.execApprovalPrompt.rawValue,
+            "type": MaxWatchPayloadType.execApprovalPrompt.rawValue,
             "approval": self.encodeExecApprovalItem(message.approval),
         ]
         payload["sentAtMs"] = message.sentAtMs
@@ -100,10 +100,10 @@ enum WatchMessagingPayloadCodec {
     }
 
     static func encodeExecApprovalResolvedPayload(
-        _ message: AurotroneWatchExecApprovalResolvedMessage) -> [String: Any]
+        _ message: MaxWatchExecApprovalResolvedMessage) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": AurotroneWatchPayloadType.execApprovalResolved.rawValue,
+            "type": MaxWatchPayloadType.execApprovalResolved.rawValue,
             "approvalId": message.approvalId,
         ]
         payload["gatewayStableID"] = GatewayStableIdentifier.exact(message.gatewayStableID)
@@ -116,10 +116,10 @@ enum WatchMessagingPayloadCodec {
     }
 
     static func encodeExecApprovalExpiredPayload(
-        _ message: AurotroneWatchExecApprovalExpiredMessage) -> [String: Any]
+        _ message: MaxWatchExecApprovalExpiredMessage) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": AurotroneWatchPayloadType.execApprovalExpired.rawValue,
+            "type": MaxWatchPayloadType.execApprovalExpired.rawValue,
             "approvalId": message.approvalId,
             "reason": message.reason.rawValue,
         ]
@@ -129,10 +129,10 @@ enum WatchMessagingPayloadCodec {
     }
 
     static func encodeExecApprovalSnapshotPayload(
-        _ message: AurotroneWatchExecApprovalSnapshotMessage) -> [String: Any]
+        _ message: MaxWatchExecApprovalSnapshotMessage) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": AurotroneWatchPayloadType.execApprovalSnapshot.rawValue,
+            "type": MaxWatchPayloadType.execApprovalSnapshot.rawValue,
             "approvals": message.approvals.map(self.encodeExecApprovalItem),
         ]
         payload["gatewayStableID"] = GatewayStableIdentifier.exact(message.gatewayStableID)
@@ -144,10 +144,10 @@ enum WatchMessagingPayloadCodec {
     }
 
     static func encodeAppSnapshotPayload(
-        _ message: AurotroneWatchAppSnapshotMessage) -> [String: Any]
+        _ message: MaxWatchAppSnapshotMessage) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": AurotroneWatchPayloadType.appSnapshot.rawValue,
+            "type": MaxWatchPayloadType.appSnapshot.rawValue,
             "gatewayStatus": self.encodeAppStatus(message.gatewayStatus),
             "gatewayStatusText": message.gatewayStatusText,
             "gatewayConnected": message.gatewayConnected,
@@ -177,14 +177,14 @@ enum WatchMessagingPayloadCodec {
         payload["chatStatusText"] = message.chatStatusText?.trimmedNonEmpty
         payload["snapshotId"] = message.snapshotId?.trimmedNonEmpty
         if let context = message.chatDeliveryContext,
-           let encoded = try? AurotroneWatchChatDeliveryCodec.encode(context)
+           let encoded = try? MaxWatchChatDeliveryCodec.encode(context)
         {
             payload["chatDeliveryContext"] = encoded
         }
         return payload
     }
 
-    private static func encodeAppStatus(_ status: AurotroneWatchAppStatus) -> [String: Any] {
+    private static func encodeAppStatus(_ status: MaxWatchAppStatus) -> [String: Any] {
         var payload: [String: Any] = ["code": status.code.rawValue]
         payload["localizationKey"] = ExactOpaqueIdentifier.exact(status.localizationKey)
         if !status.arguments.isEmpty {
@@ -224,16 +224,16 @@ enum WatchMessagingPayloadCodec {
         transport: String) throws -> WatchMessagingInboundEvent?
     {
         switch payload["type"] as? String {
-        case AurotroneWatchPayloadType.chatDeliveryCommand.rawValue:
-            return try .chatDeliveryCommand(AurotroneWatchChatDeliveryCodec.decodeCommandStructure(payload))
-        case AurotroneWatchPayloadType.chatDeliveryReceiptAck.rawValue:
-            return try .chatDeliveryReceiptAck(AurotroneWatchChatDeliveryCodec.decodeReceiptAck(payload))
-        case AurotroneWatchPayloadType.reply.rawValue:
+        case MaxWatchPayloadType.chatDeliveryCommand.rawValue:
+            return try .chatDeliveryCommand(MaxWatchChatDeliveryCodec.decodeCommandStructure(payload))
+        case MaxWatchPayloadType.chatDeliveryReceiptAck.rawValue:
+            return try .chatDeliveryReceiptAck(MaxWatchChatDeliveryCodec.decodeReceiptAck(payload))
+        case MaxWatchPayloadType.reply.rawValue:
             return .legacyChat
-        case AurotroneWatchPayloadType.execApprovalResolve.rawValue:
+        case MaxWatchPayloadType.execApprovalResolve.rawValue:
             guard let approvalId = ExecApprovalIdentifier.exact(payload["approvalId"] as? String),
                   let rawDecision = (payload["decision"] as? String)?.trimmedNonEmpty,
-                  let decision = AurotroneWatchExecApprovalDecision(rawValue: rawDecision)
+                  let decision = MaxWatchExecApprovalDecision(rawValue: rawDecision)
             else {
                 return nil
             }
@@ -247,7 +247,7 @@ enum WatchMessagingPayloadCodec {
                 decision: decision,
                 sentAtMs: sentAtMs,
                 transport: transport))
-        case AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue:
+        case MaxWatchPayloadType.execApprovalSnapshotRequest.rawValue:
             // Version-skew compat: shipped Watch binaries request snapshots without requestId or
             // heldApprovals. A missing key decodes as the shipped shape (present-but-malformed
             // still rejects); remove once the minimum paired Watch app version sends heldApprovals.
@@ -288,19 +288,19 @@ enum WatchMessagingPayloadCodec {
                 heldApprovals: heldApprovals,
                 sentAtMs: sentAtMs,
                 transport: transport))
-        case AurotroneWatchPayloadType.appSnapshotRequest.rawValue:
+        case MaxWatchPayloadType.appSnapshotRequest.rawValue:
             let requestId = (payload["requestId"] as? String)?.trimmedNonEmpty ?? UUID().uuidString
             let sentAtMs = (payload["sentAtMs"] as? NSNumber)?.int64Value
             return .appSnapshotRequest(WatchAppSnapshotRequestEvent(
                 requestId: requestId,
                 sentAtMs: sentAtMs,
                 transport: transport))
-        case AurotroneWatchPayloadType.appCommand.rawValue:
-            if (payload["command"] as? String)?.trimmedNonEmpty == AurotroneWatchAppCommand.sendChat.rawValue {
+        case MaxWatchPayloadType.appCommand.rawValue:
+            if (payload["command"] as? String)?.trimmedNonEmpty == MaxWatchAppCommand.sendChat.rawValue {
                 return .legacyChat
             }
             guard let rawCommand = (payload["command"] as? String)?.trimmedNonEmpty,
-                  let command = AurotroneWatchAppCommand(rawValue: rawCommand)
+                  let command = MaxWatchAppCommand(rawValue: rawCommand)
             else {
                 return nil
             }

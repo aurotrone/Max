@@ -1,8 +1,8 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.ProviderAuthController
-import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.ProviderAuthController
+import ai.max.app.gateway.GatewaySession
+import ai.max.app.ui.design.AuroDesignTheme
 import android.content.Intent
 import android.content.IntentFilter
 import android.view.inspector.WindowInspector

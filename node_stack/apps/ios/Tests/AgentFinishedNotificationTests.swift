@@ -1,12 +1,12 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import Aurotrone
-@testable import AurotroneChatUI
+@testable import Max
+@testable import MaxChatUI
 
 struct AgentFinishedNotificationTests {
     @Test @MainActor func `retained chat stops suppressing alerts when its presentation closes`() {
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "agent:main:release",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
@@ -127,16 +127,16 @@ struct AgentFinishedNotificationTests {
     @Test func `resolves only an existing chat from an opaque session ID`() throws {
         let id = UUID().uuidString
         var payload = ["kind": "agent.finished", "gatewayDeviceId": "gateway", "sessionId": id]
-        let push = try #require(AgentFinishedNotification(userInfo: ["aurotrone": payload]))
+        let push = try #require(AgentFinishedNotification(userInfo: ["max": payload]))
         #expect(push.gatewayDeviceID == "gateway")
         #expect(push.lookupJSON == #"{"sessionId":"\#(id)","allowMissing":true}"#)
         #expect(AgentFinishedNotification.resolvedKey(Data(#"{"ok":true,"key":"agent:main:target"}"#.utf8)) ==
             "agent:main:target")
         #expect(AgentFinishedNotification.resolvedKey(Data(#"{"ok":false,"candidates":[]}"#.utf8)) == nil)
         payload["sessionId"] = "agent:main:target"
-        #expect(AgentFinishedNotification(userInfo: ["aurotrone": payload]) == nil)
+        #expect(AgentFinishedNotification(userInfo: ["max": payload]) == nil)
         payload["sessionId"] = id
         payload["kind"] = "push.test"
-        #expect(AgentFinishedNotification(userInfo: ["aurotrone": payload]) == nil)
+        #expect(AgentFinishedNotification(userInfo: ["max": payload]) == nil)
     }
 }

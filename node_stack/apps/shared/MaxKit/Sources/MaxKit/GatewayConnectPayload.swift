@@ -1,24 +1,24 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 enum GatewayConnectPayload {
     static func makeClient(
         options: GatewayConnectOptions,
         displayName: String,
-        platform: String) -> [String: AurotroneProtocol.AnyCodable]
+        platform: String) -> [String: MaxProtocol.AnyCodable]
     {
-        var client: [String: AurotroneProtocol.AnyCodable] = [
-            "id": AurotroneProtocol.AnyCodable(options.clientId),
-            "displayName": AurotroneProtocol.AnyCodable(displayName),
-            "version": AurotroneProtocol.AnyCodable(
+        var client: [String: MaxProtocol.AnyCodable] = [
+            "id": MaxProtocol.AnyCodable(options.clientId),
+            "displayName": MaxProtocol.AnyCodable(displayName),
+            "version": MaxProtocol.AnyCodable(
                 Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"),
-            "platform": AurotroneProtocol.AnyCodable(platform),
-            "mode": AurotroneProtocol.AnyCodable(options.clientMode),
-            "instanceId": AurotroneProtocol.AnyCodable(InstanceIdentity.instanceId),
-            "deviceFamily": AurotroneProtocol.AnyCodable(InstanceIdentity.deviceFamily),
+            "platform": MaxProtocol.AnyCodable(platform),
+            "mode": MaxProtocol.AnyCodable(options.clientMode),
+            "instanceId": MaxProtocol.AnyCodable(InstanceIdentity.instanceId),
+            "deviceFamily": MaxProtocol.AnyCodable(InstanceIdentity.deviceFamily),
         ]
         if let model = InstanceIdentity.modelIdentifier {
-            client["modelIdentifier"] = AurotroneProtocol.AnyCodable(model)
+            client["modelIdentifier"] = MaxProtocol.AnyCodable(model)
         }
         return client
     }

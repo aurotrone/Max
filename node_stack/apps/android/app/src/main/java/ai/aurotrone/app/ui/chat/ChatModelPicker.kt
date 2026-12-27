@@ -1,11 +1,11 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.GatewayModelSummary
-import ai.aurotrone.app.GatewayModelUnavailableReason
-import ai.aurotrone.app.i18n.NativeText
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.providerDisplayName
-import ai.aurotrone.app.providerQualifiedRef
+import ai.max.app.GatewayModelSummary
+import ai.max.app.GatewayModelUnavailableReason
+import ai.max.app.i18n.NativeText
+import ai.max.app.i18n.nativeText
+import ai.max.app.providerDisplayName
+import ai.max.app.providerQualifiedRef
 import java.util.Locale
 
 internal class ChatModelSearch(

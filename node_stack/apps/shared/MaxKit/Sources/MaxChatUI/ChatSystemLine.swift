@@ -16,14 +16,14 @@ struct ChatSystemLine: View {
                 .font(.system(size: 11, weight: .medium))
                 .accessibilityHidden(true)
             Text(self.keepsCase ? self.label : self.label.uppercased())
-                .font(AurotroneChatTypography.captionSemiBold)
+                .font(MaxChatTypography.captionSemiBold)
                 .tracking(0.5)
             if let metric {
                 Text("·")
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .accessibilityHidden(true)
                 Text(metric)
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .monospacedDigit()
             }
         }
@@ -40,14 +40,14 @@ struct ChatSystemRules<Label: View>: View {
     var body: some View {
         HStack(spacing: self.spacing) {
             Rectangle()
-                .fill(AurotroneChatTheme.divider)
+                .fill(MaxChatTheme.divider)
                 .frame(height: self.thickness)
             self.label
                 // The rules take what the label leaves; equal thirds truncated any label longer than a third of the
                 // row.
                     .layoutPriority(1)
             Rectangle()
-                .fill(AurotroneChatTheme.divider)
+                .fill(MaxChatTheme.divider)
                 .frame(height: self.thickness)
         }
     }

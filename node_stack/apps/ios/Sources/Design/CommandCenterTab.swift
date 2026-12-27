@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneKit
+import MaxChatUI
+import MaxKit
 import SwiftUI
 
 /// Session lists shared by the sidebar and All Sessions.
@@ -29,8 +29,8 @@ enum CommandCenterTab {
     /// tree (`app-sidebar-session-tree.ts:142`, `summarizeChildren`), a running one folds into its nearest
     /// listed ancestor, which then reads as working through `hasActiveSubagentRun`.
     nonisolated static func listedSessions(
-        _ rows: [AurotroneChatSessionEntry],
-        onHidden: (String, Bool) -> Void = { _, _ in }) -> [AurotroneChatSessionEntry]
+        _ rows: [MaxChatSessionEntry],
+        onHidden: (String, Bool) -> Void = { _, _ in }) -> [MaxChatSessionEntry]
     {
         var runningKeys: [String] = []
         var listed = rows.filter { row in
@@ -151,17 +151,17 @@ enum SessionStatusScope: String, CaseIterable {
     }
 
     func includes(
-        _ session: AurotroneChatSessionEntry,
+        _ session: MaxChatSessionEntry,
         at now: Date,
         currentSessionKey: String? = nil) -> Bool
     {
         switch self {
         case .active:
             session.archived != true && !session.isSnoozed(at: now) &&
-                (session.key == currentSessionKey || !AurotroneChatSessionListVisibility.isAutomationSession(session))
+                (session.key == currentSessionKey || !MaxChatSessionListVisibility.isAutomationSession(session))
         case .snoozed: session.archived != true && session.isSnoozed(at: now)
         case .automations:
-            session.archived != true && AurotroneChatSessionListVisibility.isAutomationSession(session)
+            session.archived != true && MaxChatSessionListVisibility.isAutomationSession(session)
         case .archived: session.archived == true
         }
     }
@@ -175,12 +175,12 @@ struct CommandSessionsScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Live roster owner: the sidebar model keeps the active list current from session events.
     let sidebarModel: RootSidebarModel
-    let headerSidebarAction: AurotroneSidebarHeaderAction?
+    let headerSidebarAction: MaxSidebarHeaderAction?
     let openChat: () -> Void
     let openSearch: () -> Void
 
     /// Archived rows are not in the live roster; this screen reads them when that filter is on.
-    @State private var archived: [AurotroneChatSessionEntry] = []
+    @State private var archived: [MaxChatSessionEntry] = []
     @State private var isLoadingArchived = false
     @State private var archiveLoadFailed = false
     /// Notice for a partially loaded archive; rendered alongside the retained rows, never instead of them.
@@ -287,7 +287,7 @@ struct CommandSessionsScreen: View {
         .safeAreaBar(edge: .bottom, spacing: 0) {
             self.bottomBar
         }
-        .background(AurotroneProBackground())
+        .background(MaxProBackground())
         .navigationTitle("Sessions")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
@@ -309,25 +309,25 @@ struct CommandSessionsScreen: View {
     private func topBar(sections: [SessionListSection], approvals: SessionListApprovalIndex.Snapshot) -> some View {
         HStack(spacing: 8) {
             if let action = self.sidebarAction(sections: sections, approvals: approvals) {
-                AurotroneSidebarControlButton(action: action)
+                MaxSidebarControlButton(action: action)
             }
             Spacer(minLength: 8)
             self.filterMenu
         }
         .overlay {
             Text(verbatim: self.title)
-                .font(AurotroneType.headline)
+                .font(MaxType.headline)
                 .lineLimit(1)
                 .padding(.horizontal, 64)
                 .accessibilityAddTraits(.isHeader)
         }
-        .padding(.horizontal, AurotroneProMetric.pagePadding)
+        .padding(.horizontal, MaxProMetric.pagePadding)
         .padding(.vertical, 6)
     }
 
     private func sidebarAction(
         sections: [SessionListSection],
-        approvals: SessionListApprovalIndex.Snapshot) -> AurotroneSidebarHeaderAction?
+        approvals: SessionListApprovalIndex.Snapshot) -> MaxSidebarHeaderAction?
     {
         guard var action = self.headerSidebarAction,
               action.hasApprovalAttention else { return self.headerSidebarAction }
@@ -343,20 +343,20 @@ struct CommandSessionsScreen: View {
             Picker(selection: self.$statusScope) {
                 ForEach(self.availableStatusScopes, id: \.self) { scope in
                     Text(verbatim: scope.title)
-                        .font(AurotroneType.body)
+                        .font(MaxType.body)
                         .tag(scope)
                 }
             } label: {
                 Text("Filter sessions")
-                    .font(AurotroneType.captionMedium)
+                    .font(MaxType.captionMedium)
             }
             .pickerStyle(.inline)
         } label: {
             Image(systemName: "line.3.horizontal.decrease")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(isFiltered ? AurotroneBrand.canvas : AurotroneBrand.textStrong)
+                .foregroundStyle(isFiltered ? MaxBrand.canvas : MaxBrand.textStrong)
                 .frame(width: 44, height: 44)
-                .background(isFiltered ? AurotroneBrand.textStrong : Color.clear, in: Circle())
+                .background(isFiltered ? MaxBrand.textStrong : Color.clear, in: Circle())
                 .contentShape(Circle())
         }
         .menuIndicator(.hidden)
@@ -373,7 +373,7 @@ struct CommandSessionsScreen: View {
                 Button(action: self.openSearch) {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(AurotroneBrand.textStrong)
+                        .foregroundStyle(MaxBrand.textStrong)
                         .frame(width: 48, height: 48)
                         .contentShape(Circle())
                 }
@@ -393,10 +393,10 @@ struct CommandSessionsScreen: View {
                             .font(.system(size: 16, weight: .medium))
                             .accessibilityHidden(true)
                         Text(String(localized: "New Chat"))
-                            .font(AurotroneType.subheadSemiBold)
+                            .font(MaxType.subheadSemiBold)
                             .lineLimit(1)
                     }
-                    .foregroundStyle(AurotroneBrand.textStrong)
+                    .foregroundStyle(MaxBrand.textStrong)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 48)
                     .contentShape(Capsule())
@@ -407,7 +407,7 @@ struct CommandSessionsScreen: View {
                 .accessibilityIdentifier("Sessions.NewChat")
             }
         }
-        .padding(.horizontal, AurotroneProMetric.pagePadding)
+        .padding(.horizontal, MaxProMetric.pagePadding)
         .padding(.top, 6)
         .padding(.bottom, 8)
     }
@@ -422,18 +422,18 @@ struct CommandSessionsScreen: View {
         if let partial = self.partialNoticeText {
             HStack(spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(AurotroneType.captionBold)
-                    .foregroundStyle(AurotroneBrand.warn)
+                    .font(MaxType.captionBold)
+                    .foregroundStyle(MaxBrand.warn)
                 // Identified for UI tests: the leading sidebar shows the same copy without an identifier.
                 Text(verbatim: partial)
-                    .font(AurotroneType.captionMedium)
-                    .foregroundStyle(AurotroneBrand.warn)
+                    .font(MaxType.captionMedium)
+                    .foregroundStyle(MaxBrand.warn)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("Sessions.PartialLoad.Notice")
                 Button(action: self.retry) {
                     Text(String(localized: "Try again"))
-                        .font(AurotroneType.subheadSemiBold)
-                        .foregroundStyle(AurotroneBrand.textStrong)
+                        .font(MaxType.subheadSemiBold)
+                        .foregroundStyle(MaxBrand.textStrong)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -447,8 +447,8 @@ struct CommandSessionsScreen: View {
 
     private func noticeText(_ text: String) -> some View {
         Text(verbatim: text)
-            .font(AurotroneType.captionMedium)
-            .foregroundStyle(AurotroneBrand.warn)
+            .font(MaxType.captionMedium)
+            .foregroundStyle(MaxBrand.warn)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
@@ -480,10 +480,10 @@ struct CommandSessionsScreen: View {
     }
 
     private func sessionRow(
-        _ session: AurotroneChatSessionEntry,
+        _ session: MaxChatSessionEntry,
         mainSessionKey: String,
         categories: [String],
-        approval: AurotroneChatAttentionRequest?) -> some View
+        approval: MaxChatAttentionRequest?) -> some View
     {
         let stateLine = SessionListGrouping.stateLine(session, approval: approval)
         let title = SessionPresentation.title(session)
@@ -499,8 +499,8 @@ struct CommandSessionsScreen: View {
                     }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: title)
-                        .font(mark == .unread ? AurotroneType.headline : AurotroneType.body)
-                        .foregroundStyle(AurotroneBrand.textStrong)
+                        .font(mark == .unread ? MaxType.headline : MaxType.body)
+                        .foregroundStyle(MaxBrand.textStrong)
                         // At accessibility sizes one line would leave a word or two of either.
                         .lineLimit(stateLine == nil || self.dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     if let stateLine {
@@ -522,7 +522,7 @@ struct CommandSessionsScreen: View {
         }
         .buttonStyle(.plain)
         .overlay(alignment: .leading) {
-            AurotroneSessionColorStripe(color: session.color)
+            MaxSessionColorStripe(color: session.color)
         }
         .accessibilityLabel(Text(verbatim: ([title] + (stateLine.map(Self.spokenStateLine) ?? []))
                 .joined(separator: ", ")))
@@ -562,17 +562,17 @@ struct CommandSessionsScreen: View {
         let detail: AttributedString?
         switch line {
         case let .needsApproval(command):
-            state = label(String(localized: "Needs approval"), AurotroneType.footnoteMedium, AurotroneBrand.warn)
-            detail = command.map { run($0, AurotroneType.monoFootnote, AurotroneBrand.text) }
+            state = label(String(localized: "Needs approval"), MaxType.footnoteMedium, MaxBrand.warn)
+            detail = command.map { run($0, MaxType.monoFootnote, MaxBrand.text) }
         case let .failed(reason):
-            state = label(String(localized: "Failed"), AurotroneType.footnoteMedium, AurotroneBrand.danger)
-            detail = reason.map { run($0, AurotroneType.footnote, AurotroneBrand.textSecondary) }
+            state = label(String(localized: "Failed"), MaxType.footnoteMedium, MaxBrand.danger)
+            detail = reason.map { run($0, MaxType.footnote, MaxBrand.textSecondary) }
         case .subagentsWorking:
-            state = label(String(localized: "Subagents working"), AurotroneType.footnote, AurotroneBrand.textSecondary)
+            state = label(String(localized: "Subagents working"), MaxType.footnote, MaxBrand.textSecondary)
             detail = nil
         }
         guard let detail else { return state }
-        return state + run("\u{00A0}· ", AurotroneType.footnote, AurotroneBrand.textSecondary) + detail
+        return state + run("\u{00A0}· ", MaxType.footnote, MaxBrand.textSecondary) + detail
     }
 
     private static func spokenStateLine(_ line: SessionRowStateLine) -> [String] {
@@ -585,11 +585,11 @@ struct CommandSessionsScreen: View {
 
     // MARK: Data
 
-    private var sourceSessions: [AurotroneChatSessionEntry] {
+    private var sourceSessions: [MaxChatSessionEntry] {
         self.statusScope == .archived ? self.archived : self.sidebarModel.sessions
     }
 
-    private func visibleSessions(mainSessionKey: String) -> [AurotroneChatSessionEntry] {
+    private func visibleSessions(mainSessionKey: String) -> [MaxChatSessionEntry] {
         let currentKey = self.resolvedCurrentSessionKey
         // The live roster already advances its clock when a snooze expires.
         let now = self.statusScope == .archived || self.statusScope == .automations
@@ -645,7 +645,7 @@ struct CommandSessionsScreen: View {
                     {
                         self.toggleFamily(node.id)
                     }
-                    .font(AurotroneType.footnote)
+                    .font(MaxType.footnote)
                 }
             }
             .padding(.leading, CGFloat(depth) * Self.familyIndent)
@@ -657,7 +657,7 @@ struct CommandSessionsScreen: View {
                     self.shownChildren[parentID] = nextLimit
                 }
             }
-            .font(AurotroneType.subheadMedium)
+            .font(MaxType.subheadMedium)
             .accessibilityIdentifier("SessionDashboard.ShowMore.\(parentID)")
         }
     }
@@ -694,7 +694,7 @@ struct CommandSessionsScreen: View {
     }
 
     private var loadFailure: some View {
-        AurotroneUnavailableView(
+        MaxUnavailableView(
             systemImage: "bubble.left.and.bubble.right",
             title: String(localized: "Couldn’t load sessions"),
             primary: .init(
@@ -708,7 +708,7 @@ struct CommandSessionsScreen: View {
     private var emptyState: some View {
         Group {
             if self.appModel.isCommandSessionListAvailable {
-                AurotroneUnavailableView(
+                MaxUnavailableView(
                     systemImage: "bubble.left.and.bubble.right",
                     title: self.emptyTitle,
                     message: self.emptyDetail)
@@ -797,13 +797,13 @@ struct CommandSessionsScreen: View {
         "\(self.appModel.chatViewModelIdentityID):\(self.statusScope.rawValue):\(self.archiveRefreshNonce)"
     }
 
-    private func openSessionKey(_ key: String, preview: AurotroneChatSessionEntry? = nil) {
+    private func openSessionKey(_ key: String, preview: MaxChatSessionEntry? = nil) {
         self.appModel.openChat(sessionKey: key, preview: preview)
         self.dismiss()
         self.openChat()
     }
 
-    private func forkSession(_ session: AurotroneChatSessionEntry) {
+    private func forkSession(_ session: MaxChatSessionEntry) {
         Task {
             do {
                 let key = try await self.appModel.makeChatTransport().forkSession(

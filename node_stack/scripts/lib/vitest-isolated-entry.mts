@@ -21,7 +21,7 @@ if (process.version !== nodeVersion) {
 }
 prepareIsolatedVitestScratch("/workspace");
 fs.mkdirSync("/tmp/home", { recursive: true });
-const pnpm = spawnSync("/opt/aurotrone-vitest/pnpm", ["--version"], {
+const pnpm = spawnSync("/opt/max-vitest/pnpm", ["--version"], {
   encoding: "utf8",
   timeout: 30_000,
 });
@@ -47,8 +47,8 @@ if (build) {
     cwd: "/workspace",
     env: {
       ...process.env,
-      ...(build.privateQa ? { AUROTRONE_BUILD_PRIVATE_QA: "1" } : {}),
-      ...(build.declarations ? { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0" } : {}),
+      ...(build.privateQa ? { MAX_BUILD_PRIVATE_QA: "1" } : {}),
+      ...(build.declarations ? { MAX_RUN_NODE_SKIP_DTS_BUILD: "0" } : {}),
     },
     requireProcessTreeExit: true,
   });

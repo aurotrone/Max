@@ -29,12 +29,12 @@ use crate::{
     RuntimeBuildError, RuntimeErrorClass,
 };
 
-// Avoid Aurotrone's reserved Gateway-adjacent ports by asking the OS for a free
+// Avoid Max's reserved Gateway-adjacent ports by asking the OS for a free
 // loopback port. Managed hosts can configure a stable healthListen explicitly.
 const DEFAULT_HEALTH_LISTEN: &str = "127.0.0.1:0";
 const DEFAULT_STATUS_COMMAND: &str = "rust-node.status";
-const DEFAULT_AUTH_ENV: &str = "AUROTRONE_NODE_TOKEN";
-const DEFAULT_IDENTITY_SECRET_ENV: &str = "AUROTRONE_NODE_IDENTITY";
+const DEFAULT_AUTH_ENV: &str = "MAX_NODE_TOKEN";
+const DEFAULT_IDENTITY_SECRET_ENV: &str = "MAX_NODE_IDENTITY";
 const MAX_CONFIG_FILE_BYTES: u64 = 64 * 1024;
 const MAX_HEALTH_CONNECTIONS: usize = 8;
 const MAX_CONSECUTIVE_HEALTH_ACCEPT_ERRORS: usize = 3;
@@ -525,7 +525,7 @@ fn invalidates_adopted_device_token(error: &ClientError) -> bool {
         return false;
     };
     method == "connect"
-        && aurotrone_gateway_client::ConnectErrorDetails::from_value(details.as_ref())
+        && max_gateway_client::ConnectErrorDetails::from_value(details.as_ref())
             .invalidates_device_token()
 }
 
@@ -806,7 +806,7 @@ mod tests {
             r#", "statusCommand":"system.run""#,
             r#", "healthListen":"0.0.0.0:18790""#,
             r#", "identitySecretEnv":" ""#,
-            r#", "authEnv":"aurotrone_node_identity""#,
+            r#", "authEnv":"max_node_identity""#,
         ] {
             let config: HostConfig = serde_json::from_str(&config_json(extra)).unwrap();
             assert!(config.validate().is_err(), "accepted {extra}");
@@ -898,7 +898,7 @@ mod tests {
                         &mut socket,
                         json!({
                             "type":"res", "id":connect["id"], "ok":true,
-                            "payload":{"type":"hello-ok","protocol":aurotrone_gateway_client::protocol::PROTOCOL_VERSION}
+                            "payload":{"type":"hello-ok","protocol":max_gateway_client::protocol::PROTOCOL_VERSION}
                         }),
                     )
                     .await;
@@ -924,7 +924,7 @@ mod tests {
         let session = connect().await.unwrap();
         assert_eq!(
             session.hello()["protocol"],
-            aurotrone_gateway_client::protocol::PROTOCOL_VERSION
+            max_gateway_client::protocol::PROTOCOL_VERSION
         );
         assert!(issued_device_token.lock().unwrap().is_none());
         drop(session);

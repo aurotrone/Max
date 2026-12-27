@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ChatCompletedWorkDisclosure<Content: View>: View {
     let work: ChatTranscriptRow.CompletedWork
-    @ViewBuilder let messageContent: (AurotroneChatMessage) -> Content
+    @ViewBuilder let messageContent: (MaxChatMessage) -> Content
     // periphery:ignore - Read and written through $isExpanded; Xcode 27 omits the projected-binding reference.
     @State private var isExpanded = false
 
@@ -32,9 +32,9 @@ struct ChatCompletedWorkDisclosure<Content: View>: View {
         } label: {
             Text(ChatCompletedWorkSummary.label(work: self.work))
                 #if os(iOS)
-                    .font(AurotroneChatTypography.callout)
+                    .font(MaxChatTypography.callout)
                 #else
-                    .font(AurotroneChatTypography.caption)
+                    .font(MaxChatTypography.caption)
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(.secondary)
                 #endif
@@ -66,7 +66,7 @@ struct ChatCompletedWorkDisclosure<Content: View>: View {
             }
         } label: {
             Text(verbatim: ChatCompletedWorkSummary.headline(items))
-                .font(AurotroneChatTypography.callout)
+                .font(MaxChatTypography.callout)
         }
         .disclosureGroupStyle(ChatInlineDisclosureStyle(header: .activity))
     }

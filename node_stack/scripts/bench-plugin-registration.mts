@@ -43,12 +43,12 @@ const arms = [
 ];
 for (let sample = 1; sample <= runs; sample++) {
   for (const { arm, entry, pluginRoot } of arms) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-registration-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-plugin-registration-"));
     try {
       for (const name of ["home", "state", "tmp", "workspace"]) {
         fs.mkdirSync(path.join(root, name));
       }
-      const config = path.join(root, "state", "aurotrone.json");
+      const config = path.join(root, "state", "max.json");
       fs.writeFileSync(
         config,
         JSON.stringify({
@@ -89,11 +89,11 @@ for (let sample = 1; sample <= runs; sample++) {
             PATH: `${path.dirname(process.execPath)}:/usr/bin:/bin`,
             HOME: path.join(root, "home"),
             XDG_CONFIG_HOME: path.join(root, "home", ".config"),
-            AUROTRONE_HOME: path.join(root, "home"),
-            AUROTRONE_STATE_DIR: path.join(root, "state"),
-            AUROTRONE_CONFIG_PATH: config,
+            MAX_HOME: path.join(root, "home"),
+            MAX_STATE_DIR: path.join(root, "state"),
+            MAX_CONFIG_PATH: config,
             TMPDIR: path.join(root, "tmp"),
-            AUROTRONE_DIAGNOSTICS: "plugin.load-profile",
+            MAX_DIAGNOSTICS: "plugin.load-profile",
             NODE_DISABLE_COMPILE_CACHE: "1",
             NO_COLOR: "1",
           },

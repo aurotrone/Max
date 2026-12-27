@@ -1,4 +1,4 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
 import org.commonmark.node.Code
 import org.commonmark.node.Document

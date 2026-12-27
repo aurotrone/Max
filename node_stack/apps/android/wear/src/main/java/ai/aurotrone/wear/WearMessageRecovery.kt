@@ -1,4 +1,4 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,7 +49,7 @@ internal fun WearMessageRecoveryDialog(
   content: @Composable () -> Unit,
 ) {
   Dialog(visible = true, onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-    Box(Modifier.fillMaxSize().background(AurotroneWearTheme.canvasColors.canvas)) {
+    Box(Modifier.fillMaxSize().background(MaxWearTheme.canvasColors.canvas)) {
       Box(
         Modifier.fillMaxSize().padding(top = if (edited) 28.dp else 24.dp, bottom = if (edited) 22.dp else 0.dp),
         contentAlignment = Alignment.Center,
@@ -73,7 +73,7 @@ internal fun WearMessageRecoveryActions(
   onSend: (String) -> Unit,
 ) {
   val changed = editing && (!originalUnconfirmed || draft.trim() != original)
-  val colors = AurotroneWearTheme.colors
+  val colors = MaxWearTheme.colors
   val messageSurface = Modifier.fillMaxWidth().background(colors.surfaceRaised, RoundedCornerShape(13.dp))
   val compact = LocalConfiguration.current.screenHeightDp <= 200
   val previewHeight = if (compact) 20.dp else 38.dp

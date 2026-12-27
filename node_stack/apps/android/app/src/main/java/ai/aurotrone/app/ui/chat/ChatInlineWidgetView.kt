@@ -1,13 +1,13 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatWidgetPreview
-import ai.aurotrone.app.chat.ChatWidgetResource
-import ai.aurotrone.app.chat.ChatWidgetSurfaceRole
-import ai.aurotrone.app.gateway.GatewayTlsParams
-import ai.aurotrone.app.gateway.buildGatewayTlsConfig
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.AppDropdownMenu
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.chat.ChatWidgetPreview
+import ai.max.app.chat.ChatWidgetResource
+import ai.max.app.chat.ChatWidgetSurfaceRole
+import ai.max.app.gateway.GatewayTlsParams
+import ai.max.app.gateway.buildGatewayTlsConfig
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.AppDropdownMenu
+import ai.max.app.ui.design.AuroTheme
 import android.annotation.SuppressLint
 import android.os.Handler
 import android.os.Looper
@@ -68,7 +68,7 @@ import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
-private const val INLINE_WIDGET_PROFILE_PREFIX = "aurotrone-inline-widget-"
+private const val INLINE_WIDGET_PROFILE_PREFIX = "max-inline-widget-"
 private const val INLINE_WIDGET_DOCUMENT_MAX_BYTES = 10L * 1024 * 1024
 private const val INLINE_WIDGET_FETCH_TIMEOUT_SECONDS = 8L
 private const val HTTP_HEADER_ACCEPT = "Accept"

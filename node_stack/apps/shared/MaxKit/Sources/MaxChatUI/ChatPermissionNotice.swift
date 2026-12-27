@@ -1,5 +1,5 @@
 #if os(iOS)
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 /// A paired Mac refused a call for a missing permission. The iPhone can't grant it, so the notice names the
@@ -9,9 +9,9 @@ struct ChatPermissionNotice: View {
     enum Recovery: Equatable {
         /// Settings › This Mac › Permissions: request access, or open System Settings for a denied grant.
         case permissions
-        /// Settings › This Mac › Capabilities: a capability that is off in Aurotrone.
+        /// Settings › This Mac › Capabilities: a capability that is off in Max.
         case capabilities
-        /// macOS applies the grant after Aurotrone relaunches.
+        /// macOS applies the grant after Max relaunches.
         case relaunch
     }
 
@@ -21,7 +21,7 @@ struct ChatPermissionNotice: View {
         switch request.state {
         case .restartRequired: .relaunch
         // Location's switch lives with its grant on the Permissions page.
-        case .disabledInAurotrone: request.capabilities.allSatisfy { $0 == "location" } ? .permissions : .capabilities
+        case .disabledInMax: request.capabilities.allSatisfy { $0 == "location" } ? .permissions : .capabilities
         case .notDetermined, .denied, .staleGrant: .permissions
         }
     }
@@ -29,22 +29,22 @@ struct ChatPermissionNotice: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: "hand.raised")
-                .font(AurotroneChatTypography.display(size: 15, weight: .medium, relativeTo: .subheadline))
-                .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
+                .font(MaxChatTypography.display(size: 15, weight: .medium, relativeTo: .subheadline))
+                .foregroundStyle(Color(uiColor: MaxIOSBrand.tertiaryText))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: self.title)
-                    .font(AurotroneChatTypography.display(
-                        size: AurotroneDecisionCardMetrics.textSize,
+                    .font(MaxChatTypography.display(
+                        size: MaxDecisionCardMetrics.textSize,
                         weight: .semibold,
                         relativeTo: .subheadline))
-                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
+                    .foregroundStyle(Color(uiColor: MaxIOSBrand.strongText))
                 self.instruction
-                    .font(AurotroneChatTypography.body(
-                        size: AurotroneDecisionCardMetrics.textSize,
+                    .font(MaxChatTypography.body(
+                        size: MaxDecisionCardMetrics.textSize,
                         weight: .regular,
                         relativeTo: .subheadline))
-                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.secondaryText))
+                    .foregroundStyle(Color(uiColor: MaxIOSBrand.secondaryText))
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,11 +52,11 @@ struct ChatPermissionNotice: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .background(
-            Color(uiColor: AurotroneIOSBrand.raisedSurface),
-            in: RoundedRectangle(cornerRadius: AurotroneDecisionCardMetrics.cornerRadius, style: .continuous))
+            Color(uiColor: MaxIOSBrand.raisedSurface),
+            in: RoundedRectangle(cornerRadius: MaxDecisionCardMetrics.cornerRadius, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: AurotroneDecisionCardMetrics.cornerRadius, style: .continuous)
-                .strokeBorder(Color(uiColor: AurotroneIOSBrand.border), lineWidth: 1)
+            RoundedRectangle(cornerRadius: MaxDecisionCardMetrics.cornerRadius, style: .continuous)
+                .strokeBorder(Color(uiColor: MaxIOSBrand.border), lineWidth: 1)
                 .allowsHitTesting(false)
         }
         .padding(.vertical, 4)
@@ -76,13 +76,13 @@ struct ChatPermissionNotice: View {
         switch Self.recovery(for: self.request) {
         case .relaunch:
             return Text(verbatim: String(
-                localized: "On that Mac, quit and reopen Aurotrone",
+                localized: "On that Mac, quit and reopen Max",
                 comment: "macOS applies a new permission grant after the Mac app relaunches"))
         case .permissions: section = String(localized: "Permissions")
         case .capabilities: section = String(localized: "Capabilities")
         }
         let parts = String(
-            localized: "On that Mac, open Aurotrone and go to %@",
+            localized: "On that Mac, open Max and go to %@",
             comment: "The path to the Mac app's permission settings").components(separatedBy: "%@")
         let path = self.path(to: section)
         return parts.dropFirst().reduce(Text(verbatim: parts[0])) { $0 + path + Text(verbatim: $1) }
@@ -91,11 +91,11 @@ struct ChatPermissionNotice: View {
     private func path(to section: String) -> Text {
         let steps = [String(localized: "Settings"), String(localized: "This Mac"), section]
         let separator = Text(Image(systemName: "chevron.right"))
-            .font(AurotroneChatTypography.body(size: 10, weight: .semibold, relativeTo: .caption2))
-            .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
+            .font(MaxChatTypography.body(size: 10, weight: .semibold, relativeTo: .caption2))
+            .foregroundStyle(Color(uiColor: MaxIOSBrand.tertiaryText))
             .accessibilityLabel(Text(verbatim: ","))
         return steps.enumerated().reduce(Text(verbatim: "")) { path, step in
-            let label = Text(verbatim: step.element).foregroundStyle(Color(uiColor: AurotroneIOSBrand.text))
+            let label = Text(verbatim: step.element).foregroundStyle(Color(uiColor: MaxIOSBrand.text))
             return step.offset == 0 ? label : path + Text(verbatim: " ") + separator + Text(verbatim: " ") + label
         }
     }
@@ -109,7 +109,7 @@ struct ChatPermissionNotice: View {
         case "microphone": String(localized: "Microphone")
         case "speechRecognition": String(localized: "Speech Recognition")
         case "camera": String(localized: "Camera")
-        case "cameraEnabled": String(localized: "Camera in Aurotrone")
+        case "cameraEnabled": String(localized: "Camera in Max")
         case "location": String(localized: "Location")
         case "eventPosting": String(localized: "Event Posting")
         case "computerControl": String(localized: "Computer Control")

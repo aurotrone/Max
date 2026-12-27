@@ -1,4 +1,4 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -59,7 +59,7 @@ private fun createContextDnsResolver(context: Context): DnsResolver = DnsResolve
 private fun createLegacyDnsResolver(): DnsResolver = DnsResolver.getInstance()
 
 /**
- * Watches local DNS-SD and optional wide-area DNS-SD for reachable Aurotrone gateways.
+ * Watches local DNS-SD and optional wide-area DNS-SD for reachable Max gateways.
  */
 class GatewayDiscovery(
   context: Context,
@@ -69,9 +69,9 @@ class GatewayDiscovery(
   private val nsd = context.getSystemService(NsdManager::class.java)
   private val connectivity = context.getSystemService(ConnectivityManager::class.java)
   private val dns = createDnsResolver(context)
-  private val serviceType = "_aurotrone-gw._tcp."
-  private val wideAreaDomain = System.getenv("AUROTRONE_WIDE_AREA_DOMAIN")
-  private val logTag = "Aurotrone/GatewayDiscovery"
+  private val serviceType = "_max-gw._tcp."
+  private val wideAreaDomain = System.getenv("MAX_WIDE_AREA_DOMAIN")
+  private val logTag = "Max/GatewayDiscovery"
 
   private val discoveryLock = Any()
   private val localById = mutableMapOf<String, GatewayEndpoint>()

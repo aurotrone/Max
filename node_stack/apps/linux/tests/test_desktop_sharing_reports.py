@@ -12,7 +12,7 @@ const vm = require('node:vm');
 const requests = [];
 const elements = new Map();
 const window = {
-  webkit: {messageHandlers: {aurotroneDeviceSettings: {postMessage: () => new Promise(() => {})}}},
+  webkit: {messageHandlers: {maxDeviceSettings: {postMessage: () => new Promise(() => {})}}},
   addEventListener() {},
 };
 const context = vm.createContext({
@@ -33,16 +33,16 @@ const snapshot = (revision, state) => ({
   contract: 1, revision, capabilities: {desktopSharingEnabled: false}, desktopSharing: {state},
 });
 (async () => {
-  window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__ = snapshot(6, 'starting');
+  window.__MAX_NATIVE_DEVICE_SETTINGS__ = snapshot(6, 'starting');
   const first = vm.runInContext('report()', context);
   const firstOutcome = first.then(value => ({value}), error => ({error}));
   const stopped = snapshot(8, 'off');
-  window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__ = stopped;
+  window.__MAX_NATIVE_DEVICE_SETTINGS__ = stopped;
   const second = vm.runInContext('report("synthetic diagnostic")', context);
   let secondSettled = false;
   const secondOutcome = second.then(() => { secondSettled = true; });
   stopped.revision = 99;
-  window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__ = snapshot(10, 'starting');
+  window.__MAX_NATIVE_DEVICE_SETTINGS__ = snapshot(10, 'starting');
   await flush();
   assert.equal(requests.length, 1, 'a newer report must wait for the previous HTTP acknowledgement');
   assert.equal(requests[0].url, '/fixture/desktop-report');

@@ -13,13 +13,13 @@ mod retention;
 pub(crate) use retention::collect_after_healthy;
 
 const MANIFEST: &str = include_str!(concat!(env!("OUT_DIR"), "/desktop-runtime.json"));
-const LINUX_RESOURCE_PREFIX: &[u8] = b"AUROTRONE-BUN-RUNTIME-V1\n";
+const LINUX_RESOURCE_PREFIX: &[u8] = b"MAX-BUN-RUNTIME-V1\n";
 const BUN_PATH: &str = if cfg!(target_os = "windows") {
     "bin/bun.exe"
 } else {
     "bin/bun"
 };
-const PACKAGE_ENTRY: &str = "package/node_modules/aurotrone/aurotrone.mjs";
+const PACKAGE_ENTRY: &str = "package/node_modules/max/Max.mjs";
 
 type RuntimeResult<T> = Result<T, Box<dyn std::error::Error>>;
 
@@ -96,7 +96,7 @@ pub(crate) fn expected_executable_path() -> Result<PathBuf, String> {
         .to_string()
     })?;
     validate_manifest(&manifest)?;
-    let prefix = crate::cli::aurotrone_home().map_err(|error| error.to_string())?;
+    let prefix = crate::cli::max_home().map_err(|error| error.to_string())?;
     let prefix = resolve_home(&prefix).map_err(|error| error.to_string())?;
     let path = runtime_directory(&prefix, MANIFEST, &manifest).join(&manifest.runtime.executable);
     #[cfg(target_os = "windows")]
@@ -110,9 +110,9 @@ pub(crate) fn expected_executable_path() -> Result<PathBuf, String> {
 
 fn missing_runtime_message() -> &'static str {
     if cfg!(target_os = "windows") {
-        "This app does not include a signed Windows Gateway runtime. Install an updated Aurotrone desktop app when a signed Windows runtime is available, or connect to a remote Gateway."
+        "This app does not include a signed Windows Gateway runtime. Install an updated Max desktop app when a signed Windows runtime is available, or connect to a remote Gateway."
     } else {
-        "This app cannot start a local Gateway. Install the latest Aurotrone desktop app or connect to a remote Gateway."
+        "This app cannot start a local Gateway. Install the latest Max desktop app or connect to a remote Gateway."
     }
 }
 
@@ -132,7 +132,7 @@ fn runtime_directory(prefix: &Path, bytes: &str, manifest: &Manifest) -> PathBuf
 }
 
 pub(crate) fn seed(app: &AppHandle) -> Result<BundledRuntime, String> {
-    let prefix = crate::cli::aurotrone_home().map_err(|error| error.to_string())?;
+    let prefix = crate::cli::max_home().map_err(|error| error.to_string())?;
     seed_into(app, &prefix)
 }
 
@@ -343,9 +343,9 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), String> {
     Ok(())
 }
 
-/// Resolves the OS-owned directories above the Aurotrone home once, such as Fedora
+/// Resolves the OS-owned directories above the Max home once, such as Fedora
 /// Atomic's /home -> var/home. Runtime admission compares canonical paths, and
-/// links at or below the Aurotrone home remain redirects. Ancestors that do not
+/// links at or below the Max home remain redirects. Ancestors that do not
 /// exist yet, such as a first browser-runtime install, are kept for seeding to
 /// create under the resolved parent.
 fn resolve_home(prefix: &Path) -> RuntimeResult<PathBuf> {
@@ -353,10 +353,10 @@ fn resolve_home(prefix: &Path) -> RuntimeResult<PathBuf> {
         .components()
         .any(|part| part == std::path::Component::ParentDir);
     let (Some(parent), Some(name)) = (prefix.parent(), prefix.file_name()) else {
-        return Err("The Aurotrone home must be an absolute, non-traversing path.".into());
+        return Err("The Max home must be an absolute, non-traversing path.".into());
     };
     if !prefix.is_absolute() || traversing {
-        return Err("The Aurotrone home must be an absolute, non-traversing path.".into());
+        return Err("The Max home must be an absolute, non-traversing path.".into());
     }
     let mut existing = parent;
     let mut missing = Vec::new();
@@ -492,9 +492,9 @@ fn verify_revision(bun: &Path, manifest: &Manifest) -> Result<(), String> {
             .runtime
             .standalone
             .as_ref()
-            .and_then(|value| value.pointer("/aurotrone/version"))
+            .and_then(|value| value.pointer("/max/version"))
             .and_then(serde_json::Value::as_str)
-            .ok_or("Standalone manifest has no Aurotrone version.")?;
+            .ok_or("Standalone manifest has no Max version.")?;
         let probe = bun
             .parent()
             .ok_or("Embedded executable has no parent.")?
@@ -504,8 +504,8 @@ fn verify_revision(bun: &Path, manifest: &Manifest) -> Result<(), String> {
             .arg("--version")
             .env_clear()
             .env("HOME", &probe)
-            .env("AUROTRONE_STATE_DIR", &probe)
-            .env("AUROTRONE_CONFIG_PATH", probe.join("aurotrone.json"))
+            .env("MAX_STATE_DIR", &probe)
+            .env("MAX_CONFIG_PATH", probe.join("max.json"))
             .env("TMPDIR", &probe)
             .env("TMP", &probe)
             .env("TEMP", &probe)
@@ -517,7 +517,7 @@ fn verify_revision(bun: &Path, manifest: &Manifest) -> Result<(), String> {
         let version = String::from_utf8_lossy(&output.stdout);
         let version = version
             .trim()
-            .strip_prefix("Aurotrone ")
+            .strip_prefix("Max ")
             .unwrap_or(version.trim());
         if !output.status.success() || version.split_whitespace().next() != Some(expected) {
             return Err("Embedded AOT executable did not report its admitted version.".into());

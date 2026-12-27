@@ -1,9 +1,9 @@
 import CryptoKit
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -190,7 +190,7 @@ struct GatewayConnectionMediaAuthorityTests {
                     #expect(!requestStarted)
                     #expect(requests.isEmpty)
                     #expect(cancelled || (error as? GatewayBrowserSessionError) == .expired ||
-                        error is AurotroneChatTransportSendError)
+                        error is MaxChatTransportSendError)
                 } else {
                     #expect(cancelled)
                 }
@@ -268,7 +268,7 @@ struct GatewayConnectionMediaAuthorityTests {
 
     private static func load(
         _ connection: GatewayConnection,
-        lease: GatewayConnection.ServerLease) async throws -> AurotroneChatLoadedMedia?
+        lease: GatewayConnection.ServerLease) async throws -> MaxChatLoadedMedia?
     {
         try await connection.loadMediaArtifact(
             sessionKey: "agent:main:media",

@@ -1,9 +1,9 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @MainActor
 struct RootEventSubscriptionTests {
@@ -23,7 +23,7 @@ struct RootEventSubscriptionTests {
         for (payload, shouldRefresh) in cases {
             let json = #"{"type":"event","event":"config.changed","payload":\#(payload)}"#
             let frame = try JSONDecoder().decode(EventFrame.self, from: Data(json.utf8))
-            let event = AurotroneChatGatewayPayloadCodec.event(from: frame)
+            let event = MaxChatGatewayPayloadCodec.event(from: frame)
             if shouldRefresh {
                 guard case .modelSelectionChanged = event else {
                     Issue.record("Expected model refresh for \(payload)")
@@ -47,8 +47,8 @@ struct RootEventSubscriptionTests {
         let expectedEvents = operatorEvents
             ? [
                 "config.changed", "users.prefs.changed", "voicewake.changed", "talk.mode",
-                "exec.approval.requested", "plugin.approval.requested", "aurotrone.approval.requested",
-                "exec.approval.resolved", "plugin.approval.resolved", "aurotrone.approval.resolved",
+                "exec.approval.requested", "plugin.approval.requested", "max.approval.requested",
+                "exec.approval.resolved", "plugin.approval.resolved", "max.approval.resolved",
             ]
             : ["sessions.changed", "session.observer", "seqGap"]
         for event in expectedEvents {

@@ -1,9 +1,9 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
-import ai.aurotrone.app.takeUtf16Safe
+import ai.max.app.takeUtf16Safe
 
 internal object VoiceWakePreferences {
-  val defaultTriggerWords: List<String> = listOf("aurotrone", "claude", "computer")
+  val defaultTriggerWords: List<String> = listOf("max", "claude", "computer")
   const val maxWords = 32
   const val maxWordLength = 64
 

@@ -1,32 +1,32 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
-private func textContent(_ text: String) -> AurotroneChatMessageContent {
-    AurotroneChatMessageContent(type: "text", text: text)
+private func textContent(_ text: String) -> MaxChatMessageContent {
+    MaxChatMessageContent(type: "text", text: text)
 }
 
-private func typedTextContent(_ type: String?, _ text: String) -> AurotroneChatMessageContent {
-    AurotroneChatMessageContent(type: type, text: text)
+private func typedTextContent(_ type: String?, _ text: String) -> MaxChatMessageContent {
+    MaxChatMessageContent(type: type, text: text)
 }
 
-private func toolCallContent(name: String) -> AurotroneChatMessageContent {
-    AurotroneChatMessageContent(type: "toolCall", id: "call-1", name: name)
+private func toolCallContent(name: String) -> MaxChatMessageContent {
+    MaxChatMessageContent(type: "toolCall", id: "call-1", name: name)
 }
 
-private func thinkingContent(_ thinking: String) -> AurotroneChatMessageContent {
-    AurotroneChatMessageContent(type: "thinking", thinking: thinking)
+private func thinkingContent(_ thinking: String) -> MaxChatMessageContent {
+    MaxChatMessageContent(type: "thinking", thinking: thinking)
 }
 
 @Suite("ChatMessageVisibleText")
 struct ChatMessageVisibleTextTests {
     @Test func `inline assistant previews keep their identity and only accept complete matching replies`() {
-        var preview = AurotroneChatMessage(
+        var preview = MaxChatMessage(
             role: "assistant", content: [textContent("SQLite wo\n...(truncated)...")], timestamp: 42,
             transcriptMessageID: "reply", isTruncated: true)
         #expect(preview.inlinePreview().content.first?.text == "SQLite wo")
         #expect(preview.expandingPreview(with: preview) == nil)
-        var full = AurotroneChatMessage(
+        var full = MaxChatMessage(
             role: "assistant", content: [textContent("SQLite workers")], timestamp: nil, transcriptMessageID: "reply")
         let expanded = preview.expandingPreview(with: full)
         #expect(expanded?.id == preview.id)
@@ -42,7 +42,7 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `only the truncated part of a split reply expands`() throws {
-        let preview = AurotroneChatMessage(
+        let preview = MaxChatMessage(
             role: "assistant", content: [toolCallContent(name: "read"), textContent("SQLite wo\n...(truncated)...")],
             timestamp: nil, transcriptMessageID: "reply", isTruncated: true)
         let parts = preview.workPresentationParts
@@ -55,11 +55,11 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `commentary expands only its own text from a combined reply`() {
-        let preview = AurotroneChatMessage(
+        let preview = MaxChatMessage(
             role: "assistant", content: [textContent("Checking file B\n...(truncated)...")], timestamp: nil,
             transcriptMessageID: "shared", isTruncated: true,
             streamFallback: .init(source: "segment", itemId: "second", runId: "active"))
-        var full = AurotroneChatMessage(
+        var full = MaxChatMessage(
             role: "assistant", content: [textContent("Checking file A"), textContent("Checking file B now")],
             timestamp: nil, transcriptMessageID: "shared")
         #expect(preview.expandingPreview(with: full)?.content == [textContent("Checking file B now")])
@@ -68,7 +68,7 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `markdown beyond the cutoff does not change the expanded row boundaries`() throws {
-        let preview = AurotroneChatMessage(
+        let preview = MaxChatMessage(
             role: "assistant",
             content: [textContent("Intro"), toolCallContent(name: "read"), textContent("Result\n...(truncated)...")],
             timestamp: nil, transcriptMessageID: "reply", isTruncated: true)
@@ -85,9 +85,9 @@ struct ChatMessageVisibleTextTests {
         let marker = "\u{E200}cite\u{E202}turn1view0\u{E202}turn1view1\u{E201}"
         let link = "[Source](https://example.org/guide)"
         let raw = "Answer. \(marker)\n\n\(link)"
-        let assistant = AurotroneChatMessage(role: "assistant", content: [textContent(raw)], timestamp: 1)
-        let user = AurotroneChatMessage(role: "user", content: [textContent(raw)], timestamp: 2)
-        let controls = AurotroneChatMessage(role: "assistant", content: [textContent(marker)], timestamp: 3)
+        let assistant = MaxChatMessage(role: "assistant", content: [textContent(raw)], timestamp: 1)
+        let user = MaxChatMessage(role: "user", content: [textContent(raw)], timestamp: 2)
+        let controls = MaxChatMessage(role: "assistant", content: [textContent(marker)], timestamp: 3)
 
         #expect(ChatMessageVisibleText.copyText(in: assistant) == "Answer.\n\n\(link)")
         #expect(ChatMessageVisibleText.copyText(in: user) == raw)
@@ -100,20 +100,20 @@ struct ChatMessageVisibleTextTests {
     @Test func `incomplete citation preserves the answer before the next citation`() {
         let prefix = "\u{E200}cite\u{E202}turn1view0 Answer [Source](https://example.org/guide)"
         let marker = "\u{E200}cite\u{E202}turn1view1\u{E201}"
-        let message = AurotroneChatMessage(role: "assistant", content: [textContent(prefix + marker)], timestamp: 1)
+        let message = MaxChatMessage(role: "assistant", content: [textContent(prefix + marker)], timestamp: 1)
 
         #expect(ChatMessageVisibleText.copyText(in: message) == prefix)
     }
 
     @Test func `citation delimiters do not hide prose and links`() {
         let raw = "\u{E200}cite\u{E202}turn1view0 Answer [Source](https://example.org/guide)\u{E201}"
-        let message = AurotroneChatMessage(role: "assistant", content: [textContent(raw)], timestamp: 1)
+        let message = MaxChatMessage(role: "assistant", content: [textContent(raw)], timestamp: 1)
 
         #expect(ChatMessageVisibleText.copyText(in: message) == raw)
     }
 
     @Test func `assistant visible text skips non text blocks`() {
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "assistant",
             content: [
                 textContent("Here is the answer."),
@@ -133,7 +133,7 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `assistant copy excludes thinking while user copy stays exact`() {
-        let assistant = AurotroneChatMessage(
+        let assistant = MaxChatMessage(
             role: "assistant",
             content: [textContent("<think>private reasoning</think>\nVisible **answer**")],
             timestamp: 1)
@@ -144,7 +144,7 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `assistant display includes structured thinking only when enabled`() {
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "assistant",
             content: [
                 thinkingContent("Check the persisted state."),
@@ -161,7 +161,7 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `assistant display preserves responses text types`() {
-        let message = AurotroneChatMessage(
+        let message = MaxChatMessage(
             role: "assistant",
             content: [
                 typedTextContent("thinking", "private"),
@@ -196,33 +196,33 @@ struct ChatMessageVisibleTextTests {
 
     @Test func `history decode retains transcript metadata and system row facts`() throws {
         let metadata = try JSONDecoder().decode(
-            AurotroneChatMessage.self,
-            from: Data(#"{"role":"assistant","content":"short","__aurotrone":{"id":"msg-1","truncated":true}}"#.utf8))
+            MaxChatMessage.self,
+            from: Data(#"{"role":"assistant","content":"short","__max":{"id":"msg-1","truncated":true}}"#.utf8))
         let marker = try JSONDecoder().decode(
-            AurotroneChatMessage.self,
-            from: Data(#"{"role":"assistant","content":"short\n...(truncated)...","__aurotrone":{"id":"msg-2"}}"#.utf8))
+            MaxChatMessage.self,
+            from: Data(#"{"role":"assistant","content":"short\n...(truncated)...","__max":{"id":"msg-2"}}"#.utf8))
         let notice = try JSONDecoder().decode(
-            AurotroneChatMessage.self,
+            MaxChatMessage.self,
             from: Data(
                 #"{"role":"user","content":"[System] resumed","provenance":{"kind":"internal_system","originSessionId":"origin-1","sourceSessionKey":"agent:main","sourceChannel":"system","sourceTool":"restart-sentinel"}}"#
                     .utf8))
         let historyMarker = try JSONDecoder().decode(
-            AurotroneChatMessage.self,
+            MaxChatMessage.self,
             from: Data(
-                #"{"role":"system","content":[],"__aurotrone":{"kind":"compaction","id":"compact-1","tokensBefore":22000,"tokensAfter":9000}}"#
+                #"{"role":"system","content":[],"__max":{"kind":"compaction","id":"compact-1","tokensBefore":22000,"tokensAfter":9000}}"#
                     .utf8))
 
         #expect(metadata.transcriptMessageID == "msg-1")
         #expect(metadata.isTruncated)
         #expect(marker.transcriptMessageID == "msg-2")
         #expect(marker.isTruncated)
-        #expect(notice.provenance == AurotroneChatInputProvenance(
+        #expect(notice.provenance == MaxChatInputProvenance(
             kind: "internal_system",
             originSessionId: "origin-1",
             sourceSessionKey: "agent:main",
             sourceChannel: "system",
             sourceTool: "restart-sentinel"))
-        #expect(historyMarker.historyMarker == AurotroneChatHistoryMarker(
+        #expect(historyMarker.historyMarker == MaxChatHistoryMarker(
             kind: "compaction",
             id: "compact-1",
             tokensBefore: 22000,
@@ -231,35 +231,35 @@ struct ChatMessageVisibleTextTests {
 
     @Test @MainActor func `transcript metadata survives message coding round trip`() throws {
         let original = try JSONDecoder().decode(
-            AurotroneChatMessage.self,
+            MaxChatMessage.self,
             from: Data(
-                #"{"role":"assistant","content":"short","timestamp":1,"__aurotrone":{"id":"msg-round-trip","runId":"run-round-trip","truncated":true}}"#
+                #"{"role":"assistant","content":"short","timestamp":1,"__max":{"id":"msg-round-trip","runId":"run-round-trip","truncated":true}}"#
                     .utf8))
 
-        let adopted = AurotroneChatViewModel.adoptingCanonicalMessage(
+        let adopted = MaxChatViewModel.adoptingCanonicalMessage(
             original,
-            over: AurotroneChatMessage(role: "assistant", content: [textContent("short")], timestamp: 0))
-        let cacheable = try #require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([adopted]).first)
+            over: MaxChatMessage(role: "assistant", content: [textContent("short")], timestamp: 0))
+        let cacheable = try #require(MaxChatSQLiteTranscriptCache.cacheableMessages([adopted]).first)
         let encoded = try JSONEncoder().encode(cacheable)
         let decoded = try JSONDecoder().decode(
-            AurotroneChatMessage.self,
+            MaxChatMessage.self,
             from: encoded)
         let encodedObject = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
-        let encodedMetadata = encodedObject["__aurotrone"] as? [String: Any]
-        let systemRow = AurotroneChatMessage(
+        let encodedMetadata = encodedObject["__max"] as? [String: Any]
+        let systemRow = MaxChatMessage(
             role: "system",
             content: [],
             timestamp: 2,
-            provenance: AurotroneChatInputProvenance(
+            provenance: MaxChatInputProvenance(
                 kind: "internal_system",
                 sourceTool: "restart-sentinel"),
-            historyMarker: AurotroneChatHistoryMarker(
+            historyMarker: MaxChatHistoryMarker(
                 kind: "compaction",
                 id: "compact-round-trip",
                 tokensBefore: 10000,
                 tokensAfter: 4000))
         let decodedSystemRow = try JSONDecoder().decode(
-            AurotroneChatMessage.self,
+            MaxChatMessage.self,
             from: JSONEncoder().encode(systemRow))
 
         #expect(decoded.transcriptMessageID == "msg-round-trip")
@@ -270,13 +270,13 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `legacy trace mapping sets both independent display options`() {
-        #expect(AurotroneChatDisplayOptions.assistantTrace(true) == [.reasoning, .toolActivity])
-        #expect(AurotroneChatDisplayOptions.assistantTrace(false).isEmpty)
-        #expect(AurotroneChatDisplayOptions.reasoning != .toolActivity)
+        #expect(MaxChatDisplayOptions.assistantTrace(true) == [.reasoning, .toolActivity])
+        #expect(MaxChatDisplayOptions.assistantTrace(false).isEmpty)
+        #expect(MaxChatDisplayOptions.reasoning != .toolActivity)
     }
 
     @Test func `has visible text ignores tool blank and thinking only messages`() {
-        let toolOnly = AurotroneChatMessage(
+        let toolOnly = MaxChatMessage(
             role: "assistant",
             content: [toolCallContent(name: "exec")],
             timestamp: 1)
@@ -292,12 +292,12 @@ struct ChatMessageVisibleTextTests {
 
     @Test func `desktop failure summary is macOS only and survives message round trip`() throws {
         let message = try JSONDecoder().decode(
-            AurotroneChatMessage.self,
+            MaxChatMessage.self,
             from: Data(#"""
             {
               "role": "custom",
               "content": [{ "type": "text", "text": "Generic failure" }],
-              "aurotroneRunError": {
+              "maxRunError": {
                 "runId": "failed-run",
                 "summary": "Generic failure",
                 "desktopSummary": "  Review this chat's permissions before retrying.  "
@@ -305,7 +305,7 @@ struct ChatMessageVisibleTextTests {
             }
             """#.utf8))
         let roundTrip = try JSONDecoder().decode(
-            AurotroneChatMessage.self, from: JSONEncoder().encode(message))
+            MaxChatMessage.self, from: JSONEncoder().encode(message))
         #expect(message.content.first?.text == "Generic failure")
         #if os(macOS)
         let expected = "Review this chat's permissions before retrying."
@@ -332,12 +332,12 @@ struct ChatMessageVisibleTextTests {
     ])
     func `missing or invalid desktop summary preserves shared failure text`(_ metadata: String) throws {
         let message = try JSONDecoder().decode(
-            AurotroneChatMessage.self,
+            MaxChatMessage.self,
             from: Data("""
             {
               "role": "custom",
               "content": [{ "type": "text", "text": "Generic failure" }],
-              "aurotroneRunError": \(metadata)
+              "maxRunError": \(metadata)
             }
             """.utf8))
         #expect(ChatMessageVisibleText.visibleText(in: message) == "Generic failure")

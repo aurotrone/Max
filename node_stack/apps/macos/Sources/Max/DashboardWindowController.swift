@@ -1,7 +1,7 @@
 import AppKit
 import AVFoundation
 import Foundation
-import AurotroneKit
+import MaxKit
 import WebKit
 
 private final class DashboardWindowContentView: NSView {
@@ -35,7 +35,7 @@ private final class DashboardWindowContentView: NSView {
 /// The empty compact toolbar keeps the traffic lights aligned with the
 /// hosted web chrome's 40pt row. `View > Hide
 /// Toolbar` (and ⌥⌘T) would collapse the titlebar while the web inset stays
-/// pinned at `--aurotrone-native-titlebar-height`, resurrecting the traffic-light
+/// pinned at `--max-native-titlebar-height`, resurrecting the traffic-light
 /// misalignment. Refusing the toggle keeps the two heights in lockstep.
 /// Full screen hides this sizing toolbar so it cannot cover the web controls.
 class DashboardWindow: ExperienceWindow {
@@ -80,15 +80,15 @@ private final class DashboardMessageHandler: NSObject, WKScriptMessageHandler {
 
 @MainActor
 final class DashboardWindowController: NSWindowController, WKNavigationDelegate, WKUIDelegate, NSWindowDelegate {
-    private static let linkMessageHandlerName = "aurotroneLink"
-    private static let updateMessageHandlerName = "aurotroneUpdate"
-    private static let commandsMessageHandlerName = "aurotroneCommands"
+    private static let linkMessageHandlerName = "maxLink"
+    private static let updateMessageHandlerName = "maxUpdate"
+    private static let commandsMessageHandlerName = "maxCommands"
 
     let webView: DashboardWebView
     let documentHost: ControlUIDocumentHost
     let nativeBrowser: DashboardNativeBrowserHost
     private let messageHandler: DashboardMessageHandler
-    private let openAuroIDSignIn: DashboardAurotroneIDSignIn
+    private let openAuroIDSignIn: DashboardMaxIDSignIn
     let deviceSettingsMessageHandler: DashboardDeviceSettingsMessageHandler
     /// The canonical Dashboard mount URL supplied by the manager. WebKit route
     /// loads and SPA history do not mutate it, so native fallbacks stay rooted.
@@ -159,7 +159,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
         tlsParams: GatewayTLSParams? = nil,
         browserSessionLease: DashboardBrowserSessionStore.Lease? = nil,
         gatewaySnapshot: DashboardGatewaySnapshot? = nil,
-        windowTitle: String = "Aurotrone",
+        windowTitle: String = "Max",
         windowAutosaveName: String,
         reusingWindow: NSWindow? = nil,
         requestBrowserProfileImportOffer:
@@ -174,7 +174,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
 
         let messageHandler = DashboardMessageHandler()
         self.messageHandler = messageHandler
-        let openAuroIDSignIn = DashboardAurotroneIDSignIn()
+        let openAuroIDSignIn = DashboardMaxIDSignIn()
         self.openAuroIDSignIn = openAuroIDSignIn
         let membershipHandler = membershipSigner.map { DashboardMembershipMessageHandler(url: url, sign: $0) }
         let appLinkMessageHandler = DashboardAppLinkMessageHandler()
@@ -210,7 +210,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
             controller.addScriptMessageHandler(
                 browserMessageHandler, contentWorld: .page, name: DashboardBrowserMessageHandler.name)
             controller.addScriptMessageHandler(
-                openAuroIDSignIn, contentWorld: .page, name: DashboardAurotroneIDSignIn.name)
+                openAuroIDSignIn, contentWorld: .page, name: DashboardMaxIDSignIn.name)
             if shouldEnableUpdateBridge {
                 // Handler presence is the Control UI feature probe; unsigned builds
                 // and remote dashboards must not advertise a local app update.
@@ -296,7 +296,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
         // The handler is the dashboard's ownership probe. Notify the live page so
         // its update target stays correct when connection mode or ownership changes.
         self.webView.evaluateJavaScript(ControlUIDocumentHost.scopedDashboardScript(
-            "window.dispatchEvent(new CustomEvent('aurotrone:native-update-availability-changed'))",
+            "window.dispatchEvent(new CustomEvent('max:native-update-availability-changed'))",
             url: self.currentURL))
     }
 
@@ -623,7 +623,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
         switch message.name {
         case Self.linkMessageHandlerName:
             guard let url = Self.linkRequest(from: message.body) else { return }
-            // Older Control UI bundles still post inline; Mac tabs now use aurotroneBrowser.
+            // Older Control UI bundles still post inline; Mac tabs now use maxBrowser.
             ControlUIDocumentHost.openExternal(url)
         case Self.updateMessageHandlerName:
             guard Self.isStartUpdateRequest(message.body), let updater else { return }
@@ -632,7 +632,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
                 self.setUpdateBridgeEnabled(false)
                 // Return this click to the Gateway updater after withdrawing the native bridge.
                 self.webView.evaluateJavaScript(ControlUIDocumentHost.scopedDashboardScript(
-                    "window.dispatchEvent(new CustomEvent('aurotrone:native-update-declined'))",
+                    "window.dispatchEvent(new CustomEvent('max:native-update-declined'))",
                     url: self.currentURL))
                 return
             }
@@ -693,9 +693,9 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
         let canGoForward = self.webView.canGoForward ? "true" : "false"
         self.webView.evaluateJavaScript(ControlUIDocumentHost.scopedDashboardScript(
             """
-            window.__AUROTRONE_NATIVE_HISTORY__ = {canGoBack:\(canGoBack),canGoForward:\(canGoForward)};
-            window.dispatchEvent(new CustomEvent('aurotrone:native-history-state', \
-            {detail:window.__AUROTRONE_NATIVE_HISTORY__}));
+            window.__MAX_NATIVE_HISTORY__ = {canGoBack:\(canGoBack),canGoForward:\(canGoForward)};
+            window.dispatchEvent(new CustomEvent('max:native-history-state', \
+            {detail:window.__MAX_NATIVE_HISTORY__}));
             """, url: self.currentURL))
     }
 
@@ -841,7 +841,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
             error=\(error.localizedDescription, privacy: .public)
             """)
         let html = DashboardFailurePage.html(
-            title: String(localized: "Aurotrone unavailable"),
+            title: String(localized: "Max unavailable"),
             message: message,
             detail: detail,
             url: self.currentURL)
@@ -889,7 +889,7 @@ extension DashboardWindowController {
             preservingPendingCommands: preservingPendingCommands)
     }
 
-    func showRemoval(_ removal: MacAurotroneIDRemoval, present: Bool = true) {
+    func showRemoval(_ removal: MacMaxIDRemoval, present: Bool = true) {
         self.signedOut = nil
         self.showFailureHTML(DashboardFailurePage.html(removal: removal), present: present)
     }
@@ -1074,7 +1074,7 @@ extension DashboardWindowController {
         let browserScope = self.nativeBrowser.presentationScope(for: self.activeNavigationWebView)
         let detail = browserScope.map { "{browserScope:\(WebViewJavaScriptSupport.jsValue($0))}" } ?? "null"
         let script = ControlUIDocumentHost.scopedDashboardScript("""
-        return !window.dispatchEvent(new CustomEvent('aurotrone:native-close-focused-panel', {
+        return !window.dispatchEvent(new CustomEvent('max:native-close-focused-panel', {
           cancelable: true, detail: \(detail)
         }));
         """, url: self.currentURL)
@@ -1120,8 +1120,8 @@ extension DashboardWindowController {
                 """
                 // Current HTML declares false before asynchronous shell startup.
                 // Signal-less shared-credential bundles keep document-load delivery.
-                return window.__AUROTRONE_NATIVE_COMMANDS_READY__ === true ||
-                  (\(allowsLegacyReadiness) && window.__AUROTRONE_NATIVE_COMMANDS_READY__ === undefined);
+                return window.__MAX_NATIVE_COMMANDS_READY__ === true ||
+                  (\(allowsLegacyReadiness) && window.__MAX_NATIVE_COMMANDS_READY__ === undefined);
                 """,
                 url: sourceURL)) as? Bool
             guard self.notificationSourceID == sourceID, self.currentURL == sourceURL,
@@ -1146,7 +1146,7 @@ extension DashboardWindowController {
         // A wake-up carries no health evidence: read the current main document,
         // even when a retired same-URL document sent the message.
         self.webView.evaluateJavaScript(ControlUIDocumentHost.scopedDashboardScript(
-            "return window.__AUROTRONE_NATIVE_GATEWAY_HEALTH__;", url: sourceURL))
+            "return window.__MAX_NATIVE_GATEWAY_HEALTH__;", url: sourceURL))
         { [weak self, weak window] value, _ in
             guard let self, let window, self.window === window,
                   self.gatewayHealthReadRevision == revision, self.notificationSourceID == sourceID,
@@ -1213,7 +1213,7 @@ extension DashboardWindowController {
         self.lastPublishedNativeTitlebarInset = inset
         self.webView.evaluateJavaScript(ControlUIDocumentHost.scopedDashboardScript(
             """
-            document.documentElement.style.setProperty('--aurotrone-native-controls-inset', "\(inset)px");
+            document.documentElement.style.setProperty('--max-native-controls-inset', "\(inset)px");
             """, url: self.currentURL))
     }
 
@@ -1367,7 +1367,7 @@ extension DashboardWindowController {
         let searchLiteral = navigation.search.map { WebViewJavaScriptSupport.jsValue($0) } ?? "undefined"
         let script =
             """
-            return !window.dispatchEvent(new CustomEvent('aurotrone:native-navigate', {
+            return !window.dispatchEvent(new CustomEvent('max:native-navigate', {
               cancelable: true,
               detail: {path: \(WebViewJavaScriptSupport.jsValue(navigation.path)), search: \(searchLiteral)}
             }));
@@ -1419,7 +1419,7 @@ extension DashboardWindowController {
               self.isWindowOpen, self.canDispatchNativeCommands, self.documentHost.hasCurrentBrowserSession,
               ControlUIDocumentHost.isTrustedLinkSource(message.frameInfo.request.url, dashboardURL: self.currentURL),
               let rawURL = message.body as? String, let url = URL(string: rawURL),
-              url.scheme?.lowercased() == "aurotrone", DeepLinkParser.parse(url) != nil else { return }
+              url.scheme?.lowercased() == "max", DeepLinkParser.parse(url) != nil else { return }
         self.openAppLink(url)
     }
 

@@ -1,12 +1,12 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.chat.ChatSessionAgentStatus
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.chat.applySessionObserverDigest
-import ai.aurotrone.app.chat.mergeChatSessionEntry
-import ai.aurotrone.app.chat.reconcileGlobalObserverDigestOwner
-import ai.aurotrone.app.chat.reconcileSessionObserverProjectionOwner
-import ai.aurotrone.app.gateway.SessionObserverDigest
+import ai.max.app.chat.ChatSessionAgentStatus
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.chat.applySessionObserverDigest
+import ai.max.app.chat.mergeChatSessionEntry
+import ai.max.app.chat.reconcileGlobalObserverDigestOwner
+import ai.max.app.chat.reconcileSessionObserverProjectionOwner
+import ai.max.app.gateway.SessionObserverDigest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

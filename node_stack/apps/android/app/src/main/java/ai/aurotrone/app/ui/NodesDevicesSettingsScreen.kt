@@ -1,26 +1,26 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayDevicePairingAction
-import ai.aurotrone.app.GatewayDevicePairingCapabilities
-import ai.aurotrone.app.GatewayDevicePairingMutation
-import ai.aurotrone.app.GatewayNodeCapabilityApproval
-import ai.aurotrone.app.GatewayNodeSummary
-import ai.aurotrone.app.GatewayNodesDevicesSummary
-import ai.aurotrone.app.GatewayPairedDeviceSummary
-import ai.aurotrone.app.GatewayPendingDeviceSummary
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.canApproveGatewayDevicePairing
-import ai.aurotrone.app.currentAppLanguage
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroListItem
-import ai.aurotrone.app.ui.design.AuroListPanel
-import ai.aurotrone.app.ui.design.AuroPanel
-import ai.aurotrone.app.ui.design.AuroSecondaryButton
-import ai.aurotrone.app.ui.design.AuroStatus
-import ai.aurotrone.app.ui.design.AuroStatusPill
-import ai.aurotrone.app.ui.design.AuroTextBadge
-import ai.aurotrone.app.ui.design.AuroTheme
-import ai.aurotrone.app.ui.design.badgeInitials
+import ai.max.app.GatewayDevicePairingAction
+import ai.max.app.GatewayDevicePairingCapabilities
+import ai.max.app.GatewayDevicePairingMutation
+import ai.max.app.GatewayNodeCapabilityApproval
+import ai.max.app.GatewayNodeSummary
+import ai.max.app.GatewayNodesDevicesSummary
+import ai.max.app.GatewayPairedDeviceSummary
+import ai.max.app.GatewayPendingDeviceSummary
+import ai.max.app.MainViewModel
+import ai.max.app.canApproveGatewayDevicePairing
+import ai.max.app.currentAppLanguage
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.design.AuroListItem
+import ai.max.app.ui.design.AuroListPanel
+import ai.max.app.ui.design.AuroPanel
+import ai.max.app.ui.design.AuroSecondaryButton
+import ai.max.app.ui.design.AuroStatus
+import ai.max.app.ui.design.AuroStatusPill
+import ai.max.app.ui.design.AuroTextBadge
+import ai.max.app.ui.design.AuroTheme
+import ai.max.app.ui.design.badgeInitials
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -481,7 +481,7 @@ private fun GatewayNodesDevicesSummary.isEmpty(): Boolean = nodes.isEmpty() && p
 
 private fun nodeSubtitle(node: GatewayNodeSummary): String {
   val kind = node.deviceFamily ?: nativeString("Node host")
-  val version = node.version?.let { "Aurotrone $it" }
+  val version = node.version?.let { "Max $it" }
   val status = if (node.paired) nativeString("Paired") else nativeString("Unpaired")
   val approval = nodeApprovalSubtitle(node.approvalState)
   val commands =
@@ -524,7 +524,7 @@ private fun nodeApprovalSubtitle(approvalState: GatewayNodeCapabilityApproval): 
 
 internal fun devicePairingAdminUnavailableText(): String =
   nativeString(
-    "Device pairing actions are unavailable in this Gateway session. Run aurotrone devices list on the Gateway host and manage the request there. Node capability approval is separate and still uses nodes approve <request id>.",
+    "Device pairing actions are unavailable in this Gateway session. Run max devices list on the Gateway host and manage the request there. Node capability approval is separate and still uses nodes approve <request id>.",
   )
 
 private fun pendingDeviceSubtitle(device: GatewayPendingDeviceSummary): String {

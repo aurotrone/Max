@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 
 extension DashboardManager {
     static func websocketURLString(for dashboardURL: URL) -> String {
@@ -79,7 +79,7 @@ extension DashboardManager {
         return CLIInstallPrompter.managedRepairGatesOpen(
             launchAgentUsesManagedCLI: CLIInstallPrompter.launchAgentUsesManagedCLI(
                 programArguments: GatewayLaunchAgentManager.launchdConfigSnapshot()?.programArguments ?? []),
-            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
+            gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel(),
             installPolicy: CLIInstallPolicy.storedPolicy(),
             launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled())
     }
@@ -93,14 +93,14 @@ extension DashboardManager {
         self.alertPresenter.present(alert, over: window ?? self.frontmostDashboard()?.controller.window)
     }
 
-    /// An ended Aurotrone ID sign-in offers Sign In, then runs `retry` once it succeeds.
+    /// An ended Max ID sign-in offers Sign In, then runs `retry` once it succeeds.
     func presentGatewayError(
         _ error: Error,
         title: String,
         over window: NSWindow? = nil,
         retry: (@MainActor () -> Void)? = nil)
     {
-        guard let issue = MacAurotroneIDConnectionIssue.current(error) else {
+        guard let issue = MacMaxIDConnectionIssue.current(error) else {
             self.presentGatewayError(title: title, message: error.localizedDescription, over: window)
             return
         }
@@ -119,10 +119,10 @@ extension DashboardManager {
             guard response == .alertFirstButtonReturn else { return }
             Task { @MainActor [weak self] in
                 do {
-                    try await MacAurotroneIDDeviceStore.shared.signInAgain()
+                    try await MacMaxIDDeviceStore.shared.signInAgain()
                     retry?()
                 } catch {
-                    guard let message = MacAurotroneIDConnectionIssue.signInFailure(error) else { return }
+                    guard let message = MacMaxIDConnectionIssue.signInFailure(error) else { return }
                     self?.presentGatewayError(
                         title: String(localized: "Couldn’t Sign In"),
                         message: message,
@@ -155,7 +155,7 @@ extension DashboardManager {
             auth: auth,
             tlsParams: endpoint.tls?.params,
             mode: mode,
-            displayName: "Aurotrone",
+            displayName: "Max",
             legacyNativeCredentials: self.currentNativeStartupCredentials,
             nativeAuthProvider: self.nativeAuthProvider(target: .primary, endpoint: endpoint)), endpoint)
     }

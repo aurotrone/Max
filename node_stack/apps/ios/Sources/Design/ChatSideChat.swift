@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 import SwiftUI
 
 enum ChatSideChat {
@@ -38,34 +38,34 @@ enum ChatSideChat {
     }
 
     static func request(
-        target: AurotroneChatSessionTarget,
+        target: MaxChatSessionTarget,
         running: Bool,
-        incognito: Bool) -> AurotroneChatGatewayRequest
+        incognito: Bool) -> MaxChatGatewayRequest
     {
-        let fork = AurotroneChatGatewayRequests.forkSession(
+        let fork = MaxChatGatewayRequests.forkSession(
             parentSessionKey: target.sessionKey,
-            agentID: target.agentID ?? AurotroneChatSessionKey.agentID(from: target.sessionKey),
+            agentID: target.agentID ?? MaxChatSessionKey.agentID(from: target.sessionKey),
             fromLastCompleted: running)
         var params = fork.params
         params["surface"] = AnyCodable("side-chat")
         if incognito { params["incognito"] = AnyCodable(true) }
-        return AurotroneChatGatewayRequest(method: fork.method, params: params, timeoutMs: fork.timeoutMs)
+        return MaxChatGatewayRequest(method: fork.method, params: params, timeoutMs: fork.timeoutMs)
     }
 }
 
 @MainActor
 struct ChatSideChatVisit: Identifiable {
     let id = UUID()
-    let model: AurotroneChatViewModel
+    let model: MaxChatViewModel
 
     init(key: String, appModel: NodeAppModel, incognito: Bool) {
-        let isPrivate = incognito || AurotroneChatSessionEntry(key: key).isIncognitoSession
+        let isPrivate = incognito || MaxChatSessionEntry(key: key).isIncognitoSession
         let store = isPrivate ? nil : appModel.makeChatOfflineStore()
         let owner = appModel.chatViewModelOwnerID
-        self.model = AurotroneChatViewModel(
+        self.model = MaxChatViewModel(
             sessionKey: key,
             transport: appModel.makeChatTransport(outboxGatewayID: store?.gatewayID, incognito: isPrivate),
-            activeAgentId: AurotroneChatSessionKey.agentID(from: key) ?? appModel.chatDeliveryAgentId,
+            activeAgentId: MaxChatSessionKey.agentID(from: key) ?? appModel.chatDeliveryAgentId,
             sessionRoutingContract: appModel.chatSessionRoutingContract,
             displayProfileID: { [weak appModel] in
                 guard let appModel, appModel.chatViewModelOwnerID == owner else { return nil }
@@ -80,7 +80,7 @@ struct ChatSideChatVisit: Identifiable {
 struct ChatSideChatSheet: View {
     let visit: ChatSideChatVisit
     let assistantName: String
-    let options: AurotroneChatDisplayOptions
+    let options: MaxChatDisplayOptions
     @Environment(\.dismiss) private var dismiss
 
     private var title: String {
@@ -91,7 +91,7 @@ struct ChatSideChatSheet: View {
 
     var body: some View {
         NavigationStack {
-            AurotroneChatView(
+            MaxChatView(
                 viewModel: self.visit.model,
                 displayOptions: self.options,
                 assistantName: self.assistantName,
@@ -111,7 +111,7 @@ struct ChatSideChatSheet: View {
                 .navigationTitle(Text(verbatim: self.title))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    AurotroneSheetCloseItem(identifier: "chat-side-chat-close") { self.dismiss() }
+                    MaxSheetCloseItem(identifier: "chat-side-chat-close") { self.dismiss() }
                 }
         }
         .presentationDetents([.medium, .large])

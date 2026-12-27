@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @Suite("Requester-private command display")
 struct ChatPrivateCommandDisplayTests {
@@ -10,23 +10,23 @@ struct ChatPrivateCommandDisplayTests {
         let canonical = AnyCodable([
             "role": "assistant",
             "content": [["type": "text", "text": "Setup code: [login code redacted]"]],
-            "__aurotrone": ["id": "pair-reply", "runId": "pair-run"],
+            "__max": ["id": "pair-reply", "runId": "pair-run"],
         ] as [String: Any])
         let privateMessage = AnyCodable([
             "role": "assistant",
             "content": [["type": "text", "text": "Setup code: synthetic-requester-code"]],
-            "__aurotrone": ["id": "pair-reply", "runId": "pair-run"],
-            "aurotronePrivateCommand": [
+            "__max": ["id": "pair-reply", "runId": "pair-run"],
+            "maxPrivateCommand": [
                 "content": [["type": "text", "text": "Setup code: [login code redacted]"]],
                 "text": "Setup code: [login code redacted]",
             ],
         ] as [String: Any])
-        let history = AurotroneChatHistoryPayload(
+        let history = MaxChatHistoryPayload(
             sessionKey: "main", sessionId: "session-one", messages: [canonical], thinkingLevel: "off")
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "main", transport: TestChatTransport(historyResponses: [history]))
-        model.messages = try [GatewayPayloadDecoding.decode(canonical, as: AurotroneChatMessage.self)]
-        let refresh = model.handleTransportEvent(.chat(AurotroneChatEventPayload(
+        model.messages = try [GatewayPayloadDecoding.decode(canonical, as: MaxChatMessage.self)]
+        let refresh = model.handleTransportEvent(.chat(MaxChatEventPayload(
             runId: "pair-run", sessionKey: "main", state: "final", message: privateMessage, errorMessage: nil)))
         #expect(model.messages.first?.rawText == "Setup code: synthetic-requester-code")
         await refresh?.value

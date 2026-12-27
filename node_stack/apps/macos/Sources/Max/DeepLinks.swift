@@ -1,10 +1,10 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import OSLog
 import Security
 
-private let deepLinkLogger = Logger(subsystem: "ai.aurotrone", category: "DeepLink")
+private let deepLinkLogger = Logger(subsystem: "ai.max", category: "DeepLink")
 
 enum DeepLinkAgentPolicy {
     static let maxMessageChars = 20000
@@ -77,7 +77,7 @@ final class DeepLinkHandler {
             return
         case let .agent(link):
             guard !AppStateStore.shared.isPaused else {
-                self.presentAlert(title: "Aurotrone is paused", message: "Unpause Aurotrone to run agent actions.")
+                self.presentAlert(title: "Max is paused", message: "Unpause Max to run agent actions.")
                 return
             }
             await self.handleAgent(link: link, originalURL: url)
@@ -121,7 +121,7 @@ final class DeepLinkHandler {
             let urlPreview = urlText.count > 500 ? "\(urlText.prefix(500))…" : urlText
             let body =
                 "Run the agent with this message?\n\n\(messagePreview)\n\nURL:\n\(urlPreview)"
-            guard await self.confirm(title: "Run Aurotrone agent?", message: body) else { return }
+            guard await self.confirm(title: "Run Max agent?", message: body) else { return }
         }
 
         if AppStateStore.shared.connectionMode == .local {

@@ -1,94 +1,94 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.GatewayAgentSummary
-import ai.aurotrone.app.GatewayModelSummary
-import ai.aurotrone.app.GatewayModelUnavailableReason
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.PendingAssistantAutoSend
-import ai.aurotrone.app.ProviderAuthController
-import ai.aurotrone.app.R
-import ai.aurotrone.app.SHARED_AUDIO_DOCUMENT_MIME_TYPES
-import ai.aurotrone.app.SessionCatalog
-import ai.aurotrone.app.chat.ChatBrowserTab
-import ai.aurotrone.app.chat.ChatCommandEntry
-import ai.aurotrone.app.chat.ChatComposerOwner
-import ai.aurotrone.app.chat.ChatController
-import ai.aurotrone.app.chat.ChatDiffStat
-import ai.aurotrone.app.chat.ChatFastMode
-import ai.aurotrone.app.chat.ChatHistoryPaging
-import ai.aurotrone.app.chat.ChatMessage
-import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.chat.ChatMessageCost
-import ai.aurotrone.app.chat.ChatOutboxAttachment
-import ai.aurotrone.app.chat.ChatOutboxItem
-import ai.aurotrone.app.chat.ChatOutboxStatus
-import ai.aurotrone.app.chat.ChatPendingToolCall
-import ai.aurotrone.app.chat.ChatPermissionMode
-import ai.aurotrone.app.chat.ChatPlanStepStatus
-import ai.aurotrone.app.chat.ChatProgressCard
-import ai.aurotrone.app.chat.ChatQuestionDraft
-import ai.aurotrone.app.chat.ChatQuestionPrompt
-import ai.aurotrone.app.chat.ChatReactionSummary
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.chat.ChatThinkingLevelOption
-import ai.aurotrone.app.chat.ChatThinkingLevelSelection
-import ai.aurotrone.app.chat.ChatToolActivity
-import ai.aurotrone.app.chat.ChatTranscriptAnchorState
-import ai.aurotrone.app.chat.ChatWidgetResource
-import ai.aurotrone.app.chat.MessageSpeechPhase
-import ai.aurotrone.app.chat.MessageSpeechState
-import ai.aurotrone.app.chat.OUTBOX_RENAME_CHANGED_ERROR
-import ai.aurotrone.app.chat.OUTBOX_RENAME_UNVERIFIED_ERROR
-import ai.aurotrone.app.chat.SessionBranch
-import ai.aurotrone.app.chat.VoiceNoteRecorderState
-import ai.aurotrone.app.chat.chatOutboxQueueFailureText
-import ai.aurotrone.app.chat.isTranscriptOnlyAurotroneAssistant
-import ai.aurotrone.app.chat.questionsForSession
-import ai.aurotrone.app.chat.queuedRenameTitle
-import ai.aurotrone.app.chat.resolveChatComposerOwner
-import ai.aurotrone.app.chat.resolveGatewayDefaultAgentId
-import ai.aurotrone.app.currentAppLanguage
-import ai.aurotrone.app.gateway.GatewayLoadedImage
-import ai.aurotrone.app.gateway.GatewayLoadedMedia
-import ai.aurotrone.app.gateway.GatewayMediaKind
-import ai.aurotrone.app.gateway.GatewaySourcePreviewConfig
-import ai.aurotrone.app.gatewayConnectionStatusForDisplay
-import ai.aurotrone.app.i18n.NativeText
-import ai.aurotrone.app.i18n.joinedNativeText
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.i18n.resolveNativeTextResource
-import ai.aurotrone.app.i18n.verbatimText
-import ai.aurotrone.app.operatorScopesAllowAdmin
-import ai.aurotrone.app.operatorScopesAllowRead
-import ai.aurotrone.app.operatorScopesAllowWrite
-import ai.aurotrone.app.providerDisplayName
-import ai.aurotrone.app.providerQualifiedRef
-import ai.aurotrone.app.resolveAgentIdFromMainSessionKey
-import ai.aurotrone.app.selectedChatModelSendBlockingReason
-import ai.aurotrone.app.ui.AppModalBottomSheet
-import ai.aurotrone.app.ui.FoldAwareDropdownMenu
-import ai.aurotrone.app.ui.FoldAwareMenuItem
-import ai.aurotrone.app.ui.ProviderSignInDialog
-import ai.aurotrone.app.ui.TabletopPaneBounds
-import ai.aurotrone.app.ui.copyGatewayDiagnosticsReport
-import ai.aurotrone.app.ui.design.AuroAgentAvatar
-import ai.aurotrone.app.ui.design.AuroLoadingState
-import ai.aurotrone.app.ui.design.AuroPanel
-import ai.aurotrone.app.ui.design.AuroPrimaryButton
-import ai.aurotrone.app.ui.design.AuroSecondaryButton
-import ai.aurotrone.app.ui.design.AuroTheme
-import ai.aurotrone.app.ui.design.ProviderBrandIcon
-import ai.aurotrone.app.ui.design.agentAvatarSource
-import ai.aurotrone.app.ui.design.sessionColor
-import ai.aurotrone.app.ui.foldAwareSheet
-import ai.aurotrone.app.ui.gatewayDiagnosticsEndpoint
-import ai.aurotrone.app.ui.localizedUppercase
-import ai.aurotrone.app.ui.relativeSessionTime
-import ai.aurotrone.app.ui.rememberWindowDisplayFeatureState
-import ai.aurotrone.app.ui.sessionPresentationTitle
-import ai.aurotrone.app.ui.sidebarCatalogHosts
+import ai.max.app.GatewayAgentSummary
+import ai.max.app.GatewayModelSummary
+import ai.max.app.GatewayModelUnavailableReason
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.PendingAssistantAutoSend
+import ai.max.app.ProviderAuthController
+import ai.max.app.R
+import ai.max.app.SHARED_AUDIO_DOCUMENT_MIME_TYPES
+import ai.max.app.SessionCatalog
+import ai.max.app.chat.ChatBrowserTab
+import ai.max.app.chat.ChatCommandEntry
+import ai.max.app.chat.ChatComposerOwner
+import ai.max.app.chat.ChatController
+import ai.max.app.chat.ChatDiffStat
+import ai.max.app.chat.ChatFastMode
+import ai.max.app.chat.ChatHistoryPaging
+import ai.max.app.chat.ChatMessage
+import ai.max.app.chat.ChatMessageContent
+import ai.max.app.chat.ChatMessageCost
+import ai.max.app.chat.ChatOutboxAttachment
+import ai.max.app.chat.ChatOutboxItem
+import ai.max.app.chat.ChatOutboxStatus
+import ai.max.app.chat.ChatPendingToolCall
+import ai.max.app.chat.ChatPermissionMode
+import ai.max.app.chat.ChatPlanStepStatus
+import ai.max.app.chat.ChatProgressCard
+import ai.max.app.chat.ChatQuestionDraft
+import ai.max.app.chat.ChatQuestionPrompt
+import ai.max.app.chat.ChatReactionSummary
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.chat.ChatThinkingLevelOption
+import ai.max.app.chat.ChatThinkingLevelSelection
+import ai.max.app.chat.ChatToolActivity
+import ai.max.app.chat.ChatTranscriptAnchorState
+import ai.max.app.chat.ChatWidgetResource
+import ai.max.app.chat.MessageSpeechPhase
+import ai.max.app.chat.MessageSpeechState
+import ai.max.app.chat.OUTBOX_RENAME_CHANGED_ERROR
+import ai.max.app.chat.OUTBOX_RENAME_UNVERIFIED_ERROR
+import ai.max.app.chat.SessionBranch
+import ai.max.app.chat.VoiceNoteRecorderState
+import ai.max.app.chat.chatOutboxQueueFailureText
+import ai.max.app.chat.isTranscriptOnlyMaxAssistant
+import ai.max.app.chat.questionsForSession
+import ai.max.app.chat.queuedRenameTitle
+import ai.max.app.chat.resolveChatComposerOwner
+import ai.max.app.chat.resolveGatewayDefaultAgentId
+import ai.max.app.currentAppLanguage
+import ai.max.app.gateway.GatewayLoadedImage
+import ai.max.app.gateway.GatewayLoadedMedia
+import ai.max.app.gateway.GatewayMediaKind
+import ai.max.app.gateway.GatewaySourcePreviewConfig
+import ai.max.app.gatewayConnectionStatusForDisplay
+import ai.max.app.i18n.NativeText
+import ai.max.app.i18n.joinedNativeText
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.nativeText
+import ai.max.app.i18n.resolveNativeTextResource
+import ai.max.app.i18n.verbatimText
+import ai.max.app.operatorScopesAllowAdmin
+import ai.max.app.operatorScopesAllowRead
+import ai.max.app.operatorScopesAllowWrite
+import ai.max.app.providerDisplayName
+import ai.max.app.providerQualifiedRef
+import ai.max.app.resolveAgentIdFromMainSessionKey
+import ai.max.app.selectedChatModelSendBlockingReason
+import ai.max.app.ui.AppModalBottomSheet
+import ai.max.app.ui.FoldAwareDropdownMenu
+import ai.max.app.ui.FoldAwareMenuItem
+import ai.max.app.ui.ProviderSignInDialog
+import ai.max.app.ui.TabletopPaneBounds
+import ai.max.app.ui.copyGatewayDiagnosticsReport
+import ai.max.app.ui.design.AuroAgentAvatar
+import ai.max.app.ui.design.AuroLoadingState
+import ai.max.app.ui.design.AuroPanel
+import ai.max.app.ui.design.AuroPrimaryButton
+import ai.max.app.ui.design.AuroSecondaryButton
+import ai.max.app.ui.design.AuroTheme
+import ai.max.app.ui.design.ProviderBrandIcon
+import ai.max.app.ui.design.agentAvatarSource
+import ai.max.app.ui.design.sessionColor
+import ai.max.app.ui.foldAwareSheet
+import ai.max.app.ui.gatewayDiagnosticsEndpoint
+import ai.max.app.ui.localizedUppercase
+import ai.max.app.ui.relativeSessionTime
+import ai.max.app.ui.rememberWindowDisplayFeatureState
+import ai.max.app.ui.sessionPresentationTitle
+import ai.max.app.ui.sidebarCatalogHosts
 import android.icu.text.BreakIterator
 import android.os.SystemClock
 import android.widget.Toast
@@ -2285,7 +2285,7 @@ internal val starterPrompts =
       mark = "1",
       title = nativeText("Catch me up"),
       subtitle = nativeText("Summarize recent threads and next steps."),
-      message = nativeText("Catch me up on my recent Aurotrone threads and suggest next steps."),
+      message = nativeText("Catch me up on my recent Max threads and suggest next steps."),
     ),
     StarterPrompt(
       mark = "2",
@@ -2296,7 +2296,7 @@ internal val starterPrompts =
     StarterPrompt(
       mark = "3",
       title = nativeText("Use this phone"),
-      subtitle = nativeText("Ask Aurotrone to use Android capabilities."),
+      subtitle = nativeText("Ask Max to use Android capabilities."),
       message = nativeText("What can you help me do from this phone right now?"),
     ),
   )
@@ -2338,11 +2338,11 @@ internal fun ChatBubble(
     when {
       isUser -> peerSenderLabel ?: nativeString("You")
       normalizedRole == "system" -> nativeString("System")
-      else -> nativeString("Aurotrone")
+      else -> nativeString("Max")
     }
   val caption =
     when {
-      live -> nativeString("Aurotrone · Live")
+      live -> nativeString("Max · Live")
       normalizedRole == "system" -> nativeString("System")
       peerSenderLabel != null -> peerSenderLabel
       else -> null
@@ -2745,7 +2745,7 @@ private fun ToolActivityDisclosure(
               } else if (hasBlocked) {
                 nativeString("Blocked")
               } else {
-                nativeString("Aurotrone is working")
+                nativeString("Max is working")
               },
             style = AuroTheme.type.caption,
             color = if (hasError || hasBlocked) AuroTheme.colors.danger else AuroTheme.colors.textMuted,
@@ -2844,7 +2844,7 @@ private fun ToolActivityItem(
   var expanded by rememberSaveable(parentStableKey, saveableKey) { mutableStateOf(false) }
   val resultPresentation = completedToolResultPresentation(tool)
   val isError = tool.hasFailedOutcome
-  val outcome = resultPresentation.outcome ?: if (live?.isComplete == false) nativeString("Aurotrone is working") else null
+  val outcome = resultPresentation.outcome ?: if (live?.isComplete == false) nativeString("Max is working") else null
   val preview =
     tool.detail
       ?.lineSequence()
@@ -4599,7 +4599,7 @@ internal fun latestChatMessageCost(messages: List<ChatMessage>): ChatMessageCost
     when (message.transcriptMarker?.kind) {
       "compaction", "reset" -> return null
     }
-    if (message.role != "assistant" || message.isSyntheticDisplay || message.isTranscriptOnlyAurotroneAssistant()) continue
+    if (message.role != "assistant" || message.isSyntheticDisplay || message.isTranscriptOnlyMaxAssistant()) continue
     return message.cost
   }
   return null

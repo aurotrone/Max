@@ -47,11 +47,11 @@ enum ConnectionModeResolver {
             return EffectiveConnectionMode(mode: storedMode, source: .userDefaults)
         }
 
-        let seen = defaults.bool(forKey: "aurotrone.onboardingSeen")
+        let seen = defaults.bool(forKey: "max.onboardingSeen")
         return EffectiveConnectionMode(mode: seen ? .local : .unconfigured, source: .onboarding)
     }
 
-    /// "Set up later" is recorded in the app's own defaults, never in `aurotrone.json`: the file's
+    /// "Set up later" is recorded in the app's own defaults, never in `max.json`: the file's
     /// `gateway.mode` belongs to whichever Gateway runs from it, and the Gateway refuses to start
     /// without it. The record carries the `gateway` section's fingerprint, so an edit by any other
     /// writer (CLI onboarding, `config set gateway.mode`) retires the deferral and the file wins again.

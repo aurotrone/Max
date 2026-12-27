@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneChatUI
+import MaxChatUI
 
-extension MacGatewayChatTransport: AurotroneChatSidebarTransport {
-    func acquireSidebarRequest() async throws -> @Sendable (AurotroneChatGatewayRequest) async throws -> Data {
+extension MacGatewayChatTransport: MaxChatSidebarTransport {
+    func acquireSidebarRequest() async throws -> @Sendable (MaxChatGatewayRequest) async throws -> Data {
         let lease = try await self.connection.acquireServerLease()
         try await self.requireCurrentOutboxGateway()
         return { request in
@@ -14,10 +14,10 @@ extension MacGatewayChatTransport: AurotroneChatSidebarTransport {
         guard let lease = try? await self.connection.acquireServerLease(),
               await (try? self.requireCurrentOutboxGateway()) != nil else { return nil }
         guard let context = await self.connection.loadSourceContext(),
-              let url = AurotroneSidebarAgentAvatarSource.resourceURL(source, context: context),
+              let url = MaxSidebarAgentAvatarSource.resourceURL(source, context: context),
               let (data, response) = try? await self.connection.requestSourceResource(
                   url: url,
-                  maximumBytes: AurotroneSidebarAgentAvatarSource.maximumBytes,
+                  maximumBytes: MaxSidebarAgentAvatarSource.maximumBytes,
                   lease: lease,
                   revision: self.connection.sourceResourceRevision),
               (response as? HTTPURLResponse)?.statusCode == 200,
@@ -26,7 +26,7 @@ extension MacGatewayChatTransport: AurotroneChatSidebarTransport {
         return data
     }
 
-    func snapshotTransportEvent(previousLease: GatewayConnection.ServerLease) async -> AurotroneChatTransportEvent {
+    func snapshotTransportEvent(previousLease: GatewayConnection.ServerLease) async -> MaxChatTransportEvent {
         if self.connection.serverLeaseMatchesCurrentRoute(previousLease) { return .reconnected }
         // The cache namespace survives explicit reconnect/token renewal; profile principal changes
         // retire the fleet owner (MacGatewayProfiles.swift), and Primary rechecks its current identity.

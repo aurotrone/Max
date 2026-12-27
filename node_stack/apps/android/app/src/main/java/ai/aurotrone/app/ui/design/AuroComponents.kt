@@ -1,6 +1,6 @@
-package ai.aurotrone.app.ui.design
+package ai.max.app.ui.design
 
-import ai.aurotrone.app.uppercaseFirstGraphemeOrNull
+import ai.max.app.uppercaseFirstGraphemeOrNull
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -655,7 +655,7 @@ internal fun AuroComponentShowcase(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          Text(text = "Aurotrone", style = AuroTheme.type.display, color = AuroTheme.colors.text)
+          Text(text = "Max", style = AuroTheme.type.display, color = AuroTheme.colors.text)
           Text(text = "Design system prototype", style = AuroTheme.type.body, color = AuroTheme.colors.textMuted)
         }
         AuroStatusPill(text = "Connected", status = AuroStatus.Success)
@@ -677,12 +677,12 @@ internal fun AuroComponentShowcase(modifier: Modifier = Modifier) {
         )
         AuroListItem(
           title = "Provider setup",
-          subtitle = "Aurotrone gateway",
+          subtitle = "Max gateway",
           metadata = "8m",
         )
       }
 
-      AuroTextField(value = prompt, onValueChange = { prompt = it }, placeholder = "Ask Aurotrone anything", minLines = 3)
+      AuroTextField(value = prompt, onValueChange = { prompt = it }, placeholder = "Ask Max anything", minLines = 3)
 
       Row(horizontalArrangement = Arrangement.spacedBy(AuroTheme.spacing.xxs)) {
         AuroPrimaryButton(text = "Start Chat", onClick = {}, modifier = Modifier.weight(1f))
@@ -697,7 +697,7 @@ internal fun AuroComponentShowcase(modifier: Modifier = Modifier) {
 
       AuroEmptyState(
         title = "Nothing needs your attention",
-        body = "Aurotrone will surface approvals, failed jobs, and channel issues here.",
+        body = "Max will surface approvals, failed jobs, and channel issues here.",
       )
     }
   }

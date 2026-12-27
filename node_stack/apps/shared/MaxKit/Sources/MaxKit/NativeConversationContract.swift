@@ -1,14 +1,14 @@
 import Foundation
 
 public enum NativeConversationContract {
-    public static let handlerName = "aurotroneConversation"
+    public static let handlerName = "maxConversation"
     public static let hostScript = """
-    window.__AUROTRONE_NATIVE_EMBED__ = { platform: "macos", formFactor: "desktop", surface: "conversation" };
-    window.__AUROTRONE_NATIVE_CONVERSATION__ = {
+    window.__MAX_NATIVE_EMBED__ = { platform: "macos", formFactor: "desktop", surface: "conversation" };
+    window.__MAX_NATIVE_CONVERSATION__ = {
       contract: 1, features: ["session-facts-v1", "session-actions-v1"]
     };
     """
-    public static let documentProbe = "window.__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__?.documentId"
+    public static let documentProbe = "window.__MAX_NATIVE_CONVERSATION_DOCUMENT__?.documentId"
 
     fileprivate enum Keys: String, CodingKey {
         case contract, documentId, requestId, type, payload
@@ -113,8 +113,8 @@ public struct NativeConversationCommand: Codable, Equatable, Sendable {
         return """
         (() => {
           const command = \(json);
-          if (window.__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__?.documentId !== command.documentId) return false;
-          window.dispatchEvent(new CustomEvent("aurotrone:native-conversation-command", { detail: command }));
+          if (window.__MAX_NATIVE_CONVERSATION_DOCUMENT__?.documentId !== command.documentId) return false;
+          window.dispatchEvent(new CustomEvent("max:native-conversation-command", { detail: command }));
           return true;
         })()
         """

@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import AurotroneWatchApp
+@testable import MaxWatchApp
 
 struct WatchGatewayConfigurationTests {
     @Test(arguments: [

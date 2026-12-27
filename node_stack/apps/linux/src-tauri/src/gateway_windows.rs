@@ -1476,7 +1476,7 @@ impl GatewayWindows {
                     .url()
                     .map_err(|_| "Could not read the current address.")?;
                 view.navigate(current)
-                    .map_err(|_| "Could not reload Aurotrone. Open Connection Settings to retry.")?;
+                    .map_err(|_| "Could not reload Max. Open Connection Settings to retry.")?;
                 Ok(true)
             }
         }
@@ -1910,7 +1910,7 @@ impl GatewayWindows {
         for (label, doc) in documents {
             if let Some(view) = app.get_webview(&label) {
                 let snapshot = self.snapshot(&label);
-                let _ = view.eval(scoped_script(&doc, &format!("window.dispatchEvent(new CustomEvent('aurotrone:native-gateways-changed',{{detail:{snapshot}}}));")));
+                let _ = view.eval(scoped_script(&doc, &format!("window.dispatchEvent(new CustomEvent('max:native-gateways-changed',{{detail:{snapshot}}}));")));
             }
         }
         if let Ok(menus) = self.menus.lock() {
@@ -2218,7 +2218,7 @@ fn finish_document(
     let notice = notice
         .map(|message| notice_script(&message))
         .unwrap_or_default();
-    let ready_script = format!("window.dispatchEvent(new CustomEvent('aurotrone:gateway-ready',{{detail:{detail}}}));{notice}");
+    let ready_script = format!("window.dispatchEvent(new CustomEvent('max:gateway-ready',{{detail:{detail}}}));{notice}");
     let _ = webview.eval(scoped_script(&doc, &ready_script));
     if completion.presents(sequence) {
         let _ = webview.window().show();
@@ -2314,7 +2314,7 @@ fn publish_recovery(app: &AppHandle, label: &str) {
         return;
     }
     let expected = json!(url.as_str());
-    let _=view.eval(format!("if(window===window.top && location.href==={expected}) {{window.__AUROTRONE_GATEWAY_RECOVERY__={config};window.dispatchEvent(new CustomEvent('aurotrone:gateway-recovery',{{detail:{config}}}));}}"));
+    let _=view.eval(format!("if(window===window.top && location.href==={expected}) {{window.__MAX_GATEWAY_RECOVERY__={config};window.dispatchEvent(new CustomEvent('max:gateway-recovery',{{detail:{config}}}));}}"));
 }
 
 fn notify_profile_view(view: &Webview, detail: &Value) {
@@ -2326,7 +2326,7 @@ fn notify_profile_view(view: &Webview, detail: &Value) {
         return;
     };
     let expected = json!(url.as_str());
-    let _=view.eval(format!("if(window===window.top && location.href==={expected}) window.dispatchEvent(new CustomEvent('aurotrone:gateway-profiles-changed',{{detail:{detail}}}));"));
+    let _=view.eval(format!("if(window===window.top && location.href==={expected}) window.dispatchEvent(new CustomEvent('max:gateway-profiles-changed',{{detail:{detail}}}));"));
 }
 
 pub(crate) fn publish_profile_catalog(
@@ -2422,7 +2422,7 @@ fn open_profile_recovery(app: &AppHandle, intent: &Intent, error: &str) -> Resul
         .map_err(|_| "Could not enable Gateway recovery controls.")?;
     let config = json!({"id":target,"error":error});
     let script = format!(
-        "{}\nif(window===window.top) window.__AUROTRONE_GATEWAY_RECOVERY__={config};",
+        "{}\nif(window===window.top) window.__MAX_GATEWAY_RECOVERY__={config};",
         crate::window_chrome::initialization_script(None, false)
     );
     let recovery_label = label.to_string();
@@ -2554,7 +2554,7 @@ fn replace_document(
         });
     let view = window
         .add_child(builder, LogicalPosition::new(0, 0), size)
-        .map_err(|_| "Could not open Aurotrone for this Gateway.")?;
+        .map_err(|_| "Could not open Max for this Gateway.")?;
     #[cfg(target_os = "macos")]
     crate::window_chrome_macos::install_webview(&view)
         .map_err(|_| "Could not prepare Gateway window controls.")?;
@@ -3244,7 +3244,7 @@ pub(crate) async fn gateway_profile_request(
 
 fn notice_script(message: &str) -> String {
     let detail = json!({ "message": message });
-    format!("window.dispatchEvent(new CustomEvent('aurotrone:gateway-notice',{{detail:{detail}}}));")
+    format!("window.dispatchEvent(new CustomEvent('max:gateway-notice',{{detail:{detail}}}));")
 }
 
 pub(crate) fn show_error(app: &AppHandle, label: &str, error: &str) {
@@ -3636,7 +3636,7 @@ mod tests {
                 const window = {addEventListener() {}, __TAURI_INTERNALS__: {invoke() {}}};
                 window.top = window;
                 new Function('window', 'location', process.argv[1])(window, {origin: 'https://gateway.example', pathname: '/control'});
-                const auth = window.__AUROTRONE_NATIVE_CONTROL_AUTH__;
+                const auth = window.__MAX_NATIVE_CONTROL_AUTH__;
                 const expected = JSON.parse(process.argv[2]);
                 if (!auth?.nativeConnectAuth) throw new Error('native auth marker lost');
                 for (const [field, value] of Object.entries(expected)) {
@@ -4677,7 +4677,7 @@ mod tests {
     #[test]
     fn private_browser_directories_are_unique_and_retire_only_after_the_document_lease() {
         let parent = std::env::temp_dir().join(format!(
-            "aurotrone-browser-storage-test-{}",
+            "max-browser-storage-test-{}",
             uuid::Uuid::new_v4()
         ));
         let cleanup = Arc::new(BrowserDataCleanup::default());

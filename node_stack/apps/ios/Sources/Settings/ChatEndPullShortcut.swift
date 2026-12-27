@@ -9,12 +9,12 @@ enum ChatEndPullShortcut: String, CaseIterable, Identifiable {
     case mainChat
     case chatInfo
 
-    static let storageKey = "aurotrone.chat.endPullShortcut"
+    static let storageKey = "max.chat.endPullShortcut"
     /// Set once the preview in Settings > Chat is closed, or once the swipe has opened something:
     /// by then the person knows the gesture. Resetting onboarding clears it.
-    static let previewDismissedKey = "aurotrone.chat.endPullPreviewDismissed"
+    static let previewDismissedKey = "max.chat.endPullPreviewDismissed"
     /// Off until the person turns it on in Settings > Chat; while off, the pull does nothing.
-    static let enabledKey = "aurotrone.chat.endPullEnabled"
+    static let enabledKey = "max.chat.endPullEnabled"
 
     var id: String {
         self.rawValue

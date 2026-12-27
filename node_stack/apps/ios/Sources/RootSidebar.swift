@@ -1,5 +1,5 @@
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import SwiftUI
 
 struct RootSidebar: View {
@@ -9,7 +9,7 @@ struct RootSidebar: View {
     @State private var scrollAnchor = RootSidebarScrollAnchor()
     @State private var pullToSearch = RootSidebarPullTracker()
     @State private var shownChildren: [String: Int] = [:]
-    @State private var presentedAttention: AurotroneChatAttentionPresentation?
+    @State private var presentedAttention: MaxChatAttentionPresentation?
     @State private var hasShownStartupSkeleton = false
     @AppStorage("sidebar.pinnedSessionsCollapsed") private var pinnedSessionsCollapsed = false
     @AppStorage("sidebar.sessionsCollapsed") private var sessionsCollapsed = false
@@ -18,7 +18,7 @@ struct RootSidebar: View {
     let selectedDestination: RootTabs.SidebarDestination
     let isSidebarVisible: Bool
     let selectDestination: (RootTabs.SidebarDestination) -> Void
-    let selectSession: (AurotroneChatSessionEntry) -> Void
+    let selectSession: (MaxChatSessionEntry) -> Void
     let openPagesEditor: () -> Void
     let openSearch: () -> Void
     var drawerFooterBottomInset: CGFloat = 0
@@ -59,8 +59,8 @@ struct RootSidebar: View {
         .task(id: self.appModel.chatViewModelIdentityID) {
             await self.appModel.sessionGroups.refresh(appModel: self.appModel)
         }
-        .foregroundStyle(AurotroneSidebarPalette.text)
-        .background(AurotroneSidebarPalette.background)
+        .foregroundStyle(MaxSidebarPalette.text)
+        .background(MaxSidebarPalette.background)
         .onChange(of: self.isSidebarVisible) { _, isVisible in
             if !isVisible {
                 self.presentedAttention = nil
@@ -78,12 +78,12 @@ struct RootSidebar: View {
             if let selectedAgent = self.selectedAgent {
                 RootSidebarAgentIdentity(selectedAgent: selectedAgent)
             } else {
-                Image("AurotroneHorizontal")
+                Image("MaxHorizontal")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 112)
                     .frame(minHeight: 44, alignment: .leading)
-                    .accessibilityLabel(Text(verbatim: "Aurotrone"))
+                    .accessibilityLabel(Text(verbatim: "Max"))
             }
             Spacer(minLength: 0)
             self.headerIconButton(
@@ -114,7 +114,7 @@ struct RootSidebar: View {
                 HStack(spacing: 6) {
                     RootSidebarIcon(systemName: "plus")
                     Text(String(localized: "New Chat"))
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                         .lineLimit(1)
                 }
                 .padding(.horizontal, 12)
@@ -124,7 +124,7 @@ struct RootSidebar: View {
                     .frame(width: 44)
             }
             .frame(minHeight: 44)
-            .foregroundStyle(AurotroneSidebarPalette.textStrong)
+            .foregroundStyle(MaxSidebarPalette.textStrong)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -143,7 +143,7 @@ struct RootSidebar: View {
                 .rootSidebarGlassCircle()
         }
         .buttonStyle(.plain)
-        .foregroundStyle(AurotroneSidebarPalette.text)
+        .foregroundStyle(MaxSidebarPalette.text)
         .accessibilityLabel(label)
     }
 
@@ -221,8 +221,8 @@ struct RootSidebar: View {
         HStack(spacing: 9) {
             ProgressView().controlSize(.small)
             Text(String(localized: "Loading sessions"))
-                .font(AurotroneType.captionMedium)
-                .foregroundStyle(AurotroneSidebarPalette.muted)
+                .font(MaxType.captionMedium)
+                .foregroundStyle(MaxSidebarPalette.muted)
         }
         .frame(minHeight: 44)
         .padding(.horizontal, 10)
@@ -238,21 +238,21 @@ struct RootSidebar: View {
         let pendingOwner = self.isSidebarVisible ? self.model.pendingRosterOwner(appModel: self.appModel) : nil
         return VStack(alignment: .leading, spacing: 4) {
             if let failure = self.appModel.sessionGroups.failure {
-                Text(verbatim: failure).font(AurotroneType.captionMedium).foregroundStyle(AurotroneBrand.warn)
+                Text(verbatim: failure).font(MaxType.captionMedium).foregroundStyle(MaxBrand.warn)
             }
             if let sessionErrorText = self.model.sessionErrorText {
                 // The notice says "Try again", so the sidebar offers it: the same reload as the Sessions screen.
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(verbatim: sessionErrorText)
-                        .font(AurotroneType.captionMedium)
-                        .foregroundStyle(AurotroneBrand.warn)
+                        .font(MaxType.captionMedium)
+                        .foregroundStyle(MaxBrand.warn)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Button {
                         Task { await self.model.refreshSessions(appModel: self.appModel) }
                     } label: {
                         Text(String(localized: "Try again"))
-                            .font(AurotroneType.captionSemiBold)
-                            .foregroundStyle(AurotroneSidebarPalette.textStrong)
+                            .font(MaxType.captionSemiBold)
+                            .foregroundStyle(MaxSidebarPalette.textStrong)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -289,8 +289,8 @@ struct RootSidebar: View {
                     Text(self.appModel.isCommandSessionListAvailable
                         ? String(localized: "No sessions")
                         : String(localized: "Not connected"))
-                        .font(AurotroneType.captionMedium)
-                        .foregroundStyle(AurotroneSidebarPalette.muted)
+                        .font(MaxType.captionMedium)
+                        .foregroundStyle(MaxSidebarPalette.muted)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .padding(.horizontal, 10)
                 } else {
@@ -305,7 +305,7 @@ struct RootSidebar: View {
                     } label: {
                         HStack(spacing: 5) {
                             Text(String(localized: "View all"))
-                                .font(AurotroneType.subheadMedium)
+                                .font(MaxType.subheadMedium)
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 10, weight: .semibold))
                                 .accessibilityHidden(true)
@@ -315,14 +315,14 @@ struct RootSidebar: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(AurotroneSidebarPalette.muted)
+                    .foregroundStyle(MaxSidebarPalette.muted)
                     .accessibilityIdentifier("RootTabs.Sidebar.ViewAllSessions")
                 }
             }
         }
     }
 
-    private func pagesSection(approvals: [AurotroneChatAttentionRequest]) -> some View {
+    private func pagesSection(approvals: [MaxChatAttentionRequest]) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             self.homeRow(approvals: approvals)
             ForEach(self.pinnedPages) { destination in
@@ -336,9 +336,9 @@ struct RootSidebar: View {
         Button(action: self.showPagesEditor) {
             HStack(spacing: 10) {
                 RootSidebarIcon(systemName: "square.grid.2x2")
-                    .foregroundStyle(AurotroneSidebarPalette.text.opacity(0.82))
+                    .foregroundStyle(MaxSidebarPalette.text.opacity(0.82))
                 Text(String(localized: "More"))
-                    .font(AurotroneType.subheadMedium)
+                    .font(MaxType.subheadMedium)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -346,7 +346,7 @@ struct RootSidebar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(AurotroneSidebarPalette.text)
+        .foregroundStyle(MaxSidebarPalette.text)
         .accessibilityIdentifier("RootTabs.Sidebar.MorePages")
     }
 
@@ -358,7 +358,7 @@ struct RootSidebar: View {
         Button(action: self.showPagesEditor) {
             Label {
                 Text(String(localized: "Edit Pages"))
-                    .font(AurotroneType.subhead)
+                    .font(MaxType.subhead)
             } icon: {
                 Image(systemName: "pencil")
             }
@@ -366,7 +366,7 @@ struct RootSidebar: View {
     }
 
     /// The fixed first row opens the agent's main chat and carries its run/unread state.
-    private func homeRow(approvals: [AurotroneChatAttentionRequest]) -> some View {
+    private func homeRow(approvals: [MaxChatAttentionRequest]) -> some View {
         let mainKey = self.resolvedMainSessionKey
         let needsApproval = self.needsApproval(mainKey, agentID: self.appModel.chatAgentId, in: approvals)
         let isSelected = self.selectedDestination == .chat &&
@@ -382,9 +382,9 @@ struct RootSidebar: View {
                 HStack(alignment: .sidebarTitleCenter, spacing: 10) {
                     // One bubble for the one main chat; Sessions, the plural, has two.
                     RootSidebarIcon(systemName: "bubble.left", pointSize: 16)
-                        .foregroundStyle(AurotroneSidebarPalette.text.opacity(0.82))
+                        .foregroundStyle(MaxSidebarPalette.text.opacity(0.82))
                     Text(String(localized: "Main chat"))
-                        .font(AurotroneType.subheadMedium)
+                        .font(MaxType.subheadMedium)
                         .lineLimit(1)
                         .alignmentGuide(.sidebarTitleCenter) { $0[VerticalAlignment.center] }
                         .modifier(RootSidebarApprovalLabel(isVisible: needsApproval))
@@ -395,13 +395,13 @@ struct RootSidebar: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(AurotroneSidebarPalette.text)
-            .background(isSelected ? AurotroneSidebarPalette.selection : Color.clear, in: RoundedRectangle(
-                cornerRadius: AurotroneProMetric.controlRadius,
+            .foregroundStyle(MaxSidebarPalette.text)
+            .background(isSelected ? MaxSidebarPalette.selection : Color.clear, in: RoundedRectangle(
+                cornerRadius: MaxProMetric.controlRadius,
                 style: .continuous))
             .accessibilityIdentifier("RootTabs.Sidebar.Destination.chat")
             .overlay(alignment: .leading) {
-                AurotroneSessionColorStripe(color: mainSession?.color)
+                MaxSessionColorStripe(color: mainSession?.color)
             }
             .accessibilityValue(Self.sessionAccessibilityValue(
                 isPinned: false,
@@ -428,9 +428,9 @@ struct RootSidebar: View {
                     self.selectSidebarDestination(.settings)
                 }
                 .background(
-                    isSettingsSelected ? AurotroneSidebarPalette.selection : Color.clear,
+                    isSettingsSelected ? MaxSidebarPalette.selection : Color.clear,
                     in: RoundedRectangle(
-                        cornerRadius: AurotroneProMetric.controlRadius,
+                        cornerRadius: MaxProMetric.controlRadius,
                         style: .continuous))
                 .accessibilityIdentifier("RootTabs.Sidebar.Destination.settings")
                 .accessibilityAddTraits(isSettingsSelected ? .isSelected : [])
@@ -438,8 +438,8 @@ struct RootSidebar: View {
                 RootSidebarGatewayControl(fallbackName: self.gatewayName) {
                     self.selectSidebarDestination(.gateway)
                 }
-                .background(isGatewaySelected ? AurotroneSidebarPalette.selection : Color.clear, in: RoundedRectangle(
-                    cornerRadius: AurotroneProMetric.controlRadius,
+                .background(isGatewaySelected ? MaxSidebarPalette.selection : Color.clear, in: RoundedRectangle(
+                    cornerRadius: MaxProMetric.controlRadius,
                     style: .continuous))
                 .accessibilityAddTraits(isGatewaySelected ? .isSelected : [])
                 .layoutPriority(1)
@@ -480,7 +480,7 @@ struct RootSidebar: View {
             mainSessionKey: self.appModel.mainSessionKey,
             activeAgentID: self.appModel.sidebarOwner?.agentID ?? self.appModel.chatAgentId,
             groups: categories.enumerated().map { offset, name in
-                AurotroneChatSessionGroup(name: name, position: offset)
+                MaxChatSessionGroup(name: name, position: offset)
             },
             rosterIsComplete: self.model.isSessionRosterComplete,
             sessionRoutingContract: self.appModel.chatSessionRoutingContract,
@@ -540,7 +540,7 @@ struct RootSidebar: View {
         let categories: [String]
         let familyScope: String
         let expandedParents: Set<String>
-        let approvals: [AurotroneChatAttentionRequest]
+        let approvals: [MaxChatAttentionRequest]
     }
 
     /// Each level of children moves in by this much.
@@ -566,7 +566,7 @@ struct RootSidebar: View {
                             self.model.familyExpansion.toggle(node.id, in: rowPass.familyScope)
                         }
                     }
-                    .font(AurotroneType.caption2Medium)
+                    .font(MaxType.caption2Medium)
                 }
             }
             .padding(.leading, CGFloat(depth) * Self.familyIndent)
@@ -579,7 +579,7 @@ struct RootSidebar: View {
                     self.shownChildren[parentID] = nextLimit
                 }
             }
-            .font(AurotroneType.captionMedium)
+            .font(MaxType.captionMedium)
             .accessibilityIdentifier("RootTabs.Sidebar.ShowMore.\(parentID)")
         }
     }
@@ -610,7 +610,7 @@ struct RootSidebar: View {
     private func needsApproval(
         _ sessionKey: String,
         agentID: String?,
-        in approvals: [AurotroneChatAttentionRequest]) -> Bool
+        in approvals: [MaxChatAttentionRequest]) -> Bool
     {
         approvals.contains { request in
             self.appModel.approvalTargetsSession(
@@ -622,7 +622,7 @@ struct RootSidebar: View {
     }
 
     @ViewBuilder
-    private func questionBadge(for session: AurotroneChatSessionEntry) -> some View {
+    private func questionBadge(for session: MaxChatSessionEntry) -> some View {
         if self.appModel.chatPresentation.isCurrent(appModel: self.appModel),
            ChatSessionSidebarModel.isSessionInActiveAgentScope(
                key: session.key, agentID: session.agentId, activeAgentID: self.appModel.chatAgentId),
@@ -634,7 +634,7 @@ struct RootSidebar: View {
                activeAgentID: self.appModel.chatAgentId,
                sessionRoutingContract: self.appModel.chatSessionRoutingContract)
         {
-            AurotroneChatAttentionBadge(
+            MaxChatAttentionBadge(
                 summary: summary, targetID: session.key, presentation: self.$presentedAttention)
         }
     }
@@ -672,18 +672,18 @@ struct RootSidebar: View {
                 RootSidebarIcon(
                     systemName: RootSidebarIcon.symbolName(for: destination),
                     pointSize: RootSidebarIcon.pagePointSize(for: destination))
-                    .foregroundStyle(AurotroneSidebarPalette.text.opacity(0.82))
+                    .foregroundStyle(MaxSidebarPalette.text.opacity(0.82))
                     .overlay(alignment: .topTrailing) {
                         if needsAttention {
                             Circle()
-                                .fill(AurotroneSidebarPalette.accent)
+                                .fill(MaxSidebarPalette.accent)
                                 .frame(width: 6, height: 6)
                                 .offset(x: 1, y: -1)
                                 .accessibilityHidden(true)
                         }
                     }
                 Text(destination.sidebarTitle)
-                    .font(AurotroneType.subheadMedium)
+                    .font(MaxType.subheadMedium)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -691,9 +691,9 @@ struct RootSidebar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(AurotroneSidebarPalette.text)
-        .background(isSelected ? AurotroneSidebarPalette.selection : Color.clear, in: RoundedRectangle(
-            cornerRadius: AurotroneProMetric.controlRadius,
+        .foregroundStyle(MaxSidebarPalette.text)
+        .background(isSelected ? MaxSidebarPalette.selection : Color.clear, in: RoundedRectangle(
+            cornerRadius: MaxProMetric.controlRadius,
             style: .continuous))
         .accessibilityIdentifier("RootTabs.Sidebar.Destination.\(destination.rawValue)")
         .accessibilityValue(needsAttention ? String(localized: "Attention") : "")
@@ -725,7 +725,7 @@ struct RootSidebar: View {
         return String(localized: "Connection")
     }
 
-    private func forkSession(_ session: AurotroneChatSessionEntry) {
+    private func forkSession(_ session: MaxChatSessionEntry) {
         Task {
             do {
                 let key = try await self.appModel.makeChatTransport().forkSession(
@@ -765,12 +765,12 @@ private struct RootSidebarAgentIdentity: View {
                 {
                     ForEach(agents, id: \.id) { agent in
                         AgentMenuLabel(agent: agent)
-                            .font(AurotroneType.subheadSemiBold)
+                            .font(MaxType.subheadSemiBold)
                             .tag(agent.id)
                     }
                 } label: {
                     Text(String(localized: "Agent"))
-                        .font(AurotroneType.subheadSemiBold)
+                        .font(MaxType.subheadSemiBold)
                 }
                 .pickerStyle(.inline)
             } label: {
@@ -792,13 +792,13 @@ private struct RootSidebarAgentIdentity: View {
         HStack(spacing: 9) {
             AgentAvatarBadge(agent: agent, size: 36)
             Text(verbatim: AgentIdentityPresentation.displayName(for: agent))
-                .font(AurotroneType.subheadSemiBold(growingBelowDefaultBy: 2))
-                .foregroundStyle(AurotroneSidebarPalette.textStrong)
+                .font(MaxType.subheadSemiBold(growingBelowDefaultBy: 2))
+                .foregroundStyle(MaxSidebarPalette.textStrong)
                 .lineLimit(1)
             if showsPicker {
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(AurotroneSidebarPalette.muted)
+                    .foregroundStyle(MaxSidebarPalette.muted)
                     .accessibilityHidden(true)
             }
         }
@@ -825,7 +825,7 @@ struct RootSidebarPagesEditor: View {
             NavigationStack {
                 self.pageList
                     .toolbar {
-                        AurotroneSheetCloseItem { self.dismiss() }
+                        MaxSheetCloseItem { self.dismiss() }
                     }
             }
             .tint(.primary)
@@ -889,7 +889,7 @@ struct RootSidebarPagesEditor: View {
             } label: {
                 Image(systemName: isPinned ? "pin.fill" : "pin")
                     .font(SettingsType.label)
-                    .foregroundStyle(isPinned ? AurotroneSidebarPalette.text : AurotroneSidebarPalette.muted)
+                    .foregroundStyle(isPinned ? MaxSidebarPalette.text : MaxSidebarPalette.muted)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -930,7 +930,7 @@ struct RootSidebarIcon: View {
     /// The muted 15 pt mark that leads a list row in search and on the Sessions page.
     static func listMark(systemName: String) -> some View {
         RootSidebarIcon(systemName: systemName, pointSize: 15)
-            .foregroundStyle(AurotroneSidebarPalette.muted)
+            .foregroundStyle(MaxSidebarPalette.muted)
     }
 
     static func pagePointSize(for destination: RootTabs.SidebarDestination) -> CGFloat {

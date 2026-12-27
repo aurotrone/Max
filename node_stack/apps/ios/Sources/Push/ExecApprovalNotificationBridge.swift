@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 @preconcurrency import UserNotifications
 
 struct ApprovalNotificationPrompt: Codable, Equatable, Hashable {
@@ -56,16 +56,16 @@ enum ApprovalNotificationBridge {
         kind: .exec,
         requestedKind: "exec.approval.requested",
         resolvedKind: "exec.approval.resolved",
-        categoryIdentifier: "aurotrone.exec-approval",
-        reviewActionIdentifier: "aurotrone.exec-approval.review",
+        categoryIdentifier: "max.exec-approval",
+        reviewActionIdentifier: "max.exec-approval.review",
         encodedRequestPrefix: "exec.approval-v2.",
         legacyRequestPrefix: "exec.approval.")
     static let plugin = ApprovalNotificationConfiguration(
         kind: .plugin,
         requestedKind: "plugin.approval.requested",
         resolvedKind: "plugin.approval.resolved",
-        categoryIdentifier: "aurotrone.plugin-approval",
-        reviewActionIdentifier: "aurotrone.plugin-approval.review",
+        categoryIdentifier: "max.plugin-approval",
+        reviewActionIdentifier: "max.plugin-approval.review",
         encodedRequestPrefix: "plugin.approval-v2.",
         legacyRequestPrefix: "plugin.approval.")
     private static let configurations = [ApprovalNotificationBridge.exec, ApprovalNotificationBridge.plugin]
@@ -219,10 +219,10 @@ enum ApprovalNotificationBridge {
     }
 
     private static func openAuroPayload(userInfo: [AnyHashable: Any]) -> [String: Any]? {
-        if let payload = userInfo["aurotrone"] as? [String: Any] {
+        if let payload = userInfo["max"] as? [String: Any] {
             return payload
         }
-        if let payload = userInfo["aurotrone"] as? [AnyHashable: Any] {
+        if let payload = userInfo["max"] as? [AnyHashable: Any] {
             return payload.reduce(into: [String: Any]()) { partialResult, pair in
                 guard let key = pair.key as? String else { return }
                 partialResult[key] = pair.value

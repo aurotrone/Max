@@ -2,13 +2,13 @@ import UIKit
 import Vision
 import XCTest
 
-extension AurotroneSnapshotUITests {
+extension MaxSnapshotUITests {
     func verifyApprovalNotificationsNavigation() async throws {
         try XCTSkipUnless(
-            ProcessInfo.processInfo.environment["AUROTRONE_IOS_APPROVAL_FIXTURE_URL"] != nil,
+            ProcessInfo.processInfo.environment["MAX_IOS_APPROVAL_FIXTURE_URL"] != nil,
             "Requires a task-owned synthetic Gateway approval fixture")
         let fixtureURL = try XCTUnwrap(
-            ProcessInfo.processInfo.environment["AUROTRONE_IOS_APPROVAL_FIXTURE_URL"]
+            ProcessInfo.processInfo.environment["MAX_IOS_APPROVAL_FIXTURE_URL"]
                 .flatMap(URL.init(string:)),
             "Provide a task-owned synthetic Gateway approval fixture")
         let app = try self.launchPairedLiveGatewayApp(initialTab: "chat", initialDestination: "chat")
@@ -102,7 +102,7 @@ extension AurotroneSnapshotUITests {
         let readiness = self.readinessMarker(in: app, destination: screenshotMode ? target.initialDestination : nil)
         XCTAssertTrue(
             readiness.waitForExistence(timeout: 8),
-            "Aurotrone root did not become ready for \(target.name)")
+            "Max root did not become ready for \(target.name)")
     }
 
     func configuredApp(
@@ -115,20 +115,20 @@ extension AurotroneSnapshotUITests {
         let app = XCUIApplication()
         setupSnapshot(app)
         app.launchArguments += [
-            "--aurotrone-initial-tab",
+            "--max-initial-tab",
             target.initialTab,
-            "--aurotrone-initial-destination",
+            "--max-initial-destination",
             target.initialDestination,
-            "--aurotrone-sidebar-visibility",
+            "--max-sidebar-visibility",
             initialSidebarVisible ? "visible" : "hidden",
-            "--aurotrone-ui-test-readiness",
+            "--max-ui-test-readiness",
         ]
         if screenshotMode {
-            app.launchArguments.append("--aurotrone-screenshot-mode")
+            app.launchArguments.append("--max-screenshot-mode")
         }
         app.launchArguments += additionalArguments
         if let appearance {
-            app.launchArguments += ["--aurotrone-appearance", appearance]
+            app.launchArguments += ["--max-appearance", appearance]
         }
         return app
     }
@@ -140,7 +140,7 @@ extension AurotroneSnapshotUITests {
         self.launchApp(for: target)
         self.waitForReleaseScreenshotTarget(target)
         guard let app = self.app else {
-            XCTFail("Aurotrone is not running for screenshot target \(target.name)")
+            XCTFail("Max is not running for screenshot target \(target.name)")
             return
         }
         beforeCapture?(app)
@@ -150,7 +150,7 @@ extension AurotroneSnapshotUITests {
 
     func waitForReleaseScreenshotTarget(_ target: ScreenshotTarget) {
         guard let app = self.app else {
-            XCTFail("Aurotrone is not running for screenshot target \(target.name)")
+            XCTFail("Max is not running for screenshot target \(target.name)")
             return
         }
         let anchor = self.destinationAnchor(in: app, destination: target.initialDestination)
@@ -167,7 +167,7 @@ extension AurotroneSnapshotUITests {
         app.terminate()
         XCTAssertTrue(
             app.wait(for: .notRunning, timeout: 5),
-            "Aurotrone did not terminate before the next launch",
+            "Max did not terminate before the next launch",
             file: file,
             line: line)
         self.app = nil
@@ -379,24 +379,24 @@ extension AurotroneSnapshotUITests {
         appearance: String? = nil) throws -> XCUIApplication
     {
         try XCTSkipUnless(
-            ProcessInfo.processInfo.environment["AUROTRONE_IOS_LIVE_GATEWAY"] == "1",
-            "Set AUROTRONE_IOS_LIVE_GATEWAY=1 and provide a fresh setup code")
+            ProcessInfo.processInfo.environment["MAX_IOS_LIVE_GATEWAY"] == "1",
+            "Set MAX_IOS_LIVE_GATEWAY=1 and provide a fresh setup code")
 
-        if let setupCode = ProcessInfo.processInfo.environment["AUROTRONE_IOS_LIVE_SETUP_CODE"] {
+        if let setupCode = ProcessInfo.processInfo.environment["MAX_IOS_LIVE_SETUP_CODE"] {
             UIPasteboard.general.string = setupCode
         }
 
         let app = XCUIApplication()
         app.launchArguments += [
-            "--aurotrone-reset-onboarding",
-            "--aurotrone-initial-tab",
+            "--max-reset-onboarding",
+            "--max-initial-tab",
             initialTab,
-            "--aurotrone-initial-destination",
+            "--max-initial-destination",
             initialDestination,
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
         ]
-        if let appearance { app.launchArguments += ["--aurotrone-appearance", appearance] }
+        if let appearance { app.launchArguments += ["--max-appearance", appearance] }
         app.launch()
         self.app = app
 
@@ -415,9 +415,9 @@ extension AurotroneSnapshotUITests {
         self.terminateCurrentApp()
         let app = XCUIApplication()
         app.launchArguments += [
-            "--aurotrone-initial-tab",
+            "--max-initial-tab",
             initialTab,
-            "--aurotrone-initial-destination",
+            "--max-initial-destination",
             initialDestination,
         ]
         app.launch()

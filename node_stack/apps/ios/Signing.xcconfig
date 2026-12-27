@@ -4,22 +4,22 @@
 
 #include "build/Version.xcconfig"
 
-AUROTRONE_CODE_SIGN_STYLE = Manual
-AUROTRONE_CODE_SIGN_IDENTITY = Apple Development
-AUROTRONE_CODE_SIGN_ENTITLEMENTS = Sources/Aurotrone.entitlements
-AUROTRONE_DEVELOPMENT_TEAM = FWJYW4S8P8
+MAX_CODE_SIGN_STYLE = Manual
+MAX_CODE_SIGN_IDENTITY = Apple Development
+MAX_CODE_SIGN_ENTITLEMENTS = Sources/Max.entitlements
+MAX_DEVELOPMENT_TEAM = FWJYW4S8P8
 
-AUROTRONE_APP_BUNDLE_ID = ai.aurotronefoundation.app
-AUROTRONE_SHARE_BUNDLE_ID = ai.aurotronefoundation.app.share
-AUROTRONE_APP_GROUP_ID = group.ai.aurotronefoundation.app.shared
-AUROTRONE_WATCH_APP_BUNDLE_ID = ai.aurotronefoundation.app.watchkitapp
-AUROTRONE_ACTIVITY_WIDGET_BUNDLE_ID = ai.aurotronefoundation.app.activitywidget
-AUROTRONE_APNS_ENTITLEMENT_ENVIRONMENT = development
+MAX_APP_BUNDLE_ID = ai.maxfoundation.app
+MAX_SHARE_BUNDLE_ID = ai.maxfoundation.app.share
+MAX_APP_GROUP_ID = group.ai.maxfoundation.app.shared
+MAX_WATCH_APP_BUNDLE_ID = ai.maxfoundation.app.watchkitapp
+MAX_ACTIVITY_WIDGET_BUNDLE_ID = ai.maxfoundation.app.activitywidget
+MAX_APNS_ENTITLEMENT_ENVIRONMENT = development
 
-AUROTRONE_APP_PROFILE = ai.aurotronefoundation.app Development
-AUROTRONE_SHARE_PROFILE = ai.aurotronefoundation.app.share Development
-AUROTRONE_ACTIVITY_WIDGET_PROFILE =
-AUROTRONE_WATCH_APP_PROFILE =
+MAX_APP_PROFILE = ai.maxfoundation.app Development
+MAX_SHARE_PROFILE = ai.maxfoundation.app.share Development
+MAX_ACTIVITY_WIDGET_PROFILE =
+MAX_WATCH_APP_PROFILE =
 
 // Keep local includes after defaults: xcconfig is evaluated top-to-bottom,
 // so later assignments in local files override the defaults above.
@@ -27,8 +27,8 @@ AUROTRONE_WATCH_APP_PROFILE =
 #include? "LocalSigning.xcconfig"
 
 // Debug products install alongside release products and keep their app-group data separate.
-AUROTRONE_DEBUG_APP_BUNDLE_ID = $(AUROTRONE_APP_BUNDLE_ID).debug
-AUROTRONE_DEBUG_SHARE_BUNDLE_ID = $(AUROTRONE_DEBUG_APP_BUNDLE_ID).share
-AUROTRONE_DEBUG_ACTIVITY_WIDGET_BUNDLE_ID = $(AUROTRONE_DEBUG_APP_BUNDLE_ID).activitywidget
-AUROTRONE_DEBUG_WATCH_APP_BUNDLE_ID = $(AUROTRONE_DEBUG_APP_BUNDLE_ID).watchkitapp
-AUROTRONE_DEBUG_APP_GROUP_ID = $(AUROTRONE_APP_GROUP_ID).debug
+MAX_DEBUG_APP_BUNDLE_ID = $(MAX_APP_BUNDLE_ID).debug
+MAX_DEBUG_SHARE_BUNDLE_ID = $(MAX_DEBUG_APP_BUNDLE_ID).share
+MAX_DEBUG_ACTIVITY_WIDGET_BUNDLE_ID = $(MAX_DEBUG_APP_BUNDLE_ID).activitywidget
+MAX_DEBUG_WATCH_APP_BUNDLE_ID = $(MAX_DEBUG_APP_BUNDLE_ID).watchkitapp
+MAX_DEBUG_APP_GROUP_ID = $(MAX_APP_GROUP_ID).debug

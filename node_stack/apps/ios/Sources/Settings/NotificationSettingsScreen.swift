@@ -86,7 +86,7 @@ struct NotificationSettingsHubRow: View {
         let choiceOn = NotificationDeliveryChoice.isOn(
             authorization: authorization,
             servingEnabled: self.servingEnabled,
-            usesHostedRelay: PushBuildConfig.current.usesAurotroneHostedRelay,
+            usesHostedRelay: PushBuildConfig.current.usesMaxHostedRelay,
             disclosureAccepted: PushEnrollmentConsent.disclosureAccepted)
         switch NotificationDeliveryState.resolve(choiceOn: choiceOn, inputs: .current(self.appModel)) {
         case .off: return "Off"
@@ -124,7 +124,7 @@ struct NotificationSettingsHubRow: View {
     }
 }
 
-/// Whether this iPhone is set to receive Aurotrone alerts: iOS allows them, the app's own switch is
+/// Whether this iPhone is set to receive Max alerts: iOS allows them, the app's own switch is
 /// on, and an official build has accepted the hosted relay disclosure.
 enum NotificationDeliveryChoice {
     static func isOn(
@@ -165,11 +165,11 @@ struct NotificationDeliveryInputs: Equatable {
     /// Screenshot fixture without a Gateway: the connection is staged, and the registration counts
     /// as submitted only after the app model's retry ran with an Apple token.
     static let fixtureEnabled =
-        ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-notification-registration-failure")
+        ProcessInfo.processInfo.arguments.contains("--max-screenshot-notification-registration-failure")
     @MainActor static var fixtureSubmitted = false
     /// Screenshot fixture: the token iOS sends for the launch request is lost, as when Apple
     /// doesn't answer. Tokens are accepted again once the app asks iOS for one from Settings.
-    static let dropsLaunchToken = ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-apns-token-lost")
+    static let dropsLaunchToken = ProcessInfo.processInfo.arguments.contains("--max-screenshot-apns-token-lost")
     @MainActor static var tokenRequestedAgain = false
     #endif
 }

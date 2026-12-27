@@ -50,7 +50,7 @@ final class CloudflareAccessEmbedLogin {
         },
         now: @escaping @MainActor () -> Date = Date.init,
         log: @escaping @MainActor (String, Failure) -> Void = { host, failure in
-            Logger(subsystem: "ai.aurotrone", category: "dashboard.embed-access").warning(
+            Logger(subsystem: "ai.max", category: "dashboard.embed-access").warning(
                 """
                 Embedded Access for \(host, privacy: .private): \(failure.rawValue, privacy: .public). \
                 Use the tab's sign-in link.

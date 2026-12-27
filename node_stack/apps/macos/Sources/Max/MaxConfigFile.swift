@@ -2,9 +2,9 @@ import CoreFoundation
 import CryptoKit
 import Darwin
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
-enum AurotroneConfigFile {
+enum MaxConfigFile {
     private struct ConfigReadIdentity: Equatable {
         let path: String
         let data: Data
@@ -18,7 +18,7 @@ enum AurotroneConfigFile {
         let groupID: Int?
     }
 
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "config")
+    private static let logger = Logger(subsystem: "ai.max", category: "config")
     private static let configAuditFileName = "config-audit.jsonl"
     private static let fileLock = NSRecursiveLock()
     private struct ConfigHealthEntry {
@@ -51,7 +51,7 @@ enum AurotroneConfigFile {
     /// A missing file is an empty config; an existing unreadable or invalid file is not.
     static func loadDictIfReadable() -> [String: Any]? {
         self.fileLock.withLock {
-            let url = AurotronePaths.configURL
+            let url = MaxPaths.configURL
             var info = stat()
             if lstat(url.path, &info) != 0 {
                 return errno == ENOENT ? [:] : nil
@@ -84,7 +84,7 @@ enum AurotroneConfigFile {
             let output = AppHostedGatewayAuth.persisting(token: token, in: root ?? [:])
             guard self.saveDict(output, preserveExistingKeys: true, allowGatewayAuthMutation: true) else {
                 throw GatewayHostingError(message: "Could not save the local Gateway authentication token. " +
-                    "Check that \(AurotronePaths.configURL.path) is writable, then retry setup.")
+                    "Check that \(MaxPaths.configURL.path) is writable, then retry setup.")
             }
         }
     }
@@ -120,7 +120,7 @@ enum AurotroneConfigFile {
             if ProcessInfo.processInfo.isNixMode, !ProcessInfo.processInfo.isRunningTests {
                 return false
             }
-            let url = AurotronePaths.configURL
+            let url = MaxPaths.configURL
             var pathInfo = stat()
             let configMissing: Bool
             if lstat(url.path, &pathInfo) == 0 {
@@ -266,7 +266,7 @@ enum AurotroneConfigFile {
     }
 }
 
-extension AurotroneConfigFile {
+extension MaxConfigFile {
     private static func normalizedPluginConfigId(_ value: Any?) -> String? {
         (value as? String)?.nonEmpty?.lowercased()
     }
@@ -339,7 +339,7 @@ extension AurotroneConfigFile {
         return allow.isEmpty || allow.contains(pluginId)
     }
 
-    static func gatewayPort(root: [String: Any] = AurotroneConfigFile.loadDict()) -> Int? {
+    static func gatewayPort(root: [String: Any] = MaxConfigFile.loadDict()) -> Int? {
         guard let gateway = root["gateway"] as? [String: Any] else { return nil }
         if let number = gateway["port"] as? NSNumber, number.intValue > 0 {
             return number.intValue
@@ -385,7 +385,7 @@ extension AurotroneConfigFile {
     private static func initializeNativeSessionCatalogPreferences(_ root: inout [String: Any]) -> Bool {
         let bundle: Bundle? = if Bundle.main.bundleURL.pathExtension == "app" {
             Bundle.main.resourceURL
-                .map { $0.appendingPathComponent("Aurotrone_Aurotrone.bundle") }
+                .map { $0.appendingPathComponent("Max_Max.bundle") }
                 .flatMap(Bundle.init(url:))
         } else {
             Bundle.module
@@ -697,7 +697,7 @@ extension AurotroneConfigFile {
     private static func appendConfigAudit(event: String, fields: [String: Any]) {
         var record: [String: Any] = [
             "ts": ISO8601DateFormatter().string(from: Date()),
-            "source": "macos-aurotrone-config-file",
+            "source": "macos-max-config-file",
             "event": event,
             "pid": ProcessInfo.processInfo.processIdentifier,
             "argv": Array(ProcessInfo.processInfo.arguments.prefix(8)),
@@ -711,7 +711,7 @@ extension AurotroneConfigFile {
         var line = Data()
         line.append(data)
         line.append(0x0A)
-        let logURL = AurotronePaths.stateDirURL
+        let logURL = MaxPaths.stateDirURL
             .appendingPathComponent("logs", isDirectory: true)
             .appendingPathComponent(self.configAuditFileName, isDirectory: false)
         do {

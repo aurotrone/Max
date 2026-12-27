@@ -7,7 +7,7 @@ extension OnboardingView {
         self.updatingGatewayHosting = true
         self.gatewayHostingError = nil
         OnboardingController.shared.setWindowCloseEnabled(false)
-        OnboardingController.shared.busyReason = "Aurotrone is updating how the Gateway runs."
+        OnboardingController.shared.busyReason = "Max is updating how the Gateway runs."
         Task { @MainActor in
             defer {
                 self.updatingGatewayHosting = false
@@ -81,8 +81,8 @@ extension OnboardingView {
         installingCLI = true
         cliInstallPhase = .startingService
         OnboardingController.shared.setWindowCloseEnabled(false)
-        OnboardingController.shared.busyReason = "Aurotrone is starting the Gateway."
-        cliStatus = "Starting Aurotrone Gateway…"
+        OnboardingController.shared.busyReason = "Max is starting the Gateway."
+        cliStatus = "Starting Max Gateway…"
         Task { @MainActor in await self.finishExistingCLIActivation() }
     }
 
@@ -163,12 +163,12 @@ extension OnboardingView {
     {
         switch result {
         case .ready:
-            (true, "Aurotrone Gateway is ready.")
+            (true, "Max Gateway is ready.")
         case .deferred:
-            (false, "Aurotrone is paused. Resume it, then retry setup to start the Gateway.")
+            (false, "Max is paused. Resume it, then retry setup to start the Gateway.")
         case let .failed(reason):
             (false, Self.gatewayStartFailureMessage(
-                prefix: "Aurotrone \(afterFreshInstall ? "was" : "is") installed, " +
+                prefix: "Max \(afterFreshInstall ? "was" : "is") installed, " +
                     "but the Gateway did not start. Retry setup.",
                 reason: reason))
         }
@@ -212,14 +212,14 @@ extension OnboardingView {
         self.cliInstallPhase = .installing
         OnboardingController.shared.setWindowCloseEnabled(false)
         // Cmd-W bypasses the disabled close button; the delegate asks first.
-        OnboardingController.shared.busyReason = "Aurotrone is installing the Gateway service."
+        OnboardingController.shared.busyReason = "Max is installing the Gateway service."
         let installed = await CLIInstaller.install(target: target) { message in
             self.cliStatus = message
         }
         guard installed else { return }
         cliExecutableReady = true
         guard self.requiresLocalCLI else { return }
-        cliStatus = "Starting Aurotrone Gateway…"
+        cliStatus = "Starting Max Gateway…"
         // The step checklist shows one spinner at a time: install first,
         // then the service start.
         self.cliInstallPhase = .startingService
@@ -237,16 +237,16 @@ extension OnboardingView {
 
     private func prepareBundledGateway(afterFreshInstall: Bool = true) async {
         self.cliInstallPhase = .installing
-        self.cliStatus = "Preparing Aurotrone…"
+        self.cliStatus = "Preparing Max…"
         self.cliStatusKnown = true
         OnboardingController.shared.setWindowCloseEnabled(false)
-        OnboardingController.shared.busyReason = "Aurotrone is preparing the Gateway."
+        OnboardingController.shared.busyReason = "Max is preparing the Gateway."
         do {
             _ = try await CLIInstaller.prepareBundledGateway { self.cliStatus = $0 }
             guard self.requiresLocalCLI, GatewayProcessManager.shared.installation == .managed else { return }
             self.cliExecutableReady = true
             self.cliInstallPhase = .startingService
-            self.cliStatus = "Starting Aurotrone Gateway…"
+            self.cliStatus = "Starting Max Gateway…"
             let activation = await CLIInstaller.activateLocalGateway()
             CLIInstaller.completeBundledSetup(after: activation)
             (self.cliInstalled, self.cliStatus) = Self.localGatewayActivationOutcome(

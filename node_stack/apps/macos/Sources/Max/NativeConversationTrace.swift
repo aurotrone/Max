@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 enum NativeConversationTrace {
-    private static let enabled = ProcessInfo.processInfo.environment["AUROTRONE_DEBUG_CONVERSATION_BRIDGE"] == "1"
+    private static let enabled = ProcessInfo.processInfo.environment["MAX_DEBUG_CONVERSATION_BRIDGE"] == "1"
     private static let messageTypes: Set<String> = [
         "ready", "state", "route-changed", "open-dashboard", "command-result", "session-facts",
     ]

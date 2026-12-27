@@ -15,8 +15,8 @@ function errorCode(error: unknown): string {
 
 function registerProfileValues(): boolean {
   const profilePath =
-    process.env.AUROTRONE_TESTBOX_PROFILE_FILE ||
-    path.join(process.env.HOME || homedir(), ".aurotrone-testbox-live.profile");
+    process.env.MAX_TESTBOX_PROFILE_FILE ||
+    path.join(process.env.HOME || homedir(), ".max-testbox-live.profile");
   let profile: string;
   try {
     profile = readFileSync(profilePath, "utf8");

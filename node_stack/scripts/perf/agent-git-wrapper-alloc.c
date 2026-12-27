@@ -26,7 +26,7 @@ void *calloc(size_t n, size_t s) { account(n * s); return __libc_calloc(n, s); }
 void *realloc(void *p, size_t n) { account(n); return __libc_realloc(p, n); }
 static void emit(void) {
   if (owner != getpid() || emitted++) return;
-  const char *p = getenv("AUROTRONE_ALLOC_LOG");
+  const char *p = getenv("MAX_ALLOC_LOG");
   if (!p) return;
   char buffer[160];
   int length = snprintf(buffer, sizeof(buffer), "{\"calls\":%lu,\"bytes\":%lu}\n", calls, bytes);

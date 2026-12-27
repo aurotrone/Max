@@ -235,7 +235,7 @@ async fn run(
 
 fn session_path(connection: &Connection) -> OwnedObjectPath {
     OwnedObjectPath::try_from(format!(
-        "{PATH}/session/{}/aurotrone_{}",
+        "{PATH}/session/{}/max_{}",
         sender_token(connection),
         uuid::Uuid::new_v4().simple()
     ))
@@ -289,7 +289,7 @@ async fn serve(
             ) => {}
         Err(error) => {
             return Err(format!(
-                "Could not identify Aurotrone to the desktop: {error}"
+                "Could not identify Max to the desktop: {error}"
             ))
         }
     }
@@ -457,7 +457,7 @@ async fn serve(
 }
 
 fn request_path(connection: &Connection) -> (String, OwnedObjectPath) {
-    let token = format!("aurotrone_{}", uuid::Uuid::new_v4().simple());
+    let token = format!("max_{}", uuid::Uuid::new_v4().simple());
     let path = OwnedObjectPath::try_from(format!(
         "{PATH}/request/{}/{token}",
         sender_token(connection)

@@ -2,7 +2,7 @@
 import CryptoKit
 import Foundation
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 struct GatewayNodeSessionDashboardAuthTests {
     @Test(.stateDirectoryIsolated, arguments: [nil, "native-dashboard-issued-token"] as [String?])
@@ -22,7 +22,7 @@ struct GatewayNodeSessionDashboardAuthTests {
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "aurotrone-ios",
+            clientId: "max-ios",
             clientMode: "ui",
             clientDisplayName: "Dashboard Native Transport Test",
             includeDeviceIdentity: true,
@@ -109,7 +109,7 @@ struct GatewayNodeSessionDashboardAuthTests {
         let client = try #require(response["client"] as? [String: Any])
         let auth = try #require(response["auth"] as? [String: String])
         let device = try #require(response["device"] as? [String: Any])
-        #expect(client["id"] as? String == "aurotrone-ios")
+        #expect(client["id"] as? String == "max-ios")
         #expect(client["mode"] as? String == "ui")
         #expect(auth == (token.map { ["deviceToken": $0] } ?? [:]))
         #expect(response["scopes"] as? [String] == scopes)
@@ -121,7 +121,7 @@ struct GatewayNodeSessionDashboardAuthTests {
         #expect(exposedKey == keyBytes)
         let signature = try self.decodeBase64URL(#require(device["signature"] as? String))
         let publicKey = try Curve25519.Signing.PublicKey(rawRepresentation: keyBytes)
-        let expected = "v2|\(identity.deviceId)|aurotrone-ios|ui|operator|\(scopes.joined(separator: ","))|" +
+        let expected = "v2|\(identity.deviceId)|max-ios|ui|operator|\(scopes.joined(separator: ","))|" +
             "1800000000000|\(token ?? "")|\(nonce)"
         #expect(publicKey.isValidSignature(signature, for: Data(expected.utf8)))
     }

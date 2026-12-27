@@ -77,7 +77,7 @@ if (
 if (!flags.has("--json=short")) {
   fail();
 }
-const unitName = `${process.env.AUROTRONE_SYSTEMD_UNIT || "aurotrone-gateway"}`.replace(
+const unitName = `${process.env.MAX_SYSTEMD_UNIT || "max-gateway"}`.replace(
   /(?:\.service)?$/u,
   ".service",
 );

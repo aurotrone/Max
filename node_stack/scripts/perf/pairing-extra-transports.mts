@@ -4,7 +4,7 @@ import { createServer, request as httpRequest, type IncomingMessage } from "node
 import { request as httpsRequest } from "node:https";
 import type { Socket } from "node:net";
 import path from "node:path";
-import { startFeishuServer } from "@aurotrone/crabline";
+import { startFeishuServer } from "@max/crabline";
 import { encrypt } from "nostr-tools/nip04";
 import { finalizeEvent, generateSecretKey, getPublicKey } from "nostr-tools/pure";
 import {

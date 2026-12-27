@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneIPC
-import AurotroneNativeState
+import MaxIPC
+import MaxNativeState
 
 @MainActor
 protocol MacControlOwner {

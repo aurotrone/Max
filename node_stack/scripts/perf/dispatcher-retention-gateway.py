@@ -26,7 +26,7 @@ expected_alive = int(sys.argv[4]) if len(sys.argv) > 4 else 0
 assert expected_alive in (0, 16)
 state = out / (label + "-state")
 state.mkdir(exist_ok=True)
-config = state / "aurotrone.json"
+config = state / "max.json"
 config.write_text(
     json.dumps(
         {
@@ -57,11 +57,11 @@ env = {
     if k in ("PATH", "LANG", "LC_ALL", "TMPDIR", "HOME", "USER")
 }
 env.update(
-    AUROTRONE_STATE_DIR=str(state),
-    AUROTRONE_CONFIG_PATH=str(config),
-    AUROTRONE_RETENTION_ENTRY=str(root / "dist/plugin-sdk/reply-runtime.js"),
-    AUROTRONE_RETENTION_READY_URL=f"http://127.0.0.1:{port}/readyz",
-    AUROTRONE_RETENTION_OUTPUT=str(result),
+    MAX_STATE_DIR=str(state),
+    MAX_CONFIG_PATH=str(config),
+    MAX_RETENTION_ENTRY=str(root / "dist/plugin-sdk/reply-runtime.js"),
+    MAX_RETENTION_READY_URL=f"http://127.0.0.1:{port}/readyz",
+    MAX_RETENTION_OUTPUT=str(result),
     PROBE_SNAPSHOT=str(out / (label + "-gateway.heapsnapshot")),
 )
 cmd = [

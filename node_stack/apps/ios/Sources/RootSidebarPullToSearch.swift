@@ -108,10 +108,10 @@ struct RootSidebarPullIndicator: ViewModifier {
                 if progress > 0 {
                     ZStack {
                         Circle()
-                            .fill(AurotroneSidebarPalette.text.opacity(0.14 * progress))
+                            .fill(MaxSidebarPalette.text.opacity(0.14 * progress))
                         Circle()
                             .trim(from: 0, to: progress)
-                            .stroke(AurotroneSidebarPalette.accent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                            .stroke(MaxSidebarPalette.accent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                             .padding(1)
                     }

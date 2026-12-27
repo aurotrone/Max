@@ -71,7 +71,7 @@ final class PeekabooBridgeHostCoordinator {
     static let allowedClientTeamIDs = PeekabooBridgeConstants.trustedReleaseTeamIDs
     static let allowedClientBundleIDs: Set<String> = ["boo.peekaboo.peekaboo"]
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "PeekabooBridge")
+    private let logger = Logger(subsystem: "ai.max", category: "PeekabooBridge")
     private let runtimeFactory: RuntimeFactory
     private let aliasManager: LegacyPeekabooSocketAliasManager
 
@@ -83,7 +83,7 @@ final class PeekabooBridgeHostCoordinator {
         let fileManager = FileManager.default
         let base = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? fileManager.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
-        let socketPath = Self.makeSocketPath(for: "Aurotrone", in: base)
+        let socketPath = Self.makeSocketPath(for: "Max", in: base)
         self.runtimeFactory = {
             PeekabooEmbeddedBridgeRuntime.make(
                 configuration: .init(
@@ -99,7 +99,7 @@ final class PeekabooBridgeHostCoordinator {
         }
         self.aliasManager = LegacyPeekabooSocketAliasManager(
             targetSocketPath: socketPath,
-            aliasSocketPaths: ["aurotrone"].map { Self.makeSocketPath(for: $0, in: base) })
+            aliasSocketPaths: ["max"].map { Self.makeSocketPath(for: $0, in: base) })
     }
 
     init(runtimeFactory: @escaping RuntimeFactory, aliasManager: LegacyPeekabooSocketAliasManager) {
@@ -178,7 +178,7 @@ final class PeekabooBridgeHostCoordinator {
     private func logSocketServedElsewhere(_ path: String) {
         self.logger.info(
             "PeekabooBridge host not started: \(path, privacy: .public) is already served by another host; " +
-                "this per-user socket is shared by all Aurotrone profiles")
+                "this per-user socket is shared by all Max profiles")
     }
 
     private func ensureStopped() async {

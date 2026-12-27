@@ -389,7 +389,7 @@ mod tests {
                 role,
                 name: match role {
                     SidecarPeerRole::Supervisor => "test-product",
-                    SidecarPeerRole::Runtime => "aurotrone-node",
+                    SidecarPeerRole::Runtime => "max-node",
                 }
                 .into(),
                 version: "1.0.0".into(),

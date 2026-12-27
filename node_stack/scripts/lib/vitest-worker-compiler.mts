@@ -56,7 +56,7 @@ async function compileVitestWorkerArtifacts(
 ): Promise<void> {
   const started = performance.now();
   const reportPhase = (phase: string) => {
-    if (process.env.AUROTRONE_VITEST_PRINT_IMPORT_BREAKDOWN === "1") {
+    if (process.env.MAX_VITEST_PRINT_IMPORT_BREAKDOWN === "1") {
       console.error(`[vitest-workers] ${phase} after ${Math.round(performance.now() - started)}ms`);
     }
   };
@@ -177,11 +177,11 @@ async function compileVitestWorkerArtifacts(
         : preservedModuleBuildAssets;
   const outDir = path.join(directory, "dist");
   const shouldBundleWorkspaceDependency = (id: string) =>
-    (id.startsWith("@aurotrone/") || id.startsWith("aurotrone/")) &&
-    id !== "@aurotrone/fs-safe" &&
-    !id.startsWith("@aurotrone/fs-safe/") &&
-    id !== "@aurotrone/proc-safe" &&
-    !id.startsWith("@aurotrone/proc-safe/");
+    (id.startsWith("@max/") || id.startsWith("max/")) &&
+    id !== "@max/fs-safe" &&
+    !id.startsWith("@max/fs-safe/") &&
+    id !== "@max/proc-safe" &&
+    !id.startsWith("@max/proc-safe/");
   const shouldBundleWorkerDependency = (id: string) =>
     shouldBundleWorkspaceDependency(id) || shouldBundleRuntimeSqliteDependency(id);
   const shouldBundleRuntimeDependency = (id: string) =>
@@ -195,7 +195,7 @@ async function compileVitestWorkerArtifacts(
       createSqliteSchemaAssetsPlugin(root, recordInput),
       {
         ...schemaPlugin,
-        name: "aurotrone:worker-build-inputs",
+        name: "max:worker-build-inputs",
         load(id) {
           recordInput(id);
           return schemaPlugin.load.handler.call(
@@ -286,7 +286,7 @@ async function compileVitestWorkerArtifacts(
     logLevel: "warn",
     plugins: [
       {
-        name: "aurotrone:source-host-worker-loader",
+        name: "max:source-host-worker-loader",
         banner(chunk) {
           if (
             !chunk.facadeModuleId ||
@@ -300,7 +300,7 @@ async function compileVitestWorkerArtifacts(
         },
       },
       {
-        name: "aurotrone:message-command-boundary",
+        name: "max:message-command-boundary",
         resolveId: {
           filter: [
             {
@@ -333,7 +333,7 @@ async function compileVitestWorkerArtifacts(
         },
       },
       {
-        name: "aurotrone:fixture-module-boundary",
+        name: "max:fixture-module-boundary",
         resolveId: {
           filter: [
             {
@@ -373,7 +373,7 @@ async function compileVitestWorkerArtifacts(
         },
       },
       {
-        name: "aurotrone:fs-safe-fixture-state",
+        name: "max:fs-safe-fixture-state",
         resolveId: {
           filter: { id: /^\.\/(?:native-config|test-hooks)\.js$/u },
           handler(id, importer) {
@@ -382,7 +382,7 @@ async function compileVitestWorkerArtifacts(
             }
             const dependency = path.resolve(path.dirname(importer), id);
             if (
-              path.dirname(dependency) !== path.dirname(require.resolve("@aurotrone/fs-safe/config"))
+              path.dirname(dependency) !== path.dirname(require.resolve("@max/fs-safe/config"))
             ) {
               return null;
             }
@@ -392,7 +392,7 @@ async function compileVitestWorkerArtifacts(
         },
       },
       {
-        name: "aurotrone:quickjs-package-boundary",
+        name: "max:quickjs-package-boundary",
         resolveId(id, importer) {
           if (
             id !== "quickjs-wasi" ||
@@ -408,7 +408,7 @@ async function compileVitestWorkerArtifacts(
         },
       },
       {
-        name: "aurotrone:lancedb-package-boundary",
+        name: "max:lancedb-package-boundary",
         resolveId(id, importer) {
           if (id !== "@lancedb/lancedb" || !importer) {
             return null;
@@ -419,7 +419,7 @@ async function compileVitestWorkerArtifacts(
         },
       },
       {
-        name: "aurotrone:discord-voice-package-boundary",
+        name: "max:discord-voice-package-boundary",
         resolveId(id, importer) {
           if (!importer || !id.startsWith(".")) {
             return null;
@@ -468,8 +468,8 @@ async function compileVitestWorkerArtifacts(
         },
         plugins: [
           config.plugins,
-          ...(bundledDependencies.includes("@aurotrone/fs-safe")
-            ? [createPackageRuntimeUrlBuildPlugin("@aurotrone/fs-safe")]
+          ...(bundledDependencies.includes("@max/fs-safe")
+            ? [createPackageRuntimeUrlBuildPlugin("@max/fs-safe")]
             : []),
         ],
         outputOptions: getStandaloneRuntimeProcessOutputOptions(Object.keys(group)[0]!),
@@ -506,7 +506,7 @@ async function compileVitestWorkerArtifacts(
       outputOptions: { entryFileNames: "[name].js", chunkFileNames: "[name].js" },
       plugins: [
         {
-          name: "aurotrone:fixture-module-boundaries",
+          name: "max:fixture-module-boundaries",
           resolveId(id, importer) {
             if (!importer || !id.startsWith(".")) {
               return null;

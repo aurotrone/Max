@@ -1,38 +1,38 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import Synchronization
 import UniformTypeIdentifiers
 
 /// What sign-in-first enrollment needs from the app, injectable for tests.
 @MainActor
-struct OnboardingAurotroneIDSignInEnvironment {
-    var signIn: (_ freshLogin: Bool) async throws -> AurotroneIDIssuerTokens
+struct OnboardingMaxIDSignInEnvironment {
+    var signIn: (_ freshLogin: Bool) async throws -> MaxIDIssuerTokens
     var cancelSignIn: () -> Void = {}
-    var discovery: (MacAurotroneIDConfiguration) -> any AurotroneIDNodeEnrollmentHTTP = { _ in
-        AurotroneIDNodeEnrollmentURLSession()
+    var discovery: (MacMaxIDConfiguration) -> any MaxIDNodeEnrollmentHTTP = { _ in
+        MaxIDNodeEnrollmentURLSession()
     }
 
-    var describeNode: () async throws -> AurotroneIDNodeEnrollmentDescription
+    var describeNode: () async throws -> MaxIDNodeEnrollmentDescription
     var deviceName: () -> String = { InstanceIdentity.displayName }
-    var keyStore: (UUID, AurotroneIDKeyPurpose) -> any AurotroneIDNodeIdentityStore = {
-        AurotroneIDNodeIdentityKeychainStore(enrollmentID: $0, purpose: $1)
+    var keyStore: (UUID, MaxIDKeyPurpose) -> any MaxIDNodeIdentityStore = {
+        MaxIDNodeIdentityKeychainStore(enrollmentID: $0, purpose: $1)
     }
 
-    var trustStore: (URL, UUID) -> any AurotroneIDNodeTrustStore = {
-        AurotroneIDNodeNativeTrustStore(databaseURL: $0, enrollmentID: $1, assertCurrent: {})
+    var trustStore: (URL, UUID) -> any MaxIDNodeTrustStore = {
+        MaxIDNodeNativeTrustStore(databaseURL: $0, enrollmentID: $1, assertCurrent: {})
     }
 
-    var readOwnerKit: () async throws -> String? = { try await OnboardingAurotroneIDSignInService.chooseOwnerKit() }
+    var readOwnerKit: () async throws -> String? = { try await OnboardingMaxIDSignInService.chooseOwnerKit() }
 
-    var confirmRecovery: @MainActor (MacAurotroneIDDevice, URL, String) async throws -> Void = Self.confirmAccess
+    var confirmRecovery: @MainActor (MacMaxIDDevice, URL, String) async throws -> Void = Self.confirmAccess
 
-    private static func confirmAccess(device: MacAurotroneIDDevice, databaseURL: URL, accountID: String) async throws {
-        let store = AurotroneIDNodeNativeTrustStore(
+    private static func confirmAccess(device: MacMaxIDDevice, databaseURL: URL, accountID: String) async throws {
+        let store = MaxIDNodeNativeTrustStore(
             databaseURL: databaseURL,
             enrollmentID: device.deviceEnrollmentID,
             assertCurrent: {})
-        let saved = try await AurotroneIDV2Credential.restore(
+        let saved = try await MaxIDV2Credential.restore(
             enrollmentID: device.deviceEnrollmentID,
             hostname: device.hostname,
             auroID: device.auroID,
@@ -42,8 +42,8 @@ struct OnboardingAurotroneIDSignInEnvironment {
         try await saved.confirmAdmission(accountID: accountID)
     }
 
-    var updateRecovery: (MacAurotroneIDDevice, URL, String) async throws -> UUID = { device, databaseURL, route in
-        try await AurotroneIDV2Credential.updateRoute(
+    var updateRecovery: (MacMaxIDDevice, URL, String) async throws -> UUID = { device, databaseURL, route in
+        try await MaxIDV2Credential.updateRoute(
             .signed(route),
             enrollmentID: device.deviceEnrollmentID,
             hostname: device.hostname,
@@ -52,29 +52,29 @@ struct OnboardingAurotroneIDSignInEnvironment {
             databaseURL: databaseURL)
     }
 
-    var readKitFile: () async -> String? = { await OnboardingAurotroneIDSignInService.chooseKitFile() }
+    var readKitFile: () async -> String? = { await OnboardingMaxIDSignInService.chooseKitFile() }
     /// The copied invite link, read only when the person chooses Paste and never kept in view state.
     var readInviteLink: () -> String? = { NSPasteboard.general.string(forType: .string) }
     /// Keeps a member request waiting for approval between sheets and launches.
-    var store: MacAurotroneIDDeviceStore = .shared
-    var stageJoin: (AurotroneIDV2Join, UUID, URL) throws -> Void = { try $0.savePending(id: $1, origin: $2) }
-    var resumeJoin: (UUID, URL) throws -> AurotroneIDV2Join = { try AurotroneIDV2Join.resume(id: $0, origin: $1) }
-    var savedSession: () -> AurotroneIDDiscoverySession? = { MacAurotroneIDDeviceStore.shared.session() }
-    var saveSession: (AurotroneIDDiscoverySession) -> Void = { MacAurotroneIDDeviceStore.shared.saveSession($0) }
+    var store: MacMaxIDDeviceStore = .shared
+    var stageJoin: (MaxIDV2Join, UUID, URL) throws -> Void = { try $0.savePending(id: $1, origin: $2) }
+    var resumeJoin: (UUID, URL) throws -> MaxIDV2Join = { try MaxIDV2Join.resume(id: $0, origin: $1) }
+    var savedSession: () -> MaxIDDiscoverySession? = { MacMaxIDDeviceStore.shared.session() }
+    var saveSession: (MaxIDDiscoverySession) -> Void = { MacMaxIDDeviceStore.shared.saveSession($0) }
     /// Deletes an unfinished enrollment's D and W, and its W_node if it has one.
-    var forgetKeys: (UUID, UUID?) async -> Void = { await MacAurotroneIDDeviceStore.forgetKeys(device: $0, node: $1) }
+    var forgetKeys: (UUID, UUID?) async -> Void = { await MacMaxIDDeviceStore.forgetKeys(device: $0, node: $1) }
     var now: () -> Date = { Date() }
     var sleep: (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     /// Saves the device, selects it for the operator route and starts its node (none for a member).
-    var install: (MacAurotroneIDDevice, AurotroneIDDiscoverySession) -> Void
+    var install: (MacMaxIDDevice, MaxIDDiscoverySession) -> Void
 }
 
-/// Sign-in-first Aurotrone ID enrollment: sign in, pick a auro, then become its owner device by
+/// Sign-in-first Max ID enrollment: sign in, pick a auro, then become its owner device by
 /// approval from another owner device or with the recovery kit, or another device of a member's
 /// account by approval from one of their devices or the owner; or join with an owner's invite link.
 /// Node invitations are delegated to the headless node path unchanged.
 @MainActor
-final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
+final class OnboardingMaxIDSignInService: OnboardingMaxIDService {
     /// Sign-in-first enrollment and node invitations both need the packaged native transport.
     var unavailableReason: String? {
         self.nodeInvitations.unavailableReason
@@ -83,31 +83,31 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
     var accountUnavailableReason: String? {
         if let unavailableReason { return unavailableReason }
         return self.configuration == nil
-            ? "Aurotrone ID sign-in isn’t set up in this build. You can use a node invitation instead." : nil
+            ? "Max ID sign-in isn’t set up in this build. You can use a node invitation instead." : nil
     }
 
-    private let configuration: MacAurotroneIDConfiguration?
-    private let environment: OnboardingAurotroneIDSignInEnvironment
+    private let configuration: MacMaxIDConfiguration?
+    private let environment: OnboardingMaxIDSignInEnvironment
     private let nodeInvitations: OnboardingNodeInvitationService
     private let databaseURL: URL
-    private var session: AurotroneIDDiscoverySession?
+    private var session: MaxIDDiscoverySession?
     private var freshLogin = false
     private var idToken: String?
-    private var owned: [AurotroneIDV2Auro] = []
-    private var owner: AurotroneIDV2Auro?
+    private var owned: [MaxIDV2Auro] = []
+    private var owner: MaxIDV2Auro?
     private var request: Task<UUID, Error>?
     private var answer: AsyncStream<Bool>.Continuation?
     private var withdrawal: ApprovalSignal?
-    private var auros: [AurotroneIDDiscoveryAuro] = []
-    private var auro: AurotroneIDDiscoveryAuro?
-    private var approval: Task<(MacAurotroneIDDevice, AurotroneIDDiscoverySession), Error>?
+    private var auros: [MaxIDDiscoveryAuro] = []
+    private var auro: MaxIDDiscoveryAuro?
+    private var approval: Task<(MacMaxIDDevice, MaxIDDiscoverySession), Error>?
     /// The current attempt's code and the person's answer (nil until they compare).
-    private var compare: (step: OnboardingAurotroneIDStep, answer: ApprovalSignal)?
+    private var compare: (step: OnboardingMaxIDStep, answer: ApprovalSignal)?
     /// A pasted invite link, held until the person asks to join or leaves the step.
-    private var invite: AurotroneIDInviteLink?
-    private var invitationV2: AurotroneIDV2Invitation?
+    private var invite: MaxIDInviteLink?
+    private var invitationV2: MaxIDV2Invitation?
     /// The member request this sheet waits on.
-    private var pending: MacAurotroneIDPendingJoin?
+    private var pending: MacMaxIDPendingJoin?
     /// How often a pending member request looks for the owner's approval.
     static let memberPollInterval = Duration.seconds(5)
 
@@ -123,31 +123,31 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
     }
 
     convenience init() {
-        let configuration = MacAurotroneIDConfiguration.current()
-        let signIn = configuration.map { MacAurotroneIDSignIn(configuration: $0) }
+        let configuration = MacMaxIDConfiguration.current()
+        let signIn = configuration.map { MacMaxIDSignIn(configuration: $0) }
         self.init(
             configuration: configuration,
-            databaseURL: MacAurotroneIDDeviceStore.shared.databaseURL,
+            databaseURL: MacMaxIDDeviceStore.shared.databaseURL,
             nodeInvitations: OnboardingNodeInvitationService(),
             environment: .init(
                 signIn: { freshLogin in
-                    guard let signIn else { throw MacAurotroneIDSignInError.refused }
+                    guard let signIn else { throw MacMaxIDSignInError.refused }
                     return try await signIn.signIn(freshLogin: freshLogin)
                 },
                 cancelSignIn: { signIn?.cancel() },
                 describeNode: { try await MacNodeModeCoordinator.shared.openAuroIDEnrollmentDescription() },
                 install: { device, session in
-                    let store = MacAurotroneIDDeviceStore.shared
+                    let store = MacMaxIDDeviceStore.shared
                     let previous = store.load()
                     store.save(device)
                     store.saveSession(session)
-                    MacAurotroneIDOperatorRoute.shared.stop()
+                    MacMaxIDOperatorRoute.shared.stop()
                     let invalidation: Task<Void, Never>?
                     if let target = store.nodeTarget(device) {
-                        invalidation = MacNodeModeCoordinator.shared.selectAurotroneIDTarget(target)
+                        invalidation = MacNodeModeCoordinator.shared.selectMaxIDTarget(target)
                     } else {
                         if let nodeID = previous?.nodeEnrollmentID {
-                            MacNodeModeCoordinator.shared.deselectAurotroneIDTarget(enrollmentID: nodeID)
+                            MacNodeModeCoordinator.shared.deselectMaxIDTarget(enrollmentID: nodeID)
                         }
                         invalidation = nil
                     }
@@ -159,7 +159,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
                             await invalidation?.value
                             let current = store.load()
                             guard current?.deviceEnrollmentID != previous.deviceEnrollmentID else { return }
-                            await MacAurotroneIDDeviceStore.forgetKeys(
+                            await MacMaxIDDeviceStore.forgetKeys(
                                 device: previous.deviceEnrollmentID,
                                 node: previous.nodeEnrollmentID == current?.nodeEnrollmentID ? nil : previous
                                     .nodeEnrollmentID)
@@ -169,10 +169,10 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
     }
 
     init(
-        configuration: MacAurotroneIDConfiguration?,
+        configuration: MacMaxIDConfiguration?,
         databaseURL: URL,
         nodeInvitations: OnboardingNodeInvitationService,
-        environment: OnboardingAurotroneIDSignInEnvironment)
+        environment: OnboardingMaxIDSignInEnvironment)
     {
         self.configuration = configuration
         self.databaseURL = databaseURL
@@ -180,7 +180,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         self.environment = environment
     }
 
-    func start(_ intent: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
+    func start(_ intent: OnboardingMaxIDIntent) async throws -> OnboardingMaxIDStep {
         self.cancel()
         switch intent {
         case .joinNode: return try await self.nodeInvitations.start(.joinNode)
@@ -194,7 +194,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         }
     }
 
-    func perform(_ action: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
+    func perform(_ action: OnboardingMaxIDAction) async throws -> OnboardingMaxIDStep {
         if let step = try await self.performRecovery(action) { return step }
         if let step = try await self.performMemberJoin(action) { return step }
         switch action {
@@ -262,11 +262,11 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         self.freshLogin = false
     }
 
-    private func discovery(_ configuration: MacAurotroneIDConfiguration) -> AurotroneIDDiscoveryAccount {
+    private func discovery(_ configuration: MacMaxIDConfiguration) -> MaxIDDiscoveryAccount {
         .init(origin: configuration.discoveryOrigin, http: self.environment.discovery(configuration))
     }
 
-    private func selectAuro(_ id: String) throws -> OnboardingAurotroneIDStep {
+    private func selectAuro(_ id: String) throws -> OnboardingMaxIDStep {
         self.cancelRequest()
         self.owner = self.owned.first { $0.auroID == id }
         if let owner {
@@ -282,7 +282,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         return .chooseApproval(auro: auro.hostname, device: self.environment.deviceName())
     }
 
-    private func performRecovery(_ action: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep? {
+    private func performRecovery(_ action: OnboardingMaxIDAction) async throws -> OnboardingMaxIDStep? {
         switch action {
         case .resumeV2:
             return try await self.resumeV2()
@@ -306,7 +306,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
             return try await self.startApproval(
                 action, owner: owner, configuration: configuration, session: session, idToken: idToken)
         case let .confirmCode(matches):
-            guard let answer, let request else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+            guard let answer, let request else { throw MaxIDNodeEnrollmentError.notAdmitted }
             self.answer = nil
             defer { self.withdrawal = nil }
             answer.yield(matches)
@@ -317,7 +317,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
                 return try self.installRecovery(id, session: session)
             } catch {
                 self.request = nil
-                if !matches, !(error is AurotroneIDV2Enrollment.Withdrawn) {
+                if !matches, !(error is MaxIDV2Enrollment.Withdrawn) {
                     return .outstandingV2(auro: owner.hostname)
                 }
                 return try self.enrollmentProblem(error, owner: owner)
@@ -338,15 +338,15 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
     }
 
     private func startApproval(
-        _ action: OnboardingAurotroneIDAction,
-        owner: AurotroneIDV2Auro,
-        configuration: MacAurotroneIDConfiguration,
-        session: AurotroneIDDiscoverySession,
-        idToken: String) async throws -> OnboardingAurotroneIDStep?
+        _ action: OnboardingMaxIDAction,
+        owner: MaxIDV2Auro,
+        configuration: MacMaxIDConfiguration,
+        session: MaxIDDiscoverySession,
+        idToken: String) async throws -> OnboardingMaxIDStep?
     {
-        let approver: OnboardingAurotroneIDStep.Approver
+        let approver: OnboardingMaxIDStep.Approver
         if case .askOwner = action {
-            guard owner.memberRole != nil else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+            guard owner.memberRole != nil else { throw MaxIDNodeEnrollmentError.notAdmitted }
             approver = .auroOwner
         } else {
             approver = owner.memberRole == nil ? .ownerDevice : .memberDevice
@@ -400,20 +400,20 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         self.answer = nil
     }
 
-    private func enrollmentProblem(_ error: Error, owner: AurotroneIDV2Auro) throws -> OnboardingAurotroneIDStep {
+    private func enrollmentProblem(_ error: Error, owner: MaxIDV2Auro) throws -> OnboardingMaxIDStep {
         try Task.checkCancellation()
-        if let withdrawn = error as? AurotroneIDV2Enrollment.Withdrawn {
+        if let withdrawn = error as? MaxIDV2Enrollment.Withdrawn {
             if let id = withdrawn.stagedID { self.environment.store.clearPendingRecovery(id) }
             return .requestV2(auro: owner.hostname, member: owner.memberRole != nil)
         }
         if let pending = self.environment.store.pendingRecovery() {
-            if error as? AurotroneIDOwnerEnrollmentError == .denied {
+            if error as? MaxIDOwnerEnrollmentError == .denied {
                 self.environment.store.clearPendingRecovery(pending.deviceEnrollmentID)
             } else {
                 return .pendingV2(auro: pending.hostname)
             }
         }
-        if error as? AurotroneIDNodeEnrollmentError == .discoveryRejected(401) {
+        if error as? MaxIDNodeEnrollmentError == .discoveryRejected(401) {
             self.cancel()
             self.freshLogin = true
             return .signIn
@@ -421,29 +421,29 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         return try Self.requestProblem(error, hostname: owner.hostname)
     }
 
-    static func requestProblem(_ error: Error, hostname: String) throws -> OnboardingAurotroneIDStep {
+    static func requestProblem(_ error: Error, hostname: String) throws -> OnboardingMaxIDStep {
         switch error {
-        case AurotroneIDNodeEnrollmentError.discoveryRejected(409): return .outstandingV2(auro: hostname)
-        case AurotroneIDOwnerEnrollmentError.denied: return .problem(.denied(auro: hostname))
-        case AurotroneIDOwnerEnrollmentError.wrongKit, AurotroneIDOwnerEnrollmentError.kitInvalid:
+        case MaxIDNodeEnrollmentError.discoveryRejected(409): return .outstandingV2(auro: hostname)
+        case MaxIDOwnerEnrollmentError.denied: return .problem(.denied(auro: hostname))
+        case MaxIDOwnerEnrollmentError.wrongKit, MaxIDOwnerEnrollmentError.kitInvalid:
             return .problem(.kitInvalid(auro: hostname))
-        case AurotroneIDNodeEnrollmentError.timeout, AurotroneIDNodeEnrollmentError.discoveryRejected(404):
+        case MaxIDNodeEnrollmentError.timeout, MaxIDNodeEnrollmentError.discoveryRejected(404):
             return .problem(.expired(auro: hostname))
         default: throw error
         }
     }
 
     private func enroll(
-        _ owner: AurotroneIDV2Auro,
-        _ configuration: MacAurotroneIDConfiguration,
-        _ session: AurotroneIDDiscoverySession,
+        _ owner: MaxIDV2Auro,
+        _ configuration: MacMaxIDConfiguration,
+        _ session: MaxIDDiscoverySession,
         _ token: String,
         kit: String?,
         askOwner: Bool = false,
         withdrawing: @Sendable () -> Bool = { false },
         confirm: @Sendable (String) async throws -> Bool) async throws -> UUID
     {
-        let enrollment = try AurotroneIDV2Enrollment(auro: owner, relayURL: configuration.relayURL)
+        let enrollment = try MaxIDV2Enrollment(auro: owner, relayURL: configuration.relayURL)
         let store = self.environment.store
         return try await enrollment.enroll(
             kit: kit,
@@ -455,7 +455,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
             databaseURL: self.databaseURL,
             confirm: confirm,
             onStaged: { id, previous in
-                let device = MacAurotroneIDDevice(
+                let device = MacMaxIDDevice(
                     hostname: owner.hostname,
                     auroID: owner.auroID,
                     discoveryOrigin: configuration.discoveryOrigin,
@@ -469,10 +469,10 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
             })
     }
 
-    private func resumeV2() async throws -> OnboardingAurotroneIDStep {
+    private func resumeV2() async throws -> OnboardingMaxIDStep {
         guard let configuration, let device = self.environment.store.pendingRecovery(),
               device.discoveryOrigin == configuration.discoveryOrigin
-        else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+        else { throw MaxIDNodeEnrollmentError.notAdmitted }
         let tokens = try await self.environment.signIn(true)
         let discovery = self.discovery(configuration)
         let session = try await discovery.createSession(idToken: tokens.idToken, refreshToken: tokens.refreshToken)
@@ -482,7 +482,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
             try await self.environment.confirmRecovery(device, self.databaseURL, session.accountID)
         } catch {
             try Task.checkCancellation()
-            guard !(error is CancellationError), !(error is AurotroneIDNodeEnrollmentError) else { throw error }
+            guard !(error is CancellationError), !(error is MaxIDNodeEnrollmentError) else { throw error }
             let route = try await discovery.signedRoute(auroID: device.auroID)
             guard let next = try await self.advanceRecovery(device, route: route) else { throw error }
             try await self.environment.confirmRecovery(next, self.databaseURL, session.accountID)
@@ -491,7 +491,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         return try self.installRecovery(device.deviceEnrollmentID, session: session)
     }
 
-    private func advanceRecovery(_ device: MacAurotroneIDDevice, route: String) async throws -> MacAurotroneIDDevice? {
+    private func advanceRecovery(_ device: MacMaxIDDevice, route: String) async throws -> MacMaxIDDevice? {
         try Task.checkCancellation()
         guard self.environment.store.pendingRecovery() == device else { throw CancellationError() }
         let id = try await self.environment.updateRecovery(device, self.databaseURL, route)
@@ -502,18 +502,18 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
             try self.environment.store.stageRecovery(next, replacing: device.deviceEnrollmentID)
             return next
         } catch {
-            AurotroneIDV2Credential.forget(enrollmentID: id)
+            MaxIDV2Credential.forget(enrollmentID: id)
             throw error
         }
     }
 
-    private func installRecovery(_ id: UUID, session: AurotroneIDDiscoverySession) throws -> OnboardingAurotroneIDStep {
+    private func installRecovery(_ id: UUID, session: MaxIDDiscoverySession) throws -> OnboardingMaxIDStep {
         try Task.checkCancellation()
         guard let device = self.environment.store.pendingRecovery(), device.deviceEnrollmentID == id else {
-            throw AurotroneIDNodeEnrollmentError.notAdmitted
+            throw MaxIDNodeEnrollmentError.notAdmitted
         }
         if let account = device.memberAccountID, !account.utf8.elementsEqual(session.accountID.utf8) {
-            throw AurotroneIDNodeEnrollmentError.notAdmitted
+            throw MaxIDNodeEnrollmentError.notAdmitted
         }
         self.idToken = nil
         self.environment.install(device, session)
@@ -527,10 +527,10 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         return .connectedV2(auro: device.hostname)
     }
 
-    private func signIn() async throws -> OnboardingAurotroneIDStep {
+    private func signIn() async throws -> OnboardingMaxIDStep {
         guard let configuration else { throw CocoaError(.featureUnsupported) }
-        let tokens: AurotroneIDIssuerTokens
-        do { tokens = try await self.environment.signIn(self.freshLogin) } catch MacAurotroneIDSignInError.cancelled {
+        let tokens: MaxIDIssuerTokens
+        do { tokens = try await self.environment.signIn(self.freshLogin) } catch MacMaxIDSignInError.cancelled {
             return .signIn
         } catch {
             return .problem(.signInFailed)
@@ -546,7 +546,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         return try await self.refreshAuros()
     }
 
-    private func refreshAuros() async throws -> OnboardingAurotroneIDStep {
+    private func refreshAuros() async throws -> OnboardingMaxIDStep {
         guard let configuration, let session else { return .signIn }
         let discovery = self.discovery(configuration)
         let owned = try await self.v2Auros(discovery, session: session)
@@ -574,12 +574,12 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
     /// Discovery answers 404 here only while it mounts no v2 routes. A Mac that already holds a v2
     /// auro needs those routes, so the v1 list never stands in for them.
     private func v2Auros(
-        _ discovery: AurotroneIDDiscoveryAccount,
-        session: AurotroneIDDiscoverySession) async throws -> [AurotroneIDV2Auro]
+        _ discovery: MaxIDDiscoveryAccount,
+        session: MaxIDDiscoverySession) async throws -> [MaxIDV2Auro]
     {
         do {
             return try await discovery.accessibleAuros(session)
-        } catch AurotroneIDNodeEnrollmentError.discoveryRejected(404) where !self.environment.store.holdsV2 {
+        } catch MaxIDNodeEnrollmentError.discoveryRejected(404) where !self.environment.store.holdsV2 {
             return []
         }
     }
@@ -587,14 +587,14 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
     /// Generates D and W for this attempt in this process's Keychain items, and W_node for an owner
     /// device. A member device has no node.
     private func newDevice(
-        _ auro: AurotroneIDDiscoveryAuro,
-        configuration: MacAurotroneIDConfiguration,
-        approval: MacAurotroneIDDevice.Approval,
-        session: AurotroneIDDiscoverySession) async throws -> (MacAurotroneIDDevice, AurotroneIDOwnerDeviceKeys)
+        _ auro: MaxIDDiscoveryAuro,
+        configuration: MacMaxIDConfiguration,
+        approval: MacMaxIDDevice.Approval,
+        session: MaxIDDiscoverySession) async throws -> (MacMaxIDDevice, MaxIDOwnerDeviceKeys)
     {
         let member = auro.relationship != "owner"
         let nodeID = member ? nil : UUID()
-        let device = MacAurotroneIDDevice(
+        let device = MacMaxIDDevice(
             hostname: auro.hostname,
             auroID: auro.id,
             discoveryOrigin: configuration.discoveryOrigin,
@@ -603,18 +603,18 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
             approvedWith: approval,
             memberAccountID: member ? session.accountID : nil)
         let store = self.environment.keyStore
-        var node: AurotroneIDNodeIdentity?
-        if let nodeID { node = try await AurotroneIDNodeIdentity.loadOrCreate(store: store(nodeID, .node)) }
-        let keys = try await AurotroneIDOwnerDeviceKeys(
-            device: AurotroneIDNodeIdentity.loadOrCreate(store: store(device.deviceEnrollmentID, .device)),
-            peer: AurotroneIDNodeIdentity.loadOrCreate(store: store(device.deviceEnrollmentID, .devicePeer)),
+        var node: MaxIDNodeIdentity?
+        if let nodeID { node = try await MaxIDNodeIdentity.loadOrCreate(store: store(nodeID, .node)) }
+        let keys = try await MaxIDOwnerDeviceKeys(
+            device: MaxIDNodeIdentity.loadOrCreate(store: store(device.deviceEnrollmentID, .device)),
+            peer: MaxIDNodeIdentity.loadOrCreate(store: store(device.deviceEnrollmentID, .devicePeer)),
             node: node)
         return (device, keys)
     }
 
     private func client(
-        _ device: MacAurotroneIDDevice,
-        configuration: MacAurotroneIDConfiguration) -> AurotroneIDOwnerEnrollmentClient
+        _ device: MacMaxIDDevice,
+        configuration: MacMaxIDConfiguration) -> MaxIDOwnerEnrollmentClient
     {
         .init(
             discoveryOrigin: configuration.discoveryOrigin,
@@ -629,7 +629,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         String(self.environment.deviceName().prefix(64))
     }
 
-    private func approveFromDevice() async throws -> OnboardingAurotroneIDStep {
+    private func approveFromDevice() async throws -> OnboardingMaxIDStep {
         guard let configuration, let session, let auro else { throw CocoaError(.featureUnsupported) }
         self.approval?.cancel()
         let member = auro.relationship != "owner"
@@ -665,7 +665,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         do {
             var iterator = codes.stream.makeAsyncIterator()
             guard let code = try await iterator.next() else { throw CancellationError() }
-            let step = OnboardingAurotroneIDStep.deviceCompareCode(
+            let step = OnboardingMaxIDStep.deviceCompareCode(
                 auro: auro.hostname,
                 device: self.environment.deviceName(),
                 code: Self.spaced(code),
@@ -679,7 +679,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         }
     }
 
-    private func confirmCode(_ matches: Bool) throws -> OnboardingAurotroneIDStep {
+    private func confirmCode(_ matches: Bool) throws -> OnboardingMaxIDStep {
         guard let compare, case let .deviceCompareCode(auro, device, code, url, _, member) = compare.step else {
             throw CocoaError(.featureUnsupported)
         }
@@ -689,7 +689,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
             auro: auro, device: device, code: code, approvalURL: url, confirmed: matches, member: member)
     }
 
-    private func awaitApproval() async throws -> OnboardingAurotroneIDStep {
+    private func awaitApproval() async throws -> OnboardingMaxIDStep {
         guard let approval, let auro else { throw CocoaError(.featureUnsupported) }
         do {
             let (device, session) = try await approval.value
@@ -704,7 +704,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         }
     }
 
-    private func useRecoveryKit(_ text: String) async throws -> OnboardingAurotroneIDStep {
+    private func useRecoveryKit(_ text: String) async throws -> OnboardingMaxIDStep {
         guard let configuration, let session, let auro else { throw CocoaError(.featureUnsupported) }
         let description = try await self.environment.describeNode()
         let (device, keys) = try await self.newDevice(
@@ -720,8 +720,8 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         return self.finish(device, session: session, approvedWith: "Approved with your recovery kit")
     }
 
-    private func finish(_ device: MacAurotroneIDDevice, session: AurotroneIDDiscoverySession, approvedWith: String)
-        -> OnboardingAurotroneIDStep
+    private func finish(_ device: MacMaxIDDevice, session: MaxIDDiscoverySession, approvedWith: String)
+        -> OnboardingMaxIDStep
     {
         self.environment.install(device, session)
         if device.memberRole != nil {
@@ -730,8 +730,8 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         return .ownerConnected(auro: device.hostname, device: self.environment.deviceName(), approvedWith: approvedWith)
     }
 
-    private func problem(_ error: Error, auro: AurotroneIDDiscoveryAuro) throws -> OnboardingAurotroneIDStep {
-        switch error as? AurotroneIDOwnerEnrollmentError {
+    private func problem(_ error: Error, auro: MaxIDDiscoveryAuro) throws -> OnboardingMaxIDStep {
+        switch error as? MaxIDOwnerEnrollmentError {
         case .denied, .handoffInvalid: return .problem(.denied(auro: auro.hostname))
         case .kitInvalid, .wrongKit: return .problem(.kitInvalid(auro: auro.hostname))
         case .expired: return .problem(.expired(auro: auro.hostname))
@@ -743,7 +743,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
 
     /// The member-join actions, and the approval wait and retry while a member request is pending;
     /// nil for every other action.
-    private func performMemberJoin(_ action: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep? {
+    private func performMemberJoin(_ action: OnboardingMaxIDAction) async throws -> OnboardingMaxIDStep? {
         switch action {
         case .joinWithInvite:
             self.approval?.cancel()
@@ -773,7 +773,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
 
     /// The saved member request of this account, if any. The wait checks admission before it
     /// treats an old request as expired: an owner may have approved it while this Mac was closed.
-    private func resumeJoin(session: AurotroneIDDiscoverySession) async -> OnboardingAurotroneIDStep? {
+    private func resumeJoin(session: MaxIDDiscoverySession) async -> OnboardingMaxIDStep? {
         guard let join = self.environment.store.pendingJoin(),
               join.accountID.utf8.elementsEqual(session.accountID.utf8),
               join.discoveryOrigin == self.configuration?.discoveryOrigin,
@@ -785,27 +785,27 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         return .memberPending(auro: join.hostname, device: self.environment.deviceName(), code: join.comparisonCode)
     }
 
-    private func pasteInvite() -> OnboardingAurotroneIDStep {
+    private func pasteInvite() -> OnboardingMaxIDStep {
         self.invitationV2 = nil
         self.invite = nil
         guard let session, let text = self.environment.readInviteLink() else { return .problem(.inviteInvalid) }
-        if let link = try? AurotroneIDV2Invitation(text, kind: .member) {
+        if let link = try? MaxIDV2Invitation(text, kind: .member) {
             self.invitationV2 = link
             return .memberRequest(
                 auro: link.hostname, device: self.environment.deviceName(), account: session.email ?? session.accountID)
         }
-        guard let link = try? AurotroneIDInviteLink(text) else { return .problem(.inviteInvalid) }
+        guard let link = try? MaxIDInviteLink(text) else { return .problem(.inviteInvalid) }
         self.invite = link
         return .memberRequest(
             auro: link.hostname, device: self.environment.deviceName(), account: session.email ?? session.accountID)
     }
 
-    private func stageJoin(_ invitation: AurotroneIDV2Invitation) throws -> OnboardingAurotroneIDStep {
+    private func stageJoin(_ invitation: MaxIDV2Invitation) throws -> OnboardingMaxIDStep {
         guard let configuration, let session, self.environment.store.pendingJoin() == nil else {
-            throw AurotroneIDNodeEnrollmentError.notAdmitted
+            throw MaxIDNodeEnrollmentError.notAdmitted
         }
-        let request = try AurotroneIDV2Join(invitation: invitation, accountID: session.accountID, label: self.label())
-        let join = MacAurotroneIDPendingJoin(
+        let request = try MaxIDV2Join(invitation: invitation, accountID: session.accountID, label: self.label())
+        let join = MacMaxIDPendingJoin(
             hostname: invitation.hostname,
             auroID: invitation.auroID,
             rootFingerprint: invitation.bindingDigest,
@@ -822,11 +822,11 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         return .memberPending(auro: join.hostname, device: self.environment.deviceName(), code: request.code)
     }
 
-    private func awaitJoin(_ join: MacAurotroneIDPendingJoin) async throws -> OnboardingAurotroneIDStep {
+    private func awaitJoin(_ join: MacMaxIDPendingJoin) async throws -> OnboardingMaxIDStep {
         guard let configuration, let session, configuration.discoveryOrigin == join.discoveryOrigin,
               session.accountID.utf8.elementsEqual(join.accountID.utf8)
         else {
-            throw AurotroneIDNodeEnrollmentError.notAdmitted
+            throw MaxIDNodeEnrollmentError.notAdmitted
         }
         let discovery = self.discovery(configuration)
         let id = join.deviceEnrollmentID
@@ -834,7 +834,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         guard request.hostname == join.hostname, request.auroID == join.auroID,
               request.accountID == session.accountID, request.code == join.comparisonCode
         else {
-            throw AurotroneIDNodeEnrollmentError.invalidIdentity
+            throw MaxIDNodeEnrollmentError.invalidIdentity
         }
         do {
             if !request.submitted {
@@ -856,7 +856,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
                 {
                     try Task.checkCancellation()
                     guard self.environment.store.pendingJoin() == join else { throw CancellationError() }
-                    let device = MacAurotroneIDDevice(
+                    let device = MacMaxIDDevice(
                         hostname: auro.hostname,
                         auroID: auro.auroID,
                         discoveryOrigin: join.discoveryOrigin,
@@ -867,35 +867,35 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
                         memberAccountID: session.accountID)
                     self.environment.install(device, session)
                     self.environment.store.savePendingJoin(nil)
-                    AurotroneIDV2Join.forgetPending(id: id)
+                    MaxIDV2Join.forgetPending(id: id)
                     self.pending = nil
                     return .memberConnected(
                         auro: auro.hostname, device: self.environment.deviceName(), role: role.capitalized)
                 }
-                if join.expired(now: self.environment.now()) { throw AurotroneIDNodeEnrollmentError.timeout }
+                if join.expired(now: self.environment.now()) { throw MaxIDNodeEnrollmentError.timeout }
                 try await self.environment.sleep(Self.memberPollInterval)
             }
-        } catch AurotroneIDNodeEnrollmentError.discoveryRejected(401) {
+        } catch MaxIDNodeEnrollmentError.discoveryRejected(401) {
             self.session = nil
             self.idToken = nil
             self.freshLogin = true
             return .signIn
-        } catch AurotroneIDOwnerEnrollmentError.denied {
+        } catch MaxIDOwnerEnrollmentError.denied {
             await self.forget(join)
             return .problem(.denied(auro: join.hostname))
-        } catch AurotroneIDNodeEnrollmentError.timeout, AurotroneIDNodeEnrollmentError.discoveryRejected(404),
-            AurotroneIDNodeEnrollmentError.discoveryRejected(410)
+        } catch MaxIDNodeEnrollmentError.timeout, MaxIDNodeEnrollmentError.discoveryRejected(404),
+            MaxIDNodeEnrollmentError.discoveryRejected(410)
         {
             await self.forget(join)
             return .problem(.inviteExpired(auro: join.hostname))
-        } catch AurotroneIDNodeEnrollmentError.discoveryRejected(400) {
+        } catch MaxIDNodeEnrollmentError.discoveryRejected(400) {
             await self.forget(join)
             return .problem(.inviteInvalid)
         }
     }
 
-    private func memberClient(_ deviceID: UUID, configuration: MacAurotroneIDConfiguration)
-        -> AurotroneIDMemberJoinClient
+    private func memberClient(_ deviceID: UUID, configuration: MacMaxIDConfiguration)
+        -> MaxIDMemberJoinClient
     {
         .init(
             discoveryOrigin: configuration.discoveryOrigin,
@@ -906,32 +906,32 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
     /// Creates this Mac's member keys D and W (no node key) and sends the invite redemption. The
     /// pasted invite stays usable until the request is with the auro or Discovery refused it, so a
     /// failed lookup or refusal can be retried with Ask to join.
-    private func requestJoin() async throws -> OnboardingAurotroneIDStep {
+    private func requestJoin() async throws -> OnboardingMaxIDStep {
         guard let configuration, let session, var link = self.invite else { throw CocoaError(.featureUnsupported) }
         let deviceID = UUID()
         let client = self.memberClient(deviceID, configuration: configuration)
         let auroID: String
         do {
             auroID = try await client.auroID(hostname: link.hostname, session: session)
-        } catch AurotroneIDNodeEnrollmentError.wrongHost {
+        } catch MaxIDNodeEnrollmentError.wrongHost {
             return .problem(.inviteInvalid)
         }
         guard !self.environment.store.requiresV2(hostname: link.hostname, auroID: auroID) else {
             return .problem(.inviteInvalid)
         }
         let store = self.environment.keyStore
-        let device: AurotroneIDNodeIdentity
-        let peer: AurotroneIDNodeIdentity
+        let device: MaxIDNodeIdentity
+        let peer: MaxIDNodeIdentity
         do {
-            device = try await AurotroneIDNodeIdentity.loadOrCreate(store: store(deviceID, .device))
-            peer = try await AurotroneIDNodeIdentity.loadOrCreate(store: store(deviceID, .devicePeer))
+            device = try await MaxIDNodeIdentity.loadOrCreate(store: store(deviceID, .device))
+            peer = try await MaxIDNodeIdentity.loadOrCreate(store: store(deviceID, .devicePeer))
             // Nothing reaches the auro until D and W are bound: a failure here can be retried.
             try await client.bind(session: session, device: device, peer: peer, label: self.label())
         } catch {
             await self.environment.forgetKeys(deviceID, nil)
             throw error
         }
-        let join = MacAurotroneIDPendingJoin(
+        let join = MacMaxIDPendingJoin(
             hostname: link.hostname,
             auroID: auroID,
             rootFingerprint: link.rootFingerprint,
@@ -945,11 +945,11 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
     /// Saves the request, then mails the redemption. A refusal forgets it; an uncertain answer keeps
     /// waiting on it.
     private func sendJoin(
-        _ join: MacAurotroneIDPendingJoin,
-        link: inout AurotroneIDInviteLink,
-        keys: (device: AurotroneIDNodeIdentity, peer: AurotroneIDNodeIdentity),
-        client: AurotroneIDMemberJoinClient,
-        session: AurotroneIDDiscoverySession) async throws -> OnboardingAurotroneIDStep
+        _ join: MacMaxIDPendingJoin,
+        link: inout MaxIDInviteLink,
+        keys: (device: MaxIDNodeIdentity, peer: MaxIDNodeIdentity),
+        client: MaxIDMemberJoinClient,
+        session: MaxIDDiscoverySession) async throws -> OnboardingMaxIDStep
     {
         // Saved before the redemption is sent: a lost answer or a closed window may follow
         // Discovery's acceptance, and only these keys can then be admitted.
@@ -964,14 +964,14 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
                 device: keys.device,
                 peer: keys.peer,
                 label: self.label())
-        } catch let AurotroneIDNodeEnrollmentError.discoveryRejected(status) {
+        } catch let MaxIDNodeEnrollmentError.discoveryRejected(status) {
             // Discovery refused the request outright: nothing reached the auro.
             await self.forget(join)
             if status == 400 {
                 self.invite = nil
                 return .problem(.inviteInvalid)
             }
-            throw AurotroneIDNodeEnrollmentError.discoveryRejected(status)
+            throw MaxIDNodeEnrollmentError.discoveryRejected(status)
         } catch is CancellationError {
             throw CancellationError()
         } catch {
@@ -985,13 +985,13 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
     /// Polls until the auro's verified snapshot lists this Mac's W as a member, then installs it
     /// with the invite's role and no node. An ended Discovery session asks for sign-in and keeps
     /// the request.
-    private func awaitMemberApproval() async throws -> OnboardingAurotroneIDStep {
+    private func awaitMemberApproval() async throws -> OnboardingMaxIDStep {
         guard let configuration, let session, let join = self.pending else { throw CocoaError(.featureUnsupported) }
         let client = self.memberClient(join.deviceEnrollmentID, configuration: configuration)
-        let peer = try await AurotroneIDNodeIdentity.loadOrCreate(
+        let peer = try await MaxIDNodeIdentity.loadOrCreate(
             store: self.environment.keyStore(join.deviceEnrollmentID, .devicePeer))
         while true {
-            let joined: AurotroneIDMemberJoined?
+            let joined: MaxIDMemberJoined?
             do {
                 joined = try await client.admitted(
                     hostname: join.hostname,
@@ -999,13 +999,13 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
                     rootFingerprint: join.rootFingerprint,
                     session: session,
                     peer: peer)
-            } catch AurotroneIDNodeEnrollmentError.discoveryRejected(401) {
+            } catch MaxIDNodeEnrollmentError.discoveryRejected(401) {
                 self.session = nil
                 return .signIn
             }
             try Task.checkCancellation()
             if let joined {
-                let device = MacAurotroneIDDevice(
+                let device = MacMaxIDDevice(
                     hostname: joined.hostname,
                     auroID: joined.auroID,
                     discoveryOrigin: join.discoveryOrigin,
@@ -1035,7 +1035,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         await self.forget(join)
     }
 
-    private func forget(_ join: MacAurotroneIDPendingJoin) async {
+    private func forget(_ join: MacMaxIDPendingJoin) async {
         guard self.environment.store.pendingJoin() == join else { return }
         self.pending = nil
         self.environment.store.savePendingJoin(nil)
@@ -1060,7 +1060,7 @@ final class OnboardingAurotroneIDSignInService: OnboardingAurotroneIDService {
         defer { try? file.close() }
         let limit = 32768
         guard let data = try file.read(upToCount: limit + 1), data.count <= limit,
-              let text = String(bytes: data, encoding: .utf8) else { throw AurotroneIDOwnerEnrollmentError.kitInvalid }
+              let text = String(bytes: data, encoding: .utf8) else { throw MaxIDOwnerEnrollmentError.kitInvalid }
         return text
     }
 

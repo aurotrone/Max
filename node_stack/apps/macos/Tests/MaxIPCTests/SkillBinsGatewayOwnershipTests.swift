@@ -1,8 +1,8 @@
 import ConcurrencyExtras
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.testWaitLimit)
 @MainActor

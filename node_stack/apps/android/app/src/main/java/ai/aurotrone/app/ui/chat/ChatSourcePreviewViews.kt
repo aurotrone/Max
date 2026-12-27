@@ -1,9 +1,9 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.gateway.GatewayLoadedImage
-import ai.aurotrone.app.gateway.GatewaySourcePreviewConfig
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.gateway.GatewayLoadedImage
+import ai.max.app.gateway.GatewaySourcePreviewConfig
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.design.AuroTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll

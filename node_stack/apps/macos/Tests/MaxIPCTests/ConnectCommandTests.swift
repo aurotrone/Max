@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-@testable import AurotroneKit
-@testable import AurotroneMacCLI
+@testable import MaxKit
+@testable import MaxMacCLI
 
 private final class CLIConnectAuthRecorder: @unchecked Sendable {
     private let lock = NSLock()

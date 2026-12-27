@@ -1,10 +1,10 @@
 import AVFAudio
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import Testing
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct TalkMicrophoneMuteTests {

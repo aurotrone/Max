@@ -31,7 +31,7 @@ actor PortGuardian {
     /// union; this map only retains exact teardown receipts for the current process.
     private var ownRecords: [Int32: Record] = [:]
     private var spawnReservations: Set<UUID> = []
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "portguard")
+    private let logger = Logger(subsystem: "ai.max", category: "portguard")
     private let recordStoreFactory: @Sendable () throws -> PortGuardianRecordStore
     private let postSpawnCompatibilityCheck: @Sendable () throws -> Void
     #if DEBUG
@@ -227,7 +227,7 @@ actor PortGuardian {
         // ppid 1 means the owner died. A current-app child is reapable only after
         // its exact receipt was relinquished; planTunnelReap protects active ones.
         if process.parentPid == 1 || process.parentPid == currentAppPID { return .reap }
-        // Any other live parent may be a concurrent Aurotrone instance (prod + dev).
+        // Any other live parent may be a concurrent Max instance (prod + dev).
         return .keep
     }
 
@@ -396,7 +396,7 @@ actor PortGuardian {
         hostsLocalGateway: Bool = false) async -> [PortReport]
     {
         guard mode != .unconfigured else { return [] }
-        let root = AurotroneConfigFile.loadDict()
+        let root = MaxConfigFile.loadDict()
         var ports: [(port: Int, mode: AppState.ConnectionMode)] = []
         if mode == .remote, GatewayRemoteConfig.resolveTransport(root: root) == .ssh {
             let tunnelPort = activeTunnelPort.map(Int.init) ?? RemotePortTunnel.localPort(root: root)
@@ -508,7 +508,7 @@ actor PortGuardian {
         case .local: "Gateway websocket (node/tsx)"
         case .unconfigured: "Gateway not configured"
         }
-        let expectedCommands = ["node", "aurotrone", "tsx", "pnpm", "bun"]
+        let expectedCommands = ["node", "max", "tsx", "pnpm", "bun"]
 
         if listeners.isEmpty {
             let text = "Nothing is listening on \(port) (\(expectedDesc))."
@@ -566,9 +566,9 @@ actor PortGuardian {
     }
 
     private nonisolated static func openRecordStore() throws -> PortGuardianRecordStore {
-        if let application = self.legacyAurotroneAppProcess() {
+        if let application = self.legacyMaxAppProcess() {
             throw PortGuardianStoreError(
-                "Quit older Aurotrone app copies (pid \(application.processIdentifier), " +
+                "Quit older Max app copies (pid \(application.processIdentifier), " +
                     "\(application.bundleIdentifier ?? "unknown")) before opening the SQLite PortGuardian ledger")
         }
         let legacyURL = PortGuardianRecordStore.liveLegacyRecordURL
@@ -588,15 +588,15 @@ actor PortGuardian {
     }
 
     private nonisolated static func requirePostSpawnCompatibility() throws {
-        if let application = self.legacyAurotroneAppProcess() {
+        if let application = self.legacyMaxAppProcess() {
             throw PortGuardianStoreError(
-                "Older Aurotrone app (pid \(application.processIdentifier), " +
+                "Older Max app (pid \(application.processIdentifier), " +
                     "\(application.bundleIdentifier ?? "unknown")) appeared after tunnel preflight; " +
                     "SSH launch cancelled")
         }
         guard !FileManager.default.fileExists(atPath: PortGuardianRecordStore.liveLegacyRecordURL.path) else {
             throw PortGuardianStoreError(
-                "Older Aurotrone storage appeared after tunnel preflight; SSH launch cancelled")
+                "Older Max storage appeared after tunnel preflight; SSH launch cancelled")
         }
     }
 
@@ -638,7 +638,7 @@ actor PortGuardian {
 
     /// Old app builds can create the JSON ledger after startup. The signed marker
     /// distinguishes those writers without blocking aligned copies.
-    private nonisolated static func legacyAurotroneAppProcess() -> NSRunningApplication? {
+    private nonisolated static func legacyMaxAppProcess() -> NSRunningApplication? {
         let currentPID = ProcessInfo.processInfo.processIdentifier
         return NSWorkspace.shared.runningApplications.first { application in
             guard application.processIdentifier != currentPID else { return false }
@@ -673,7 +673,7 @@ actor PortGuardian {
               let signedHash = (information as NSDictionary)[kSecCodeInfoUnique] as? Data,
               self.codeDirectoryHashesMatch(running: runningHash, signed: signedHash),
               let securedInfo = (information as NSDictionary)[kSecCodeInfoPList] as? NSDictionary,
-              let version = securedInfo["AurotronePortGuardianStorageVersion"] as? NSNumber
+              let version = securedInfo["MaxPortGuardianStorageVersion"] as? NSNumber
         else { return nil }
         return version.intValue
     }
@@ -688,7 +688,7 @@ actor PortGuardian {
         storageVersion: Int?) -> Bool
     {
         guard let bundleIdentifier,
-              bundleIdentifier == "ai.aurotrone.mac" || bundleIdentifier.hasPrefix("ai.aurotrone.mac.")
+              bundleIdentifier == "ai.max.mac" || bundleIdentifier.hasPrefix("ai.max.mac.")
         else { return false }
         return (storageVersion ?? 0) < self.portGuardianStorageVersion
     }

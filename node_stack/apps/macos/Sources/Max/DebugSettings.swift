@@ -78,7 +78,7 @@ struct DebugSettings: View {
 
                 Text(String(
                     format: String(localized: """
-                    When enabled, Aurotrone won't install or manage %@. \
+                    When enabled, Max won't install or manage %@. \
                     It will only attach to an existing Gateway.
                     """),
                     gatewayLaunchdLabel))
@@ -200,7 +200,7 @@ struct DebugSettings: View {
                     Button("Copy sample URL") {
                         let msg = "Hello from deep link"
                         let encoded = msg.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? msg
-                        let url = "aurotrone://agent?message=\(encoded)&key=\(key)"
+                        let url = "max://agent?message=\(encoded)&key=\(key)"
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(url, forType: .string)
                     }
@@ -208,7 +208,7 @@ struct DebugSettings: View {
                     Spacer(minLength: 0)
                 }
 
-                Text("Deep links (aurotrone://…) are always enabled; the key controls unattended runs.")
+                Text("Deep links (max://…) are always enabled; the key controls unattended runs.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
 
@@ -268,7 +268,7 @@ struct DebugSettings: View {
 
                         Toggle("Write rolling diagnostics log (JSONL)", isOn: self.$diagnosticsFileLogEnabled)
                             .toggleStyle(.checkbox)
-                            .help("Local rotating log: ~/Library/Logs/Aurotrone/. Enable only for debugging.")
+                            .help("Local rotating log: ~/Library/Logs/Max/. Enable only for debugging.")
 
                         HStack(spacing: 8) {
                             Button("Open folder") {
@@ -376,10 +376,10 @@ struct DebugSettings: View {
         Section("Paths") {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Aurotrone project root")
+                    Text("Max project root")
                         .font(.caption.weight(.semibold))
                     HStack(spacing: 8) {
-                        TextField("Path to aurotrone repo", text: self.$gatewayRootInput)
+                        TextField("Path to max repo", text: self.$gatewayRootInput)
                             .textFieldStyle(.roundedBorder)
                             .font(.caption.monospaced())
                             .onSubmit { self.saveRelayRoot() }
@@ -387,7 +387,7 @@ struct DebugSettings: View {
                             .buttonStyle(.borderedProminent)
                         Button("Reset") {
                             let def = FileManager().homeDirectoryForCurrentUser
-                                .appendingPathComponent("Projects/aurotrone").path
+                                .appendingPathComponent("Projects/max").path
                             self.gatewayRootInput = def
                             self.saveRelayRoot()
                         }
@@ -417,7 +417,7 @@ struct DebugSettings: View {
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                             } else {
-                                Text("Used by the CLI session loader; stored in ~/.aurotrone/aurotrone.json.")
+                                Text("Used by the CLI session loader; stored in ~/.max/Max.json.")
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                             }
@@ -496,7 +496,7 @@ struct DebugSettings: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(
-                        "Note: macOS may require restarting Aurotrone after enabling Accessibility or Screen Recording.")
+                        "Note: macOS may require restarting Max after enabling Accessibility or Screen Recording.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -509,7 +509,7 @@ struct DebugSettings: View {
                         Button {
                             LaunchAgentManager.shared.restart()
                         } label: {
-                            Label("Restart Aurotrone", systemImage: "arrow.counterclockwise")
+                            Label("Restart Max", systemImage: "arrow.counterclockwise")
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
@@ -662,19 +662,19 @@ struct DebugSettings: View {
     }
 
     private func loadSessionStorePath() {
-        let session = AurotroneConfigFile.loadDict()["session"] as? [String: Any]
+        let session = MaxConfigFile.loadDict()["session"] as? [String: Any]
         self.sessionStorePath = session?["store"] as? String ?? SessionLoader.defaultStorePath
     }
 
     private func saveSessionStorePath() {
         let trimmed = self.sessionStorePath.trimmingCharacters(in: .whitespacesAndNewlines)
-        var root = AurotroneConfigFile.loadDict()
+        var root = MaxConfigFile.loadDict()
 
         var session = root["session"] as? [String: Any] ?? [:]
         session["store"] = trimmed.isEmpty ? SessionLoader.defaultStorePath : trimmed
         root["session"] = session
 
-        guard AurotroneConfigFile.saveDict(root) else {
+        guard MaxConfigFile.saveDict(root) else {
             self.sessionStoreSaveError = "Config write rejected to protect gateway auth/mode."
             return
         }

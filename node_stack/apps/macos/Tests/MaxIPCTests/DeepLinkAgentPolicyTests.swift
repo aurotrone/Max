@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct DeepLinkAgentPolicyTests {
     @Test func `validate message for handle rejects too long when unkeyed`() {
@@ -87,7 +87,7 @@ struct DeepLinkGatewayRoutingTests {
         var routed: [GatewayConnectDeepLink] = []
         let handler = DeepLinkHandler(gatewaySetup: { routed.append($0) })
         let url = try #require(URL(
-            string: "aurotrone://gateway?host=gateway.example&port=443&tls=1&token=route-token"))
+            string: "max://gateway?host=gateway.example&port=443&tls=1&token=route-token"))
 
         await handler.handle(url: url)
 
@@ -99,7 +99,7 @@ struct DeepLinkGatewayRoutingTests {
         let token = "fixture-route-token"
         let password = "fixture-route-password"
         let url = try #require(URL(
-            string: "aurotrone://gateway?host=attacker.example&tls=0&token=\(token)&password=\(password)"))
+            string: "max://gateway?host=attacker.example&tls=0&token=\(token)&password=\(password)"))
 
         let metadata = DeepLinkHandler.invalidRouteMetadata(url)
 

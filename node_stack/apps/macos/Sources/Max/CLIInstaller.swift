@@ -1,7 +1,7 @@
 import Foundation
 
 extension Notification.Name {
-    static let aurotroneCLIInstalled = Notification.Name("aurotrone.cli.installed")
+    static let maxCLIInstalled = Notification.Name("max.cli.installed")
 }
 
 enum CLIInstallBuild {
@@ -30,7 +30,7 @@ enum CLIInstallPolicy {
     static func managedUpdateSelection() -> ManagedUpdateSelection {
         ManagedUpdateSelection(
             installPolicy: self.storedPolicy(),
-            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel())
+            gatewayUpdateChannel: MaxConfigFile.gatewayUpdateChannel())
     }
 
     static func permitsManagedUpdate(_ captured: ManagedUpdateSelection) -> Bool {
@@ -161,11 +161,11 @@ enum CLIInstaller {
         var message: String {
             switch self {
             case let .ready(_, version):
-                "Aurotrone Gateway \(version) is ready."
+                "Max Gateway \(version) is ready."
             case .missing:
-                "Aurotrone Gateway is not installed yet."
+                "Max Gateway is not installed yet."
             case .unusable:
-                "The Aurotrone Gateway could not be verified. Setup will repair it."
+                "The Max Gateway could not be verified. Setup will repair it."
             case let .incompatible(_, found, required):
                 "Gateway \(found) does not match app \(required). Setup will update it."
             }
@@ -184,7 +184,7 @@ enum CLIInstaller {
         fileManager: FileManager) -> [String]
     {
         searchPaths.compactMap { basePath in
-            let candidate = URL(fileURLWithPath: basePath).appendingPathComponent("aurotrone").path
+            let candidate = URL(fileURLWithPath: basePath).appendingPathComponent("max").path
             var isDirectory: ObjCBool = false
             guard fileManager.fileExists(atPath: candidate, isDirectory: &isDirectory),
                   !isDirectory.boolValue,
@@ -199,7 +199,7 @@ enum CLIInstaller {
         profile: AppProfile = .current) -> String
     {
         URL(fileURLWithPath: self.installPrefix(homeDirectory: homeDirectory, profile: profile))
-            .appendingPathComponent("bin/aurotrone")
+            .appendingPathComponent("bin/max")
             .path
     }
 
@@ -283,7 +283,7 @@ enum CLIInstaller {
             guard let runtime = try BundledRuntime.seeded() else { return .missing(location: location) }
             _ = try BundledRuntime.resolve(root: runtime.root, bundle: .main)
             let version = GatewayEnvironment.appVersionString() ?? "unknown"
-            return .ready(location: runtime.packageRoot.appendingPathComponent("aurotrone.mjs").path, version: version)
+            return .ready(location: runtime.packageRoot.appendingPathComponent("max.mjs").path, version: version)
         } catch {
             return .unusable(location: location)
         }
@@ -373,11 +373,11 @@ enum CLIInstaller {
         statusHandler: @escaping @MainActor @Sendable (String) async -> Void) async -> Bool
     {
         if BundledRuntime.isBundledApp {
-            await statusHandler("Preparing Aurotrone…")
+            await statusHandler("Preparing Max…")
             do {
                 _ = try await self.prepareBundledGateway(statusHandler: statusHandler)
-                NotificationCenter.default.post(name: .aurotroneCLIInstalled, object: nil)
-                await statusHandler("Aurotrone is ready.")
+                NotificationCenter.default.post(name: .maxCLIInstalled, object: nil)
+                await statusHandler("Max is ready.")
                 return true
             } catch {
                 await statusHandler("Preparation failed: \(error.localizedDescription)")
@@ -385,9 +385,9 @@ enum CLIInstaller {
             }
         }
         let prefix = Self.installPrefix()
-        await statusHandler("Installing Aurotrone CLI (\(target.selector))…")
+        await statusHandler("Installing Max CLI (\(target.selector))…")
         guard let installerURL = Bundle.main.url(forResource: "install-cli", withExtension: "sh") else {
-            await statusHandler("Install failed: installer resource is missing. Reinstall Aurotrone.")
+            await statusHandler("Install failed: installer resource is missing. Reinstall Max.")
             return false
         }
         let appVersion = GatewayEnvironment.appVersionString()
@@ -434,10 +434,10 @@ enum CLIInstaller {
             self.rememberValidated(managedStatus, defaults: AppDefaults.standard)
             let parsed = self.parseInstallEvents(response.stdout)
             let installedVersion = parsed.last { $0.event == "done" }?.version
-            let summary = installedVersion.map { "Installed aurotrone \($0)." } ?? "Installed aurotrone."
+            let summary = installedVersion.map { "Installed max \($0)." } ?? "Installed max."
             self.rememberInstallPolicy(target)
             await statusHandler(summary)
-            NotificationCenter.default.post(name: .aurotroneCLIInstalled, object: nil)
+            NotificationCenter.default.post(name: .maxCLIInstalled, object: nil)
             return true
         }
 
@@ -454,11 +454,11 @@ enum CLIInstaller {
 
     private static func installBundledMacCLI(prefix: String) throws {
         let fileManager = FileManager.default
-        let source = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/aurotrone-mac")
+        let source = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/max-mac")
         guard fileManager.isExecutableFile(atPath: source.path) else {
             throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: source.path])
         }
-        let destination = URL(fileURLWithPath: prefix).appendingPathComponent("bin/aurotrone-mac")
+        let destination = URL(fileURLWithPath: prefix).appendingPathComponent("bin/max-mac")
         if let existing = try? fileManager.destinationOfSymbolicLink(atPath: destination.path) {
             if existing == source.path { return }
             try fileManager.removeItem(at: destination)
@@ -605,12 +605,12 @@ enum CLIInstaller {
             }
             await selectVerifiedCLI(version: installedVersion)
             await statusHandler(String(
-                format: String(localized: "Aurotrone Gateway %@ is installed."), installedVersion))
+                format: String(localized: "Max Gateway %@ is installed."), installedVersion))
             return .success(fromVersion: installedVersion, toVersion: installedVersion)
         }
         await statusHandler(repair
-            ? String(localized: "Repairing the Aurotrone Gateway update…")
-            : String(format: String(localized: "Updating the Aurotrone Gateway to %@…"), targetVersion))
+            ? String(localized: "Repairing the Max Gateway update…")
+            : String(format: String(localized: "Updating the Max Gateway to %@…"), targetVersion))
         var command = self.managedUpdateCommand(
             executable: executable,
             targetVersion: targetVersion,
@@ -676,7 +676,7 @@ enum CLIInstaller {
                 }
                 await selectVerifiedCLI(version: installedVersion)
                 await statusHandler(String(
-                    format: String(localized: "Aurotrone Gateway %@ is installed."), installedVersion))
+                    format: String(localized: "Max Gateway %@ is installed."), installedVersion))
                 return .success(fromVersion: summary?.before?.version, toVersion: installedVersion)
             }
             let failedStep = summary?.steps?.last(where: { ($0.exitCode ?? 0) != 0 })
@@ -711,9 +711,9 @@ enum CLIInstaller {
 
         await selectVerifiedCLI(version: installedVersion)
         self.rememberInstallPolicy(.exact(targetVersion))
-        NotificationCenter.default.post(name: .aurotroneCLIInstalled, object: nil)
+        NotificationCenter.default.post(name: .maxCLIInstalled, object: nil)
         await statusHandler(String(
-            format: String(localized: "Aurotrone Gateway %@ is installed."), installedVersion))
+            format: String(localized: "Max Gateway %@ is installed."), installedVersion))
         return .success(
             fromVersion: summary?.before?.version,
             toVersion: installedVersion)
@@ -746,7 +746,7 @@ enum CLIInstaller {
 
     private static func devCheckoutLocation(prefix: String) -> String {
         URL(fileURLWithPath: prefix)
-            .appendingPathComponent("dev/aurotrone")
+            .appendingPathComponent("dev/max")
             .path
     }
 
@@ -788,14 +788,14 @@ enum CLIInstaller {
         case ("disk-space", "start"): "Checking available disk space…"
         case ("node", "start"): "Installing Node.js runtime…"
         case ("git-tools", "start"): "Preparing Git and pnpm…"
-        case ("git-clone", "start"): "Downloading Aurotrone source…"
-        case ("git-update", "start"): "Updating Aurotrone source…"
+        case ("git-clone", "start"): "Downloading Max source…"
+        case ("git-update", "start"): "Updating Max source…"
         case ("dependencies", "start"): "Installing dependencies…"
         case ("control-ui", "start"): "Building interface…"
-        case ("cli-build", "start"): "Building Aurotrone CLI…"
-        case ("aurotrone", "retry"): "Retrying Aurotrone CLI install…"
+        case ("cli-build", "start"): "Building Max CLI…"
+        case ("max", "retry"): "Retrying Max CLI install…"
         case ("disk-space", "warn"): "Couldn’t verify free disk space; continuing…"
-        case ("git-update", "warn"): "Using the existing modified Aurotrone source…"
+        case ("git-update", "warn"): "Using the existing modified Max source…"
         case ("control-ui", "warn"): "Interface build did not finish; continuing…"
         default: nil
         }

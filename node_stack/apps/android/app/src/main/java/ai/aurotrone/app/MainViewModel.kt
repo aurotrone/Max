@@ -1,62 +1,62 @@
-package ai.aurotrone.app
+package ai.max.app
 
-import ai.aurotrone.app.chat.ChatActiveRunPresentation
-import ai.aurotrone.app.chat.ChatCommandEntry
-import ai.aurotrone.app.chat.ChatComposerOwner
-import ai.aurotrone.app.chat.ChatController
-import ai.aurotrone.app.chat.ChatHistoryPaging
-import ai.aurotrone.app.chat.ChatMessage
-import ai.aurotrone.app.chat.ChatOutboxItem
-import ai.aurotrone.app.chat.ChatPendingToolCall
-import ai.aurotrone.app.chat.ChatPermissionMode
-import ai.aurotrone.app.chat.ChatProgressCard
-import ai.aurotrone.app.chat.ChatQuestionDraft
-import ai.aurotrone.app.chat.ChatQuestionPrompt
-import ai.aurotrone.app.chat.ChatReactionSummary
-import ai.aurotrone.app.chat.ChatSessionEntry
-import ai.aurotrone.app.chat.ChatSessionPatch
-import ai.aurotrone.app.chat.ChatSwarmGroup
-import ai.aurotrone.app.chat.ChatThinkingLevelSelection
-import ai.aurotrone.app.chat.ChatTranscriptAnchorState
-import ai.aurotrone.app.chat.ChatWidgetResource
-import ai.aurotrone.app.chat.GatewayDefaultAgentOwner
-import ai.aurotrone.app.chat.MessageSpeechState
-import ai.aurotrone.app.chat.SelectedTalkTarget
-import ai.aurotrone.app.chat.SessionBranch
-import ai.aurotrone.app.chat.SessionDiffSnapshot
-import ai.aurotrone.app.chat.SessionGroupCatalogSnapshot
-import ai.aurotrone.app.chat.SessionWakeDeadline
-import ai.aurotrone.app.chat.defaultChatThinkingLevelSelection
-import ai.aurotrone.app.chat.resolveChatComposerOwner
-import ai.aurotrone.app.chat.runCatchingCancellable
-import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.gateway.GatewayMediaKind
-import ai.aurotrone.app.gateway.GatewayProxyCredentials
-import ai.aurotrone.app.gateway.GatewayProxyPrincipal
-import ai.aurotrone.app.gateway.GatewayProxySaveResult
-import ai.aurotrone.app.gateway.GatewayRegistryEntry
-import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
-import ai.aurotrone.app.gateway.GatewayUpdateAvailableSummary
-import ai.aurotrone.app.i18n.NativeText
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.systemagent.SystemAgentChatState
-import ai.aurotrone.app.ui.GatewayConnectPlan
-import ai.aurotrone.app.ui.GatewayProxyAuthAction
-import ai.aurotrone.app.ui.GatewaySavedAuthAction
-import ai.aurotrone.app.ui.SettingsRoute
-import ai.aurotrone.app.ui.chat.ChatComposerSendStartResult
-import ai.aurotrone.app.ui.chat.ChatComposerStateStore
-import ai.aurotrone.app.ui.chat.PendingAttachment
-import ai.aurotrone.app.ui.chat.chatComposerTextDraftsFromSnapshot
-import ai.aurotrone.app.ui.chat.matchesSession
-import ai.aurotrone.app.ui.chat.shouldMigrateComposerDraft
-import ai.aurotrone.app.ui.chat.toOutgoingAttachment
-import ai.aurotrone.app.ui.gatewayProxyAccountLockedMessage
-import ai.aurotrone.app.voice.AndroidAudioInputSession
-import ai.aurotrone.app.voice.AudioInputDeviceOption
-import ai.aurotrone.app.voice.TalkChime
-import ai.aurotrone.app.voice.TalkFailureNotice
-import ai.aurotrone.app.voice.VoiceWakePreferences
+import ai.max.app.chat.ChatActiveRunPresentation
+import ai.max.app.chat.ChatCommandEntry
+import ai.max.app.chat.ChatComposerOwner
+import ai.max.app.chat.ChatController
+import ai.max.app.chat.ChatHistoryPaging
+import ai.max.app.chat.ChatMessage
+import ai.max.app.chat.ChatOutboxItem
+import ai.max.app.chat.ChatPendingToolCall
+import ai.max.app.chat.ChatPermissionMode
+import ai.max.app.chat.ChatProgressCard
+import ai.max.app.chat.ChatQuestionDraft
+import ai.max.app.chat.ChatQuestionPrompt
+import ai.max.app.chat.ChatReactionSummary
+import ai.max.app.chat.ChatSessionEntry
+import ai.max.app.chat.ChatSessionPatch
+import ai.max.app.chat.ChatSwarmGroup
+import ai.max.app.chat.ChatThinkingLevelSelection
+import ai.max.app.chat.ChatTranscriptAnchorState
+import ai.max.app.chat.ChatWidgetResource
+import ai.max.app.chat.GatewayDefaultAgentOwner
+import ai.max.app.chat.MessageSpeechState
+import ai.max.app.chat.SelectedTalkTarget
+import ai.max.app.chat.SessionBranch
+import ai.max.app.chat.SessionDiffSnapshot
+import ai.max.app.chat.SessionGroupCatalogSnapshot
+import ai.max.app.chat.SessionWakeDeadline
+import ai.max.app.chat.defaultChatThinkingLevelSelection
+import ai.max.app.chat.resolveChatComposerOwner
+import ai.max.app.chat.runCatchingCancellable
+import ai.max.app.gateway.GatewayEndpoint
+import ai.max.app.gateway.GatewayMediaKind
+import ai.max.app.gateway.GatewayProxyCredentials
+import ai.max.app.gateway.GatewayProxyPrincipal
+import ai.max.app.gateway.GatewayProxySaveResult
+import ai.max.app.gateway.GatewayRegistryEntry
+import ai.max.app.gateway.GatewayRegistryEntryKind
+import ai.max.app.gateway.GatewayUpdateAvailableSummary
+import ai.max.app.i18n.NativeText
+import ai.max.app.i18n.nativeString
+import ai.max.app.systemagent.SystemAgentChatState
+import ai.max.app.ui.GatewayConnectPlan
+import ai.max.app.ui.GatewayProxyAuthAction
+import ai.max.app.ui.GatewaySavedAuthAction
+import ai.max.app.ui.SettingsRoute
+import ai.max.app.ui.chat.ChatComposerSendStartResult
+import ai.max.app.ui.chat.ChatComposerStateStore
+import ai.max.app.ui.chat.PendingAttachment
+import ai.max.app.ui.chat.chatComposerTextDraftsFromSnapshot
+import ai.max.app.ui.chat.matchesSession
+import ai.max.app.ui.chat.shouldMigrateComposerDraft
+import ai.max.app.ui.chat.toOutgoingAttachment
+import ai.max.app.ui.gatewayProxyAccountLockedMessage
+import ai.max.app.voice.AndroidAudioInputSession
+import ai.max.app.voice.AudioInputDeviceOption
+import ai.max.app.voice.TalkChime
+import ai.max.app.voice.TalkFailureNotice
+import ai.max.app.voice.VoiceWakePreferences
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
@@ -606,7 +606,7 @@ class MainViewModel internal constructor(
   internal val healthLogsState = runtimeState(initial = GatewaySummaryState<GatewayHealthLogsSummary>()) { it.healthLogsState }
   val pendingGatewayTrust: StateFlow<NodeRuntime.GatewayTrustPrompt?> = runtimeState(initial = null) { it.pendingGatewayTrust }
   val gatewayAccentArgb: StateFlow<Long?> = runtimeState(initial = null) { it.gatewayAccentArgb }
-  val gatewaySourcePreviewConfig: StateFlow<ai.aurotrone.app.gateway.GatewaySourcePreviewConfig?> = runtimeState(initial = null) { it.gatewaySourcePreviewConfig }
+  val gatewaySourcePreviewConfig: StateFlow<ai.max.app.gateway.GatewaySourcePreviewConfig?> = runtimeState(initial = null) { it.gatewaySourcePreviewConfig }
   val mainSessionKey: StateFlow<String> = runtimeState(initial = "main") { it.mainSessionKey }
 
   val instanceId: StateFlow<String> = prefs.instanceId
@@ -1505,13 +1505,13 @@ class MainViewModel internal constructor(
   ) = ensureRuntime().resolveInlineWidgetResource(path, failedResource)
 
   internal suspend fun loadChatSourceFavicon(
-    config: ai.aurotrone.app.gateway.GatewaySourcePreviewConfig,
+    config: ai.max.app.gateway.GatewaySourcePreviewConfig,
     hostname: String,
   ) = ensureRuntime().loadChatSourceFavicon(config, hostname)
 
   internal suspend fun loadChatImageArtifact(artifactId: String) = ensureRuntime().chat.loadImageArtifact(artifactId)
 
-  internal suspend fun loadChatOutboxImagePreview(attachment: ai.aurotrone.app.chat.ChatOutboxAttachment) = ensureRuntime().chat.loadOutboxImagePreview(attachment)
+  internal suspend fun loadChatOutboxImagePreview(attachment: ai.max.app.chat.ChatOutboxAttachment) = ensureRuntime().chat.loadOutboxImagePreview(attachment)
 
   internal suspend fun loadChatMediaArtifact(
     artifactId: String,

@@ -8,11 +8,11 @@ final class GatewayConnectionStateUITests: XCTestCase {
     func testIndependentConnectionAndRecovery() async throws {
         let environment = ProcessInfo.processInfo.environment
         try XCTSkipUnless(
-            environment["AUROTRONE_IOS_CONNECTION_STATE_PROOF"] == "1",
+            environment["MAX_IOS_CONNECTION_STATE_PROOF"] == "1",
             "Requires an owned loopback shell Gateway with --connection-state")
-        let setupCode = try XCTUnwrap(environment["AUROTRONE_IOS_LIVE_SETUP_CODE"])
+        let setupCode = try XCTUnwrap(environment["MAX_IOS_LIVE_SETUP_CODE"])
         let fixtureURL = try XCTUnwrap(
-            environment["AUROTRONE_IOS_CONNECTION_STATE_FIXTURE_URL"].flatMap(URL.init(string:)))
+            environment["MAX_IOS_CONNECTION_STATE_FIXTURE_URL"].flatMap(URL.init(string:)))
         guard fixtureURL.scheme == "http", fixtureURL.host == "127.0.0.1" else {
             XCTFail("Connection proof requires the owned loopback fixture")
             return
@@ -87,7 +87,7 @@ final class GatewayConnectionStateUITests: XCTestCase {
         defer { app.terminate() }
         // Argument defaults save a manual Gateway at an unroutable TEST-NET-1 address.
         app.launchArguments = [
-            "--aurotrone-initial-tab", "chat", "--aurotrone-initial-destination", "chat", "-AppleLanguages", "(en)",
+            "--max-initial-tab", "chat", "--max-initial-destination", "chat", "-AppleLanguages", "(en)",
             "-gateway.onboardingComplete", "YES", "-gateway.hasConnectedOnce", "YES",
             "-onboarding.quickSetupDismissed", "YES", "-gateway.autoconnect", "YES",
             "-gateway.manual.enabled", "YES", "-gateway.manual.host", "192.0.2.10", "-gateway.manual.port", "18789",
@@ -111,8 +111,8 @@ final class GatewayConnectionStateUITests: XCTestCase {
 
     private func launchConnectionApp(_ app: XCUIApplication, setupCode: String) {
         app.launchArguments = [
-            "--aurotrone-reset-onboarding", "--aurotrone-initial-tab", "chat",
-            "--aurotrone-initial-destination", "chat", "-AppleLanguages", "(en)",
+            "--max-reset-onboarding", "--max-initial-tab", "chat",
+            "--max-initial-destination", "chat", "-AppleLanguages", "(en)",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }

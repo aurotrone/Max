@@ -19,9 +19,9 @@ enum AppHostedGatewayAuth {
         trustedDotEnvFiles: [DotEnvFile] = []) -> Decision
     {
         guard let root,
-              environment["AUROTRONE_GATEWAY_TOKEN"]?.nonEmpty == nil,
-              environment["AUROTRONE_GATEWAY_PASSWORD"]?.nonEmpty == nil,
-              !self.isTruthy(environment["AUROTRONE_LOAD_SHELL_ENV"]),
+              environment["MAX_GATEWAY_TOKEN"]?.nonEmpty == nil,
+              environment["MAX_GATEWAY_PASSWORD"]?.nonEmpty == nil,
+              !self.isTruthy(environment["MAX_LOAD_SHELL_ENV"]),
               !trustedDotEnvFiles.contains(where: self.dotEnvMaySupplyCredential)
         else { return .keep }
         // Malformed authored sections belong to config validation, not first-run repair.
@@ -63,15 +63,15 @@ enum AppHostedGatewayAuth {
                 let key = key.uppercased()
                 let value = (value as? String)?.nonEmpty
                 return (self.credentialSourceKeys.contains(key) && value != nil) ||
-                    (key == "AUROTRONE_LOAD_SHELL_ENV" && self.isTruthy(value))
+                    (key == "MAX_LOAD_SHELL_ENV" && self.isTruthy(value))
             }
         }
     }
 
     /// Path selectors can redirect subsequent trusted dotenv reads; do not resolve those here.
     private static let credentialSourceKeys: Set<String> = [
-        "AUROTRONE_GATEWAY_TOKEN", "AUROTRONE_GATEWAY_PASSWORD", "AUROTRONE_HOME", "HOME", "USERPROFILE",
-        "AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH",
+        "MAX_GATEWAY_TOKEN", "MAX_GATEWAY_PASSWORD", "MAX_HOME", "HOME", "USERPROFILE",
+        "MAX_STATE_DIR", "MAX_CONFIG_PATH",
     ]
 
     private static func isTruthy(_ value: String?) -> Bool {
@@ -90,7 +90,7 @@ enum AppHostedGatewayAuth {
                 }
                 let key = String(line.prefix { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_") })
                     .uppercased()
-                if self.credentialSourceKeys.contains(key) || key == "AUROTRONE_LOAD_SHELL_ENV" { return true }
+                if self.credentialSourceKeys.contains(key) || key == "MAX_LOAD_SHELL_ENV" { return true }
             }
             return false
         }
@@ -104,7 +104,7 @@ enum AppHostedGatewayAuth {
             return value
         }
         let osHome = homeValue("HOME") ?? homeValue("USERPROFILE")
-        var home = homeValue("AUROTRONE_HOME") ?? osHome
+        var home = homeValue("MAX_HOME") ?? osHome
         if let value = home, value == "~" || value.hasPrefix("~/") || value.hasPrefix("~\\") {
             guard let osHome else { return nil }
             home = osHome + value.dropFirst()
@@ -120,12 +120,12 @@ enum AppHostedGatewayAuth {
             guard expanded.hasPrefix("/") else { return nil }
             return URL(fileURLWithPath: expanded).standardizedFileURL
         }
-        let defaultState = homeURL.appendingPathComponent(".aurotrone", isDirectory: true)
+        let defaultState = homeURL.appendingPathComponent(".max", isDirectory: true)
         let state: URL
-        if let path = environment["AUROTRONE_STATE_DIR"]?.nonEmpty {
+        if let path = environment["MAX_STATE_DIR"]?.nonEmpty {
             guard let resolved = resolve(path) else { return nil }
             state = resolved
-        } else if let path = environment["AUROTRONE_CONFIG_PATH"]?.nonEmpty {
+        } else if let path = environment["MAX_CONFIG_PATH"]?.nonEmpty {
             guard let resolved = resolve(path) else { return nil }
             state = resolved.deletingLastPathComponent()
         } else {
@@ -133,11 +133,11 @@ enum AppHostedGatewayAuth {
         }
         var files = [state.appendingPathComponent(".env")]
         // Gateway pre-bootstrap also loads the default state .env when only config is overridden.
-        if environment["AUROTRONE_STATE_DIR"]?.nonEmpty == nil, state.path != defaultState.path {
+        if environment["MAX_STATE_DIR"]?.nonEmpty == nil, state.path != defaultState.path {
             files.insert(defaultState.appendingPathComponent(".env"), at: 0)
         }
-        if environment["AUROTRONE_STATE_DIR"]?.nonEmpty == nil || state.path == defaultState.path {
-            files.append(homeURL.appendingPathComponent(".config/aurotrone/gateway.env"))
+        if environment["MAX_STATE_DIR"]?.nonEmpty == nil || state.path == defaultState.path {
+            files.append(homeURL.appendingPathComponent(".config/max/gateway.env"))
         }
         return files
     }

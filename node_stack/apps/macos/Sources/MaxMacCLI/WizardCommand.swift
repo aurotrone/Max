@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
 struct WizardCliOptions {
     var url: String?
@@ -64,14 +64,14 @@ func runWizardCommand(_ args: [String], configURL: URL) async {
     let opts = WizardCliOptions.parse(args)
     if opts.help {
         print("""
-        aurotrone-mac wizard
+        max-mac wizard
 
         Usage:
-          aurotrone-mac wizard [--url <ws://host:port>] [--token <token>] [--password <password>]
+          max-mac wizard [--url <ws://host:port>] [--token <token>] [--password <password>]
                               [--mode <local|remote>] [--workspace <path>] [--json]
 
         Options:
-          --profile <name>  App profile; overrides AUROTRONE_PROFILE (default: default)
+          --profile <name>  App profile; overrides MAX_PROFILE (default: default)
           --url <url>        Gateway WebSocket URL (overrides config)
           --token <token>    Gateway token (if required)
           --password <pw>    Gateway password (if required)
@@ -100,9 +100,9 @@ func runWizardCommand(_ args: [String], configURL: URL) async {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "aurotrone-macos",
+                clientId: "max-macos",
                 clientMode: "ui",
-                clientDisplayName: Host.current().localizedName ?? "Aurotrone macOS Wizard CLI",
+                clientDisplayName: Host.current().localizedName ?? "Max macOS Wizard CLI",
                 allowStoredDeviceAuth: false))
         do {
             try await client.connect()

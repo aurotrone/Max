@@ -65,7 +65,7 @@ struct ChatImageViewerFilmstrip: View {
                         .scaledToFill()
                 } else {
                     // The transcript skeleton's faint ink until a page brings the pixels.
-                    AurotroneChatTheme.assistantText.opacity(0.07)
+                    MaxChatTheme.assistantText.opacity(0.07)
                 }
             }
             .frame(width: selected ? 54 : 40, height: Self.hitSize)

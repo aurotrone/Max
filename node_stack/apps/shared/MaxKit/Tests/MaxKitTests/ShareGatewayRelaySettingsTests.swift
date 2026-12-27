@@ -1,5 +1,5 @@
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
 struct ShareGatewayRelaySettingsTests {
     private let config = ShareGatewayRelayConfig(

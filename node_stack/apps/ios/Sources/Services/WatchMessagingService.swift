@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 enum WatchMessagingError: LocalizedError {
     case unsupported
@@ -14,7 +14,7 @@ enum WatchMessagingError: LocalizedError {
         case .notPaired:
             "WATCH_UNAVAILABLE: no paired Apple Watch"
         case .watchAppNotInstalled:
-            "WATCH_UNAVAILABLE: Aurotrone watch companion app is not installed"
+            "WATCH_UNAVAILABLE: Max watch companion app is not installed"
         case .admissionUnavailable:
             "WATCH_UNAVAILABLE: Watch chat storage is not ready"
         }
@@ -26,8 +26,8 @@ final class WatchMessagingService: @preconcurrency WatchMessagingServicing {
     private let transport: WatchConnectivityTransport
     private var statusHandler: (@Sendable (WatchMessagingStatus) -> Void)?
     private var lastEmittedStatus: WatchMessagingStatus?
-    private var chatDeliveryHandler: (@Sendable (AurotroneWatchChatDeliveryCommand) async throws -> Void)?
-    private var chatDeliveryReceiptAckHandler: (@Sendable (AurotroneWatchChatDeliveryReceiptAck) async throws -> Void)?
+    private var chatDeliveryHandler: (@Sendable (MaxWatchChatDeliveryCommand) async throws -> Void)?
+    private var chatDeliveryReceiptAckHandler: (@Sendable (MaxWatchChatDeliveryReceiptAck) async throws -> Void)?
     private var legacyChatRejectedHandler: (@Sendable () -> Void)?
     private var hasRejectedLegacyChat = false
     private var execApprovalResolveHandler: (@Sendable (WatchExecApprovalResolveEvent) -> Void)?
@@ -70,13 +70,13 @@ final class WatchMessagingService: @preconcurrency WatchMessagingServicing {
     }
 
     func setChatDeliveryHandler(
-        _ handler: (@Sendable (AurotroneWatchChatDeliveryCommand) async throws -> Void)?)
+        _ handler: (@Sendable (MaxWatchChatDeliveryCommand) async throws -> Void)?)
     {
         self.chatDeliveryHandler = handler
     }
 
     func setChatDeliveryReceiptAckHandler(
-        _ handler: (@Sendable (AurotroneWatchChatDeliveryReceiptAck) async throws -> Void)?)
+        _ handler: (@Sendable (MaxWatchChatDeliveryReceiptAck) async throws -> Void)?)
     {
         self.chatDeliveryReceiptAckHandler = handler
     }
@@ -106,9 +106,9 @@ final class WatchMessagingService: @preconcurrency WatchMessagingServicing {
 
     func sendNotification(
         id: String,
-        params: AurotroneWatchNotifyParams,
+        params: MaxWatchNotifyParams,
         gatewayStableID: String?,
-        chatDeliveryContext: AurotroneWatchChatDeliveryContext? = nil) async throws -> WatchNotificationSendResult
+        chatDeliveryContext: MaxWatchChatDeliveryContext? = nil) async throws -> WatchNotificationSendResult
     {
         let payload = WatchMessagingPayloadCodec.encodeNotificationPayload(
             id: id,
@@ -124,45 +124,45 @@ final class WatchMessagingService: @preconcurrency WatchMessagingServicing {
     }
 
     func sendExecApprovalPrompt(
-        _ message: AurotroneWatchExecApprovalPromptMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalPromptMessage) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendPayload(
             WatchMessagingPayloadCodec.encodeExecApprovalPromptPayload(message))
     }
 
     func sendExecApprovalResolved(
-        _ message: AurotroneWatchExecApprovalResolvedMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalResolvedMessage) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendPayload(
             WatchMessagingPayloadCodec.encodeExecApprovalResolvedPayload(message))
     }
 
     func sendExecApprovalExpired(
-        _ message: AurotroneWatchExecApprovalExpiredMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalExpiredMessage) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendPayload(
             WatchMessagingPayloadCodec.encodeExecApprovalExpiredPayload(message))
     }
 
     func syncExecApprovalSnapshot(
-        _ message: AurotroneWatchExecApprovalSnapshotMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchExecApprovalSnapshotMessage) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendSnapshotPayload(
             WatchMessagingPayloadCodec.encodeExecApprovalSnapshotPayload(message))
     }
 
     func syncAppSnapshot(
-        _ message: AurotroneWatchAppSnapshotMessage) async throws -> WatchNotificationSendResult
+        _ message: MaxWatchAppSnapshotMessage) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendSnapshotPayload(
             WatchMessagingPayloadCodec.encodeAppSnapshotPayload(message))
     }
 
     func sendChatDeliveryReceipt(
-        _ receipt: AurotroneWatchChatDeliveryReceipt) async throws -> WatchNotificationSendResult
+        _ receipt: MaxWatchChatDeliveryReceipt) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendPayload(
-            AurotroneWatchChatDeliveryCodec.encode(receipt))
+            MaxWatchChatDeliveryCodec.encode(receipt))
     }
 
     private func emitStatusIfChanged(_ snapshot: WatchMessagingStatus) {
@@ -187,9 +187,9 @@ final class WatchMessagingService: @preconcurrency WatchMessagingServicing {
         case .legacyChat:
             self.hasRejectedLegacyChat = true
             self.legacyChatRejectedHandler?()
-            throw AurotroneWatchChatDeliveryError(
+            throw MaxWatchChatDeliveryError(
                 code: "upgrade_required",
-                message: "Update Aurotrone on iPhone and Apple Watch before sending Watch messages.")
+                message: "Update Max on iPhone and Apple Watch before sending Watch messages.")
         case let .execApprovalResolve(event):
             self.execApprovalResolveHandler?(event)
         case let .execApprovalSnapshotRequest(event):

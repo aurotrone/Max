@@ -1,12 +1,12 @@
 import CryptoKit
 import Foundation
 import Network
-import AurotroneKit
+import MaxKit
 import Security
 import SwiftUI
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 @Suite(.serialized)

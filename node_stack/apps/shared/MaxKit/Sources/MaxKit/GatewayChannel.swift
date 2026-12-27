@@ -1,11 +1,11 @@
 import CryptoKit
 import Foundation
-import AurotroneNativeState
-import AurotroneProtocol
+import MaxNativeState
+import MaxProtocol
 import OSLog
 import Synchronization
 
-private typealias ProtoAnyCodable = AurotroneProtocol.AnyCodable
+private typealias ProtoAnyCodable = MaxProtocol.AnyCodable
 
 public actor GatewayChannelActor {
     nonisolated static func resolveRequestTimeoutMs(_ timeoutMs: Double?, defaultMs: Double) -> Double? {
@@ -18,7 +18,7 @@ public actor GatewayChannelActor {
             clientMode: self.connectOptions?.clientMode ?? "ui")...GATEWAY_PROTOCOL_VERSION
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "gateway")
+    private let logger = Logger(subsystem: "ai.max", category: "gateway")
     private var task: WebSocketTaskBox?
     var pending: [String: PendingRequest] = [:]
     private var connected = false
@@ -606,10 +606,10 @@ public actor GatewayChannelActor {
         let options = self.connectOptions ?? GatewayConnectOptions(
             role: "operator",
             scopes: Self.defaultOperatorConnectScopes,
-            caps: [AurotroneGatewayClientCapability.ultrafast],
+            caps: [MaxGatewayClientCapability.ultrafast],
             commands: [],
             permissions: [:],
-            clientId: "aurotrone-macos",
+            clientId: "max-macos",
             clientMode: "ui",
             clientDisplayName: InstanceIdentity.displayName)
         let clientDisplayName = options.clientDisplayName ?? InstanceIdentity.displayName
@@ -1705,7 +1705,7 @@ extension GatewayChannelActor {
     private func wrap(_ error: Error, context: String) -> Error {
         if error is CancellationError ||
             error is RetryAfterRecoveryWake ||
-            error is AurotroneNativeStateError ||
+            error is MaxNativeStateError ||
             error is GatewayConnectAuthError ||
             error is GatewayExternalAuthorizationError ||
             error is GatewayProxyLoginError ||

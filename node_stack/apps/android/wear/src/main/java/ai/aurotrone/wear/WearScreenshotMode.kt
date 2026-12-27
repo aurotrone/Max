@@ -1,4 +1,4 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
 import android.content.Intent
 import androidx.compose.runtime.Composable
@@ -8,8 +8,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.wear.compose.material3.AppScaffold
 
-internal const val extraWearScreenshotMode = "aurotrone.screenshotMode"
-internal const val extraWearScreenshotScene = "aurotrone.screenshotScene"
+internal const val extraWearScreenshotMode = "max.screenshotMode"
+internal const val extraWearScreenshotScene = "max.screenshotScene"
 
 internal enum class WearScreenshotScene(
   val rawValue: String,
@@ -87,11 +87,11 @@ internal object WearScreenshotFixture {
 }
 
 @Composable
-internal fun AurotroneWearScreenshotApp(scene: WearScreenshotScene) {
+internal fun MaxWearScreenshotApp(scene: WearScreenshotScene) {
   var themeMode by remember { mutableStateOf(WearThemeMode.Dark) }
-  AurotroneWearTheme(themeMode = themeMode) {
+  MaxWearTheme(themeMode = themeMode) {
     AppScaffold {
-      AurotroneWearScreens(
+      MaxWearScreens(
         snapshot = if (scene == WearScreenshotScene.CheckingPhone || scene == WearScreenshotScene.PhoneUnavailable) null else WearScreenshotFixture.snapshot,
         failure = WearConversationFailure.PHONE_UNAVAILABLE.takeIf { scene == WearScreenshotScene.PhoneUnavailable },
         loading = scene == WearScreenshotScene.CheckingPhone,

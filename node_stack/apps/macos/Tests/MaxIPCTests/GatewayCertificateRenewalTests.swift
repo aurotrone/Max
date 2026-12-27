@@ -4,8 +4,8 @@ import CryptoKit
 import Foundation
 import Security
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 private enum RenewalCertificates {
     /// Public synthetic certificates only. Trust anchors and verification time are
@@ -524,7 +524,7 @@ struct GatewayCertificateRenewalTests {
     func `late node route validation after stop cannot prepare another native transport`(
         cancelled: Bool) async throws
     {
-        struct UnusedIdentityStore: AurotroneIDNodeIdentityStore {
+        struct UnusedIdentityStore: MaxIDNodeIdentityStore {
             func loadOrCreateSeed() async throws -> Data {
                 Issue.record("Stopped route attempted to load a node identity")
                 throw CancellationError()
@@ -553,7 +553,7 @@ struct GatewayCertificateRenewalTests {
             initialPaused: false,
             initialComputerControlEnabled: false,
             initialComputerControlProvider: .peekaboo)
-        coordinator.selectAurotroneIDTarget(MacNodeAurotroneIDTarget(
+        coordinator.selectMaxIDTarget(MacNodeMaxIDTarget(
             hostname: "auro.example.invalid",
             enrollmentID: UUID(),
             databaseURL: databaseURL,
@@ -571,7 +571,7 @@ struct GatewayCertificateRenewalTests {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "aurotrone-macos",
+                clientId: "max-macos",
                 clientMode: "node",
                 clientDisplayName: "Stop Test",
                 includeDeviceIdentity: false),
@@ -646,7 +646,7 @@ struct GatewayCertificateRenewalTests {
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "aurotrone-macos",
+                    clientId: "max-macos",
                     clientMode: "node",
                     clientDisplayName: "Renewal Test",
                     includeDeviceIdentity: false),

@@ -1,6 +1,6 @@
-package ai.aurotrone.app.node
+package ai.max.app.node
 
-import ai.aurotrone.app.hasPermission
+import ai.max.app.hasPermission
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -347,7 +347,7 @@ class CameraCaptureManager(
         kotlinx.coroutines.delay(1_500)
         ensureCurrent()
 
-        val clipFile = session.ownFile(File.createTempFile("aurotrone-clip-", ".mp4", context.cacheDir))
+        val clipFile = session.ownFile(File.createTempFile("max-clip-", ".mp4", context.cacheDir))
         val outputOptions = FileOutputOptions.Builder(clipFile).build()
 
         val finalized = kotlinx.coroutines.CompletableDeferred<VideoRecordEvent.Finalize>()
@@ -462,7 +462,7 @@ private suspend fun ImageCapture.takeJpegWithExif(
   tempDir: File,
 ): Pair<ByteArray, Int> =
   suspendCancellableCoroutine { cont ->
-    val file = File.createTempFile("aurotrone-snap-", ".jpg", tempDir)
+    val file = File.createTempFile("max-snap-", ".jpg", tempDir)
     val options = ImageCapture.OutputFileOptions.Builder(file).build()
     cont.invokeOnCancellation { file.delete() }
     try {

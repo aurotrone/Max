@@ -2,7 +2,7 @@
 import SwiftUI
 import Testing
 import UIKit
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct ChatComposerPanelControllerTests {

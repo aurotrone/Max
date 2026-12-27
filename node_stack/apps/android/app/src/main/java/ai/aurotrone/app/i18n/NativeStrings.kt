@@ -1,4 +1,4 @@
-package ai.aurotrone.app.i18n
+package ai.max.app.i18n
 
 import android.annotation.SuppressLint
 import android.content.Context

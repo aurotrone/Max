@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import Testing
 import WebKit
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 private final class DashboardAppLinkRecorder: NSObject, WKScriptMessageHandler {
@@ -23,7 +23,7 @@ struct DashboardAppLinkBridgeTests {
     @Test(arguments: ["_self", "_blank"])
     func `native app-link activation is isolated from page scripts`(_ target: String) async throws {
         let server = try await DashboardHTTPFixture.start(
-            html: "<html><body><a id='launch' href='aurotrone://dashboard' target='\(target)'>Open</a></body></html>")
+            html: "<html><body><a id='launch' href='max://dashboard' target='\(target)'>Open</a></body></html>")
         defer { server.stop() }
         let auth = DashboardWindowAuth.unauthenticated
         let controller = DashboardWindowController(
@@ -45,11 +45,11 @@ struct DashboardAppLinkBridgeTests {
         try await DashboardTestWait.document(controller, "app-link document")
         #expect(controller.canDeliverNativeCommands)
         let pageHasHandler = try await controller.webView.callAsyncJavaScript(
-            "return typeof window.webkit.messageHandlers.aurotroneAppLink !== 'undefined';",
+            "return typeof window.webkit.messageHandlers.maxAppLink !== 'undefined';",
             in: nil, contentWorld: .page) as? Bool
         #expect(pageHasHandler == false)
         let isolatedHasHandler = try await controller.webView.callAsyncJavaScript(
-            "return typeof window.webkit.messageHandlers.aurotroneAppLink !== 'undefined';",
+            "return typeof window.webkit.messageHandlers.maxAppLink !== 'undefined';",
             in: nil, contentWorld: DashboardAppLinkMessageHandler.world) as? Bool
         #expect(isolatedHasHandler == true)
 
@@ -72,6 +72,6 @@ struct DashboardAppLinkBridgeTests {
         controller.webView.keyDown(with: enter)
         await recorder.received.wait()
         try Task.checkCancellation()
-        #expect(recorder.urls == ["aurotrone://dashboard"])
+        #expect(recorder.urls == ["max://dashboard"])
     }
 }

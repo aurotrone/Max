@@ -3,8 +3,8 @@ import ConcurrencyExtras
 import Foundation
 import Testing
 import WebKit
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -224,7 +224,7 @@ struct DashboardSameEndpointHTTPRecoveryTests {
     }
 
     private static func capture(_ webView: WKWebView, name: String) async throws {
-        guard let directory = ProcessInfo.processInfo.environment["AUROTRONE_TEST_MENU_CAPTURE_DIR"] else { return }
+        guard let directory = ProcessInfo.processInfo.environment["MAX_TEST_MENU_CAPTURE_DIR"] else { return }
         let configuration = WKSnapshotConfiguration()
         configuration.afterScreenUpdates = true
         let image = try await webView.takeSnapshot(configuration: configuration)

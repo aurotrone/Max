@@ -1,6 +1,6 @@
 import Foundation
 import ImageIO
-import AurotroneKit
+import MaxKit
 import Testing
 
 struct ShareImageProcessorTests {

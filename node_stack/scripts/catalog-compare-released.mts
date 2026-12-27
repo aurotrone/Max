@@ -20,7 +20,7 @@ import {
 
 const run = promisify(execFile);
 const DIST_TAGS = ["latest", "extended-stable", "beta"];
-const CACHE_ROOT = path.join(os.tmpdir(), "aurotrone-catalog-compare-released");
+const CACHE_ROOT = path.join(os.tmpdir(), "max-catalog-compare-released");
 const WORKER = path.join(import.meta.dirname, "lib/catalog-compare-released-worker.mts");
 
 const { values } = parseArgs({
@@ -53,7 +53,7 @@ if (
 const candidateBundle: unknown = JSON.parse(fs.readFileSync(values.candidate, "utf8"));
 const schemaVersion = catalogSchemaVersion(candidateBundle);
 const feed = `v${schemaVersion}`;
-const SERVED_CATALOG_URL = `https://catalog.aurotrone.ai/models/${feed}/catalog.json`;
+const SERVED_CATALOG_URL = `https://catalog.max.ai/models/${feed}/catalog.json`;
 
 async function npm(args: string[], cwd?: string): Promise<string> {
   return (await run("npm", args, { cwd, maxBuffer: 64 * 1024 * 1024 })).stdout;
@@ -65,12 +65,12 @@ async function releaseVersions(): Promise<Array<{ version: string; label: string
       .split(",")
       .map((version) => ({ version: version.trim(), label: "requested" }));
   }
-  const parsed = JSON.parse(await npm(["view", "aurotrone", "dist-tags", "--json"])) as
+  const parsed = JSON.parse(await npm(["view", "max", "dist-tags", "--json"])) as
     | Record<string, string>
     | Array<Record<string, string>>;
   const tags = Array.isArray(parsed) ? (parsed[0] ?? {}) : parsed;
   if (!DIST_TAGS.some((tag) => tags[tag])) {
-    throw new Error("npm returned no aurotrone dist-tags; pass --releases");
+    throw new Error("npm returned no max dist-tags; pass --releases");
   }
   const byVersion = new Map<string, string[]>();
   for (const tag of DIST_TAGS) {
@@ -85,7 +85,7 @@ type Install = { dir: string; omitted: string[] };
 type Marker = { plugins: string[]; omitted: string[] };
 
 function officialProviders(dir: string, version: string): string[] {
-  const dist = path.join(dir, "node_modules/aurotrone/dist");
+  const dist = path.join(dir, "node_modules/max/dist");
   const listing = fs
     .readdirSync(dist)
     .map((file) => path.join(dist, file))
@@ -95,12 +95,12 @@ function officialProviders(dir: string, version: string): string[] {
         fs.readFileSync(file, "utf8").includes("official-external-provider-catalog.json"),
     );
   if (!listing) {
-    throw new Error(`aurotrone@${version}: official external provider catalog not found in ${dist}`);
+    throw new Error(`max@${version}: official external provider catalog not found in ${dist}`);
   }
   return [
     ...new Set(
       [
-        ...fs.readFileSync(listing, "utf8").matchAll(/"npmSpec": "(@aurotrone\/[\w.-]+-provider)"/g),
+        ...fs.readFileSync(listing, "utf8").matchAll(/"npmSpec": "(@max\/[\w.-]+-provider)"/g),
       ].map((match) => match[1] ?? ""),
     ),
   ].toSorted((a, b) => a.localeCompare(b));
@@ -116,7 +116,7 @@ function cachedInstall(dir: string, version: string): Install | undefined {
     const marker = JSON.parse(fs.readFileSync(path.join(dir, ".installed"), "utf8")) as Marker;
     const accounted = [...marker.plugins, ...marker.omitted].toSorted((a, b) => a.localeCompare(b));
     const complete =
-      installedVersion(dir, "aurotrone") === version &&
+      installedVersion(dir, "max") === version &&
       JSON.stringify(accounted) === JSON.stringify(officialProviders(dir, version)) &&
       marker.plugins.every((name) => installedVersion(dir, name) === version);
     return complete ? { dir, omitted: marker.omitted } : undefined;
@@ -146,15 +146,15 @@ async function installRelease(version: string): Promise<Install> {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "package.json"), '{ "private": true }\n');
   const install = ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--legacy-peer-deps"];
-  await npm([...install, `aurotrone@${version}`], dir);
+  await npm([...install, `max@${version}`], dir);
   const names = officialProviders(dir, version);
   const published = await Promise.all(names.map((name) => isPublished(name, version)));
   const plugins = names.filter((_, index) => published[index]);
   const omitted = names.filter((_, index) => !published[index]);
   await npm([...install, ...plugins.map((name) => `${name}@${version}`)], dir);
-  const installed = installedVersion(dir, "aurotrone");
+  const installed = installedVersion(dir, "max");
   if (installed !== version) {
-    throw new Error(`aurotrone@${version}: npm installed aurotrone@${installed} in ${dir}`);
+    throw new Error(`max@${version}: npm installed max@${installed} in ${dir}`);
   }
   const marker: Marker = { plugins, omitted };
   fs.writeFileSync(path.join(dir, ".installed"), JSON.stringify(marker, null, 2));
@@ -199,9 +199,9 @@ async function readRelease(
   const env = {
     PATH: process.env.PATH ?? "",
     HOME: path.join(sandbox, "home"),
-    AUROTRONE_HOME: path.join(sandbox, "home"),
-    AUROTRONE_STATE_DIR: path.join(sandbox, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(sandbox, "state/aurotrone.json"),
+    MAX_HOME: path.join(sandbox, "home"),
+    MAX_STATE_DIR: path.join(sandbox, "state"),
+    MAX_CONFIG_PATH: path.join(sandbox, "state/max.json"),
     TMPDIR: path.join(sandbox, "tmp"),
   };
   const worker = path.join(runDir, path.basename(WORKER));
@@ -257,7 +257,7 @@ async function checkReleases(candidate: string, runDir: string): Promise<number>
   const verdicts = await Promise.all(
     releases.map(async ({ version }): Promise<ReleaseVerdict> => {
       const { dir } = await installRelease(version);
-      const dist = path.join(dir, "node_modules/aurotrone/dist");
+      const dist = path.join(dir, "node_modules/max/dist");
       const chunks = (function* () {
         for (const file of fs.readdirSync(dist).filter((name) => name.endsWith(".mjs"))) {
           yield fs.readFileSync(path.join(dist, file), "utf8");
@@ -265,7 +265,7 @@ async function checkReleases(candidate: string, runDir: string): Promise<number>
       })();
       if (!releasedSchemaVersions(chunks).has(schemaVersion)) {
         return {
-          line: `${feed} on aurotrone@${version}: no ${feed} reader, skipped`,
+          line: `${feed} on max@${version}: no ${feed} reader, skipped`,
           skipped: true,
         };
       }
@@ -357,7 +357,7 @@ async function reportReleases(candidate: string, runDir: string): Promise<void> 
 }
 
 const runDir = fs.realpathSync(
-  fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-catalog-compare-run-")),
+  fs.mkdtempSync(path.join(os.tmpdir(), "max-catalog-compare-run-")),
 );
 try {
   fs.copyFileSync(WORKER, path.join(runDir, path.basename(WORKER)));

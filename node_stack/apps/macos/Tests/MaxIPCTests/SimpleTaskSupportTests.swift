@@ -1,6 +1,6 @@
 import Testing
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 private actor SimpleTaskSignal {
     private var signaled = false

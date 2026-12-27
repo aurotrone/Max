@@ -79,8 +79,8 @@ await runBenchmarkEntrypoint("build-decision-transport-bench", async () => {
     plugins: [createStateSchemaInlinePlugin(root), createSqliteSchemaAssetsPlugin(root)],
     deps: {
       alwaysBundle: (id) =>
-        (id.startsWith("@aurotrone/") || id.startsWith("aurotrone/")) &&
-        !/^@aurotrone\/(?:fs-safe|proc-safe)(?:\/|$)/u.test(id),
+        (id.startsWith("@max/") || id.startsWith("max/")) &&
+        !/^@max\/(?:fs-safe|proc-safe)(?:\/|$)/u.test(id),
     },
     logLevel: "warn",
   });

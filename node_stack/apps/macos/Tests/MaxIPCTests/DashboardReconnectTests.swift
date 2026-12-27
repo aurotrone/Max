@@ -1,9 +1,9 @@
 import AppKit
 import ConcurrencyExtras
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private actor DashboardReconnectAuthGate {
     private var token: String?
@@ -41,7 +41,7 @@ struct DashboardReconnectTests {
         let requested = try #require(requestedPath)
         let request = try #require(URLComponents(string: requested))
         if route.hasPrefix("/control/chat/") {
-            #expect(request.path == "/control/__aurotrone__/session-entry")
+            #expect(request.path == "/control/__max__/session-entry")
             #expect(request.queryItems == [
                 .init(name: "path", value: "/control/chat/main/~key/topic%2F%2B?draft=C%2B%2B"),
             ])
@@ -60,12 +60,12 @@ struct DashboardReconnectTests {
             html: """
             <html><body><script>
             window.commandEvents = [];
-            window.addEventListener('aurotrone:native-new-session', () => window.commandEvents.push('new-session'));
-            window.addEventListener('aurotrone:native-toggle-search', event => {
+            window.addEventListener('max:native-new-session', () => window.commandEvents.push('new-session'));
+            window.addEventListener('max:native-toggle-search', event => {
               event.preventDefault(); window.commandEvents.push('palette');
             });
-            window.__AUROTRONE_NATIVE_COMMANDS_READY__ = true;
-            window.dispatchEvent(new Event('aurotrone:native-commands-state'));
+            window.__MAX_NATIVE_COMMANDS_READY__ = true;
+            window.dispatchEvent(new Event('max:native-commands-state'));
             </script></body></html>
             """,
             contentSecurityPolicy: "default-src 'none'; script-src 'unsafe-inline'")
@@ -291,7 +291,7 @@ struct DashboardReconnectTests {
                 token: "shared-owner-token",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         controller.show()
         let manager = DashboardManager._testMake(browserIdentityURLProvider: { _, _ in identityURL })
@@ -392,7 +392,7 @@ struct DashboardReconnectTests {
                 token: "route-a-device-token",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()

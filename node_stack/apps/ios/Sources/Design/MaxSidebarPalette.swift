@@ -1,13 +1,13 @@
 import SwiftUI
 
 /// The drawer follows the app appearance and the native app palette.
-enum AurotroneSidebarPalette {
-    static let background = AurotroneBrand.sidebarSurface
-    static let elevated = AurotroneBrand.surfaceRaised
-    static let selection = AurotroneBrand.selection
-    static let text = AurotroneBrand.text
-    static let textStrong = AurotroneBrand.textStrong
-    static let muted = AurotroneBrand.textSecondary
-    static let accent = AurotroneBrand.accent
-    static let hairline = AurotroneBrand.border
+enum MaxSidebarPalette {
+    static let background = MaxBrand.sidebarSurface
+    static let elevated = MaxBrand.surfaceRaised
+    static let selection = MaxBrand.selection
+    static let text = MaxBrand.text
+    static let textStrong = MaxBrand.textStrong
+    static let muted = MaxBrand.textSecondary
+    static let accent = MaxBrand.accent
+    static let hairline = MaxBrand.border
 }

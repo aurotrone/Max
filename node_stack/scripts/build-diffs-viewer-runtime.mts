@@ -7,7 +7,7 @@ import { writeGeneratedTextAsset } from "./lib/generated-text-asset.mts";
 
 const modulePath = fileURLToPath(import.meta.url);
 const repoRoot = path.resolve(path.dirname(modulePath), "..");
-const pierreDiffsEmptySideEffectNamespace = "aurotrone-diffs-empty-side-effect";
+const pierreDiffsEmptySideEffectNamespace = "max-diffs-empty-side-effect";
 const pierreDiffsEmptySideEffectPath = "pierre-diffs-parse-decorations-side-effect";
 
 const targets = {
@@ -30,7 +30,7 @@ export function createPierreDiffsSideEffectImportPlugin(): {
 };
 export function createPierreDiffsSideEffectImportPlugin() {
   return {
-    name: "aurotrone-diffs-pierre-side-effect-imports",
+    name: "max-diffs-pierre-side-effect-imports",
     setup(buildContext) {
       buildContext.onResolve({ filter: /^diff$/ }, (args) => {
         const importer = args.importer.replaceAll("\\", "/");
@@ -75,7 +75,7 @@ async function buildDiffsViewerRuntime(targetName: string | undefined) {
     format: "esm",
     minify: true,
     define: {
-      __AUROTRONE_DIFFS_LANGUAGE_PACK__: String(target.languagePackAvailable),
+      __MAX_DIFFS_LANGUAGE_PACK__: String(target.languagePackAvailable),
       NaN: "Number.NaN",
     },
     legalComments: "none",
@@ -86,7 +86,7 @@ async function buildDiffsViewerRuntime(targetName: string | undefined) {
       ...(shikiAlias
         ? [
             {
-              name: "aurotrone-diffs-curated-shiki",
+              name: "max-diffs-curated-shiki",
               setup(buildContext) {
                 buildContext.onResolve({ filter: /^shiki$/ }, () => ({
                   path: path.join(repoRoot, shikiAlias),

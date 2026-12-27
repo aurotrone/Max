@@ -1,8 +1,8 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.asArrayOrNull
-import ai.aurotrone.app.asObjectOrNull
-import ai.aurotrone.app.asStringOrNull
+import ai.max.app.asArrayOrNull
+import ai.max.app.asObjectOrNull
+import ai.max.app.asStringOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 

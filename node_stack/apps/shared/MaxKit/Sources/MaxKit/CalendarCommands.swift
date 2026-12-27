@@ -1,13 +1,13 @@
 import Foundation
 
-public enum AurotroneCalendarCommand: String, Codable, Sendable {
+public enum MaxCalendarCommand: String, Codable, Sendable {
     case events = "calendar.events"
     case add = "calendar.add"
 }
 
-public typealias AurotroneCalendarEventsParams = AurotroneDateRangeLimitParams
+public typealias MaxCalendarEventsParams = MaxDateRangeLimitParams
 
-public struct AurotroneCalendarAddParams: Codable, Sendable, Equatable {
+public struct MaxCalendarAddParams: Codable, Sendable, Equatable {
     public var title: String
     public var startISO: String
     public var endISO: String
@@ -38,7 +38,7 @@ public struct AurotroneCalendarAddParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneCalendarEventPayload: Codable, Sendable, Equatable {
+public struct MaxCalendarEventPayload: Codable, Sendable, Equatable {
     public var identifier: String
     public var title: String
     public var startISO: String
@@ -66,18 +66,18 @@ public struct AurotroneCalendarEventPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct AurotroneCalendarEventsPayload: Codable, Sendable, Equatable {
-    public var events: [AurotroneCalendarEventPayload]
+public struct MaxCalendarEventsPayload: Codable, Sendable, Equatable {
+    public var events: [MaxCalendarEventPayload]
 
-    public init(events: [AurotroneCalendarEventPayload]) {
+    public init(events: [MaxCalendarEventPayload]) {
         self.events = events
     }
 }
 
-public struct AurotroneCalendarAddPayload: Codable, Sendable, Equatable {
-    public var event: AurotroneCalendarEventPayload
+public struct MaxCalendarAddPayload: Codable, Sendable, Equatable {
+    public var event: MaxCalendarEventPayload
 
-    public init(event: AurotroneCalendarEventPayload) {
+    public init(event: MaxCalendarEventPayload) {
         self.event = event
     }
 }

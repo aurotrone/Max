@@ -1,4 +1,4 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 import com.sun.jna.Library
 import com.sun.jna.Native

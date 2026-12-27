@@ -2,7 +2,7 @@ import SwiftUI
 
 #if os(iOS)
 
-public struct AurotroneFloatingAction: ViewModifier {
+public struct MaxFloatingAction: ViewModifier {
     public enum Shape: Sendable {
         case capsule
         case circle
@@ -16,28 +16,28 @@ public struct AurotroneFloatingAction: ViewModifier {
             if #available(iOS 26, *) {
                 if self.isProminent {
                     content.buttonStyle(.glassProminent)
-                        .tint(AurotroneChatTheme.prominentFill)
-                        .foregroundStyle(AurotroneChatTheme.prominentForeground)
+                        .tint(MaxChatTheme.prominentFill)
+                        .foregroundStyle(MaxChatTheme.prominentForeground)
                 } else {
                     content.buttonStyle(.glass)
                 }
             } else {
                 if self.isProminent {
                     content.buttonStyle(.borderedProminent)
-                        .tint(AurotroneChatTheme.prominentFill)
-                        .foregroundStyle(AurotroneChatTheme.prominentForeground)
+                        .tint(MaxChatTheme.prominentFill)
+                        .foregroundStyle(MaxChatTheme.prominentForeground)
                 } else {
                     content.buttonStyle(.bordered)
                 }
             }
         }
-        .font(AurotroneChatTypography.body(size: 17, weight: .medium, relativeTo: .body))
+        .font(MaxChatTypography.body(size: 17, weight: .medium, relativeTo: .body))
         .controlSize(.large)
         .buttonBorderShape(self.shape == .circle ? .circle : .capsule)
     }
 }
 
-public struct AurotroneFloatingActionLabel: View {
+public struct MaxFloatingActionLabel: View {
     let title: LocalizedStringKey
     let systemImage: String
 
@@ -56,7 +56,7 @@ public struct AurotroneFloatingActionLabel: View {
     }
 }
 
-public struct AurotroneFloatingActionSymbol: View {
+public struct MaxFloatingActionSymbol: View {
     let systemName: String
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 21
 
@@ -73,10 +73,10 @@ public struct AurotroneFloatingActionSymbol: View {
 
 extension View {
     public func openAuroFloatingAction(
-        _ shape: AurotroneFloatingAction.Shape = .capsule,
+        _ shape: MaxFloatingAction.Shape = .capsule,
         prominent: Bool = false) -> some View
     {
-        self.modifier(AurotroneFloatingAction(shape: shape, isProminent: prominent))
+        self.modifier(MaxFloatingAction(shape: shape, isProminent: prominent))
     }
 }
 

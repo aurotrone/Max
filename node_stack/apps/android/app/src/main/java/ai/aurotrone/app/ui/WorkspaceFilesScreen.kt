@@ -1,15 +1,15 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayWorkspaceEntry
-import ai.aurotrone.app.GatewayWorkspaceFile
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.chat.ChatCodeBlock
-import ai.aurotrone.app.ui.chat.rememberBase64ImageState
-import ai.aurotrone.app.ui.design.AuroEmptyState
-import ai.aurotrone.app.ui.design.AuroPlainIconButton
-import ai.aurotrone.app.ui.design.AuroScaffold
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.GatewayWorkspaceEntry
+import ai.max.app.GatewayWorkspaceFile
+import ai.max.app.MainViewModel
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.chat.ChatCodeBlock
+import ai.max.app.ui.chat.rememberBase64ImageState
+import ai.max.app.ui.design.AuroEmptyState
+import ai.max.app.ui.design.AuroPlainIconButton
+import ai.max.app.ui.design.AuroScaffold
+import ai.max.app.ui.design.AuroTheme
 import android.content.Context
 import android.content.Intent
 import android.text.format.Formatter

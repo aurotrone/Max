@@ -5,7 +5,7 @@ import Observation
 @MainActor @Observable final class ChatPRVisibility {
     static let shared = ChatPRVisibility(defaults: .standard)
     private let defaults: UserDefaults
-    private let key = "aurotrone.chat.hiddenPullRequests"
+    private let key = "max.chat.hiddenPullRequests"
     private var chats: [String: [String]]
 
     init(defaults: UserDefaults) {
@@ -13,7 +13,7 @@ import Observation
         self.chats = defaults.dictionary(forKey: self.key) as? [String: [String]] ?? [:]
     }
 
-    static func scope(gateway: String, target: AurotroneChatSessionTarget) -> String {
+    static func scope(gateway: String, target: MaxChatSessionTarget) -> String {
         // Encode the parts independently, including the explicit agent that owns a bare session key.
         [gateway, target.agentID ?? "", target.sessionKey].map { Data($0.utf8).base64EncodedString() }
             .joined(separator: ":")
@@ -32,10 +32,10 @@ import Observation
     }
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     var prVisibilityScope: String {
         let gatewayID = self.composerDraftStore?
-            .gatewayID ?? (self.transcriptCache as? AurotroneChatSQLiteTranscriptCache)?.gatewayID ?? "local"
+            .gatewayID ?? (self.transcriptCache as? MaxChatSQLiteTranscriptCache)?.gatewayID ?? "local"
         return ChatPRVisibility.scope(gateway: gatewayID, target: self.currentSessionTarget)
     }
 

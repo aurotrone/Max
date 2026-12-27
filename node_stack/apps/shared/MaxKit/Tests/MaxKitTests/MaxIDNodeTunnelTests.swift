@@ -1,14 +1,14 @@
 import Foundation
 import Synchronization
 import Testing
-@testable import AurotroneKit
+@testable import MaxKit
 
-struct AurotroneIDNodeTunnelTests {
-    /// Independent bytes from packages/aurotrone-id-protocol/src/tunnel/tunnel.test.ts.
+struct MaxIDNodeTunnelTests {
+    /// Independent bytes from packages/max-id-protocol/src/tunnel/tunnel.test.ts.
     @Test func `protocol vectors`() throws {
-        #expect(try AurotroneIDNodeTunnelCodec.frame(Data("hello".utf8)) == Data([0, 0, 0, 5, 104, 101, 108, 108, 111]))
-        #expect(try AurotroneIDNodeTunnelCodec.frame(Data()) == Data([0, 0, 0, 0]))
-        #expect(try AurotroneIDNodeTunnelCodec.message(.close(1000, "bye")) == Data([
+        #expect(try MaxIDNodeTunnelCodec.frame(Data("hello".utf8)) == Data([0, 0, 0, 5, 104, 101, 108, 108, 111]))
+        #expect(try MaxIDNodeTunnelCodec.frame(Data()) == Data([0, 0, 0, 0]))
+        #expect(try MaxIDNodeTunnelCodec.message(.close(1000, "bye")) == Data([
             0,
             0,
             0,
@@ -20,62 +20,62 @@ struct AurotroneIDNodeTunnelTests {
             121,
             101,
         ]))
-        #expect(try AurotroneIDNodeTunnelCodec.decodeMessage(Data([1, 104, 105])) == .text("hi"))
-        #expect(try AurotroneIDNodeTunnelCodec.decodeMessage(Data([8])) == .close(nil, ""))
-        #expect(throws: AurotroneIDNodeTransportError.unsupportedOpcode) {
-            try AurotroneIDNodeTunnelCodec.decodeMessage(Data([9]))
+        #expect(try MaxIDNodeTunnelCodec.decodeMessage(Data([1, 104, 105])) == .text("hi"))
+        #expect(try MaxIDNodeTunnelCodec.decodeMessage(Data([8])) == .close(nil, ""))
+        #expect(throws: MaxIDNodeTransportError.unsupportedOpcode) {
+            try MaxIDNodeTunnelCodec.decodeMessage(Data([9]))
         }
-        #expect(throws: AurotroneIDNodeTransportError.truncatedFrame) {
-            try AurotroneIDNodeTunnelCodec.decodeMessage(Data([8, 3]))
+        #expect(throws: MaxIDNodeTransportError.truncatedFrame) {
+            try MaxIDNodeTunnelCodec.decodeMessage(Data([8, 3]))
         }
-        #expect(throws: AurotroneIDNodeTransportError.malformedFrame) {
-            try AurotroneIDNodeTunnelCodec.decodeMessage(Data([1, 255]))
+        #expect(throws: MaxIDNodeTransportError.malformedFrame) {
+            try MaxIDNodeTunnelCodec.decodeMessage(Data([1, 255]))
         }
-        #expect(try AurotroneIDNodeTunnelCodec.responseHead(Data(#"{"status":101,"protocol":null}"#.utf8)).status == 101)
-        #expect(try AurotroneIDNodeTunnelCodec.responseHead(Data(#"{"status":404,"headers":[]}"#.utf8)).status == 404)
+        #expect(try MaxIDNodeTunnelCodec.responseHead(Data(#"{"status":101,"protocol":null}"#.utf8)).status == 101)
+        #expect(try MaxIDNodeTunnelCodec.responseHead(Data(#"{"status":404,"headers":[]}"#.utf8)).status == 404)
         for json in [
             #"{"status":true}"#,
             #"{"status":101.5}"#,
             #"{"status":600}"#,
             #"{"status":200,"headers":[["bad"]]}"#,
         ] {
-            #expect(throws: (any Error).self) { try AurotroneIDNodeTunnelCodec.responseHead(Data(json.utf8)) }
+            #expect(throws: (any Error).self) { try MaxIDNodeTunnelCodec.responseHead(Data(json.utf8)) }
         }
-        #expect(throws: AurotroneIDNodeTransportError.invalidHead) {
-            try AurotroneIDNodeTunnelCodec.requestHead(path: "relative", method: "GET")
+        #expect(throws: MaxIDNodeTransportError.invalidHead) {
+            try MaxIDNodeTunnelCodec.requestHead(path: "relative", method: "GET")
         }
-        #expect(throws: AurotroneIDNodeTransportError.invalidHead) {
-            try AurotroneIDNodeTunnelCodec.requestHead(path: "/", method: "G T")
+        #expect(throws: MaxIDNodeTransportError.invalidHead) {
+            try MaxIDNodeTunnelCodec.requestHead(path: "/", method: "G T")
         }
     }
 
     @Test func `fragmented frames and length before allocation`() async throws {
         let stream = NodeTestStream(input: Data([0, 0, 0, 2, 104, 105, 0, 0, 0, 0]), chunk: 1)
-        let reader = AurotroneIDNodeFrameReader(stream: stream)
+        let reader = MaxIDNodeFrameReader(stream: stream)
         #expect(try await reader.next(limit: 2) == Data("hi".utf8))
         #expect(try await reader.next(limit: 2) == Data())
         #expect(try await reader.next(limit: 2) == nil)
         let oversized = NodeTestStream(input: Data([2, 0, 0, 1])) // 32 MiB + 1
-        let oversizedReader = AurotroneIDNodeFrameReader(stream: oversized)
-        await #expect(throws: AurotroneIDNodeTransportError.oversizedFrame) {
-            try await oversizedReader.next(limit: AurotroneIDNodeTunnelProtocol.maximumFrameBytes)
+        let oversizedReader = MaxIDNodeFrameReader(stream: oversized)
+        await #expect(throws: MaxIDNodeTransportError.oversizedFrame) {
+            try await oversizedReader.next(limit: MaxIDNodeTunnelProtocol.maximumFrameBytes)
         }
         #expect(await oversized.readLimits == [4])
         #expect(await oversized.resets == [4])
-        let truncated = AurotroneIDNodeFrameReader(stream: NodeTestStream(input: Data([0, 0, 0, 2, 1])))
-        await #expect(throws: AurotroneIDNodeTransportError.truncatedFrame) { try await truncated.next(limit: 2) }
+        let truncated = MaxIDNodeFrameReader(stream: NodeTestStream(input: Data([0, 0, 0, 2, 1])))
+        await #expect(throws: MaxIDNodeTransportError.truncatedFrame) { try await truncated.next(limit: 2) }
     }
 
     @Test func `node socket carries gateway messages and rejects operator`() async throws {
         let stream = try NodeTestStream(input:
-            AurotroneIDNodeTunnelCodec.frame(Data(#"{"status":101,"protocol":null}"#.utf8)) +
-                AurotroneIDNodeTunnelCodec.message(.text(#"{"type":"event","event":"connect.challenge"}"#)))
+            MaxIDNodeTunnelCodec.frame(Data(#"{"status":101,"protocol":null}"#.utf8)) +
+                MaxIDNodeTunnelCodec.message(.text(#"{"type":"event","event":"connect.challenge"}"#)))
         let endpoint = NodeTestEndpoint(stream: stream)
         let tunnel = self.tunnel(endpoint)
         let url = try #require(URL(string: "wss://auro.example/"))
-        let session = AurotroneIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: url)
+        let session = MaxIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: url)
         let socket = session.makeWebSocketTask(url: url)
-        await #expect(throws: AurotroneIDNodeTransportError.nodeRoleRequired) {
+        await #expect(throws: MaxIDNodeTransportError.nodeRoleRequired) {
             try await socket.send(.string(#"{"type":"req","method":"connect","params":{"role":"operator"}}"#))
         }
         #expect(await endpoint.dials == 0)
@@ -90,21 +90,21 @@ struct AurotroneIDNodeTunnelTests {
         #expect(await endpoint.dials == 2) // A fresh admission probe, never a fabricated WS pong.
         let wrongURL = try #require(URL(string: "wss://different.example/"))
         let wrong = session.makeWebSocketTask(url: wrongURL)
-        await #expect(throws: AurotroneIDNodeTransportError.wrongRoute) { try await wrong.receive() }
+        await #expect(throws: MaxIDNodeTransportError.wrongRoute) { try await wrong.receive() }
         await session.shutdown()
         #expect(await endpoint.shutdowns == 1)
-        await #expect(throws: AurotroneIDNodeTransportError.closed) { try await tunnel.openStream() }
+        await #expect(throws: MaxIDNodeTransportError.closed) { try await tunnel.openStream() }
     }
 
     @Test func `worker close retains protocol reason for retry classification`() async throws {
         let stream = try NodeTestStream(input:
-            AurotroneIDNodeTunnelCodec.frame(Data(#"{"status":101}"#.utf8)) +
-                AurotroneIDNodeTunnelCodec.message(.close(1008, "credential-revoked")))
+            MaxIDNodeTunnelCodec.frame(Data(#"{"status":101}"#.utf8)) +
+                MaxIDNodeTunnelCodec.message(.close(1008, "credential-revoked")))
         let tunnel = self.tunnel(NodeTestEndpoint(stream: stream))
-        let session = try AurotroneIDNodeWebSocketSession(
+        let session = try MaxIDNodeWebSocketSession(
             tunnel: tunnel, logicalOrigin: #require(URL(string: "wss://auro.example/")))
         let worker = try await session.prepareWorkerWebSocket()
-        await #expect(throws: AurotroneIDNodeTransportError.webSocketClosed(1008, "credential-revoked")) {
+        await #expect(throws: MaxIDNodeTransportError.webSocketClosed(1008, "credential-revoked")) {
             try await worker.receive()
         }
         #expect(await stream.finishes == 1)
@@ -112,19 +112,19 @@ struct AurotroneIDNodeTunnelTests {
     }
 
     @Test func `worker ingress requires separate path and admission without operator role`() async throws {
-        let stream = try NodeTestStream(input: AurotroneIDNodeTunnelCodec.frame(Data(#"{"status":101}"#.utf8)))
+        let stream = try NodeTestStream(input: MaxIDNodeTunnelCodec.frame(Data(#"{"status":101}"#.utf8)))
         let endpoint = NodeTestEndpoint(stream: stream)
         let tunnel = self.tunnel(endpoint)
         let url = try #require(URL(string: "wss://auro.example/"))
-        let session = AurotroneIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: url)
-        let wrong = session.makeWebSocketTask(url: url.appendingPathComponent("__aurotrone__/worker"))
-        await #expect(throws: AurotroneIDNodeTransportError.wrongRoute) { try await wrong.receive() }
+        let session = MaxIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: url)
+        let wrong = session.makeWebSocketTask(url: url.appendingPathComponent("__max__/worker"))
+        await #expect(throws: MaxIDNodeTransportError.wrongRoute) { try await wrong.receive() }
         #expect(await endpoint.dials == 0)
         let worker = try await session.prepareWorkerWebSocket()
-        await #expect(throws: AurotroneIDNodeTransportError.nodeRoleRequired) {
+        await #expect(throws: MaxIDNodeTransportError.nodeRoleRequired) {
             try await worker.send(.string(#"{"type":"req","method":"connect","params":{"role":"operator"}}"#))
         }
-        await #expect(throws: AurotroneIDNodeTransportError.nodeRoleRequired) {
+        await #expect(throws: MaxIDNodeTransportError.nodeRoleRequired) {
             try await worker.send(.string(#"{"type":"req","method":"connect","params":{"role":"worker"}}"#))
         }
         try await worker
@@ -134,15 +134,15 @@ struct AurotroneIDNodeTunnelTests {
                         #"{"credential":"synthetic"}}}"#))
         let writes = await stream.writes
         #expect(writes.count == 2)
-        #expect(try #require(String(bytes: writes[0], encoding: .utf8)).contains("/__aurotrone__/worker"))
+        #expect(try #require(String(bytes: writes[0], encoding: .utf8)).contains("/__max__/worker"))
         await tunnel.shutdown()
     }
 
     @Test func `retired queued request does not write or poison successor`() async throws {
-        let stream = try NodeTestStream(input: AurotroneIDNodeTunnelCodec.frame(Data(#"{"status":101}"#.utf8)))
+        let stream = try NodeTestStream(input: MaxIDNodeTunnelCodec.frame(Data(#"{"status":101}"#.utf8)))
         let tunnel = self.tunnel(NodeTestEndpoint(stream: stream))
         let url = try #require(URL(string: "wss://auro.example/"))
-        let socket = AurotroneIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: url).makeWebSocketTask(url: url)
+        let socket = MaxIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: url).makeWebSocketTask(url: url)
         try await socket.send(.data(Data(#"{"type":"req","method":"connect","params":{"role":"node"}}"#.utf8)))
         await stream.blockNextWrite()
         let first = Task { try await socket.send(.string(#"{"method":"first"}"#)) }
@@ -162,10 +162,10 @@ struct AurotroneIDNodeTunnelTests {
     }
 
     @Test func `close interrupts blocked writer before joining queued writer`() async throws {
-        let stream = try NodeTestStream(input: AurotroneIDNodeTunnelCodec.frame(Data(#"{"status":101}"#.utf8)))
+        let stream = try NodeTestStream(input: MaxIDNodeTunnelCodec.frame(Data(#"{"status":101}"#.utf8)))
         let tunnel = self.tunnel(NodeTestEndpoint(stream: stream))
         let url = try #require(URL(string: "wss://auro.example/"))
-        let io = AurotroneIDNodeWebSocketIO(tunnel: tunnel, origin: url, request: URLRequest(url: url), role: "node")
+        let io = MaxIDNodeWebSocketIO(tunnel: tunnel, origin: url, request: URLRequest(url: url), role: "node")
         try await io.send(.string(#"{"type":"req","method":"connect","params":{"role":"node"}}"#))
         await stream.blockNextWrite()
         let first = try await io.enqueue(.string(#"{"method":"first"}"#))
@@ -185,7 +185,7 @@ struct AurotroneIDNodeTunnelTests {
         #expect(await stream.resets.contains(4))
         #expect(await stream.writes.count == 2) // HEAD and connect only; neither blocked nor queued data escaped.
         #expect(await stream.finishes == 0)
-        await #expect(throws: AurotroneIDNodeTransportError.closed) {
+        await #expect(throws: MaxIDNodeTransportError.closed) {
             try await io.send(.string(#"{"method":"late"}"#))
         }
         await tunnel.shutdown()
@@ -194,7 +194,7 @@ struct AurotroneIDNodeTunnelTests {
     @Test func `canceling HTTP head interrupts underlying read`() async throws {
         let stream = NodeBlockedReadStream()
         let tunnel = self.tunnel(NodeTestEndpoint(stream: stream))
-        let http = try await AurotroneIDNodeHTTPStream.open(tunnel: tunnel, method: "GET", path: "/resource")
+        let http = try await MaxIDNodeHTTPStream.open(tunnel: tunnel, method: "GET", path: "/resource")
         let response = Task { try await http.responseHead() }
         try await stream.readStarted.wait()
         response.cancel()
@@ -205,14 +205,14 @@ struct AurotroneIDNodeTunnelTests {
 
     @Test func `http remains streaming and bounded`() async throws {
         let stream = try NodeTestStream(input:
-            AurotroneIDNodeTunnelCodec
+            MaxIDNodeTunnelCodec
                 .frame(Data(#"{"status":200,"headers":[["content-type","application/octet-stream"]]}"#.utf8)) +
-                AurotroneIDNodeTunnelCodec.frame(Data([1, 2])) + AurotroneIDNodeTunnelCodec.frame(Data([3])))
+                MaxIDNodeTunnelCodec.frame(Data([1, 2])) + MaxIDNodeTunnelCodec.frame(Data([3])))
         let tunnel = self.tunnel(NodeTestEndpoint(stream: stream))
-        let http = try await AurotroneIDNodeHTTPStream.open(
+        let http = try await MaxIDNodeHTTPStream.open(
             tunnel: tunnel,
             method: "POST",
-            path: "/__aurotrone__/worker-transfer/v1")
+            path: "/__max__/worker-transfer/v1")
         try await http.writeBody(Data([4, 5]))
         try await http.finishBody()
         #expect(try await http.responseHead().status == 200)
@@ -232,7 +232,7 @@ struct AurotroneIDNodeTunnelTests {
             url: url,
             token: nil,
             password: nil,
-            session: WebSocketSessionBox(session: AurotroneIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: url)),
+            session: WebSocketSessionBox(session: MaxIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: url)),
             networkPathUpdates: nil)
         // Absent connectOptions means operator, just like the normal chat owner.
         await #expect(throws: WebSocketGatewayRoleError.self) { try await channel.connect() }
@@ -246,27 +246,27 @@ struct AurotroneIDNodeTunnelTests {
         for verdict in ["removed", "member", "offline"] {
             let checks = NodeTestCounter()
             let endpoint = NodeClosedEndpoint(code: code)
-            let tunnel = try AurotroneIDNodeTunnel(
+            let tunnel = try MaxIDNodeTunnel(
                 endpoint: endpoint,
                 verifiedServerKey: {
                     let count = checks.next()
-                    if count > 1, verdict == "removed" { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+                    if count > 1, verdict == "removed" { throw MaxIDNodeEnrollmentError.notAdmitted }
                     if count > 1, verdict == "offline" { throw URLError(.notConnectedToInternet) }
                     return String(repeating: "a", count: 64)
                 },
                 relayURL: #require(URL(string: "https://relay.example/")),
-                clock: AurotroneIDNodeClock(now: { 0 }, sleep: { _ in try await NodeTestWaiter<Void>().wait() }))
+                clock: MaxIDNodeClock(now: { 0 }, sleep: { _ in try await NodeTestWaiter<Void>().wait() }))
             let removed = code != 0 && verdict == "removed"
-            await #expect(throws: removed ? AurotroneIDNodeTransportError.removed : .closed) {
+            await #expect(throws: removed ? MaxIDNodeTransportError.removed : .closed) {
                 try await tunnel.openStream()
             }
             #expect(checks.count == (code == 0 ? 1 : 2))
             if removed {
-                await #expect(throws: AurotroneIDNodeTransportError.removed) { try await tunnel.openStream() }
+                await #expect(throws: MaxIDNodeTransportError.removed) { try await tunnel.openStream() }
                 #expect(await endpoint.dials == 1)
                 #expect(checks.count == 2)
             } else if code != 0, verdict == "member" {
-                await #expect(throws: AurotroneIDNodeTransportError.closed) { try await tunnel.openStream() }
+                await #expect(throws: MaxIDNodeTransportError.closed) { try await tunnel.openStream() }
                 #expect(await endpoint.dials == 2)
                 #expect(checks.count == 4)
             } else if code != 0, verdict == "offline" {
@@ -281,14 +281,14 @@ struct AurotroneIDNodeTunnelTests {
     @Test func `live revocation reaches the enrollment verifier before stopping`() async throws {
         let endpoint = NodeRevokedEndpoint()
         let checks = NodeTestCounter()
-        let tunnel = try AurotroneIDNodeTunnel(
+        let tunnel = try MaxIDNodeTunnel(
             endpoint: endpoint,
             verifiedServerKey: {
-                if checks.next() > 1 { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+                if checks.next() > 1 { throw MaxIDNodeEnrollmentError.notAdmitted }
                 return String(repeating: "a", count: 64)
             },
             relayURL: #require(URL(string: "https://relay.example/")),
-            clock: AurotroneIDNodeClock(now: { 0 }, sleep: { duration in
+            clock: MaxIDNodeClock(now: { 0 }, sleep: { duration in
                 if duration != .milliseconds(500) { try await NodeTestWaiter<Void>().wait() }
             }))
         _ = try await tunnel.openStream()
@@ -296,16 +296,16 @@ struct AurotroneIDNodeTunnelTests {
         endpoint.connection.revoke.resolve(())
         try await endpoint.stopped.wait()
         #expect(checks.count == 2)
-        await #expect(throws: AurotroneIDNodeTransportError.removed) { try await tunnel.openStream() }
+        await #expect(throws: MaxIDNodeTransportError.removed) { try await tunnel.openStream() }
     }
 
     @Test func `transport failures have readable copy without claiming verified removal`() {
-        #expect((AurotroneIDNodeTransportError.removed as NSError).localizedDescription ==
+        #expect((MaxIDNodeTransportError.removed as NSError).localizedDescription ==
             "This device no longer has access to the auro. Sign in to connect again.")
-        #expect((AurotroneIDNodeTransportError.closed as NSError).localizedDescription ==
+        #expect((MaxIDNodeTransportError.closed as NSError).localizedDescription ==
             "The connection to the auro closed. Reconnecting…")
-        print("transport NSError codes: removed=\((AurotroneIDNodeTransportError.removed as NSError).code) " +
-            "closed=\((AurotroneIDNodeTransportError.closed as NSError).code)")
+        print("transport NSError codes: removed=\((MaxIDNodeTransportError.removed as NSError).code) " +
+            "closed=\((MaxIDNodeTransportError.closed as NSError).code)")
     }
 
     @Test func `every redial reverifies the server key and A refusal never dials`() async throws {
@@ -314,20 +314,20 @@ struct AurotroneIDNodeTunnelTests {
             "iroh:" + String(repeating: "a", count: 64),
             "iroh:" + String(repeating: "b", count: 64),
         ])
-        let tunnel = try AurotroneIDNodeTunnel(
+        let tunnel = try MaxIDNodeTunnel(
             endpoint: endpoint,
             verifiedServerKey: { try await keys.next() },
             relayURL: #require(URL(string: "https://relay.example/")),
-            clock: AurotroneIDNodeClock(now: { 0 }, sleep: { _ in try await NodeTestWaiter<Void>().wait() }))
+            clock: MaxIDNodeClock(now: { 0 }, sleep: { _ in try await NodeTestWaiter<Void>().wait() }))
         // The first dial is refused by the server; the redial follows the rotated, re-verified K_srv.
-        await #expect(throws: AurotroneIDNodeTransportError.closed) { try await tunnel.openStream() }
-        await #expect(throws: AurotroneIDNodeTransportError.closed) { try await tunnel.openStream() }
+        await #expect(throws: MaxIDNodeTransportError.closed) { try await tunnel.openStream() }
+        await #expect(throws: MaxIDNodeTransportError.closed) { try await tunnel.openStream() }
         #expect(await endpoint.keys == [
             "iroh:" + String(repeating: "a", count: 64),
             "iroh:" + String(repeating: "b", count: 64),
         ])
         // Refused evidence (here: no more keys) fails the dial before the endpoint is touched.
-        await #expect(throws: AurotroneIDNodeEnrollmentError.rollback) { try await tunnel.openStream() }
+        await #expect(throws: MaxIDNodeEnrollmentError.rollback) { try await tunnel.openStream() }
         #expect(await endpoint.dials == 2)
         await tunnel.shutdown()
     }
@@ -337,11 +337,11 @@ struct AurotroneIDNodeTunnelTests {
         let a = "iroh:" + String(repeating: "a", count: 64)
         let b = "iroh:" + String(repeating: "b", count: 64)
         let keys = NodeKeySequence([a, b, b])
-        let tunnel = try AurotroneIDNodeTunnel(
+        let tunnel = try MaxIDNodeTunnel(
             endpoint: endpoint,
             verifiedServerKey: { try await keys.next() },
             relayURL: #require(URL(string: "https://relay.example/")),
-            clock: AurotroneIDNodeClock(now: { 0 }, sleep: { duration in
+            clock: MaxIDNodeClock(now: { 0 }, sleep: { duration in
                 if duration == .milliseconds(500) { return }
                 try await NodeTestWaiter<Void>().wait()
             }))
@@ -358,11 +358,11 @@ struct AurotroneIDNodeTunnelTests {
         let b = "iroh:" + String(repeating: "b", count: 64)
         let endpoint = NodeOverlappingEndpoint(oldKey: a)
         let keys = NodeKeySequence([a, b])
-        let tunnel = try AurotroneIDNodeTunnel(
+        let tunnel = try MaxIDNodeTunnel(
             endpoint: endpoint,
             verifiedServerKey: { try await keys.next() },
             relayURL: #require(URL(string: "https://relay.example/")),
-            clock: AurotroneIDNodeClock(now: { 0 }, sleep: { duration in
+            clock: MaxIDNodeClock(now: { 0 }, sleep: { duration in
                 if duration == .milliseconds(500) { return }
                 try await NodeTestWaiter<Void>().wait()
             }))
@@ -379,8 +379,8 @@ struct AurotroneIDNodeTunnelTests {
         let probe = Task { try await tunnel.checkLiveness() }
         try await endpoint.newDialStarted.wait()
         endpoint.releaseOldDial.resolve(())
-        await #expect(throws: AurotroneIDNodeTransportError.closed) { try await lead.value }
-        await #expect(throws: AurotroneIDNodeTransportError.closed) { try await joiner.value }
+        await #expect(throws: MaxIDNodeTransportError.closed) { try await lead.value }
+        await #expect(throws: MaxIDNodeTransportError.closed) { try await joiner.value }
         #expect(await endpoint.oldConnection.opens == 0)
         #expect(await endpoint.oldConnection.closes == [0])
         endpoint.releaseNewDial.resolve(())
@@ -394,19 +394,19 @@ struct AurotroneIDNodeTunnelTests {
         // The probe's refresh is refused after A was verified, as when a newer binding is pinned
         // but its snapshot is rejected.
         let keys = NodeKeySequence([a])
-        let tunnel = try AurotroneIDNodeTunnel(
+        let tunnel = try MaxIDNodeTunnel(
             endpoint: endpoint,
             verifiedServerKey: { try await keys.next() },
             relayURL: #require(URL(string: "https://relay.example/")),
-            clock: AurotroneIDNodeClock(now: { 0 }, sleep: { duration in
+            clock: MaxIDNodeClock(now: { 0 }, sleep: { duration in
                 if duration == .milliseconds(500) { return }
                 try await NodeTestWaiter<Void>().wait()
             }))
         let lead = Task { try await tunnel.openStream() }
         try await endpoint.oldDialStarted.wait()
-        await #expect(throws: AurotroneIDNodeEnrollmentError.rollback) { try await tunnel.checkLiveness() }
+        await #expect(throws: MaxIDNodeEnrollmentError.rollback) { try await tunnel.checkLiveness() }
         endpoint.releaseOldDial.resolve(())
-        await #expect(throws: AurotroneIDNodeTransportError.closed) { try await lead.value }
+        await #expect(throws: MaxIDNodeTransportError.closed) { try await lead.value }
         #expect(await endpoint.oldConnection.opens == 0)
         #expect(await endpoint.oldConnection.closes == [0])
         await tunnel.shutdown()
@@ -418,11 +418,11 @@ struct AurotroneIDNodeTunnelTests {
         let endpoint = NodeOverlappingEndpoint(oldKey: a, oldCloseCode: 1)
         let keys = NodeKeySequence([a, b, b])
         let admissionTimers = NodeTestCounter()
-        let tunnel = try AurotroneIDNodeTunnel(
+        let tunnel = try MaxIDNodeTunnel(
             endpoint: endpoint,
             verifiedServerKey: { try await keys.next() },
             relayURL: #require(URL(string: "https://relay.example/")),
-            clock: AurotroneIDNodeClock(now: { 0 }, sleep: { duration in
+            clock: MaxIDNodeClock(now: { 0 }, sleep: { duration in
                 // A's admission timer never fires, so its close result must decide that dial.
                 if duration == .milliseconds(500), admissionTimers.next() > 1 { return }
                 try await NodeTestWaiter<Void>().wait()
@@ -432,7 +432,7 @@ struct AurotroneIDNodeTunnelTests {
         let probe = Task { try await tunnel.checkLiveness() }
         try await endpoint.newDialStarted.wait()
         endpoint.releaseOldDial.resolve(())
-        await #expect(throws: AurotroneIDNodeTransportError.closed) { try await lead.value }
+        await #expect(throws: MaxIDNodeTransportError.closed) { try await lead.value }
         endpoint.releaseNewDial.resolve(())
         try await probe.value
         _ = try await tunnel.openStream()
@@ -446,11 +446,11 @@ struct AurotroneIDNodeTunnelTests {
         let endpoint = NodeOverlappingEndpoint(oldKey: a, blockOldStream: true)
         endpoint.releaseOldDial.resolve(())
         let keys = NodeKeySequence([a, b])
-        let tunnel = try AurotroneIDNodeTunnel(
+        let tunnel = try MaxIDNodeTunnel(
             endpoint: endpoint,
             verifiedServerKey: { try await keys.next() },
             relayURL: #require(URL(string: "https://relay.example/")),
-            clock: AurotroneIDNodeClock(now: { 0 }, sleep: { duration in
+            clock: MaxIDNodeClock(now: { 0 }, sleep: { duration in
                 if duration == .milliseconds(500) { return }
                 try await NodeTestWaiter<Void>().wait()
             }))
@@ -462,7 +462,7 @@ struct AurotroneIDNodeTunnelTests {
         // checkLiveness caller happens to resume. A late FFI open must not escape to the caller.
         #expect(await endpoint.oldConnection.closes == [10])
         endpoint.oldConnection.releaseOpen.resolve(())
-        await #expect(throws: AurotroneIDNodeTransportError.closed) { try await opening.value }
+        await #expect(throws: MaxIDNodeTransportError.closed) { try await opening.value }
         #expect(await endpoint.oldConnection.stream.resets == [4])
         #expect(await endpoint.oldConnection.stream.stops == [4])
         endpoint.releaseNewDial.resolve(())
@@ -471,27 +471,27 @@ struct AurotroneIDNodeTunnelTests {
     }
 
     @Test func `full range close codes are not narrowed into revocation`() {
-        #expect(AurotroneIDNodeClose(code: 1, kind: .application).requiresReenrollment)
-        #expect(AurotroneIDNodeClose(code: 2, kind: .application).requiresReenrollment)
-        #expect(!AurotroneIDNodeClose(code: 0x1_0000_0001, kind: .application).requiresReenrollment)
-        #expect(!AurotroneIDNodeClose(code: 1, kind: .transport).requiresReenrollment)
+        #expect(MaxIDNodeClose(code: 1, kind: .application).requiresReenrollment)
+        #expect(MaxIDNodeClose(code: 2, kind: .application).requiresReenrollment)
+        #expect(!MaxIDNodeClose(code: 0x1_0000_0001, kind: .application).requiresReenrollment)
+        #expect(!MaxIDNodeClose(code: 1, kind: .transport).requiresReenrollment)
     }
 
-    private func tunnel(_ endpoint: NodeTestEndpoint) -> AurotroneIDNodeTunnel {
-        AurotroneIDNodeTunnel(
+    private func tunnel(_ endpoint: NodeTestEndpoint) -> MaxIDNodeTunnel {
+        MaxIDNodeTunnel(
             endpoint: endpoint,
             verifiedServerKey: { String(
                 repeating: "a",
                 count: 64) },
             relayURL: URL(string: "https://relay.example/")!,
-            clock: AurotroneIDNodeClock(now: { 0 }, sleep: { duration in
+            clock: MaxIDNodeClock(now: { 0 }, sleep: { duration in
                 if duration == .milliseconds(500) { return }
                 try await NodeTestWaiter<Void>().wait()
             }))
     }
 }
 
-private actor NodeTestStream: AurotroneIDNodeStream {
+private actor NodeTestStream: MaxIDNodeStream {
     var input: Data
     let chunk: Int
     var writes: [Data] = []
@@ -543,23 +543,23 @@ private actor NodeTestStream: AurotroneIDNodeStream {
     }
 }
 
-private actor NodeTestEndpoint: AurotroneIDNodeEndpoint {
-    let stream: any AurotroneIDNodeStream
+private actor NodeTestEndpoint: MaxIDNodeEndpoint {
+    let stream: any MaxIDNodeStream
     var dials = 0
     var keys: [String] = []
     var shutdowns = 0
-    init(stream: any AurotroneIDNodeStream) {
+    init(stream: any MaxIDNodeStream) {
         self.stream = stream
     }
 
-    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any AurotroneIDNodeConnection {
-        #expect(alpn == Data("aurotrone/tunnel/1".utf8))
+    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any MaxIDNodeConnection {
+        #expect(alpn == Data("max/tunnel/1".utf8))
         self.dials += 1
         self.keys.append(serverKey)
         return NodeTestConnection(stream: self.stream)
     }
 
-    func relayStatus() async -> [AurotroneIDNodeRelayStatus] {
+    func relayStatus() async -> [MaxIDNodeRelayStatus] {
         []
     }
 
@@ -568,14 +568,14 @@ private actor NodeTestEndpoint: AurotroneIDNodeEndpoint {
     }
 }
 
-private struct NodeTestConnection: AurotroneIDNodeConnection {
-    let stream: any AurotroneIDNodeStream
-    func openBi() async throws -> any AurotroneIDNodeStream {
+private struct NodeTestConnection: MaxIDNodeConnection {
+    let stream: any MaxIDNodeStream
+    func openBi() async throws -> any MaxIDNodeStream {
         self.stream
     }
 
-    func closed() async throws -> AurotroneIDNodeClose {
-        try await NodeTestWaiter<AurotroneIDNodeClose>().wait()
+    func closed() async throws -> MaxIDNodeClose {
+        try await NodeTestWaiter<MaxIDNodeClose>().wait()
     }
 
     func close(code: Int64) async {}
@@ -637,7 +637,7 @@ private final class NodeTestWaiter<Value: Sendable>: Sendable {
     }
 }
 
-private actor NodeBlockedReadStream: AurotroneIDNodeStream {
+private actor NodeBlockedReadStream: MaxIDNodeStream {
     nonisolated let readStarted = NodeTestWaiter<Void>()
     var resets = 0
     private var pendingRead: CheckedContinuation<Data?, Error>?
@@ -670,7 +670,7 @@ private actor NodeBlockedReadStream: AurotroneIDNodeStream {
     }
 }
 
-private actor NodeClosedEndpoint: AurotroneIDNodeEndpoint {
+private actor NodeClosedEndpoint: MaxIDNodeEndpoint {
     let code: Int64
     var dials = 0
     var keys: [String] = []
@@ -678,13 +678,13 @@ private actor NodeClosedEndpoint: AurotroneIDNodeEndpoint {
         self.code = code
     }
 
-    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any AurotroneIDNodeConnection {
+    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any MaxIDNodeConnection {
         self.dials += 1
         self.keys.append(serverKey)
         return NodeClosedConnection(code: self.code)
     }
 
-    func relayStatus() async -> [AurotroneIDNodeRelayStatus] {
+    func relayStatus() async -> [MaxIDNodeRelayStatus] {
         []
     }
 
@@ -698,18 +698,18 @@ private actor NodeKeySequence {
     }
 
     func next() throws -> String {
-        guard !self.keys.isEmpty else { throw AurotroneIDNodeEnrollmentError.rollback }
+        guard !self.keys.isEmpty else { throw MaxIDNodeEnrollmentError.rollback }
         return self.keys.removeFirst()
     }
 }
 
-private struct NodeClosedConnection: AurotroneIDNodeConnection {
+private struct NodeClosedConnection: MaxIDNodeConnection {
     let code: Int64
-    func openBi() async throws -> any AurotroneIDNodeStream {
-        throw AurotroneIDNodeTransportError.closed
+    func openBi() async throws -> any MaxIDNodeStream {
+        throw MaxIDNodeTransportError.closed
     }
 
-    func closed() async throws -> AurotroneIDNodeClose {
+    func closed() async throws -> MaxIDNodeClose {
         .init(code: self.code, kind: .application)
     }
 
@@ -718,7 +718,7 @@ private struct NodeClosedConnection: AurotroneIDNodeConnection {
 
 /// The transport boundary deliberately permits opening after close: the tunnel owner must never
 /// hand the superseded connection to a pending caller, regardless of FFI close completion timing.
-private actor NodeOverlappingConnection: AurotroneIDNodeConnection {
+private actor NodeOverlappingConnection: MaxIDNodeConnection {
     var opens = 0
     var closes: [Int64] = []
     let stream = NodeTestStream(input: Data())
@@ -731,16 +731,16 @@ private actor NodeOverlappingConnection: AurotroneIDNodeConnection {
         self.closeCode = closeCode
     }
 
-    func openBi() async throws -> any AurotroneIDNodeStream {
+    func openBi() async throws -> any MaxIDNodeStream {
         self.opens += 1
         self.openStarted.resolve(())
         if self.blockOpen { try await self.releaseOpen.wait() }
         return self.stream
     }
 
-    func closed() async throws -> AurotroneIDNodeClose {
+    func closed() async throws -> MaxIDNodeClose {
         if let closeCode { return .init(code: closeCode, kind: .application) }
-        return try await NodeTestWaiter<AurotroneIDNodeClose>().wait()
+        return try await NodeTestWaiter<MaxIDNodeClose>().wait()
     }
 
     func close(code: Int64) async {
@@ -748,7 +748,7 @@ private actor NodeOverlappingConnection: AurotroneIDNodeConnection {
     }
 }
 
-private actor NodeOverlappingEndpoint: AurotroneIDNodeEndpoint {
+private actor NodeOverlappingEndpoint: MaxIDNodeEndpoint {
     let oldKey: String
     nonisolated let oldDialStarted = NodeTestWaiter<Void>()
     nonisolated let newDialStarted = NodeTestWaiter<Void>()
@@ -761,7 +761,7 @@ private actor NodeOverlappingEndpoint: AurotroneIDNodeEndpoint {
         self.oldConnection = NodeOverlappingConnection(blockOpen: blockOldStream, closeCode: oldCloseCode)
     }
 
-    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any AurotroneIDNodeConnection {
+    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any MaxIDNodeConnection {
         self.dials.append(serverKey)
         if serverKey == self.oldKey {
             self.oldDialStarted.resolve(())
@@ -773,22 +773,22 @@ private actor NodeOverlappingEndpoint: AurotroneIDNodeEndpoint {
         return NodeOverlappingConnection()
     }
 
-    func relayStatus() async -> [AurotroneIDNodeRelayStatus] {
+    func relayStatus() async -> [MaxIDNodeRelayStatus] {
         []
     }
 
     func shutdown() async {}
 }
 
-private struct NodeRevokedEndpoint: AurotroneIDNodeEndpoint {
+private struct NodeRevokedEndpoint: MaxIDNodeEndpoint {
     let connection = NodeRevokedConnection()
     let stopped = NodeTestWaiter<Void>()
 
-    func connect(serverKey: String, relayURL: URL, alpn: Data) -> any AurotroneIDNodeConnection {
+    func connect(serverKey: String, relayURL: URL, alpn: Data) -> any MaxIDNodeConnection {
         self.connection
     }
 
-    func relayStatus() -> [AurotroneIDNodeRelayStatus] {
+    func relayStatus() -> [MaxIDNodeRelayStatus] {
         []
     }
 
@@ -797,18 +797,18 @@ private struct NodeRevokedEndpoint: AurotroneIDNodeEndpoint {
     }
 }
 
-private actor NodeRevokedConnection: AurotroneIDNodeConnection {
+private actor NodeRevokedConnection: MaxIDNodeConnection {
     nonisolated let watching = NodeTestWaiter<Void>()
     nonisolated let revoke = NodeTestWaiter<Void>()
     private var waits = 0
 
-    func openBi() -> any AurotroneIDNodeStream {
+    func openBi() -> any MaxIDNodeStream {
         NodeTestStream(input: Data())
     }
 
-    func closed() async throws -> AurotroneIDNodeClose {
+    func closed() async throws -> MaxIDNodeClose {
         self.waits += 1
-        if self.waits == 1 { return try await NodeTestWaiter<AurotroneIDNodeClose>().wait() }
+        if self.waits == 1 { return try await NodeTestWaiter<MaxIDNodeClose>().wait() }
         self.watching.resolve(())
         try await self.revoke.wait()
         return .init(code: 2, kind: .application)

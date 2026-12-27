@@ -1,7 +1,7 @@
 import Foundation
 import Observation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import SwiftUI
 
 struct NativeToolSettingsScreen: View {
@@ -213,7 +213,7 @@ struct NativeToolSettingsScreen: View {
                 guard self.inventory.loadID == loadID, !Task.isCancelled else { return }
                 self.inventory.canEdit = false
                 self.inventory.failure = String(
-                    localized: "This version of Aurotrone doesn’t support these settings. Update it and try again.")
+                    localized: "This version of Max doesn’t support these settings. Update it and try again.")
                 return
             }
             let params: [String: AnyCodable] = self.kind == .skills ? ["agentId": AnyCodable(self.agentID)] : [:]
@@ -284,7 +284,7 @@ struct NativeToolSettingsScreen: View {
                 let result = try JSONDecoder().decode(NativePluginUpdateResult.self, from: data)
                 var messages = result.warnings ?? []
                 if result.restartRequired {
-                    messages.insert(String(localized: "Saved. Restart Aurotrone to apply this change."), at: 0)
+                    messages.insert(String(localized: "Saved. Restart Max to apply this change."), at: 0)
                 }
                 self.inventory.notice = messages.isEmpty ? nil : messages.joined(separator: "\n")
             }

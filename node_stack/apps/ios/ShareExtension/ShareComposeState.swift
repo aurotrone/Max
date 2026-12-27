@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 
 /// A successful RPC from an older Gateway is only an acknowledgement, not admission.
 /// Keep the draft until the owner explicitly confirms that it handled this request.
@@ -22,7 +22,7 @@ enum ShareSendAdmissionError: LocalizedError, Equatable {
         switch self {
         case .unconfirmed:
             NSLocalizedString(
-                "Gateway admission could not be confirmed. Check Aurotrone before retrying, and update your Gateway.",
+                "Gateway admission could not be confirmed. Check Max before retrying, and update your Gateway.",
                 comment: "Share extension legacy or unknown admission result")
         case .rejected("message_too_large"):
             NSLocalizedString(

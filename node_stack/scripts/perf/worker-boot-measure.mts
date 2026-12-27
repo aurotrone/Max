@@ -9,7 +9,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { setTimeout as delayLaunch } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { WebSocketServer } from "ws";
 import {
   WORKER_PROTOCOL_FEATURES,
@@ -86,13 +86,13 @@ const [output, ...entries] = args
   .map((arg) => path.resolve(arg));
 assert(output && entries.length, "Pass an output directory and built worker entrypoints");
 await mkdir(output, { recursive: true });
-process.env.AUROTRONE_STATE_DIR = path.join(output, "harness-state");
-process.env.AUROTRONE_CONFIG_PATH = path.join(output, "harness-config.json");
+process.env.MAX_STATE_DIR = path.join(output, "harness-state");
+process.env.MAX_CONFIG_PATH = path.join(output, "harness-config.json");
 const github = githubCheckout
   ? {
       token: "synthetic-boot-github-token",
       login: "boot-fixture",
-      branch: "aurotrone/boot-session",
+      branch: "max/boot-session",
       remoteUrl: "https://github.com/fixture/boot.git",
       gitAuthor: { name: "Boot Fixture", email: "boot@example.invalid" },
     }
@@ -307,8 +307,8 @@ for (let sample = -1; sample < (profile || countFs ? 1 : samples); sample++) {
       definition: projectAgentToolDefinition(tool),
     }));
     if (realistic) {
-      const { createAurotroneToolsAsync } = await import("../../src/agents/aurotrone-tools.js");
-      const gatewayTools = await createAurotroneToolsAsync({
+      const { createMaxToolsAsync } = await import("../../src/agents/max-tools.js");
+      const gatewayTools = await createMaxToolsAsync({
         config: { plugins: { enabled: false } },
         workspaceDir,
         agentDir: path.join(root, "agent"),
@@ -345,7 +345,7 @@ for (let sample = -1; sample < (profile || countFs ? 1 : samples); sample++) {
         rpcSetVersion: WORKER_RPC_SET_VERSION,
         handshake: {
           bundleHash: "a".repeat(64),
-          aurotroneVersion: "boot-bench",
+          maxVersion: "boot-bench",
           protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
         },
       },
@@ -358,7 +358,7 @@ for (let sample = -1; sample < (profile || countFs ? 1 : samples); sample++) {
         prompt:
           "Inspect src/worker/worker.runtime.ts and explain the first-turn startup path. Use read and exec as needed; do not edit files.",
         systemPrompt:
-          "You are a coding assistant working in an Aurotrone repository. Inspect source before answering. Preserve unrelated work." +
+          "You are a coding assistant working in an Max repository. Inspect source before answering. Preserve unrelated work." +
           (skillResources
             ? "\n<available_skills>\n" +
               skillResources.skills
@@ -612,10 +612,10 @@ process.once('exit',()=>writeFileSync(${JSON.stringify(metrics)},JSON.stringify(
           PATH: process.env.PATH,
           HOME: root,
           TMPDIR: root,
-          AUROTRONE_STATE_DIR: path.join(root, "state"),
-          AUROTRONE_CONFIG_PATH: path.join(root, "config.json"),
-          AUROTRONE_BOOT_FS_COUNTS: countFs ? path.join(root, "fs-counts.json") : undefined,
-          AUROTRONE_BOOT_WORKSPACE: workspaceDir,
+          MAX_STATE_DIR: path.join(root, "state"),
+          MAX_CONFIG_PATH: path.join(root, "config.json"),
+          MAX_BOOT_FS_COUNTS: countFs ? path.join(root, "fs-counts.json") : undefined,
+          MAX_BOOT_WORKSPACE: workspaceDir,
           NODE_COMPILE_CACHE: path.join(output, "compile-cache"),
           ...(github
             ? { GIT_CONFIG_GLOBAL: gitConfig, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_COUNT: "0" }
@@ -741,6 +741,6 @@ await writeFile(
 );
 
 if (realistic) {
-  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
-  await closeAurotroneStateDatabaseAsync();
+  const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
+  await closeMaxStateDatabaseAsync();
 }

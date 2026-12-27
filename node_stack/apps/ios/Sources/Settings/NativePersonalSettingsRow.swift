@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 /// Appears only when the admitted operator route advertises personal files for a shared Gateway.
@@ -89,7 +89,7 @@ private struct NativePersonalInstructionsScreen: View {
                 Section {
                     SettingsDescriptionRow(
                         .verbatim(self.agentName),
-                        description: "Instructions this agent uses for you in this shared Aurotrone.") {}
+                        description: "Instructions this agent uses for you in this shared Max.") {}
                 }
                 if self.file != nil {
                     Section {
@@ -110,7 +110,7 @@ private struct NativePersonalInstructionsScreen: View {
                     Section {
                         Text(error)
                             .font(SettingsType.description)
-                            .foregroundStyle(AurotroneBrand.danger)
+                            .foregroundStyle(MaxBrand.danger)
                         Button {
                             Task { await self.load() }
                         } label: {
@@ -138,7 +138,7 @@ private struct NativePersonalInstructionsScreen: View {
                     Task { await self.save() }
                 } label: {
                     Text("Save")
-                        .font(AurotroneType.body)
+                        .font(MaxType.body)
                 }
                 .disabled(!self.current || self.busy || self.file == nil ||
                     self.file?.content == self.draft || self.draft.utf16.count > 4000)

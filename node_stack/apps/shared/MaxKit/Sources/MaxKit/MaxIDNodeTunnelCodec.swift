@@ -1,7 +1,7 @@
 import CoreFoundation
 import Foundation
 
-public enum AurotroneIDNodeTunnelCodec {
+public enum MaxIDNodeTunnelCodec {
     public struct ResponseHead: Sendable, Equatable {
         public let status: Int
         public let selectedProtocol: String?
@@ -16,10 +16,10 @@ public enum AurotroneIDNodeTunnelCodec {
 
     public static func frame(
         _ payload: Data,
-        limit: Int = AurotroneIDNodeTunnelProtocol.maximumFrameBytes) throws -> Data
+        limit: Int = MaxIDNodeTunnelProtocol.maximumFrameBytes) throws -> Data
     {
         guard payload.count <= limit, payload.count <= Int(UInt32.max) else {
-            throw AurotroneIDNodeTransportError.oversizedFrame
+            throw MaxIDNodeTransportError.oversizedFrame
         }
         let length = UInt32(payload.count)
         var result = Data([
@@ -34,42 +34,42 @@ public enum AurotroneIDNodeTunnelCodec {
         path: String, headers: [[String]] = [], method: String? = nil, protocols: [String] = []) throws -> Data
     {
         guard path.hasPrefix("/"), headers.allSatisfy({ $0.count == 2 }) else {
-            throw AurotroneIDNodeTransportError.invalidHead
+            throw MaxIDNodeTransportError.invalidHead
         }
         var object: [String: Any] = ["kind": method == nil ? "ws" : "http", "path": path, "headers": headers]
         if let method {
             guard !method.isEmpty, method.utf8.allSatisfy({
                 (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) ||
                     Array("!#$%&'*+.^_`|~-".utf8).contains($0)
-            }) else { throw AurotroneIDNodeTransportError.invalidHead }
+            }) else { throw MaxIDNodeTransportError.invalidHead }
             object["method"] = method
         } else {
             object["protocols"] = protocols
         }
         let bytes = try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes])
-        return try self.frame(bytes, limit: AurotroneIDNodeTunnelProtocol.maximumHeadBytes)
+        return try self.frame(bytes, limit: MaxIDNodeTunnelProtocol.maximumHeadBytes)
     }
 
     public static func responseHead(_ bytes: Data) throws -> ResponseHead {
-        guard bytes.count <= AurotroneIDNodeTunnelProtocol.maximumHeadBytes,
+        guard bytes.count <= MaxIDNodeTunnelProtocol.maximumHeadBytes,
               String(bytes: bytes, encoding: .utf8) != nil,
               let object = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
               let number = object["status"] as? NSNumber,
               CFGetTypeID(number) != CFBooleanGetTypeID(),
               number.doubleValue.rounded(.towardZero) == number.doubleValue,
               (100...599).contains(number.intValue)
-        else { throw AurotroneIDNodeTransportError.invalidHead }
+        else { throw MaxIDNodeTransportError.invalidHead }
         if number.intValue == 101 {
             let value = object["protocol"]
             guard value == nil || value is NSNull || value is String else {
-                throw AurotroneIDNodeTransportError.invalidHead
+                throw MaxIDNodeTransportError.invalidHead
             }
             return ResponseHead(status: 101, selectedProtocol: value as? String, headers: [])
         }
         let headers: [[String]]
         if let raw = object["headers"], !(raw is NSNull) {
             guard let pairs = raw as? [[String]], pairs.allSatisfy({ $0.count == 2 }) else {
-                throw AurotroneIDNodeTransportError.invalidHead
+                throw MaxIDNodeTransportError.invalidHead
             }
             headers = pairs
         } else {
@@ -94,42 +94,42 @@ public enum AurotroneIDNodeTunnelCodec {
     }
 
     public static func decodeMessage(_ payload: Data) throws -> Message {
-        guard let opcode = payload.first else { throw AurotroneIDNodeTransportError.unsupportedOpcode }
+        guard let opcode = payload.first else { throw MaxIDNodeTransportError.unsupportedOpcode }
         let bytes = payload.dropFirst()
         switch opcode {
         case 1:
             guard let text = String(bytes: bytes, encoding: .utf8) else {
-                throw AurotroneIDNodeTransportError.malformedFrame
+                throw MaxIDNodeTransportError.malformedFrame
             }
             return .text(text)
         case 2: return .binary(Data(bytes))
         case 8:
             if bytes.isEmpty { return .close(nil, "") }
-            guard bytes.count >= 2 else { throw AurotroneIDNodeTransportError.truncatedFrame }
+            guard bytes.count >= 2 else { throw MaxIDNodeTransportError.truncatedFrame }
             let code = UInt16(bytes[bytes.startIndex]) << 8 | UInt16(bytes[bytes.startIndex + 1])
             // swiftlint:disable:next optional_data_string_conversion
             return .close(code, String(decoding: bytes.dropFirst(2), as: UTF8.self))
-        default: throw AurotroneIDNodeTransportError.unsupportedOpcode
+        default: throw MaxIDNodeTransportError.unsupportedOpcode
         }
     }
 }
 
-actor AurotroneIDNodeFrameReader {
-    let stream: any AurotroneIDNodeStream
+actor MaxIDNodeFrameReader {
+    let stream: any MaxIDNodeStream
     private var reading = false
 
-    init(stream: any AurotroneIDNodeStream) {
+    init(stream: any MaxIDNodeStream) {
         self.stream = stream
     }
 
     func next(limit: Int) async throws -> Data? {
-        guard !self.reading else { throw AurotroneIDNodeTransportError.malformedFrame }
+        guard !self.reading else { throw MaxIDNodeTransportError.malformedFrame }
         self.reading = true
         defer { self.reading = false }
         do {
             guard let header = try await self.exactly(4, allowEOF: true) else { return nil }
             let length = header.reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
-            guard Int(length) <= limit else { throw AurotroneIDNodeTransportError.oversizedFrame }
+            guard Int(length) <= limit else { throw MaxIDNodeTransportError.oversizedFrame }
             return try await self.exactly(Int(length), allowEOF: false)
         } catch {
             await self.stream.stop(code: 4)
@@ -144,13 +144,13 @@ actor AurotroneIDNodeFrameReader {
             try Task.checkCancellation()
             guard let next = try await self.stream.read(maxBytes: min(
                 count - bytes.count,
-                AurotroneIDNodeTunnelProtocol.maximumHTTPDataBytes))
+                MaxIDNodeTunnelProtocol.maximumHTTPDataBytes))
             else {
                 if bytes.isEmpty, allowEOF { return nil }
-                throw AurotroneIDNodeTransportError.truncatedFrame
+                throw MaxIDNodeTransportError.truncatedFrame
             }
             guard !next.isEmpty, next.count <= count - bytes.count else {
-                throw AurotroneIDNodeTransportError.malformedFrame
+                throw MaxIDNodeTransportError.malformedFrame
             }
             bytes.append(next)
         }

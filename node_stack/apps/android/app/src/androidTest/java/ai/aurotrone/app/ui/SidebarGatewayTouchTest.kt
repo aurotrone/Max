@@ -1,13 +1,13 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.AndroidScreenshotFixture
-import ai.aurotrone.app.AppearanceThemeMode
-import ai.aurotrone.app.MainActivity
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.extraAndroidScreenshotMode
-import ai.aurotrone.app.extraAndroidScreenshotScene
-import ai.aurotrone.app.gateway.GatewayRegistryEntry
-import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
+import ai.max.app.AndroidScreenshotFixture
+import ai.max.app.AppearanceThemeMode
+import ai.max.app.MainActivity
+import ai.max.app.NodeApp
+import ai.max.app.extraAndroidScreenshotMode
+import ai.max.app.extraAndroidScreenshotScene
+import ai.max.app.gateway.GatewayRegistryEntry
+import ai.max.app.gateway.GatewayRegistryEntryKind
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
 import android.graphics.Rect

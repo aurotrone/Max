@@ -1,11 +1,11 @@
 import AppKit
-import AurotroneChatUI
-import AurotroneProtocol
+import MaxChatUI
+import MaxProtocol
 import SwiftUI
 
-private actor SidebarFixtureTransport: AurotroneChatTransport {
-    let stream: AsyncStream<AurotroneChatTransportEvent>
-    private let continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation
+private actor SidebarFixtureTransport: MaxChatTransport {
+    let stream: AsyncStream<MaxChatTransportEvent>
+    private let continuation: AsyncStream<MaxChatTransportEvent>.Continuation
     let startedAt: Int
     private var questionRecords: [QuestionRecord]
 
@@ -22,7 +22,7 @@ private actor SidebarFixtureTransport: AurotroneChatTransport {
         ]
     }
 
-    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<MaxChatTransportEvent> {
         self.stream
     }
 
@@ -34,26 +34,26 @@ private actor SidebarFixtureTransport: AurotroneChatTransport {
         true
     }
 
-    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> MaxChatHistoryPayload {
         .init(
             sessionKey: sessionKey, sessionId: "synthetic-conversation", messages: [], thinkingLevel: nil)
     }
 
     func sendMessage(
         sessionKey _: String, message _: String, thinking _: String, idempotencyKey _: String,
-        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
+        attachments _: [MaxChatAttachmentPayload]) async throws -> MaxChatSendResponse
     {
         throw URLError(.unsupportedURL)
     }
 
-    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
+    func loadAgents(onUpdate: @escaping MaxChatAgentCatalogUpdate) async throws {
         await onUpdate(.init(defaultId: "main", agents: [
             .init(id: "main", name: "Assistant", emoji: "🦞"),
             .init(id: "research", name: "Research", emoji: "🔎"),
         ]))
     }
 
-    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [MaxChatModelChoice] {
         [.init(
             modelID: "assistant",
             name: "Assistant",
@@ -65,15 +65,15 @@ private actor SidebarFixtureTransport: AurotroneChatTransport {
 
     func loadModelCatalog(
         sessionKey _: String,
-        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
+        agentID: String?) async throws -> MaxChatModelCatalogSnapshot
     {
         try await .init(choices: self.listModels(agentID: agentID), availabilityIsSessionScoped: true)
     }
 
     func listSessions(
-        limit _: Int?, search _: String?, archived _: Bool) async throws -> AurotroneChatSessionsListResponse
+        limit _: Int?, search _: String?, archived _: Bool) async throws -> MaxChatSessionsListResponse
     {
-        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data("""
+        try JSONDecoder().decode(MaxChatSessionsListResponse.self, from: Data("""
         {"defaults":{"modelProvider":"fixture","model":"assistant","contextTokens":128000,
                      "modelSelectionTarget":"session"},"sessions":[
           {"key":"agent:main:main","agentId":"main","displayName":"Today","updatedAt":\(self.startedAt)},
@@ -89,9 +89,9 @@ private actor SidebarFixtureTransport: AurotroneChatTransport {
         """.utf8))
     }
 
-    func listSessionGroups() async throws -> AurotroneChatSessionGroupsResponse? {
+    func listSessionGroups() async throws -> MaxChatSessionGroupsResponse? {
         try JSONDecoder().decode(
-            AurotroneChatSessionGroupsResponse.self,
+            MaxChatSessionGroupsResponse.self,
             from: Data(#"{"groups":[{"name":"Projects","position":0}]}"#.utf8))
     }
 
@@ -145,16 +145,16 @@ private actor SidebarFixtureTransport: AurotroneChatTransport {
 private struct SidebarFixtureView: View {
     let transport: SidebarFixtureTransport
     let defaults: UserDefaults
-    @State private var viewModel: AurotroneChatViewModel
+    @State private var viewModel: MaxChatViewModel
     #if !ATTENTION_BASELINE
-    @State private var approvals: [AurotroneChatAttentionRequest]
+    @State private var approvals: [MaxChatAttentionRequest]
     #endif
 
     init(defaults: UserDefaults) {
         let transport = SidebarFixtureTransport()
         self.transport = transport
         self.defaults = defaults
-        _viewModel = State(initialValue: AurotroneChatViewModel(
+        _viewModel = State(initialValue: MaxChatViewModel(
             sessionKey: "agent:main:main", transport: transport, activeAgentId: "main",
             modelPickerStore: ChatModelPickerStore(defaults: defaults)))
         #if !ATTENTION_BASELINE
@@ -178,10 +178,10 @@ private struct SidebarFixtureView: View {
 
     var body: some View {
         #if ATTENTION_BASELINE
-        AurotroneChatWindowShell(viewModel: self.viewModel)
+        MaxChatWindowShell(viewModel: self.viewModel)
             .defaultAppStorage(self.defaults)
         #else
-        AurotroneChatWindowShell(viewModel: self.viewModel, attentionRequests: self.approvals)
+        MaxChatWindowShell(viewModel: self.viewModel, attentionRequests: self.approvals)
             .defaultAppStorage(self.defaults)
             .toolbar {
                 ToolbarItemGroup(placement: .automatic) {
@@ -201,17 +201,17 @@ private struct SidebarFixtureView: View {
 
 @main
 private struct SidebarAttentionFixture: App {
-    private let suite = "ai.aurotrone.sidebar-attention-fixture.\(UUID().uuidString)"
+    private let suite = "ai.max.sidebar-attention-fixture.\(UUID().uuidString)"
     private let defaults: UserDefaults
 
     init() {
         self.defaults = UserDefaults(suiteName: self.suite)!
         // A private suite keeps disclosure, theme, and model preferences out of the operator's defaults.
-        self.defaults.set("Projects", forKey: "aurotrone.chat.collapsedSessionGroups")
+        self.defaults.set("Projects", forKey: "max.chat.collapsedSessionGroups")
     }
 
     var body: some Scene {
-        WindowGroup("Aurotrone Sidebar Preview") {
+        WindowGroup("Max Sidebar Preview") {
             SidebarFixtureView(defaults: self.defaults)
                 .frame(minWidth: 1040, minHeight: 700)
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in

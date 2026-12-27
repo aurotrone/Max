@@ -1,8 +1,8 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.gateway.GatewaySessionRouting
-import ai.aurotrone.app.gateway.MessageReactionSummary
-import ai.aurotrone.app.gateway.MessageReactionSummaryIdentitiesItem
+import ai.max.app.gateway.GatewaySessionRouting
+import ai.max.app.gateway.MessageReactionSummary
+import ai.max.app.gateway.MessageReactionSummaryIdentitiesItem
 import android.icu.lang.UCharacter
 import android.icu.lang.UProperty
 import android.icu.text.BreakIterator

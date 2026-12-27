@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatMarkdownRendererTests {
     @Test @MainActor func `drawn streaming reveal keeps linked prose on the attributed path`() {
@@ -374,7 +374,7 @@ struct ChatMarkdownRendererTests {
 
     @Test @MainActor func `version numbers, domains, URLs and repository names are not files`() {
         for source in [
-            "Bump 1.1/1.2 and ship aurotrone/aurotrone.ai today.",
+            "Bump 1.1/1.2 and ship max/Max.ai today.",
             "See example.com/app.ts and https://example.com/src/app.ts for details.",
             "Plain words like README, main and docs stay text.",
             "`npm run build`",
@@ -384,41 +384,41 @@ struct ChatMarkdownRendererTests {
     }
 
     @Test @MainActor func `GitHub items render their full reference and open the URL as written`() {
-        #expect(self.render("Landed https://github.com/aurotrone/aurotrone/pull/198221/files today.") == RenderedProse(
-            text: "Landed aurotrone/aurotrone#198221 today.",
+        #expect(self.render("Landed https://github.com/max/Max/pull/198221/files today.") == RenderedProse(
+            text: "Landed max/Max#198221 today.",
             chips: [RenderedChip(
                 kind: .pullRequest,
-                label: "aurotrone/aurotrone#198221",
-                link: "https://github.com/aurotrone/aurotrone/pull/198221/files")]))
-        #expect(self.render("The fix ([#198221](https://github.com/aurotrone/aurotrone/pull/198221)) is live.").text
-            == "The fix (aurotrone/aurotrone#198221) is live.")
-        #expect(self.render("Tracked in aurotrone/aurotrone#12, and `https://github.com/aurotrone/aurotrone/issues/9`.")
+                label: "max/Max#198221",
+                link: "https://github.com/max/Max/pull/198221/files")]))
+        #expect(self.render("The fix ([#198221](https://github.com/max/Max/pull/198221)) is live.").text
+            == "The fix (max/Max#198221) is live.")
+        #expect(self.render("Tracked in max/Max#12, and `https://github.com/max/Max/issues/9`.")
             == RenderedProse(
-                text: "Tracked in aurotrone/aurotrone#12, and aurotrone/aurotrone#9.",
+                text: "Tracked in max/Max#12, and max/Max#9.",
                 chips: [
                     RenderedChip(
                         kind: .issue,
-                        label: "aurotrone/aurotrone#12",
-                        link: "https://github.com/aurotrone/aurotrone/issues/12"),
+                        label: "max/Max#12",
+                        link: "https://github.com/max/Max/issues/12"),
                     RenderedChip(
                         kind: .issue,
-                        label: "aurotrone/aurotrone#9",
-                        link: "https://github.com/aurotrone/aurotrone/issues/9"),
+                        label: "max/Max#9",
+                        link: "https://github.com/max/Max/issues/9"),
                 ]))
-        #expect(self.render("See aurotrone/aurotrone PR #34.").chips == [
+        #expect(self.render("See max/Max PR #34.").chips == [
             RenderedChip(
                 kind: .pullRequest,
-                label: "aurotrone/aurotrone#34",
-                link: "https://github.com/aurotrone/aurotrone/pull/34"),
+                label: "max/Max#34",
+                link: "https://github.com/max/Max/pull/34"),
         ])
     }
 
     @Test @MainActor func `GitHub non-item URLs, unqualified numbers and headings stay plain`() {
         for source in [
-            "Read https://github.com/aurotrone/aurotrone/blob/main/README.md first.",
-            "[the repo](https://github.com/aurotrone/aurotrone/pull/12) and #12 and issue #45",
+            "Read https://github.com/max/Max/blob/main/README.md first.",
+            "[the repo](https://github.com/max/Max/pull/12) and #12 and issue #45",
             "Item 4 of #1234 at v1.2#3 and step#5",
-            "# Fixes aurotrone/aurotrone#12",
+            "# Fixes max/Max#12",
         ] {
             #expect(self.render(source).chips.isEmpty)
         }

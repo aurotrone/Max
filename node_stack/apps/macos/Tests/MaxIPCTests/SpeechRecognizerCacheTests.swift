@@ -1,6 +1,6 @@
 import Speech
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct SpeechRecognizerCacheTests {
     @Test func `repeated captures reuse one recognizer for the requested locale`() throws {

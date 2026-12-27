@@ -1,23 +1,23 @@
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct TextSummarySupportTests {
     private static let recoveryDiagnostics: [(String, String)] = [
         (
-            "Gateway uninstall failed: service inspection unavailable\n[aurotrone] The CLI command failed.\n" +
-                "[aurotrone] For help, run `aurotrone --profile example doctor`.",
+            "Gateway uninstall failed: service inspection unavailable\n[max] The CLI command failed.\n" +
+                "[max] For help, run `max --profile example doctor`.",
             "Gateway uninstall failed: service inspection unavailable"),
         (
-            "[aurotrone] Aurotrone needs a manual recovery step.\n" +
-                "[aurotrone] Reason: Agent database schema 2147483646 is newer than supported.\n" +
-                "[aurotrone] Help: aurotrone --help",
-            "[aurotrone] Reason: Agent database schema 2147483646 is newer than supported."),
+            "[max] Max needs a manual recovery step.\n" +
+                "[max] Reason: Agent database schema 2147483646 is newer than supported.\n" +
+                "[max] Help: max --help",
+            "[max] Reason: Agent database schema 2147483646 is newer than supported."),
         (
-            "[aurotrone] The CLI command failed.\n[aurotrone] Reason: Service ownership changed.\n" +
-                "[aurotrone] Stack:\n[aurotrone] Error: Service ownership changed.\n" +
-                "[aurotrone]     at checkCurrent (service.js:12:3)\n" +
-                "[aurotrone] Try: aurotrone doctor\n[aurotrone] Help: aurotrone --help",
-            "[aurotrone] Reason: Service ownership changed."),
+            "[max] The CLI command failed.\n[max] Reason: Service ownership changed.\n" +
+                "[max] Stack:\n[max] Error: Service ownership changed.\n" +
+                "[max]     at checkCurrent (service.js:12:3)\n" +
+                "[max] Try: max doctor\n[max] Help: max --help",
+            "[max] Reason: Service ownership changed."),
         ("Error: old failure\nHelp: normal application output", "Help: normal application output"),
     ]
 
@@ -26,11 +26,11 @@ struct TextSummarySupportTests {
         #expect(TextSummarySupport.summarizeLastLine(output) == expected)
     }
 
-    @Test(arguments: ["Aurotrone app", "Control UI"])
+    @Test(arguments: ["Max app", "Control UI"])
     func `keeps the failure before a log recovery footer`(appName: String) {
         let output = """
         Error: Gateway connection failed.
-        [aurotrone] For details, open Settings → Logs in the \(appName) or run `aurotrone logs --follow`.
+        [max] For details, open Settings → Logs in the \(appName) or run `max logs --follow`.
         """
         #expect(TextSummarySupport.summarizeLastLine(output) == "Error: Gateway connection failed.")
     }

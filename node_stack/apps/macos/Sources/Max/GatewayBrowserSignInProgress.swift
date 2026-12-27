@@ -4,7 +4,7 @@ import Observation
 import OSLog
 import SwiftUI
 
-private let gatewayBrowserSignInLogger = Logger(subsystem: "ai.aurotrone", category: "gateway.browser-sign-in")
+private let gatewayBrowserSignInLogger = Logger(subsystem: "ai.max", category: "gateway.browser-sign-in")
 
 /// A native-only action, never a URL payload for a dashboard or IPC client.
 struct GatewayBrowserHandoff: Sendable {

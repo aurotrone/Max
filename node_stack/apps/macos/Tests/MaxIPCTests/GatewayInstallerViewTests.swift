@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor
@@ -138,7 +138,7 @@ struct GatewayInstallerViewTests {
             failure: nil,
             existingGatewayDetails: nil,
             isInstalling: isInstalling,
-            installStatus: isInstalling ? "Installing Aurotrone CLI…" : nil,
+            installStatus: isInstalling ? "Installing Max CLI…" : nil,
             onInstall: onInstall,
             onRecheck: onRecheck)
     }
@@ -168,7 +168,7 @@ struct GatewayInstallerViewTests {
             $0.accessibilityRole?() == .button
         }
         if let captureName,
-           let directory = ProcessInfo.processInfo.environment["AUROTRONE_TEST_MENU_CAPTURE_DIR"]
+           let directory = ProcessInfo.processInfo.environment["MAX_TEST_MENU_CAPTURE_DIR"]
         {
             let image = try #require(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
             hosting.cacheDisplay(in: hosting.bounds, to: image)

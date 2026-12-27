@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
 
 struct ToolDisplayRegistryTests {
@@ -11,7 +11,7 @@ struct ToolDisplayRegistryTests {
         let cases = [
             (" web_search ", "web_search", "Web Search"),
             ("mcp:github:search_issues", "search_issues", "Search Issues"),
-            ("aurotrone:core:web_search", "web_search", "Web Search"),
+            ("max:core:web_search", "web_search", "Web Search"),
             ("client:local:search_issues", "search_issues", "Search Issues"),
         ]
         for (id, name, title) in cases {
@@ -53,14 +53,14 @@ struct ToolDisplayRegistryTests {
     }
 
     @Test func `command purpose titles are bounded display text and preserve command identity`() {
-        for name in ["exec", "bash", "shell", "run_command", "run_terminal_cmd", "mcp__aurotrone__exec"] {
+        for name in ["exec", "bash", "shell", "run_command", "run_terminal_cmd", "mcp__max__exec"] {
             let summary = ToolDisplayRegistry.resolve(
                 name: name, args: AnyCodable(["title": "  Check\n local\treadiness  ", "command": "printf ready"]))
             #expect(summary.title == "Check local readiness")
             #expect(summary.detail == "printf ready")
         }
         let dispatched = ToolDisplayRegistry.resolve(name: "tool_call", args: AnyCodable([
-            "id": "aurotrone:core:exec", "args": ["title": "Check readiness", "command": "printf ready"],
+            "id": "max:core:exec", "args": ["title": "Check readiness", "command": "printf ready"],
         ]))
         #expect(dispatched.title == "Check readiness")
         #expect(dispatched.name == "exec")
@@ -100,7 +100,7 @@ struct ToolDisplayRegistryTests {
 
     @Test func `tools bridged over MCP present the tool and keep invalid names raw`() {
         let bridged = ToolDisplayRegistry.resolve(
-            name: "mcp__aurotrone__exec",
+            name: "mcp__max__exec",
             args: AnyCodable(["command": "printf ready"]))
         #expect(bridged.name == "exec")
         #expect(bridged.title == ToolDisplayRegistry.resolve(name: "exec", args: nil).title)

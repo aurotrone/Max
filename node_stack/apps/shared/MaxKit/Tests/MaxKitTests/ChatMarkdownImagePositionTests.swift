@@ -1,5 +1,5 @@
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatMarkdownImagePositionTests {
     private static let pixel =

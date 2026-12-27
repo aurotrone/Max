@@ -2,7 +2,7 @@
 import { spawnSync } from "node:child_process";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { shellEscapeBackslash as shellQuote } from "../src/shared/shell-quote.ts";
 
 type GatewayWatchParams = {
@@ -20,37 +20,37 @@ const TMUX_ATTACH_FORCE_VALUES = new Set(["1", "true", "yes", "on"]);
 const DEFAULT_PROFILE_NAME = "main";
 const DEFAULT_BENCHMARK_PROFILE_DIR = ".artifacts/gateway-watch-profiles";
 const DEFAULT_BENCHMARK_PROFILE_MAX_FILES = "40";
-const RUN_NODE_CPU_PROF_DIR_ENV = "AUROTRONE_RUN_NODE_CPU_PROF_DIR";
-const RUN_NODE_CPU_PROF_MAX_FILES_ENV = "AUROTRONE_RUN_NODE_CPU_PROF_MAX_FILES";
-const RUN_NODE_OUTPUT_LOG_ENV = "AUROTRONE_RUN_NODE_OUTPUT_LOG";
-const RUN_NODE_FILTER_SYNC_IO_STDERR_ENV = "AUROTRONE_RUN_NODE_FILTER_SYNC_IO_STDERR";
+const RUN_NODE_CPU_PROF_DIR_ENV = "MAX_RUN_NODE_CPU_PROF_DIR";
+const RUN_NODE_CPU_PROF_MAX_FILES_ENV = "MAX_RUN_NODE_CPU_PROF_MAX_FILES";
+const RUN_NODE_OUTPUT_LOG_ENV = "MAX_RUN_NODE_OUTPUT_LOG";
+const RUN_NODE_FILTER_SYNC_IO_STDERR_ENV = "MAX_RUN_NODE_FILTER_SYNC_IO_STDERR";
 const RAW_WATCH_SCRIPT = "scripts/watch-node.mjs";
 const RUN_NODE_SCRIPT = "scripts/run-node.mjs";
 const GATEWAY_WATCH_TMUX_SCRIPT = "scripts/gateway-watch-tmux.mts";
 const SERVICE_HANDOFF_ARG = "--handoff-managed-service";
 const DEFAULT_GATEWAY_PORT = "18789";
-const TMUX_CWD_ENV_KEY = "AUROTRONE_GATEWAY_WATCH_CWD";
-const TMUX_CWD_OPTION_KEY = "@aurotrone.gateway_watch.cwd";
+const TMUX_CWD_ENV_KEY = "MAX_GATEWAY_WATCH_CWD";
+const TMUX_CWD_OPTION_KEY = "@max.gateway_watch.cwd";
 const TMUX_CHILD_ENV_KEYS = [
   "NODE_OPTIONS",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_DEV_SOURCE_ROOT",
-  "AUROTRONE_DIAGNOSTICS",
-  "AUROTRONE_DIAGNOSTICS_EVENT_LOOP",
-  "AUROTRONE_DIAGNOSTICS_TIMELINE_PATH",
-  "AUROTRONE_GATEWAY_PORT",
-  "AUROTRONE_GATEWAY_RESTART_TRACE",
-  "AUROTRONE_GATEWAY_STARTUP_TRACE",
-  "AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR",
-  "AUROTRONE_HOME",
-  "AUROTRONE_PROFILE",
+  "MAX_CONFIG_PATH",
+  "MAX_DEV_SOURCE_ROOT",
+  "MAX_DIAGNOSTICS",
+  "MAX_DIAGNOSTICS_EVENT_LOOP",
+  "MAX_DIAGNOSTICS_TIMELINE_PATH",
+  "MAX_GATEWAY_PORT",
+  "MAX_GATEWAY_RESTART_TRACE",
+  "MAX_GATEWAY_STARTUP_TRACE",
+  "MAX_GATEWAY_WATCH_AUTO_DOCTOR",
+  "MAX_HOME",
+  "MAX_PROFILE",
   RUN_NODE_CPU_PROF_DIR_ENV,
   RUN_NODE_CPU_PROF_MAX_FILES_ENV,
   RUN_NODE_FILTER_SYNC_IO_STDERR_ENV,
   RUN_NODE_OUTPUT_LOG_ENV,
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_TRACE_SYNC_IO",
+  "MAX_SKIP_CHANNELS",
+  "MAX_STATE_DIR",
+  "MAX_TRACE_SYNC_IO",
 ];
 
 const sanitizeSessionPart = (value: string | number) => {
@@ -108,7 +108,7 @@ const resolveGatewayWatchPort = (args: string[], env: NodeJS.ProcessEnv) => {
   }
   return {
     explicitCli: false,
-    port: parsePortValue(env.AUROTRONE_GATEWAY_PORT, { allowHost: true }),
+    port: parsePortValue(env.MAX_GATEWAY_PORT, { allowHost: true }),
   };
 };
 
@@ -121,7 +121,7 @@ const resolveGatewayWatchProfile = (args: string[], env: NodeJS.ProcessEnv) => {
   if (devIndex >= 0 && (gatewayIndex < 0 || devIndex < gatewayIndex)) {
     return "dev";
   }
-  return env.AUROTRONE_PROFILE || null;
+  return env.MAX_PROFILE || null;
 };
 
 const joinArtifactPath = (dir: string | undefined, basename: string): string => {
@@ -179,8 +179,8 @@ const resolveGatewayWatchBenchmarkArgs = ({
       benchmarkDir || nextEnv[RUN_NODE_CPU_PROF_DIR_ENV] || DEFAULT_BENCHMARK_PROFILE_DIR;
     nextEnv[RUN_NODE_CPU_PROF_DIR_ENV] = benchmarkProfileDir;
     nextEnv[RUN_NODE_CPU_PROF_MAX_FILES_ENV] ??= DEFAULT_BENCHMARK_PROFILE_MAX_FILES;
-    nextEnv.AUROTRONE_TRACE_SYNC_IO ??= "0";
-    if (nextEnv.AUROTRONE_TRACE_SYNC_IO === "1") {
+    nextEnv.MAX_TRACE_SYNC_IO ??= "0";
+    if (nextEnv.MAX_TRACE_SYNC_IO === "1") {
       nextEnv[RUN_NODE_OUTPUT_LOG_ENV] ??= joinArtifactPath(
         benchmarkProfileDir,
         "gateway-watch-output.log",
@@ -209,7 +209,7 @@ export const resolveGatewayWatchTmuxSessionName = ({
   const profile = resolveGatewayWatchProfile(args, env);
   const { port } = resolveGatewayWatchPort(args, env);
   const parts = [
-    "aurotrone",
+    "max",
     "gateway",
     "watch",
     sanitizeSessionPart(profile ?? DEFAULT_PROFILE_NAME),
@@ -241,8 +241,8 @@ export const buildGatewayWatchTmuxCommand = ({
     "env",
     ...colorEnv.options,
     ...TMUX_CHILD_ENV_KEYS.flatMap((key) => ["-u", key]),
-    `AUROTRONE_GATEWAY_WATCH_TMUX_CHILD=1`,
-    `AUROTRONE_GATEWAY_WATCH_SESSION=${sessionName}`,
+    `MAX_GATEWAY_WATCH_TMUX_CHILD=1`,
+    `MAX_GATEWAY_WATCH_SESSION=${sessionName}`,
     ...colorEnv.assignments,
     ...TMUX_CHILD_ENV_KEYS.flatMap((key) =>
       env[key] == null || env[key] === "" ? [] : [`${key}=${env[key]}`],
@@ -343,7 +343,7 @@ export const runGatewayWatchServiceHandoff = (params: GatewayWatchRuntimeParams 
 
   const stopEnv = { ...env };
   if (explicitCli) {
-    stopEnv.AUROTRONE_GATEWAY_PORT = String(watchPort);
+    stopEnv.MAX_GATEWAY_PORT = String(watchPort);
   }
   const stopResult = spawnSync(nodePath, [RUN_NODE_SCRIPT, ...profileArgs, "gateway", "stop"], {
     cwd,
@@ -374,7 +374,7 @@ const runTmux = (args: string[], options: { stdio?: "inherit" } = {}) =>
   });
 
 const log = (message: string): void => {
-  process.stderr.write(`[aurotrone] ${message}\n`);
+  process.stderr.write(`[max] ${message}\n`);
 };
 
 const getTmuxErrorText = (result: ReturnType<typeof runTmux>): string =>
@@ -387,7 +387,7 @@ const isMissingTmuxTarget = (result: ReturnType<typeof runTmux>): boolean =>
   /can't find (?:session|window|pane)|no current target/i.test(getTmuxErrorText(result));
 
 const shouldAttachTmux = (env: NodeJS.ProcessEnv) => {
-  const raw = (env.AUROTRONE_GATEWAY_WATCH_ATTACH ?? "").toLowerCase();
+  const raw = (env.MAX_GATEWAY_WATCH_ATTACH ?? "").toLowerCase();
   if (TMUX_ATTACH_FORCE_VALUES.has(raw)) {
     return true;
   }
@@ -443,8 +443,8 @@ export const runGatewayWatchTmuxMain = (params: GatewayWatchRuntimeParams = {}):
   }
 
   if (
-    TMUX_DISABLE_VALUES.has((env.AUROTRONE_GATEWAY_WATCH_TMUX ?? "").toLowerCase()) ||
-    env.AUROTRONE_GATEWAY_WATCH_TMUX_CHILD === "1"
+    TMUX_DISABLE_VALUES.has((env.MAX_GATEWAY_WATCH_TMUX ?? "").toLowerCase()) ||
+    env.MAX_GATEWAY_WATCH_TMUX_CHILD === "1"
   ) {
     return runForegroundWatcher(args, cwd, env);
   }

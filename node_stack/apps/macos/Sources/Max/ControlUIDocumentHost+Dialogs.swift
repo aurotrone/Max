@@ -31,7 +31,7 @@ extension ControlUIDocumentHost {
         completionHandler: @escaping @MainActor @Sendable ([URL]?) -> Void)
     {
         guard AppLaunchRuntimePlan.current.allowsActivation else {
-            Logger(subsystem: "ai.aurotrone", category: "browser").warning(
+            Logger(subsystem: "ai.max", category: "browser").warning(
                 "File selection deferred by --no-activate. Relaunch without the flag to choose a file.")
             completionHandler(nil)
             return
@@ -57,7 +57,7 @@ extension ControlUIDocumentHost {
         host: String?) -> NSAlert
     {
         let alert = NSAlert()
-        alert.messageText = "Aurotrone"
+        alert.messageText = "Max"
         if let host, !host.isEmpty {
             alert.informativeText = "\(host) is asking:\n\n\(message)"
         } else {

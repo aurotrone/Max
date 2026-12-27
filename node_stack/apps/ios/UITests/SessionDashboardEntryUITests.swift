@@ -6,7 +6,7 @@ final class SessionDashboardEntryUITests: XCTestCase {
     override func setUpWithError() throws {
         try super.setUpWithError()
         try XCTSkipUnless(
-            ProcessInfo.processInfo.environment["AUROTRONE_IOS_SESSION_DASHBOARD_URL"] != nil,
+            ProcessInfo.processInfo.environment["MAX_IOS_SESSION_DASHBOARD_URL"] != nil,
             "Requires test-ios-shell-gateway.mjs --session-dashboard")
         continueAfterFailure = false
     }
@@ -56,16 +56,16 @@ final class SessionDashboardEntryUITests: XCTestCase {
     }
 
     func startInA(_ stage: String, appearance: String = "light") throws -> String {
-        let endpoint = try XCTUnwrap(ProcessInfo.processInfo.environment["AUROTRONE_IOS_SESSION_DASHBOARD_URL"]
+        let endpoint = try XCTUnwrap(ProcessInfo.processInfo.environment["MAX_IOS_SESSION_DASHBOARD_URL"]
             .flatMap(URL.init(string:)))
         XCTAssertEqual(endpoint.scheme, "ws")
         XCTAssertEqual(endpoint.host, "127.0.0.1")
         self.app.launchArguments = [
-            "--aurotrone-reset-onboarding",
-            "--aurotrone-initial-destination",
+            "--max-reset-onboarding",
+            "--max-initial-destination",
             "chat",
-            "--aurotrone-ui-test-readiness",
-            "--aurotrone-appearance",
+            "--max-ui-test-readiness",
+            "--max-appearance",
             appearance,
             "-AppleLanguages",
             "(en)",

@@ -19,8 +19,8 @@ if (
 } else {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    NODE_OPTIONS: process.env.AUROTRONE_MANAGED_NODE_OPTIONS ?? "",
-    AUROTRONE_MANAGED_MEMORY_SCOPE: JSON.stringify({
+    NODE_OPTIONS: process.env.MAX_MANAGED_NODE_OPTIONS ?? "",
+    MAX_MANAGED_MEMORY_SCOPE: JSON.stringify({
       unit: scope,
       maxBytes,
       launcherPid: process.pid,
@@ -30,7 +30,7 @@ if (
       },
     }),
   };
-  delete env.AUROTRONE_MANAGED_NODE_OPTIONS;
+  delete env.MAX_MANAGED_NODE_OPTIONS;
   const child = spawn(bin, args, { env, stdio: "inherit", shell: shell === "true" });
   let received: NodeJS.Signals | undefined;
   let exitSignal: NodeJS.Signals | undefined;

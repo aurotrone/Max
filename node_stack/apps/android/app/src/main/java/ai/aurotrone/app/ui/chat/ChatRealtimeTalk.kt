@@ -1,13 +1,13 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.chat.SelectedTalkTarget
-import ai.aurotrone.app.gatewayTalkSetupDescriptionText
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.i18n.resolveNativeTextResource
-import ai.aurotrone.app.requiresSetup
-import ai.aurotrone.app.ui.FoldAwarePrompt
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.MainViewModel
+import ai.max.app.chat.SelectedTalkTarget
+import ai.max.app.gatewayTalkSetupDescriptionText
+import ai.max.app.i18n.nativeString
+import ai.max.app.i18n.resolveNativeTextResource
+import ai.max.app.requiresSetup
+import ai.max.app.ui.FoldAwarePrompt
+import ai.max.app.ui.design.AuroTheme
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult

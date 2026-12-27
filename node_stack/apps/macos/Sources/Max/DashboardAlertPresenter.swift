@@ -99,7 +99,7 @@ final class DashboardAlertPresenter {
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false)
-        panel.title = "Aurotrone"
+        panel.title = "Max"
         panel.sharingType = .none
         panel.isReleasedWhenClosed = false
         panel.isRestorable = false

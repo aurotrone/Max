@@ -2,16 +2,16 @@ import ConcurrencyExtras
 import CryptoKit
 import Darwin
 import Foundation
-import AurotroneKit
+import MaxKit
 import SQLite3
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 /// Run only in the explicitly isolated native-policy proof process.
 @Suite(
     .serialized,
     .testWaitLimit,
-    .enabled(if: ProcessInfo.processInfo.environment["AUROTRONE_NATIVE_POLICY_PROOF"] == "1"))
+    .enabled(if: ProcessInfo.processInfo.environment["MAX_NATIVE_POLICY_PROOF"] == "1"))
 @MainActor
 struct NativeExecPolicyOwnerTests {
     enum Engine: String, CaseIterable { case sqlite, postgres }
@@ -75,7 +75,7 @@ struct NativeExecPolicyOwnerTests {
             ])]
             try await fixture.replace(policy)
             if engine == .postgres {
-                #expect(try fixture.sqliteText("SELECT engine FROM aurotrone_engine_anchor") == "postgres")
+                #expect(try fixture.sqliteText("SELECT engine FROM max_engine_anchor") == "postgres")
                 #expect(try fixture.sqliteText(
                     "SELECT count(*) FROM sqlite_schema WHERE name='exec_approvals_config'") == "0")
             }
@@ -120,7 +120,7 @@ struct NativeExecPolicyOwnerTests {
     func `forwarded approval cannot restore policy changed while the decision was pending`(engine: Engine) async throws {
         try await self.withFixture(engine: engine) { fixture in
             try await fixture.replace(self.policy(security: .allowlist, ask: .onMiss))
-            let pending = AurotroneSystemRunApprovalPolicySnapshot(
+            let pending = MaxSystemRunApprovalPolicySnapshot(
                 security: .allowlist, ask: .onMiss, askFallback: .deny,
                 autoAllowSkills: false, allowlistRules: [])
             try await fixture.replace(self.policy(security: .allowlist, ask: .always))
@@ -140,7 +140,7 @@ struct NativeExecPolicyOwnerTests {
         try await self.withFixture(engine: .postgres) { fixture in
             try await fixture.replace(self.policy(security: .allowlist, ask: .onMiss))
             try Data().write(to: fixture.root.appendingPathComponent("fail-commit"))
-            let pending = AurotroneSystemRunApprovalPolicySnapshot(
+            let pending = MaxSystemRunApprovalPolicySnapshot(
                 security: .allowlist, ask: .onMiss, askFallback: .deny,
                 autoAllowSkills: false, allowlistRules: [])
             let response = await ExecHostExecutor.handle(ExecHostRequest(
@@ -152,7 +152,7 @@ struct NativeExecPolicyOwnerTests {
             #expect(FileManager.default
                 .fileExists(atPath: fixture.root.appendingPathComponent("commit-attempted").path))
             #expect(!FileManager.default.fileExists(atPath: fixture.marker.path))
-            try fixture.writeConfig(connection: ProcessInfo.processInfo.environment["AUROTRONE_NATIVE_POLICY_PG_URL"])
+            try fixture.writeConfig(connection: ProcessInfo.processInfo.environment["MAX_NATIVE_POLICY_PG_URL"])
             let after = try await NativeExecPolicyOwner.snapshot(stateDirectory: fixture.root)
             #expect(after.file.agents?["main"]?.allowlist?.isEmpty != false)
         }
@@ -287,10 +287,10 @@ struct NativeExecPolicyOwnerTests {
         let fixture = try NativePolicyFixture(engine: engine, alternateConfig: alternateConfig)
         try await TestIsolation.withIsolatedState(
             env: [
-                "AUROTRONE_STATE_DIR": fixture.root.path,
-                "AUROTRONE_CONFIG_PATH": fixture.configURL.path,
+                "MAX_STATE_DIR": fixture.root.path,
+                "MAX_CONFIG_PATH": fixture.configURL.path,
             ],
-            defaults: ["aurotrone.gatewayProjectRootPath": fixture.project.path])
+            defaults: ["max.gatewayProjectRootPath": fixture.project.path])
         {
             do {
                 try await ExecApprovalsStore.withStateDirectory(fixture.root) {
@@ -317,13 +317,13 @@ private final class NativePolicyFixture: @unchecked Sendable {
 
     init(engine: NativeExecPolicyOwnerTests.Engine, alternateConfig: Bool = false) throws {
         self.engine = engine
-        self.connection = ProcessInfo.processInfo.environment["AUROTRONE_NATIVE_POLICY_PG_URL"]
+        self.connection = ProcessInfo.processInfo.environment["MAX_NATIVE_POLICY_PG_URL"]
         self.schemaPrefix = "native_proof_" + UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(12)
             .lowercased()
         self.root = try ExecApprovalsSocketTestSupport.makeRoot()
         self.project = self.root.appendingPathComponent("cli")
         self.marker = self.root.appendingPathComponent("spawned")
-        self.configURL = self.root.appendingPathComponent(alternateConfig ? "selected-config.json" : "aurotrone.json")
+        self.configURL = self.root.appendingPathComponent(alternateConfig ? "selected-config.json" : "max.json")
         try self.writeConfig(connection: self.connection)
         if alternateConfig {
             // The fallback selects an unavailable owner, so ignoring the custom path cannot pass.
@@ -332,7 +332,7 @@ private final class NativePolicyFixture: @unchecked Sendable {
                 "schemaPrefix": "unselected_native_proof",
             ]]]
             try JSONSerialization.data(withJSONObject: unavailable)
-                .write(to: self.root.appendingPathComponent("aurotrone.json"))
+                .write(to: self.root.appendingPathComponent("max.json"))
         }
         let bin = self.project.appendingPathComponent("node_modules/.bin")
         try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
@@ -343,7 +343,7 @@ private final class NativePolicyFixture: @unchecked Sendable {
         try #require(
             FileManager.default.fileExists(atPath: repo.appendingPathComponent("dist/entry.js").path),
             "Build the CLI with pnpm build:runtime before native policy proof")
-        let wrapper = bin.appendingPathComponent("aurotrone")
+        let wrapper = bin.appendingPathComponent("max")
         let quotedRepo = try #require(String(data: JSONEncoder().encode(repo.path), encoding: .utf8))
         let quotedRoot = try #require(String(data: JSONEncoder().encode(self.root.path), encoding: .utf8))
         try """
@@ -358,12 +358,12 @@ private final class NativePolicyFixture: @unchecked Sendable {
         const request = JSON.parse(input);
         if (request.operation === 'commit' && fs.existsSync(path.join(root, 'fail-commit'))) {
           fs.writeFileSync(path.join(root, 'commit-attempted'), 'final owner operation');
-          const configPath = process.env.AUROTRONE_CONFIG_PATH;
+          const configPath = process.env.MAX_CONFIG_PATH;
           const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
           config.database.postgres.connection = 'postgresql://nativeproof@127.0.0.1:1/postgres?connect_timeout=1';
           fs.writeFileSync(configPath, JSON.stringify(config));
         }
-        const child = spawn(process.execPath, [path.join(repo, 'aurotrone.mjs'), ...process.argv.slice(2)],
+        const child = spawn(process.execPath, [path.join(repo, 'max.mjs'), ...process.argv.slice(2)],
           { cwd: repo, env: process.env, stdio: ['pipe', 'pipe', 'inherit'] });
         const output = [];
         child.stdout.on('data', chunk => output.push(chunk));
@@ -386,7 +386,7 @@ private final class NativePolicyFixture: @unchecked Sendable {
         if self.engine == .postgres {
             let connection = try #require(
                 connection,
-                "Set AUROTRONE_NATIVE_POLICY_PG_URL to the disposable PostgreSQL server")
+                "Set MAX_NATIVE_POLICY_PG_URL to the disposable PostgreSQL server")
             config = ["database": ["engine": "postgres", "postgres": [
                 "connection": connection, "schemaPrefix": self.schemaPrefix,
             ]]]
@@ -402,11 +402,11 @@ private final class NativePolicyFixture: @unchecked Sendable {
 
     func cli(_ request: [String: Any]) async throws -> Data {
         var environment = ProcessInfo.processInfo.environment
-        environment["AUROTRONE_STATE_DIR"] = self.root.path
-        environment["AUROTRONE_CONFIG_PATH"] = self.configURL.path
-        environment["AUROTRONE_NO_BANNER"] = "1"
+        environment["MAX_STATE_DIR"] = self.root.path
+        environment["MAX_CONFIG_PATH"] = self.configURL.path
+        environment["MAX_NO_BANNER"] = "1"
         let result = try await BoundedProcess.run(
-            path: self.project.appendingPathComponent("node_modules/.bin/aurotrone").path,
+            path: self.project.appendingPathComponent("node_modules/.bin/max").path,
             arguments: AppProfile.current.cliRootArguments + ["approvals", "native", "--stdin", "--json"],
             environment: environment, input: JSONSerialization.data(withJSONObject: request),
             outputLimit: 1024 * 1024, timeout: 60)
@@ -416,7 +416,7 @@ private final class NativePolicyFixture: @unchecked Sendable {
 
     func sqliteText(_ sql: String) throws -> String {
         var database: OpaquePointer?
-        let path = self.root.appendingPathComponent("state/aurotrone.sqlite").path
+        let path = self.root.appendingPathComponent("state/max.sqlite").path
         try #require(sqlite3_open_v2(path, &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
         defer { sqlite3_close(database) }
         var statement: OpaquePointer?
@@ -485,9 +485,9 @@ private final class NativePolicyFixture: @unchecked Sendable {
     func cleanUp() async throws {
         try self.gate?.close()
         if self.engine == .postgres, let connection, FileManager.default.fileExists(
-            atPath: self.root.appendingPathComponent("state/aurotrone.sqlite").path)
+            atPath: self.root.appendingPathComponent("state/max.sqlite").path)
         {
-            let schema = try self.sqliteText("SELECT schema FROM aurotrone_engine_anchor")
+            let schema = try self.sqliteText("SELECT schema FROM max_engine_anchor")
             try #require(schema.hasPrefix(self.schemaPrefix + "_"))
             let result = try await BoundedProcess.run(
                 path: "/opt/homebrew/opt/postgresql@17/bin/psql",

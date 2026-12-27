@@ -1,8 +1,8 @@
 import Foundation
 import Observation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 
 /// What a search result opens. Search never pretends to open an item it cannot reach:
 /// automations, skills and plugins open their page.
@@ -11,7 +11,7 @@ enum RootSearchTarget: Equatable {
     /// `query` presets the Skills or Plugins search so a named item opens filtered to itself.
     case settings(SettingsRoute, query: String = "")
     case newChat
-    case session(AurotroneChatSessionEntry)
+    case session(MaxChatSessionEntry)
 }
 
 struct RootSearchPage: Identifiable, Equatable {
@@ -73,7 +73,7 @@ struct RootSearchPageResults {
 }
 
 struct RootSearchMessage: Identifiable, Equatable {
-    let session: AurotroneChatSessionEntry
+    let session: MaxChatSessionEntry
     let snippet: String
 
     var id: String {
@@ -142,13 +142,13 @@ enum RootSearchRanking {
     /// Session titles are sentences: only an exact title outranks recency
     /// (`command-palette-session-search.ts`, `exactThenRecent`).
     static func sessions(
-        _ sessions: [AurotroneChatSessionEntry],
+        _ sessions: [MaxChatSessionEntry],
         query: String,
-        limit: Int = Self.sessionLimit) -> [AurotroneChatSessionEntry]
+        limit: Int = Self.sessionLimit) -> [MaxChatSessionEntry]
     {
         let query = self.normalized(query)
         guard !query.isEmpty else { return [] }
-        return sessions.compactMap { session -> (session: AurotroneChatSessionEntry, exact: Bool)? in
+        return sessions.compactMap { session -> (session: MaxChatSessionEntry, exact: Bool)? in
             let rank = self.rank(SessionPresentation.title(session), normalizedQuery: query)
             return rank > 0 ? (session, rank == 3) : nil
         }
@@ -163,7 +163,7 @@ enum RootSearchRanking {
     /// One row per session whose text matched but whose title did not, best match first.
     static func messages(
         hits: [RootSearchTranscriptHit],
-        sessions: [AurotroneChatSessionEntry],
+        sessions: [MaxChatSessionEntry],
         excluding titleMatches: Set<String>) -> [RootSearchMessage]
     {
         var seen = titleMatches
@@ -209,7 +209,7 @@ final class RootSearchModel {
         }
     }
 
-    private(set) var archived: [AurotroneChatSessionEntry] = []
+    private(set) var archived: [MaxChatSessionEntry] = []
     private(set) var archivedPhase: Phase = .idle
     var sessionKeys: [String] = [] {
         didSet {
@@ -280,7 +280,7 @@ final class RootSearchModel {
         self.messagePhase = phase
     }
 
-    typealias Request = @Sendable (AurotroneChatGatewayRequest) async throws -> Data
+    typealias Request = @Sendable (MaxChatGatewayRequest) async throws -> Data
 
     func runServerSearch(appModel: NodeAppModel) async {
         guard self.asksServer, !Task.isCancelled else { return }
@@ -354,7 +354,7 @@ final class RootSearchModel {
     private func load(_ kind: NativeToolSettingsKind, agentID: String, namesOnly: Bool, request: Request) async {
         var params: [String: AnyCodable] = namesOnly ? ["projection": AnyCodable("names")] : [:]
         if kind == .skills { params["agentId"] = AnyCodable(agentID) }
-        let read = AurotroneChatGatewayRequest(method: kind.readMethod, params: params, timeoutMs: 15000)
+        let read = MaxChatGatewayRequest(method: kind.readMethod, params: params, timeoutMs: 15000)
         guard !Task.isCancelled,
               let data = try? await request(read),
               !Task.isCancelled,
@@ -392,15 +392,15 @@ final class RootSearchModel {
 
     private struct TranscriptResult: Decodable {
         let results: [RootSearchTranscriptHit]
-        let sessions: [AurotroneChatSessionEntry]?
+        let sessions: [MaxChatSessionEntry]?
     }
 
     private static func loadArchived(
         query: String,
         agentID: String?,
-        send: Request) async -> [AurotroneChatSessionEntry]?
+        send: Request) async -> [MaxChatSessionEntry]?
     {
-        let request = AurotroneChatGatewayRequests.sessionsList(
+        let request = MaxChatGatewayRequests.sessionsList(
             limit: RootSearchRanking.sessionLimit,
             search: query,
             archived: true,
@@ -410,7 +410,7 @@ final class RootSearchModel {
         params["excludeSubagents"] = AnyCodable(true)
         do {
             let data = try await send(.init(method: request.method, params: params, timeoutMs: request.timeoutMs))
-            let rows = try await GatewayPayloadDecoding.decode(AurotroneChatSessionsListResponse.self, from: data)
+            let rows = try await GatewayPayloadDecoding.decode(MaxChatSessionsListResponse.self, from: data)
                 .sessions
             return CommandCenterTab.listedSessions(rows)
         } catch {
@@ -424,8 +424,8 @@ final class RootSearchModel {
         searchID: String,
         send: Request) async throws
     {
-        let request = AurotroneChatGatewayRequests.sidebarTranscriptSearch(
-            query: AurotroneChatSidebarQuery(agentID: agentID, search: query))
+        let request = MaxChatGatewayRequests.sidebarTranscriptSearch(
+            query: MaxChatSidebarQuery(agentID: agentID, search: query))
         var params = request.params
         if var scope = params["scope"]?.value as? [String: AnyCodable] {
             scope["excludeSubagents"] = AnyCodable(true)

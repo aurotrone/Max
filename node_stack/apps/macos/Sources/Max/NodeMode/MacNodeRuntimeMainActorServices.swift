@@ -1,17 +1,17 @@
 import CoreLocation
 import Foundation
-import AurotroneIPC
-import AurotroneKit
+import MaxIPC
+import MaxKit
 
 @MainActor
 protocol MacNodeRuntimeMainActorServices: Sendable {
-    func missingPermissions(_ capabilities: [Capability], disabled: [Capability]) async -> AurotroneNodeError?
+    func missingPermissions(_ capabilities: [Capability], disabled: [Capability]) async -> MaxNodeError?
 
     func snapshotScreen(
         screenIndex: Int?,
         maxWidth: Int?,
         quality: Double?,
-        format: AurotroneScreenSnapshotFormat?,
+        format: MaxScreenSnapshotFormat?,
         desktopPermit: MacDesktopAvailabilityCoordinator.Permit) async throws
         -> ScreenSnapshotResult
 
@@ -24,14 +24,14 @@ protocol MacNodeRuntimeMainActorServices: Sendable {
     func locationAuthorizationStatus() -> CLAuthorizationStatus
     func locationAccuracyAuthorization() -> CLAccuracyAuthorization
     func currentLocation(
-        desiredAccuracy: AurotroneLocationAccuracy,
+        desiredAccuracy: MaxLocationAccuracy,
         maxAgeMs: Int?,
         timeoutMs: Int?) async throws -> CLLocation
 
     func performComputerAct(
-        _ params: AurotroneComputerActParams,
+        _ params: MaxComputerActParams,
         lifecycleGeneration: UInt64,
-        desktopPermit: MacDesktopAvailabilityCoordinator.Permit) async throws -> AurotroneComputerActResult
+        desktopPermit: MacDesktopAvailabilityCoordinator.Permit) async throws -> MaxComputerActResult
     func releaseExecutionInput(_ permit: MacDesktopAvailabilityCoordinator.Permit) async
     func releaseHeldInput(lifecycleGeneration: UInt64) async
 }
@@ -44,7 +44,7 @@ final class LiveMacNodeRuntimeMainActorServices: MacNodeRuntimeMainActorServices
     private let locationService = MacNodeLocationService()
     private let computerAction = ComputerActionService()
 
-    func missingPermissions(_ capabilities: [Capability], disabled: [Capability]) async -> AurotroneNodeError? {
+    func missingPermissions(_ capabilities: [Capability], disabled: [Capability]) async -> MaxNodeError? {
         await PermissionManager.missingPermissions(capabilities, disabled: disabled)
     }
 
@@ -52,7 +52,7 @@ final class LiveMacNodeRuntimeMainActorServices: MacNodeRuntimeMainActorServices
         screenIndex: Int?,
         maxWidth: Int?,
         quality: Double?,
-        format: AurotroneScreenSnapshotFormat?,
+        format: MaxScreenSnapshotFormat?,
         desktopPermit: MacDesktopAvailabilityCoordinator.Permit) async throws
         -> ScreenSnapshotResult
     {
@@ -88,7 +88,7 @@ final class LiveMacNodeRuntimeMainActorServices: MacNodeRuntimeMainActorServices
     }
 
     func currentLocation(
-        desiredAccuracy: AurotroneLocationAccuracy,
+        desiredAccuracy: MaxLocationAccuracy,
         maxAgeMs: Int?,
         timeoutMs: Int?) async throws -> CLLocation
     {
@@ -99,9 +99,9 @@ final class LiveMacNodeRuntimeMainActorServices: MacNodeRuntimeMainActorServices
     }
 
     func performComputerAct(
-        _ params: AurotroneComputerActParams,
+        _ params: MaxComputerActParams,
         lifecycleGeneration: UInt64,
-        desktopPermit: MacDesktopAvailabilityCoordinator.Permit) async throws -> AurotroneComputerActResult
+        desktopPermit: MacDesktopAvailabilityCoordinator.Permit) async throws -> MaxComputerActResult
     {
         try self.desktopAvailability.validate(desktopPermit)
         return try await self.computerAction.perform(

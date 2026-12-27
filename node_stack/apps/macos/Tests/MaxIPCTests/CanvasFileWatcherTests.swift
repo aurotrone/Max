@@ -1,7 +1,7 @@
 import Foundation
 import os
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized, .testWaitLimit) struct CanvasFileWatcherTests {
     @Test func `detects in place file writes`() async throws {

@@ -1,8 +1,8 @@
-package ai.aurotrone.app.wear
+package ai.max.app.wear
 
-import ai.aurotrone.wear.shared.WearProtocol
-import ai.aurotrone.wear.shared.WearRealtimeAudioFrameType
-import ai.aurotrone.wear.shared.WearRealtimeTalkStatus
+import ai.max.wear.shared.WearProtocol
+import ai.max.wear.shared.WearRealtimeAudioFrameType
+import ai.max.wear.shared.WearRealtimeTalkStatus
 import android.os.Parcel
 import com.google.android.gms.wearable.ChannelClient
 import kotlinx.coroutines.CompletableDeferred

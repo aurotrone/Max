@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { parseReleaseContextRef } from "./release-context.mjs";
 
 export function releaseBranchForChecks(root = process.cwd(), env: NodeJS.ProcessEnv = process.env) {
-  let ref = env.AUROTRONE_RELEASE_CONTEXT_REF;
+  let ref = env.MAX_RELEASE_CONTEXT_REF;
   if (!ref && env.GITHUB_ACTIONS === "true") {
     if (env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.GITHUB_EVENT_PATH) {
       const event = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, "utf8")) as {
@@ -47,7 +47,7 @@ export function limitsAreAdvisory(
   enforceInGitHubActions = false,
 ) {
   return (
-    env.AUROTRONE_UPDATE_IN_PROGRESS === "1" ||
+    env.MAX_UPDATE_IN_PROGRESS === "1" ||
     (env.GITHUB_ACTIONS === "true" && !enforceInGitHubActions)
   );
 }

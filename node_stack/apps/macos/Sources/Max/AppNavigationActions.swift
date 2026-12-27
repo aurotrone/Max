@@ -1,5 +1,5 @@
 import AppKit
-import AurotroneKit
+import MaxKit
 
 @MainActor
 enum AppNavigationActions {
@@ -90,7 +90,7 @@ enum AppNavigationActions {
                     !AppDefaults.standard.bool(forKey: nativeConversationForcedKey)
                 let localMacCards = supportsCards && source.route.url.host.map(LoopbackHost.isLoopbackHost) == true
                 let data = try await connection.request(
-                    method: "aurotrone.setup.welcome",
+                    method: "max.setup.welcome",
                     params: localMacCards ? ["localMacCards": AnyCodable(true)] : [:],
                     ifCurrentServerLease: source)
                 let welcome = try JSONDecoder().decode(Welcome.self, from: data)
@@ -157,7 +157,7 @@ enum AppNavigationActions {
                 guard isCurrent(), !(error is CancellationError) else { return }
                 let alert = NSAlert()
                 alert.messageText = "Could Not Open Chat"
-                alert.informativeText = "Connect to the Gateway, then select this conversation in Aurotrone."
+                alert.informativeText = "Connect to the Gateway, then select this conversation in Max."
                 AppActivation.shared.presentAlert(alert)
             }
         }

@@ -90,7 +90,7 @@ func translateDocBodyChunked(ctx context.Context, translator docsTranslator, rel
 			maskedListMarkers,
 			extractMarkdownListMarkerPrefixes(translatedBody),
 		)
-		if os.Getenv("AUROTRONE_DOCS_I18N_LOG_REJECTED_BODY") == "1" {
+		if os.Getenv("MAX_DOCS_I18N_LOG_REJECTED_BODY") == "1" {
 			log.Printf("docs-i18n: rejected translated body %s %q", relPath, translatedBody)
 		}
 		return "", fmt.Errorf("%s: final document validation: %w", relPath, err)
@@ -128,7 +128,7 @@ func translateDocBlockGroup(ctx context.Context, translator docsTranslator, chun
 	if err == nil {
 		err = validatePlaceholders(translated, placeholdersInText(normalizedSource, protectedPlaceholders))
 	}
-	if err != nil && os.Getenv("AUROTRONE_DOCS_I18N_LOG_REJECTED_BODY") == "1" {
+	if err != nil && os.Getenv("MAX_DOCS_I18N_LOG_REJECTED_BODY") == "1" {
 
 		log.Printf("docs-i18n: rejected raw chunk %s input=%q output=%q err=%v", chunkID, normalizedSource, translated, err)
 	}
@@ -144,7 +144,7 @@ func translateDocBlockGroup(ctx context.Context, translator docsTranslator, chun
 	if len(blocks) <= 1 {
 		if fallback, fallbackErr := translateDocLeafBlock(ctx, translator, chunkID, source, protectedPlaceholders, listPlaceholders, srcLang, tgtLang); fallbackErr == nil {
 			return fallback, nil
-		} else if os.Getenv("AUROTRONE_DOCS_I18N_LOG_REJECTED_BODY") == "1" {
+		} else if os.Getenv("MAX_DOCS_I18N_LOG_REJECTED_BODY") == "1" {
 			log.Printf("docs-i18n: chunk leaf-fallback failed %s err=%v", chunkID, fallbackErr)
 		}
 		if plan, ok := planSingletonDocChunkWithMode(source, docsI18nDocChunkMaxBytes(), docsI18nDocChunkPromptBudget(), true); ok {
@@ -552,9 +552,9 @@ var contextualProductDestinations = map[string]contextualProductDestinationRule{
 	"Runway":      {hosts: []string{"runwayml.com"}, routes: []string{"/providers/runway", "/plugins/reference/runway"}},
 	"Synthetic":   {hosts: []string{"synthetic.new"}, routes: []string{"/providers/synthetic"}},
 	"Upstash Box": {hosts: []string{"upstash.com"}, routes: []string{"/install/upstash", "/docs/box"}},
-	"Lobster":     {routes: []string{"/tools/lobster", "/aurotrone/lobster"}},
-	"Mantis":      {routes: []string{"/concepts/mantis", "/aurotrone/mantis"}},
-	"Tokenjuice":  {routes: []string{"/tools/tokenjuice", "/aurotrone/tokenjuice"}},
+	"Lobster":     {routes: []string{"/tools/lobster", "/max/lobster"}},
+	"Mantis":      {routes: []string{"/concepts/mantis", "/max/mantis"}},
+	"Tokenjuice":  {routes: []string{"/tools/tokenjuice", "/max/tokenjuice"}},
 }
 
 func destinationMentionsProductName(destination, name string) bool {
@@ -884,11 +884,11 @@ func splitPlainDocSectionWithMode(text string, maxBytes, promptBudget int, force
 }
 
 func docsI18nDocChunkMaxBytes() int {
-	return docsI18nPositiveInt("AUROTRONE_DOCS_I18N_DOC_CHUNK_MAX_BYTES", defaultDocChunkMaxBytes)
+	return docsI18nPositiveInt("MAX_DOCS_I18N_DOC_CHUNK_MAX_BYTES", defaultDocChunkMaxBytes)
 }
 
 func docsI18nDocChunkPromptBudget() int {
-	return docsI18nPositiveInt("AUROTRONE_DOCS_I18N_DOC_CHUNK_PROMPT_BUDGET", defaultDocChunkPromptBudget)
+	return docsI18nPositiveInt("MAX_DOCS_I18N_DOC_CHUNK_PROMPT_BUDGET", defaultDocChunkPromptBudget)
 }
 
 func docsI18nPositiveInt(name string, fallback int) int {

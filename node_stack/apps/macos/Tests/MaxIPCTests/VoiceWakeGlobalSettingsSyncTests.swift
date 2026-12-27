@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneProtocol
+import MaxProtocol
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private actor VoiceWakeSyncDelaySequence {
     private var calls = 0
@@ -79,7 +79,7 @@ private actor VoiceWakeSyncRecorder {
 @Suite(.serialized, .testWaitLimit)
 @MainActor
 struct VoiceWakeGlobalSettingsSyncTests {
-    private func voiceWakeChangedEvent(payload: AurotroneProtocol.AnyCodable) -> EventFrame {
+    private func voiceWakeChangedEvent(payload: MaxProtocol.AnyCodable) -> EventFrame {
         EventFrame(
             type: "event",
             event: "voicewake.changed",
@@ -98,15 +98,15 @@ struct VoiceWakeGlobalSettingsSyncTests {
 
     @Test func `applies voice wake changed event to app state`() async {
         let previous = await applyTriggersAndCapturePrevious(["before"])
-        let evt = self.voiceWakeChangedEvent(payload: AurotroneProtocol.AnyCodable(["triggers": [
-            "aurotrone",
+        let evt = self.voiceWakeChangedEvent(payload: MaxProtocol.AnyCodable(["triggers": [
+            "max",
             "computer",
         ]]))
 
         VoiceWakeGlobalSettingsSync.shared.handle(push: .event(evt))
 
         let updated = await MainActor.run { AppStateStore.shared.swabbleTriggerWords }
-        #expect(updated == ["aurotrone", "computer"])
+        #expect(updated == ["max", "computer"])
 
         await MainActor.run {
             AppStateStore.shared.applyGlobalVoiceWakeTriggers(previous)
@@ -115,7 +115,7 @@ struct VoiceWakeGlobalSettingsSyncTests {
 
     @Test func `ignores voice wake changed event with invalid payload`() async {
         let previous = await applyTriggersAndCapturePrevious(["before"])
-        let evt = self.voiceWakeChangedEvent(payload: AurotroneProtocol.AnyCodable(["unexpected": 123]))
+        let evt = self.voiceWakeChangedEvent(payload: MaxProtocol.AnyCodable(["unexpected": 123]))
 
         VoiceWakeGlobalSettingsSync.shared.handle(push: .event(evt))
 

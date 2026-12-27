@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
-public struct AurotroneChatGoalMutation: Sendable {
+public struct MaxChatGoalMutation: Sendable {
     public enum Action: Equatable, Sendable {
         case pause
         case resume
@@ -27,7 +27,7 @@ public struct AurotroneChatGoalMutation: Sendable {
     public let operationID = UUID().uuidString
     private let issuedAtMs = Int64(Date().timeIntervalSince1970 * 1000)
 
-    public var request: AurotroneChatGatewayRequest {
+    public var request: MaxChatGatewayRequest {
         var params: [String: AnyCodable] = [
             "sessionKey": AnyCodable(self.sessionKey), "sessionId": AnyCodable(self.sessionID),
             "goalId": AnyCodable(self.goalID), "operationId": AnyCodable(self.operationID),
@@ -36,24 +36,24 @@ public struct AurotroneChatGoalMutation: Sendable {
         if let agentID { params["agentId"] = AnyCodable(agentID) }
         if self.action != .clear { params["action"] = AnyCodable(self.action.name) }
         if case let .edit(objective) = self.action { params["objective"] = AnyCodable(objective) }
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: self.action == .clear ? "sessions.goal.clear" : "sessions.goal.update",
             params: params,
             timeoutMs: 30000)
     }
 }
 
-public protocol AurotroneChatGoalTransport: AurotroneChatTransport {
+public protocol MaxChatGoalTransport: MaxChatTransport {
     func goalControls() async -> (update: Bool, clear: Bool)
-    func mutateGoal(_ mutation: AurotroneChatGoalMutation) async throws -> Data
+    func mutateGoal(_ mutation: MaxChatGoalMutation) async throws -> Data
 }
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     var canManageGoal: Bool {
-        self.transport is any AurotroneChatGoalTransport && self.healthOK && self.sessionId != nil
+        self.transport is any MaxChatGoalTransport && self.healthOK && self.sessionId != nil
     }
 
-    func goalOperationLabel(for goal: AurotroneChatSessionGoal) -> String? {
+    func goalOperationLabel(for goal: MaxChatSessionGoal) -> String? {
         guard let operation = self.goalActivity.operation, operation.goalID == goal.id,
               operation.sessionID == self.sessionId, operation.action == .resume else { return nil }
         return self
@@ -62,22 +62,22 @@ extension AurotroneChatViewModel {
 
     /// The session row owns the confirmed state. Never leave an optimistic edit or deletion in it on failure.
     /// If the response was lost, Check update explicitly reuses the same request (including its timestamp).
-    func applyGoalAction(_ action: AurotroneChatGoalMutation.Action, to goalID: String) async throws {
+    func applyGoalAction(_ action: MaxChatGoalMutation.Action, to goalID: String) async throws {
         let session = self.currentSessionSnapshot()
         let connection = self.sessionMetadataGeneration
         guard self.canManageGoal, !self.goalActivity.pending,
-              let transport = self.transport as? any AurotroneChatGoalTransport,
+              let transport = self.transport as? any MaxChatGoalTransport,
               let row = self.currentSessionEntry(), let sessionID = self.sessionId,
               row.goal?.id == goalID, row.sessionId == nil || row.sessionId == sessionID
         else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
-        let operation: AurotroneChatGoalMutation
+        let operation: MaxChatGoalMutation
         if let existing = self.goalActivity.operation, existing.goalID == goalID, existing.sessionID == sessionID {
-            guard existing.action == action else { throw AurotroneChatTransportSendError.notDispatched }
+            guard existing.action == action else { throw MaxChatTransportSendError.notDispatched }
             operation = existing
         } else {
-            operation = AurotroneChatGoalMutation(
+            operation = MaxChatGoalMutation(
                 action: action,
                 sessionKey: row.key,
                 agentID: session.deliveryAgentID,
@@ -95,7 +95,7 @@ extension AurotroneChatViewModel {
             let data = try await transport.mutateGoal(operation)
             let receipt = try JSONDecoder().decode(SessionsGoalMutationResult.self, from: data)
             let goal = try receipt.goal.map { fields in
-                try JSONDecoder().decode(AurotroneChatSessionGoal.self, from: JSONEncoder().encode(fields))
+                try JSONDecoder().decode(MaxChatSessionGoal.self, from: JSONEncoder().encode(fields))
             }
             let status = receipt.status.stringValue
             let matchesGoal = action == .clear ? status == "cleared" : goal?.id == goalID && goal?.isPresentable == true
@@ -124,7 +124,7 @@ extension AurotroneChatViewModel {
             }
         } catch {
             if self.goalActivity.operation?.operationID == operation.operationID {
-                if error is GatewayNodeSessionRequestError || error is AurotroneChatTransportSendError ||
+                if error is GatewayNodeSessionRequestError || error is MaxChatTransportSendError ||
                     (error as? GatewayResponseError).map({ $0.code != "UNAVAILABLE" }) == true
                 {
                     self.goalActivity.operation = nil

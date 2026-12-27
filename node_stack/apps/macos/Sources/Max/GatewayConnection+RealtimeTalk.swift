@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneChatUI
-import AurotroneKit
-import AurotroneProtocol
+import MaxChatUI
+import MaxKit
+import MaxProtocol
 
 private actor RealtimeTalkEventIterator {
     private var iterator: AsyncStream<GatewayConnection.PushDelivery>.Iterator
@@ -62,7 +62,7 @@ extension GatewayConnection {
             ifCurrentServerLease: lease)
         let snapshot = try JSONDecoder().decode(ConfigSnapshot.self, from: data)
         guard await self.isCurrentServerLease(lease) else {
-            throw AurotroneChatTransportSendError.notDispatched
+            throw MaxChatTransportSendError.notDispatched
         }
         let configuredSessionKey = snapshot.config?["session"]?.dictionaryValue?["mainKey"]?
             .stringValue?.nonEmpty

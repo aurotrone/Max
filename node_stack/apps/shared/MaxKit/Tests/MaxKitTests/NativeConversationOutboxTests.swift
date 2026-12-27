@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 struct NativeConversationOutboxTests {
@@ -18,15 +18,15 @@ struct NativeConversationOutboxTests {
         for command in queued {
             #expect(await store.enqueueCommand(command))
         }
-        let ownership = AurotroneChatSendOwnership()
+        let ownership = MaxChatSendOwnership()
         let window = UUID()
-        let visibleScope = AurotroneChatSendOwnership.Scope(sessionKey: "agent:main:thread-a", agentID: "main")
+        let visibleScope = MaxChatSendOwnership.Scope(sessionKey: "agent:main:thread-a", agentID: "main")
         #expect(await store.reserveWebConversation(scope: visibleScope, owner: window, ownership: ownership))
         defer { ownership.endWeb(visibleScope, owner: window) }
         let transport = OutboxTestTransport(healthy: true)
-        let web = AurotroneWebConversation()
+        let web = MaxWebConversation()
         web.mode = .web
-        let model = AurotroneChatViewModel(
+        let model = MaxChatViewModel(
             sessionKey: "agent:main:thread-a", transport: transport, webConversation: web,
             activeAgentId: "main", sessionRoutingContract: "per-sender|main|main",
             transcriptCache: store, outbox: store, modelPickerStore: ChatModelPickerStore(defaults: defaults))

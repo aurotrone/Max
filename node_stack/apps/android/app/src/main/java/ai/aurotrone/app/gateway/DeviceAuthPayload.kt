@@ -1,4 +1,4 @@
-package ai.aurotrone.app.gateway
+package ai.max.app.gateway
 
 /**
  * Canonical device-auth payload builder shared with gateway verification rules.

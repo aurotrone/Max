@@ -60,14 +60,14 @@ struct ChatYouTubeCard: View {
                 VStack(spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         Text(self.name)
-                            .font(AurotroneChatTypography.footnoteSemiBold)
+                            .font(MaxChatTypography.footnoteSemiBold)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Link(destination: self.video.watch) {
                             HStack(spacing: 3) {
                                 Text(verbatim: "YouTube")
                                 Image(systemName: "arrow.up.right").accessibilityHidden(true)
                             }
-                            .font(AurotroneChatTypography.footnote)
+                            .font(MaxChatTypography.footnote)
                             .frame(minHeight: 44)
                         }
                     }
@@ -122,7 +122,7 @@ struct ChatYouTubeCard: View {
                 Link(destination: self.video.watch) {
                     HStack(spacing: 8) {
                         Image(systemName: "play.rectangle").accessibilityHidden(true)
-                        Text(self.name).font(AurotroneChatTypography.callout)
+                        Text(self.name).font(MaxChatTypography.callout)
                         Image(systemName: "arrow.up.right").accessibilityHidden(true)
                     }
                     .frame(minHeight: 44)

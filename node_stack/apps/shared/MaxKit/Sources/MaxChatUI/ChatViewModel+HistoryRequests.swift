@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     struct HistoryRequest {
         var deltaCursor: String?
         var cursorGeneration: UInt64
@@ -10,7 +10,7 @@ extension AurotroneChatViewModel {
         var session: SessionSnapshot
         var pendingRunIDs: Set<String>
         var outboxReceiptIDs: [String] = []
-        let visibleMessages: [AurotroneChatMessage]
+        let visibleMessages: [MaxChatMessage]
         var historyMutationGeneration: UInt64
         var progressCardGeneration: UInt64
         var runOwnershipGeneration: UInt64
@@ -37,7 +37,7 @@ extension AurotroneChatViewModel {
                 latestUserTurn: self.latestUserTurn)
         }
 
-        func changedMessageIDs(in messages: [AurotroneChatMessage]) -> [UUID] {
+        func changedMessageIDs(in messages: [MaxChatMessage]) -> [UUID] {
             guard self.visibleMessages != messages else { return [] }
             let positions = Dictionary(uniqueKeysWithValues: self.visibleMessages.indices.lazy.map {
                 (self.visibleMessages[$0].id, $0)
@@ -75,7 +75,7 @@ extension AurotroneChatViewModel {
         var timestamp: Double?
     }
 
-    func invalidateHistoryAfterTransportEvent(_ evt: AurotroneChatTransportEvent) {
+    func invalidateHistoryAfterTransportEvent(_ evt: MaxChatTransportEvent) {
         // Route recovery retires run ownership, not an unconfirmed submitted bubble.
         let localUserEchoIDs = self.historyRouteLocalUserEchoIDs
             .union(self.pendingLocalUserEchoMessageIDsByRunID.values)
@@ -100,7 +100,7 @@ extension AurotroneChatViewModel {
     func refreshHistoryOnOpen(
         request: HistoryRequest,
         preservingHeldHistory: Bool,
-        openingPage: AurotroneChatOpeningPage?) async -> RunHistoryRefreshResult
+        openingPage: MaxChatOpeningPage?) async -> RunHistoryRefreshResult
     {
         let policy = HistoryRefreshPolicy(
             preservingOptimisticLocalMessages: preservingHeldHistory,
@@ -124,9 +124,9 @@ extension AurotroneChatViewModel {
         request original: HistoryRequest,
         policy: HistoryRefreshPolicy,
         requireCurrentInvalidation: Bool = false,
-        openingPage: AurotroneChatOpeningPage? = nil,
+        openingPage: MaxChatOpeningPage? = nil,
         canonicalRead: (@MainActor @Sendable () async throws
-            -> (payload: AurotroneChatHistoryPayload, messages: [AurotroneChatMessage]))? = nil) async
+            -> (payload: MaxChatHistoryPayload, messages: [MaxChatMessage]))? = nil) async
         -> RunHistoryRefreshResult
     {
         var request = original
@@ -230,16 +230,16 @@ extension AurotroneChatViewModel {
 
     private struct LoadedHistory {
         let request: HistoryRequest
-        let payload: AurotroneChatHistoryPayload
-        let messages: [AurotroneChatMessage]?
+        let payload: MaxChatHistoryPayload
+        let messages: [MaxChatMessage]?
         let replacingCanonicalHistory: Bool
     }
 
     private func readCanonicalHistory(
         request: HistoryRequest,
         canonicalRead: (@MainActor @Sendable () async throws
-            -> (payload: AurotroneChatHistoryPayload, messages: [AurotroneChatMessage]))?) async throws
-        -> (payload: AurotroneChatHistoryPayload, messages: [AurotroneChatMessage]?)
+            -> (payload: MaxChatHistoryPayload, messages: [MaxChatMessage]))?) async throws
+        -> (payload: MaxChatHistoryPayload, messages: [MaxChatMessage]?)
     {
         if let canonicalRead {
             let canonical = try await canonicalRead()
@@ -252,21 +252,21 @@ extension AurotroneChatViewModel {
 
     private func loadStableHistory(
         request initial: HistoryRequest,
-        openingPage: AurotroneChatOpeningPage?,
+        openingPage: MaxChatOpeningPage?,
         canonicalRead: (@MainActor @Sendable () async throws
-            -> (payload: AurotroneChatHistoryPayload, messages: [AurotroneChatMessage]))?) async throws
+            -> (payload: MaxChatHistoryPayload, messages: [MaxChatMessage]))?) async throws
         -> LoadedHistory?
     {
         var request = initial
         var firstPage = openingPage
         while !Task.isCancelled, !self.isTransportDetached, self.canApplyHistory(request) {
             request.deltaCursor = self.historyDeltaCursor
-            var payload: AurotroneChatHistoryPayload
-            var decodedMessages: [AurotroneChatMessage]?
+            var payload: MaxChatHistoryPayload
+            var decodedMessages: [MaxChatMessage]?
             var malformedCursorPayload = false
             let page = firstPage
             firstPage = nil
-            let openingSnapshot: AurotroneChatHistoryPayload?
+            let openingSnapshot: MaxChatHistoryPayload?
             if canonicalRead == nil, let page, request.deltaCursor == nil {
                 openingSnapshot = await page()
                 guard !Task.isCancelled, !self.isTransportDetached,
@@ -345,9 +345,9 @@ extension AurotroneChatViewModel {
         request initial: HistoryRequest,
         policy: HistoryRefreshPolicy,
         invalidationRequest: HistoryRequest?,
-        openingPage: AurotroneChatOpeningPage?,
+        openingPage: MaxChatOpeningPage?,
         canonicalRead: (@MainActor @Sendable () async throws
-            -> (payload: AurotroneChatHistoryPayload, messages: [AurotroneChatMessage]))?) async
+            -> (payload: MaxChatHistoryPayload, messages: [MaxChatMessage]))?) async
         -> RunHistoryRefreshResult
     {
         do {

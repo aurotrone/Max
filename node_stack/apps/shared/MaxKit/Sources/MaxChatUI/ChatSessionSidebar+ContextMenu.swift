@@ -1,6 +1,6 @@
 #if os(macOS)
 import AppKit
-import AurotroneProtocol
+import MaxProtocol
 import SwiftUI
 
 extension ChatSessionSidebar {
@@ -21,9 +21,9 @@ extension ChatSessionSidebar {
             set: { if !$0 { self.sessionPendingRename = nil } })
     }
 
-    func contextMenu(for session: AurotroneChatSessionEntry, isChild: Bool, now: Date? = nil) -> some View {
+    func contextMenu(for session: MaxChatSessionEntry, isChild: Bool, now: Date? = nil) -> some View {
         var session = session
-        session.agentId = AurotroneChatSessionKey.agentID(from: session.key) ??
+        session.agentId = MaxChatSessionKey.agentID(from: session.key) ??
             self.viewModel.sessionMutationTarget(key: session.key, agentID: session.agentId).agentID
         return ChatSessionSidebarRowMenu(
             viewModel: self.viewModel,
@@ -46,10 +46,10 @@ extension ChatSessionSidebar {
 
 @MainActor
 private struct ChatSessionSidebarRowMenu: View {
-    @Bindable var viewModel: AurotroneChatViewModel
-    let session: AurotroneChatSessionEntry
+    @Bindable var viewModel: MaxChatViewModel
+    let session: MaxChatSessionEntry
     let isChild: Bool
-    let groups: [AurotroneChatSessionGroup]
+    let groups: [MaxChatSessionGroup]
     let actions: ChatSessionSidebarActions
     let now: Date
     let inspect: () -> Void
@@ -82,7 +82,7 @@ private struct ChatSessionSidebarRowMenu: View {
                 }
                 .disabled(!self.actions.canTogglePin(self.session, at: self.now))
                 if self.actions.connection?.supportsPersonalPins == false,
-                   let reason = AurotronePersonalPinError.unsupportedGateway.errorDescription
+                   let reason = MaxPersonalPinError.unsupportedGateway.errorDescription
                 {
                     Text(reason)
                 }
@@ -171,22 +171,22 @@ private struct ChatSessionSidebarRowMenu: View {
                     [self.session], mainSessionKey: self.viewModel.selectedAgentMainSessionKey))
             self.button(String(localized: "Get Info…"), "info.circle", action: self.inspect)
         }
-        .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
+        .font(MaxChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
     }
 
     private var snoozeMenu: some View {
         Group {
             if self.session.isSnoozed(at: self.now), let until = self.session.snoozedUntil {
-                let description = AurotroneChatSessionSnooze.wakeDescription(
+                let description = MaxChatSessionSnooze.wakeDescription(
                     Date(timeIntervalSince1970: until / 1000), now: self.now)
                 self.button(String(format: String(localized: "Wake session · %@"), description), "clock") {
                     self.setSnooze(.wake)
                 }
             } else {
                 Menu("Snooze") {
-                    ForEach(AurotroneChatSessionSnooze.presets(now: self.now), id: \.id) { preset in
+                    ForEach(MaxChatSessionSnooze.presets(now: self.now), id: \.id) { preset in
                         let time = preset.id == "next-week" ?
-                            AurotroneChatSessionSnooze.wakeDescription(preset.wakeAt, now: self.now) :
+                            MaxChatSessionSnooze.wakeDescription(preset.wakeAt, now: self.now) :
                             preset.wakeAt.formatted(date: .omitted, time: .shortened)
                         Button { self.setSnooze(.until(preset.wakeAt)) } label: {
                             Text(verbatim: "\(preset.title) · \(time)")
@@ -198,7 +198,7 @@ private struct ChatSessionSidebarRowMenu: View {
         .disabled(self.actions.connection?.allows("sessions.patch") != true || self.session.sessionId?.isEmpty != false)
     }
 
-    private func setSnooze(_ patch: AurotroneChatSnoozePatch) {
+    private func setSnooze(_ patch: MaxChatSnoozePatch) {
         self.viewModel.performSidebarAction {
             try await self.actions.setSnooze(patch, session: self.session, viewModel: self.viewModel)
         }
@@ -304,10 +304,10 @@ private struct ChatSessionSidebarRowMenu: View {
         index < 9 ? KeyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: []) : nil
     }
 
-    private func mutate(_ method: String, _ fields: [String: AurotroneProtocol.AnyCodable]) {
+    private func mutate(_ method: String, _ fields: [String: MaxProtocol.AnyCodable]) {
         guard let connection = self.actions.connection else { return }
         self.viewModel.performSidebarAction {
-            try await connection.request(AurotroneChatGatewayRequests.sessionMenu(
+            try await connection.request(MaxChatGatewayRequests.sessionMenu(
                 method,
                 session: self.session,
                 fields: fields))

@@ -87,7 +87,7 @@ export function collectBundledPluginPackageDependencySpecs(
   >();
 
   for (const { pluginId, packageJson } of readPluginPackages(bundledPluginsDir, options)) {
-    if (packageJson.aurotrone?.build?.bundledDist === false) {
+    if (packageJson.max?.build?.bundledDist === false) {
       continue;
     }
     for (const [name, spec] of collectRuntimeDependencySpecs(packageJson)) {

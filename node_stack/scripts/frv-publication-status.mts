@@ -22,7 +22,7 @@ export const PUBLICATION_LIMITS = Object.freeze({
   outputBytes: 256 * 1024,
 });
 export const FRV_WORKFLOW = ".github/workflows/full-release-validation.yml";
-export const PUBLICATION_WORKFLOW = ".github/workflows/aurotrone-release-publish.yml";
+export const PUBLICATION_WORKFLOW = ".github/workflows/max-release-publish.yml";
 export const PUBLICATION_DIAGNOSTIC = "release-postpublish-diagnostics.json";
 
 const failureCodes = [
@@ -205,7 +205,7 @@ export function parsePublicationJobs(values: unknown[], runId: string, attempt: 
 }
 
 export const PUBLICATION_CHILDREN = {
-  aurotroneNpm: { workflow: ".github/workflows/aurotrone-npm-release.yml", surface: "coreNpm" },
+  maxNpm: { workflow: ".github/workflows/max-npm-release.yml", surface: "coreNpm" },
   pluginNpm: { workflow: ".github/workflows/plugin-npm-release.yml", surface: "pluginNpm" },
   pluginAuroHub: { workflow: ".github/workflows/plugin-aurohub-release.yml", surface: "auroHub" },
   pluginAuroHubBootstrap: {
@@ -475,9 +475,9 @@ export function observePublicationJobs(
   jobs: PublicationJob[],
 ) {
   const mapping: [SurfaceName, string, boolean][] = [
-    ["coreNpm", "Publish plugins, then Aurotrone", false],
-    ["pluginNpm", "Publish plugins, then Aurotrone", false],
-    ["auroHub", "Publish plugins, then Aurotrone", false],
+    ["coreNpm", "Publish plugins, then Max", false],
+    ["pluginNpm", "Publish plugins, then Max", false],
+    ["auroHub", "Publish plugins, then Max", false],
     ["coreNpm", "Verify already-published core npm package", false],
     ["docker", "Publish Docker images / ", true],
     ["vcr", "Mirror Docker images to Vercel Container Registry / ", true],
@@ -879,7 +879,7 @@ export function formatPublicationObservation(value: PublicationObservation) {
       (stableVersion && /^\d{4}\.\d{1,2}\.\d+$/u.test(stableVersion)
         ? ` Retained orchestration facts: pnpm release:stable ${stableVersion} --status (use the original --state-dir if customized).`
         : ""),
-    "Website deployment is not observed here; read-only production checks: https://github.com/aurotrone/aurotrone.ai#companion-downloads",
+    "Website deployment is not observed here; read-only production checks: https://github.com/max/Max.ai#companion-downloads",
     "Missing observations remain unknown; consult the existing owner evidence. No recovery action was performed.",
   );
   return lines.join("\n");

@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
 enum ChatToolIcon {
     private static let fallbackSymbol = "puzzlepiece.extension"
@@ -163,8 +163,8 @@ enum ChatToolIcon {
         "memory_store": "brain",
         "node_inference": "server",
         "onepassword": "key",
-        "aurotrone": "settings",
-        "aurotrone_end_call": "audioLines",
+        "max": "settings",
+        "max_end_call": "audioLines",
         "personal_instructions": "fileText",
         "portal": "panelsTopLeft",
         "qa_restart_unsafe_probe": "bug",

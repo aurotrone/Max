@@ -1,7 +1,7 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct ExecApprovalsSocketAuthTests {
     @Test
@@ -198,10 +198,10 @@ struct ExecApprovalsSocketAuthTests {
         #expect(decoded.approvalSource == "auto-review")
         #expect(decoded.approvalDecision == nil)
         #expect(decoded.policySnapshot?.allowlistRules == [
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/"),
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/A"),
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/A", source: .allowAlways),
-            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/ä"),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/"),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/A"),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/A", source: .allowAlways),
+            MaxSystemRunApprovalPolicySnapshot.Rule(pattern: "/ä"),
         ])
         switch ExecHostRequestEvaluator.validateRequest(decoded) {
         case let .success(validated):
@@ -221,7 +221,7 @@ struct ExecApprovalsSocketAuthTests {
         }
     }
 
-    private static let policySnapshot = AurotroneSystemRunApprovalPolicySnapshot(
+    private static let policySnapshot = MaxSystemRunApprovalPolicySnapshot(
         security: .full,
         ask: .off,
         askFallback: .deny,

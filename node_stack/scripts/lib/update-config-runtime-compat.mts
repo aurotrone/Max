@@ -112,7 +112,7 @@ import { fileURLToPath } from "node:url";
 const target = new URL(${target}, import.meta.url).href;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const worker = ${JSON.stringify(worker)};
-const updating = process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1" && process.env.AUROTRONE_CONFIG_READ_CHILD !== "1";
+const updating = process.env.MAX_UPDATE_IN_PROGRESS === "1" && process.env.MAX_CONFIG_READ_CHILD !== "1";
 const runtime = updating ? undefined : await import(target);
 const spawnOptions = {
     cwd: root,
@@ -123,14 +123,14 @@ const spawnOptions = {
     maxBuffer: 16 * 1024 * 1024,
 };
 function childEnv(operation, args, options) {
-  if (process.env.AUROTRONE_CONFIG_READ_CHILD === "1") {
+  if (process.env.MAX_CONFIG_READ_CHILD === "1") {
     const error = new Error("A config reader child cannot launch another reader.");
     error.code = "candidate-config-read-recursion";
     console.warn("[update:warning:" + error.code + "] " + error.message);
     throw error;
   }
   const selected = options?.env ?? (operation === "readCurrentConfigForPolicyCheck" ? args[0]?.env : undefined) ?? process.env;
-  return { ...selected, NODE_DISABLE_COMPILE_CACHE: "1", AUROTRONE_CONFIG_READ_CHILD: "1" };
+  return { ...selected, NODE_DISABLE_COMPILE_CACHE: "1", MAX_CONFIG_READ_CHILD: "1" };
 }
 function input(operation, args, options, factory) {
   // A rollback replaces the alias too; never retain the removed candidate's hashed target.
@@ -156,7 +156,7 @@ function finish(exit, output, logger) {
   if (exit.status === 0 && !exit.error && !exit.tooLarge && result?.ok === true) return result.value;
   const characters = Array.from(failureReason(result, exit).replace(/[\\s\\u0000-\\u001f\\u007f]+/g, " ").trim());
   const reason = characters.length > 500 ? characters.slice(0, 499).join("") + "…" : characters.join("");
-  const error = new Error("Candidate config read failed: " + reason + ". The existing service definition was left unchanged. After the update finishes, run aurotrone gateway install --force with the same --profile or --dev option as this update to refresh it.");
+  const error = new Error("Candidate config read failed: " + reason + ". The existing service definition was left unchanged. After the update finishes, run max gateway install --force with the same --profile or --dev option as this update to refresh it.");
   error.code = "candidate-config-read-failed";
   console.warn("[update:warning:" + error.code + "] " + error.message);
   throw error;

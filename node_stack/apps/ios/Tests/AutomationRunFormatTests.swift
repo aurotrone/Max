@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct AutomationRunFormatTests {
     @Test func `run line shows month day and time without weekday or year`() throws {

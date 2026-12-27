@@ -60,7 +60,7 @@ final class VoiceWakeOverlayController {
 
     let enableUI: Bool
 
-    /// Keep the voice wake overlay above any other Aurotrone windows, but below the system’s pop-up menus.
+    /// Keep the voice wake overlay above any other Max windows, but below the system’s pop-up menus.
     /// (Menu bar menus typically live at `.popUpMenu`.)
     static let preferredWindowLevel = NSWindow.Level(rawValue: NSWindow.Level.popUpMenu.rawValue - 4)
 

@@ -14,7 +14,7 @@ struct CatalogInstallDeepLink: Sendable, Equatable {
 
     init?(url: URL) {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              components.scheme?.lowercased() == "aurotrone",
+              components.scheme?.lowercased() == "max",
               let host = components.host?.lowercased(), let family = Family(rawValue: host),
               components.user == nil, components.password == nil, components.port == nil,
               components.fragment == nil,

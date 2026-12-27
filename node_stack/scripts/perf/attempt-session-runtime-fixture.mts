@@ -7,17 +7,17 @@ const root = path.resolve(process.argv[2]);
 const summaryPath = path.join(root, "team-shape-summary.json");
 const summary = JSON.parse(fs.readFileSync(summaryPath, "utf8"));
 assert(
-  summary.format === "aurotrone-team-shape-v1" &&
+  summary.format === "max-team-shape-v1" &&
     summary.sessionCount === 5000 &&
     summary.completion?.completed === true &&
     summary.projectWorktrees.length === 0,
   "Expected a completed synthetic fixture without projects",
 );
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 const { seedTeamShapeExtras } = await import("./team-shape-extras.ts");
-const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.ts");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
+const { closeMaxAgentDatabasesAsync } = await import("../../src/state/max-agent-db.ts");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.ts");
 try {
   const extras = await seedTeamShapeExtras({
     stateDir: root,
@@ -32,6 +32,6 @@ try {
   });
   fs.writeFileSync(summaryPath, JSON.stringify({ ...summary, ...extras }, null, 2));
 } finally {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

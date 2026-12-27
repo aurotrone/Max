@@ -1,4 +1,4 @@
-import AurotroneProtocol
+import MaxProtocol
 
 struct GatewayPresenceProjection {
     private var version: Int?

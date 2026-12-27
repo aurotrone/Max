@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import AurotroneKit
+import MaxKit
 import WebKit
 
 enum DashboardRouteProbePurpose: Sendable {
@@ -25,7 +25,7 @@ extension DashboardManager {
         var autoStartSignIn = false
         var legacyNativeCredentials: DashboardNativeGatewayAuth.LegacyCredentials?
         var nativeAuthProvider: DashboardNativeGatewayAuth.Provider?
-        /// Set for the Aurotrone ID operator proxy: the only store holding its cookie.
+        /// Set for the Max ID operator proxy: the only store holding its cookie.
         var operatorDataStore: WKWebsiteDataStore?
         /// Blocks cookies on every request but the proxy's own origin, including subframes.
         var operatorCookieRule: WKContentRuleList?
@@ -132,7 +132,7 @@ extension DashboardManager {
             endpointStateProvider: endpointStateProvider,
             observeGatewayChanges: observeGatewayChanges,
             automaticGatewayProfileRefreshEnabled: automaticGatewayProfileRefreshEnabled,
-            mainWindowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)")
+            mainWindowAutosaveName: "MaxDashboardWindow-Test-\(UUID().uuidString)")
         manager.testPrimaryEndpointProvider = primaryEndpointProvider
         manager.testProfileEndpointProvider = profileEndpointProvider
         manager.testGatewayEntriesProvider = gatewayEntriesProvider
@@ -220,15 +220,15 @@ extension DashboardManager {
         mode: AppState.ConnectionMode,
         target: DashboardGatewayTarget,
         token: String?,
-        operatorDashboardProvider: (URL) -> MacAurotroneIDOperatorRoute.DashboardRoute? =
-            MacAurotroneIDOperatorRoute.dashboardRoute) async throws
+        operatorDashboardProvider: (URL) -> MacMaxIDOperatorRoute.DashboardRoute? =
+            MacMaxIDOperatorRoute.dashboardRoute) async throws
         -> (configuration: WindowConfiguration, endpoint: GatewayConnection.EndpointSnapshot)
     {
         var endpoint = endpoint
         let config = endpoint.config
         let browserSession = endpoint.browserSession
         try browserSession?.validate(for: config.url)
-        // The Aurotrone ID operator proxy is this Mac's dashboard route; never the auro's
+        // The Max ID operator proxy is this Mac's dashboard route; never the auro's
         // browser sign-in origin, which would need a separate browser approval.
         // Ready-state notifications omit the native session. Resolve the proxy and its
         // cookie together, so every path loading the proxy uses its isolated store.
@@ -281,8 +281,8 @@ extension DashboardManager {
             // A frame from another loopback port is still same-site; the rule keeps the cookie
             // on requests to the proxy's exact HTTP and WebSocket origin only.
             operatorCookieRule = try await WKContentRuleListStore.default().compileContentRuleList(
-                forIdentifier: "aurotrone.ocid-operator-cookie-origin",
-                encodedContentRuleList: MacAurotroneIDDashboardProxy.cookieRules(for: operatorDashboard.url))
+                forIdentifier: "max.ocid-operator-cookie-origin",
+                encodedContentRuleList: MacMaxIDDashboardProxy.cookieRules(for: operatorDashboard.url))
             await operatorDataStore.httpCookieStore.setCookie(operatorDashboard.cookie)
         }
         try browserSession?.validate(for: url)
@@ -304,7 +304,7 @@ extension DashboardManager {
                     ? config.password?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty : nil,
                 legacyCredentials: legacyCredentials?.credentials)
         }
-        let name = target == .primary ? "Aurotrone"
+        let name = target == .primary ? "Max"
             : self.gatewayEntries.first { $0.id == target.bridgeID }?.name ?? url.host ?? "Gateway"
         // The public sign-in origin owns normal HTTPS trust; an SSH/native TLS
         // pin and its bearer credentials belong only to the device connection.

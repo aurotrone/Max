@@ -16,7 +16,7 @@ export function createGatewayRunChunkMetadataPlugin(rootDir = process.cwd()) {
     .resolve(rootDir, "src/cli/gateway-cli/run-command.ts")
     .replaceAll("\\", "/");
   return {
-    name: "aurotrone:gateway-run-chunk-metadata",
+    name: "max:gateway-run-chunk-metadata",
     generateBundle: {
       order: "post",
       handler(_options, bundle) {

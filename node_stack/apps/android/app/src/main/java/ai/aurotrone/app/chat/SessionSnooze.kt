@@ -1,6 +1,6 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.i18n.nativeString
+import ai.max.app.i18n.nativeString
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate

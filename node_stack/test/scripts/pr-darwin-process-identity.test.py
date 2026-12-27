@@ -36,8 +36,8 @@ OPERATION_TIMEOUT = 18
 def lifetime_fds(env):
 
 
-    return ((7,) if env.get('AUROTRONE_PR_LIFETIME_FILE') else ()) + tuple(
-        item['fd'] for item in json.loads(env.get('AUROTRONE_PR_LIFETIME_ANCESTORS', '[]')))
+    return ((7,) if env.get('MAX_PR_LIFETIME_FILE') else ()) + tuple(
+        item['fd'] for item in json.loads(env.get('MAX_PR_LIFETIME_ANCESTORS', '[]')))
 
 
 def run(args, **kwargs):
@@ -146,8 +146,8 @@ class LockTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.env = dict(os.environ, GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL='/dev/null', GIT_CONFIG_COUNT='2', GIT_CONFIG_KEY_0='core.hooksPath', GIT_CONFIG_VALUE_0='/dev/null', GIT_CONFIG_KEY_1='commit.gpgSign', GIT_CONFIG_VALUE_1='false', GIT_NO_LAZY_FETCH='1', GIT_ALLOW_PROTOCOL='file', HOME=str(self.root), TMPDIR=str(self.root))
         self.env.pop('BASH_COMPAT', None)
-        self.env.pop('AUROTRONE_PR_LOCK_NOTIFY_FD', None)
-        self.env.pop('AUROTRONE_PR_DEDICATED_PROCESS_GROUP', None)
+        self.env.pop('MAX_PR_LOCK_NOTIFY_FD', None)
+        self.env.pop('MAX_PR_DEDICATED_PROCESS_GROUP', None)
         self.repo = self.root/'repo'; self.repo.mkdir()
         self.git('init', '-q', '-b', 'main')
         self.sources = self.root/'source'/'pr-lib';self.sources.mkdir(parents=True)
@@ -161,7 +161,7 @@ class LockTests(unittest.TestCase):
             shutil.copyfile(ROOT/'scripts'/'lib'/name,library/name)
         shutil.copyfile(ROOT/'scripts'/'windows-cmd-helpers.mjs',
                         self.sources.parent/'windows-cmd-helpers.mjs')
-        self.ref = 'refs/aurotrone/pr-operation-locks/42'
+        self.ref = 'refs/max/pr-operation-locks/42'
 
     def git(self, *args, **kwargs):
         return subprocess.check_output([GIT, '-C', str(self.repo), *args], text=True, env=self.env,
@@ -190,7 +190,7 @@ class LockTests(unittest.TestCase):
         return p
 
     def supervise_anchor(self, body, handoff='valid'):
-        anchor = self.root/'aurotrone-pr-anchor-v3.fixture'
+        anchor = self.root/'max-pr-anchor-v3.fixture'
         anchor.mkdir(mode=0o700)
         shutil.copytree(self.sources.parent, anchor/'scripts')
         script = anchor/'scripts'/'pr'
@@ -204,13 +204,13 @@ class LockTests(unittest.TestCase):
         opened = anchor
         if handoff == 'foreign':
             opened = self.root/'foreign'; opened.mkdir(mode=0o700)
-        prepare = 'exec 9< "$1"; export AUROTRONE_PR_ANCHOR_CREATOR_PID=$$ AUROTRONE_PR_ANCHOR_FD=9; '
+        prepare = 'exec 9< "$1"; export MAX_PR_ANCHOR_CREATOR_PID=$$ MAX_PR_ANCHOR_FD=9; '
         if handoff == 'missing':
             prepare = ''
         elif handoff == 'closed':
             prepare += 'exec 9<&-; '
         elif handoff == 'wrong-pid':
-            prepare += 'export AUROTRONE_PR_ANCHOR_CREATOR_PID=1; '
+            prepare += 'export MAX_PR_ANCHOR_CREATOR_PID=1; '
         command = [BASH, '-c', prepare+'exec "$2" "$3" "$4" "$5" "$4"',
                    'anchor-fixture', str(opened.resolve()), NODE,
                    str(anchor.resolve()/'scripts'/'pr-lib'/'process-group-runner.mjs'),
@@ -256,7 +256,7 @@ class LockTests(unittest.TestCase):
                 self.complete(self.supervise('acquire_pr_operation_lock 42'), 0)
                 self.assertFalse(intercepted.exists())
                 self.assertFalse(self.exists())
-                self.assertFalse(list(self.root.glob('aurotrone-pr-lock-release-*')))
+                self.assertFalse(list(self.root.glob('max-pr-lock-release-*')))
 
     def test_anchor_cleanup_after_clean_completion_preserves_dependency_target(self):
         p, anchor, outside = self.supervise_anchor('acquire_pr_operation_lock 42')
@@ -268,7 +268,7 @@ class LockTests(unittest.TestCase):
     def test_anchor_authority_not_inherited_by_operation(self):
         p, anchor, _ = self.supervise_anchor(
             'acquire_pr_operation_lock 42\n'
-            'test -z "${AUROTRONE_PR_ANCHOR_CREATOR_PID:-}${AUROTRONE_PR_ANCHOR_FD:-}"\n'
+            'test -z "${MAX_PR_ANCHOR_CREATOR_PID:-}${MAX_PR_ANCHOR_FD:-}"\n'
             'if { : <&9; } 2>/dev/null; then exit 8; fi')
         output = self.complete(p, 0)
         self.assertFalse(self.exists())
@@ -334,7 +334,7 @@ class LockTests(unittest.TestCase):
         self.assertTrue(self.exists()); old=self.git('rev-parse',self.ref)
         successor=self.git('hash-object','-w','--stdin',input='successor fixture\n')
         self.git('update-ref',self.ref,successor,old)
-        released=self.shell('PR_OPERATION_LOCK_REF=refs/aurotrone/pr-operation-locks/42; PR_OPERATION_LOCK_OWNER_OID="$3"; release_pr_operation_lock',old)
+        released=self.shell('PR_OPERATION_LOCK_REF=refs/max/pr-operation-locks/42; PR_OPERATION_LOCK_OWNER_OID="$3"; release_pr_operation_lock',old)
         self.assertEqual(released.returncode,0,released.stderr)
         self.assertEqual(self.git('rev-parse',self.ref),successor)
         r=self.shell('recover_pr_operation_lock 42 "$3" --confirmed-no-running-tools',old)
@@ -349,11 +349,11 @@ class LockTests(unittest.TestCase):
 
         body = 'acquire_pr_operation_lock 42\nrm -rf -- "'+str(self.sources)+'"'
         if sys.platform == 'darwin':
-            body += '\nfor provider in "$TMPDIR"/aurotrone-pr-lock-release-*/darwin-process-identity.py; do python3 -I -B "$provider" identity "$$"; done'
+            body += '\nfor provider in "$TMPDIR"/max-pr-lock-release-*/darwin-process-identity.py; do python3 -I -B "$provider" identity "$$"; done'
         self.complete(self.supervise(body, sandbox=sys.platform == 'darwin'),0)
         self.assertFalse(self.sources.exists())
         self.assertFalse(self.exists())
-        self.assertFalse(list(self.root.glob('aurotrone-pr-lock-release-*')))
+        self.assertFalse(list(self.root.glob('max-pr-lock-release-*')))
 
     def test_absent_completion_marker_does_not_release(self):
         p = self.supervise('acquire_pr_operation_lock 42\ntrap - EXIT\nexit 0')

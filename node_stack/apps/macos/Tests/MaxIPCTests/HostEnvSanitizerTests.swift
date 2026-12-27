@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct HostEnvSanitizerTests {
     private static let searchPaths = ["/usr/bin", "/bin"]
@@ -9,7 +9,7 @@ struct HostEnvSanitizerTests {
     func `app owned paths resolve local helpers and reject request overrides`(shellWrapper: Bool) throws {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let helper = home.appendingPathComponent(".local/bin/aurotrone-path-test-helper")
+        let helper = home.appendingPathComponent(".local/bin/max-path-test-helper")
         try makeExecutableForTests(at: helper)
         let searchPaths = CommandResolver.preferredPaths(
             home: home,
@@ -17,8 +17,8 @@ struct HostEnvSanitizerTests {
             projectRoot: home,
             profile: AppProfile(environment: [:]))
         let command = shellWrapper
-            ? ["/bin/sh", "-c", "aurotrone-path-test-helper"]
-            : ["aurotrone-path-test-helper"]
+            ? ["/bin/sh", "-c", "max-path-test-helper"]
+            : ["max-path-test-helper"]
 
         for overrides in [nil, ["PATH": "/request-owned/bin", "Path": "/request-owned/bin"]] {
             let env = HostEnvSanitizer.sanitize(
@@ -81,11 +81,11 @@ struct HostEnvSanitizerTests {
         let env = HostEnvSanitizer.sanitize(searchPaths: Self.searchPaths, overrides: [
             "SHELLOPTS": "xtrace",
             "PS4": "$(touch /tmp/pwned)",
-            "AUROTRONE_TEST": "1",
+            "MAX_TEST": "1",
         ])
         #expect(env["SHELLOPTS"] == nil)
         #expect(env["PS4"] == nil)
-        #expect(env["AUROTRONE_TEST"] == "1")
+        #expect(env["MAX_TEST"] == "1")
     }
 
     @Test func `sanitize shell wrapper allows only explicit override keys`() {
@@ -94,20 +94,20 @@ struct HostEnvSanitizerTests {
             overrides: [
                 "LANG": "C",
                 "LC_ALL": "C",
-                "AUROTRONE_TOKEN": "secret",
+                "MAX_TOKEN": "secret",
                 "PS4": "$(touch /tmp/pwned)",
             ],
             shellWrapper: true)
 
         #expect(env["LANG"] == "C")
         #expect(env["LC_ALL"] == "C")
-        #expect(env["AUROTRONE_TOKEN"] == nil)
+        #expect(env["MAX_TOKEN"] == nil)
         #expect(env["PS4"] == nil)
     }
 
     @Test func `sanitize non shell wrapper keeps regular overrides`() {
-        let env = HostEnvSanitizer.sanitize(searchPaths: Self.searchPaths, overrides: ["AUROTRONE_TOKEN": "secret"])
-        #expect(env["AUROTRONE_TOKEN"] == "secret")
+        let env = HostEnvSanitizer.sanitize(searchPaths: Self.searchPaths, overrides: ["MAX_TOKEN": "secret"])
+        #expect(env["MAX_TOKEN"] == "secret")
     }
 
     @Test func `sanitize rejects blocked and invalid keys`() {

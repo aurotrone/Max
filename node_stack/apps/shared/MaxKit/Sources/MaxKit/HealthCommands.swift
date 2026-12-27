@@ -1,23 +1,23 @@
 import Foundation
 
-public enum AurotroneHealthCommand: String, Codable, Sendable {
+public enum MaxHealthCommand: String, Codable, Sendable {
     case summary = "health.summary"
 }
 
-public enum AurotroneHealthSummaryPeriod: String, Codable, Sendable, CaseIterable {
+public enum MaxHealthSummaryPeriod: String, Codable, Sendable, CaseIterable {
     case today
 }
 
-public struct AurotroneHealthSummaryParams: Codable, Sendable, Equatable {
-    public var period: AurotroneHealthSummaryPeriod
+public struct MaxHealthSummaryParams: Codable, Sendable, Equatable {
+    public var period: MaxHealthSummaryPeriod
 
-    public init(period: AurotroneHealthSummaryPeriod) {
+    public init(period: MaxHealthSummaryPeriod) {
         self.period = period
     }
 }
 
-public struct AurotroneHealthSummaryPayload: Codable, Sendable, Equatable {
-    public var period: AurotroneHealthSummaryPeriod
+public struct MaxHealthSummaryPayload: Codable, Sendable, Equatable {
+    public var period: MaxHealthSummaryPeriod
     public var startISO: String
     public var endISO: String
     public var timeZoneIdentifier: String
@@ -28,7 +28,7 @@ public struct AurotroneHealthSummaryPayload: Codable, Sendable, Equatable {
     public var workoutDurationMinutes: Int?
 
     public init(
-        period: AurotroneHealthSummaryPeriod,
+        period: MaxHealthSummaryPeriod,
         startISO: String,
         endISO: String,
         timeZoneIdentifier: String,

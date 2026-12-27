@@ -1,13 +1,13 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 import Testing
 import UIKit
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatGlyphTests {
     @Test func `operation glyphs follow the displayed call and editor action`() {
         let call = ToolDisplayRegistry.displayCall(name: "tool_call", args: AnyCodable([
-            "id": "aurotrone:core:session_project", "args": ["action": "list"],
+            "id": "max:core:session_project", "args": ["action": "list"],
         ] as [String: Any]))
         let display = ToolDisplayRegistry.resolve(name: call.name, args: call.args)
         #expect(ChatToolIcon.asset(for: display.name, icon: display.icon, args: call.args) == "folder")
@@ -18,7 +18,7 @@ struct ChatGlyphTests {
     }
 
     @Test @MainActor func `inline marks fit inside the adjacent text line`() throws {
-        for font in [AurotroneChatTypography.body, AurotroneChatTypography.heading(level: 1)] {
+        for font in [MaxChatTypography.body, MaxChatTypography.heading(level: 1)] {
             let text = Text(verbatim: "Hg")
             let height = try #require(ImageRenderer(content: text.font(font)).uiImage).size.height
             for asset in ["link", "inline-code", "inline-markdown", "inline-pullRequest", "inline-issue", "github"] {
@@ -33,7 +33,7 @@ struct ChatGlyphTests {
         let icon = try #require(UIGraphicsImageRenderer(size: CGSize(width: 16, height: 16)).image { context in
             context.fill(CGRect(x: 0, y: 0, width: 16, height: 16))
         }.cgImage)
-        let font = AurotroneChatTypography.transcriptBody
+        let font = MaxChatTypography.transcriptBody
         for size: DynamicTypeSize in [.large, .accessibility1] {
             var environment = EnvironmentValues()
             environment.dynamicTypeSize = size

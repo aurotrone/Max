@@ -1,5 +1,5 @@
 import Foundation
-import AurotroneDiscovery
+import MaxDiscovery
 import SwiftUI
 
 extension OnboardingView {
@@ -7,13 +7,13 @@ extension OnboardingView {
     func beginNodeInvitation() -> Task<Void, Never>? {
         let task = self.openAuroID.begin(.joinNode)
         if task != nil { self.finishState.connectionCompletion = nil }
-        self.showAurotroneID = true
+        self.showMaxID = true
         return task
     }
 
-    func beginAurotroneIDSignIn() {
+    func beginMaxIDSignIn() {
         self.openAuroID.begin(.connect)
-        self.showAurotroneID = true
+        self.showMaxID = true
     }
 
     func selectLocalGateway() {
@@ -89,11 +89,11 @@ extension OnboardingView {
     }
 
     /// A verified AI connection completes setup: there is no tour or confirmation
-    /// page. Aurotrone ID builds first offer optional reachability for this Mac.
+    /// page. Max ID builds first offer optional reachability for this Mac.
     func advanceAfterInference() {
         guard self.activePageIndex != self.reachabilityPageIndex,
               self.activePageIndex != self.readyPageIndex else { return }
-        if self.state.connectionMode == .local, MacAurotroneIDFeature.isEnabled,
+        if self.state.connectionMode == .local, MacMaxIDFeature.isEnabled,
            let cursor = self.pageOrder.firstIndex(of: self.reachabilityPageIndex)
         {
             withAnimation { self.currentPage = cursor }
@@ -118,7 +118,7 @@ extension OnboardingView {
         guard openPrimaryDashboard, finishState.connectionCompletion == nil,
               state.connectionMode != .unconfigured else { return true }
         // The verified completion owns its destination: a fresh primary model opens
-        // the agent chat, a utility-only model opens Aurotrone help, and a verified
+        // the agent chat, a utility-only model opens Max help, and a verified
         // pre-existing setup reopens the normal dashboard. Optional setup (channels,
         // memory import, permissions) stays available from Settings.
         let handoff: OnboardingDashboardHandoff = if primaryIsJoinedAuro {

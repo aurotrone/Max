@@ -1,14 +1,14 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeForegroundService
-import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.gateway.GatewayErrorDetails
-import ai.aurotrone.app.gateway.GatewayRequestNotEnqueued
-import ai.aurotrone.app.gateway.GatewayRequestOutcomeUnknown
-import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.gateway.GatewayRequestTooLarge
-import ai.aurotrone.app.gateway.GatewaySession
+import ai.max.app.NodeApp
+import ai.max.app.NodeForegroundService
+import ai.max.app.gateway.ErrorShape
+import ai.max.app.gateway.GatewayErrorDetails
+import ai.max.app.gateway.GatewayRequestNotEnqueued
+import ai.max.app.gateway.GatewayRequestOutcomeUnknown
+import ai.max.app.gateway.GatewayRequestRejected
+import ai.max.app.gateway.GatewayRequestTooLarge
+import ai.max.app.gateway.GatewaySession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

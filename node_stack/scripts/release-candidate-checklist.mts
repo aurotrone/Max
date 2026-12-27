@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve as resolvePath } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizePublicationIntent,
   type PublicationSelection,
@@ -51,7 +51,7 @@ import {
 import {
   resolveNpmPreflightSdkSelectors,
   validateNpmPreflightDistTag,
-} from "./aurotrone-npm-extended-stable-release.mjs";
+} from "./max-npm-extended-stable-release.mjs";
 import {
   PluginSdkApiAcknowledgementError,
   findPluginSdkApiReleaseNoteOmissions,
@@ -98,7 +98,7 @@ type LocalCheckResult =
   | { status: "skipped"; reason: string; command?: never };
 type PreflightTarballs = Partial<Record<"corePackageTarballs" | "dependencyTarballs", unknown>>;
 type RequiredCandidateFlag = { flag: string; value: string; reason: string };
-const DEFAULT_REPO = "aurotrone/aurotrone";
+const DEFAULT_REPO = "max/Max";
 const DEFAULT_PROVIDER = "openai";
 const CANDIDATE_PARALLELS_PROVIDER = "openai";
 const DEFAULT_MODE = "both";
@@ -111,16 +111,16 @@ const COMMAND_CAPTURE_MAX_BUFFER_BYTES = 16 * 1024 * 1024;
 const TOOLING_ROOT = fileURLToPath(new URL("../", import.meta.url));
 const PUBLISH_TOOLING_TAG_PATTERN = /^release-publish\/[a-f0-9]{12}-[1-9][0-9]*$/u;
 const WINDOWS_NODE_TAG_PATTERN = /^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$/u;
-const WINDOWS_NODE_REPO = "aurotrone/aurotrone-windows-node";
+const WINDOWS_NODE_REPO = "max/Max-windows-node";
 const WINDOWS_NODE_REQUIRED_ASSETS = [
-  "AurotroneCompanion-Setup-x64.exe",
-  "AurotroneCompanion-Setup-arm64.exe",
+  "MaxCompanion-Setup-x64.exe",
+  "MaxCompanion-Setup-arm64.exe",
 ];
 const SHA256_DIGEST_PATTERN = /^sha256:[a-f0-9]{64}$/u;
 const SHA256_HEX_PATTERN = /^[a-f0-9]{64}$/u;
 const RELEASE_CANDIDATE_STATE_VERSION = 2;
 const RELEASE_CANDIDATE_STATE_FILE = "release-candidate-state.json";
-const TRUSTED_TOOLING_SHA_ENV = "AUROTRONE_RELEASE_CANDIDATE_TRUSTED_TOOLING_SHA";
+const TRUSTED_TOOLING_SHA_ENV = "MAX_RELEASE_CANDIDATE_TRUSTED_TOOLING_SHA";
 const UPGRADE_SURVIVOR_CATALOG_PATH = "scripts/lib/upgrade-survivor-scenarios.json";
 const RELEASE_CANDIDATE_STATE_KEYS = [
   "repo",
@@ -373,7 +373,7 @@ export function parseArgs(argv: string[]) {
   }
   if (options.pluginPublishScope === "selected") {
     throw new Error(
-      "--plugin-publish-scope selected is only for plugin-only repair publishes; release candidates publish Aurotrone with --plugin-publish-scope all-publishable",
+      "--plugin-publish-scope selected is only for plugin-only repair publishes; release candidates publish Max with --plugin-publish-scope all-publishable",
     );
   }
   if (options.pluginPublishScope === "all-publishable" && options.plugins.trim()) {
@@ -547,7 +547,7 @@ function runEarlyPluginSdkApiReview({
   );
   const bases = resolveEarlyPluginSdkApiBases({
     distTags: JSON.parse(
-      run("npm", ["view", "aurotrone", "dist-tags", "--json"], {
+      run("npm", ["view", "max", "dist-tags", "--json"], {
         capture: true,
         cwd: targetRoot,
       }),
@@ -560,7 +560,7 @@ function runEarlyPluginSdkApiReview({
     targetRoot,
   });
   mkdirSync(reviewDir, { recursive: true });
-  const reviewRoot = mkdtempSync(join(tmpdir(), "aurotrone-plugin-sdk-review-"));
+  const reviewRoot = mkdtempSync(join(tmpdir(), "max-plugin-sdk-review-"));
   const args = [
     "--max-old-space-size=8192",
     "--import",
@@ -653,7 +653,7 @@ export function validateParallelsRegistryPackageArtifact(
   const packageName = packageInfo?.name;
   const packageVersion = packageInfo?.version;
   if (
-    manifest.schema !== "aurotrone.plugin-publication-artifact/v1" ||
+    manifest.schema !== "max.plugin-publication-artifact/v1" ||
     manifest.schemaVersion !== 1 ||
     manifest.targetSha !== params.targetSha ||
     typeof artifactName !== "string" ||
@@ -809,16 +809,16 @@ function updateReleaseCandidateState(
 }
 
 function githubApiTimeoutMs() {
-  const raw = process.env.AUROTRONE_RELEASE_CANDIDATE_GITHUB_API_TIMEOUT_MS;
+  const raw = process.env.MAX_RELEASE_CANDIDATE_GITHUB_API_TIMEOUT_MS;
   if (!raw) {
     return DEFAULT_GITHUB_API_TIMEOUT_MS;
   }
   if (!/^[1-9]\d*$/u.test(raw)) {
-    throw new Error("AUROTRONE_RELEASE_CANDIDATE_GITHUB_API_TIMEOUT_MS must be a positive integer");
+    throw new Error("MAX_RELEASE_CANDIDATE_GITHUB_API_TIMEOUT_MS must be a positive integer");
   }
   const value = Number(raw);
   if (!Number.isSafeInteger(value)) {
-    throw new Error("AUROTRONE_RELEASE_CANDIDATE_GITHUB_API_TIMEOUT_MS must be a positive integer");
+    throw new Error("MAX_RELEASE_CANDIDATE_GITHUB_API_TIMEOUT_MS must be a positive integer");
   }
   return value;
 }
@@ -1007,7 +1007,7 @@ function withReleaseToolingCheckout<T>(
   toolingSha: string,
   useCheckout: (root: string) => T,
 ): T {
-  const tempRoot = mkdtempSync(join(tmpdir(), "aurotrone-release-tooling-"));
+  const tempRoot = mkdtempSync(join(tmpdir(), "max-release-tooling-"));
   const toolingRoot = join(tempRoot, "checkout");
   let worktreeAdded = false;
   try {
@@ -1452,7 +1452,7 @@ async function waitForSuccessfulRun(
         workflowPath === ".github/workflows/full-release-receipt-recovery.yml";
       const sealedRecovery =
         isFullReleaseValidation &&
-        workflowPath === ".github/workflows/aurotrone-release-prepare.yml";
+        workflowPath === ".github/workflows/max-release-prepare.yml";
       const protectedRecoveryTag =
         sealedRecovery &&
         PUBLISH_TOOLING_TAG_PATTERN.test(info.headBranch ?? "") &&
@@ -1556,7 +1556,7 @@ export function buildPrepareCommand(
     ["full_release_validation_run_attempt", options.fullReleaseRunAttempt],
     ["npm_dist_tag", options.npmDistTag],
     ["plugin_publish_scope", options.pluginPublishScope],
-    ["publish_aurotrone_npm", "true"],
+    ["publish_max_npm", "true"],
     ["release_profile", "from-validation"],
   ];
   if (options.npmTelegramRunId) {
@@ -1587,7 +1587,7 @@ export function buildPrepareCommand(
     "gh",
     "workflow",
     "run",
-    "aurotrone-release-prepare.yml",
+    "max-release-prepare.yml",
     "--repo",
     options.repo,
     "--ref",
@@ -1784,13 +1784,13 @@ function runParallelsIfNeeded(
       timeoutBin,
       dependencyTarballPaths,
       registryPackageTarballPaths,
-      process.env.AUROTRONE_PARALLELS_MACOS_SNAPSHOT_HINT?.trim() ?? "",
+      process.env.MAX_PARALLELS_MACOS_SNAPSHOT_HINT?.trim() ?? "",
       qualificationRoot,
     );
     run("bash", ["-lc", command], {
       cwd: qualificationRoot,
       env: {
-        AUROTRONE_PARALLELS_ARTIFACT_ROOT: join(candidateRoot, ".artifacts", "parallels"),
+        MAX_PARALLELS_ARTIFACT_ROOT: join(candidateRoot, ".artifacts", "parallels"),
       },
     });
     return { status: "passed", command };
@@ -1918,7 +1918,7 @@ async function runTelegramIfNeeded(
     sourceSha,
   });
   const runId = dispatchWorkflow(options.repo, workflowFile, qualificationRef, {
-    package_spec: `aurotrone@${options.tag.replace(/^v/u, "")}`,
+    package_spec: `max@${options.tag.replace(/^v/u, "")}`,
     package_label: options.tag,
     ...artifactInputs,
     harness_ref: qualificationSha,
@@ -2072,12 +2072,12 @@ async function main() {
     const train = version && classifyReleaseTrain(version);
     if (train === "unsupported-extended-stable-correction") {
       throw new Error(
-        `Extended-stable correction suffixes are invalid (${options.tag}); use a new monthly maintenance patch. See the monthly Gateway extended-stable procedure in .agents/skills/release-aurotrone-maintainer/references/extended-stable-publish.md.`,
+        `Extended-stable correction suffixes are invalid (${options.tag}); use a new monthly maintenance patch. See the monthly Gateway extended-stable procedure in .agents/skills/release-max-maintainer/references/extended-stable-publish.md.`,
       );
     }
     if (options.npmDistTag === "extended-stable" || train === "extended-stable") {
       throw new Error(
-        "Fresh extended-stable checklist launches are not supported. Use the monthly Gateway extended-stable procedure in .agents/skills/release-aurotrone-maintainer/references/extended-stable-publish.md: Full Release Validation, then the separate plugin npm and core npm publication owners.",
+        "Fresh extended-stable checklist launches are not supported. Use the monthly Gateway extended-stable procedure in .agents/skills/release-max-maintainer/references/extended-stable-publish.md: Full Release Validation, then the separate plugin npm and core npm publication owners.",
       );
     }
   }
@@ -2254,7 +2254,7 @@ async function main() {
   };
   const npmArtifactName = npmArtifact.name;
   if (!Number.isInteger(npmRun.runAttempt) || npmRun.runAttempt < 1) {
-    throw new Error(`Aurotrone npm preflight run ${npmProducerRunId} has invalid attempt.`);
+    throw new Error(`Max npm preflight run ${npmProducerRunId} has invalid attempt.`);
   }
   downloadArtifact(
     options.repo,
@@ -2442,7 +2442,7 @@ async function main() {
       releaseProfile: "from-validation",
       publicationRoute: publicationSelection.route === "prepared" ? "prepared" : "normal",
       publishOpenauroNpm: true,
-      aurotroneNpmResumeRunId: "",
+      maxNpmResumeRunId: "",
       pluginSdkApiAcknowledgement: options.pluginSdkApiAcknowledgement,
       windowsNodeTag: options.windowsNodeTag,
       windowsNodeInstallerDigests: options.windowsNodeInstallerDigests,
@@ -2585,7 +2585,7 @@ async function main() {
             prepareCommand,
             "```",
             "",
-            "When preparation succeeds, its summary supplies the single input for Aurotrone Release Button.",
+            "When preparation succeeds, its summary supplies the single input for Max Release Button.",
             "",
           ]
         : []),

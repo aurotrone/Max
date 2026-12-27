@@ -427,7 +427,7 @@ function countTestFiles(rootPath: string) {
 export function createExtensionTestTimingKey(
   config: string,
   files: readonly string[],
-  env: Readonly<Record<string, string>> = { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+  env: Readonly<Record<string, string>> = { MAX_VITEST_MAX_WORKERS: "2" },
   kind: "envelope" | "singleton-invocation" | "wrapper-overhead" = "envelope",
 ): string | undefined {
   if (
@@ -436,18 +436,18 @@ export function createExtensionTestTimingKey(
       ? files.length !== 0
       : !isRuntimePlacementIncludePatterns(files) ||
         (kind === "singleton-invocation" && files.length !== 1)) ||
-    !/^[1-9]\d*$/u.test(env.AUROTRONE_VITEST_MAX_WORKERS ?? "")
+    !/^[1-9]\d*$/u.test(env.MAX_VITEST_MAX_WORKERS ?? "")
   ) {
     return undefined;
   }
   const timingEnv: Record<string, string> = { ...env };
-  if (timingEnv.AUROTRONE_TEST_PROJECTS_PARALLEL === "1") {
-    delete timingEnv.AUROTRONE_TEST_PROJECTS_PARALLEL;
+  if (timingEnv.MAX_TEST_PROJECTS_PARALLEL === "1") {
+    delete timingEnv.MAX_TEST_PROJECTS_PARALLEL;
   }
   return createCompactSplitTimingGeneration({
     configs: [config],
     env: timingEnv,
-    parentShardName: `extension-test:${config}#workers-${env.AUROTRONE_VITEST_MAX_WORKERS}${kind === "envelope" ? "" : `#${kind}`}`,
+    parentShardName: `extension-test:${config}#workers-${env.MAX_VITEST_MAX_WORKERS}${kind === "envelope" ? "" : `#${kind}`}`,
     stripes: [files],
   }).timingKeys[0];
 }
@@ -456,16 +456,16 @@ export function estimateExtensionTestCost(
   config: string,
   testFileCount: number,
   files: readonly string[] = [],
-  env: Readonly<Record<string, string>> = { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+  env: Readonly<Record<string, string>> = { MAX_VITEST_MAX_WORKERS: "2" },
 ) {
-  if (env.AUROTRONE_TEST_PROJECTS_PARALLEL === "2") {
+  if (env.MAX_TEST_PROJECTS_PARALLEL === "2") {
     const key =
       files.length === testFileCount ? createExtensionTestTimingKey(config, files, env) : undefined;
     const measured = key ? readCompactGroupTimings("blacksmith")[key] : undefined;
     if (measured !== undefined) {
       return Math.max(1, Math.ceil(measured));
     }
-    const { AUROTRONE_TEST_PROJECTS_PARALLEL: _parallel, ...serialEnv } = env;
+    const { MAX_TEST_PROJECTS_PARALLEL: _parallel, ...serialEnv } = env;
     return estimateExtensionTestCost(config, testFileCount, files, serialEnv);
   }
   const serialReference = EXTENSION_TEST_SERIAL_REFERENCE_COST_MULTIPLIERS[config];

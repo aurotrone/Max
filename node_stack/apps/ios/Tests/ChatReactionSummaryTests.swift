@@ -1,19 +1,19 @@
 import SwiftUI
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 /// The reactions pill shows the three most used faces, ties in arrival order, and counts people,
 /// never emoji.
 struct ChatReactionSummaryTests {
-    private static func reaction(_ emoji: String, _ count: Int) -> AurotroneChatReactionSummary {
-        AurotroneChatReactionSummary(emoji: emoji, count: count, identities: [])
+    private static func reaction(_ emoji: String, _ count: Int) -> MaxChatReactionSummary {
+        MaxChatReactionSummary(emoji: emoji, count: count, identities: [])
     }
 
-    private static func reaction(_ emoji: String, by people: [String]) -> AurotroneChatReactionSummary {
-        AurotroneChatReactionSummary(
+    private static func reaction(_ emoji: String, by people: [String]) -> MaxChatReactionSummary {
+        MaxChatReactionSummary(
             emoji: emoji,
             count: people.count,
-            identities: people.map { AurotroneChatReactionIdentity(id: $0) })
+            identities: people.map { MaxChatReactionIdentity(id: $0) })
     }
 
     @Test func `no reactions has no pill`() {
@@ -40,7 +40,7 @@ struct ChatReactionSummaryTests {
     }
 
     @Test func `capped reaction count excludes only known agents`() throws {
-        let capped = AurotroneChatReactionSummary(
+        let capped = MaxChatReactionSummary(
             emoji: "👍", count: 5, identities: [.init(id: "casey"), .init(id: "agent:main")])
         let summary = try #require(ChatReactionSummary([capped, Self.reaction("🎉", by: ["casey"])]))
         #expect(summary.people == 4)
@@ -54,10 +54,10 @@ struct ChatReactionSummaryTests {
     }
 
     @Test func `a capped identity list never counts fewer people than the busiest emoji`() throws {
-        let capped = AurotroneChatReactionSummary(
+        let capped = MaxChatReactionSummary(
             emoji: "🎉",
             count: 12,
-            identities: [AurotroneChatReactionIdentity(id: "victor")])
+            identities: [MaxChatReactionIdentity(id: "victor")])
         let summary = try #require(ChatReactionSummary([capped, Self.reaction("👀", by: ["josh"])]))
         #expect(summary.people == 12)
     }
@@ -71,7 +71,7 @@ struct ChatReactionSummaryTests {
                     .environment(\.colorScheme, theme))
                 let image = try #require(label.cgImage)
                 #expect(image.width >= image.height + 4)
-                let surface = ImageRenderer(content: AurotroneChatTheme.userBubbleSurface(in: theme, accent: nil)
+                let surface = ImageRenderer(content: MaxChatTheme.userBubbleSurface(in: theme, accent: nil)
                     .frame(width: 1, height: 1).environment(\.colorScheme, theme))
                 let bubble = try #require(surface.cgImage)
                 let edge = try Self.pixel(image, x: 4, y: image.height / 2)

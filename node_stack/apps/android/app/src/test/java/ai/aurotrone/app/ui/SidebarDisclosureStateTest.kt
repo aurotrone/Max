@@ -1,19 +1,19 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.GatewayConnectionDisplay
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.SessionCatalog
-import ai.aurotrone.app.SessionCatalogEntry
-import ai.aurotrone.app.SessionCatalogHost
-import ai.aurotrone.app.SessionCatalogState
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.GatewayConnectionDisplay
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.SessionCatalog
+import ai.max.app.SessionCatalogEntry
+import ai.max.app.SessionCatalogHost
+import ai.max.app.SessionCatalogState
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.i18n.NativeStringResources
+import ai.max.app.ui.design.AuroDesignTheme
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.runtime.mutableStateOf
@@ -184,7 +184,7 @@ class SidebarDisclosureStateTest {
     composeRule.setContent {
       if (mounted.value) {
         AuroDesignTheme {
-          AurotroneSidebar(
+          MaxSidebar(
             viewModel = model,
             agents = emptyList(),
             selectedAgentId = "main",

@@ -2,8 +2,8 @@ import ConcurrencyExtras
 import Foundation
 import Observation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor

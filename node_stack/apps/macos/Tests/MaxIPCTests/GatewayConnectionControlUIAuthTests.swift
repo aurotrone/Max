@@ -1,8 +1,8 @@
 import ConcurrencyExtras
 import Foundation
 import Testing
-@testable import Aurotrone
-@testable import AurotroneKit
+@testable import Max
+@testable import MaxKit
 
 private func makeControlUIAuthSession(
     issuedDeviceToken: String? = nil,
@@ -474,12 +474,12 @@ struct GatewayConnectionControlUIAuthTests {
     }
 
     @Test(arguments: [false, true])
-    func `Aurotrone ID tunnel signs the dashboard proof without exporting a stored grant`(hasGrant: Bool) async throws {
+    func `Max ID tunnel signs the dashboard proof without exporting a stored grant`(hasGrant: Bool) async throws {
         let stateDir = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: stateDir) }
         try await DeviceIdentityStore.withStateDirectory(stateDir) {
             let identity = DeviceIdentityStore.loadOrCreate()
-            let gatewayID = "aurotrone-id-tunnel"
+            let gatewayID = "max-id-tunnel"
             if hasGrant {
                 _ = DeviceAuthStore.storeToken(
                     deviceId: identity.deviceId,

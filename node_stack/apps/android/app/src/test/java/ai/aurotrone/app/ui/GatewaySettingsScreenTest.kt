@@ -1,15 +1,15 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.gateway.GatewayRegistryEntry
-import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.gateway.GatewayRegistryEntry
+import ai.max.app.gateway.GatewayRegistryEntryKind
+import ai.max.app.ui.design.AuroDesignTheme
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -94,16 +94,16 @@ class GatewaySettingsScreenTest {
   fun gatewayMetricUsesLocalOverrideAndRestoresConnectedServerName() {
     showGateway(connected = true)
     capture("default-gateway-metric")
-    composeRule.onNodeWithText("Aurotrone Gateway").assertIsDisplayed()
+    composeRule.onNodeWithText("Max Gateway").assertIsDisplayed()
     composeRule.runOnIdle {
       assertTrue(prefs.gatewayRegistry.rename("manual|127.0.0.1|18789", "My gateway"))
     }
     composeRule.onAllNodesWithText("My gateway").assertCountEquals(2)
-    composeRule.onNodeWithText("Aurotrone Gateway").assertDoesNotExist()
+    composeRule.onNodeWithText("Max Gateway").assertDoesNotExist()
     composeRule.runOnIdle {
       assertTrue(prefs.gatewayRegistry.rename("manual|127.0.0.1|18789", ""))
     }
-    composeRule.onNodeWithText("Aurotrone Gateway").assertIsDisplayed()
+    composeRule.onNodeWithText("Max Gateway").assertIsDisplayed()
   }
 
   @Test

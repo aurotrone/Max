@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 import XCTest
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 final class ChatMarkdownRemountRenderingTests: XCTestCase {
@@ -46,7 +46,7 @@ final class ChatMarkdownRemountRenderingTests: XCTestCase {
             context: .assistant,
             variant: .standard,
             typography: .response,
-            textColor: AurotroneChatTheme.assistantText)
+            textColor: MaxChatTheme.assistantText)
             .overlayPreferenceValue(Text.LayoutKey.self) { layouts in
                 truncated = layouts.last?.layout.isTruncated
                 return Color.clear
@@ -112,7 +112,7 @@ final class ChatMarkdownRemountRenderingTests: XCTestCase {
             context: .assistant,
             variant: .standard,
             typography: .response,
-            textColor: AurotroneChatTheme.assistantText))
+            textColor: MaxChatTheme.assistantText))
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive })
         let window = UIWindow(windowScene: scene)
@@ -141,7 +141,7 @@ final class ChatMarkdownRemountRenderingTests: XCTestCase {
             context: .assistant,
             variant: .standard,
             typography: .response,
-            textColor: AurotroneChatTheme.assistantText)
+            textColor: MaxChatTheme.assistantText)
             .environment(\.openAuroCompletedMarkdownCache, cache)
             .environment(\.openAuroChatWrapCodeLines, appearance.wraps)
             .environment(\.openAuroChatMarkdownFileLinks, true)

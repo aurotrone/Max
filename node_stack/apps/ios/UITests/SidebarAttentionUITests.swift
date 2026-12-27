@@ -140,7 +140,7 @@ final class SidebarAttentionUITests: XCTestCase {
         app.terminate()
         try await self.changeFixture(fixture, path: "reset")
         app.launchArguments = [
-            "--aurotrone-sidebar-visibility", "visible", "--aurotrone-chat-session", "agent:main:main",
+            "--max-sidebar-visibility", "visible", "--max-chat-session", "agent:main:main",
             "-AppleLanguages", "(en)",
         ]
         app.launch()
@@ -162,16 +162,16 @@ final class SidebarAttentionUITests: XCTestCase {
     private func launchConnectedChat() async throws -> (XCUIApplication, URL) {
         let environment = ProcessInfo.processInfo.environment
         try XCTSkipUnless(
-            environment["AUROTRONE_IOS_ATTENTION_FIXTURE_URL"] != nil,
+            environment["MAX_IOS_ATTENTION_FIXTURE_URL"] != nil,
             "Requires an isolated synthetic Gateway")
-        let fixture = try XCTUnwrap(environment["AUROTRONE_IOS_ATTENTION_FIXTURE_URL"].flatMap(URL.init(string:)))
-        let setupCode = try XCTUnwrap(environment["AUROTRONE_IOS_LIVE_SETUP_CODE"])
+        let fixture = try XCTUnwrap(environment["MAX_IOS_ATTENTION_FIXTURE_URL"].flatMap(URL.init(string:)))
+        let setupCode = try XCTUnwrap(environment["MAX_IOS_LIVE_SETUP_CODE"])
         continueAfterFailure = false
         try await self.changeFixture(fixture, path: "reset")
         let app = XCUIApplication()
         app.launchArguments = [
-            "--aurotrone-reset-onboarding", "--aurotrone-initial-tab", "chat",
-            "--aurotrone-initial-destination", "chat", "-AppleLanguages", "(en)",
+            "--max-reset-onboarding", "--max-initial-tab", "chat",
+            "--max-initial-destination", "chat", "-AppleLanguages", "(en)",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }

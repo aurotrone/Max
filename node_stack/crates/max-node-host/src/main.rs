@@ -1,4 +1,4 @@
-use aurotrone_node_host::{run_host, HostConfig, HostCredentials};
+use max_node_host::{run_host, HostConfig, HostCredentials};
 use serde_json::json;
 use std::{env, future::Future, path::PathBuf, process::ExitCode};
 
@@ -58,18 +58,18 @@ fn config_path(
     mut args: impl Iterator<Item = std::ffi::OsString>,
 ) -> Result<Option<PathBuf>, String> {
     let Some(argument) = args.next() else {
-        return Err("usage: aurotrone-node --config <path>".into());
+        return Err("usage: max-node --config <path>".into());
     };
     if argument == "--help" || argument == "-h" {
-        println!("Usage: aurotrone-node --config <path>");
+        println!("Usage: max-node --config <path>");
         return Ok(None);
     }
     if argument == "--version" || argument == "-V" {
-        println!("aurotrone-node {}", env!("CARGO_PKG_VERSION"));
+        println!("max-node {}", env!("CARGO_PKG_VERSION"));
         return Ok(None);
     }
     if argument != "--config" {
-        return Err("usage: aurotrone-node --config <path>".into());
+        return Err("usage: max-node --config <path>".into());
     }
     let path = args
         .next()

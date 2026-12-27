@@ -16,7 +16,7 @@ export function createWorkerDeployChunking(): {
   const turn = new Set<string>();
   return {
     plugin: {
-      name: "aurotrone:worker-startup-chunks",
+      name: "max:worker-startup-chunks",
       buildStart() {
         requiredGroups.length = 0;
         sqlite.clear();
@@ -89,12 +89,12 @@ export function createWorkerDeployChunking(): {
         },
         {
           name: "sqlite-schema",
-          test: /(?:^|[\\/])src[\\/]state[\\/]aurotrone-state-db\.ts$/u,
+          test: /(?:^|[\\/])src[\\/]state[\\/]max-state-db\.ts$/u,
           includeDependenciesRecursively: false,
         },
         {
           name: "sqlite-backend",
-          test: /(?:^|[\\/])src[\\/]state[\\/]aurotrone-state\.worker\.ts$/u,
+          test: /(?:^|[\\/])src[\\/]state[\\/]max-state\.worker\.ts$/u,
           includeDependenciesRecursively: false,
         },
         {

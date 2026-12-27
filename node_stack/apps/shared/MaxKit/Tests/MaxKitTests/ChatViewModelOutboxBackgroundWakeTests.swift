@@ -1,15 +1,15 @@
 import Foundation
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
-private func queueWhileOffline(_ vm: AurotroneChatViewModel, text: String) async throws {
+private func queueWhileOffline(_ vm: MaxChatViewModel, text: String) async throws {
     vm.input = text
     vm.send()
     try await waitForOutboxState { !vm.isSubmittingDraft }
 }
 
-private func drain(_ vm: AurotroneChatViewModel, timeoutMs: Int) async -> AurotroneChatOutboxWakeDrain {
+private func drain(_ vm: MaxChatViewModel, timeoutMs: Int) async -> MaxChatOutboxWakeDrain {
     await vm.drainOutboxForBackgroundWake(timeoutMs: timeoutMs) { _ in true }
 }
 

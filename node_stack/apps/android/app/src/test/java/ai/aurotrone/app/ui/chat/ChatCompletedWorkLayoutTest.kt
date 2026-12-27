@@ -1,20 +1,20 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.AndroidScreenshotFixture
-import ai.aurotrone.app.AndroidScreenshotScene
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.chat.AndroidClientDatabases
-import ai.aurotrone.app.chat.ChatController
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.drainWithMainLooper
-import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroTheme
+import ai.max.app.AndroidScreenshotFixture
+import ai.max.app.AndroidScreenshotScene
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.bindNodeRuntimeTestFixture
+import ai.max.app.chat.AndroidClientDatabases
+import ai.max.app.chat.ChatController
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.drainWithMainLooper
+import ai.max.app.i18n.nativeString
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.provider.Settings
@@ -80,7 +80,7 @@ import java.util.UUID
 @Config(
   sdk = [34],
   qualifiers = "en-rUS-w360dp-h800dp-420dpi",
-  instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"],
+  instrumentedPackages = ["ai.max.app.AndroidScreenshotFixture"],
 )
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ChatCompletedWorkLayoutTest {
@@ -211,7 +211,7 @@ class ChatCompletedWorkLayoutTest {
                   "browserTab",
                   buildJsonObject {
                     put("target", "host")
-                    put("profile", "aurotrone")
+                    put("profile", "max")
                     put("targetId", "travel")
                     put("url", "https://example.test/travel")
                   },
@@ -512,7 +512,7 @@ class ChatCompletedWorkLayoutTest {
     val response = Json.parseToJsonElement(HISTORY).jsonObject
     val nextUser =
       Json.parseToJsonElement(
-        """{"role":"user","content":"Check the next item.","timestamp":1783555005000,"__aurotrone":{"id":"next-user"}}""",
+        """{"role":"user","content":"Check the next item.","timestamp":1783555005000,"__max":{"id":"next-user"}}""",
       )
     historyResponse =
       JsonObject(response + ("messages" to JsonArray(response.getValue("messages").jsonArray + nextUser))).toString()
@@ -672,7 +672,7 @@ class ChatCompletedWorkLayoutTest {
     val expectedEntryIds =
       results.map {
         it
-          .getValue("__aurotrone")
+          .getValue("__max")
           .jsonObject
           .getValue("id")
           .jsonPrimitive
@@ -716,11 +716,11 @@ class ChatCompletedWorkLayoutTest {
       put("content", output)
       put("isError", isError)
       put("timestamp", 1783555002500L)
-      put("__aurotrone", buildJsonObject { put("id", id) })
+      put("__max", buildJsonObject { put("id", id) })
     }
 
   private fun capture(name: String) {
-    val directory = System.getenv("AUROTRONE_CHAT_WORK_PROOF_DIR") ?: return
+    val directory = System.getenv("MAX_CHAT_WORK_PROOF_DIR") ?: return
     val folder = File(directory)
     check(folder.isDirectory || folder.mkdirs())
     val image = composeRule.onRoot().captureToImage().asAndroidBitmap()
@@ -747,10 +747,10 @@ class ChatCompletedWorkLayoutTest {
       {
         "sessionId":"completed-work-proof",
         "messages":[
-          {"role":"toolResult","toolCallId":"hidden-1","toolName":"read","content":"First report","timestamp":1783555000000,"__aurotrone":{"id":"hidden-work-1","turnBoundary":true}},
-          {"role":"assistant","content":"$FIRST_FINAL","timestamp":1783555002000,"__aurotrone":{"id":"hidden-final-1"}},
-          {"role":"toolResult","toolCallId":"hidden-2","toolName":"read","content":"Second report","timestamp":1783555003000,"__aurotrone":{"id":"hidden-work-2","turnBoundary":true}},
-          {"role":"assistant","content":"$SECOND_FINAL","timestamp":1783555008000,"__aurotrone":{"id":"hidden-final-2"}}
+          {"role":"toolResult","toolCallId":"hidden-1","toolName":"read","content":"First report","timestamp":1783555000000,"__max":{"id":"hidden-work-1","turnBoundary":true}},
+          {"role":"assistant","content":"$FIRST_FINAL","timestamp":1783555002000,"__max":{"id":"hidden-final-1"}},
+          {"role":"toolResult","toolCallId":"hidden-2","toolName":"read","content":"Second report","timestamp":1783555003000,"__max":{"id":"hidden-work-2","turnBoundary":true}},
+          {"role":"assistant","content":"$SECOND_FINAL","timestamp":1783555008000,"__max":{"id":"hidden-final-2"}}
         ]
       }
       """.trimIndent()
@@ -760,17 +760,17 @@ class ChatCompletedWorkLayoutTest {
         "sessionId":"completed-work-proof",
         "sessionInfo":{"key":"$SESSION","sessionId":"completed-work-proof","displayName":"Dashboard check","ownerAgentId":"main","archived":false},
         "messages":[
-          {"role":"user","content":"Check the dashboard status.","timestamp":1783555000000,"__aurotrone":{"id":"work-user"}},
-          {"role":"assistant","content":"$EARLIER","timestamp":1783555001000,"idempotencyKey":"work-earlier:assistant","__aurotrone":{"id":"work-earlier"}},
+          {"role":"user","content":"Check the dashboard status.","timestamp":1783555000000,"__max":{"id":"work-user"}},
+          {"role":"assistant","content":"$EARLIER","timestamp":1783555001000,"idempotencyKey":"work-earlier:assistant","__max":{"id":"work-earlier"}},
           {
-            "role":"assistant","timestamp":1783555002000,"__aurotrone":{"id":"work-mixed"},
+            "role":"assistant","timestamp":1783555002000,"__max":{"id":"work-mixed"},
             "content":[
               {"type":"text","text":"$MIXED"},
               {"type":"toolCall","id":"check-dashboard","name":"exec","arguments":{"command":"$COMMAND"}}
             ]
           },
-          {"role":"toolResult","toolCallId":"check-dashboard","toolName":"exec","content":"$OUTPUT","timestamp":1783555002500,"__aurotrone":{"id":"work-result"}},
-          {"role":"assistant","content":"$FINAL","timestamp":1783555004000,"__aurotrone":{"id":"work-final"}}
+          {"role":"toolResult","toolCallId":"check-dashboard","toolName":"exec","content":"$OUTPUT","timestamp":1783555002500,"__max":{"id":"work-result"}},
+          {"role":"assistant","content":"$FINAL","timestamp":1783555004000,"__max":{"id":"work-final"}}
         ]
       }
       """.trimIndent()

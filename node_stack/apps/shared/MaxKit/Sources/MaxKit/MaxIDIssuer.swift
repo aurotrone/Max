@@ -1,6 +1,6 @@
 import Foundation
 
-enum AurotroneIDIssuerError: Error, Sendable, Equatable {
+enum MaxIDIssuerError: Error, Sendable, Equatable {
     case malformed, issuerMismatch, refused
     /// The issuer no longer accepts the refresh token: it was revoked, expired or already spent.
     case invalidGrant
@@ -8,7 +8,7 @@ enum AurotroneIDIssuerError: Error, Sendable, Equatable {
 
 /// What the issuer's token endpoint returns. The ID token is only exchanged for a Discovery
 /// session; the refresh token renews that session.
-public struct AurotroneIDIssuerTokens: Sendable, Equatable {
+public struct MaxIDIssuerTokens: Sendable, Equatable {
     public let idToken: String
     public let refreshToken: String?
 
@@ -18,17 +18,17 @@ public struct AurotroneIDIssuerTokens: Sendable, Equatable {
     }
 }
 
-/// The Aurotrone ID issuer's OAuth endpoints for one native client: discovery metadata, the code
+/// The Max ID issuer's OAuth endpoints for one native client: discovery metadata, the code
 /// exchange, the refresh grant and refresh token revocation.
-public struct AurotroneIDIssuer: Sendable {
+public struct MaxIDIssuer: Sendable {
     public let issuer: URL
     public let clientID: String
-    private let http: any AurotroneIDNodeEnrollmentHTTP
+    private let http: any MaxIDNodeEnrollmentHTTP
 
     public init(
         issuer: URL,
         clientID: String,
-        http: any AurotroneIDNodeEnrollmentHTTP = AurotroneIDNodeEnrollmentURLSession())
+        http: any MaxIDNodeEnrollmentHTTP = MaxIDNodeEnrollmentURLSession())
     {
         self.issuer = issuer
         self.clientID = clientID
@@ -42,21 +42,21 @@ public struct AurotroneIDIssuer: Sendable {
             let token_endpoint: URL
         }
         guard let url = URL(string: self.base + "/.well-known/openid-configuration") else {
-            throw AurotroneIDIssuerError.malformed
+            throw MaxIDIssuerError.malformed
         }
         let response = try await self.http.send(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData))
         guard response.status == 200,
               let metadata = try? JSONDecoder().decode(Metadata.self, from: response.body)
-        else { throw AurotroneIDIssuerError.malformed }
+        else { throw MaxIDIssuerError.malformed }
         guard metadata.issuer == self.issuer.absoluteString,
               metadata.authorization_endpoint.scheme == "https", metadata.token_endpoint.scheme == "https",
               metadata.token_endpoint.host == self.issuer.host
-        else { throw AurotroneIDIssuerError.issuerMismatch }
+        else { throw MaxIDIssuerError.issuerMismatch }
         return (metadata.authorization_endpoint, metadata.token_endpoint)
     }
 
     public func exchange(code: String, verifier: String, redirectURI: String, endpoint: URL) async throws
-        -> AurotroneIDIssuerTokens
+        -> MaxIDIssuerTokens
     {
         let response = try await self.post(endpoint, [
             ("grant_type", "authorization_code"),
@@ -66,14 +66,14 @@ public struct AurotroneIDIssuer: Sendable {
             ("code_verifier", verifier),
         ])
         guard response.status == 200, let tokens = Self.tokens(response.body) else {
-            throw AurotroneIDIssuerError.refused
+            throw MaxIDIssuerError.refused
         }
         return tokens
     }
 
     /// Spends `refreshToken` for a fresh ID token and its rotated successor. Only an `invalid_grant`
     /// answer means the token is gone for good; anything else may succeed on a later attempt.
-    public func refresh(_ refreshToken: String) async throws -> AurotroneIDIssuerTokens {
+    public func refresh(_ refreshToken: String) async throws -> MaxIDIssuerTokens {
         let response = try await self.post(self.metadata().token, [
             ("grant_type", "refresh_token"),
             ("client_id", self.clientID),
@@ -84,20 +84,20 @@ public struct AurotroneIDIssuer: Sendable {
         if (400...499).contains(response.status),
            (try? JSONDecoder().decode(Failure.self, from: response.body))?.error == "invalid_grant"
         {
-            throw AurotroneIDIssuerError.invalidGrant
+            throw MaxIDIssuerError.invalidGrant
         }
-        throw AurotroneIDIssuerError.refused
+        throw MaxIDIssuerError.refused
     }
 
     /// Revokes `refreshToken` and the tokens issued with it (RFC 7009).
     public func revoke(_ refreshToken: String) async throws {
-        guard let url = URL(string: self.base + "/oauth2/revoke") else { throw AurotroneIDIssuerError.malformed }
+        guard let url = URL(string: self.base + "/oauth2/revoke") else { throw MaxIDIssuerError.malformed }
         let response = try await self.post(url, [
             ("token", refreshToken),
             ("token_type_hint", "refresh_token"),
             ("client_id", self.clientID),
         ])
-        guard response.status == 200 else { throw AurotroneIDIssuerError.refused }
+        guard response.status == 200 else { throw MaxIDIssuerError.refused }
     }
 
     private var base: String {
@@ -105,7 +105,7 @@ public struct AurotroneIDIssuer: Sendable {
     }
 
     private func post(_ endpoint: URL, _ fields: [(String, String)]) async throws
-        -> AurotroneIDNodeEnrollmentHTTPResponse
+        -> MaxIDNodeEnrollmentHTTPResponse
     {
         var form = URLComponents()
         form.queryItems = fields.map { URLQueryItem(name: $0.0, value: $0.1) }
@@ -117,7 +117,7 @@ public struct AurotroneIDIssuer: Sendable {
         return try await self.http.send(request)
     }
 
-    private static func tokens(_ body: Data) -> AurotroneIDIssuerTokens? {
+    private static func tokens(_ body: Data) -> MaxIDIssuerTokens? {
         struct Tokens: Decodable { let id_token: String?
             let refresh_token: String?
         }

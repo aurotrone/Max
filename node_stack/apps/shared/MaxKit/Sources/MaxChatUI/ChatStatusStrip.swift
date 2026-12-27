@@ -8,7 +8,7 @@ import UIKit
 /// One chat-wide state for the strip above the phone composer: one sentence and at most one action.
 /// Owners post a status into their own slot (`id`) and clear it when it stops being true; the strip
 /// shows the highest-priority status that is due, so a lower one comes back when a graver one clears.
-public struct AurotroneChatStatus: Sendable {
+public struct MaxChatStatus: Sendable {
     /// How the strip draws the leading mark. Progress is the system spinner, or a ring with a known amount;
     /// only a critical status, which can stop the agent, turns its symbol red.
     public enum Tone: Sendable {
@@ -103,7 +103,7 @@ public struct AurotroneChatStatus: Sendable {
     }
 }
 
-extension AurotroneChatStatus: Equatable {
+extension MaxChatStatus: Equatable {
     /// Two statuses look and read the same; the action's closure is not part of what shows.
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.id == rhs.id && lhs.priority == rhs.priority && lhs.text == rhs.text &&
@@ -115,7 +115,7 @@ extension AurotroneChatStatus: Equatable {
 }
 
 /// The board's priority table (F32), highest first. Owners outside it pick the row they sit beside.
-public enum AurotroneChatStatusPriority {
+public enum MaxChatStatusPriority {
     public static let unreachable = 100
     public static let notConnected = 90
     public static let reconnecting = 70
@@ -137,9 +137,9 @@ public enum AurotroneChatStatusPriority {
 /// The one owner of what the strip above the composer shows. One per chat view model.
 @MainActor
 @Observable
-public final class AurotroneChatStatusStrip {
+public final class MaxChatStatusStrip {
     struct Entry: Equatable {
-        var status: AurotroneChatStatus
+        var status: MaxChatStatus
         var postedAt: ContinuousClock.Instant
         /// Breaks priority ties: the later post wins.
         var order: UInt64
@@ -151,7 +151,7 @@ public final class AurotroneChatStatusStrip {
     private var openSurfaces: Set<String> = []
     /// The app's toast, where the outcome of something the person just did goes: the strip holds only
     /// the chat's standing state. The phone app sets it.
-    @ObservationIgnored public weak var toasts: AurotroneToastPresenter?
+    @ObservationIgnored public weak var toasts: MaxToastPresenter?
     private var nextOrder: UInt64 = 0
     /// Bumped when a delay or expiry falls due, so readers resolve again.
     private var tick = 0
@@ -160,7 +160,7 @@ public final class AurotroneChatStatusStrip {
     @ObservationIgnored private var timers: [String: Task<Void, Never>] = [:]
 
     public convenience init() {
-        self.init(now: { ContinuousClock.now }, voiceOverRunning: { AurotroneChatStatusStrip.isVoiceOverRunning })
+        self.init(now: { ContinuousClock.now }, voiceOverRunning: { MaxChatStatusStrip.isVoiceOverRunning })
     }
 
     init(now: @escaping () -> ContinuousClock.Instant, voiceOverRunning: @escaping () -> Bool) {
@@ -173,7 +173,7 @@ public final class AurotroneChatStatusStrip {
     static let animation: Animation = .smooth(duration: 0.24)
 
     /// What the strip shows now, if anything.
-    public var current: AurotroneChatStatus? {
+    public var current: MaxChatStatus? {
         _ = self.tick
         return Self.resolve(Array(self.entries.values), now: self.now())
     }
@@ -181,7 +181,7 @@ public final class AurotroneChatStatusStrip {
     /// Posts or replaces the owner's status. Reposting the same sentence keeps its place in time, so an
     /// owner can post on every change without restarting its delay or its timer. With `continuingWait`,
     /// a different sentence in the same slot keeps the start of an uninterrupted wait of the same length.
-    public func post(_ status: AurotroneChatStatus, continuingWait: Bool = false) {
+    public func post(_ status: MaxChatStatus, continuingWait: Bool = false) {
         let previous = self.entries[status.id]
         if var existing = previous, existing.status == status {
             existing.status = status
@@ -243,7 +243,7 @@ public final class AurotroneChatStatusStrip {
     /// priority wins, and the later post breaks a tie.
     nonisolated static func resolve(
         _ entries: [Entry],
-        now: ContinuousClock.Instant) -> AurotroneChatStatus?
+        now: ContinuousClock.Instant) -> MaxChatStatus?
     {
         entries
             .filter { entry in

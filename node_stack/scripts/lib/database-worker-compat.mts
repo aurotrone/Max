@@ -12,17 +12,17 @@ import {
 import { inspectPersonalCredentialWriters } from "./personal-credential-writer-guard.mts";
 
 const reviewed = new Map<string, readonly string[]>([
-  ["src/agents/agent-tools.ts", ["createAurotroneCodingToolsInternal", "createAurotroneCodingTools"]],
-  ["src/agents/aurotrone-tools.ts", ["createAurotroneTools"]],
+  ["src/agents/agent-tools.ts", ["createMaxCodingToolsInternal", "createMaxCodingTools"]],
+  ["src/agents/max-tools.ts", ["createMaxTools"]],
   ["src/state/user-profile-list.native.ts", ["hasMultipleSessionSharingIdentitiesNative"]],
   [
     "src/plugin-sdk/sqlite-runtime-legacy.ts",
     [
-      "sdkOpenAurotroneAgentDatabase",
-      "sdkBorrowAurotroneAgentDatabase",
-      "sdkWithAurotroneAgentDatabaseAsync",
-      "sdkWithAurotroneAgentDatabaseWrite",
-      "sdkRunAurotroneAgentWriteAdmission",
+      "sdkOpenMaxAgentDatabase",
+      "sdkBorrowMaxAgentDatabase",
+      "sdkWithMaxAgentDatabaseAsync",
+      "sdkWithMaxAgentDatabaseWrite",
+      "sdkRunMaxAgentWriteAdmission",
       "sdkExecuteSqliteQueryTakeFirstSync",
       "sdkIterateSqliteQuerySync",
       "sdkPrepareSqliteQuerySync",
@@ -200,7 +200,7 @@ const nonRuntimeCandidates = new Map<string, readonly string[]>([
       "prepareExternalization",
     ],
   ],
-  ["src/state/aurotrone-state-db-maintenance.ts", ["writeCurrentStateSchemaMetadata"]],
+  ["src/state/max-state-db-maintenance.ts", ["writeCurrentStateSchemaMetadata"]],
   ["src/state/user-profile-mutation.ts", ["runUserProfileWriteTransaction"]],
   ["src/gateway/channel-operator-authority.ts", ["resolveChannelOperatorIdentityFacts"]],
   [
@@ -301,11 +301,11 @@ const synchronousScopes = new Map<string, ReadonlyMap<string, number>>([
     ]),
   ],
   [
-    "src/state/aurotrone-state-db-readonly.ts",
-    new Map([["withExistingAurotroneStateDatabaseReadOnly", 0]]),
+    "src/state/max-state-db-readonly.ts",
+    new Map([["withExistingMaxStateDatabaseReadOnly", 0]]),
   ],
-  ["src/state/aurotrone-agent-db-readonly.ts", new Map([["withAurotroneAgentDatabaseReadOnly", 0]])],
-  ["src/state/aurotrone-state-db.ts", new Map([["runAurotroneStateWriteTransaction", 0]])],
+  ["src/state/max-agent-db-readonly.ts", new Map([["withMaxAgentDatabaseReadOnly", 0]])],
+  ["src/state/max-state-db.ts", new Map([["runMaxStateWriteTransaction", 0]])],
   ["src/state/user-profile-mutation.ts", new Map([["runUserProfileWriteTransaction", 0]])],
   ["src/state/user-profiles-internal.ts", new Map([["readResolvedUserProfile", 1]])],
   [
@@ -325,7 +325,7 @@ const synchronousScopes = new Map<string, ReadonlyMap<string, number>>([
   ],
   ["src/infra/state-database-maintenance.ts", new Map([["withStateDatabaseSchemaMaintenance", 1]])],
   [
-    "src/state/aurotrone-state-db-maintenance.ts",
+    "src/state/max-state-db-maintenance.ts",
     new Map([["runStateSchemaMigrationTransaction", 2]]),
   ],
 ]);
@@ -374,9 +374,9 @@ export function inspectDatabaseWorkerBoundaries(
   if (sourceTexts.size === 0) {
     return { operations, callLocations, nonRuntimeOperations, nonRuntimeCallLocations, violations };
   }
-  const config = ".aurotrone-database-worker-compat.tsconfig.json";
+  const config = ".max-database-worker-compat.tsconfig.json";
   const files = Object.fromEntries(sourceTexts);
-  const globals = ".aurotrone-database-worker-compat.globals.d.ts";
+  const globals = ".max-database-worker-compat.globals.d.ts";
   files[globals] = "type Required<T> = { [P in keyof T]-?: T[P] };";
   files[config] = JSON.stringify({
     compilerOptions: {
@@ -388,10 +388,10 @@ export function inspectDatabaseWorkerBoundaries(
       moduleResolution: "nodenext",
       jsx: "preserve",
       paths: {
-        "aurotrone/plugin-sdk": ["./src/plugin-sdk/index.ts"],
-        "aurotrone/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
-        "@aurotrone/plugin-sdk": ["./src/plugin-sdk/index.ts"],
-        "@aurotrone/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
+        "max/plugin-sdk": ["./src/plugin-sdk/index.ts"],
+        "max/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
+        "@max/plugin-sdk": ["./src/plugin-sdk/index.ts"],
+        "@max/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
       },
     },
     files: [...sourceTexts.keys(), globals],
@@ -645,9 +645,9 @@ export function inspectDatabaseWorkerBoundaries(
   const primitives = new Set([
     "executeSqliteQuerySync",
     "executeSqliteQueryTakeFirstSync",
-    "runAurotroneStateWriteTransaction",
-    "runAurotroneAgentWriteTransaction",
-    "withAurotroneAgentDatabaseReadOnly",
+    "runMaxStateWriteTransaction",
+    "runMaxAgentWriteTransaction",
+    "withMaxAgentDatabaseReadOnly",
   ]);
   const examined = new Set<Symbol>();
   const seenReferences = new Set<ts.Node>();

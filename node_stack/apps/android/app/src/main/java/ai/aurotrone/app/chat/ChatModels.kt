@@ -1,8 +1,8 @@
-package ai.aurotrone.app.chat
+package ai.max.app.chat
 
-import ai.aurotrone.app.asJsonStringOrNull
-import ai.aurotrone.app.gateway.SessionObserverDigest
-import ai.aurotrone.app.gateway.isInboundMediaSource
+import ai.max.app.asJsonStringOrNull
+import ai.max.app.gateway.SessionObserverDigest
+import ai.max.app.gateway.isInboundMediaSource
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -86,7 +86,7 @@ data class ChatDeliveryMirror(
   val kind: String,
 )
 
-private val transcriptOnlyAurotroneModels = setOf("delivery-mirror", "gateway-injected")
+private val transcriptOnlyMaxModels = setOf("delivery-mirror", "gateway-injected")
 private val openAuroDeliveryMirrorKinds =
   setOf(
     "channel-final",
@@ -95,9 +95,9 @@ private val openAuroDeliveryMirrorKinds =
     "cron-direct-delivery-context",
   )
 
-internal fun ChatMessage.isTranscriptOnlyAurotroneAssistant(): Boolean =
+internal fun ChatMessage.isTranscriptOnlyMaxAssistant(): Boolean =
   role == "assistant" &&
-    ((provider == "aurotrone" && model in transcriptOnlyAurotroneModels) || deliveryMirror?.kind in openAuroDeliveryMirrorKinds)
+    ((provider == "max" && model in transcriptOnlyMaxModels) || deliveryMirror?.kind in openAuroDeliveryMirrorKinds)
 
 @Serializable
 data class ChatMessageUsage(

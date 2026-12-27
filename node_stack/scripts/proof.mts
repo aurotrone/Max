@@ -47,9 +47,9 @@ async function main() {
   }
   const env = { ...process.env };
   if (
-    env.AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY === "1" ||
-    env.AUROTRONE_E2E_SKIP_BUILD === "1" ||
-    env.AUROTRONE_E2E_USE_PREBUILT_DIST === "1"
+    env.MAX_UI_E2E_SKIP_REAL_GATEWAY === "1" ||
+    env.MAX_E2E_SKIP_BUILD === "1" ||
+    env.MAX_E2E_USE_PREBUILT_DIST === "1"
   ) {
     console.error(
       "Chat proof requires a current build and real Gateway tests. Remove skip or prebuilt overrides.",
@@ -61,8 +61,8 @@ async function main() {
   const isolated = process.platform === "linux" && isSecretEgressProxyEnv(env, "HTTP_PROXY");
   const dir = isolated ? undefined : createControlUiE2eArtifactDir("stop-reconnect");
   if (dir) {
-    env.AUROTRONE_UI_E2E_ARTIFACT_DIR = dir;
-    env.AUROTRONE_CAPTURE_UI_PROOF = "1";
+    env.MAX_UI_E2E_ARTIFACT_DIR = dir;
+    env.MAX_CAPTURE_UI_PROOF = "1";
   } else {
     console.info(
       "Isolated run: preparing pinned build assets. Run on a keyless host to retain video, screenshots and JSON.",

@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import AurotroneKit
+import MaxKit
 import OSLog
 
 @MainActor
@@ -25,7 +25,7 @@ final class CronJobsStore {
         return snapshot.summary
     }
 
-    private let logger = Logger(subsystem: "ai.aurotrone", category: "cron.ui")
+    private let logger = Logger(subsystem: "ai.max", category: "cron.ui")
     private var refreshTask: Task<Void, Never>?
     private var eventTask: Task<Void, Never>?
     private var pollTask: Task<Void, Never>?

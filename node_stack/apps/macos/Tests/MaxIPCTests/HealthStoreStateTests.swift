@@ -3,21 +3,21 @@ import Darwin
 import Foundation
 import SwiftUI
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct HealthStoreStateTests {
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["AUROTRONE_TEST_HEALTH_RENDER_DIR"] != nil))
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MAX_TEST_HEALTH_RENDER_DIR"] != nil))
     @MainActor func `health settings render`() throws {
         let environment = ProcessInfo.processInfo.environment
-        let output = try URL(fileURLWithPath: #require(environment["AUROTRONE_TEST_HEALTH_RENDER_DIR"]))
+        let output = try URL(fileURLWithPath: #require(environment["MAX_TEST_HEALTH_RENDER_DIR"]))
         let home = try URL(fileURLWithPath: #require(environment["CFFIXED_USER_HOME"]))
         try #require(FileManager.default.homeDirectoryForCurrentUser.resolvingSymlinksInPath() == home)
         try #require(URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath() == home)
         let suite = try #require(AppProfile.current.defaultsSuiteName)
         try #require(AppDefaults.standard.persistentDomain(forName: suite)?.isEmpty ?? true)
-        try #require(AurotronePaths.stateDirURL == home.appendingPathComponent("state", isDirectory: true))
-        try #require(AurotroneConfigFile.loadDict().isEmpty)
-        let canary = try #require(environment["AUROTRONE_TEST_HEALTH_DENIED_FILE"])
+        try #require(MaxPaths.stateDirURL == home.appendingPathComponent("state", isDirectory: true))
+        try #require(MaxConfigFile.loadDict().isEmpty)
+        let canary = try #require(environment["MAX_TEST_HEALTH_DENIED_FILE"])
         try #require((try? Data(contentsOf: URL(fileURLWithPath: canary))) == nil)
         try Self.requireNetworkDenied()
 
@@ -184,7 +184,7 @@ struct HealthStoreStateTests {
             "lastError": "polling failed",
         ], unlinkedFirst: true) { store in
             #expect(store.state == .linkingNeeded)
-            #expect(store.summaryLine == "Not linked — run aurotrone login")
+            #expect(store.summaryLine == "Not linked — run max login")
         }
     }
 
@@ -304,7 +304,7 @@ struct HealthStoreStateTests {
             "zalouser": ["configured": true, "linked": false, "running": false],
         ], order: whatsappFirst ? ["whatsapp", "zalouser"] : ["zalouser", "whatsapp"]) { store in
             #expect(store.state == .linkingNeeded)
-            #expect(store.summaryLine == "Not linked — run aurotrone login")
+            #expect(store.summaryLine == "Not linked — run max login")
         }
     }
 
@@ -340,7 +340,7 @@ struct HealthStoreStateTests {
             "telegram": ["enabled": false, "configured": true, "running": false],
         ], order: ["whatsapp", "telegram"]) { store in
             #expect(store.state == .linkingNeeded)
-            #expect(store.summaryLine == "Not linked — run aurotrone login")
+            #expect(store.summaryLine == "Not linked — run max login")
         }
     }
 
@@ -359,7 +359,7 @@ struct HealthStoreStateTests {
             "telegram": fields,
         ], order: ["whatsapp", "telegram"]) { store in
             #expect(store.state == .degraded("Not linked"))
-            #expect(store.summaryLine == "Telegram ok · Not linked — run aurotrone login")
+            #expect(store.summaryLine == "Telegram ok · Not linked — run max login")
         }
     }
 

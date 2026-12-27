@@ -1,6 +1,6 @@
-package ai.aurotrone.app.ui.chat
+package ai.max.app.ui.chat
 
-import ai.aurotrone.app.chat.ChatCommandEntry
+import ai.max.app.chat.ChatCommandEntry
 import java.util.Locale
 
 internal fun slashCommandQuery(input: String): String? {

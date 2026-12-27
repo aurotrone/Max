@@ -1,8 +1,8 @@
 @preconcurrency import AVFoundation
 import Foundation
-import AurotroneKit
+import MaxKit
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private final class SendableTapHandler: @unchecked Sendable {
     private let handler: AVAudioNodeTapBlock

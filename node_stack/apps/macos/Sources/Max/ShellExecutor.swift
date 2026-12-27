@@ -1,7 +1,7 @@
 import Darwin
 import Dispatch
 import Foundation
-import AurotroneIPC
+import MaxIPC
 import Subprocess
 
 enum ShellExecutor {
@@ -25,7 +25,7 @@ enum ShellExecutor {
 
         init() throws {
             let directory = FileManager.default.temporaryDirectory
-                .appendingPathComponent("aurotrone-shell-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("max-shell-\(UUID().uuidString)", isDirectory: true)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             self.stdoutURL = directory.appendingPathComponent("stdout")
             self.stderrURL = directory.appendingPathComponent("stderr")

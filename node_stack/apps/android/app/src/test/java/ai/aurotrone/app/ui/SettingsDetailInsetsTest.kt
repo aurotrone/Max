@@ -1,16 +1,16 @@
-package ai.aurotrone.app.ui
+package ai.max.app.ui
 
-import ai.aurotrone.app.MainViewModel
-import ai.aurotrone.app.NodeApp
-import ai.aurotrone.app.NodeRuntime
-import ai.aurotrone.app.NodeRuntimeMode
-import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.appearanceAccentPalette
-import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.gateway.GatewayMethod
-import ai.aurotrone.app.ui.design.AuroDesignTheme
-import ai.aurotrone.app.ui.design.AuroPrimaryButton
-import ai.aurotrone.app.ui.design.AuroTextField
+import ai.max.app.MainViewModel
+import ai.max.app.NodeApp
+import ai.max.app.NodeRuntime
+import ai.max.app.NodeRuntimeMode
+import ai.max.app.SecurePrefs
+import ai.max.app.appearanceAccentPalette
+import ai.max.app.closeNodeRuntimeTestFixture
+import ai.max.app.gateway.GatewayMethod
+import ai.max.app.ui.design.AuroDesignTheme
+import ai.max.app.ui.design.AuroPrimaryButton
+import ai.max.app.ui.design.AuroTextField
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -199,7 +199,7 @@ class SettingsDetailInsetsTest {
       }
     withSystemAgentConversation(listOf({ approvalReply }, { systemAgentReply("Skipped.") })) {
       fun capture(name: String) {
-        System.getenv("AUROTRONE_SYSTEM_AGENT_APPROVAL_PROOF_DIR")?.let { directory ->
+        System.getenv("MAX_SYSTEM_AGENT_APPROVAL_PROOF_DIR")?.let { directory ->
           File(directory).mkdirs()
           val bitmap =
             composeRule
@@ -435,7 +435,7 @@ class SettingsDetailInsetsTest {
       assertOverflow()
 
       send("Continue setup", requestIndex = 1)
-      assertAtLatest("Aurotrone is working…")
+      assertAtLatest("Max is working…")
       releaseReplies[1].countDown()
       awaitReply(reply)
       assertOverflow()
@@ -450,7 +450,7 @@ class SettingsDetailInsetsTest {
 
       send("Continue without a question", requestIndex = 2)
       keyboard(320)
-      assertAtLatest("Aurotrone is working…")
+      assertAtLatest("Max is working…")
       keyboard(0)
       releaseReplies[2].countDown()
       awaitReply(plainReply)
@@ -545,8 +545,8 @@ class SettingsDetailInsetsTest {
           .single()
       send("Continue", requestIndex = 1)
       keyboard(0)
-      val working = composeRule.onNodeWithText("Aurotrone is working…")
-      history.performScrollToNode(hasText("Aurotrone is working…"))
+      val working = composeRule.onNodeWithText("Max is working…")
+      history.performScrollToNode(hasText("Max is working…"))
       working.assertIsDisplayed()
       positionAtViewportBottom(working, (history.getUnclippedBoundsInRoot().bottom - working.getUnclippedBoundsInRoot().top).value / 2)
       assertAwayFromLatest()
@@ -609,7 +609,7 @@ class SettingsDetailInsetsTest {
 
       releaseReplies[1].countDown()
       awaitReply(reply)
-      composeRule.onNodeWithText("Aurotrone is working…").assertDoesNotExist()
+      composeRule.onNodeWithText("Max is working…").assertDoesNotExist()
       assertEquals(
         retainedMessage,
         runtime.systemAgentChatController.state.value.messages
@@ -738,7 +738,7 @@ class SettingsDetailInsetsTest {
   private fun verifyAppearanceSwatches() {
     val app = RuntimeEnvironment.getApplication() as NodeApp
     app
-      .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
+      .getSharedPreferences("max.node", Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -802,7 +802,7 @@ class SettingsDetailInsetsTest {
         send("Continue", requestIndex = 1)
         val anchor = composeRule.onNodeWithText("Ready to continue")
         val user = composeRule.onNodeWithText("Continue")
-        val working = composeRule.onNodeWithText("Aurotrone is working…")
+        val working = composeRule.onNodeWithText("Max is working…")
         anchor.assertIsDisplayed()
         user.assertIsDisplayed()
         working.assertIsDisplayed()

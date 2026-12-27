@@ -1,13 +1,13 @@
 import Foundation
-import AurotroneKit
+import MaxKit
 
-public typealias AurotroneChatToolActivityHandler = @MainActor @Sendable (
+public typealias MaxChatToolActivityHandler = @MainActor @Sendable (
     _ id: String,
     _ name: String,
     _ isActive: Bool,
     _ sessionKey: String) -> Void
 
-extension AurotroneChatViewModel {
+extension MaxChatViewModel {
     func clearStreamingActivity() {
         self.cliAssistantStream = nil
         self.runStartup = nil
@@ -43,7 +43,7 @@ extension AurotroneChatViewModel {
     }
     #endif
 
-    public var pendingToolCalls: [AurotroneChatPendingToolCall] {
+    public var pendingToolCalls: [MaxChatPendingToolCall] {
         self.toolActivities.filter { !$0.isComplete }
     }
 
@@ -52,17 +52,17 @@ extension AurotroneChatViewModel {
     }
 
     static func applyActivityItem(
-        _ evt: AurotroneAgentEventPayload,
-        to calls: inout [String: AurotroneChatPendingToolCall])
+        _ evt: MaxAgentEventPayload,
+        to calls: inout [String: MaxChatPendingToolCall])
     {
         guard evt.data["kind"]?.value as? String != "preamble",
               let activity = try? GatewayPayloadDecoding.decode(
-                  AnyCodable(evt.data), as: AurotroneAgentActivityItem.self),
+                  AnyCodable(evt.data), as: MaxAgentActivityItem.self),
               activity.kind != "answer_candidate",
               activity.suppressChannelProgress != true
         else { return }
         let toolCallId = activity.toolCallId ?? activity.itemId
-        var pending = calls[toolCallId] ?? AurotroneChatPendingToolCall(
+        var pending = calls[toolCallId] ?? MaxChatPendingToolCall(
             toolCallId: toolCallId,
             name: activity.name ?? activity.title,
             args: nil,
@@ -75,7 +75,7 @@ extension AurotroneChatViewModel {
         calls[toolCallId] = pending
     }
 
-    func applyToolEvent(_ evt: AurotroneAgentEventPayload, to calls: inout [String: AurotroneChatPendingToolCall]) {
+    func applyToolEvent(_ evt: MaxAgentEventPayload, to calls: inout [String: MaxChatPendingToolCall]) {
         guard let phase = evt.data["phase"]?.value as? String else { return }
         guard let name = evt.data["name"]?.value as? String else { return }
         guard let toolCallId = evt.data["toolCallId"]?.value as? String else { return }
@@ -97,7 +97,7 @@ extension AurotroneChatViewModel {
         if phase == "start" {
             self.updateActiveSessionRunWithoutChatSnapshot(false)
             let args = evt.data["args"]
-            calls[toolCallId] = AurotroneChatPendingToolCall(
+            calls[toolCallId] = MaxChatPendingToolCall(
                 toolCallId: toolCallId,
                 name: name,
                 args: args,
@@ -136,7 +136,7 @@ extension AurotroneChatViewModel {
     }
 
     #if os(iOS)
-    func restoreToolActivities(from events: [AurotroneAgentEventPayload]) {
+    func restoreToolActivities(from events: [MaxAgentEventPayload]) {
         // Apply the final snapshot state once: completed historical calls must not restart Live Activities.
         var calls = self.turnToolCallsById
         for event in events
@@ -161,7 +161,7 @@ extension AurotroneChatViewModel {
     #endif
 
     func prepareToolActivities(
-        from previous: [String: AurotroneChatPendingToolCall]) -> [AurotroneChatPendingToolCall]
+        from previous: [String: MaxChatPendingToolCall]) -> [MaxChatPendingToolCall]
     {
         let priorActive = previous.filter { !$0.value.isComplete && $0.value.activity?.isVisible != false }
         let currentActive = self.turnToolCallsById.filter {

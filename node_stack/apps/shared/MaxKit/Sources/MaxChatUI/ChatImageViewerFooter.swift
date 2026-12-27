@@ -10,8 +10,8 @@ struct ChatImageComment {
         }
     }
 
-    let dictation: AurotroneChatDictationControl?
-    let send: @MainActor (String, AurotronePendingAttachment) async throws -> Void
+    let dictation: MaxChatDictationControl?
+    let send: @MainActor (String, MaxPendingAttachment) async throws -> Void
 }
 
 extension EnvironmentValues {
@@ -56,7 +56,7 @@ struct ChatImageViewerFooter: View {
                 }
             }
         }
-        .foregroundStyle(AurotroneChatTheme.assistantText)
+        .foregroundStyle(MaxChatTheme.assistantText)
         .frame(maxWidth: .infinity, minHeight: 60, alignment: .trailing)
         .animation(self.reduceMotion ? nil : .easeOut(duration: 0.18), value: self.chrome.commentOpen)
         .onChange(of: self.chrome.commentOpen) { _, open in self.chrome.editingChanged(open) }
@@ -74,7 +74,7 @@ struct ChatImageViewerFooter: View {
         .alert(Text(self.failure ?? ""), isPresented: Binding(
             get: { self.failure != nil }, set: { if !$0 { self.failure = nil } }))
         {
-            Button(role: .cancel) { self.failure = nil } label: { Text("OK").font(AurotroneChatTypography.body) }
+            Button(role: .cancel) { self.failure = nil } label: { Text("OK").font(MaxChatTypography.body) }
         }
     }
 
@@ -83,12 +83,12 @@ struct ChatImageViewerFooter: View {
             TextField(
                 text: self.$chrome.commentText,
                 prompt: Text("Comment")
-                    .font(AurotroneChatTypography.body).foregroundStyle(AurotroneChatTheme.muted),
+                    .font(MaxChatTypography.body).foregroundStyle(MaxChatTheme.muted),
                 axis: .vertical)
             {
-                Text("Comment").font(AurotroneChatTypography.body)
+                Text("Comment").font(MaxChatTypography.body)
             }
-            .font(AurotroneChatTypography.body)
+            .font(MaxChatTypography.body)
             .lineLimit(1...4)
             .focused(self.$focused)
             .accessibilityIdentifier("chat-image-comment-field")
@@ -103,7 +103,7 @@ struct ChatImageViewerFooter: View {
                         defer { self.dictationTask = nil }
                         do {
                             if let text = try await control.start(), !Task.isCancelled {
-                                self.chrome.commentText = AurotroneChatComposerDraft.appending(
+                                self.chrome.commentText = MaxChatComposerDraft.appending(
                                     text,
                                     to: self.chrome.commentText)
                             }
@@ -117,7 +117,7 @@ struct ChatImageViewerFooter: View {
                             Image(systemName: "stop.fill")
                         }
                     }
-                    .font(AurotroneChatTypography.composerMicGlyph)
+                    .font(MaxChatTypography.composerMicGlyph)
                     .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(self.dictationTask == nil ? Text("Dictate message") : Text("Stop dictation"))
@@ -136,7 +136,7 @@ struct ChatImageViewerFooter: View {
                     }
                 } label: {
                     ZStack {
-                        Circle().fill(AurotroneChatTheme.accent).frame(width: 32, height: 32)
+                        Circle().fill(MaxChatTheme.accent).frame(width: 32, height: 32)
                         if self.chrome.submittingComment {
                             ProgressView().tint(.white)
                         } else {

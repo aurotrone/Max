@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 struct GatewayEnvironmentTests {
     @Test func `semver parses common forms`() {
@@ -19,31 +19,31 @@ struct GatewayEnvironmentTests {
         #expect(Semver.parse("invalid") == nil)
         #expect(Semver.parse("1.2") == nil)
         #expect(Semver.parse("1.2.x") == nil)
-        // Product-prefixed output from `aurotrone --version` should NOT parse as semver
+        // Product-prefixed output from `max --version` should NOT parse as semver
         // (the prefix must be stripped by the caller, not the parser).
-        #expect(Semver.parse("Aurotrone 2026.3.23-1") == nil)
+        #expect(Semver.parse("Max 2026.3.23-1") == nil)
     }
 
     @Test func `gateway version output strips product prefix before parsing`() {
-        let normalized = GatewayEnvironment.normalizeGatewayVersionOutput("  Aurotrone 2026.3.23-1 \n")
+        let normalized = GatewayEnvironment.normalizeGatewayVersionOutput("  Max 2026.3.23-1 \n")
         #expect(normalized == "2026.3.23-1")
         #expect(Semver.parse(normalized) == Semver(major: 2026, minor: 3, patch: 23))
     }
 
     @Test func `gateway version output strips trailing commit hash`() {
-        let normalized = GatewayEnvironment.normalizeGatewayVersionOutput("Aurotrone 2026.4.2 (d74a122)")
+        let normalized = GatewayEnvironment.normalizeGatewayVersionOutput("Max 2026.4.2 (d74a122)")
         #expect(normalized == "2026.4.2")
         #expect(Semver.parse(normalized) == Semver(major: 2026, minor: 4, patch: 2))
 
         // Pre-release suffix + commit hash combined
-        let normalized2 = GatewayEnvironment.normalizeGatewayVersionOutput("Aurotrone 2026.4.2-1 (d74a122)")
+        let normalized2 = GatewayEnvironment.normalizeGatewayVersionOutput("Max 2026.4.2-1 (d74a122)")
         #expect(normalized2 == "2026.4.2-1")
         #expect(Semver.parse(normalized2) == Semver(major: 2026, minor: 4, patch: 2))
     }
 
     @Test func `failed global version probe does not borrow the local package version`() async throws {
         let projectRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-gateway-environment-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-gateway-environment-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: projectRoot, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: projectRoot) }
         try Data(#"{"version":"2026.7.29"}"#.utf8)
@@ -64,8 +64,8 @@ struct GatewayEnvironmentTests {
     @Test func `failed gateway probe cannot validate version output from a broken executable`() async throws {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let gateway = root.appendingPathComponent("aurotrone")
-        try "#!/bin/sh\necho Aurotrone 2026.7.30\nexit 1\n"
+        let gateway = root.appendingPathComponent("max")
+        try "#!/bin/sh\necho Max 2026.7.30\nexit 1\n"
             .write(to: gateway, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: gateway.path)
 
@@ -83,7 +83,7 @@ struct GatewayEnvironmentTests {
         let bin = root.appendingPathComponent("node_modules/.bin", isDirectory: true)
         try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
         let node = bin.appendingPathComponent("node")
-        let gateway = bin.appendingPathComponent("aurotrone")
+        let gateway = bin.appendingPathComponent("max")
         try "#!/bin/sh\necho v24.22.1\n".write(to: node, atomically: true, encoding: .utf8)
         try "#!/bin/sh\nexit 1\n".write(to: gateway, atomically: true, encoding: .utf8)
         for executable in [node, gateway] {
@@ -93,7 +93,7 @@ struct GatewayEnvironmentTests {
         try Data(#"{"version":"\#(version)"}"#.utf8).write(to: root.appendingPathComponent("package.json"))
 
         await TestIsolation.withIsolatedState(
-            defaults: ["aurotrone.gatewayProjectRootPath": root.path])
+            defaults: ["max.gatewayProjectRootPath": root.path])
         {
             let gatewayStatus = await GatewayEnvironment.check()
 
@@ -111,8 +111,8 @@ struct GatewayEnvironmentTests {
     @Test func `gateway version probe tolerates loaded host delay`() async throws {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let gateway = root.appendingPathComponent("aurotrone")
-        try "#!/bin/sh\nsleep 2.1\necho Aurotrone 2026.7.30\n"
+        let gateway = root.appendingPathComponent("max")
+        try "#!/bin/sh\nsleep 2.1\necho Max 2026.7.30\n"
             .write(to: gateway, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: gateway.path)
 
@@ -137,7 +137,7 @@ struct GatewayEnvironmentTests {
     @Test func `gateway port defaults and respects override`() async {
         let configPath = TestIsolation.tempConfigPath()
         await TestIsolation.withIsolatedState(
-            env: ["AUROTRONE_CONFIG_PATH": configPath],
+            env: ["MAX_CONFIG_PATH": configPath],
             defaults: ["gatewayPort": nil])
         {
             let defaultPort = GatewayEnvironment.gatewayPort()
@@ -150,8 +150,8 @@ struct GatewayEnvironmentTests {
 
     @Test(arguments: ["work", "dev"])
     func `named profiles derive stable distinct gateway ports after explicit precedence`(name: String) {
-        let profile = AppProfile(environment: ["AUROTRONE_PROFILE": name])
-        let personal = AppProfile(environment: ["AUROTRONE_PROFILE": "personal"])
+        let profile = AppProfile(environment: ["MAX_PROFILE": name])
+        let personal = AppProfile(environment: ["MAX_PROFILE": "personal"])
         let workPort = GatewayEnvironment.resolvedGatewayPort(
             environment: [:],
             configPort: nil,
@@ -165,7 +165,7 @@ struct GatewayEnvironmentTests {
         #expect(workPort == profile.defaultGatewayPort)
         #expect(workPort != personal.defaultGatewayPort)
         #expect(GatewayEnvironment.resolvedGatewayPort(
-            environment: ["AUROTRONE_GATEWAY_PORT": "21001"],
+            environment: ["MAX_GATEWAY_PORT": "21001"],
             configPort: 22001,
             storedPort: 23001,
             profile: profile) == 21001)
@@ -180,7 +180,7 @@ struct GatewayEnvironmentTests {
             storedPort: 23001,
             profile: profile) == 23001)
         #expect(GatewayEnvironment.resolvedGatewayPort(
-            environment: ["AUROTRONE_GATEWAY_PORT": "65536"],
+            environment: ["MAX_GATEWAY_PORT": "65536"],
             configPort: 22001,
             storedPort: 23001,
             profile: profile) == 22001)

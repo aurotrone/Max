@@ -26,7 +26,7 @@ public struct MacControlProfile: Equatable, Sendable {
             return "macOS profile names must be lowercase so state and LaunchAgent identities cannot collide"
         }
         guard !["gateway", "mac", "node"].contains(value) else {
-            return "\"\(value)\" is reserved by an existing Aurotrone LaunchAgent"
+            return "\"\(value)\" is reserved by an existing Max LaunchAgent"
         }
         return nil
     }
@@ -36,7 +36,7 @@ public struct MacControlProfile: Equatable, Sendable {
     }
 
     public static func stateDirectoryURL(name: String?, homeDirectory: URL) -> URL {
-        homeDirectory.appendingPathComponent(name.map { ".aurotrone-\($0)" } ?? ".aurotrone", isDirectory: true)
+        homeDirectory.appendingPathComponent(name.map { ".max-\($0)" } ?? ".max", isDirectory: true)
     }
 
     private static func isASCIIAlphanumeric(_ byte: UInt8) -> Bool {

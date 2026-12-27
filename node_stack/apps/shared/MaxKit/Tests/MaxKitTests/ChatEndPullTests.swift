@@ -1,6 +1,6 @@
 import CoreGraphics
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 struct ChatEndPullTests {
     @Test func `a pull that starts at the end tracks the distance and opens past the threshold`() {

@@ -1,4 +1,4 @@
-package ai.aurotrone.wear
+package ai.max.wear
 
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
@@ -19,7 +19,7 @@ class WearThemeTest {
 
   @Test
   fun `canvas text and voice affordances stay readable above black`() {
-    val colors = AurotroneWearTheme.canvasColors
+    val colors = MaxWearTheme.canvasColors
     for (foreground in listOf(colors.text, colors.textMuted, colors.voiceAccent, colors.danger)) {
       assertTrue(
         "Canvas foreground must remain readable in either appearance",

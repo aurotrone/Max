@@ -1,11 +1,11 @@
 #if os(macOS)
 import AppKit
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import SwiftUI
 import Testing
-@testable import AurotroneChatUI
+@testable import MaxChatUI
 
 @MainActor
 func sidebarMenuConnection(
@@ -14,7 +14,7 @@ func sidebarMenuConnection(
     selfProfileID: String? = nil,
     scopes: [String] = ["operator.admin"],
     capabilities: [String] = [],
-    request: @escaping (AurotroneChatGatewayRequest) async throws -> Data) throws -> AurotroneSessionMenuConnection
+    request: @escaping (MaxChatGatewayRequest) async throws -> Data) throws -> MaxSessionMenuConnection
 {
     var payload = try #require(JSONSerialization.jsonObject(with: Data(#"""
     {"type":"hello-ok","protocol":3,"server":{},
@@ -29,7 +29,7 @@ func sidebarMenuConnection(
     }
     payload["auth"] = ["scopes": scopes]
     let hello = try JSONDecoder().decode(HelloOk.self, from: JSONSerialization.data(withJSONObject: payload))
-    return AurotroneSessionMenuConnection(
+    return MaxSessionMenuConnection(
         hello: hello,
         local: local,
         selfProfileID: selfProfileID,
@@ -42,7 +42,7 @@ func sidebarMenuConnection(
 @MainActor
 struct ChatSessionSidebarMenuTests {
     @Test func `more actions needs an advertised web owner and retains the clicked session`() throws {
-        let owner = AurotroneWebConversation()
+        let owner = MaxWebConversation()
         let context = NativeConversationContext(agentId: "research", sessionKey: "agent:research:other")
         #expect(owner.sessionActions(for: context) == nil)
         owner.mode = .web
@@ -76,7 +76,7 @@ struct ChatSessionSidebarMenuTests {
             let index = try #require(menu.items.firstIndex { $0.title.hasPrefix("Wake session · ") })
             #expect(menu.items[index].isEnabled)
             #expect(menu.items[index].title == "Wake session · " +
-                AurotroneChatSessionSnooze.wakeDescription(fixture.now.addingTimeInterval(3600), now: fixture.now))
+                MaxChatSessionSnooze.wakeDescription(fixture.now.addingTimeInterval(3600), now: fixture.now))
             try fixture.select(menu.items[index])
         } else {
             #expect(menu.items.allSatisfy { !$0.title.hasPrefix("Wake session · ") })
@@ -85,8 +85,8 @@ struct ChatSessionSidebarMenuTests {
             let preset = try #require(submenu.items.firstIndex { $0.title.hasPrefix("In 1 hour · ") })
             #expect(submenu.items[preset].isEnabled)
             let nextWeek = try #require(submenu.items.first { $0.title.hasPrefix("Next week · ") })
-            let wakeAt = try #require(AurotroneChatSessionSnooze.presets(now: fixture.now).last?.wakeAt)
-            #expect(nextWeek.title == "Next week · " + AurotroneChatSessionSnooze.wakeDescription(
+            let wakeAt = try #require(MaxChatSessionSnooze.presets(now: fixture.now).last?.wakeAt)
+            #expect(nextWeek.title == "Next week · " + MaxChatSessionSnooze.wakeDescription(
                 wakeAt,
                 now: fixture.now))
             try fixture.select(submenu.items[preset])
@@ -135,7 +135,7 @@ struct ChatSessionSidebarMenuTests {
     {
         let fixture = try SidebarSnoozeMenuFixture()
         defer { fixture.close() }
-        let commands = AurotroneChatWindowCommands()
+        let commands = MaxChatWindowCommands()
         var current = true
         let slot = access == .savedSleeping ? "session:" : "session-rail:"
         let granted = Data(#"{"status":"ok","entries":{"ui.railShortcuts":["\#(slot)agent:research:work"]}}"#.utf8)
@@ -153,7 +153,7 @@ struct ChatSessionSidebarMenuTests {
             current = false
             #expect(!retired.canEditPins)
         }
-        var dropWrites = [AurotroneChatGatewayRequest]()
+        var dropWrites = [MaxChatGatewayRequest]()
         let sleeping = access == .sleeping || access == .savedSleeping
         let hasSharedWrite = access == .groupWriter || sleeping || access == .awake
         let scope = access == .readOnly ? "operator.read" :
@@ -253,22 +253,22 @@ struct ChatSessionSidebarMenuTests {
     }
 
     @Test func `appearance reset and involvement address the row incarnation and agent`() async throws {
-        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(#"""
+        let session = try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(#"""
         {"key":"agent:research:release-plan","sessionId":"durable-123","agentId":"stale-agent"}
         """#.utf8))
-        var sent: [AurotroneChatGatewayRequest] = []
+        var sent: [MaxChatGatewayRequest] = []
         let connection = try sidebarMenuConnection { request in
             sent.append(request)
             return Data(#"{"ok":true}"#.utf8)
         }
-        try await connection.request(AurotroneChatGatewayRequests.sessionMenu(
+        try await connection.request(MaxChatGatewayRequests.sessionMenu(
             "sessions.patch",
             session: session,
             fields: [
                 "icon": .init(NSNull()),
                 "color": .init(NSNull()),
             ]))
-        try await connection.request(AurotroneChatGatewayRequests.sessionMenu(
+        try await connection.request(MaxChatGatewayRequests.sessionMenu(
             "sessions.setInvolvement",
             session: session,
             fields: [
@@ -294,7 +294,7 @@ struct ChatSessionSidebarMenuTests {
     }
 
     @Test func `directory failure retains known human ownership and retry restores the roster`() async throws {
-        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(#"""
+        let session = try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(#"""
         {"key":"agent:research:release-plan","owner":{"actor":{"type":"human","id":"ada","label":"Ada"}}}
         """#.utf8))
         var failing = true
@@ -380,7 +380,7 @@ struct ChatSessionSidebarMenuTests {
         let first = try SidebarMenuCacheFixture()
         let second = try SidebarMenuCacheFixture()
         second.version = 2
-        let commands = AurotroneChatWindowCommands()
+        let commands = MaxChatWindowCommands()
         commands.setSessionMenuConnection(first.connection)
         let initialRefresh = try #require(commands.sessionMenuActions.refreshTask)
         await initialRefresh.value
@@ -415,7 +415,7 @@ struct ChatSessionSidebarMenuTests {
             current = false
             return Data(#"{"profiles":[]}"#.utf8)
         })
-        await #expect(throws: AurotroneChatTransportSendError.notDispatched) {
+        await #expect(throws: MaxChatTransportSendError.notDispatched) {
             try await connection.request(.init(method: "sessions.patch", timeoutMs: 15000))
         }
         #expect(calls == 0)
@@ -445,7 +445,7 @@ struct ChatSessionSidebarMenuTests {
         var row: [String: Any] = ["key": "agent:research:thread", "worktree": ["id": "wt-1"]]
         if remoteNode { row["execNode"] = "other-machine" }
         let session = try JSONDecoder().decode(
-            AurotroneChatSessionEntry.self,
+            MaxChatSessionEntry.self,
             from: JSONSerialization.data(withJSONObject: row))
         var worktreeReads = 0
         let connection = try sidebarMenuConnection(local: local) { request in
@@ -476,7 +476,7 @@ struct ChatSessionSidebarMenuTests {
 
     @Test func `hello identity retains Me when profile refresh is unavailable`() async throws {
         let session = try JSONDecoder().decode(
-            AurotroneChatSessionEntry.self,
+            MaxChatSessionEntry.self,
             from: Data(#"{"key":"agent:research:thread"}"#.utf8))
         let connection = try sidebarMenuConnection(selfProfileID: "self") { request in
             if request.method == "users.self" { throw URLError(.networkConnectionLost) }
@@ -510,7 +510,7 @@ struct ChatSessionSidebarMenuTests {
         ]
         func canGroup() throws -> Bool {
             let session = try JSONDecoder().decode(
-                AurotroneChatSessionEntry.self,
+                MaxChatSessionEntry.self,
                 from: JSONSerialization.data(withJSONObject: row))
             return ChatSessionSidebarActions.canMoveToGroup(session, mainKeys: ["agent:research:main"])
         }
@@ -529,19 +529,19 @@ struct ChatSessionSidebarMenuTests {
 @MainActor
 private final class SidebarSnoozeMenuFixture {
     let now = Date(timeIntervalSince1970: 2_000_000_000)
-    let row: AurotroneChatSessionEntry
-    let model: AurotroneChatViewModel
+    let row: MaxChatSessionEntry
+    let model: MaxChatViewModel
     let actions: ChatSessionSidebarActions
-    let requests = AsyncStream<AurotroneChatGatewayRequest>.makeStream()
+    let requests = AsyncStream<MaxChatGatewayRequest>.makeStream()
     private let suite = "SidebarSnoozeMenuTests.\(UUID().uuidString)"
     let defaults: UserDefaults
 
     init(scopes: [String] = ["operator.admin"]) throws {
         self.defaults = try #require(UserDefaults(suiteName: self.suite))
-        self.row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
+        self.row = try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(
             #"{"key":"agent:research:work","sessionId":"work-id","agentId":"research","pinned":true,"pinnedAt":10}"#
                 .utf8))
-        self.model = AurotroneChatViewModel(
+        self.model = MaxChatViewModel(
             sessionKey: "agent:research:work",
             transport: ContextUsageTestTransport(),
             activeAgentId: "research",
@@ -557,7 +557,7 @@ private final class SidebarSnoozeMenuFixture {
         })
     }
 
-    func menu(_ row: AurotroneChatSessionEntry, isChild: Bool = false) -> NSMenu {
+    func menu(_ row: MaxChatSessionEntry, isChild: Bool = false) -> NSMenu {
         let sidebar = ChatSessionSidebar(
             viewModel: self.model,
             query: .constant(""),
@@ -591,7 +591,7 @@ private final class SidebarMenuCacheFixture {
     var methods: [String] = []
     let directoryStarted = AsyncStream<Void>.makeStream()
     private var directoryWaiter: CheckedContinuation<Void, Never>?
-    var connection: AurotroneSessionMenuConnection!
+    var connection: MaxSessionMenuConnection!
 
     init() throws {
         self.connection = try sidebarMenuConnection(
@@ -623,8 +623,8 @@ private final class SidebarMenuCacheFixture {
             })
     }
 
-    func row() throws -> AurotroneChatSessionEntry {
-        try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
+    func row() throws -> MaxChatSessionEntry {
+        try JSONDecoder().decode(MaxChatSessionEntry.self, from: Data(
             #"{"key":"agent:research:launch","sessionId":"launch-id","worktree":{"id":"copy"}}"#.utf8))
     }
 

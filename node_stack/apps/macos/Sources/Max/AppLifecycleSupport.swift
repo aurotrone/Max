@@ -135,7 +135,7 @@ final class SparkleUpdaterController: NSObject, UpdaterProviding {
                 timeoutMs: 5000),
                 let response = try? JSONDecoder().decode(UpdateStatusResponse.self, from: data)
             else { return nil }
-            return AurotroneConfigFile.normalizedGatewayUpdateChannel(response.effectiveChannel)
+            return MaxConfigFile.normalizedGatewayUpdateChannel(response.effectiveChannel)
         }
         self.onStart = onStart
         super.init()
@@ -227,11 +227,11 @@ func isSparkleUpdateAllowed(itemChannel: String?, forGatewayUpdateChannel channe
 extension SparkleUpdaterController: SPUUpdaterDelegate {
     func allowedChannels(for _: SPUUpdater) -> Set<String> {
         allowedSparkleChannels(
-            forGatewayUpdateChannel: self.gatewayUpdateChannel ?? AurotroneConfigFile.gatewayUpdateChannel())
+            forGatewayUpdateChannel: self.gatewayUpdateChannel ?? MaxConfigFile.gatewayUpdateChannel())
     }
 
     func bestValidUpdate(in appcast: SUAppcast, for _: SPUUpdater) -> SUAppcastItem? {
-        guard self.gatewayUpdateChannel ?? AurotroneConfigFile.gatewayUpdateChannel() == "extended-stable" else {
+        guard self.gatewayUpdateChannel ?? MaxConfigFile.gatewayUpdateChannel() == "extended-stable" else {
             return nil
         }
         let comparator = SUStandardVersionComparator.default
@@ -283,7 +283,7 @@ private func isDeveloperIDSigned(bundleURL: URL) -> Bool {
 func makeUpdaterController() -> UpdaterProviding {
     guard AppLaunchRuntimePlan.current.allowsUpdater else {
         if !AppLaunchRuntimePlan.current.allowsActivation {
-            Logger(subsystem: "ai.aurotrone", category: "app").info(
+            Logger(subsystem: "ai.max", category: "app").info(
                 "Update dialogs deferred by --no-activate; relaunch without the flag to check for updates.")
         }
         return DisabledUpdaterController()

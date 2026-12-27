@@ -1,10 +1,10 @@
 import Darwin
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 import os
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 private actor StubMacNodeHostWorker: MacNodeHostWorking {
     let manifest: MacNodeHostManifest
@@ -49,7 +49,7 @@ private actor StubMacNodeHostWorker: MacNodeHostWorking {
 struct MacNodeHostWorkerTests {
     @Test func `worker crash retry budget is bounded and exponentially delayed`() throws {
         let input = MacNodeHostWorkerLaunch(
-            command: ["/usr/local/bin/aurotrone", "node", "worker"],
+            command: ["/usr/local/bin/max", "node", "worker"],
             configurationGeneration: 4)
         var policy = MacNodeHostWorkerRetryPolicy(maximumRetryCount: 5)
 
@@ -73,7 +73,7 @@ struct MacNodeHostWorkerTests {
 
     @Test func `new worker input resets an exhausted crash retry budget`() throws {
         let original = MacNodeHostWorkerLaunch(
-            command: ["/usr/local/bin/aurotrone", "node", "worker"],
+            command: ["/usr/local/bin/max", "node", "worker"],
             configurationGeneration: 4)
         let updated = MacNodeHostWorkerLaunch(
             command: original.command,
@@ -133,7 +133,7 @@ struct MacNodeHostWorkerTests {
         let worker = MacNodeHostWorker(session: GatewayNodeSession())
         let changes = OSAllocatedUnfairLock(initialState: 0)
         let observer = NotificationCenter.default.addObserver(
-            forName: .aurotroneNodeHostHostingChanged,
+            forName: .maxNodeHostHostingChanged,
             object: worker,
             queue: nil) { _ in changes.withLock { $0 += 1 } }
         defer { NotificationCenter.default.removeObserver(observer) }
@@ -206,7 +206,7 @@ struct MacNodeHostWorkerTests {
                     caps: ["system"],
                     commands: ["system.run"],
                     permissions: [:],
-                    clientId: "aurotrone-macos",
+                    clientId: "max-macos",
                     clientMode: "node",
                     clientDisplayName: "Worker Test",
                     includeDeviceIdentity: false),
@@ -274,7 +274,7 @@ struct MacNodeHostWorkerTests {
     }
 
     @Test(arguments: [
-        AurotroneSystemCommand.run.rawValue,
+        MaxSystemCommand.run.rawValue,
         "mcp.tools.call.v1",
         "codex.terminal.resume.v1",
         "system.worker.start",
@@ -293,7 +293,7 @@ struct MacNodeHostWorkerTests {
         #expect(await worker.invokedCommands() == [command])
     }
 
-    @Test(arguments: [AurotroneScreenCommand.snapshot.rawValue, AurotroneComputerCommand.act.rawValue])
+    @Test(arguments: [MaxScreenCommand.snapshot.rawValue, MaxComputerCommand.act.rawValue])
     func `selected CUA provider gives the command pair exclusively to the worker`(command: String) async {
         let worker = StubMacNodeHostWorker(commands: [command])
         let services = await MainActor.run { MacNodeRuntimeTests.MainActorServicesProbe() }
@@ -326,7 +326,7 @@ struct MacNodeHostWorkerTests {
 
         let response = await runtime.handleInvoke(BridgeInvokeRequest(
             id: "cua-unavailable",
-            command: AurotroneScreenCommand.snapshot.rawValue))
+            command: MaxScreenCommand.snapshot.rawValue))
 
         #expect(!response.ok)
         #expect(response.error?.message == "UNAVAILABLE: selected CUA provider is not ready")
@@ -384,7 +384,7 @@ struct MacNodeHostWorkerTests {
     }
 
     @Test func `worker cannot bypass native capability consent`() async {
-        let command = AurotroneComputerCommand.act.rawValue
+        let command = MaxComputerCommand.act.rawValue
         let worker = StubMacNodeHostWorker(commands: [command])
         let services = await MainActor.run { MacNodeRuntimeTests.MainActorServicesProbe() }
         let runtime = await MacNodeRuntime(
@@ -401,14 +401,14 @@ struct MacNodeHostWorkerTests {
 
         #expect(!response.ok)
         #expect(response.error?.code == .permissionMissing)
-        #expect(response.error?.details == .init(capabilities: ["computerControl"], state: .disabledInAurotrone))
+        #expect(response.error?.details == .init(capabilities: ["computerControl"], state: .disabledInMax))
         #expect(await worker.invokedCommands().isEmpty)
     }
 
     @Test(arguments: [
-        AurotroneCanvasCommand.present.rawValue,
-        AurotroneCanvasCommand.hide.rawValue,
-        AurotroneCanvasCommand.navigate.rawValue,
+        MaxCanvasCommand.present.rawValue,
+        MaxCanvasCommand.hide.rawValue,
+        MaxCanvasCommand.navigate.rawValue,
     ])
     func `worker cannot bypass the canvas presenter consent gate`(command: String) async {
         await TestIsolation.withUserDefaultsValues([canvasEnabledKey: false]) {
@@ -421,7 +421,7 @@ struct MacNodeHostWorkerTests {
 
             #expect(!response.ok)
             #expect(response.error?.code == .permissionMissing)
-            #expect(response.error?.details == .init(capabilities: ["canvas"], state: .disabledInAurotrone))
+            #expect(response.error?.details == .init(capabilities: ["canvas"], state: .disabledInMax))
             #expect(await worker.invokedCommands().isEmpty)
         }
     }
@@ -450,23 +450,23 @@ struct MacNodeHostWorkerTests {
     }
 
     @Test func `provider selection filters command ownership and publishes each provider descriptor`() throws {
-        let descriptor = AurotroneProtocol.AnyCodable([
-            "contractVersion": AurotroneProtocol.AnyCodable(2),
+        let descriptor = MaxProtocol.AnyCodable([
+            "contractVersion": MaxProtocol.AnyCodable(2),
         ])
         let manifest = MacNodeHostManifest(
             version: "test",
             caps: ["screen", "computer"],
-            commands: [AurotroneScreenCommand.snapshot.rawValue, AurotroneComputerCommand.act.rawValue],
+            commands: [MaxScreenCommand.snapshot.rawValue, MaxComputerCommand.act.rawValue],
             computerUse: descriptor,
             pathEnv: "/usr/bin:/bin")
 
         let peekaboo = try #require(MacNodeModeCoordinator.workerManifest(manifest, for: .peekaboo))
-        #expect(!peekaboo.commands.contains(AurotroneScreenCommand.snapshot.rawValue))
-        #expect(!peekaboo.commands.contains(AurotroneComputerCommand.act.rawValue))
+        #expect(!peekaboo.commands.contains(MaxScreenCommand.snapshot.rawValue))
+        #expect(!peekaboo.commands.contains(MaxComputerCommand.act.rawValue))
         #expect(peekaboo.computerUse == nil)
         let peekabooDescriptor = try #require(MacNodeModeCoordinator.computerUseDescriptor(
             provider: .peekaboo,
-            commands: [AurotroneScreenCommand.snapshot.rawValue, AurotroneComputerCommand.act.rawValue],
+            commands: [MaxScreenCommand.snapshot.rawValue, MaxComputerCommand.act.rawValue],
             workerManifest: peekaboo))
         let peekabooJSON = try JSONEncoder().encode(peekabooDescriptor)
         let peekabooObject = try #require(
@@ -500,7 +500,7 @@ struct MacNodeHostWorkerTests {
             version: "test",
             caps: ["screen", "computer", "system"],
             commands: ["desktop.stream", "screen.snapshot", "computer.act", "system.run"],
-            computerUse: AurotroneProtocol.AnyCodable(["contractVersion": 2]),
+            computerUse: MaxProtocol.AnyCodable(["contractVersion": 2]),
             pathEnv: "/usr/bin:/bin")
         let direct = try #require(MacNodeModeCoordinator.workerManifest(manifest, for: provider))
         let native = try #require(MacNodeModeCoordinator.workerManifest(
@@ -521,14 +521,14 @@ struct MacNodeHostWorkerTests {
         let provider = ComputerControlProvider.current(
             defaults: defaults,
             cuaAvailable: true,
-            launchPlan: AppLaunchRuntimePlan(arguments: ["Aurotrone", "--elevation-host"]))
+            launchPlan: AppLaunchRuntimePlan(arguments: ["Max", "--elevation-host"]))
         #expect(provider == .peekaboo)
 
-        let cuaDescriptor = AurotroneProtocol.AnyCodable(["provider": "cua"])
+        let cuaDescriptor = MaxProtocol.AnyCodable(["provider": "cua"])
         let manifest = MacNodeHostManifest(
             version: "test",
             caps: ["screen", "computer"],
-            commands: [AurotroneScreenCommand.snapshot.rawValue, AurotroneComputerCommand.act.rawValue],
+            commands: [MaxScreenCommand.snapshot.rawValue, MaxComputerCommand.act.rawValue],
             computerUse: cuaDescriptor,
             pathEnv: "/usr/bin:/bin")
         let workerManifest = try #require(MacNodeModeCoordinator.workerManifest(manifest, for: provider))
@@ -554,9 +554,9 @@ struct MacNodeHostWorkerTests {
     @Test func `worker forces app exec host without fallback or startup respawn`() async throws {
         let worker = MacNodeHostWorker(session: GatewayNodeSession())
         let script = """
-        test "$AUROTRONE_NODE_EXEC_HOST" = app || exit 42
-        test "$AUROTRONE_NODE_EXEC_FALLBACK" = 0 || exit 43
-        test "$AUROTRONE_NO_RESPAWN" = 1 || exit 46
+        test "$MAX_NODE_EXEC_HOST" = app || exit 42
+        test "$MAX_NODE_EXEC_FALLBACK" = 0 || exit 43
+        test "$MAX_NO_RESPAWN" = 1 || exit 46
         printf '%s\\n' '{"type":"ready","version":"test","manifest":{"caps":["system"],"commands":["system.run"],\
         "pathEnv":"/usr/bin:/bin"},"inventory":{"skills":null,"pluginTools":[]}}'
         # Progress belongs to the invoke; ready already lets the app send that invoke.
@@ -590,7 +590,7 @@ struct MacNodeHostWorkerTests {
             id: "worker-permission", command: "system.run", paramsJSON: "{}"))
         await worker.stop()
         #expect(response.ok)
-        #expect(permissionResponse.error == AurotroneNodeError(
+        #expect(permissionResponse.error == MaxNodeError(
             code: .permissionMissing,
             message: "PERMISSION_MISSING: screenRecording",
             details: .init(capabilities: ["screenRecording"], state: .restartRequired)))
@@ -613,7 +613,7 @@ struct MacNodeHostWorkerTests {
     @Test func `worker strips inherited CUA values and receives only the app-provided endpoint`() async throws {
         let endpoint = CuaDriverWorkerEndpoint(
             socketPath: "/private/test/cua.sock",
-            binaryPath: "/Applications/Aurotrone.app/Contents/Resources/cua-driver")
+            binaryPath: "/Applications/Max.app/Contents/Resources/cua-driver")
         let endpointValue = try endpoint.environmentValue()
         let inheritedKeys = [CuaDriverWorkerEnvironment.endpoint] +
             CuaDriverWorkerEnvironment.inheritedFamilyPrefixes.flatMap {
@@ -623,8 +623,8 @@ struct MacNodeHostWorkerTests {
             ($0, Optional("inherited"))
         })
         let script = """
-        test "$AUROTRONE_CUA_DRIVER_ENDPOINT" = "$1" || exit 41
-        test "$(env | grep -Ec '^(AUROTRONE_)?CUA_DRIVER_')" = 1 || exit 42
+        test "$MAX_CUA_DRIVER_ENDPOINT" = "$1" || exit 41
+        test "$(env | grep -Ec '^(MAX_)?CUA_DRIVER_')" = 1 || exit 42
         printf '%s\\n' '{"type":"ready","version":"test","manifest":{"caps":[],"commands":[],\
         "pathEnv":"/usr/bin:/bin"},"inventory":{"skills":null,"pluginTools":[]}}'
         while IFS= read -r line; do :; done
@@ -650,7 +650,7 @@ struct MacNodeHostWorkerTests {
             ($0, Optional("inherited"))
         })
         let script = """
-        test "$(env | grep -Ec '^(AUROTRONE_)?CUA_DRIVER_')" = 0 || exit 41
+        test "$(env | grep -Ec '^(MAX_)?CUA_DRIVER_')" = 0 || exit 41
         printf '%s\\n' '{"type":"ready","version":"test","manifest":{"caps":[],"commands":[],\
         "pathEnv":"/usr/bin:/bin"},"inventory":{"skills":null,"pluginTools":[]}}'
         while IFS= read -r line; do :; done
@@ -670,7 +670,7 @@ extension MacNodeHostWorkerTests {
     func `worker cancellation settles when the child suppresses its result`(cancelThroughTask: Bool) async throws {
         let worker = MacNodeHostWorker(session: GatewayNodeSession())
         let marker = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-worker-cancel-\(UUID().uuidString)")
+            .appendingPathComponent("max-worker-cancel-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: marker) }
         let script = """
         printf '%s\\n' '{"type":"ready","version":"test","manifest":{"caps":["terminal"],\
@@ -814,7 +814,7 @@ extension MacNodeHostWorkerTests {
 
     @Test func `worker deinit terminates its owned process`() async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-worker-deinit-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-worker-deinit-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let pidFile = directory.appendingPathComponent("worker.pid")
         defer {
@@ -888,7 +888,7 @@ extension MacNodeHostWorkerTests {
             hosting: Task<Bool, Never>,
             stop: Task<Void, Never>)?>(initialState: nil)
         let observer = NotificationCenter.default.addObserver(
-            forName: .aurotroneNodeHostHostingChanged,
+            forName: .maxNodeHostHostingChanged,
             object: worker,
             queue: nil)
         { _ in
@@ -914,7 +914,7 @@ extension MacNodeHostWorkerTests {
 
     @Test func `stop waits for the worker leader and reaps its descendants`() async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("aurotrone-worker-stop-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("max-worker-stop-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let leaderPIDFile = directory.appendingPathComponent("leader.pid")
         let descendantPIDFile = directory.appendingPathComponent("descendant.pid")

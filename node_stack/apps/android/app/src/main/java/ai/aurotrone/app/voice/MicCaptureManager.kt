@@ -1,12 +1,12 @@
-package ai.aurotrone.app.voice
+package ai.max.app.voice
 
-import ai.aurotrone.app.asJsonStringOrNull
-import ai.aurotrone.app.gateway.ChatSendAck
-import ai.aurotrone.app.hasPermission
-import ai.aurotrone.app.i18n.NativeText
-import ai.aurotrone.app.i18n.nativeText
-import ai.aurotrone.app.i18n.resolveNativeText
-import ai.aurotrone.app.node.parseJsonParamsObject
+import ai.max.app.asJsonStringOrNull
+import ai.max.app.gateway.ChatSendAck
+import ai.max.app.hasPermission
+import ai.max.app.i18n.NativeText
+import ai.max.app.i18n.nativeText
+import ai.max.app.i18n.resolveNativeText
+import ai.max.app.node.parseJsonParamsObject
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context

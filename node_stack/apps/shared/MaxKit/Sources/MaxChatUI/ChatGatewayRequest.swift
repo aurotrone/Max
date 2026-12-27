@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneKit
-import AurotroneProtocol
+import MaxKit
+import MaxProtocol
 
-public struct AurotroneChatGatewayRequest: Sendable, Equatable {
+public struct MaxChatGatewayRequest: Sendable, Equatable {
     public let method: String
     public let params: [String: AnyCodable]
     public let timeoutMs: Double
@@ -14,7 +14,7 @@ public struct AurotroneChatGatewayRequest: Sendable, Equatable {
     }
 }
 
-public enum AurotroneChatSessionUnreadPatch: Sendable, Equatable {
+public enum MaxChatSessionUnreadPatch: Sendable, Equatable {
     case markUnread
     case read
     case automaticRead(expectedMarkedUnreadAt: Double?)
@@ -34,12 +34,12 @@ public enum AurotroneChatSessionUnreadPatch: Sendable, Equatable {
     }
 }
 
-public enum AurotroneChatSessionTargetPolicy: Sendable {
+public enum MaxChatSessionTargetPolicy: Sendable {
     case preserveBareKeys
     case scopeBareKeysToSelectedAgent
 }
 
-public struct AurotroneChatSessionTarget: Sendable, Hashable {
+public struct MaxChatSessionTarget: Sendable, Hashable {
     public let sessionKey: String
     public let agentID: String?
 
@@ -52,13 +52,13 @@ public struct AurotroneChatSessionTarget: Sendable, Hashable {
         _ rawSessionKey: String,
         selectedAgentID: String?,
         overrideAgentID: String? = nil,
-        policy: AurotroneChatSessionTargetPolicy) -> Self
+        policy: MaxChatSessionTargetPolicy) -> Self
     {
         let sessionKey = rawSessionKey.trimmingCharacters(in: .whitespacesAndNewlines)
         let selected = selectedAgentID?.trimmedNonEmpty?.lowercased()
         let override = overrideAgentID?.trimmedNonEmpty?.lowercased()
 
-        if AurotroneChatSessionKey.agentID(from: sessionKey) != nil {
+        if MaxChatSessionKey.agentID(from: sessionKey) != nil {
             return Self(sessionKey: sessionKey, agentID: override)
         }
         let lowercasedKey = sessionKey.lowercased()
@@ -81,25 +81,25 @@ public struct AurotroneChatSessionTarget: Sendable, Hashable {
     }
 }
 
-public enum AurotroneChatGatewayRequests {
+public enum MaxChatGatewayRequests {
     private static let defaultTimeoutMs: Double = 15000
     private static let mutationTimeoutMs: Double = 15000
     private static let archiveMutationTimeoutMs: Double = 10 * 60 * 1000
     private static let shortTimeoutMs: Double = 10000
     private static let compactionTimeoutMs: Double = 0
 
-    public static func agentsList(timeoutMs: Double = 15000) -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(method: "agents.list", timeoutMs: timeoutMs)
+    public static func agentsList(timeoutMs: Double = 15000) -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(method: "agents.list", timeoutMs: timeoutMs)
     }
 
-    public static func agentIdentity(agentID: String) -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static func agentIdentity(agentID: String) -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "agent.identity.get",
             params: ["agentId": AnyCodable(agentID.trimmingCharacters(in: .whitespacesAndNewlines))],
             timeoutMs: self.shortTimeoutMs)
     }
 
-    public static func modelsList(agentID: String?, sessionKey: String? = nil) -> AurotroneChatGatewayRequest {
+    public static func modelsList(agentID: String?, sessionKey: String? = nil) -> MaxChatGatewayRequest {
         var params: [String: AnyCodable] = [:]
         self.add(agentID, to: &params, key: "agentId")
         self.add(sessionKey, to: &params, key: "sessionKey")
@@ -107,34 +107,34 @@ public enum AurotroneChatGatewayRequests {
             params["view"] = AnyCodable("configured")
             params["includeDetails"] = AnyCodable(true)
         }
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "models.list",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func composerSkillsStatus(agentID: String?) -> AurotroneChatGatewayRequest {
+    public static func composerSkillsStatus(agentID: String?) -> MaxChatGatewayRequest {
         var params: [String: AnyCodable] = [:]
         self.add(agentID, to: &params, key: "agentId")
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "skills.status",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func composerConfigGet() -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(method: "config.get", timeoutMs: self.defaultTimeoutMs)
+    public static func composerConfigGet() -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(method: "config.get", timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func composerMcpAuthStatus() -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(method: "mcp.authStatus", timeoutMs: self.defaultTimeoutMs)
+    public static func composerMcpAuthStatus() -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(method: "mcp.authStatus", timeoutMs: self.defaultTimeoutMs)
     }
 
     public static func composerToolsEffective(
         sessionKey: String,
-        agentID: String?) -> AurotroneChatGatewayRequest
+        agentID: String?) -> MaxChatGatewayRequest
     {
-        AurotroneChatGatewayRequest(
+        MaxChatGatewayRequest(
             method: "tools.effective",
             params: self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey"),
             timeoutMs: self.defaultTimeoutMs)
@@ -144,12 +144,12 @@ public enum AurotroneChatGatewayRequests {
         sessionKey: String,
         agentID: String?,
         artifactId: String,
-        previewWidth: Int? = nil) -> AurotroneChatGatewayRequest
+        previewWidth: Int? = nil) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey")
         params["artifactId"] = AnyCodable(artifactId)
         if let previewWidth { params["previewWidth"] = AnyCodable(previewWidth) }
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "artifacts.download",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
@@ -159,11 +159,11 @@ public enum AurotroneChatGatewayRequests {
         sessionKey: String,
         fallbackAgentID: String?,
         includeSessionKey: Bool = false,
-        includeModels: Bool = true) -> AurotroneChatGatewayRequest
+        includeModels: Bool = true) -> MaxChatGatewayRequest
     {
         var params: [String: AnyCodable] = [:]
         self.add(
-            AurotroneChatSessionKey.agentID(from: sessionKey) ?? fallbackAgentID,
+            MaxChatSessionKey.agentID(from: sessionKey) ?? fallbackAgentID,
             to: &params,
             key: "agentId")
         if includeSessionKey {
@@ -172,18 +172,18 @@ public enum AurotroneChatGatewayRequests {
         if !includeModels {
             params["includeModels"] = AnyCodable(false)
         }
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "chat.metadata",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func questionList() -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(method: "question.list", timeoutMs: self.defaultTimeoutMs)
+    public static func questionList() -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(method: "question.list", timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func questionGet(id: String) -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static func questionGet(id: String) -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "question.get",
             params: ["id": AnyCodable(id)],
             timeoutMs: self.defaultTimeoutMs)
@@ -192,21 +192,21 @@ public enum AurotroneChatGatewayRequests {
     public static func resolveQuestion(
         id: String,
         answers: [String: [String]],
-        secretStoreAllowedHosts: [String]? = nil) -> AurotroneChatGatewayRequest
+        secretStoreAllowedHosts: [String]? = nil) -> MaxChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "id": AnyCodable(id),
             "answers": AnyCodable(["answers": answers]),
         ]
         params["secretStoreAllowedHosts"] = secretStoreAllowedHosts.map(AnyCodable.init)
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "question.resolve",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
     }
 
-    public static func cancelQuestion(id: String) -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static func cancelQuestion(id: String) -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "question.resolve",
             params: [
                 "id": AnyCodable(id),
@@ -227,7 +227,7 @@ public enum AurotroneChatGatewayRequests {
         includeDerivedTitles: Bool = false,
         offset: Int? = nil,
         configuredAgentsOnly: Bool? = nil,
-        timeoutMs: Double = 15000) -> AurotroneChatGatewayRequest
+        timeoutMs: Double = 15000) -> MaxChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "includeGlobal": AnyCodable(includeGlobal),
@@ -244,20 +244,20 @@ public enum AurotroneChatGatewayRequests {
         if archived {
             params["archived"] = AnyCodable(true)
         }
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.list",
             params: params,
             timeoutMs: timeoutMs)
     }
 
-    public static func sessionGroupsList() -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static func sessionGroupsList() -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "sessions.groups.list",
             timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func sessionGroupsPut(names: [String]) -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static func sessionGroupsPut(names: [String]) -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "sessions.groups.put",
             params: ["names": AnyCodable(names)],
             timeoutMs: self.mutationTimeoutMs)
@@ -265,9 +265,9 @@ public enum AurotroneChatGatewayRequests {
 
     public static func sessionGroupsRename(
         name: String,
-        to: String) -> AurotroneChatGatewayRequest
+        to: String) -> MaxChatGatewayRequest
     {
-        AurotroneChatGatewayRequest(
+        MaxChatGatewayRequest(
             method: "sessions.groups.rename",
             params: [
                 "name": AnyCodable(name),
@@ -276,8 +276,8 @@ public enum AurotroneChatGatewayRequests {
             timeoutMs: self.mutationTimeoutMs)
     }
 
-    public static func sessionGroupsDelete(name: String) -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static func sessionGroupsDelete(name: String) -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "sessions.groups.delete",
             params: ["name": AnyCodable(name)],
             timeoutMs: self.mutationTimeoutMs)
@@ -291,7 +291,7 @@ public enum AurotroneChatGatewayRequests {
         worktree: Bool?,
         worktreeBaseRef: String? = nil,
         category: String? = nil,
-        cwd: String? = nil) -> AurotroneChatGatewayRequest
+        cwd: String? = nil) -> MaxChatGatewayRequest
     {
         var params = ["key": AnyCodable(key)]
         self.add(cwd, to: &params, key: "cwd")
@@ -301,7 +301,7 @@ public enum AurotroneChatGatewayRequests {
         self.add(parentSessionKey, to: &params, key: "parentSessionKey", trim: false)
         params["worktree"] = worktree.map(AnyCodable.init)
         self.add(worktreeBaseRef, to: &params, key: "worktreeBaseRef")
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.create",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
@@ -311,11 +311,11 @@ public enum AurotroneChatGatewayRequests {
         sessionKey: String,
         agentID: String?,
         runID: String,
-        requestTimeoutMs: Int = 10000) -> AurotroneChatGatewayRequest
+        requestTimeoutMs: Int = 10000) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey")
         params["runId"] = AnyCodable(runID)
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "chat.abort",
             params: params,
             timeoutMs: Double(requestTimeoutMs))
@@ -324,13 +324,13 @@ public enum AurotroneChatGatewayRequests {
     public static func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: AurotroneChatSessionSettingsPatch,
+        patch: MaxChatSessionSettingsPatch,
         supportsSessionSettingsContract: Bool,
-        supportsSessionSettingsCAS: Bool) throws -> AurotroneChatGatewayRequest
+        supportsSessionSettingsCAS: Bool) throws -> MaxChatGatewayRequest
     {
         guard !patch.requiresSessionSettingsContract || supportsSessionSettingsContract,
               !patch.requiresSessionSettingsCAS || supportsSessionSettingsCAS
-        else { throw AurotroneChatTransportSendError.notDispatched }
+        else { throw MaxChatTransportSendError.notDispatched }
         return self.patchSessionSettings(
             sessionKey: sessionKey,
             agentID: agentID,
@@ -351,16 +351,16 @@ public enum AurotroneChatGatewayRequests {
         sessionKey: String,
         agentID: String?,
         expectedSessionID: String? = nil,
-        expectedPermissionMode: AurotroneChatPermissionMode?? = nil,
-        expectedToolOverrides: AurotroneChatSessionToolOverrides?? = nil,
+        expectedPermissionMode: MaxChatPermissionMode?? = nil,
+        expectedToolOverrides: MaxChatSessionToolOverrides?? = nil,
         model: String?? = nil,
         thinkingLevel: String?? = nil,
-        fastMode: AurotroneChatFastMode?? = nil,
+        fastMode: MaxChatFastMode?? = nil,
         verboseLevel: String?? = nil,
-        permissionMode: AurotroneChatPermissionMode?? = nil,
-        toolOverrides: AurotroneChatSessionToolOverrides?? = nil,
+        permissionMode: MaxChatPermissionMode?? = nil,
+        toolOverrides: MaxChatSessionToolOverrides?? = nil,
         supportsSessionSettingsContract: Bool = false,
-        supportsSessionSettingsCAS: Bool = false) -> AurotroneChatGatewayRequest
+        supportsSessionSettingsCAS: Bool = false) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID)
         params["model"] = self.patchValue(model)
@@ -376,13 +376,13 @@ public enum AurotroneChatGatewayRequests {
             params["expectedToolOverrides"] = self.patchValue(expectedToolOverrides, encode: self.toolOverridesValue)
             params["expectedPermissionMode"] = self.patchValue(expectedPermissionMode) { AnyCodable($0.rawValue) }
         }
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.patch",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
     }
 
-    private static func fastModeValue(_ mode: AurotroneChatFastMode) -> AnyCodable {
+    private static func fastModeValue(_ mode: MaxChatFastMode) -> AnyCodable {
         switch mode {
         case .off: AnyCodable(false)
         case .on: AnyCodable(true)
@@ -391,7 +391,7 @@ public enum AurotroneChatGatewayRequests {
         }
     }
 
-    private static func toolOverridesValue(_ overrides: AurotroneChatSessionToolOverrides) -> AnyCodable {
+    private static func toolOverridesValue(_ overrides: MaxChatSessionToolOverrides) -> AnyCodable {
         var value: [String: AnyCodable] = [:]
         if let webSearch = overrides.webSearch {
             value["webSearch"] = AnyCodable(webSearch)
@@ -417,8 +417,8 @@ public enum AurotroneChatGatewayRequests {
         color: String?? = nil,
         pinned: Bool?,
         archived: Bool?,
-        snoozedUntil: AurotroneChatSnoozePatch? = nil,
-        unreadPatch: AurotroneChatSessionUnreadPatch?) -> AurotroneChatGatewayRequest
+        snoozedUntil: MaxChatSnoozePatch? = nil,
+        unreadPatch: MaxChatSessionUnreadPatch?) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID)
         self.add(expectedSessionID, to: &params, key: "expectedSessionId")
@@ -446,7 +446,7 @@ public enum AurotroneChatGatewayRequests {
         case nil:
             break
         }
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.patch",
             params: params,
             timeoutMs: archived == true ? self.archiveMutationTimeoutMs : self.mutationTimeoutMs)
@@ -454,11 +454,11 @@ public enum AurotroneChatGatewayRequests {
 
     public static func deleteSession(
         sessionKey: String,
-        agentID: String?) -> AurotroneChatGatewayRequest
+        agentID: String?) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID)
         params["deleteTranscript"] = AnyCodable(true)
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.delete",
             params: params,
             timeoutMs: self.archiveMutationTimeoutMs)
@@ -467,7 +467,7 @@ public enum AurotroneChatGatewayRequests {
     public static func forkSession(
         parentSessionKey: String,
         agentID: String?,
-        fromLastCompleted: Bool = false) -> AurotroneChatGatewayRequest
+        fromLastCompleted: Bool = false) -> MaxChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "parentSessionKey": AnyCodable(parentSessionKey),
@@ -477,7 +477,7 @@ public enum AurotroneChatGatewayRequests {
             params["forkFrom"] = AnyCodable("last-completed")
         }
         self.add(agentID, to: &params, key: "agentId")
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.create",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
@@ -486,14 +486,14 @@ public enum AurotroneChatGatewayRequests {
     public static func rewindSession(
         sessionKey: String,
         agentID: String?,
-        entryId: String) -> AurotroneChatGatewayRequest
+        entryId: String) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(
             sessionKey: sessionKey,
             agentID: agentID,
             key: "sessionKey")
         self.add(entryId, to: &params, key: "entryId")
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.rewind",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
@@ -502,14 +502,14 @@ public enum AurotroneChatGatewayRequests {
     public static func forkAtMessage(
         sessionKey: String,
         agentID: String?,
-        entryId: String) -> AurotroneChatGatewayRequest
+        entryId: String) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(
             sessionKey: sessionKey,
             agentID: agentID,
             key: "sessionKey")
         self.add(entryId, to: &params, key: "entryId")
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.fork",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
@@ -517,13 +517,13 @@ public enum AurotroneChatGatewayRequests {
 
     public static func listSessionBranches(
         sessionKey: String,
-        agentID: String?) -> AurotroneChatGatewayRequest
+        agentID: String?) -> MaxChatGatewayRequest
     {
         let params = self.sessionParams(
             sessionKey: sessionKey,
             agentID: agentID,
             key: "sessionKey")
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.branches.list",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
@@ -532,30 +532,30 @@ public enum AurotroneChatGatewayRequests {
     public static func switchSessionBranch(
         sessionKey: String,
         agentID: String?,
-        leafEntryId: String) -> AurotroneChatGatewayRequest
+        leafEntryId: String) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(
             sessionKey: sessionKey,
             agentID: agentID,
             key: "sessionKey")
         self.add(leafEntryId, to: &params, key: "leafEntryId")
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.branches.switch",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
     }
 
-    public static func subscribeSessions(timeoutMs: Double = 10000) -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static func subscribeSessions(timeoutMs: Double = 10000) -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "sessions.subscribe",
             timeoutMs: timeoutMs)
     }
 
     public static func setSessionObserverVisibility(
         _ visible: Bool,
-        timeoutMs: Double = 10000) -> AurotroneChatGatewayRequest
+        timeoutMs: Double = 10000) -> MaxChatGatewayRequest
     {
-        AurotroneChatGatewayRequest(
+        MaxChatGatewayRequest(
             method: "sessions.observer.visibility",
             params: ["visible": AnyCodable(visible)],
             timeoutMs: timeoutMs)
@@ -563,9 +563,9 @@ public enum AurotroneChatGatewayRequests {
 
     public static func subscribeSessionMessages(
         sessionKey: String,
-        agentID: String?) -> AurotroneChatGatewayRequest
+        agentID: String?) -> MaxChatGatewayRequest
     {
-        AurotroneChatGatewayRequest(
+        MaxChatGatewayRequest(
             method: "sessions.messages.subscribe",
             params: self.sessionParams(sessionKey: sessionKey, agentID: agentID),
             timeoutMs: self.shortTimeoutMs)
@@ -573,9 +573,9 @@ public enum AurotroneChatGatewayRequests {
 
     public static func resetSession(
         sessionKey: String,
-        agentID: String?) -> AurotroneChatGatewayRequest
+        agentID: String?) -> MaxChatGatewayRequest
     {
-        AurotroneChatGatewayRequest(
+        MaxChatGatewayRequest(
             method: "sessions.reset",
             params: self.sessionParams(sessionKey: sessionKey, agentID: agentID),
             timeoutMs: self.shortTimeoutMs)
@@ -584,18 +584,18 @@ public enum AurotroneChatGatewayRequests {
     public static func compactSession(
         sessionKey: String,
         agentID: String?,
-        maxLines: Int? = nil) -> AurotroneChatGatewayRequest
+        maxLines: Int? = nil) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID)
         params["maxLines"] = maxLines.map(AnyCodable.init)
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "sessions.compact",
             params: params,
             timeoutMs: self.compactionTimeoutMs)
     }
 
-    public static func sessionPreview(sessionKey: String) -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static func sessionPreview(sessionKey: String) -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "sessions.preview",
             params: ["keys": AnyCodable([sessionKey]), "limit": AnyCodable(6), "maxChars": AnyCodable(1200)],
             timeoutMs: 4000)
@@ -604,12 +604,12 @@ public enum AurotroneChatGatewayRequests {
     public static func fullMessage(
         sessionKey: String,
         agentID: String?,
-        messageID: String) -> AurotroneChatGatewayRequest
+        messageID: String) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey")
         params["messageId"] = AnyCodable(messageID)
         params["maxChars"] = AnyCodable(500_000)
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "chat.message.get",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
@@ -623,7 +623,7 @@ public enum AurotroneChatGatewayRequests {
         inputRunIDs: [String]? = nil,
         cursor: String? = nil,
         maxBytes: Int? = nil,
-        timeoutMs: Int? = nil) -> AurotroneChatGatewayRequest
+        timeoutMs: Int? = nil) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey")
         params["limit"] = limit.map(AnyCodable.init)
@@ -633,14 +633,14 @@ public enum AurotroneChatGatewayRequests {
         if let inputRunIDs, !inputRunIDs.isEmpty {
             params["inputRunIds"] = AnyCodable(inputRunIDs)
         }
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "chat.history",
             params: params,
             timeoutMs: timeoutMs.map(Double.init) ?? self.defaultTimeoutMs)
     }
 
-    public static func reactionsList(sessionKey: String, agentID: String?) -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static func reactionsList(sessionKey: String, agentID: String?) -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "session.reactions.list",
             params: self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey"),
             timeoutMs: self.defaultTimeoutMs)
@@ -651,27 +651,27 @@ public enum AurotroneChatGatewayRequests {
         agentID: String?,
         messageID: String,
         emoji: String,
-        remove: Bool) -> AurotroneChatGatewayRequest
+        remove: Bool) -> MaxChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey")
         params["messageId"] = AnyCodable(messageID)
         params["emoji"] = AnyCodable(emoji)
         params["remove"] = AnyCodable(remove)
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "session.reactions.set",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
     }
 
     /// Replaces the set of sessions whose PRs this connection watches (src/gateway/server-methods/control-ui.ts).
-    public static func sessionPullRequestsSubscribe(sessionKeys: [String]) -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static func sessionPullRequestsSubscribe(sessionKeys: [String]) -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "controlUi.sessionPullRequests.subscribe",
             params: ["sessionKeys": AnyCodable(sessionKeys)],
             timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func progressCardGet(sessionKey: String, agentID: String?) -> AurotroneChatGatewayRequest {
+    public static func progressCardGet(sessionKey: String, agentID: String?) -> MaxChatGatewayRequest {
         self.progressCardRequest("progressCard.get", sessionKey: sessionKey, agentID: agentID)
     }
 
@@ -679,7 +679,7 @@ public enum AurotroneChatGatewayRequests {
     public static func progressCardClear(
         sessionKey: String,
         agentID: String?,
-        expectedRevision: Int) -> AurotroneChatGatewayRequest
+        expectedRevision: Int) -> MaxChatGatewayRequest
     {
         self.progressCardRequest(
             "progressCard.put",
@@ -691,7 +691,7 @@ public enum AurotroneChatGatewayRequests {
     public static func progressCardRefresh(
         sessionKey: String,
         agentID: String?,
-        idempotencyKey: String) -> AurotroneChatGatewayRequest
+        idempotencyKey: String) -> MaxChatGatewayRequest
     {
         self.progressCardRequest(
             "progressCard.refresh",
@@ -704,9 +704,9 @@ public enum AurotroneChatGatewayRequests {
         _ method: String,
         sessionKey: String,
         agentID: String?,
-        extra: [String: AnyCodable] = [:]) -> AurotroneChatGatewayRequest
+        extra: [String: AnyCodable] = [:]) -> MaxChatGatewayRequest
     {
-        let target = AurotroneChatSessionTarget.resolve(
+        let target = MaxChatSessionTarget.resolve(
             sessionKey,
             selectedAgentID: nil,
             overrideAgentID: agentID,
@@ -714,10 +714,10 @@ public enum AurotroneChatGatewayRequests {
         var params = extra
         params["sessionKey"] = AnyCodable(target.sessionKey)
         // Released gateways reject extra fields; qualified keys already carry their owner.
-        if target.agentID != AurotroneChatSessionKey.agentID(from: target.sessionKey)?.lowercased() {
+        if target.agentID != MaxChatSessionKey.agentID(from: target.sessionKey)?.lowercased() {
             self.add(target.agentID, to: &params, key: "agentId")
         }
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: method,
             params: params,
             timeoutMs: self.defaultTimeoutMs)
@@ -725,17 +725,17 @@ public enum AurotroneChatGatewayRequests {
 
     public static func commandsList(
         sessionKey: String?,
-        fallbackAgentID: String?) -> AurotroneChatGatewayRequest
+        fallbackAgentID: String?) -> MaxChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "scope": AnyCodable("text"),
             "includeArgs": AnyCodable(true),
         ]
         self.add(
-            sessionKey.flatMap(AurotroneChatSessionKey.agentID) ?? fallbackAgentID,
+            sessionKey.flatMap(MaxChatSessionKey.agentID) ?? fallbackAgentID,
             to: &params,
             key: "agentId")
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "commands.list",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
@@ -745,18 +745,18 @@ public enum AurotroneChatGatewayRequests {
         sessionKey: String,
         agentID: String?,
         expectedSessionRoutingContract: String?,
-        expectedSessionSettings: AurotroneChatSessionSettingsExpectation? = nil,
+        expectedSessionSettings: MaxChatSessionSettingsExpectation? = nil,
         supportsSessionSettingsCAS: Bool = false,
-        queueMode: AurotroneChatQueueMode? = nil,
+        queueMode: MaxChatQueueMode? = nil,
         message: String,
         thinking: String?,
         idempotencyKey: String,
-        attachments: [AurotroneChatAttachmentPayload],
+        attachments: [MaxChatAttachmentPayload],
         useTalkSettings: Bool = false,
         runTimeoutMs: Int? = nil,
         requestTimeoutMs: Int? = nil,
         replyToId: String? = nil,
-        mentions: [AurotroneChatHumanMention] = []) -> AurotroneChatGatewayRequest
+        mentions: [MaxChatHumanMention] = []) -> MaxChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "sessionKey": AnyCodable(sessionKey),
@@ -796,13 +796,13 @@ public enum AurotroneChatGatewayRequests {
             }
             params["attachments"] = AnyCodable(encoded)
         }
-        return AurotroneChatGatewayRequest(
+        return MaxChatGatewayRequest(
             method: "chat.send",
             params: params,
             timeoutMs: Double(requestTimeoutMs ?? self.sendTimeoutMs(attachments)))
     }
 
-    private static func sendTimeoutMs(_ attachments: [AurotroneChatAttachmentPayload]) -> Int {
+    private static func sendTimeoutMs(_ attachments: [MaxChatAttachmentPayload]) -> Int {
         // Admission includes audio transcription; zero waits until the
         // captured connection closes, the caller cancels, or the ACK arrives.
         if attachments.contains(where: { $0.mimeType.lowercased().hasPrefix("audio/") }) { return 0 }
@@ -814,9 +814,9 @@ public enum AurotroneChatGatewayRequests {
     public static func agentWait(
         runID: String,
         timeoutMs: Int,
-        requestGraceMs: Int = 5000) -> AurotroneChatGatewayRequest
+        requestGraceMs: Int = 5000) -> MaxChatGatewayRequest
     {
-        AurotroneChatGatewayRequest(
+        MaxChatGatewayRequest(
             method: "agent.wait",
             params: [
                 "runId": AnyCodable(runID),
@@ -825,8 +825,8 @@ public enum AurotroneChatGatewayRequests {
             timeoutMs: Double(timeoutMs + requestGraceMs))
     }
 
-    public static func health(timeoutMs: Int) -> AurotroneChatGatewayRequest {
-        AurotroneChatGatewayRequest(
+    public static func health(timeoutMs: Int) -> MaxChatGatewayRequest {
+        MaxChatGatewayRequest(
             method: "health",
             timeoutMs: Double(max(1, timeoutMs)))
     }
@@ -863,7 +863,7 @@ public enum AurotroneChatGatewayRequests {
 
 extension GatewayNodeSession {
     public func request(
-        _ request: AurotroneChatGatewayRequest,
+        _ request: MaxChatGatewayRequest,
         ifCurrentRoute expectedRoute: GatewayNodeSessionRoute? = nil,
         distinguishPreDispatchRouteChange: Bool = false,
         reportSocketLoss: Bool = false) async throws -> Data

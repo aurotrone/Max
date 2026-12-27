@@ -1,7 +1,7 @@
 import AppKit
 import Observation
-import AurotroneDiscovery
-import AurotroneKit
+import MaxDiscovery
+import MaxKit
 import SwiftUI
 
 struct ConnectionSettingsView: View {
@@ -13,7 +13,7 @@ struct ConnectionSettingsView: View {
     @State private var localHostingError: String?
     @State private var remoteStatus: RemoteStatus = .idle
     @State private var showConnectionEditor = false
-    @State private var openAuroID: AurotroneIDSettingsModel
+    @State private var openAuroID: MaxIDSettingsModel
     private let isPreview = ProcessInfo.processInfo.isPreview
     private var isNixMode: Bool {
         ProcessInfo.processInfo.isNixMode
@@ -26,7 +26,7 @@ struct ConnectionSettingsView: View {
     init(
         state: AppState,
         isActive: Bool = true,
-        openAuroID: AurotroneIDSettingsModel = AurotroneIDSettingsModel(),
+        openAuroID: MaxIDSettingsModel = MaxIDSettingsModel(),
         gatewayDiscovery: GatewayDiscoveryModel = GatewayDiscoveryModel(localDisplayName: InstanceIdentity.displayName))
     {
         self.state = state
@@ -38,8 +38,8 @@ struct ConnectionSettingsView: View {
     var body: some View {
         Form {
             self.statusSection
-            if MacAurotroneIDFeature.isEnabled, let presentation = self.openAuroID.presentation(state: self.state) {
-                AurotroneIDSettingsSection(presentation: presentation, model: self.openAuroID)
+            if MacMaxIDFeature.isEnabled, let presentation = self.openAuroID.presentation(state: self.state) {
+                MaxIDSettingsSection(presentation: presentation, model: self.openAuroID)
             }
             self.gatewayModeSection
 
@@ -169,8 +169,8 @@ struct ConnectionSettingsView: View {
         case .local:
             if let failure = self.gatewayManager.lastFailureReason { return failure }
             return self.gatewayManager.installation == .external
-                ? "Aurotrone connects to an independently managed Gateway on this Mac."
-                : "Aurotrone starts and monitors the Gateway on this Mac."
+                ? "Max connects to an independently managed Gateway on this Mac."
+                : "Max starts and monitors the Gateway on this Mac."
         case .remote:
             let target = self.state.remoteTransport == .ssh ? self.state.remoteTarget : self.state.remoteUrl
             let trimmed = target.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -210,7 +210,7 @@ struct ConnectionSettingsView: View {
         if self.protectedTokenFailure != nil {
             if let readiness = self.additionalReadinessFailure { Text(readiness).foregroundStyle(.secondary) }
             HStack(alignment: .lastTextBaseline, spacing: 3) {
-                Text(String(localized: "Aurotrone can't connect because this app can't read its saved sign-in details."))
+                Text(String(localized: "Max can't connect because this app can't read its saved sign-in details."))
                     .foregroundStyle(.secondary)
                 StatusHelpLink(title: Text(ControlChannel.tokenHelpTitle), destination: ControlChannel.tokenHelpURL)
                     .fixedSize()
@@ -245,7 +245,7 @@ struct ConnectionSettingsView: View {
                     .labelsHidden()
                         .fixedSize()
             } label: {
-                Text("Aurotrone runs")
+                Text("Max runs")
                 Text("Own a Gateway on this Mac, or attach to one on another host.")
             }
         } header: {
@@ -435,7 +435,7 @@ struct ConnectionSettingsView: View {
     private var dashboardSettingsSection: some View {
         Section {
             LabeledContent {
-                Button("Open Aurotrone Settings…") { AppNavigationActions.openSettings() }
+                Button("Open Max Settings…") { AppNavigationActions.openSettings() }
             } label: {
                 Text("App settings")
                 Text("""
@@ -511,7 +511,7 @@ extension ConnectionSettingsView {
         let alert = NSAlert()
         alert.messageText = "Log file not found"
         alert.informativeText = """
-        Looked for aurotrone logs in /tmp/aurotrone/.
+        Looked for max logs in /tmp/max/.
         Run a health check or send a message to generate activity, then try again.
         """
         alert.alertStyle = .informational

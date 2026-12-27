@@ -3,7 +3,7 @@ import Foundation
 import Testing
 import UIKit
 import XCTest
-@testable import Aurotrone
+@testable import Max
 
 @MainActor
 struct LocationAuthorizationWaitTests {

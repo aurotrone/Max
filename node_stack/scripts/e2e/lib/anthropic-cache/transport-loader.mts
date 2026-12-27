@@ -1,4 +1,4 @@
-import type { StreamFn, StreamFunction } from "@aurotrone/ai";
+import type { StreamFn, StreamFunction } from "@max/ai";
 
 export type AnthropicStreamFn = StreamFunction<"anthropic-messages">;
 
@@ -10,7 +10,7 @@ type AnthropicProviderInternals = {
 type AnthropicProviderImporter = () => Promise<AnthropicProviderInternals>;
 
 type AnthropicTransportImporter = () => Promise<
-  Pick<typeof import("@aurotrone/ai/transports"), "createAnthropicMessagesTransportStreamFn">
+  Pick<typeof import("@max/ai/transports"), "createAnthropicMessagesTransportStreamFn">
 >;
 
 function isMissingTransportExport(error: unknown): boolean {
@@ -18,13 +18,13 @@ function isMissingTransportExport(error: unknown): boolean {
     error instanceof Error &&
     "code" in error &&
     error.code === "ERR_PACKAGE_PATH_NOT_EXPORTED" &&
-    error.message.includes("@aurotrone/ai") &&
+    error.message.includes("@max/ai") &&
     error.message.includes("transports")
   );
 }
 
 export async function loadAnthropicTransportStream(
-  importer: AnthropicTransportImporter = () => import("@aurotrone/ai/transports"),
+  importer: AnthropicTransportImporter = () => import("@max/ai/transports"),
 ): Promise<StreamFn | undefined> {
   try {
     const module = await importer();
@@ -38,7 +38,7 @@ export async function loadAnthropicTransportStream(
 }
 
 export async function loadAnthropicProviderInternals(
-  importer: AnthropicProviderImporter = () => import("@aurotrone/ai/internal/anthropic"),
+  importer: AnthropicProviderImporter = () => import("@max/ai/internal/anthropic"),
 ): Promise<Required<AnthropicProviderInternals>> {
   const module = await importer();
   if (typeof module.streamAnthropic !== "function") {

@@ -1,6 +1,6 @@
 import Foundation
-import AurotroneKit
-import AurotroneNativeState
+import MaxKit
+import MaxNativeState
 import OSLog
 
 @MainActor
@@ -9,8 +9,8 @@ enum ClientCredentialStartup {
     static let maintenanceRetryInterval: Duration = .milliseconds(500)
     static let maintenanceRetryLimit = 120
     private static let credentialBusyDiagnostic =
-        "Another Aurotrone process is using the local client credentials."
-    private static let logger = Logger(subsystem: "ai.aurotrone", category: "credentials")
+        "Another Max process is using the local client credentials."
+    private static let logger = Logger(subsystem: "ai.max", category: "credentials")
 
     static func admitAppRoots(
         identityRoot: URL,
@@ -23,7 +23,7 @@ enum ClientCredentialStartup {
                 try Task.checkCancellation()
                 try await self.admitAppRootsOnce(identityRoot: identityRoot, executionRoot: executionRoot)
                 return
-            } catch let busy as AurotroneNativeStateError
+            } catch let busy as MaxNativeStateError
                 where busy.isStateOwnerBusy && waits < self.maintenanceRetryLimit
             {
                 if waits == 0 {
@@ -40,14 +40,14 @@ enum ClientCredentialStartup {
         do {
             try DeviceCredentialAccess.prepareAppRoots(identityRoot: identityRoot, executionRoot: executionRoot)
         } catch let source as VersionedCredentialSource {
-            let identity = try AurotroneClientCredentialStore.canonicalPath(identityRoot)
-            let database = URL(fileURLWithPath: identity).appendingPathComponent("state/aurotrone.sqlite")
+            let identity = try MaxClientCredentialStore.canonicalPath(identityRoot)
+            let database = URL(fileURLWithPath: identity).appendingPathComponent("state/max.sqlite")
             guard BundledRuntime.isBundledApp, source.databaseURL.path == database.path,
-                  try identity != AurotroneClientCredentialStore.canonicalPath(executionRoot) else { throw source }
+                  try identity != MaxClientCredentialStore.canonicalPath(executionRoot) else { throw source }
             // Native custody has unwound. Doctor verifies shared ownership before migrating this root.
             try await self.prepare(
                 root: identityRoot,
-                configURL: identityRoot.appendingPathComponent("aurotrone.json"),
+                configURL: identityRoot.appendingPathComponent("max.json"),
                 legacyIdentity: true)
             try DeviceCredentialAccess.prepareAppRoots(identityRoot: identityRoot, executionRoot: executionRoot)
         }
@@ -73,9 +73,9 @@ enum ClientCredentialStartup {
         try Task.checkCancellation()
         let runtime = try BundledRuntime.resolve(bundle: bundle)
         var childEnvironment = environment.merging(runtime.environment) { _, bundled in bundled }
-        childEnvironment["AUROTRONE_PROFILE"] = profile.name ?? "default"
-        childEnvironment["AUROTRONE_STATE_DIR"] = root.path
-        childEnvironment["AUROTRONE_CONFIG_PATH"] = configURL.path
+        childEnvironment["MAX_PROFILE"] = profile.name ?? "default"
+        childEnvironment["MAX_STATE_DIR"] = root.path
+        childEnvironment["MAX_CONFIG_PATH"] = configURL.path
         let command = profile.localCLICommand(
             prefix: runtime.cliCommand,
             arguments: ["doctor", "--client-credentials"] + (legacyIdentity ? ["macos-identity"] : []) +
@@ -98,11 +98,11 @@ enum ClientCredentialStartup {
                 throw invalidConfig
             }
             if !result.timedOut, result.stderr.contains(Self.credentialBusyDiagnostic) {
-                throw AurotroneNativeStateError(
+                throw MaxNativeStateError(
                     "Could not prepare local client credentials. " + Self.credentialBusyDiagnostic,
                     code: .busy)
             }
-            throw AurotroneNativeStateError("Could not prepare local client credentials. " + detail.suffix(4000))
+            throw MaxNativeStateError("Could not prepare local client credentials. " + detail.suffix(4000))
         }
     }
 

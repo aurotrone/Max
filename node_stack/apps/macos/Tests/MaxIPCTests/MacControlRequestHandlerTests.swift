@@ -1,8 +1,8 @@
 import Foundation
-import AurotroneIPC
-import AurotroneNativeState
+import MaxIPC
+import MaxNativeState
 import Testing
-@testable import Aurotrone
+@testable import Max
 
 @Suite(.serialized)
 @MainActor

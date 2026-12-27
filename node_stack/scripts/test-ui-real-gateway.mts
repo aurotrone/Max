@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createPrebuiltUiE2eVitestConfig } from "../test/vitest/vitest.ui-e2e-prebuilt.config.ts";
 import { isDirectRunUrl } from "./lib/direct-run.mjs";
 import {
@@ -24,10 +24,10 @@ export async function runRealGatewayUiTests(
 ): Promise<number> {
   const config = createPrebuiltUiE2eVitestConfig(env, []);
   const workers = config.test!.maxWorkers;
-  const runDesktop = env.AUROTRONE_UI_E2E_RUN_DESKTOP === "true";
-  const desktopEnv: NodeJS.ProcessEnv = { ...env, AUROTRONE_VITEST_MAX_WORKERS: "1" };
-  delete desktopEnv.AUROTRONE_VITEST_INCLUDE_FILE;
-  delete desktopEnv.AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE;
+  const runDesktop = env.MAX_UI_E2E_RUN_DESKTOP === "true";
+  const desktopEnv: NodeJS.ProcessEnv = { ...env, MAX_VITEST_MAX_WORKERS: "1" };
+  delete desktopEnv.MAX_VITEST_INCLUDE_FILE;
+  delete desktopEnv.MAX_VITEST_POST_SHARD_INCLUDE_FILE;
   let receivedSignal: NodeJS.Signals | undefined;
   let compiledWorkers: VitestWorkerRun | undefined;
   const onSignal = (signal: NodeJS.Signals) => {
@@ -40,7 +40,7 @@ export async function runRealGatewayUiTests(
         config: configPath,
         env: childEnv,
         watchMode: false,
-        ...(env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH?.trim()
+        ...(env.MAX_VITEST_FS_MODULE_CACHE_PATH?.trim()
           ? {}
           : { cacheAssignment: { kind: "scheduler" as const, root: resolveVitestCacheRoot(env) } }),
       },
@@ -116,7 +116,7 @@ export async function runRealGatewayUiTests(
   if (!runDesktop) {
     return vitest();
   }
-  if (workers !== 2 || env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH?.trim()) {
+  if (workers !== 2 || env.MAX_VITEST_FS_MODULE_CACHE_PATH?.trim()) {
     const desktopCode = await desktop();
     if (desktopCode > 1) {
       return desktopCode;

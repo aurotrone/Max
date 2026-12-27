@@ -1,4 +1,4 @@
-import AurotroneKit
+import MaxKit
 import SwiftUI
 
 @MainActor
@@ -26,13 +26,13 @@ struct ChatContentBlock<Actions: View, Content: View>: View {
                 HStack(spacing: 0) {
                     if let label = self.label {
                         Text(verbatim: label)
-                            .font(AurotroneChatTypography.caption2)
+                            .font(MaxChatTypography.caption2)
                             .lineLimit(1)
                     }
                     Spacer(minLength: 0)
                     self.actions
                         #if os(iOS)
-                            .font(AurotroneChatTypography.footnote)
+                            .font(MaxChatTypography.footnote)
                         #endif
                 }
                 .foregroundStyle(.secondary)
@@ -75,13 +75,13 @@ enum ChatContentBlockMetrics {
     static let cornerRadius: CGFloat = 14
     static let nestedCornerRadius: CGFloat = 10
     static let headerHeight: CGFloat = 34
-    static let inset = AurotroneChatTypography.Reading.cardPadding
+    static let inset = MaxChatTypography.Reading.cardPadding
     static let actionTrailingInset: CGFloat = 4
     static let actionFootprint: CGFloat = 32
     static func surface(nested: Bool) -> AnyShapeStyle {
         nested
-            ? AnyShapeStyle(Color(uiColor: AurotroneIOSBrand.raisedSurface))
-            : AnyShapeStyle(AurotroneChatTheme.contentBlock)
+            ? AnyShapeStyle(Color(uiColor: MaxIOSBrand.raisedSurface))
+            : AnyShapeStyle(MaxChatTheme.contentBlock)
     }
     #else
     static let cornerRadius: CGFloat = 12
@@ -90,7 +90,7 @@ enum ChatContentBlockMetrics {
     static let inset: CGFloat = 10
     static let actionTrailingInset: CGFloat = 2
     static func surface(nested _: Bool) -> AnyShapeStyle {
-        AurotroneChatTheme.subtleCard
+        MaxChatTheme.subtleCard
     }
     #endif
 

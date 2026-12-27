@@ -111,14 +111,14 @@ public enum ShareGatewayRelaySettings {
     }
 
     private static let relayConfigKey = "share.gatewayRelay.config.v1"
-    private static let relayCredentialService = "ai.aurotronefoundation.app.share-gateway-relay"
+    private static let relayCredentialService = "ai.maxfoundation.app.share-gateway-relay"
     private static let relayCredentialAccount = "credentials.v1"
     private static let lastEventKey = "share.gatewayRelay.event.v1"
     private static let legacyRecentDestinationsKey = "share.gatewayRelay.recentDestinations.v1"
     private static let legacyRecentDestinationsCleanup: Void = removeLegacyRecentDestinations()
 
     private static var defaults: UserDefaults {
-        UserDefaults(suiteName: AurotroneAppGroup.identifier) ?? .standard
+        UserDefaults(suiteName: MaxAppGroup.identifier) ?? .standard
     }
 
     private static var isAppExtension: Bool {
@@ -146,7 +146,7 @@ public enum ShareGatewayRelaySettings {
                 },
                 discard: {
                     self.defaults.removeObject(forKey: self.relayConfigKey)
-                    self.saveLastEvent("Share unavailable after upgrade: open Aurotrone to reconnect securely.")
+                    self.saveLastEvent("Share unavailable after upgrade: open Max to reconnect securely.")
                 })
         }
         let credentials = self.loadCredentials().flatMap { self.credentials($0, match: config) ? $0 : nil }
@@ -202,7 +202,7 @@ public enum ShareGatewayRelaySettings {
             saveMetadata: self.saveMetadata)
         guard saved else {
             self.defaults.removeObject(forKey: self.relayConfigKey)
-            self.saveLastEvent("Share unavailable: reconnect Aurotrone to save gateway access securely.")
+            self.saveLastEvent("Share unavailable: reconnect Max to save gateway access securely.")
             return false
         }
         return true
@@ -296,7 +296,7 @@ public enum ShareGatewayRelaySettings {
         guard let json = GenericPasswordKeychainStore.loadString(
             service: self.relayCredentialService,
             account: self.relayCredentialAccount,
-            accessGroup: AurotroneAppGroup.identifier),
+            accessGroup: MaxAppGroup.identifier),
             let credentials = try? JSONDecoder().decode(ShareGatewayRelayConfig.self, from: Data(json.utf8))
         else { return nil }
         return credentials
@@ -314,14 +314,14 @@ public enum ShareGatewayRelaySettings {
             String(bytes: data, encoding: .utf8)!,
             service: self.relayCredentialService,
             account: self.relayCredentialAccount,
-            accessGroup: AurotroneAppGroup.identifier)
+            accessGroup: MaxAppGroup.identifier)
     }
 
     private static func deleteCredentials() -> Bool {
         GenericPasswordKeychainStore.delete(
             service: self.relayCredentialService,
             account: self.relayCredentialAccount,
-            accessGroup: AurotroneAppGroup.identifier)
+            accessGroup: MaxAppGroup.identifier)
     }
 
     private static func credentials(

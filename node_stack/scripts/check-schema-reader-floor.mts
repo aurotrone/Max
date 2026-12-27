@@ -8,10 +8,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import type { StoreSchema } from "../src/infra/database-engine/contract.ts";
 import type { PortDescriptor } from "../src/infra/database-engine/port-types.ts";
 import { collectSqliteSchemaIssues } from "../src/infra/sqlite-schema-contract.ts";
-import { withAgentDatabaseMaintenanceLease } from "../src/state/aurotrone-agent-db-maintenance-lease.ts";
-import { persistAgentSchemaMetadata } from "../src/state/aurotrone-agent-db-metadata-write.ts";
-import { ensureAurotroneAgentDatabaseSchema } from "../src/state/aurotrone-agent-db-schema.ts";
-import { getAurotroneAgentMigrationSchema } from "../src/state/aurotrone-agent-schema-history.ts";
+import { withAgentDatabaseMaintenanceLease } from "../src/state/max-agent-db-maintenance-lease.ts";
+import { persistAgentSchemaMetadata } from "../src/state/max-agent-db-metadata-write.ts";
+import { ensureMaxAgentDatabaseSchema } from "../src/state/max-agent-db-schema.ts";
+import { getMaxAgentMigrationSchema } from "../src/state/max-agent-schema-history.ts";
 import { isDirectRunUrl } from "./lib/direct-run.mjs";
 import { isRecord } from "./lib/record-shared.mjs";
 import {
@@ -35,8 +35,8 @@ type Modules = Map<string, Record<string, unknown>>;
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION_NAMES = {
-  agent: "AUROTRONE_AGENT_SCHEMA_VERSION",
-  state: "AUROTRONE_STATE_SCHEMA_VERSION",
+  agent: "MAX_AGENT_SCHEMA_VERSION",
+  state: "MAX_STATE_SCHEMA_VERSION",
 } as const;
 const ENGINE_EXPORTS = {
   agent: "agentEngineSchema",
@@ -98,7 +98,7 @@ function familyFiles(family: SchemaFamily): string[] {
     SCHEMA_READER_FLOOR_ENGINE_FILES[family],
     ...SCHEMA_READER_FLOOR_STEP_FILES[family],
     ...(family === "agent"
-      ? ["src/state/aurotrone-agent-schema-history.ts", "src/state/aurotrone-agent-schema.ts"]
+      ? ["src/state/max-agent-schema-history.ts", "src/state/max-agent-schema.ts"]
       : []),
   ];
 }
@@ -123,8 +123,8 @@ function floorSide(
               readConstant(versions, "AGENT_SCHEMA_READER_FLOOR") ?? readVersion(versions, family),
           },
           freshPostgresFloor: engine?.minReader,
-          migrationSchema: modules.get("src/state/aurotrone-agent-schema-history.ts")
-            ?.getAurotroneAgentMigrationSchema as ((version: number) => string) | undefined,
+          migrationSchema: modules.get("src/state/max-agent-schema-history.ts")
+            ?.getMaxAgentMigrationSchema as ((version: number) => string) | undefined,
         }
       : {}),
     compatibility: pickCompatibilityExports(
@@ -138,7 +138,7 @@ function floorSide(
   };
 }
 
-const BASE_HISTORY_CLOSURE = /^src\/state\/aurotrone-(?:agent-[^/]*|schema-versions)\.ts$/u;
+const BASE_HISTORY_CLOSURE = /^src\/state\/max-(?:agent-[^/]*|schema-versions)\.ts$/u;
 
 function relativeImports(file: string, source: string): string[] {
   return [...source.matchAll(/(?:from|import)\s*\(?\s*"(\.{1,2}\/[^"]+)"/gu)].map((match) =>
@@ -148,7 +148,7 @@ function relativeImports(file: string, source: string): string[] {
 
 function baseHistoryClosure(base: string): string[] {
   const found = new Set<string>();
-  const pending = ["src/state/aurotrone-agent-schema-history.ts"];
+  const pending = ["src/state/max-agent-schema-history.ts"];
   for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
     const source = found.has(file) ? undefined : gitShow(base, file);
     if (source === undefined) {
@@ -172,7 +172,7 @@ async function importBaseModules(
       ...familyFiles(family),
       ...(family === "agent"
         ? [
-            "src/state/aurotrone-agent-member-access-schema.ts",
+            "src/state/max-agent-member-access-schema.ts",
             ...baseHistoryClosure(base),
             "src/state/postgres-schema.generated/agent-runtime.ts",
             "src/state/postgres-schema.generated/agent-search-runtime.ts",
@@ -186,8 +186,8 @@ async function importBaseModules(
   const modules: Modules = new Map();
   for (const file of files) {
     const source =
-      file === "src/state/aurotrone-agent-schema.ts"
-        ? `export const AUROTRONE_AGENT_SCHEMA_SQL = ${JSON.stringify(gitShow(base, SCHEMA_READER_FLOOR_SQL_FILES.agent))};`
+      file === "src/state/max-agent-schema.ts"
+        ? `export const MAX_AGENT_SCHEMA_SQL = ${JSON.stringify(gitShow(base, SCHEMA_READER_FLOOR_SQL_FILES.agent))};`
         : gitShow(base, file);
     if (source === undefined) {
       copies.delete(file);
@@ -264,8 +264,8 @@ export async function simulateAgentReaderFloors(base: FloorSide, headVersion: nu
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "schema-reader-floor-simulation-"));
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: directory,
-    AUROTRONE_CONFIG_PATH: path.join(directory, "aurotrone.json"),
+    MAX_STATE_DIR: directory,
+    MAX_CONFIG_PATH: path.join(directory, "max.json"),
   };
   const messages: string[] = [];
   try {
@@ -278,12 +278,12 @@ export async function simulateAgentReaderFloors(base: FloorSide, headVersion: nu
             db.exec(
               seed.version <= base.version
                 ? base.migrationSchema!(seed.version)
-                : getAurotroneAgentMigrationSchema(seed.version),
+                : getMaxAgentMigrationSchema(seed.version),
             );
             db.exec(`PRAGMA user_version = ${seed.version}`);
             persistAgentSchemaMetadata(db, "main", seed.version, seed.minReader ?? seed.version);
           }
-          ensureAurotroneAgentDatabaseSchema(db, {
+          ensureMaxAgentDatabaseSchema(db, {
             agentId: "main",
             path: pathname,
             env,
@@ -342,7 +342,7 @@ export async function checkAgentPortFloorOwners(
     (await import("../src/infra/database-engine/agent-port-descriptor.ts")).loadAgentPortDescriptor;
   const { readAgentPortMinReader, writeAgentSqliteMinReader } =
     await import("../src/infra/database-engine/agent-port-floor.ts");
-  const { agentEngineSchema } = await import("../src/state/aurotrone-agent-db-engine.ts");
+  const { agentEngineSchema } = await import("../src/state/max-agent-db-engine.ts");
   const messages: string[] = [];
   const versions = new Set([
     agentEngineSchema.version,
@@ -376,7 +376,7 @@ async function main() {
   const { remaining: changedGuardFiles } = classifyValidationPaths(
     base,
     SCHEMA_READER_FLOOR_GUARD_FILES,
-    "src/state/aurotrone-agent-db-schema-helpers.ts",
+    "src/state/max-agent-db-schema-helpers.ts",
     repoRoot,
   );
   const baseSides = await readBaseFloorSides(base);
