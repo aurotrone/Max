@@ -594,6 +594,12 @@ class GatewayRuntimeAPI:
             raise
 
     async def _serve(self, scope, receive, send):
+        if scope['type'] == 'http':
+            # The external REST API serves under its own token (MAX_REST_TOKEN), independent of
+            # the dashboard gate; the listener just routes the prefix to it.
+            from gateway.rest_api import REST_API_PREFIX as _REST_PREFIX, asgi_dispatch as _rest_dispatch
+            if scope.get('path', '').startswith(_REST_PREFIX):
+                return await _rest_dispatch(scope, receive, send)
         descriptor = getattr(self.runner, 'session_runtime_descriptor', None)
         if scope['type'] not in {'http', 'websocket'} or descriptor is None:
             return await self.app(scope, receive, send)

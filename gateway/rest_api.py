@@ -142,6 +142,31 @@ async def message(request: Request) -> JSONResponse:
     return JSONResponse(payload)
 
 
+# --- gateway listener mount -------------------------------------------------------
+
+# The prefix the gateway listener serves the REST API under (run_api routes it here before
+# the dashboard app). Path is stripped, so the served routes stay the ones above.
+REST_API_PREFIX = "/api/v1"
+
+
+async def asgi_dispatch(scope: dict, receive: Any, send: Any, prefix: str = REST_API_PREFIX) -> None:
+    """Serve one ASGI scope on this app with *prefix* stripped from the path.
+
+    Mount helper for the gateway listener: its own ASGI graph calls this for HTTP requests
+    under ``REST_API_PREFIX`` instead of handing them to the dashboard app. WebSocket and
+    lifespan scopes never arrive here (the listener routes HTTP only).
+    """
+    if scope["type"] != "http" or not scope.get("path", "").startswith(prefix):
+        await send({"type": "http.response.start", "status": 404, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+        return
+    inner = dict(scope)
+    stripped = scope["path"][len(prefix):] or "/"
+    inner["path"] = stripped
+    inner["root_path"] = scope.get("root_path", "") + prefix
+    await app(inner, receive, send)
+
+
 def main() -> None:
     """Serve the REST API (``python -m gateway.rest_api``)."""
     import uvicorn

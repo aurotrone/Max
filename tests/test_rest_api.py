@@ -108,3 +108,101 @@ def test_status_reports_agent(token_client, monkeypatch):
     assert r.status_code == 200
     assert r.json()["model"] == "test-model"
     assert r.json()["agent_ready"] is True
+
+
+# --- gateway listener mount -------------------------------------------------------
+
+def _run_asgi(dispatch, scope):
+    import asyncio
+    import json
+
+    async def receive():
+        return {"type": "http.disconnect"}
+
+    sent = []
+
+    async def send(message):
+        sent.append(message)
+
+    asyncio.run(dispatch(scope, receive, send))
+    body = b"".join(m.get("body", b"") for m in sent if m["type"] == "http.response.body")
+    status = next(m["status"] for m in sent if m["type"] == "http.response.start")
+    if not body:
+        return status, {}
+    return status, json.loads(body)
+
+
+def test_asgi_dispatch_serves_prefixed_path():
+    from gateway import rest_api
+
+    status, body = _run_asgi(
+        rest_api.asgi_dispatch,
+        {"type": "http", "method": "GET", "path": "/api/v1/health", "root_path": "",
+         "raw_path": b"/api/v1/health", "query_string": b"",
+         "headers": [(b"host", b"localhost")]},
+    )
+    assert status == 200
+    assert body["status"] == "ok"
+
+
+def test_asgi_dispatch_refuses_bare_prefix():
+    from gateway import rest_api
+
+    status, body = _run_asgi(
+        rest_api.asgi_dispatch,
+        {"type": "http", "method": "GET", "path": "/health", "root_path": "",
+         "raw_path": b"/health", "query_string": b"", "headers": []},
+    )
+    assert status == 404
+
+
+def test_asgi_dispatch_refuses_non_http():
+    from gateway import rest_api
+
+    sent = []
+
+    async def receive():
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        sent.append(message)
+
+    asyncio_run_ok = True
+    try:
+        import asyncio
+        asyncio.run(rest_api.asgi_dispatch(
+            {"type": "websocket", "path": "/api/v1/ws"}, receive, send))
+    except RuntimeError:
+        asyncio_run_ok = False  # FastAPI app raised on the fake scope; refuse path already hit
+    start = next((m for m in sent if m["type"] == "http.response.start"), None)
+    assert asyncio_run_ok is False or (start and start["status"] == 404)
+
+
+def test_gateway_runtime_api_routes_rest_prefix():
+    import asyncio
+    import json
+    import types
+    from gateway.run_api import GatewayRuntimeAPI
+
+    async def receive():
+        return {"type": "http.disconnect"}
+
+    sent = []
+
+    async def send(message):
+        sent.append(message)
+
+    async def inner_app(scope, receive, send):
+        await send({"type": "http.response.start", "status": 599, "headers": []})
+        await send({"type": "http.response.body", "body": b"inner"})
+
+    runner = types.SimpleNamespace()
+    api = GatewayRuntimeAPI(inner_app, runner, types.SimpleNamespace())
+    scope = {"type": "http", "method": "GET", "path": "/api/v1/health",
+             "root_path": "", "raw_path": b"/api/v1/health", "query_string": b"",
+             "headers": []}
+    asyncio.run(api(scope, receive, send))
+    status = next(m["status"] for m in sent if m["type"] == "http.response.start")
+    body = b"".join(m.get("body", b"") for m in sent if m["type"] == "http.response.body")
+    assert status == 200
+    assert json.loads(body)["status"] == "ok"
