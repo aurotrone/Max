@@ -1,12 +1,12 @@
 # IMPORT-PROOF (script se generate: scripts/generate_proof.py)
 
-Generated: 2026-12-27 20:00 IST (2026-12-27 14:30 UTC)
+Generated: 2026-12-27 20:03 IST (2026-12-27 14:33 UTC)
 
 ## 1) File count (asal output)
 
 ```
 $ git ls-files | wc -l
-89977
+82980
 ```
 
 Round history (asli tree counts):
@@ -56,7 +56,7 @@ $ python3 -m pytest tests -q --ignore=tests/mindflow/sandbox
 The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
 
   warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
-.................                                                        [100%]
+.......................                                                  [100%]
 =============================== warnings summary ===============================
 ../../.local/lib/python3.11/site-packages/pydantic/_internal/_config.py:295
 ../../.local/lib/python3.11/site-packages/pydantic/_internal/_config.py:295
@@ -70,12 +70,16 @@ The event loop scope for asynchronous fixtures will default to the fixture scope
   * 'underscore_attrs_are_private' has been removed
     warnings.warn(message, UserWarning)
 
+helpers/vector_db.py:2
+  /workspace/max-build/repo/helpers/vector_db.py:2: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
+    from langchain_community.vectorstores import FAISS
+
 tests/mindflow/tools/test_browser_use_mcp.py::test_tool_images_follow_the_tool_result_as_user_messages
   /workspace/max-build/repo/mindflow/tool/base.py:50: PydanticDeprecatedSince20: The `__fields__` attribute is deprecated, use `model_fields` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.10/migration/
     return any(getattr(self, field) for field in self.__fields__)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-17 passed, 6 warnings in 2.60s
+23 passed, 7 warnings in 3.19s
 ```
 
 ## 7) helpers gin-ti (m371 corrected)

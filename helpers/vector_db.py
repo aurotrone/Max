@@ -7,15 +7,14 @@ import faiss
 
 
 from langchain_core.documents import Document
-from langchain.storage import InMemoryByteStore
+from langchain_core.stores import InMemoryByteStore
 from langchain_community.docstore.in_memory import InMemoryDocstore
 from langchain_community.vectorstores.utils import (
     DistanceStrategy,
 )
-from langchain.embeddings import CacheBackedEmbeddings
+from langchain_classic.embeddings import CacheBackedEmbeddings
 from simpleeval import simple_eval
 
-from agent import Agent
 from helpers import guids
 
 
@@ -37,8 +36,8 @@ class VectorDB:
     _cached_embeddings: dict[str, CacheBackedEmbeddings] = {}
 
     @staticmethod
-    def _get_embeddings(agent: Agent, cache: bool = True):
-        model = agent.get_embedding_model()
+    def _get_embeddings(model, cache: bool = True):
+        # embeddings model ab tool caller deta hai (kunomax core apna embedding provider deta hai)
         if not cache:
             return model  # return raw embeddings if cache is False
         namespace = getattr(
@@ -57,10 +56,9 @@ class VectorDB:
             )
         return VectorDB._cached_embeddings[namespace]
 
-    def __init__(self, agent: Agent, cache: bool = True):
-        self.agent = agent
+    def __init__(self, embeddings, cache: bool = True):
         self.cache = cache  # store cache preference
-        self.embeddings = self._get_embeddings(agent, cache=cache)
+        self.embeddings = self._get_embeddings(embeddings, cache=cache)
         self.index = faiss.IndexFlatIP(len(self.embeddings.embed_query("example")))
 
         self.db = MyFaiss(
