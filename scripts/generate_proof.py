@@ -142,12 +142,9 @@ def main():
     for mod, ok in import_results.items():
         lines.append(f"- {'PASS' if ok else 'FAIL'}: {mod}")
     lines.append("")
-    lines.append("## TEST SUITE (poori list, pytest -v)")
+    lines.append("## TEST SUITE (summary + per-file breakup)")
     lines.append("")
     lines.append(f"Result: **{suite_summary}**")
-    lines.append("")
-    for row in test_rows:
-        lines.append(f"- {row}")
     lines.append("")
     lines.append("## SUITE BREAKUP (per file, is round ka proof)")
     lines.append("")
@@ -161,17 +158,30 @@ def main():
     lines.append("")
     lines.append("History: r7-era 13 (brain 6 + gateway_parse 3 + memory 4) -> r8 +18 "
                  "(vector_db 6, task_scheduler 4, skills_loader 4, document_query 4) = 31 "
-                 "-> r8.1 +5 (knowledge_tools) = 36 -> r8.2 +2 (e2e brain) = 38. "
+                 "-> r8.1 +5 (knowledge_tools) = 36 -> r8.2 +2 (e2e brain) = 38 "
+                 "-> r8.3 +179 (tool module import guard) = 217. "
                  "Kuch gaya nahi, sirf badha: naye tools ka har batch apne tests ke saath aata hai.")
+    lines.append("")
+    lines.append("## EXCLUDED DIRS (core suite me nahi)")
+    lines.append("")
+    lines.append("- tests/mindflow, tests/browser_engine, tests/sandbox, tests/a2a "
+                 "(pytest --ignore flags; ye integration dirs core suite se bahar hain, "
+                 "unke subsystems wire hone par alag se chalenge)")
     lines.append("")
     lines.append("## SKILLS LOADER: asal code path")
     lines.append("")
     for row in skill_section:
         lines.append(row)
     lines.append("")
-    lines.append("## DEPENDENCIES (scheduler declared + fresh install)")
+    lines.append("## DEPENDENCIES (pyproject = source of truth)")
     lines.append("")
-    lines.append(f"- requirements.txt: {req_hash} (crontab==1.0.1 declared)")
+    import tomllib
+    proj = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    deps = proj["project"]["dependencies"]
+    lines.append(f"- Pins: **{len(deps)}** (pyproject.toml se parse kiya, script khud ginta hai)")
+    lines.append(f"- List: {', '.join(d.split('==')[0].split('>=')[0].strip() for d in deps)}")
+    lines.append(f"- requirements.txt: {req_hash} (sirf pointer: -e .[test])")
+    lines.append("- test extras: pytest==9.2.0, pytest-asyncio==1.5.0 ([project.optional-dependencies])")
     lines.append("- fresh install proof: scripts/fresh_install_proof.txt (venv install + suite green)")
     lines.append("")
     PROOF.write_text("\n".join(lines) + "\n")
